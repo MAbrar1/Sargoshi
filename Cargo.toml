@@ -23,6 +23,9 @@ chacha20poly1305 = { version = "=0.11.0", default-features = false, features = [
 hkdf = "=0.13.0"
 sha2 = "=0.11.1"
 hmac = "=0.13.0"
+argon2 = { version = "=0.6.0", default-features = false, features = ["alloc", "zeroize"] }
+bip39 = { version = "=3.0.0", default-features = false, features = ["alloc", "zeroize"] }
+unicode-normalization = "=0.1.26"
 zeroize = "=1.9.1"
 subtle = "=2.6.1"
 getrandom = "=0.4.3"

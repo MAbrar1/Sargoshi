@@ -94,6 +94,46 @@ fn argon2_floor_is_not_below_the_documented_minimum() {
 }
 
 #[test]
+fn vault_labels_are_distinct_namespaced_and_versioned() {
+    let all = [
+        INFO_VAULT_UNLOCK,
+        INFO_VAULT_DB,
+        INFO_VAULT_WRAP,
+        INFO_VAULT_INDEX,
+        INFO_VAULT_RECOVERY,
+        INFO_STREAM,
+        INFO_BACKUP,
+        INFO_PQXDH,
+    ];
+    for (i, a) in all.iter().enumerate() {
+        assert!(a.starts_with(b"Sargoshi/") && a.ends_with(b"/v1"));
+        for b in &all[i + 1..] {
+            assert_ne!(a, b);
+        }
+    }
+    assert_eq!(INFO_VAULT_UNLOCK, b"Sargoshi/Vault/unlock/v1");
+    assert_eq!(INFO_VAULT_DB, b"Sargoshi/Vault/db/v1");
+}
+
+#[test]
+fn kdf_and_safety_number_sizes_are_consistent() {
+    assert_eq!(KDF_BLOB_LEN, 29);
+    assert_eq!(
+        SAFETY_NUMBER_HALF_BYTES * 2 / 5 * SAFETY_NUMBER_GROUP_DIGITS,
+        SAFETY_NUMBER_DIGITS
+    );
+    assert_eq!(SAFETY_NUMBER_QR_LEN, 61);
+    const {
+        assert!(ARGON2_MAX_MEMORY_KIB >= ARGON2_MIN_MEMORY_KIB);
+        assert!(ARGON2_MAX_ITERATIONS >= ARGON2_MIN_ITERATIONS);
+        assert!(ARGON2_MAX_PARALLELISM >= ARGON2_MIN_PARALLELISM);
+    }
+    assert_eq!(MIN_PIN_DIGITS, 6);
+    assert_eq!(MIN_PASSPHRASE_CHARS, 8);
+    assert_eq!(RECOVERY_ENTROPY_LEN * 8, 256);
+}
+
+#[test]
 fn stream_label_is_distinct_from_every_blueprint_label() {
     let blueprint_labels = [
         LABEL_IK_DH_SIG,
@@ -128,7 +168,8 @@ fn error_codes_are_unique_stable_and_round_trip() {
     }
     assert_eq!(ErrorCode::from_u16(0), None);
     assert_eq!(ErrorCode::from_u16(999), None);
-    assert_eq!(ErrorCode::from_u16(2008), None);
+    assert_eq!(ErrorCode::from_u16(2011 + 100), None);
+    assert_eq!(ErrorCode::from_u16(2015), None);
     assert_eq!(ErrorCode::from_u16(3011), None);
     assert_eq!(ErrorCode::from_u16(4006), None);
     assert_eq!(ErrorCode::from_u16(5000), None);
@@ -137,6 +178,8 @@ fn error_codes_are_unique_stable_and_round_trip() {
     assert_eq!(ErrorCode::ReservedFieldSet.as_u16(), 1006);
     assert_eq!(ErrorCode::RandomFailure.as_u16(), 2000);
     assert_eq!(ErrorCode::StreamBadChunk.as_u16(), 2012);
+    assert_eq!(ErrorCode::InvalidPadding.as_u16(), 2008);
+    assert_eq!(ErrorCode::WeakSecret.as_u16(), 2014);
     assert_eq!(ErrorCode::InvalidIdentity.as_u16(), 3000);
     assert_eq!(ErrorCode::DuplicateKeyId.as_u16(), 3010);
     assert_eq!(ErrorCode::NoSendChain.as_u16(), 4000);

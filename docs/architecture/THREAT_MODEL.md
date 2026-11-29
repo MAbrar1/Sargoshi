@@ -1,6 +1,6 @@
 # THREAT MODEL
 
-Status: milestones B1, B2, B3 and B4. Covers what exists today and states what is out of scope. Updated by every later milestone. Not reviewed by a cryptographer.
+Status: milestones B1, B2, B3, B4 and B5. Covers what exists today and states what is out of scope. Updated by every later milestone. Not reviewed by a cryptographer.
 
 ## 1. Assets
 Message plaintext; long-term identity keys; per-device prekeys and ratchet state; recovery phrase and backup key; Vault key; the social graph and timing of conversations.
@@ -32,7 +32,17 @@ Message plaintext; long-term identity keys; per-device prekeys and ratchet state
 - Forged, corrupted, replayed or reordered messages cannot corrupt a session or advance its state, and a hostile header costs a bounded amount of work (limits are checked before any key is derived).
 - Session state blobs are parsed strictly; the parsers and the decrypt path were fuzzed (about 25 million executions, no crash).
 
+## 3d. What B5 adds
+- Safety numbers let two people detect a person-in-the-middle on first contact by comparing 60 digits or scanning a code; the number changes when either identity key changes.
+- Padding to 160-byte blocks hides the exact length of messages up to 156 bytes, and the padded form is canonical.
+- The recovery phrase has 256 bits of entropy with a checksum, so a mistyped word is detected; an optional passphrase means the 24 words alone cannot restore a backup.
+- PINs and passphrases go through Argon2id at no less than the OWASP minimum, with parameters validated on every use and bounded above, so a corrupted blob cannot exhaust memory.
+
 ## 4. Known limits (stated now so nobody assumes otherwise)
+- A safety number only helps if people actually compare it; the app should make that easy and show when it changes.
+- Padding hides length only inside a 160-byte block: longer messages still reveal their approximate size.
+- A 6-digit PIN has only a million possibilities. Its protection depends on the hardware-entangled key it is combined with; if that key is ever extracted, a PIN falls quickly even under Argon2id. A passphrase is much stronger and should be recommended.
+- Zeroization is best effort: the recovery phrase necessarily exists as text in memory while it is shown, and the operating system may keep copies (for example in a clipboard or keyboard cache) that this code cannot reach.
 - Message keys that were skipped (out-of-order or lost messages) stay cached, up to 2,000, until the late message arrives or the app discards them; for those messages forward secrecy lasts only until then. The app should discard old skipped keys by age.
 - Ratchet headers are not encrypted: the gateway sees each message's ratchet public key and counters, and so the rhythm of a conversation.
 - Post-compromise security is classical only: without the post-quantum ratchet (see PQ-RATCHET.md), a future quantum attacker who recorded traffic and later obtains one chain key can follow the conversation until the next Diffie-Hellman step that it cannot compute.

@@ -15,4 +15,4 @@ Every row marked DONE_NEEDS_CREDENTIALS or EXTERNAL_BLOCKED must have its id on 
 | Real-device matrix for Vault leak harness (LKV-*) | Owner / testers | Vault claims | open |
 | Lawyer review of privacy policy, terms, PTA position | Owner / counsel | launch | open |
 | Machine with Flutter, Dart, Android SDK platform 36 + NDK, Rust Android targets, Docker, emulator or phone (P00 toolchain check, P01 and all Flutter/Kotlin phases, device evidence) | Owner | P01, P05-P11 UI, P15-P18 UI, all DEVICE-RUNS rows | open |
-
+| Argon2id calibration: time `derive_pin_key` on a mid-range Android phone and choose memory, iterations and parallelism that take 250 to 500 ms, never below the OWASP minimum (19 MiB, 2, 1) | Owner (needs a phone) | P10 Vault unlock and P16 backup defaults | open |

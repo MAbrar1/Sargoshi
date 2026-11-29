@@ -7,7 +7,8 @@ rust-version.workspace = true
 publish = false
 
 [features]
-# Exposes deterministic ML-KEM encapsulation so known-answer tests can run. Never enable in an app build.
+# Exposes deterministic ML-KEM encapsulation, a fixed-stream-id stream constructor and unchecked
+# Argon2id parameters so known-answer tests can run. Never enable in an app build.
 deterministic-kat = []
 
 [dependencies]
@@ -19,6 +20,9 @@ chacha20poly1305.workspace = true
 hkdf.workspace = true
 sha2.workspace = true
 hmac.workspace = true
+argon2.workspace = true
+bip39.workspace = true
+unicode-normalization.workspace = true
 zeroize.workspace = true
 subtle.workspace = true
 getrandom.workspace = true

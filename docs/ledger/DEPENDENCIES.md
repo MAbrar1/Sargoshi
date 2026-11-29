@@ -47,3 +47,12 @@ Toolchain versions are recorded by P00 from the real machine. Every library is a
 ### Lockfile supply-chain record (B4, 25 Nov 2026)
 - `node tools/check-dep-age.mjs` now checks both lockfiles (the root workspace and `core/fuzz/Cargo.lock`): 103 distinct crates, all at least 14 days old. `cargo deny check` passes for the workspace (the gate) and for the fuzz crate (`cargo deny --manifest-path core/fuzz/Cargo.toml check`).
 - The fuzz lockfile had resolved five crates that were too new and they were downgraded: anyhow 1.0.105 -> 1.0.104, bytes 1.12.2 -> 1.12.1, cc 1.12.0 -> 1.11.1, find-msvc-tools 0.1.16 -> 0.1.15, prost-derive 0.14.6 -> 0.14.5.
+| crates.io | argon2 | 0.6.0 | MIT OR Apache-2.0 | Argon2id for PINs and passphrases (RustCrypto). Built with the `alloc` and `zeroize` features so its working memory is wiped | 29 Nov 2026 (published 27 Aug 2026). Audit status: unknown |
+| crates.io | bip39 | 3.0.0 | CC0-1.0 | BIP-39 English word list and checksum for the 24-word recovery phrase, used for word encoding only (never for seed derivation). Built with `alloc` and `zeroize` | 29 Nov 2026 (published 17 Sep 2026). Audit status: unknown |
+| crates.io | unicode-normalization | 0.1.26 | (MIT OR Apache-2.0) AND Unicode-3.0 | NFKD normalization of PINs and passphrases so the same typed text derives the same key on every phone | 29 Nov 2026 (published 16 Oct 2026). Audit status: unknown |
+
+### Lockfile supply-chain record (B5, 29 Nov 2026)
+- `node tools/check-dep-age.mjs`: 114 distinct crates across both lockfiles, all at least 14 days old; `cargo deny check` passes for the workspace and for the fuzz crate.
+- `arrayvec` 0.7.9 (published 28 Nov 2026) had been resolved as a transitive dependency and was downgraded to 0.7.8.
+- The tool now has a `--fix` mode (`node tools/check-dep-age.mjs --fix`) that downgrades any too-new crate to the newest compatible release that is old enough.
+- The OWASP Argon2id minimum was checked against the published OWASP Password Storage Cheat Sheet on 29 Nov 2026: 19 MiB of memory, 2 iterations, 1 degree of parallelism.

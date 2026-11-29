@@ -5,13 +5,18 @@
 #![forbid(unsafe_code)]
 
 pub mod aead;
+pub mod argon;
 pub mod codec;
+pub mod derive;
 pub mod ed25519;
 pub mod error;
 pub mod kdf;
 pub mod kem;
 pub mod mac;
+pub mod padding;
+pub mod recovery;
 pub mod rng;
+pub mod safety_number;
 pub mod secret;
 pub mod stream;
 pub mod x25519;

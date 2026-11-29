@@ -31,6 +31,18 @@ pub enum CryptoError {
     /// A KEM ciphertext is malformed.
     #[error("invalid ciphertext")]
     InvalidCiphertext,
+    /// Padded plaintext is malformed or not in minimal canonical form.
+    #[error("invalid padding")]
+    InvalidPadding,
+    /// A recovery phrase is not 24 valid BIP-39 words with a correct checksum.
+    #[error("invalid recovery phrase")]
+    InvalidRecoveryPhrase,
+    /// Key derivation parameters are outside the allowed range.
+    #[error("invalid key derivation parameters")]
+    InvalidKdfParameters,
+    /// A PIN or passphrase is too short.
+    #[error("PIN or passphrase is too short")]
+    WeakSecret,
     /// A header carries a protocol version this build does not speak.
     #[error("unsupported protocol version")]
     UnsupportedVersion,
@@ -58,6 +70,10 @@ impl CryptoError {
             Self::InvalidLength => ErrorCode::InvalidLength,
             Self::KdfOutputTooLong => ErrorCode::KdfOutputTooLong,
             Self::InvalidCiphertext => ErrorCode::InvalidCiphertext,
+            Self::InvalidPadding => ErrorCode::InvalidPadding,
+            Self::InvalidRecoveryPhrase => ErrorCode::InvalidRecoveryPhrase,
+            Self::InvalidKdfParameters => ErrorCode::InvalidKdfParameters,
+            Self::WeakSecret => ErrorCode::WeakSecret,
             Self::UnsupportedVersion => ErrorCode::UnsupportedVersion,
             Self::StreamTruncated => ErrorCode::StreamTruncated,
             Self::StreamChunkOrder => ErrorCode::StreamChunkOrder,

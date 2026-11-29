@@ -79,12 +79,20 @@ pub enum ErrorCode {
     KdfOutputTooLong = 2006,
     /// A KEM ciphertext is malformed.
     InvalidCiphertext = 2007,
+    /// Padded plaintext is malformed or not in minimal canonical form.
+    InvalidPadding = 2008,
+    /// A recovery phrase is not 24 valid BIP-39 words with a correct checksum.
+    InvalidRecoveryPhrase = 2009,
     /// A stream ended without its final chunk.
     StreamTruncated = 2010,
     /// A stream chunk is out of order, repeated, or follows the final chunk.
     StreamChunkOrder = 2011,
     /// A stream chunk has an invalid size.
     StreamBadChunk = 2012,
+    /// Key derivation parameters are outside the allowed range.
+    InvalidKdfParameters = 2013,
+    /// A PIN or passphrase is too short.
+    WeakSecret = 2014,
     /// An identity key is malformed or not an acceptable key.
     InvalidIdentity = 3000,
     /// The signature over the DH identity key does not verify.
@@ -123,7 +131,7 @@ pub enum ErrorCode {
 
 impl ErrorCode {
     /// Every code defined by this crate, for exhaustive tests.
-    pub const ALL: [Self; 35] = [
+    pub const ALL: [Self; 39] = [
         Self::UnsupportedVersion,
         Self::Truncated,
         Self::TooLarge,
@@ -142,6 +150,10 @@ impl ErrorCode {
         Self::StreamTruncated,
         Self::StreamChunkOrder,
         Self::StreamBadChunk,
+        Self::InvalidPadding,
+        Self::InvalidRecoveryPhrase,
+        Self::InvalidKdfParameters,
+        Self::WeakSecret,
         Self::InvalidIdentity,
         Self::InvalidIdentitySignature,
         Self::InvalidSignedPreKeySignature,
@@ -186,9 +198,13 @@ impl ErrorCode {
             2005 => Some(Self::InvalidLength),
             2006 => Some(Self::KdfOutputTooLong),
             2007 => Some(Self::InvalidCiphertext),
+            2008 => Some(Self::InvalidPadding),
+            2009 => Some(Self::InvalidRecoveryPhrase),
             2010 => Some(Self::StreamTruncated),
             2011 => Some(Self::StreamChunkOrder),
             2012 => Some(Self::StreamBadChunk),
+            2013 => Some(Self::InvalidKdfParameters),
+            2014 => Some(Self::WeakSecret),
             3000 => Some(Self::InvalidIdentity),
             3001 => Some(Self::InvalidIdentitySignature),
             3002 => Some(Self::InvalidSignedPreKeySignature),

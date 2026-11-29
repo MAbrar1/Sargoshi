@@ -74,11 +74,12 @@ pub const BACKUP_CHUNK_BYTES: usize = 1024 * 1024;
 
 /// Length of the random salt used with Argon2id for the Vault key.
 pub const ARGON2_SALT_LEN: usize = 16;
-/// Lowest Argon2id memory cost (KiB) Sargoshi will ever accept: 19 MiB.
-/// VERIFY: confirm against the current OWASP Password Storage Cheat Sheet before B5 ships.
+/// Lowest Argon2id memory cost (KiB) Sargoshi will ever accept: 19 MiB. This is the OWASP
+/// Password Storage Cheat Sheet minimum (19 MiB, 2 iterations, 1 lane), checked against the
+/// published page on 25 Nov 2026. Each value is enforced on its own, so a configuration that
+/// trades memory for iterations below this point is refused.
 pub const ARGON2_MIN_MEMORY_KIB: u32 = 19 * 1024;
-/// Lowest Argon2id iteration count Sargoshi will ever accept.
-/// VERIFY: confirm against the current OWASP Password Storage Cheat Sheet before B5 ships.
+/// Lowest Argon2id iteration count Sargoshi will ever accept (OWASP minimum, see above).
 pub const ARGON2_MIN_ITERATIONS: u32 = 2;
 /// Lowest Argon2id parallelism Sargoshi will ever accept.
 pub const ARGON2_MIN_PARALLELISM: u32 = 1;
@@ -109,3 +110,50 @@ pub const MAX_ONE_TIME_PREKEYS_PER_UPLOAD: usize = 256;
 pub const MAX_REMEMBERED_INITIAL_MESSAGES: usize = 4_096;
 /// Largest serialized bundle or initial header the parsers accept.
 pub const MAX_BUNDLE_BYTES: usize = 64 * 1024;
+
+/// Largest Argon2id memory cost (KiB) accepted from a stored blob: 256 MiB. A hostile or corrupted
+/// blob must not be able to make a phone allocate without bound.
+pub const ARGON2_MAX_MEMORY_KIB: u32 = 256 * 1024;
+/// Largest Argon2id iteration count accepted from a stored blob.
+pub const ARGON2_MAX_ITERATIONS: u32 = 16;
+/// Largest Argon2id parallelism accepted from a stored blob.
+pub const ARGON2_MAX_PARALLELISM: u32 = 4;
+/// Length of the key Argon2id derives.
+pub const ARGON2_OUTPUT_LEN: usize = 32;
+/// Length of a serialized Argon2id parameter blob: `version || m(u32) || t(u32) || p(u32) || salt`.
+pub const KDF_BLOB_LEN: usize = 1 + 4 + 4 + 4 + ARGON2_SALT_LEN;
+
+/// Shortest PIN (digits only) the Vault accepts.
+pub const MIN_PIN_DIGITS: usize = 6;
+/// Shortest passphrase (in characters) the Vault and recovery passphrases accept.
+pub const MIN_PASSPHRASE_CHARS: usize = 8;
+
+/// Version byte of the safety number format, the first input of its hash.
+pub const SAFETY_NUMBER_VERSION: u8 = 1;
+/// Bytes of each side's hash kept for the safety number (6 groups of 5 bytes).
+pub const SAFETY_NUMBER_HALF_BYTES: usize = 30;
+/// Longest account identifier accepted for a safety number.
+pub const MAX_ACCOUNT_ID_BYTES: usize = 512;
+/// Length of a safety number QR payload: `version || first half || second half`.
+pub const SAFETY_NUMBER_QR_LEN: usize = 1 + 2 * SAFETY_NUMBER_HALF_BYTES;
+
+/// Words in a recovery phrase are drawn from the BIP-39 English list; this is the entropy size
+/// of a 24-word phrase in bytes.
+pub const RECOVERY_ENTROPY_LEN: usize = 32;
+
+/// Plaintext is followed by a 4-byte big-endian length before padding to a block boundary.
+pub const PADDING_SUFFIX_LEN: usize = 4;
+/// Largest plaintext the message padding helper accepts (the largest envelope).
+pub const MAX_PADDED_PLAINTEXT_BYTES: usize = MAX_ENVELOPE_BYTES;
+
+/// HKDF info string for the key that wraps the Vault master key from a pin key and a hardware key.
+/// A Sargoshi name chosen to match Prompt C (DECISIONS D-35).
+pub const INFO_VAULT_UNLOCK: &[u8] = b"Sargoshi/Vault/unlock/v1";
+/// HKDF info string of the Vault database key (Prompt C).
+pub const INFO_VAULT_DB: &[u8] = b"Sargoshi/Vault/db/v1";
+/// HKDF info string of the Vault file-key wrapping key (a Sargoshi name, DECISIONS D-35).
+pub const INFO_VAULT_WRAP: &[u8] = b"Sargoshi/Vault/wrap/v1";
+/// HKDF info string of the Vault search index key (a Sargoshi name, DECISIONS D-35).
+pub const INFO_VAULT_INDEX: &[u8] = b"Sargoshi/Vault/idx/v1";
+/// HKDF info string of the key derived from the Vault recovery phrase (a Sargoshi name, D-35).
+pub const INFO_VAULT_RECOVERY: &[u8] = b"Sargoshi/Vault/recovery/v1";

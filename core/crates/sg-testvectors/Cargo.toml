@@ -14,6 +14,7 @@ sg-crypto = { workspace = true, features = ["deterministic-kat"] }
 ml-kem.workspace = true
 sg-handshake = { workspace = true, features = ["deterministic-kat"] }
 sg-ratchet.workspace = true
+sha2.workspace = true
 
 [lints]
 workspace = true

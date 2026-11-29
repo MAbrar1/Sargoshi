@@ -1,6 +1,6 @@
 # PROTOCOL
 
-Status: milestones B1, B2, B3 and B4 of Prompt B (blueprint 19.2). This document describes only what is implemented and tested. Sections for later milestones are listed in section 7 and are added when their code exists. Every deviation from Prompt B is in section 6. This protocol has not been reviewed by a cryptographer (risk R-01) and must not be described as audited.
+Status: milestones B1, B2, B3, B4 and B5 of Prompt B (blueprint 19.2). This document describes only what is implemented and tested. Sections for later milestones are listed in section 7 and are added when their code exists. Every deviation from Prompt B is in section 6. This protocol has not been reviewed by a cryptographer (risk R-01) and must not be described as audited.
 
 ## 1. Conventions
 - Integers on the wire are big-endian. Keys are X25519 and Ed25519 unless stated.
@@ -114,7 +114,42 @@ One received message may skip at most 1,000 message keys and at most 2,000 skipp
 ### 8.7 Test evidence
 36 behavioural tests in `sg-ratchet`; one conformance test in `sg-testvectors` that runs a real conversation (two messages, the first reply, the next message after the ratchet turned) and rebuilds every root key, chain key, message key, nonce, header and ciphertext, including both ratchet steps and the previous-chain counter, from the formulas above with raw primitives and literal labels; HMAC-SHA256 known-answer vectors (87 from Wycheproof plus RFC 4231 case 1). Covered: long conversations, bursts, out-of-order and late delivery across chain switches, lost messages, the exact limits (1,000 and 2,000), an instant refusal of a message number of 2^32 - 1, replays in every position, every single-byte change of an envelope with proof that the state is untouched, tampered header fields, a session from another handshake, counter overflow, every truncation and structural attack on the state blob, 48 randomized network schedules with drops, reordering and replays, and the hook (including that both sides see consistently oriented context). Fuzzing: five libFuzzer targets in `core/fuzz` (envelope parser, bundle and header parsers, secret blob parsers, decrypt on raw bytes, decrypt on well-framed envelopes with fuzzed header fields) ran about 25 million executions in total with no crash; this was a smoke run on a stable toolchain without AddressSanitizer, not a long campaign.
 
-## 9. Deviations from Prompt B
+## 9. Safety number, padding, recovery phrase and key hierarchy (B5)
+Crate `sg-crypto` (modules `safety_number`, `padding`, `recovery`, `argon`, `derive`).
+
+### 9.1 Safety number
+```
+half(identity) = first 30 bytes of H_5200 where
+  H_1 = SHA-512( version(1) || identity_public(32) || len(account_id) as u16 BE || account_id )
+  H_i = SHA-512( H_{i-1} || identity_public(32) )                       for i = 2 .. 5200
+digits(half)   = for each of the six 5-byte chunks: (chunk as a big-endian integer) mod 100,000, written as 5 digits
+safety number  = digits(smaller half) || digits(larger half)            (halves ordered by byte comparison)
+```
+The version byte is 1. `identity_public` is the account's Ed25519 identity key, which certifies the X25519 identity key (section 7.1), so replacing either key changes the number; `account_id` is the stable account identifier (at most 512 bytes) and is length-prefixed so boundaries cannot shift. Both people compute the same 60 digits (12 groups of 5) whoever is "local". The QR payload is `version || first half || second half` (61 bytes) and is compared in constant time. Exact Signal compatibility is not a goal. Golden value: identities `0x11 * 32` / `"alice"` and `0x22 * 32` / `"bob"` give `397387748771078564513995424814362727314552127329260859927187`, computed independently with Python's `hashlib`.
+
+### 9.2 Padding
+Before encryption: plaintext, then zero bytes, then the plaintext length as 4 bytes big-endian, with the total rounded up to a multiple of 160 including the suffix (156 bytes fit one block, 157 need two; the empty message is 160 bytes). After authenticated decryption `unpad` accepts only what `pad` can produce: a total longer than necessary, a non-zero padding byte or an impossible length is `InvalidPadding`. The largest plaintext is the largest envelope (128 KiB). Padding is applied by the caller around `Session::encrypt` and `Session::decrypt` (composed in the FFI, milestone B6).
+
+### 9.3 Recovery phrase
+24 words from the BIP-39 English list: 256 bits of entropy plus an 8-bit checksum. The `bip39` crate provides the word list and checksum only; the phrase is never turned into a BIP-39 seed. Input is parsed case-insensitively with any whitespace between words and must be exactly 24 valid words with a correct checksum.
+
+### 9.4 Key hierarchy
+```
+backup master key  = HKDF-SHA256(salt = empty, ikm = entropy(32) [|| Argon2id(passphrase)(32)], info = "Sargoshi/Backup/v1")
+vault recovery key = HKDF-SHA256(salt = empty, ikm = entropy(32),                                info = "Sargoshi/Vault/recovery/v1")
+vault unlock key   = HKDF-SHA256(salt,         ikm = pin_key(32) || hardware_key(32),            info = "Sargoshi/Vault/unlock/v1")
+vault database key = HKDF-SHA256(salt = empty, ikm = vault_master_key, info = "Sargoshi/Vault/db/v1")   (and /wrap/v1, /idx/v1)
+pin_key            = Argon2id(NFKD(secret), salt, m, t, p)  -> 32 bytes
+```
+With a passphrase the backup key needs both the 24 words and the passphrase; the Argon2id parameters and salt are stored with the backup. Backups are then encrypted with the streaming AEAD of section 6.1.
+
+### 9.5 Argon2id policy
+Each of memory, iterations and parallelism must individually be at least the OWASP minimum (19 MiB, 2, 1; checked against the OWASP Password Storage Cheat Sheet on 29 Nov 2026) and at most 256 MiB, 16 and 4. Parameters and the random 16-byte salt are stored together in a 29-byte blob (`version || memory_kib(u32) || iterations(u32) || parallelism(u32) || salt`) that is parsed strictly. A Vault PIN needs at least 6 digits and a Vault passphrase at least 8 characters (counted as characters, not bytes); a recovery passphrase needs at least 8 characters. Secrets are normalized to Unicode NFKD so composed and decomposed text derive the same key.
+
+### 9.6 Test evidence
+26 behavioural tests (boundaries of padding at every block edge, round trips, rejection of every non-canonical padded form, symmetry and sensitivity of the safety number, QR matching, phrase parsing tolerance and rejection, parameter floor and ceiling, blob strictness, the secret policy, NFKD equivalence, domain separation of every derived key) plus in `sg-testvectors`: the eight reference Argon2id vectors from the Argon2 authors' own test suite (one at 256 MiB), the eight official BIP-39 24-word vectors, the safety number against a golden value computed independently in Python and against a from-scratch re-implementation, and every key of the hierarchy rebuilt from the formulas above with raw HKDF, Argon2id and literal labels.
+
+## 10. Deviations from Prompt B
 1. Crate names follow the repository layout (DECISIONS D-17): `sg-common` replaces `sg-proto`, `sg-testvectors` replaces `sg-testvec`, `sg-group` replaces `sg-mls`; handshake and ratchet are separate crates `sg-handshake` and `sg-ratchet`.
 2. The ratchet header is a fixed binary layout rather than a protobuf message (still contains exactly the fields Prompt B lists).
 3. Maximum envelope size 128 KiB is a Sargoshi decision (not in Prompt B).
@@ -127,6 +162,7 @@ One received message may skip at most 1,000 message keys and at most 2,000 skipp
 10. Prompt B's "1,000 skipped keys per session" is read as per received message, with 2,000 cached (DECISIONS D-29).
 11. Impossible headers are rejected and decryption is transactional (DECISIONS D-30); the responder cannot send first and padding is applied by the caller (DECISIONS D-31).
 12. A `core/fuzz` directory and an `hmac` dependency were added (DECISIONS D-28, D-32).
+13. The safety number structure, the canonical padding form, the new Vault labels and the Argon2id policy are Sargoshi definitions where Prompt B is silent (DECISIONS D-33 to D-36).
 
-## 10. Sections added by later milestones
-B5 safety number, padding, recovery phrase, backup and vault key derivation; B6 FFI error mapping. Open items marked `VERIFY:` in the code are listed in AUDIT-PREP.md.
+## 11. Sections added by later milestones
+B6 FFI error mapping. Open items marked `VERIFY:` in the code are listed in AUDIT-PREP.md.
