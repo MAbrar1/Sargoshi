@@ -12,6 +12,11 @@ jobs:
         run: rustup toolchain install
       - name: Install cargo-deny
         run: cargo install cargo-deny --locked --version 0.22.1
+      - name: The AVX-512 build guard must refuse (RUSTSEC-2026-0620, DECISIONS D-38)
+        run: |
+          if RUSTFLAGS="-C target-feature=+avx512ifma,+avx512vl" cargo check -p sg-crypto --target-dir target/guard; then
+            echo "the compile-time guard did not fire"; exit 1
+          fi
       - name: Dependency age (14 days) for every locked crate
         run: node tools/check-dep-age.mjs
       - name: Full gate (fmt, clippy -D warnings, tests, cargo deny)

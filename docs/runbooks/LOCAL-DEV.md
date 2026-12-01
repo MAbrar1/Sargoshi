@@ -29,7 +29,7 @@ an emulator (`emulator -list-avds`) or a phone (`adb devices`).
 - `node tools/check-dep-age.mjs` after every `cargo update` or new dependency
 
 ## Fuzzing (`core/fuzz`)
-Five libFuzzer targets: `envelope_decode`, `handshake_decode`, `blob_decode`, `session_decrypt_raw`, `session_decrypt_framed`.
+Six libFuzzer targets: `envelope_decode`, `handshake_decode`, `blob_decode`, `helpers_decode`, `session_decrypt_raw`, `session_decrypt_framed`.
 
 With cargo-fuzz and a nightly toolchain (recommended for a long campaign; the `--fuzz-dir` flag has not been checked against the installed cargo-fuzz version here, VERIFY): `cargo install cargo-fuzz --locked`, then from the repository root `cargo +nightly fuzz run --fuzz-dir core/fuzz envelope_decode`.
 
@@ -42,3 +42,9 @@ $CARGO_TARGET_DIR/x86_64-unknown-linux-gnu/release/envelope_decode -max_total_ti
 ```
 Valid seed inputs matter: canonical parsers reject random bytes at the first signature check, so generate seeds from a real handshake and conversation. A crash is written as `crash-<hash>` in the working directory.
 Supply-chain checks for the fuzz crate: `node tools/check-dep-age.mjs` (covers both lockfiles) and `cargo deny --manifest-path core/fuzz/Cargo.toml check`.
+
+## Disk space
+A full debug workspace build is large. The dev profile uses line-table debug info to keep it small; `cargo clean` removes everything regenerable (the repository, vectors and docs are never in `target`). Delete old fuzz target directories when finished.
+
+## Security advisories
+`cargo deny check` fails the gate when RustSec publishes an advisory against a locked crate. Read the advisory, decide, and record it in DECISIONS.md. The one current exception is RUSTSEC-2026-0620 (see D-38) and has a removal condition in deny.toml.

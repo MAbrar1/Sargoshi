@@ -51,3 +51,10 @@ path = "fuzz_targets/session_decrypt_framed.rs"
 test = false
 doc = false
 bench = false
+
+[[bin]]
+name = "helpers_decode"
+path = "fuzz_targets/helpers_decode.rs"
+test = false
+doc = false
+bench = false

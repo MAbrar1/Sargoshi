@@ -37,6 +37,8 @@ sg-ratchet = { path = "core/crates/sg-ratchet" }
 
 [workspace.lints.rust]
 missing_docs = "warn"
+# The backend selector cfg of curve25519-dalek, so sg-crypto may test for it (see the guard there).
+unexpected_cfgs = { level = "warn", check-cfg = ['cfg(curve25519_dalek_backend, values("serial", "fiat", "simd", "avx512", "unstable_avx512"))'] }
 unused_must_use = "deny"
 
 [workspace.lints.clippy]
@@ -54,3 +56,8 @@ print_stderr = "deny"
 # property and known-answer tests run in seconds instead of minutes.
 [profile.dev.package."*"]
 opt-level = 2
+
+# Line tables keep panic backtraces readable while shrinking test binaries (full debug info made
+# the target directory several gigabytes).
+[profile.dev]
+debug = "line-tables-only"

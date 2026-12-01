@@ -3,6 +3,14 @@ all-features = true
 
 [advisories]
 yanked = "deny"
+# RUSTSEC-2026-0620: scalar multiplication bug in the AVX-512 backend of curve25519-dalek 5.0.0.
+# Sargoshi cannot compile that backend (a compile_error guard in sg-crypto refuses the AVX-512
+# target features and cfg flags), Android targets are ARM, and x25519 is stated to be unaffected.
+# The fix, 5.1.0, is younger than the 14-day dependency rule. REMOVE THIS IGNORE when 5.1.0 is
+# adopted (not before 13 Dec 2026). See DECISIONS D-38.
+ignore = [
+  { id = "RUSTSEC-2026-0620", reason = "AVX-512 backend cannot be compiled in (guard in sg-crypto); upgrade to 5.1.0 after the 14-day rule, see D-38" },
+]
 
 [licenses]
 allow = [

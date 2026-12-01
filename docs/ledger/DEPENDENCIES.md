@@ -56,3 +56,4 @@ Toolchain versions are recorded by P00 from the real machine. Every library is a
 - `arrayvec` 0.7.9 (published 28 Nov 2026) had been resolved as a transitive dependency and was downgraded to 0.7.8.
 - The tool now has a `--fix` mode (`node tools/check-dep-age.mjs --fix`) that downgrades any too-new crate to the newest compatible release that is old enough.
 - The OWASP Argon2id minimum was checked against the published OWASP Password Storage Cheat Sheet on 29 Nov 2026: 19 MiB of memory, 2 iterations, 1 degree of parallelism.
+- 1 Dec 2026: `cargo deny` reported RUSTSEC-2026-0620 against curve25519-dalek 5.0.0 (the version pinned above, used directly and through ed25519-dalek and x25519-dalek). Handled by DECISIONS D-38: the vulnerable backend is refused at compile time, the advisory is ignored with a removal condition, and the upgrade to 5.1.0 or later is due once that release is 14 days old (13 Dec 2026).

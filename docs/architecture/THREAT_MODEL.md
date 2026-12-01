@@ -30,7 +30,7 @@ Message plaintext; long-term identity keys; per-device prekeys and ratchet state
 - Forward secrecy per message: a message key is derived once, used once and deleted; chain keys only move forward.
 - Post-compromise security: after a key compromise, the session heals once both sides have exchanged a message in each direction (a new Diffie-Hellman ratchet round), as long as the attacker does not keep stealing keys.
 - Forged, corrupted, replayed or reordered messages cannot corrupt a session or advance its state, and a hostile header costs a bounded amount of work (limits are checked before any key is derived).
-- Session state blobs are parsed strictly; the parsers and the decrypt path were fuzzed (about 25 million executions, no crash).
+- Session state blobs are parsed strictly; the parsers and the decrypt path were fuzzed (about 25.7 million executions, no crash).
 
 ## 3d. What B5 adds
 - Safety numbers let two people detect a person-in-the-middle on first contact by comparing 60 digits or scanning a code; the number changes when either identity key changes.
@@ -39,6 +39,7 @@ Message plaintext; long-term identity keys; per-device prekeys and ratchet state
 - PINs and passphrases go through Argon2id at no less than the OWASP minimum, with parameters validated on every use and bounded above, so a corrupted blob cannot exhaust memory.
 
 ## 4. Known limits (stated now so nobody assumes otherwise)
+- Builds that enable the AVX-512 backend of curve25519-dalek are refused at compile time (RUSTSEC-2026-0620, DECISIONS D-38); the advisory is ignored in deny.toml until the patched 5.1.0 passes the 14-day rule, so any x86_64 build must not use `-C target-cpu=native` on an AVX-512 machine.
 - A safety number only helps if people actually compare it; the app should make that easy and show when it changes.
 - Padding hides length only inside a 160-byte block: longer messages still reveal their approximate size.
 - A 6-digit PIN has only a million possibilities. Its protection depends on the hardware-entangled key it is combined with; if that key is ever extracted, a PIN falls quickly even under Argon2id. A passphrase is much stronger and should be recommended.
