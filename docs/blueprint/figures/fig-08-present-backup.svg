@@ -1,0 +1,180 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1240 960" width="1240" height="960" role="img"><defs><linearGradient id="f8-dawn" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#C2410C"/><stop offset=".5" stop-color="#BE185D"/><stop offset="1" stop-color="#6D28D9"/></linearGradient>
+<linearGradient id="f8-bub" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#C2410C"/><stop offset="1" stop-color="#BE185D"/></linearGradient>
+<linearGradient id="f8-vault" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4A3FD6"/><stop offset="1" stop-color="#2B2397"/></linearGradient>
+<clipPath id="f8-c1"><rect x="0" y="0" width="360" height="740" rx="36"/></clipPath>
+<clipPath id="f8-c2"><rect x="0" y="0" width="360" height="740" rx="36"/></clipPath>
+<clipPath id="f8-c3"><rect x="0" y="0" width="360" height="740" rx="36"/></clipPath></defs><rect width="1240" height="960" fill="#0E0E18"/>
+<text x="40.0" y="56.0" font-family="'Plus Jakarta Sans','Inter',sans-serif" font-size="30" font-weight="800" fill="#FFFFFF" text-anchor="start">Presenting, calls and backup</text>
+<text x="40.0" y="86.0" font-family="'Inter',sans-serif" font-size="15" font-weight="400" fill="#B9B4C9" text-anchor="start">Six sources with reasons, a red sharing bar with Pause and Stop, and a backup readiness score</text>
+<rect x="40.0" y="100.0" width="64.0" height="4.0" rx="2" fill="url(#f8-dawn)"/>
+<g transform="translate(40 140) scale(1.0)">
+<rect x="-8.0" y="-8.0" width="376.0" height="756.0" rx="44" fill="#1B1B2A" stroke="#34344A" stroke-width="2"/>
+<g clip-path="url(#f8-c1)">
+<rect x="0.0" y="0.0" width="360.0" height="740.0" rx="0" fill="#0B0D1A"/>
+<rect x="0.0" y="0.0" width="0.0" height="0.0" rx="0" fill="#0B0D1A"/>
+<text x="24.0" y="28.0" font-family="'Inter',sans-serif" font-size="13" font-weight="600" fill="#EDEBFF" text-anchor="start">9:41</text>
+<g transform="translate(276.0 15.0) scale(0.05859)" fill="#EDEBFF"><path d="M168,72V200a8,8,0,0,1-16,0V72a8,8,0,0,1,16,0Zm32-48a8,8,0,0,0-8,8V200a8,8,0,0,0,16,0V32A8,8,0,0,0,200,24Zm-80,80a8,8,0,0,0-8,8v88a8,8,0,0,0,16,0V112A8,8,0,0,0,120,104ZM80,144a8,8,0,0,0-8,8v48a8,8,0,0,0,16,0V152A8,8,0,0,0,80,144ZM40,184a8,8,0,0,0-8,8v8a8,8,0,0,0,16,0v-8A8,8,0,0,0,40,184Z"/></g>
+<g transform="translate(296.0 15.0) scale(0.05859)" fill="#EDEBFF"><path d="M140,204a12,12,0,1,1-12-12A12,12,0,0,1,140,204ZM237.08,87A172,172,0,0,0,18.92,87,8,8,0,0,0,29.08,99.37a156,156,0,0,1,197.84,0A8,8,0,0,0,237.08,87ZM205,122.77a124,124,0,0,0-153.94,0A8,8,0,0,0,61,135.31a108,108,0,0,1,134.06,0,8,8,0,0,0,11.24-1.3A8,8,0,0,0,205,122.77Zm-32.26,35.76a76.05,76.05,0,0,0-89.42,0,8,8,0,0,0,9.42,12.94,60,60,0,0,1,70.58,0,8,8,0,1,0,9.42-12.94Z"/></g>
+<g transform="translate(316.0 14.0) scale(0.07031)" fill="#EDEBFF"><path d="M200,56H32A24,24,0,0,0,8,80v96a24,24,0,0,0,24,24H200a24,24,0,0,0,24-24V80A24,24,0,0,0,200,56Zm8,120a8,8,0,0,1-8,8H32a8,8,0,0,1-8-8V80a8,8,0,0,1,8-8H200a8,8,0,0,1,8,8ZM192,96v64a8,8,0,0,1-8,8H48a8,8,0,0,1-8-8V96a8,8,0,0,1,8-8H184A8,8,0,0,1,192,96Zm64,0v64a8,8,0,0,1-16,0V96a8,8,0,0,1,16,0Z"/></g>
+<rect x="0.0" y="0.0" width="360.0" height="740.0" rx="0" fill="#000" opacity="0"/>
+<circle cx="70.0" cy="150.0" r="38" fill="#B45309"/>
+<text x="70.0" y="163.7" font-family="'Plus Jakarta Sans','Inter',sans-serif" font-size="34" font-weight="700" fill="#FFFFFF" text-anchor="middle">A</text>
+<circle cx="180.0" cy="170.0" r="38" fill="#BE185D"/>
+<text x="180.0" y="183.7" font-family="'Plus Jakarta Sans','Inter',sans-serif" font-size="34" font-weight="700" fill="#FFFFFF" text-anchor="middle">B</text>
+<circle cx="290.0" cy="150.0" r="38" fill="#6D28D9"/>
+<text x="290.0" y="163.7" font-family="'Plus Jakarta Sans','Inter',sans-serif" font-size="34" font-weight="700" fill="#FFFFFF" text-anchor="middle">Z</text>
+<rect x="0.0" y="0.0" width="360.0" height="740.0" rx="0" fill="#000" opacity="0.55"/>
+<rect x="0.0" y="250.0" width="360.0" height="490.0" rx="28" fill="#2A3060"/>
+<rect x="150.0" y="260.0" width="60.0" height="5.0" rx="3" fill="#A7A9C7" opacity="0.6"/>
+<text x="24.0" y="304.0" font-family="'Plus Jakarta Sans','Inter',sans-serif" font-size="20" font-weight="700" fill="#EDEBFF" text-anchor="start">Present to this call</text>
+<rect x="24.0" y="326.0" width="100.0" height="86.0" rx="16" fill="#20254A"/>
+<g transform="translate(62.0 340.0) scale(0.10156)" fill="#F073A1"><path d="M176,16H80A24,24,0,0,0,56,40V216a24,24,0,0,0,24,24h96a24,24,0,0,0,24-24V40A24,24,0,0,0,176,16ZM72,64H184V192H72Zm8-32h96a8,8,0,0,1,8,8v8H72V40A8,8,0,0,1,80,32Zm96,192H80a8,8,0,0,1-8-8v-8H184v8A8,8,0,0,1,176,224Z"/></g>
+<text x="74.0" y="394.0" font-family="'Inter',sans-serif" font-size="12.5" font-weight="600" fill="#EDEBFF" text-anchor="middle">Screen</text>
+<rect x="132.0" y="326.0" width="100.0" height="86.0" rx="16" fill="#20254A"/>
+<g transform="translate(170.0 340.0) scale(0.10156)" fill="#F073A1"><path d="M216,40H40A16,16,0,0,0,24,56V200a16,16,0,0,0,16,16H216a16,16,0,0,0,16-16V56A16,16,0,0,0,216,40Zm0,160H40V56H216V200ZM80,84A12,12,0,1,1,68,72,12,12,0,0,1,80,84Zm40,0a12,12,0,1,1-12-12A12,12,0,0,1,120,84Z"/></g>
+<text x="182.0" y="394.0" font-family="'Inter',sans-serif" font-size="12.5" font-weight="600" fill="#EDEBFF" text-anchor="middle">One app</text>
+<rect x="240.0" y="326.0" width="100.0" height="86.0" rx="16" fill="#20254A"/>
+<g transform="translate(278.0 340.0) scale(0.10156)" fill="#F073A1"><path d="M216,40H40A16,16,0,0,0,24,56V200a16,16,0,0,0,16,16H216a16,16,0,0,0,16-16V56A16,16,0,0,0,216,40Zm0,16V158.75l-26.07-26.06a16,16,0,0,0-22.63,0l-20,20-44-44a16,16,0,0,0-22.62,0L40,149.37V56ZM40,172l52-52,80,80H40Zm176,28H194.63l-36-36,20-20L216,181.38V200ZM144,100a12,12,0,1,1,12,12A12,12,0,0,1,144,100Z"/></g>
+<text x="290.0" y="394.0" font-family="'Inter',sans-serif" font-size="12.5" font-weight="600" fill="#EDEBFF" text-anchor="middle">Photo</text>
+<rect x="24.0" y="422.0" width="100.0" height="86.0" rx="16" fill="#20254A"/>
+<g transform="translate(62.0 436.0) scale(0.10156)" fill="#F073A1"><path d="M224,152a8,8,0,0,1-8,8H192v16h16a8,8,0,0,1,0,16H192v16a8,8,0,0,1-16,0V152a8,8,0,0,1,8-8h32A8,8,0,0,1,224,152ZM92,172a28,28,0,0,1-28,28H56v8a8,8,0,0,1-16,0V152a8,8,0,0,1,8-8H64A28,28,0,0,1,92,172Zm-16,0a12,12,0,0,0-12-12H56v24h8A12,12,0,0,0,76,172Zm88,8a36,36,0,0,1-36,36H112a8,8,0,0,1-8-8V152a8,8,0,0,1,8-8h16A36,36,0,0,1,164,180Zm-16,0a20,20,0,0,0-20-20h-8v40h8A20,20,0,0,0,148,180ZM40,112V40A16,16,0,0,1,56,24h96a8,8,0,0,1,5.66,2.34l56,56A8,8,0,0,1,216,88v24a8,8,0,0,1-16,0V96H152a8,8,0,0,1-8-8V40H56v72a8,8,0,0,1-16,0ZM160,80h28.69L160,51.31Z"/></g>
+<text x="74.0" y="490.0" font-family="'Inter',sans-serif" font-size="12.5" font-weight="600" fill="#EDEBFF" text-anchor="middle">Document</text>
+<rect x="132.0" y="422.0" width="100.0" height="86.0" rx="16" fill="#20254A"/>
+<g transform="translate(170.0 436.0) scale(0.10156)" fill="#F073A1"><path d="M216,40H136V24a8,8,0,0,0-16,0V40H40A16,16,0,0,0,24,56V176a16,16,0,0,0,16,16H79.36L57.75,219a8,8,0,0,0,12.5,10l29.59-37h56.32l29.59,37a8,8,0,1,0,12.5-10l-21.61-27H216a16,16,0,0,0,16-16V56A16,16,0,0,0,216,40Zm0,136H40V56H216V176ZM104,120v24a8,8,0,0,1-16,0V120a8,8,0,0,1,16,0Zm32-16v40a8,8,0,0,1-16,0V104a8,8,0,0,1,16,0Zm32-16v56a8,8,0,0,1-16,0V88a8,8,0,0,1,16,0Z"/></g>
+<text x="182.0" y="490.0" font-family="'Inter',sans-serif" font-size="12.5" font-weight="600" fill="#EDEBFF" text-anchor="middle">Slides</text>
+<rect x="240.0" y="422.0" width="100.0" height="86.0" rx="16" fill="#20254A"/>
+<g transform="translate(278.0 436.0) scale(0.10156)" fill="#F073A1"><path d="M164.44,105.34l-48-32A8,8,0,0,0,104,80v64a8,8,0,0,0,12.44,6.66l48-32a8,8,0,0,0,0-13.32ZM120,129.05V95l25.58,17ZM216,40H40A16,16,0,0,0,24,56V168a16,16,0,0,0,16,16H216a16,16,0,0,0,16-16V56A16,16,0,0,0,216,40Zm0,128H40V56H216V168Zm16,40a8,8,0,0,1-8,8H32a8,8,0,0,1,0-16H224A8,8,0,0,1,232,208Z"/></g>
+<text x="290.0" y="490.0" font-family="'Inter',sans-serif" font-size="12.5" font-weight="600" fill="#EDEBFF" text-anchor="middle">Video</text>
+<g transform="translate(24.0 528.0) scale(0.06250)" fill="#A7A9C7"><path d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm0,192a88,88,0,1,1,88-88A88.1,88.1,0,0,1,128,216Zm16-40a8,8,0,0,1-8,8,16,16,0,0,1-16-16V128a8,8,0,0,1,0-16,16,16,0,0,1,16,16v40A8,8,0,0,1,144,176ZM112,84a12,12,0,1,1,12,12A12,12,0,0,1,112,84Z"/></g>
+<text x="46.0" y="541.0" font-family="'Inter',sans-serif" font-size="12" font-weight="400" fill="#A7A9C7" text-anchor="start">Audio sharing needs Android 10 or later</text>
+<text x="24.0" y="586.0" font-family="'Inter',sans-serif" font-size="14" font-weight="400" fill="#EDEBFF" text-anchor="start">Hide notifications while sharing</text>
+<rect x="284.0" y="568.0" width="48.0" height="28.0" rx="14" fill="#F073A1"/>
+<circle cx="320.0" cy="582.0" r="11" fill="#FFFFFF"/>
+<text x="24.0" y="634.0" font-family="'Inter',sans-serif" font-size="14" font-weight="400" fill="#EDEBFF" text-anchor="start">Share device audio</text>
+<rect x="284.0" y="616.0" width="48.0" height="28.0" rx="14" fill="#20254A"/>
+<circle cx="296.0" cy="630.0" r="11" fill="#FFFFFF"/>
+<rect x="24.0" y="662.0" width="312.0" height="50.0" rx="14" fill="url(#f8-dawn)"/>
+<text x="180.0" y="692.0" font-family="'Plus Jakarta Sans','Inter',sans-serif" font-size="15" font-weight="700" fill="#FFFFFF" text-anchor="middle">Start presenting</text>
+</g>
+<rect x="142.0" y="8.0" width="76.0" height="6.0" rx="3" fill="#000" opacity="0.55"/>
+</g>
+<text x="220.0" y="918.0" font-family="'Plus Jakarta Sans','Inter',sans-serif" font-size="15" font-weight="600" fill="#F3EEF8" text-anchor="middle">Present sheet</text>
+<g transform="translate(440 140) scale(1.0)">
+<rect x="-8.0" y="-8.0" width="376.0" height="756.0" rx="44" fill="#1B1B2A" stroke="#34344A" stroke-width="2"/>
+<g clip-path="url(#f8-c2)">
+<rect x="0.0" y="0.0" width="360.0" height="740.0" rx="0" fill="#0B0D1A"/>
+<rect x="0.0" y="0.0" width="0.0" height="0.0" rx="0" fill="#0B0D1A"/>
+<text x="24.0" y="28.0" font-family="'Inter',sans-serif" font-size="13" font-weight="600" fill="#EDEBFF" text-anchor="start">9:41</text>
+<g transform="translate(276.0 15.0) scale(0.05859)" fill="#EDEBFF"><path d="M168,72V200a8,8,0,0,1-16,0V72a8,8,0,0,1,16,0Zm32-48a8,8,0,0,0-8,8V200a8,8,0,0,0,16,0V32A8,8,0,0,0,200,24Zm-80,80a8,8,0,0,0-8,8v88a8,8,0,0,0,16,0V112A8,8,0,0,0,120,104ZM80,144a8,8,0,0,0-8,8v48a8,8,0,0,0,16,0V152A8,8,0,0,0,80,144ZM40,184a8,8,0,0,0-8,8v8a8,8,0,0,0,16,0v-8A8,8,0,0,0,40,184Z"/></g>
+<g transform="translate(296.0 15.0) scale(0.05859)" fill="#EDEBFF"><path d="M140,204a12,12,0,1,1-12-12A12,12,0,0,1,140,204ZM237.08,87A172,172,0,0,0,18.92,87,8,8,0,0,0,29.08,99.37a156,156,0,0,1,197.84,0A8,8,0,0,0,237.08,87ZM205,122.77a124,124,0,0,0-153.94,0A8,8,0,0,0,61,135.31a108,108,0,0,1,134.06,0,8,8,0,0,0,11.24-1.3A8,8,0,0,0,205,122.77Zm-32.26,35.76a76.05,76.05,0,0,0-89.42,0,8,8,0,0,0,9.42,12.94,60,60,0,0,1,70.58,0,8,8,0,1,0,9.42-12.94Z"/></g>
+<g transform="translate(316.0 14.0) scale(0.07031)" fill="#EDEBFF"><path d="M200,56H32A24,24,0,0,0,8,80v96a24,24,0,0,0,24,24H200a24,24,0,0,0,24-24V80A24,24,0,0,0,200,56Zm8,120a8,8,0,0,1-8,8H32a8,8,0,0,1-8-8V80a8,8,0,0,1,8-8H200a8,8,0,0,1,8,8ZM192,96v64a8,8,0,0,1-8,8H48a8,8,0,0,1-8-8V96a8,8,0,0,1,8-8H184A8,8,0,0,1,192,96Zm64,0v64a8,8,0,0,1-16,0V96a8,8,0,0,1,16,0Z"/></g>
+<rect x="0.0" y="40.0" width="360.0" height="30.0" rx="0" fill="#DC2626"/>
+<g transform="translate(16.0 46.0) scale(0.07031)" fill="#FFFFFF"><path d="M168,128a40,40,0,1,1-40-40A40,40,0,0,1,168,128Zm40,0a79.74,79.74,0,0,0-20.37-53.33,8,8,0,1,0-11.92,10.67,64,64,0,0,1,0,85.33,8,8,0,0,0,11.92,10.67A79.79,79.79,0,0,0,208,128ZM80.29,85.34A8,8,0,1,0,68.37,74.67a79.94,79.94,0,0,0,0,106.67,8,8,0,0,0,11.92-10.67,63.95,63.95,0,0,1,0-85.33Zm158.28-4A119.48,119.48,0,0,0,213.71,44a8,8,0,1,0-11.42,11.2,103.9,103.9,0,0,1,0,145.56A8,8,0,1,0,213.71,212,120.12,120.12,0,0,0,238.57,81.29ZM32.17,168.48A103.9,103.9,0,0,1,53.71,55.22,8,8,0,1,0,42.29,44a119.87,119.87,0,0,0,0,168,8,8,0,1,0,11.42-11.2A103.61,103.61,0,0,1,32.17,168.48Z"/></g>
+<text x="42.0" y="61.0" font-family="'Inter',sans-serif" font-size="12.5" font-weight="700" fill="#FFFFFF" text-anchor="start">You are sharing your screen</text>
+<text x="344.0" y="61.0" font-family="'Inter',sans-serif" font-size="12.5" font-weight="700" fill="#FFFFFF" text-anchor="end">Pause  ·  Stop</text>
+<g transform="translate(0 30)">
+<rect x="12.0" y="44.0" width="336.0" height="300.0" rx="18" fill="#161A33"/>
+<rect x="28.0" y="62.0" width="304.0" height="44.0" rx="8" fill="#2A3060"/>
+<text x="40.0" y="90.0" font-family="'Inter',sans-serif" font-size="15" font-weight="600" fill="#EDEBFF" text-anchor="start">Q4 review.pdf</text>
+<rect x="28.0" y="124.0" width="273.6" height="12.0" rx="6" fill="#20254A"/>
+<rect x="28.0" y="148.0" width="212.8" height="12.0" rx="6" fill="#20254A"/>
+<rect x="28.0" y="172.0" width="152.0" height="12.0" rx="6" fill="#20254A"/>
+<rect x="28.0" y="196.0" width="273.6" height="12.0" rx="6" fill="#20254A"/>
+<rect x="28.0" y="220.0" width="212.8" height="12.0" rx="6" fill="#20254A"/>
+<rect x="28.0" y="244.0" width="152.0" height="12.0" rx="6" fill="#20254A"/>
+<rect x="28.0" y="280.0" width="120.0" height="44.0" rx="10" fill="#F073A1" opacity="0.4"/>
+<text x="88.0" y="307.0" font-family="'Inter',sans-serif" font-size="12.5" font-weight="600" fill="#EDEBFF" text-anchor="middle">Page 3 of 12</text>
+<rect x="12.0" y="360.0" width="108.0" height="100.0" rx="14" fill="#20254A"/>
+<circle cx="66.0" cy="400.0" r="24" fill="#B45309"/>
+<text x="66.0" y="408.6" font-family="'Plus Jakarta Sans','Inter',sans-serif" font-size="21" font-weight="700" fill="#FFFFFF" text-anchor="middle">A</text>
+<text x="66.0" y="448.0" font-family="'Inter',sans-serif" font-size="12" font-weight="600" fill="#EDEBFF" text-anchor="middle">Ayesha</text>
+<rect x="126.0" y="360.0" width="108.0" height="100.0" rx="14" fill="#20254A"/>
+<circle cx="180.0" cy="400.0" r="24" fill="#BE185D"/>
+<text x="180.0" y="408.6" font-family="'Plus Jakarta Sans','Inter',sans-serif" font-size="21" font-weight="700" fill="#FFFFFF" text-anchor="middle">B</text>
+<text x="180.0" y="448.0" font-family="'Inter',sans-serif" font-size="12" font-weight="600" fill="#EDEBFF" text-anchor="middle">Bilal</text>
+<rect x="240.0" y="360.0" width="108.0" height="100.0" rx="14" fill="#20254A"/>
+<circle cx="294.0" cy="400.0" r="24" fill="#6D28D9"/>
+<text x="294.0" y="408.6" font-family="'Plus Jakarta Sans','Inter',sans-serif" font-size="21" font-weight="700" fill="#FFFFFF" text-anchor="middle">Z</text>
+<text x="294.0" y="448.0" font-family="'Inter',sans-serif" font-size="12" font-weight="600" fill="#EDEBFF" text-anchor="middle">You</text>
+<rect x="12.0" y="476.0" width="106.0" height="28.0" rx="14" fill="#4ADE9C" opacity="0.18"/>
+<text x="65.0" y="495.0" font-family="'Inter',sans-serif" font-size="12" font-weight="600" fill="#4ADE9C" text-anchor="middle">Excellent</text>
+<rect x="126.0" y="476.0" width="120.0" height="28.0" rx="14" fill="#FFC857" opacity="0.18"/>
+<text x="186.0" y="495.0" font-family="'Inter',sans-serif" font-size="12" font-weight="600" fill="#FFC857" text-anchor="middle">Bilal: weak signal</text>
+<rect x="20.0" y="540.0" width="320.0" height="150.0" rx="28" fill="#161A33"/>
+<circle cx="52.0" cy="615.0" r="27" fill="#2A3060"/>
+<g transform="translate(39.0 602.0) scale(0.10156)" fill="#EDEBFF"><path d="M128,176a48.05,48.05,0,0,0,48-48V64a48,48,0,0,0-96,0v64A48.05,48.05,0,0,0,128,176ZM96,64a32,32,0,0,1,64,0v64a32,32,0,0,1-64,0Zm40,143.6V240a8,8,0,0,1-16,0V207.6A80.11,80.11,0,0,1,48,128a8,8,0,0,1,16,0,64,64,0,0,0,128,0,8,8,0,0,1,16,0A80.11,80.11,0,0,1,136,207.6Z"/></g>
+<circle cx="116.0" cy="615.0" r="27" fill="#2A3060"/>
+<g transform="translate(103.0 602.0) scale(0.10156)" fill="#EDEBFF"><path d="M251.77,73a8,8,0,0,0-8.21.39L208,97.05V72a16,16,0,0,0-16-16H32A16,16,0,0,0,16,72V184a16,16,0,0,0,16,16H192a16,16,0,0,0,16-16V159l35.56,23.71A8,8,0,0,0,248,184a8,8,0,0,0,8-8V80A8,8,0,0,0,251.77,73ZM192,184H32V72H192V184Zm48-22.95-32-21.33V116.28L240,95Z"/></g>
+<circle cx="180.0" cy="615.0" r="27" fill="#F073A1"/>
+<g transform="translate(167.0 602.0) scale(0.10156)" fill="#FFFFFF"><path d="M168,224a8,8,0,0,1-8,8H96a8,8,0,0,1,0-16h64A8,8,0,0,1,168,224ZM232,64V176a24,24,0,0,1-24,24H48a24,24,0,0,1-24-24V64A24,24,0,0,1,48,40H208A24,24,0,0,1,232,64Zm-74.34,42.34-24-24a8,8,0,0,0-11.32,0l-24,24a8,8,0,0,0,11.32,11.32L120,107.31V152a8,8,0,0,0,16,0V107.31l10.34,10.35a8,8,0,0,0,11.32-11.32Z"/></g>
+<circle cx="244.0" cy="615.0" r="27" fill="#2A3060"/>
+<g transform="translate(231.0 602.0) scale(0.10156)" fill="#EDEBFF"><path d="M128,24A104,104,0,0,0,36.18,176.88L24.83,210.93a16,16,0,0,0,20.24,20.24l34.05-11.35A104,104,0,1,0,128,24Zm0,192a87.87,87.87,0,0,1-44.06-11.81,8,8,0,0,0-6.54-.67L40,216,52.47,178.6a8,8,0,0,0-.66-6.54A88,88,0,1,1,128,216Z"/></g>
+<circle cx="308.0" cy="615.0" r="27" fill="#DC2626"/>
+<g transform="translate(295.0 602.0) scale(0.10156)" fill="#FFFFFF"><path d="M236.28,161.84a16,16,0,0,1-18.38,5.06l-49-17.39-.29-.11a16,16,0,0,1-9.72-11.59l-6.21-29.75h0a76.52,76.52,0,0,0-49.68.11l-5.9,29.52a16,16,0,0,1-9.75,11.73l-.29.11-49,17.37A15.8,15.8,0,0,1,32.35,168a16,16,0,0,1-12.63-6.14c-17.23-22.22-15.3-51.71,4.69-71.71,56.15-56.17,151-56.17,207.18,0h0C251.58,110.13,253.51,139.62,236.28,161.84ZM216,192H40a8,8,0,0,0,0,16H216a8,8,0,0,0,0-16Z"/></g>
+<text x="180.0" y="672.0" font-family="'Inter',sans-serif" font-size="12" font-weight="400" fill="#A7A9C7" text-anchor="middle">Captions on this phone  ·  Quality auto</text>
+</g>
+</g>
+<rect x="142.0" y="8.0" width="76.0" height="6.0" rx="3" fill="#000" opacity="0.55"/>
+</g>
+<text x="620.0" y="918.0" font-family="'Plus Jakarta Sans','Inter',sans-serif" font-size="15" font-weight="600" fill="#F3EEF8" text-anchor="middle">Call with presenting</text>
+<g transform="translate(840 140) scale(1.0)">
+<rect x="-8.0" y="-8.0" width="376.0" height="756.0" rx="44" fill="#1B1B2A" stroke="#34344A" stroke-width="2"/>
+<g clip-path="url(#f8-c3)">
+<rect x="0.0" y="0.0" width="360.0" height="740.0" rx="0" fill="#0B0D1A"/>
+<rect x="0.0" y="0.0" width="0.0" height="0.0" rx="0" fill="#0B0D1A"/>
+<text x="24.0" y="28.0" font-family="'Inter',sans-serif" font-size="13" font-weight="600" fill="#EDEBFF" text-anchor="start">9:41</text>
+<g transform="translate(276.0 15.0) scale(0.05859)" fill="#EDEBFF"><path d="M168,72V200a8,8,0,0,1-16,0V72a8,8,0,0,1,16,0Zm32-48a8,8,0,0,0-8,8V200a8,8,0,0,0,16,0V32A8,8,0,0,0,200,24Zm-80,80a8,8,0,0,0-8,8v88a8,8,0,0,0,16,0V112A8,8,0,0,0,120,104ZM80,144a8,8,0,0,0-8,8v48a8,8,0,0,0,16,0V152A8,8,0,0,0,80,144ZM40,184a8,8,0,0,0-8,8v8a8,8,0,0,0,16,0v-8A8,8,0,0,0,40,184Z"/></g>
+<g transform="translate(296.0 15.0) scale(0.05859)" fill="#EDEBFF"><path d="M140,204a12,12,0,1,1-12-12A12,12,0,0,1,140,204ZM237.08,87A172,172,0,0,0,18.92,87,8,8,0,0,0,29.08,99.37a156,156,0,0,1,197.84,0A8,8,0,0,0,237.08,87ZM205,122.77a124,124,0,0,0-153.94,0A8,8,0,0,0,61,135.31a108,108,0,0,1,134.06,0,8,8,0,0,0,11.24-1.3A8,8,0,0,0,205,122.77Zm-32.26,35.76a76.05,76.05,0,0,0-89.42,0,8,8,0,0,0,9.42,12.94,60,60,0,0,1,70.58,0,8,8,0,1,0,9.42-12.94Z"/></g>
+<g transform="translate(316.0 14.0) scale(0.07031)" fill="#EDEBFF"><path d="M200,56H32A24,24,0,0,0,8,80v96a24,24,0,0,0,24,24H200a24,24,0,0,0,24-24V80A24,24,0,0,0,200,56Zm8,120a8,8,0,0,1-8,8H32a8,8,0,0,1-8-8V80a8,8,0,0,1,8-8H200a8,8,0,0,1,8,8ZM192,96v64a8,8,0,0,1-8,8H48a8,8,0,0,1-8-8V96a8,8,0,0,1,8-8H184A8,8,0,0,1,192,96Zm64,0v64a8,8,0,0,1-16,0V96a8,8,0,0,1,16,0Z"/></g>
+<g transform="translate(12.0 52.0) scale(0.09375)" fill="#EDEBFF"><path d="M224,128a8,8,0,0,1-8,8H59.31l58.35,58.34a8,8,0,0,1-11.32,11.32l-72-72a8,8,0,0,1,0-11.32l72-72a8,8,0,0,1,11.32,11.32L59.31,120H216A8,8,0,0,1,224,128Z"/></g>
+<text x="52.0" y="72.0" font-family="'Plus Jakarta Sans','Inter',sans-serif" font-size="22" font-weight="800" fill="#EDEBFF" text-anchor="start">Backup</text>
+<rect x="16.0" y="96.0" width="328.0" height="164.0" rx="20" fill="#161A33"/>
+<circle cx="82" cy="162" r="38" fill="none" stroke="#2A3060" stroke-width="10"/>
+<circle cx="82" cy="162" r="38" fill="none" stroke="#4ADE9C" stroke-width="10" stroke-dasharray="219.7 999" transform="rotate(-90 82 162)" stroke-linecap="round"/>
+<text x="82.0" y="169.0" font-family="'Plus Jakarta Sans','Inter',sans-serif" font-size="22" font-weight="800" fill="#EDEBFF" text-anchor="middle">92</text>
+<text x="144.0" y="138.0" font-family="'Plus Jakarta Sans','Inter',sans-serif" font-size="15" font-weight="700" fill="#EDEBFF" text-anchor="start">Backup readiness</text>
+<text x="144.0" y="160.0" font-family="'Inter',sans-serif" font-size="12.5" font-weight="400" fill="#A7A9C7" text-anchor="start">Last restore test: 9 days ago</text>
+<text x="144.0" y="180.0" font-family="'Inter',sans-serif" font-size="12.5" font-weight="600" fill="#4ADE9C" text-anchor="start">Recovery key saved</text>
+<rect x="32.0" y="204.0" width="296.0" height="40.0" rx="14" fill="#20254A"/>
+<text x="180.0" y="229.0" font-family="'Plus Jakarta Sans','Inter',sans-serif" font-size="15" font-weight="700" fill="#EDEBFF" text-anchor="middle">Test restore now</text>
+<text x="16.0" y="288.0" font-family="'Inter',sans-serif" font-size="11.5" font-weight="700" fill="#A7A9C7" text-anchor="start">DESTINATIONS</text>
+<rect x="16.0" y="298.0" width="328.0" height="52.0" rx="14" fill="#161A33"/>
+<g transform="translate(28.0 312.0) scale(0.09375)" fill="#F073A1"><path d="M176,16H80A24,24,0,0,0,56,40V216a24,24,0,0,0,24,24h96a24,24,0,0,0,24-24V40A24,24,0,0,0,176,16ZM72,64H184V192H72Zm8-32h96a8,8,0,0,1,8,8v8H72V40A8,8,0,0,1,80,32Zm96,192H80a8,8,0,0,1-8-8v-8H184v8A8,8,0,0,1,176,224Z"/></g>
+<text x="64.0" y="321.0" font-family="'Inter',sans-serif" font-size="14.5" font-weight="600" fill="#EDEBFF" text-anchor="start">This phone</text>
+<text x="64.0" y="340.0" font-family="'Inter',sans-serif" font-size="12" font-weight="400" fill="#A7A9C7" text-anchor="start">Encrypted local copy</text>
+<rect x="16.0" y="358.0" width="328.0" height="52.0" rx="14" fill="#161A33"/>
+<g transform="translate(28.0 372.0) scale(0.09375)" fill="#F073A1"><path d="M208,136H48a16,16,0,0,0-16,16v48a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V152A16,16,0,0,0,208,136Zm0,64H48V152H208v48Zm0-160H48A16,16,0,0,0,32,56v48a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V56A16,16,0,0,0,208,40Zm0,64H48V56H208v48ZM192,80a12,12,0,1,1-12-12A12,12,0,0,1,192,80Zm0,96a12,12,0,1,1-12-12A12,12,0,0,1,192,176Z"/></g>
+<text x="64.0" y="381.0" font-family="'Inter',sans-serif" font-size="14.5" font-weight="600" fill="#EDEBFF" text-anchor="start">Your folder or SD card</text>
+<text x="64.0" y="400.0" font-family="'Inter',sans-serif" font-size="12" font-weight="400" fill="#A7A9C7" text-anchor="start">Daily, 3 versions</text>
+<rect x="16.0" y="418.0" width="328.0" height="52.0" rx="14" fill="#161A33"/>
+<g transform="translate(28.0 432.0) scale(0.09375)" fill="#F073A1"><path d="M160,40A88.09,88.09,0,0,0,81.29,88.67,64,64,0,1,0,72,216h88a88,88,0,0,0,0-176Zm0,160H72a48,48,0,0,1,0-96c1.1,0,2.2,0,3.29.11A88,88,0,0,0,72,128a8,8,0,0,0,16,0,72,72,0,1,1,72,72Z"/></g>
+<text x="64.0" y="441.0" font-family="'Inter',sans-serif" font-size="14.5" font-weight="600" fill="#EDEBFF" text-anchor="start">Sargoshi Cloud</text>
+<text x="64.0" y="460.0" font-family="'Inter',sans-serif" font-size="12" font-weight="400" fill="#A7A9C7" text-anchor="start">Optional, end-to-end encrypted</text>
+<text x="16.0" y="494.0" font-family="'Inter',sans-serif" font-size="11.5" font-weight="700" fill="#A7A9C7" text-anchor="start">VERSIONS</text>
+<text x="20.0" y="528.0" font-family="'Inter',sans-serif" font-size="14" font-weight="400" fill="#EDEBFF" text-anchor="start">Today 02:10</text>
+<text x="340.0" y="528.0" font-family="'Inter',sans-serif" font-size="13" font-weight="400" fill="#A7A9C7" text-anchor="end">1.8 GB</text>
+<line x1="16.0" y1="540.0" x2="344.0" y2="540.0" stroke="#2E3463" stroke-width="1"/>
+<text x="20.0" y="568.0" font-family="'Inter',sans-serif" font-size="14" font-weight="400" fill="#EDEBFF" text-anchor="start">Yesterday 02:10</text>
+<text x="340.0" y="568.0" font-family="'Inter',sans-serif" font-size="13" font-weight="400" fill="#A7A9C7" text-anchor="end">1.8 GB</text>
+<line x1="16.0" y1="580.0" x2="344.0" y2="580.0" stroke="#2E3463" stroke-width="1"/>
+<rect x="16.0" y="592.0" width="160.0" height="46.0" rx="14" fill="url(#f8-dawn)"/>
+<text x="96.0" y="620.0" font-family="'Plus Jakarta Sans','Inter',sans-serif" font-size="15" font-weight="700" fill="#FFFFFF" text-anchor="middle">Back up now</text>
+<rect x="184.0" y="592.0" width="160.0" height="46.0" rx="14" fill="none" stroke="#5D63A7" stroke-width="1.5"/>
+<text x="264.0" y="620.0" font-family="'Plus Jakarta Sans','Inter',sans-serif" font-size="15" font-weight="700" fill="#EDEBFF" text-anchor="middle">Restore</text>
+<rect x="0.0" y="656.0" width="360.0" height="84.0" rx="0" fill="#161A33"/>
+<line x1="0.0" y1="656.0" x2="360.0" y2="656.0" stroke="#2E3463" stroke-width="1"/>
+<g transform="translate(33.0 667.0) scale(0.09375)" fill="#A7A9C7"><path d="M232.07,186.76a80,80,0,0,0-62.5-114.17A80,80,0,1,0,23.93,138.76l-7.27,24.71a16,16,0,0,0,19.87,19.87l24.71-7.27a80.39,80.39,0,0,0,25.18,7.35,80,80,0,0,0,108.34,40.65l24.71,7.27a16,16,0,0,0,19.87-19.86ZM62,159.5a8.28,8.28,0,0,0-2.26.32L32,168l8.17-27.76a8,8,0,0,0-.63-6,64,64,0,1,1,26.26,26.26A8,8,0,0,0,62,159.5Zm153.79,28.73L224,216l-27.76-8.17a8,8,0,0,0-6,.63,64.05,64.05,0,0,1-85.87-24.88A79.93,79.93,0,0,0,174.7,89.71a64,64,0,0,1,41.75,92.48A8,8,0,0,0,215.82,188.23Z"/></g>
+<text x="45.0" y="712.0" font-family="'Inter',sans-serif" font-size="11.5" font-weight="400" fill="#A7A9C7" text-anchor="middle">Chats</text>
+<g transform="translate(123.0 667.0) scale(0.09375)" fill="#A7A9C7"><path d="M172,76a44,44,0,1,0-44,44A44.05,44.05,0,0,0,172,76Zm-44,28a28,28,0,1,1,28-28A28,28,0,0,1,128,104Zm60,24a44,44,0,1,0,44,44A44.05,44.05,0,0,0,188,128Zm0,72a28,28,0,1,1,28-28A28,28,0,0,1,188,200ZM68,128a44,44,0,1,0,44,44A44.05,44.05,0,0,0,68,128Zm0,72a28,28,0,1,1,28-28A28,28,0,0,1,68,200Z"/></g>
+<text x="135.0" y="712.0" font-family="'Inter',sans-serif" font-size="11.5" font-weight="400" fill="#A7A9C7" text-anchor="middle">Moments</text>
+<g transform="translate(213.0 667.0) scale(0.09375)" fill="#A7A9C7"><path d="M222.37,158.46l-47.11-21.11-.13-.06a16,16,0,0,0-15.17,1.4,8.12,8.12,0,0,0-.75.56L134.87,160c-15.42-7.49-31.34-23.29-38.83-38.51l20.78-24.71c.2-.25.39-.5.57-.77a16,16,0,0,0,1.32-15.06l0-.12L97.54,33.64a16,16,0,0,0-16.62-9.52A56.26,56.26,0,0,0,32,80c0,79.4,64.6,144,144,144a56.26,56.26,0,0,0,55.88-48.92A16,16,0,0,0,222.37,158.46ZM176,208A128.14,128.14,0,0,1,48,80,40.2,40.2,0,0,1,82.87,40a.61.61,0,0,0,0,.12l21,47L83.2,111.86a6.13,6.13,0,0,0-.57.77,16,16,0,0,0-1,15.7c9.06,18.53,27.73,37.06,46.46,46.11a16,16,0,0,0,15.75-1.14,8.44,8.44,0,0,0,.74-.56L168.89,152l47,21.05h0s.08,0,.11,0A40.21,40.21,0,0,1,176,208Z"/></g>
+<text x="225.0" y="712.0" font-family="'Inter',sans-serif" font-size="11.5" font-weight="400" fill="#A7A9C7" text-anchor="middle">Calls</text>
+<rect x="285.0" y="664.0" width="60.0" height="30.0" rx="15" fill="#F073A1" opacity="0.22"/>
+<g transform="translate(303.0 667.0) scale(0.09375)" fill="#F073A1"><path d="M172,120a44,44,0,1,1-44-44A44.05,44.05,0,0,1,172,120Zm60,8A104,104,0,1,1,128,24,104.11,104.11,0,0,1,232,128Zm-16,0a88.09,88.09,0,0,0-91.47-87.93C77.43,41.89,39.87,81.12,40,128.25a87.65,87.65,0,0,0,22.24,58.16A79.71,79.71,0,0,1,84,165.1a4,4,0,0,1,4.83.32,59.83,59.83,0,0,0,78.28,0,4,4,0,0,1,4.83-.32,79.71,79.71,0,0,1,21.79,21.31A87.62,87.62,0,0,0,216,128Z"/></g>
+<text x="315.0" y="712.0" font-family="'Inter',sans-serif" font-size="11.5" font-weight="600" fill="#EDEBFF" text-anchor="middle">You</text>
+<rect x="124.0" y="728.0" width="112.0" height="4.0" rx="2" fill="#EDEBFF" opacity="0.4"/>
+</g>
+<rect x="142.0" y="8.0" width="76.0" height="6.0" rx="3" fill="#000" opacity="0.55"/>
+</g>
+<text x="1020.0" y="918.0" font-family="'Plus Jakarta Sans','Inter',sans-serif" font-size="15" font-weight="600" fill="#F3EEF8" text-anchor="middle">Backup</text>
+</svg>

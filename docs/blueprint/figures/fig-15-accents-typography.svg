@@ -1,0 +1,336 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1240 1240" width="1240" height="1240" role="img"><defs><linearGradient id="f15-dawn" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#C2410C"/><stop offset=".5" stop-color="#BE185D"/><stop offset="1" stop-color="#6D28D9"/></linearGradient>
+<linearGradient id="f15-bub" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#C2410C"/><stop offset="1" stop-color="#BE185D"/></linearGradient>
+<linearGradient id="f15-vault" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4A3FD6"/><stop offset="1" stop-color="#2B2397"/></linearGradient></defs><rect width="1240" height="1240" fill="#0E0E18"/>
+<text x="40.0" y="56.0" font-family="'Plus Jakarta Sans','Inter',sans-serif" font-size="30" font-weight="800" fill="#FFFFFF" text-anchor="start">Accents and typography</text>
+<text x="40.0" y="86.0" font-family="'Inter',sans-serif" font-size="15" font-weight="400" fill="#B9B4C9" text-anchor="start">Twelve accents re-tuned for each theme, and the type scale in Latin, Naskh and Nastaliq</text>
+<rect x="40.0" y="100.0" width="64.0" height="4.0" rx="2" fill="url(#f15-dawn)"/>
+<text x="40.0" y="150.0" font-family="'Plus Jakarta Sans','Inter',sans-serif" font-size="17" font-weight="700" fill="#FFFFFF" text-anchor="start">Accent on four surfaces</text>
+<text x="270.0" y="182.0" font-family="'Inter',sans-serif" font-size="12.5" font-weight="600" fill="#B9B4C9" text-anchor="middle">Light themes</text>
+<text x="540.0" y="182.0" font-family="'Inter',sans-serif" font-size="12.5" font-weight="600" fill="#B9B4C9" text-anchor="middle">Dusk</text>
+<text x="810.0" y="182.0" font-family="'Inter',sans-serif" font-size="12.5" font-weight="600" fill="#B9B4C9" text-anchor="middle">AMOLED</text>
+<text x="1080.0" y="182.0" font-family="'Inter',sans-serif" font-size="12.5" font-weight="600" fill="#B9B4C9" text-anchor="middle">High contrast</text>
+<text x="40.0" y="218.0" font-family="'Inter',sans-serif" font-size="14" font-weight="600" fill="#F3EEF8" text-anchor="start">Dawn (brand)</text>
+<rect x="150.0" y="196.0" width="250.0" height="34.0" rx="10" fill="#FAF6EF" stroke="#34344A" stroke-width="1"/>
+<rect x="158.0" y="201.0" width="70.0" height="24.0" rx="12" fill="#BE185D"/>
+<text x="193.0" y="218.0" font-family="'Inter',sans-serif" font-size="11.5" font-weight="700" fill="#FFFFFF" text-anchor="middle">Button</text>
+<text x="242.0" y="218.0" font-family="'Inter',sans-serif" font-size="13" font-weight="600" fill="#BE185D" text-anchor="start">Link text</text>
+<circle cx="350.0" cy="213.0" r="9" fill="#BE185D"/>
+<rect x="368.0" y="207.0" width="22.0" height="12.0" rx="6" fill="#BE185D" opacity="0.4"/>
+<rect x="420.0" y="196.0" width="250.0" height="34.0" rx="10" fill="#0E0E1C" stroke="#34344A" stroke-width="1"/>
+<rect x="428.0" y="201.0" width="70.0" height="24.0" rx="12" fill="#F073A1"/>
+<text x="463.0" y="218.0" font-family="'Inter',sans-serif" font-size="11.5" font-weight="700" fill="#0B0B14" text-anchor="middle">Button</text>
+<text x="512.0" y="218.0" font-family="'Inter',sans-serif" font-size="13" font-weight="600" fill="#F073A1" text-anchor="start">Link text</text>
+<circle cx="620.0" cy="213.0" r="9" fill="#F073A1"/>
+<rect x="638.0" y="207.0" width="22.0" height="12.0" rx="6" fill="#F073A1" opacity="0.4"/>
+<rect x="690.0" y="196.0" width="250.0" height="34.0" rx="10" fill="#000000" stroke="#34344A" stroke-width="1"/>
+<rect x="698.0" y="201.0" width="70.0" height="24.0" rx="12" fill="#EC5A92"/>
+<text x="733.0" y="218.0" font-family="'Inter',sans-serif" font-size="11.5" font-weight="700" fill="#0B0B14" text-anchor="middle">Button</text>
+<text x="782.0" y="218.0" font-family="'Inter',sans-serif" font-size="13" font-weight="600" fill="#EC5A92" text-anchor="start">Link text</text>
+<circle cx="890.0" cy="213.0" r="9" fill="#EC5A92"/>
+<rect x="908.0" y="207.0" width="22.0" height="12.0" rx="6" fill="#EC5A92" opacity="0.4"/>
+<rect x="960.0" y="196.0" width="250.0" height="34.0" rx="10" fill="#000000" stroke="#34344A" stroke-width="1"/>
+<rect x="968.0" y="201.0" width="70.0" height="24.0" rx="12" fill="#E94B89"/>
+<text x="1003.0" y="218.0" font-family="'Inter',sans-serif" font-size="11.5" font-weight="700" fill="#0B0B14" text-anchor="middle">Button</text>
+<text x="1052.0" y="218.0" font-family="'Inter',sans-serif" font-size="13" font-weight="600" fill="#E94B89" text-anchor="start">Link text</text>
+<circle cx="1160.0" cy="213.0" r="9" fill="#E94B89"/>
+<rect x="1178.0" y="207.0" width="22.0" height="12.0" rx="6" fill="#E94B89" opacity="0.4"/>
+<text x="40.0" y="258.0" font-family="'Inter',sans-serif" font-size="14" font-weight="600" fill="#F3EEF8" text-anchor="start">Ember</text>
+<rect x="150.0" y="236.0" width="250.0" height="34.0" rx="10" fill="#FAF6EF" stroke="#34344A" stroke-width="1"/>
+<rect x="158.0" y="241.0" width="70.0" height="24.0" rx="12" fill="#C2410C"/>
+<text x="193.0" y="258.0" font-family="'Inter',sans-serif" font-size="11.5" font-weight="700" fill="#FFFFFF" text-anchor="middle">Button</text>
+<text x="242.0" y="258.0" font-family="'Inter',sans-serif" font-size="13" font-weight="600" fill="#C2410C" text-anchor="start">Link text</text>
+<circle cx="350.0" cy="253.0" r="9" fill="#C2410C"/>
+<rect x="368.0" y="247.0" width="22.0" height="12.0" rx="6" fill="#C2410C" opacity="0.4"/>
+<rect x="420.0" y="236.0" width="250.0" height="34.0" rx="10" fill="#0E0E1C" stroke="#34344A" stroke-width="1"/>
+<rect x="428.0" y="241.0" width="70.0" height="24.0" rx="12" fill="#F37A49"/>
+<text x="463.0" y="258.0" font-family="'Inter',sans-serif" font-size="11.5" font-weight="700" fill="#0B0B14" text-anchor="middle">Button</text>
+<text x="512.0" y="258.0" font-family="'Inter',sans-serif" font-size="13" font-weight="600" fill="#F37A49" text-anchor="start">Link text</text>
+<circle cx="620.0" cy="253.0" r="9" fill="#F37A49"/>
+<rect x="638.0" y="247.0" width="22.0" height="12.0" rx="6" fill="#F37A49" opacity="0.4"/>
+<rect x="690.0" y="236.0" width="250.0" height="34.0" rx="10" fill="#000000" stroke="#34344A" stroke-width="1"/>
+<rect x="698.0" y="241.0" width="70.0" height="24.0" rx="12" fill="#F35E1C"/>
+<text x="733.0" y="258.0" font-family="'Inter',sans-serif" font-size="11.5" font-weight="700" fill="#0B0B14" text-anchor="middle">Button</text>
+<text x="782.0" y="258.0" font-family="'Inter',sans-serif" font-size="13" font-weight="600" fill="#F35E1C" text-anchor="start">Link text</text>
+<circle cx="890.0" cy="253.0" r="9" fill="#F35E1C"/>
+<rect x="908.0" y="247.0" width="22.0" height="12.0" rx="6" fill="#F35E1C" opacity="0.4"/>
+<rect x="960.0" y="236.0" width="250.0" height="34.0" rx="10" fill="#000000" stroke="#34344A" stroke-width="1"/>
+<rect x="968.0" y="241.0" width="70.0" height="24.0" rx="12" fill="#EA510C"/>
+<text x="1003.0" y="258.0" font-family="'Inter',sans-serif" font-size="11.5" font-weight="700" fill="#0B0B14" text-anchor="middle">Button</text>
+<text x="1052.0" y="258.0" font-family="'Inter',sans-serif" font-size="13" font-weight="600" fill="#EA510C" text-anchor="start">Link text</text>
+<circle cx="1160.0" cy="253.0" r="9" fill="#EA510C"/>
+<rect x="1178.0" y="247.0" width="22.0" height="12.0" rx="6" fill="#EA510C" opacity="0.4"/>
+<text x="40.0" y="298.0" font-family="'Inter',sans-serif" font-size="14" font-weight="600" fill="#F3EEF8" text-anchor="start">Saffron</text>
+<rect x="150.0" y="276.0" width="250.0" height="34.0" rx="10" fill="#FAF6EF" stroke="#34344A" stroke-width="1"/>
+<rect x="158.0" y="281.0" width="70.0" height="24.0" rx="12" fill="#B45309"/>
+<text x="193.0" y="298.0" font-family="'Inter',sans-serif" font-size="11.5" font-weight="700" fill="#FFFFFF" text-anchor="middle">Button</text>
+<text x="242.0" y="298.0" font-family="'Inter',sans-serif" font-size="13" font-weight="600" fill="#B45309" text-anchor="start">Link text</text>
+<circle cx="350.0" cy="293.0" r="9" fill="#B45309"/>
+<rect x="368.0" y="287.0" width="22.0" height="12.0" rx="6" fill="#B45309" opacity="0.4"/>
+<rect x="420.0" y="276.0" width="250.0" height="34.0" rx="10" fill="#0E0E1C" stroke="#34344A" stroke-width="1"/>
+<rect x="428.0" y="281.0" width="70.0" height="24.0" rx="12" fill="#F6791C"/>
+<text x="463.0" y="298.0" font-family="'Inter',sans-serif" font-size="11.5" font-weight="700" fill="#0B0B14" text-anchor="middle">Button</text>
+<text x="512.0" y="298.0" font-family="'Inter',sans-serif" font-size="13" font-weight="600" fill="#F6791C" text-anchor="start">Link text</text>
+<circle cx="620.0" cy="293.0" r="9" fill="#F6791C"/>
+<rect x="638.0" y="287.0" width="22.0" height="12.0" rx="6" fill="#F6791C" opacity="0.4"/>
+<rect x="690.0" y="276.0" width="250.0" height="34.0" rx="10" fill="#000000" stroke="#34344A" stroke-width="1"/>
+<rect x="698.0" y="281.0" width="70.0" height="24.0" rx="12" fill="#EB6909"/>
+<text x="733.0" y="298.0" font-family="'Inter',sans-serif" font-size="11.5" font-weight="700" fill="#0B0B14" text-anchor="middle">Button</text>
+<text x="782.0" y="298.0" font-family="'Inter',sans-serif" font-size="13" font-weight="600" fill="#EB6909" text-anchor="start">Link text</text>
+<circle cx="890.0" cy="293.0" r="9" fill="#EB6909"/>
+<rect x="908.0" y="287.0" width="22.0" height="12.0" rx="6" fill="#EB6909" opacity="0.4"/>
+<rect x="960.0" y="276.0" width="250.0" height="34.0" rx="10" fill="#000000" stroke="#34344A" stroke-width="1"/>
+<rect x="968.0" y="281.0" width="70.0" height="24.0" rx="12" fill="#DC6309"/>
+<text x="1003.0" y="298.0" font-family="'Inter',sans-serif" font-size="11.5" font-weight="700" fill="#0B0B14" text-anchor="middle">Button</text>
+<text x="1052.0" y="298.0" font-family="'Inter',sans-serif" font-size="13" font-weight="600" fill="#DC6309" text-anchor="start">Link text</text>
+<circle cx="1160.0" cy="293.0" r="9" fill="#DC6309"/>
+<rect x="1178.0" y="287.0" width="22.0" height="12.0" rx="6" fill="#DC6309" opacity="0.4"/>
+<text x="40.0" y="338.0" font-family="'Inter',sans-serif" font-size="14" font-weight="600" fill="#F3EEF8" text-anchor="start">Rose</text>
+<rect x="150.0" y="316.0" width="250.0" height="34.0" rx="10" fill="#FAF6EF" stroke="#34344A" stroke-width="1"/>
+<rect x="158.0" y="321.0" width="70.0" height="24.0" rx="12" fill="#BE185D"/>
+<text x="193.0" y="338.0" font-family="'Inter',sans-serif" font-size="11.5" font-weight="700" fill="#FFFFFF" text-anchor="middle">Button</text>
+<text x="242.0" y="338.0" font-family="'Inter',sans-serif" font-size="13" font-weight="600" fill="#BE185D" text-anchor="start">Link text</text>
+<circle cx="350.0" cy="333.0" r="9" fill="#BE185D"/>
+<rect x="368.0" y="327.0" width="22.0" height="12.0" rx="6" fill="#BE185D" opacity="0.4"/>
+<rect x="420.0" y="316.0" width="250.0" height="34.0" rx="10" fill="#0E0E1C" stroke="#34344A" stroke-width="1"/>
+<rect x="428.0" y="321.0" width="70.0" height="24.0" rx="12" fill="#F073A1"/>
+<text x="463.0" y="338.0" font-family="'Inter',sans-serif" font-size="11.5" font-weight="700" fill="#0B0B14" text-anchor="middle">Button</text>
+<text x="512.0" y="338.0" font-family="'Inter',sans-serif" font-size="13" font-weight="600" fill="#F073A1" text-anchor="start">Link text</text>
+<circle cx="620.0" cy="333.0" r="9" fill="#F073A1"/>
+<rect x="638.0" y="327.0" width="22.0" height="12.0" rx="6" fill="#F073A1" opacity="0.4"/>
+<rect x="690.0" y="316.0" width="250.0" height="34.0" rx="10" fill="#000000" stroke="#34344A" stroke-width="1"/>
+<rect x="698.0" y="321.0" width="70.0" height="24.0" rx="12" fill="#EC5A92"/>
+<text x="733.0" y="338.0" font-family="'Inter',sans-serif" font-size="11.5" font-weight="700" fill="#0B0B14" text-anchor="middle">Button</text>
+<text x="782.0" y="338.0" font-family="'Inter',sans-serif" font-size="13" font-weight="600" fill="#EC5A92" text-anchor="start">Link text</text>
+<circle cx="890.0" cy="333.0" r="9" fill="#EC5A92"/>
+<rect x="908.0" y="327.0" width="22.0" height="12.0" rx="6" fill="#EC5A92" opacity="0.4"/>
+<rect x="960.0" y="316.0" width="250.0" height="34.0" rx="10" fill="#000000" stroke="#34344A" stroke-width="1"/>
+<rect x="968.0" y="321.0" width="70.0" height="24.0" rx="12" fill="#E94B89"/>
+<text x="1003.0" y="338.0" font-family="'Inter',sans-serif" font-size="11.5" font-weight="700" fill="#0B0B14" text-anchor="middle">Button</text>
+<text x="1052.0" y="338.0" font-family="'Inter',sans-serif" font-size="13" font-weight="600" fill="#E94B89" text-anchor="start">Link text</text>
+<circle cx="1160.0" cy="333.0" r="9" fill="#E94B89"/>
+<rect x="1178.0" y="327.0" width="22.0" height="12.0" rx="6" fill="#E94B89" opacity="0.4"/>
+<text x="40.0" y="378.0" font-family="'Inter',sans-serif" font-size="14" font-weight="600" fill="#F3EEF8" text-anchor="start">Orchid</text>
+<rect x="150.0" y="356.0" width="250.0" height="34.0" rx="10" fill="#FAF6EF" stroke="#34344A" stroke-width="1"/>
+<rect x="158.0" y="361.0" width="70.0" height="24.0" rx="12" fill="#7E22CE"/>
+<text x="193.0" y="378.0" font-family="'Inter',sans-serif" font-size="11.5" font-weight="700" fill="#FFFFFF" text-anchor="middle">Button</text>
+<text x="242.0" y="378.0" font-family="'Inter',sans-serif" font-size="13" font-weight="600" fill="#7E22CE" text-anchor="start">Link text</text>
+<circle cx="350.0" cy="373.0" r="9" fill="#7E22CE"/>
+<rect x="368.0" y="367.0" width="22.0" height="12.0" rx="6" fill="#7E22CE" opacity="0.4"/>
+<rect x="420.0" y="356.0" width="250.0" height="34.0" rx="10" fill="#0E0E1C" stroke="#34344A" stroke-width="1"/>
+<rect x="428.0" y="361.0" width="70.0" height="24.0" rx="12" fill="#BD87F1"/>
+<text x="463.0" y="378.0" font-family="'Inter',sans-serif" font-size="11.5" font-weight="700" fill="#0B0B14" text-anchor="middle">Button</text>
+<text x="512.0" y="378.0" font-family="'Inter',sans-serif" font-size="13" font-weight="600" fill="#BD87F1" text-anchor="start">Link text</text>
+<circle cx="620.0" cy="373.0" r="9" fill="#BD87F1"/>
+<rect x="638.0" y="367.0" width="22.0" height="12.0" rx="6" fill="#BD87F1" opacity="0.4"/>
+<rect x="690.0" y="356.0" width="250.0" height="34.0" rx="10" fill="#000000" stroke="#34344A" stroke-width="1"/>
+<rect x="698.0" y="361.0" width="70.0" height="24.0" rx="12" fill="#B173ED"/>
+<text x="733.0" y="378.0" font-family="'Inter',sans-serif" font-size="11.5" font-weight="700" fill="#0B0B14" text-anchor="middle">Button</text>
+<text x="782.0" y="378.0" font-family="'Inter',sans-serif" font-size="13" font-weight="600" fill="#B173ED" text-anchor="start">Link text</text>
+<circle cx="890.0" cy="373.0" r="9" fill="#B173ED"/>
+<rect x="908.0" y="367.0" width="22.0" height="12.0" rx="6" fill="#B173ED" opacity="0.4"/>
+<rect x="960.0" y="356.0" width="250.0" height="34.0" rx="10" fill="#000000" stroke="#34344A" stroke-width="1"/>
+<rect x="968.0" y="361.0" width="70.0" height="24.0" rx="12" fill="#A965EA"/>
+<text x="1003.0" y="378.0" font-family="'Inter',sans-serif" font-size="11.5" font-weight="700" fill="#0B0B14" text-anchor="middle">Button</text>
+<text x="1052.0" y="378.0" font-family="'Inter',sans-serif" font-size="13" font-weight="600" fill="#A965EA" text-anchor="start">Link text</text>
+<circle cx="1160.0" cy="373.0" r="9" fill="#A965EA"/>
+<rect x="1178.0" y="367.0" width="22.0" height="12.0" rx="6" fill="#A965EA" opacity="0.4"/>
+<text x="40.0" y="418.0" font-family="'Inter',sans-serif" font-size="14" font-weight="600" fill="#F3EEF8" text-anchor="start">Indigo</text>
+<rect x="150.0" y="396.0" width="250.0" height="34.0" rx="10" fill="#FAF6EF" stroke="#34344A" stroke-width="1"/>
+<rect x="158.0" y="401.0" width="70.0" height="24.0" rx="12" fill="#4F46E5"/>
+<text x="193.0" y="418.0" font-family="'Inter',sans-serif" font-size="11.5" font-weight="700" fill="#FFFFFF" text-anchor="middle">Button</text>
+<text x="242.0" y="418.0" font-family="'Inter',sans-serif" font-size="13" font-weight="600" fill="#4F46E5" text-anchor="start">Link text</text>
+<circle cx="350.0" cy="413.0" r="9" fill="#4F46E5"/>
+<rect x="368.0" y="407.0" width="22.0" height="12.0" rx="6" fill="#4F46E5" opacity="0.4"/>
+<rect x="420.0" y="396.0" width="250.0" height="34.0" rx="10" fill="#0E0E1C" stroke="#34344A" stroke-width="1"/>
+<rect x="428.0" y="401.0" width="70.0" height="24.0" rx="12" fill="#9593F3"/>
+<text x="463.0" y="418.0" font-family="'Inter',sans-serif" font-size="11.5" font-weight="700" fill="#0B0B14" text-anchor="middle">Button</text>
+<text x="512.0" y="418.0" font-family="'Inter',sans-serif" font-size="13" font-weight="600" fill="#9593F3" text-anchor="start">Link text</text>
+<circle cx="620.0" cy="413.0" r="9" fill="#9593F3"/>
+<rect x="638.0" y="407.0" width="22.0" height="12.0" rx="6" fill="#9593F3" opacity="0.4"/>
+<rect x="690.0" y="396.0" width="250.0" height="34.0" rx="10" fill="#000000" stroke="#34344A" stroke-width="1"/>
+<rect x="698.0" y="401.0" width="70.0" height="24.0" rx="12" fill="#8684F2"/>
+<text x="733.0" y="418.0" font-family="'Inter',sans-serif" font-size="11.5" font-weight="700" fill="#0B0B14" text-anchor="middle">Button</text>
+<text x="782.0" y="418.0" font-family="'Inter',sans-serif" font-size="13" font-weight="600" fill="#8684F2" text-anchor="start">Link text</text>
+<circle cx="890.0" cy="413.0" r="9" fill="#8684F2"/>
+<rect x="908.0" y="407.0" width="22.0" height="12.0" rx="6" fill="#8684F2" opacity="0.4"/>
+<rect x="960.0" y="396.0" width="250.0" height="34.0" rx="10" fill="#000000" stroke="#34344A" stroke-width="1"/>
+<rect x="968.0" y="401.0" width="70.0" height="24.0" rx="12" fill="#7C7AF0"/>
+<text x="1003.0" y="418.0" font-family="'Inter',sans-serif" font-size="11.5" font-weight="700" fill="#0B0B14" text-anchor="middle">Button</text>
+<text x="1052.0" y="418.0" font-family="'Inter',sans-serif" font-size="13" font-weight="600" fill="#7C7AF0" text-anchor="start">Link text</text>
+<circle cx="1160.0" cy="413.0" r="9" fill="#7C7AF0"/>
+<rect x="1178.0" y="407.0" width="22.0" height="12.0" rx="6" fill="#7C7AF0" opacity="0.4"/>
+<text x="40.0" y="458.0" font-family="'Inter',sans-serif" font-size="14" font-weight="600" fill="#F3EEF8" text-anchor="start">Ocean</text>
+<rect x="150.0" y="436.0" width="250.0" height="34.0" rx="10" fill="#FAF6EF" stroke="#34344A" stroke-width="1"/>
+<rect x="158.0" y="441.0" width="70.0" height="24.0" rx="12" fill="#0369A1"/>
+<text x="193.0" y="458.0" font-family="'Inter',sans-serif" font-size="11.5" font-weight="700" fill="#FFFFFF" text-anchor="middle">Button</text>
+<text x="242.0" y="458.0" font-family="'Inter',sans-serif" font-size="13" font-weight="600" fill="#0369A1" text-anchor="start">Link text</text>
+<circle cx="350.0" cy="453.0" r="9" fill="#0369A1"/>
+<rect x="368.0" y="447.0" width="22.0" height="12.0" rx="6" fill="#0369A1" opacity="0.4"/>
+<rect x="420.0" y="436.0" width="250.0" height="34.0" rx="10" fill="#0E0E1C" stroke="#34344A" stroke-width="1"/>
+<rect x="428.0" y="441.0" width="70.0" height="24.0" rx="12" fill="#0CA3FC"/>
+<text x="463.0" y="458.0" font-family="'Inter',sans-serif" font-size="11.5" font-weight="700" fill="#0B0B14" text-anchor="middle">Button</text>
+<text x="512.0" y="458.0" font-family="'Inter',sans-serif" font-size="13" font-weight="600" fill="#0CA3FC" text-anchor="start">Link text</text>
+<circle cx="620.0" cy="453.0" r="9" fill="#0CA3FC"/>
+<rect x="638.0" y="447.0" width="22.0" height="12.0" rx="6" fill="#0CA3FC" opacity="0.4"/>
+<rect x="690.0" y="436.0" width="250.0" height="34.0" rx="10" fill="#000000" stroke="#34344A" stroke-width="1"/>
+<rect x="698.0" y="441.0" width="70.0" height="24.0" rx="12" fill="#0393E7"/>
+<text x="733.0" y="458.0" font-family="'Inter',sans-serif" font-size="11.5" font-weight="700" fill="#0B0B14" text-anchor="middle">Button</text>
+<text x="782.0" y="458.0" font-family="'Inter',sans-serif" font-size="13" font-weight="600" fill="#0393E7" text-anchor="start">Link text</text>
+<circle cx="890.0" cy="453.0" r="9" fill="#0393E7"/>
+<rect x="908.0" y="447.0" width="22.0" height="12.0" rx="6" fill="#0393E7" opacity="0.4"/>
+<rect x="960.0" y="436.0" width="250.0" height="34.0" rx="10" fill="#000000" stroke="#34344A" stroke-width="1"/>
+<rect x="968.0" y="441.0" width="70.0" height="24.0" rx="12" fill="#038DDD"/>
+<text x="1003.0" y="458.0" font-family="'Inter',sans-serif" font-size="11.5" font-weight="700" fill="#0B0B14" text-anchor="middle">Button</text>
+<text x="1052.0" y="458.0" font-family="'Inter',sans-serif" font-size="13" font-weight="600" fill="#038DDD" text-anchor="start">Link text</text>
+<circle cx="1160.0" cy="453.0" r="9" fill="#038DDD"/>
+<rect x="1178.0" y="447.0" width="22.0" height="12.0" rx="6" fill="#038DDD" opacity="0.4"/>
+<text x="40.0" y="498.0" font-family="'Inter',sans-serif" font-size="14" font-weight="600" fill="#F3EEF8" text-anchor="start">Teal</text>
+<rect x="150.0" y="476.0" width="250.0" height="34.0" rx="10" fill="#FAF6EF" stroke="#34344A" stroke-width="1"/>
+<rect x="158.0" y="481.0" width="70.0" height="24.0" rx="12" fill="#0F766E"/>
+<text x="193.0" y="498.0" font-family="'Inter',sans-serif" font-size="11.5" font-weight="700" fill="#FFFFFF" text-anchor="middle">Button</text>
+<text x="242.0" y="498.0" font-family="'Inter',sans-serif" font-size="13" font-weight="600" fill="#0F766E" text-anchor="start">Link text</text>
+<circle cx="350.0" cy="493.0" r="9" fill="#0F766E"/>
+<rect x="368.0" y="487.0" width="22.0" height="12.0" rx="6" fill="#0F766E" opacity="0.4"/>
+<rect x="420.0" y="476.0" width="250.0" height="34.0" rx="10" fill="#0E0E1C" stroke="#34344A" stroke-width="1"/>
+<rect x="428.0" y="481.0" width="70.0" height="24.0" rx="12" fill="#1DB1A6"/>
+<text x="463.0" y="498.0" font-family="'Inter',sans-serif" font-size="11.5" font-weight="700" fill="#0B0B14" text-anchor="middle">Button</text>
+<text x="512.0" y="498.0" font-family="'Inter',sans-serif" font-size="13" font-weight="600" fill="#1DB1A6" text-anchor="start">Link text</text>
+<circle cx="620.0" cy="493.0" r="9" fill="#1DB1A6"/>
+<rect x="638.0" y="487.0" width="22.0" height="12.0" rx="6" fill="#1DB1A6" opacity="0.4"/>
+<rect x="690.0" y="476.0" width="250.0" height="34.0" rx="10" fill="#000000" stroke="#34344A" stroke-width="1"/>
+<rect x="698.0" y="481.0" width="70.0" height="24.0" rx="12" fill="#19A196"/>
+<text x="733.0" y="498.0" font-family="'Inter',sans-serif" font-size="11.5" font-weight="700" fill="#0B0B14" text-anchor="middle">Button</text>
+<text x="782.0" y="498.0" font-family="'Inter',sans-serif" font-size="13" font-weight="600" fill="#19A196" text-anchor="start">Link text</text>
+<circle cx="890.0" cy="493.0" r="9" fill="#19A196"/>
+<rect x="908.0" y="487.0" width="22.0" height="12.0" rx="6" fill="#19A196" opacity="0.4"/>
+<rect x="960.0" y="476.0" width="250.0" height="34.0" rx="10" fill="#000000" stroke="#34344A" stroke-width="1"/>
+<rect x="968.0" y="481.0" width="70.0" height="24.0" rx="12" fill="#16958A"/>
+<text x="1003.0" y="498.0" font-family="'Inter',sans-serif" font-size="11.5" font-weight="700" fill="#0B0B14" text-anchor="middle">Button</text>
+<text x="1052.0" y="498.0" font-family="'Inter',sans-serif" font-size="13" font-weight="600" fill="#16958A" text-anchor="start">Link text</text>
+<circle cx="1160.0" cy="493.0" r="9" fill="#16958A"/>
+<rect x="1178.0" y="487.0" width="22.0" height="12.0" rx="6" fill="#16958A" opacity="0.4"/>
+<text x="40.0" y="538.0" font-family="'Inter',sans-serif" font-size="14" font-weight="600" fill="#F3EEF8" text-anchor="start">Emerald</text>
+<rect x="150.0" y="516.0" width="250.0" height="34.0" rx="10" fill="#FAF6EF" stroke="#34344A" stroke-width="1"/>
+<rect x="158.0" y="521.0" width="70.0" height="24.0" rx="12" fill="#047857"/>
+<text x="193.0" y="538.0" font-family="'Inter',sans-serif" font-size="11.5" font-weight="700" fill="#FFFFFF" text-anchor="middle">Button</text>
+<text x="242.0" y="538.0" font-family="'Inter',sans-serif" font-size="13" font-weight="600" fill="#047857" text-anchor="start">Link text</text>
+<circle cx="350.0" cy="533.0" r="9" fill="#047857"/>
+<rect x="368.0" y="527.0" width="22.0" height="12.0" rx="6" fill="#047857" opacity="0.4"/>
+<rect x="420.0" y="516.0" width="250.0" height="34.0" rx="10" fill="#0E0E1C" stroke="#34344A" stroke-width="1"/>
+<rect x="428.0" y="521.0" width="70.0" height="24.0" rx="12" fill="#04B487"/>
+<text x="463.0" y="538.0" font-family="'Inter',sans-serif" font-size="11.5" font-weight="700" fill="#0B0B14" text-anchor="middle">Button</text>
+<text x="512.0" y="538.0" font-family="'Inter',sans-serif" font-size="13" font-weight="600" fill="#04B487" text-anchor="start">Link text</text>
+<circle cx="620.0" cy="533.0" r="9" fill="#04B487"/>
+<rect x="638.0" y="527.0" width="22.0" height="12.0" rx="6" fill="#04B487" opacity="0.4"/>
+<rect x="690.0" y="516.0" width="250.0" height="34.0" rx="10" fill="#000000" stroke="#34344A" stroke-width="1"/>
+<rect x="698.0" y="521.0" width="70.0" height="24.0" rx="12" fill="#04A57B"/>
+<text x="733.0" y="538.0" font-family="'Inter',sans-serif" font-size="11.5" font-weight="700" fill="#0B0B14" text-anchor="middle">Button</text>
+<text x="782.0" y="538.0" font-family="'Inter',sans-serif" font-size="13" font-weight="600" fill="#04A57B" text-anchor="start">Link text</text>
+<circle cx="890.0" cy="533.0" r="9" fill="#04A57B"/>
+<rect x="908.0" y="527.0" width="22.0" height="12.0" rx="6" fill="#04A57B" opacity="0.4"/>
+<rect x="960.0" y="516.0" width="250.0" height="34.0" rx="10" fill="#000000" stroke="#34344A" stroke-width="1"/>
+<rect x="968.0" y="521.0" width="70.0" height="24.0" rx="12" fill="#049B73"/>
+<text x="1003.0" y="538.0" font-family="'Inter',sans-serif" font-size="11.5" font-weight="700" fill="#0B0B14" text-anchor="middle">Button</text>
+<text x="1052.0" y="538.0" font-family="'Inter',sans-serif" font-size="13" font-weight="600" fill="#049B73" text-anchor="start">Link text</text>
+<circle cx="1160.0" cy="533.0" r="9" fill="#049B73"/>
+<rect x="1178.0" y="527.0" width="22.0" height="12.0" rx="6" fill="#049B73" opacity="0.4"/>
+<text x="40.0" y="578.0" font-family="'Inter',sans-serif" font-size="14" font-weight="600" fill="#F3EEF8" text-anchor="start">Forest</text>
+<rect x="150.0" y="556.0" width="250.0" height="34.0" rx="10" fill="#FAF6EF" stroke="#34344A" stroke-width="1"/>
+<rect x="158.0" y="561.0" width="70.0" height="24.0" rx="12" fill="#15803D"/>
+<text x="193.0" y="578.0" font-family="'Inter',sans-serif" font-size="11.5" font-weight="700" fill="#FFFFFF" text-anchor="middle">Button</text>
+<text x="242.0" y="578.0" font-family="'Inter',sans-serif" font-size="13" font-weight="600" fill="#15803D" text-anchor="start">Link text</text>
+<circle cx="350.0" cy="573.0" r="9" fill="#15803D"/>
+<rect x="368.0" y="567.0" width="22.0" height="12.0" rx="6" fill="#15803D" opacity="0.4"/>
+<rect x="420.0" y="556.0" width="250.0" height="34.0" rx="10" fill="#0E0E1C" stroke="#34344A" stroke-width="1"/>
+<rect x="428.0" y="561.0" width="70.0" height="24.0" rx="12" fill="#22B457"/>
+<text x="463.0" y="578.0" font-family="'Inter',sans-serif" font-size="11.5" font-weight="700" fill="#0B0B14" text-anchor="middle">Button</text>
+<text x="512.0" y="578.0" font-family="'Inter',sans-serif" font-size="13" font-weight="600" fill="#22B457" text-anchor="start">Link text</text>
+<circle cx="620.0" cy="573.0" r="9" fill="#22B457"/>
+<rect x="638.0" y="567.0" width="22.0" height="12.0" rx="6" fill="#22B457" opacity="0.4"/>
+<rect x="690.0" y="556.0" width="250.0" height="34.0" rx="10" fill="#000000" stroke="#34344A" stroke-width="1"/>
+<rect x="698.0" y="561.0" width="70.0" height="24.0" rx="12" fill="#1EA44F"/>
+<text x="733.0" y="578.0" font-family="'Inter',sans-serif" font-size="11.5" font-weight="700" fill="#0B0B14" text-anchor="middle">Button</text>
+<text x="782.0" y="578.0" font-family="'Inter',sans-serif" font-size="13" font-weight="600" fill="#1EA44F" text-anchor="start">Link text</text>
+<circle cx="890.0" cy="573.0" r="9" fill="#1EA44F"/>
+<rect x="908.0" y="567.0" width="22.0" height="12.0" rx="6" fill="#1EA44F" opacity="0.4"/>
+<rect x="960.0" y="556.0" width="250.0" height="34.0" rx="10" fill="#000000" stroke="#34344A" stroke-width="1"/>
+<rect x="968.0" y="561.0" width="70.0" height="24.0" rx="12" fill="#1C9C4B"/>
+<text x="1003.0" y="578.0" font-family="'Inter',sans-serif" font-size="11.5" font-weight="700" fill="#0B0B14" text-anchor="middle">Button</text>
+<text x="1052.0" y="578.0" font-family="'Inter',sans-serif" font-size="13" font-weight="600" fill="#1C9C4B" text-anchor="start">Link text</text>
+<circle cx="1160.0" cy="573.0" r="9" fill="#1C9C4B"/>
+<rect x="1178.0" y="567.0" width="22.0" height="12.0" rx="6" fill="#1C9C4B" opacity="0.4"/>
+<text x="40.0" y="618.0" font-family="'Inter',sans-serif" font-size="14" font-weight="600" fill="#F3EEF8" text-anchor="start">Slate</text>
+<rect x="150.0" y="596.0" width="250.0" height="34.0" rx="10" fill="#FAF6EF" stroke="#34344A" stroke-width="1"/>
+<rect x="158.0" y="601.0" width="70.0" height="24.0" rx="12" fill="#475569"/>
+<text x="193.0" y="618.0" font-family="'Inter',sans-serif" font-size="11.5" font-weight="700" fill="#FFFFFF" text-anchor="middle">Button</text>
+<text x="242.0" y="618.0" font-family="'Inter',sans-serif" font-size="13" font-weight="600" fill="#475569" text-anchor="start">Link text</text>
+<circle cx="350.0" cy="613.0" r="9" fill="#475569"/>
+<rect x="368.0" y="607.0" width="22.0" height="12.0" rx="6" fill="#475569" opacity="0.4"/>
+<rect x="420.0" y="596.0" width="250.0" height="34.0" rx="10" fill="#0E0E1C" stroke="#34344A" stroke-width="1"/>
+<rect x="428.0" y="601.0" width="70.0" height="24.0" rx="12" fill="#919FB5"/>
+<text x="463.0" y="618.0" font-family="'Inter',sans-serif" font-size="11.5" font-weight="700" fill="#0B0B14" text-anchor="middle">Button</text>
+<text x="512.0" y="618.0" font-family="'Inter',sans-serif" font-size="13" font-weight="600" fill="#919FB5" text-anchor="start">Link text</text>
+<circle cx="620.0" cy="613.0" r="9" fill="#919FB5"/>
+<rect x="638.0" y="607.0" width="22.0" height="12.0" rx="6" fill="#919FB5" opacity="0.4"/>
+<rect x="690.0" y="596.0" width="250.0" height="34.0" rx="10" fill="#000000" stroke="#34344A" stroke-width="1"/>
+<rect x="698.0" y="601.0" width="70.0" height="24.0" rx="12" fill="#8290AB"/>
+<text x="733.0" y="618.0" font-family="'Inter',sans-serif" font-size="11.5" font-weight="700" fill="#0B0B14" text-anchor="middle">Button</text>
+<text x="782.0" y="618.0" font-family="'Inter',sans-serif" font-size="13" font-weight="600" fill="#8290AB" text-anchor="start">Link text</text>
+<circle cx="890.0" cy="613.0" r="9" fill="#8290AB"/>
+<rect x="908.0" y="607.0" width="22.0" height="12.0" rx="6" fill="#8290AB" opacity="0.4"/>
+<rect x="960.0" y="596.0" width="250.0" height="34.0" rx="10" fill="#000000" stroke="#34344A" stroke-width="1"/>
+<rect x="968.0" y="601.0" width="70.0" height="24.0" rx="12" fill="#7987A5"/>
+<text x="1003.0" y="618.0" font-family="'Inter',sans-serif" font-size="11.5" font-weight="700" fill="#0B0B14" text-anchor="middle">Button</text>
+<text x="1052.0" y="618.0" font-family="'Inter',sans-serif" font-size="13" font-weight="600" fill="#7987A5" text-anchor="start">Link text</text>
+<circle cx="1160.0" cy="613.0" r="9" fill="#7987A5"/>
+<rect x="1178.0" y="607.0" width="22.0" height="12.0" rx="6" fill="#7987A5" opacity="0.4"/>
+<text x="40.0" y="658.0" font-family="'Inter',sans-serif" font-size="14" font-weight="600" fill="#F3EEF8" text-anchor="start">Mono</text>
+<rect x="150.0" y="636.0" width="250.0" height="34.0" rx="10" fill="#FAF6EF" stroke="#34344A" stroke-width="1"/>
+<rect x="158.0" y="641.0" width="70.0" height="24.0" rx="12" fill="#3F3F46"/>
+<text x="193.0" y="658.0" font-family="'Inter',sans-serif" font-size="11.5" font-weight="700" fill="#FFFFFF" text-anchor="middle">Button</text>
+<text x="242.0" y="658.0" font-family="'Inter',sans-serif" font-size="13" font-weight="600" fill="#3F3F46" text-anchor="start">Link text</text>
+<circle cx="350.0" cy="653.0" r="9" fill="#3F3F46"/>
+<rect x="368.0" y="647.0" width="22.0" height="12.0" rx="6" fill="#3F3F46" opacity="0.4"/>
+<rect x="420.0" y="636.0" width="250.0" height="34.0" rx="10" fill="#0E0E1C" stroke="#34344A" stroke-width="1"/>
+<rect x="428.0" y="641.0" width="70.0" height="24.0" rx="12" fill="#9C9CAC"/>
+<text x="463.0" y="658.0" font-family="'Inter',sans-serif" font-size="11.5" font-weight="700" fill="#0B0B14" text-anchor="middle">Button</text>
+<text x="512.0" y="658.0" font-family="'Inter',sans-serif" font-size="13" font-weight="600" fill="#9C9CAC" text-anchor="start">Link text</text>
+<circle cx="620.0" cy="653.0" r="9" fill="#9C9CAC"/>
+<rect x="638.0" y="647.0" width="22.0" height="12.0" rx="6" fill="#9C9CAC" opacity="0.4"/>
+<rect x="690.0" y="636.0" width="250.0" height="34.0" rx="10" fill="#000000" stroke="#34344A" stroke-width="1"/>
+<rect x="698.0" y="641.0" width="70.0" height="24.0" rx="12" fill="#8D8DA2"/>
+<text x="733.0" y="658.0" font-family="'Inter',sans-serif" font-size="11.5" font-weight="700" fill="#0B0B14" text-anchor="middle">Button</text>
+<text x="782.0" y="658.0" font-family="'Inter',sans-serif" font-size="13" font-weight="600" fill="#8D8DA2" text-anchor="start">Link text</text>
+<circle cx="890.0" cy="653.0" r="9" fill="#8D8DA2"/>
+<rect x="908.0" y="647.0" width="22.0" height="12.0" rx="6" fill="#8D8DA2" opacity="0.4"/>
+<rect x="960.0" y="636.0" width="250.0" height="34.0" rx="10" fill="#000000" stroke="#34344A" stroke-width="1"/>
+<rect x="968.0" y="641.0" width="70.0" height="24.0" rx="12" fill="#84849C"/>
+<text x="1003.0" y="658.0" font-family="'Inter',sans-serif" font-size="11.5" font-weight="700" fill="#0B0B14" text-anchor="middle">Button</text>
+<text x="1052.0" y="658.0" font-family="'Inter',sans-serif" font-size="13" font-weight="600" fill="#84849C" text-anchor="start">Link text</text>
+<circle cx="1160.0" cy="653.0" r="9" fill="#84849C"/>
+<rect x="1178.0" y="647.0" width="22.0" height="12.0" rx="6" fill="#84849C" opacity="0.4"/>
+<text x="40.0" y="700.0" font-family="'Plus Jakarta Sans','Inter',sans-serif" font-size="17" font-weight="700" fill="#FFFFFF" text-anchor="start">Type scale</text>
+<rect x="40.0" y="716.0" width="1160.0" height="456.0" rx="20" fill="#12121F" stroke="#34344A" stroke-width="1"/>
+<text x="64.0" y="766.0" font-family="'Plus Jakarta Sans','Inter',sans-serif" font-size="36" font-weight="800" fill="#F2EFFA" text-anchor="start">Display  ·  Private chats</text>
+<text x="1176.0" y="766.0" font-family="'Inter',sans-serif" font-size="12" font-weight="400" fill="#8F8AA6" text-anchor="end">Plus Jakarta Sans 800 / 36 sp</text>
+<line x1="64.0" y1="782.0" x2="1176.0" y2="782.0" stroke="#26263A" stroke-width="1"/>
+<text x="64.0" y="818.0" font-family="'Plus Jakarta Sans','Inter',sans-serif" font-size="24" font-weight="700" fill="#F2EFFA" text-anchor="start">Headline  ·  Back up, then test the restore</text>
+<text x="1176.0" y="818.0" font-family="'Inter',sans-serif" font-size="12" font-weight="400" fill="#8F8AA6" text-anchor="end">Plus Jakarta Sans 700 / 24 sp</text>
+<line x1="64.0" y1="834.0" x2="1176.0" y2="834.0" stroke="#26263A" stroke-width="1"/>
+<text x="64.0" y="870.0" font-family="'Inter',sans-serif" font-size="17" font-weight="600" fill="#F2EFFA" text-anchor="start">Title S  ·  Ayesha Khan</text>
+<text x="1176.0" y="870.0" font-family="'Inter',sans-serif" font-size="12" font-weight="400" fill="#8F8AA6" text-anchor="end">Inter 600 / 17 sp</text>
+<line x1="64.0" y1="886.0" x2="1176.0" y2="886.0" stroke="#26263A" stroke-width="1"/>
+<text x="64.0" y="922.0" font-family="'Inter',sans-serif" font-size="16" font-weight="400" fill="#F2EFFA" text-anchor="start">Message  ·  Haan, 5 baje milte hain. See you at five.</text>
+<text x="1176.0" y="922.0" font-family="'Inter',sans-serif" font-size="12" font-weight="400" fill="#8F8AA6" text-anchor="end">Inter 400 / 16 sp</text>
+<line x1="64.0" y1="938.0" x2="1176.0" y2="938.0" stroke="#26263A" stroke-width="1"/>
+<text x="64.0" y="974.0" font-family="'JetBrains Mono',monospace" font-size="15" font-weight="600" fill="#F2EFFA" text-anchor="start">Mono  ·  48213 51784 55355 58926</text>
+<text x="1176.0" y="974.0" font-family="'Inter',sans-serif" font-size="12" font-weight="400" fill="#8F8AA6" text-anchor="end">JetBrains Mono 600 / 15 sp</text>
+<line x1="64.0" y1="990.0" x2="1176.0" y2="990.0" stroke="#26263A" stroke-width="1"/>
+<text x="1176.0" y="1050.0" font-family="'Noto Nastaliq Urdu',serif" font-size="26" font-weight="700" fill="#F2EFFA" text-anchor="start" direction="rtl" unicode-bidi="plaintext">سرگوشی  ·  نجی پیغامات، آپ کی زبان میں</text>
+<text x="64.0" y="1040.0" font-family="'Inter',sans-serif" font-size="12" font-weight="400" fill="#8F8AA6" text-anchor="start">Noto Nastaliq Urdu 700 / 26 sp</text>
+<text x="64.0" y="1058.0" font-family="'Inter',sans-serif" font-size="12" font-weight="400" fill="#8F8AA6" text-anchor="start">Display and optional message style</text>
+<line x1="64.0" y1="1088.0" x2="1176.0" y2="1088.0" stroke="#26263A" stroke-width="1"/>
+<text x="1176.0" y="1132.0" font-family="'Noto Naskh Arabic',serif" font-size="18" font-weight="400" fill="#F2EFFA" text-anchor="start" direction="rtl" unicode-bidi="plaintext">پیغام  ·  جی ہاں، پانچ بجے ملتے ہیں۔</text>
+<text x="64.0" y="1124.0" font-family="'Inter',sans-serif" font-size="12" font-weight="400" fill="#8F8AA6" text-anchor="start">Noto Naskh Arabic 400 / 18 sp</text>
+<text x="64.0" y="1142.0" font-family="'Inter',sans-serif" font-size="12" font-weight="400" fill="#8F8AA6" text-anchor="start">Default reading text for Urdu</text>
+</svg>

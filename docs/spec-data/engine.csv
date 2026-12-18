@@ -1,0 +1,47 @@
+id,milestone,build_phase,evidence,blueprint_ref
+ENG-01,Toolchain verified on this machine and exact versions recorded in DEPENDENCIES.md,P00,proc,19-engine-specs.md
+ENG-02,Repository skeleton created from ARCHITECTURE.md and the gate passes on the empty project (break-and-fix proof recorded),P00,proc,ARCHITECTURE.md
+ENG-03,"Flutter app shell, design tokens generated from design-tokens.json, and token drift check in the gate",P01,code,06-design.md
+ENG-04,"Theme engine: 11 surface themes x 12 accents, Dynamic colour mapping, runtime contrast guard, schedule hook",P01,code,06-design.md
+ENG-05,"Fonts bundled, SgIcon with the verified icon table, SgLogo and brand assets, no runtime font loading",P01,code,06-design.md
+ENG-06,"Adaptive layout engine: window classes, device tiers T1 to T3, pane scaffold, foldable postures",P01,code,06-design.md
+ENG-07,"Localisation (English, Urdu), bidirectional text isolation, RTL mirroring helpers, Urdu type roles",P01,code,06-design.md
+ENG-08,"Debug component gallery and golden test harness at 360, 412, 600, 840 and 1280 dp, LTR and RTL, text scale 2.0",P01,code,06-design.md
+ENG-09,"Rust workspace, pinned toolchain, deny.toml, forbid(unsafe) everywhere except sg-ffi",P02,code,19-engine-specs.md
+ENG-10,Primitive wrappers and streaming AEAD with known-answer tests from the RFCs,P02,code,19-engine-specs.md
+ENG-11,Identity keys and prekeys with signed bundles,P02,code,19-engine-specs.md
+ENG-12,Hybrid post-quantum key agreement (PQXDH-style) with ML-KEM-768 from a maintained crate,P02,code,19-engine-specs.md
+ENG-13,"Double Ratchet with skipped-key limit, replay rejection and property tests",P02,code,19-engine-specs.md
+ENG-14,"Safety numbers, padding buckets, recovery phrase and backup and Vault key derivation",P02,code,19-engine-specs.md
+ENG-15,"FFI facade with typed errors and no panic across the boundary, built for three Android ABIs, Dart round-trip test",P02,code,19-engine-specs.md
+ENG-16,"PROTOCOL.md, THREAT_MODEL.md, PQ-RATCHET.md, AUDIT-PREP.md written and fuzz targets compiling",P02,proc,14-security.md
+ENG-17,"Gateway store crates and docker compose (Postgres, Redis, MinIO, Mailpit) with migrations tested",P03,code,19-engine-specs.md
+ENG-18,"One-time codes, accounts, device-bound access and rotating refresh tokens",P03,code,19-engine-specs.md
+ENG-19,"Usernames, key bundle upload and fetch, registration lock",P03,code,19-engine-specs.md
+ENG-20,"Message relay over WebSocket with durable per-device queues, idempotency and ordered replay",P03,code,19-engine-specs.md
+ENG-21,"Hardened configuration: env-only config, non-root read-only container, log redaction, request limits, token buckets",P03,code,14-security.md
+ENG-22,"Encrypted resumable media storage, 2 GB cap, range download, retention deletion",P04,code,19-engine-specs.md
+ENG-23,Content-free push sender with coalescing and an APNs trait,P04,code,11-notifications.md
+ENG-24,"Device linking, new-device approval with 24-hour path, contact links, burner usernames, remote wipe flag",P04,code,14-security.md
+ENG-25,"Reports, appeals, account deletion, backup blob storage with quotas",P04,code,14-security.md
+ENG-26,"Scheduled and repeating envelopes, check-in heartbeat, signed update manifest, signed bridge list",P04,code,14-security.md
+ENG-27,"Encrypted database with key custody, integrity check, repair path and frozen golden-database migration tests",P05,code,15-architecture.md
+ENG-28,"Transport and outbox: reconnect, backoff, idempotent retry, ordering, offline queue",P05,code,15-architecture.md
+ENG-29,"Settings engine generated from settings.csv with defaults, scopes, overrides and search index",P05,code,13-settings.md
+ENG-30,Isolate and thread architecture with the blocking-call lint and structured redacting logger,P05,code,15-architecture.md
+ENG-31,"Vault format, keys and lock model with leak harness skeleton",P10,code,08-vault.md
+ENG-32,"Backup engine: chunker, manifests, encryption, deduplication",P12,code,12-backup.md
+ENG-33,"Retention, garbage collection and destination trait with local, S3, WebDAV, cloud and Drive implementations",P12,code,12-backup.md
+ENG-34,"Scheduling, verification and restore drills",P12,code,12-backup.md
+ENG-35,"Restore planner and journal, one-chat merge, time travel view, readiness score",P12,code,12-backup.md
+ENG-36,"Call state machine, LiveKit integration, end-to-end encrypted media frames, native call integration",P15,code,09-presenting-calls.md
+ENG-37,Capture sources and presenting pipeline with privacy shield,P16,code,09-presenting-calls.md
+ENG-38,"AI capability tiers, model manager, smart routing and thermal guard",P17,code,10-ai.md
+ENG-39,Local semantic index per Space with citation support,P17,code,10-ai.md
+ENG-40,AI evaluation harness with Urdu and Roman Urdu sets and the prompt-injection attack suite,P17,code,10-ai.md
+ENG-41,Performance and battery budgets verified on three reference phones with traces recorded in PERFORMANCE.md,P22,proc,15-architecture.md
+ENG-42,Accessibility audit and goldens at five widths in LTR and RTL,P22,proc,06-design.md
+ENG-43,"Supply-chain checks, licence audit and compliance documents for auditors",P22,proc,17-legal.md
+ENG-44,Chaos and soak run on the release candidate recorded in VERIFICATION.md,P22,proc,20-tests.md
+ENG-45,Final audit: every ledger row re-verified and every risk checked against its test,P23,proc,20-tests.md
+ENG-46,"Release candidate build, signing, handover pack and owner task list",P23,proc,18-roadmap.md

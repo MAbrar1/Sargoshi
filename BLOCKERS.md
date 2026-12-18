@@ -1,0 +1,19 @@
+# BLOCKERS (needs the owner, credentials or a third party)
+
+Every row marked DONE_NEEDS_CREDENTIALS or EXTERNAL_BLOCKED must have its id on a line here. One line per item. `node tools/status.mjs` counts the open lines.
+
+| Item | Needed from | Blocks (ids) | Status |
+|---|---|---|---|
+| Independent cryptographer review of docs/architecture/PROTOCOL.md | Owner / external expert | public launch (R-01) | open |
+| Native Urdu reviewer for all Urdu copy, Roman Urdu converter, scam packs | Owner | public launch | open |
+| Firebase project and FCM server credentials | Owner | push delivery in production | open |
+| SMS provider account for one-time codes | Owner | production sign-up | open |
+| Google Play developer account, signing keys, Data safety form, CSAE standards page | Owner | release | open |
+| Offline release key for the direct APK channel | Owner | release | open |
+| LiveKit / TURN deployment and TLS domain | Owner | calls in production | open |
+| Object storage and database hosting | Owner | production | open |
+| Trademark search for the Sargoshi name and logo | Owner / counsel | launch | open |
+| Real-device matrix for the Vault leak harness (LKV-*) | Owner / testers | Vault claims | open |
+| Lawyer review of privacy policy, terms, PTA position | Owner / counsel | launch | open |
+| Apple Mac, Apple developer account and signing | Owner | iOS and macOS clients (P21B) | open |
+| Hosted or on-device model files and licences for AI tiers | Owner | AI features at full quality | open |

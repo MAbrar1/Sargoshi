@@ -1,0 +1,125 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1240 900" width="1240" height="900" role="img"><defs><linearGradient id="f5-dawn" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#C2410C"/><stop offset=".5" stop-color="#BE185D"/><stop offset="1" stop-color="#6D28D9"/></linearGradient>
+<linearGradient id="f5-bub" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#C2410C"/><stop offset="1" stop-color="#BE185D"/></linearGradient>
+<linearGradient id="f5-vault" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4A3FD6"/><stop offset="1" stop-color="#2B2397"/></linearGradient></defs><rect width="1240" height="900" fill="#0E0E18"/>
+<text x="40.0" y="56.0" font-family="'Plus Jakarta Sans','Inter',sans-serif" font-size="30" font-weight="800" fill="#FFFFFF" text-anchor="start">Navigation map</text>
+<text x="40.0" y="86.0" font-family="'Inter',sans-serif" font-size="15" font-weight="400" fill="#B9B4C9" text-anchor="start">Four tabs and a few shared surfaces. Every row of the route table hangs off one of these tabs or a shared surface.</text>
+<rect x="40.0" y="100.0" width="64.0" height="4.0" rx="2" fill="url(#f5-dawn)"/>
+<rect x="40.0" y="130.0" width="1160.0" height="80.0" rx="20" fill="#1F1F33" stroke="#2C2C44" stroke-width="1"/>
+<text x="60.0" y="160.0" font-family="'Inter',sans-serif" font-size="12.5" font-weight="700" fill="#B9B4C9" text-anchor="start">Bottom navigation (compact) or rail (medium and larger)</text>
+<rect x="60.0" y="168.0" width="250.0" height="34.0" rx="17" fill="#F073A1" opacity="0.22"/>
+<g transform="translate(74.0 173.0) scale(0.09375)" fill="#F073A1"><path d="M232.07,186.76a80,80,0,0,0-62.5-114.17A80,80,0,1,0,23.93,138.76l-7.27,24.71a16,16,0,0,0,19.87,19.87l24.71-7.27a80.39,80.39,0,0,0,25.18,7.35,80,80,0,0,0,108.34,40.65l24.71,7.27a16,16,0,0,0,19.87-19.86Zm-16.25,1.47L224,216l-27.76-8.17a8,8,0,0,0-6,.63,64.05,64.05,0,0,1-85.87-24.88A79.93,79.93,0,0,0,174.7,89.71a64,64,0,0,1,41.75,92.48A8,8,0,0,0,215.82,188.23Z"/></g>
+<text x="108.0" y="192.0" font-family="'Plus Jakarta Sans','Inter',sans-serif" font-size="15" font-weight="700" fill="#F3EEF8" text-anchor="start">Chats</text>
+<line x1="76.0" y1="202.0" x2="76.0" y2="260.0" stroke="#44445F" stroke-width="1.2"/>
+<line x1="76.0" y1="260.0" x2="96.0" y2="260.0" stroke="#44445F" stroke-width="1.2"/>
+<rect x="96.0" y="236.0" width="214.0" height="44.0" rx="14" fill="#20254A" stroke="#2C2C44" stroke-width="1"/>
+<text x="203.0" y="263.0" font-family="'Plus Jakarta Sans','Inter',sans-serif" font-size="13.5" font-weight="700" fill="#F3EEF8" text-anchor="middle">Chat list</text>
+<line x1="76.0" y1="202.0" x2="76.0" y2="314.0" stroke="#44445F" stroke-width="1.2"/>
+<line x1="76.0" y1="314.0" x2="96.0" y2="314.0" stroke="#44445F" stroke-width="1.2"/>
+<rect x="96.0" y="290.0" width="214.0" height="44.0" rx="14" fill="#20254A" stroke="#2C2C44" stroke-width="1"/>
+<text x="203.0" y="317.0" font-family="'Plus Jakarta Sans','Inter',sans-serif" font-size="13.5" font-weight="700" fill="#F3EEF8" text-anchor="middle">Chat</text>
+<line x1="76.0" y1="202.0" x2="76.0" y2="368.0" stroke="#44445F" stroke-width="1.2"/>
+<line x1="76.0" y1="368.0" x2="96.0" y2="368.0" stroke="#44445F" stroke-width="1.2"/>
+<rect x="96.0" y="344.0" width="214.0" height="44.0" rx="14" fill="#20254A" stroke="#2C2C44" stroke-width="1"/>
+<text x="203.0" y="371.0" font-family="'Plus Jakarta Sans','Inter',sans-serif" font-size="13.5" font-weight="700" fill="#F3EEF8" text-anchor="middle">Chat info (3rd pane)</text>
+<line x1="76.0" y1="202.0" x2="76.0" y2="422.0" stroke="#44445F" stroke-width="1.2"/>
+<line x1="76.0" y1="422.0" x2="96.0" y2="422.0" stroke="#44445F" stroke-width="1.2"/>
+<rect x="96.0" y="398.0" width="214.0" height="44.0" rx="14" fill="#20254A" stroke="#2C2C44" stroke-width="1"/>
+<text x="203.0" y="425.0" font-family="'Plus Jakarta Sans','Inter',sans-serif" font-size="13.5" font-weight="700" fill="#F3EEF8" text-anchor="middle">Message rules</text>
+<line x1="76.0" y1="202.0" x2="76.0" y2="476.0" stroke="#44445F" stroke-width="1.2"/>
+<line x1="76.0" y1="476.0" x2="96.0" y2="476.0" stroke="#44445F" stroke-width="1.2"/>
+<rect x="96.0" y="452.0" width="214.0" height="44.0" rx="14" fill="#20254A" stroke="#2C2C44" stroke-width="1"/>
+<text x="203.0" y="479.0" font-family="'Plus Jakarta Sans','Inter',sans-serif" font-size="13.5" font-weight="700" fill="#F3EEF8" text-anchor="middle">Trust screen</text>
+<line x1="76.0" y1="202.0" x2="76.0" y2="530.0" stroke="#44445F" stroke-width="1.2"/>
+<line x1="76.0" y1="530.0" x2="96.0" y2="530.0" stroke="#44445F" stroke-width="1.2"/>
+<rect x="96.0" y="506.0" width="214.0" height="44.0" rx="14" fill="#20254A" stroke="#2C2C44" stroke-width="1"/>
+<text x="203.0" y="533.0" font-family="'Plus Jakarta Sans','Inter',sans-serif" font-size="13.5" font-weight="700" fill="#F3EEF8" text-anchor="middle">Requests</text>
+<rect x="350.0" y="168.0" width="250.0" height="34.0" rx="17" fill="#F073A1" opacity="0.22"/>
+<g transform="translate(364.0 173.0) scale(0.09375)" fill="#F073A1"><path d="M128,120a44,44,0,1,1,44-44A44.05,44.05,0,0,1,128,120Zm60,8a44,44,0,1,0,44,44A44.05,44.05,0,0,0,188,128ZM68,128a44,44,0,1,0,44,44A44.05,44.05,0,0,0,68,128Z"/></g>
+<text x="398.0" y="192.0" font-family="'Plus Jakarta Sans','Inter',sans-serif" font-size="15" font-weight="700" fill="#F3EEF8" text-anchor="start">Moments</text>
+<line x1="366.0" y1="202.0" x2="366.0" y2="260.0" stroke="#44445F" stroke-width="1.2"/>
+<line x1="366.0" y1="260.0" x2="386.0" y2="260.0" stroke="#44445F" stroke-width="1.2"/>
+<rect x="386.0" y="236.0" width="214.0" height="44.0" rx="14" fill="#20254A" stroke="#2C2C44" stroke-width="1"/>
+<text x="493.0" y="263.0" font-family="'Plus Jakarta Sans','Inter',sans-serif" font-size="13.5" font-weight="700" fill="#F3EEF8" text-anchor="middle">Moments feed</text>
+<line x1="366.0" y1="202.0" x2="366.0" y2="314.0" stroke="#44445F" stroke-width="1.2"/>
+<line x1="366.0" y1="314.0" x2="386.0" y2="314.0" stroke="#44445F" stroke-width="1.2"/>
+<rect x="386.0" y="290.0" width="214.0" height="44.0" rx="14" fill="#20254A" stroke="#2C2C44" stroke-width="1"/>
+<text x="493.0" y="317.0" font-family="'Plus Jakarta Sans','Inter',sans-serif" font-size="13.5" font-weight="700" fill="#F3EEF8" text-anchor="middle">Communities</text>
+<line x1="366.0" y1="202.0" x2="366.0" y2="368.0" stroke="#44445F" stroke-width="1.2"/>
+<line x1="366.0" y1="368.0" x2="386.0" y2="368.0" stroke="#44445F" stroke-width="1.2"/>
+<rect x="386.0" y="344.0" width="214.0" height="44.0" rx="14" fill="#20254A" stroke="#2C2C44" stroke-width="1"/>
+<text x="493.0" y="371.0" font-family="'Plus Jakarta Sans','Inter',sans-serif" font-size="13.5" font-weight="700" fill="#F3EEF8" text-anchor="middle">Channels</text>
+<rect x="640.0" y="168.0" width="250.0" height="34.0" rx="17" fill="#F073A1" opacity="0.22"/>
+<g transform="translate(654.0 173.0) scale(0.09375)" fill="#F073A1"><path d="M231.88,175.08A56.26,56.26,0,0,1,176,224C96.6,224,32,159.4,32,80A56.26,56.26,0,0,1,80.92,24.12a16,16,0,0,1,16.62,9.52l21.12,47.15,0,.12A16,16,0,0,1,117.39,96c-.18.27-.37.52-.57.77L96,121.45c7.49,15.22,23.41,31,38.83,38.51l24.34-20.71a8.12,8.12,0,0,1,.75-.56,16,16,0,0,1,15.17-1.4l.13.06,47.11,21.11A16,16,0,0,1,231.88,175.08Z"/></g>
+<text x="688.0" y="192.0" font-family="'Plus Jakarta Sans','Inter',sans-serif" font-size="15" font-weight="700" fill="#F3EEF8" text-anchor="start">Calls</text>
+<line x1="656.0" y1="202.0" x2="656.0" y2="260.0" stroke="#44445F" stroke-width="1.2"/>
+<line x1="656.0" y1="260.0" x2="676.0" y2="260.0" stroke="#44445F" stroke-width="1.2"/>
+<rect x="676.0" y="236.0" width="214.0" height="44.0" rx="14" fill="#20254A" stroke="#2C2C44" stroke-width="1"/>
+<text x="783.0" y="263.0" font-family="'Plus Jakarta Sans','Inter',sans-serif" font-size="13.5" font-weight="700" fill="#F3EEF8" text-anchor="middle">Call log</text>
+<line x1="656.0" y1="202.0" x2="656.0" y2="314.0" stroke="#44445F" stroke-width="1.2"/>
+<line x1="656.0" y1="314.0" x2="676.0" y2="314.0" stroke="#44445F" stroke-width="1.2"/>
+<rect x="676.0" y="290.0" width="214.0" height="44.0" rx="14" fill="#20254A" stroke="#2C2C44" stroke-width="1"/>
+<text x="783.0" y="317.0" font-family="'Plus Jakarta Sans','Inter',sans-serif" font-size="13.5" font-weight="700" fill="#F3EEF8" text-anchor="middle">Call and present</text>
+<line x1="656.0" y1="202.0" x2="656.0" y2="368.0" stroke="#44445F" stroke-width="1.2"/>
+<line x1="656.0" y1="368.0" x2="676.0" y2="368.0" stroke="#44445F" stroke-width="1.2"/>
+<rect x="676.0" y="344.0" width="214.0" height="44.0" rx="14" fill="#20254A" stroke="#2C2C44" stroke-width="1"/>
+<text x="783.0" y="371.0" font-family="'Plus Jakarta Sans','Inter',sans-serif" font-size="13.5" font-weight="700" fill="#F3EEF8" text-anchor="middle">Join by link</text>
+<rect x="930.0" y="168.0" width="250.0" height="34.0" rx="17" fill="#F073A1" opacity="0.22"/>
+<g transform="translate(944.0 173.0) scale(0.09375)" fill="#F073A1"><path d="M172,120a44,44,0,1,1-44-44A44.05,44.05,0,0,1,172,120Zm60,8A104,104,0,1,1,128,24,104.11,104.11,0,0,1,232,128Zm-16,0a88.09,88.09,0,0,0-91.47-87.93C77.43,41.89,39.87,81.12,40,128.25a87.65,87.65,0,0,0,22.24,58.16A79.71,79.71,0,0,1,84,165.1a4,4,0,0,1,4.83.32,59.83,59.83,0,0,0,78.28,0,4,4,0,0,1,4.83-.32,79.71,79.71,0,0,1,21.79,21.31A87.62,87.62,0,0,0,216,128Z"/></g>
+<text x="978.0" y="192.0" font-family="'Plus Jakarta Sans','Inter',sans-serif" font-size="15" font-weight="700" fill="#F3EEF8" text-anchor="start">You</text>
+<line x1="946.0" y1="202.0" x2="946.0" y2="260.0" stroke="#44445F" stroke-width="1.2"/>
+<line x1="946.0" y1="260.0" x2="966.0" y2="260.0" stroke="#44445F" stroke-width="1.2"/>
+<rect x="966.0" y="236.0" width="214.0" height="44.0" rx="14" fill="#20254A" stroke="#2C2C44" stroke-width="1"/>
+<text x="1073.0" y="263.0" font-family="'Plus Jakarta Sans','Inter',sans-serif" font-size="13.5" font-weight="700" fill="#F3EEF8" text-anchor="middle">Profile card</text>
+<line x1="946.0" y1="202.0" x2="946.0" y2="314.0" stroke="#44445F" stroke-width="1.2"/>
+<line x1="946.0" y1="314.0" x2="966.0" y2="314.0" stroke="#44445F" stroke-width="1.2"/>
+<rect x="966.0" y="290.0" width="214.0" height="44.0" rx="14" fill="#20254A" stroke="#2C2C44" stroke-width="1"/>
+<text x="1073.0" y="317.0" font-family="'Plus Jakarta Sans','Inter',sans-serif" font-size="13.5" font-weight="700" fill="#F3EEF8" text-anchor="middle">Settings (14 groups)</text>
+<line x1="946.0" y1="202.0" x2="946.0" y2="368.0" stroke="#44445F" stroke-width="1.2"/>
+<line x1="946.0" y1="368.0" x2="966.0" y2="368.0" stroke="#44445F" stroke-width="1.2"/>
+<rect x="966.0" y="344.0" width="214.0" height="44.0" rx="14" fill="#20254A" stroke="#2C2C44" stroke-width="1"/>
+<text x="1073.0" y="371.0" font-family="'Plus Jakarta Sans','Inter',sans-serif" font-size="13.5" font-weight="700" fill="#F3EEF8" text-anchor="middle">Security centre</text>
+<line x1="946.0" y1="202.0" x2="946.0" y2="422.0" stroke="#44445F" stroke-width="1.2"/>
+<line x1="946.0" y1="422.0" x2="966.0" y2="422.0" stroke="#44445F" stroke-width="1.2"/>
+<rect x="966.0" y="398.0" width="214.0" height="44.0" rx="14" fill="#20254A" stroke="#2C2C44" stroke-width="1"/>
+<text x="1073.0" y="425.0" font-family="'Plus Jakarta Sans','Inter',sans-serif" font-size="13.5" font-weight="700" fill="#F3EEF8" text-anchor="middle">Backup</text>
+<line x1="946.0" y1="202.0" x2="946.0" y2="476.0" stroke="#44445F" stroke-width="1.2"/>
+<line x1="946.0" y1="476.0" x2="966.0" y2="476.0" stroke="#44445F" stroke-width="1.2"/>
+<rect x="966.0" y="452.0" width="214.0" height="44.0" rx="14" fill="#20254A" stroke="#2C2C44" stroke-width="1"/>
+<text x="1073.0" y="479.0" font-family="'Plus Jakarta Sans','Inter',sans-serif" font-size="13.5" font-weight="700" fill="#F3EEF8" text-anchor="middle">Focus profiles</text>
+<line x1="946.0" y1="202.0" x2="946.0" y2="530.0" stroke="#44445F" stroke-width="1.2"/>
+<line x1="946.0" y1="530.0" x2="966.0" y2="530.0" stroke="#44445F" stroke-width="1.2"/>
+<rect x="966.0" y="506.0" width="214.0" height="44.0" rx="14" fill="#20254A" stroke="#2C2C44" stroke-width="1"/>
+<text x="1073.0" y="533.0" font-family="'Plus Jakarta Sans','Inter',sans-serif" font-size="13.5" font-weight="700" fill="#F3EEF8" text-anchor="middle">Data usage</text>
+<line x1="946.0" y1="202.0" x2="946.0" y2="584.0" stroke="#44445F" stroke-width="1.2"/>
+<line x1="946.0" y1="584.0" x2="966.0" y2="584.0" stroke="#44445F" stroke-width="1.2"/>
+<rect x="966.0" y="560.0" width="214.0" height="44.0" rx="14" fill="#20254A" stroke="#2C2C44" stroke-width="1"/>
+<text x="1073.0" y="587.0" font-family="'Plus Jakarta Sans','Inter',sans-serif" font-size="13.5" font-weight="700" fill="#F3EEF8" text-anchor="middle">AI and models</text>
+<line x1="946.0" y1="202.0" x2="946.0" y2="638.0" stroke="#44445F" stroke-width="1.2"/>
+<line x1="946.0" y1="638.0" x2="966.0" y2="638.0" stroke="#44445F" stroke-width="1.2"/>
+<rect x="966.0" y="614.0" width="214.0" height="44.0" rx="14" fill="url(#f5-vault)" stroke="#2C2C44" stroke-width="1"/>
+<g transform="translate(978.0 624.0) scale(0.09375)" fill="#F073A1"><path d="M216,40H40A16,16,0,0,0,24,56V192a16,16,0,0,0,16,16H56v16a8,8,0,0,0,16,0V208H184v16a8,8,0,0,0,16,0V208h16a16,16,0,0,0,16-16V56A16,16,0,0,0,216,40Zm0,152H40V56H216v64H199.32a48,48,0,1,0,0,16H216v56Zm-50.16-72a16,16,0,1,0,0,16H183a32,32,0,1,1,0-16Z"/></g>
+<text x="1016.0" y="641.0" font-family="'Plus Jakarta Sans','Inter',sans-serif" font-size="13.5" font-weight="700" fill="#FFFFFF" text-anchor="start">Vault</text>
+<rect x="40.0" y="700.0" width="1160.0" height="160.0" rx="20" fill="#171726" stroke="#2C2C44" stroke-width="1"/>
+<text x="60.0" y="730.0" font-family="'Inter',sans-serif" font-size="13" font-weight="700" fill="#B9B4C9" text-anchor="start">Shared surfaces (open from anywhere)</text>
+<rect x="60.0" y="744.0" width="212.0" height="60.0" rx="14" fill="#20254A" stroke="#2C2C44" stroke-width="1"/>
+<g transform="translate(72.0 762.0) scale(0.09375)" fill="#F073A1"><path d="M229.66,218.34l-50.07-50.06a88.11,88.11,0,1,0-11.31,11.31l50.06,50.07a8,8,0,0,0,11.32-11.32ZM40,112a72,72,0,1,1,72,72A72.08,72.08,0,0,1,40,112Z"/></g>
+<text x="110.0" y="772.0" font-family="'Plus Jakarta Sans','Inter',sans-serif" font-size="13.5" font-weight="700" fill="#F3EEF8" text-anchor="start">Search</text>
+<text x="110.0" y="789.0" font-family="'Inter',sans-serif" font-size="10.5" font-weight="400" fill="#B9B4C9" text-anchor="start">People, messages, settings</text>
+<rect x="286.0" y="744.0" width="212.0" height="60.0" rx="14" fill="#20254A" stroke="#2C2C44" stroke-width="1"/>
+<g transform="translate(298.0 762.0) scale(0.09375)" fill="#F073A1"><path d="M180,144H160V112h20a36,36,0,1,0-36-36V96H112V76a36,36,0,1,0-36,36H96v32H76a36,36,0,1,0,36,36V160h32v20a36,36,0,1,0,36-36ZM160,76a20,20,0,1,1,20,20H160ZM56,76a20,20,0,0,1,40,0V96H76A20,20,0,0,1,56,76ZM96,180a20,20,0,1,1-20-20H96Zm16-68h32v32H112Zm68,88a20,20,0,0,1-20-20V160h20a20,20,0,0,1,0,40Z"/></g>
+<text x="336.0" y="772.0" font-family="'Plus Jakarta Sans','Inter',sans-serif" font-size="13.5" font-weight="700" fill="#F3EEF8" text-anchor="start">Command palette</text>
+<text x="336.0" y="789.0" font-family="'Inter',sans-serif" font-size="10.5" font-weight="400" fill="#B9B4C9" text-anchor="start">Ctrl K on desktop</text>
+<rect x="512.0" y="744.0" width="212.0" height="60.0" rx="14" fill="#20254A" stroke="#2C2C44" stroke-width="1"/>
+<g transform="translate(524.0 762.0) scale(0.09375)" fill="#F073A1"><path d="M176,160a39.89,39.89,0,0,0-28.62,12.09l-46.1-29.63a39.8,39.8,0,0,0,0-28.92l46.1-29.63a40,40,0,1,0-8.66-13.45l-46.1,29.63a40,40,0,1,0,0,55.82l46.1,29.63A40,40,0,1,0,176,160Zm0-128a24,24,0,1,1-24,24A24,24,0,0,1,176,32ZM64,152a24,24,0,1,1,24-24A24,24,0,0,1,64,152Zm112,72a24,24,0,1,1,24-24A24,24,0,0,1,176,224Z"/></g>
+<text x="562.0" y="772.0" font-family="'Plus Jakarta Sans','Inter',sans-serif" font-size="13.5" font-weight="700" fill="#F3EEF8" text-anchor="start">Share target</text>
+<text x="562.0" y="789.0" font-family="'Inter',sans-serif" font-size="10.5" font-weight="400" fill="#B9B4C9" text-anchor="start">Vault chats never listed</text>
+<rect x="738.0" y="744.0" width="212.0" height="60.0" rx="14" fill="#20254A" stroke="#2C2C44" stroke-width="1"/>
+<g transform="translate(750.0 762.0) scale(0.09375)" fill="#F073A1"><path d="M197.58,129.06,146,110l-19-51.62a15.92,15.92,0,0,0-29.88,0L78,110l-51.62,19a15.92,15.92,0,0,0,0,29.88L78,178l19,51.62a15.92,15.92,0,0,0,29.88,0L146,178l51.62-19a15.92,15.92,0,0,0,0-29.88ZM137,164.22a8,8,0,0,0-4.74,4.74L112,223.85,91.78,169A8,8,0,0,0,87,164.22L32.15,144,87,123.78A8,8,0,0,0,91.78,119L112,64.15,132.22,119a8,8,0,0,0,4.74,4.74L191.85,144ZM144,40a8,8,0,0,1,8-8h16V16a8,8,0,0,1,16,0V32h16a8,8,0,0,1,0,16H184V64a8,8,0,0,1-16,0V48H152A8,8,0,0,1,144,40ZM248,88a8,8,0,0,1-8,8h-8v8a8,8,0,0,1-16,0V96h-8a8,8,0,0,1,0-16h8V72a8,8,0,0,1,16,0v8h8A8,8,0,0,1,248,88Z"/></g>
+<text x="788.0" y="772.0" font-family="'Plus Jakarta Sans','Inter',sans-serif" font-size="13.5" font-weight="700" fill="#F3EEF8" text-anchor="start">AI sheet</text>
+<text x="788.0" y="789.0" font-family="'Inter',sans-serif" font-size="10.5" font-weight="400" fill="#B9B4C9" text-anchor="start">Approve before any action</text>
+<rect x="964.0" y="744.0" width="212.0" height="60.0" rx="14" fill="#20254A" stroke="#2C2C44" stroke-width="1"/>
+<g transform="translate(976.0 762.0) scale(0.09375)" fill="#F073A1"><path d="M221.8,175.94C216.25,166.38,208,139.33,208,104a80,80,0,1,0-160,0c0,35.34-8.26,62.38-13.81,71.94A16,16,0,0,0,48,200H88.81a40,40,0,0,0,78.38,0H208a16,16,0,0,0,13.8-24.06ZM128,216a24,24,0,0,1-22.62-16h45.24A24,24,0,0,1,128,216ZM48,184c7.7-13.24,16-43.92,16-80a64,64,0,1,1,128,0c0,36.05,8.28,66.73,16,80Z"/></g>
+<text x="1014.0" y="772.0" font-family="'Plus Jakarta Sans','Inter',sans-serif" font-size="13.5" font-weight="700" fill="#F3EEF8" text-anchor="start">Notification</text>
+<text x="1014.0" y="789.0" font-family="'Inter',sans-serif" font-size="10.5" font-weight="400" fill="#B9B4C9" text-anchor="start">Deep link, content free</text>
+<text x="60.0" y="836.0" font-family="'Inter',sans-serif" font-size="12.5" font-weight="500" fill="#B9B4C9" text-anchor="start">Vault is not linkable: every path passes through the Vault lock, by design.</text>
+</svg>

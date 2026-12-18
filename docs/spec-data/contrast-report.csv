@@ -1,0 +1,368 @@
+pair,fg,bg,ratio,required,pass
+dusk: text on bg,#EDEBFF,#0B0D1A,16.5,7.0,True
+dusk: text2 on bg,#A7A9C7,#0B0D1A,8.41,4.5,True
+dusk: text on s1,#EDEBFF,#161A33,14.58,7.0,True
+dusk: text2 on s1,#A7A9C7,#161A33,7.44,4.5,True
+dusk: text on s2,#EDEBFF,#20254A,12.58,7.0,True
+dusk: text2 on s2,#A7A9C7,#20254A,6.42,4.5,True
+dusk: text on s3,#EDEBFF,#2A3060,10.61,7.0,True
+dusk: text2 on s3,#A7A9C7,#2A3060,5.41,4.5,True
+dusk: onBubbleIn on bubbleIn,#EDEBFF,#20254A,12.58,7.0,True
+dusk: success on bg/s3,#4ADE9C,#0B0D1A,11.24,4.5,True
+dusk: success on s3,#4ADE9C,#2A3060,7.23,4.5,True
+dusk: warning on bg/s3,#FFC857,#0B0D1A,12.56,4.5,True
+dusk: warning on s3,#FFC857,#2A3060,8.08,4.5,True
+dusk: danger on bg/s3,#FF7070,#0B0D1A,7.18,4.5,True
+dusk: danger on s3,#FF7070,#2A3060,4.62,4.5,True
+dusk: info on bg/s3,#6EA8FF,#0B0D1A,8.01,4.5,True
+dusk: info on s3,#6EA8FF,#2A3060,5.15,4.5,True
+dusk: vaultInk on bg,#B9B1FF,#0B0D1A,9.93,4.5,True
+dusk: onVault on vault,#FFFFFF,#4A3FD6,7.06,4.5,True
+dusk: outline on bg,#5D63A7,#0B0D1A,3.5,3.0,True
+amoled: text on bg,#F3F2FF,#000000,18.96,7.0,True
+amoled: text2 on bg,#A9ABC4,#000000,9.31,4.5,True
+amoled: text on s1,#F3F2FF,#0E0F18,17.23,7.0,True
+amoled: text2 on s1,#A9ABC4,#0E0F18,8.46,4.5,True
+amoled: text on s2,#F3F2FF,#181A28,15.57,7.0,True
+amoled: text2 on s2,#A9ABC4,#181A28,7.65,4.5,True
+amoled: text on s3,#F3F2FF,#232638,13.48,7.0,True
+amoled: text2 on s3,#A9ABC4,#232638,6.62,4.5,True
+amoled: onBubbleIn on bubbleIn,#F3F2FF,#181A28,15.57,7.0,True
+amoled: success on bg/s3,#4ADE9C,#000000,12.22,4.5,True
+amoled: success on s3,#4ADE9C,#232638,8.69,4.5,True
+amoled: warning on bg/s3,#FFC857,#000000,13.65,4.5,True
+amoled: warning on s3,#FFC857,#232638,9.71,4.5,True
+amoled: danger on bg/s3,#FF6B6B,#000000,7.57,4.5,True
+amoled: danger on s3,#FF6B6B,#232638,5.38,4.5,True
+amoled: info on bg/s3,#6EA8FF,#000000,8.71,4.5,True
+amoled: info on s3,#6EA8FF,#232638,6.19,4.5,True
+amoled: vaultInk on bg,#B9B1FF,#000000,10.8,4.5,True
+amoled: onVault on vault,#FFFFFF,#4A3FD6,7.06,4.5,True
+amoled: outline on bg,#585C8D,#000000,3.33,3.0,True
+midnight: text on bg,#E8F0FF,#050A1C,17.19,7.0,True
+midnight: text2 on bg,#9FB1D8,#050A1C,9.15,4.5,True
+midnight: text on s1,#E8F0FF,#0C1530,15.73,7.0,True
+midnight: text2 on s1,#9FB1D8,#0C1530,8.37,4.5,True
+midnight: text on s2,#E8F0FF,#132046,13.86,7.0,True
+midnight: text2 on s2,#9FB1D8,#132046,7.37,4.5,True
+midnight: text on s3,#E8F0FF,#1B2C5C,11.75,7.0,True
+midnight: text2 on s3,#9FB1D8,#1B2C5C,6.25,4.5,True
+midnight: onBubbleIn on bubbleIn,#E8F0FF,#132046,13.86,7.0,True
+midnight: success on bg/s3,#4ADE9C,#050A1C,11.46,4.5,True
+midnight: success on s3,#4ADE9C,#1B2C5C,7.83,4.5,True
+midnight: warning on bg/s3,#FFC857,#050A1C,12.8,4.5,True
+midnight: warning on s3,#FFC857,#1B2C5C,8.74,4.5,True
+midnight: danger on bg/s3,#FF6B6B,#050A1C,7.09,4.5,True
+midnight: danger on s3,#FF6B6B,#1B2C5C,4.85,4.5,True
+midnight: info on bg/s3,#6EA8FF,#050A1C,8.16,4.5,True
+midnight: info on s3,#6EA8FF,#1B2C5C,5.58,4.5,True
+midnight: vaultInk on bg,#B9B1FF,#050A1C,10.12,4.5,True
+midnight: onVault on vault,#FFFFFF,#4A3FD6,7.06,4.5,True
+midnight: outline on bg,#385DC2,#050A1C,3.29,3.0,True
+sabz: text on bg,#E6F5EC,#06110D,17.04,7.0,True
+sabz: text2 on bg,#9BB9A8,#06110D,9.05,4.5,True
+sabz: text on s1,#E6F5EC,#0E1D17,15.44,7.0,True
+sabz: text2 on s1,#9BB9A8,#0E1D17,8.2,4.5,True
+sabz: text on s2,#E6F5EC,#16291F,13.59,7.0,True
+sabz: text2 on s2,#9BB9A8,#16291F,7.22,4.5,True
+sabz: text on s3,#E6F5EC,#1F382B,11.24,7.0,True
+sabz: text2 on s3,#9BB9A8,#1F382B,5.97,4.5,True
+sabz: onBubbleIn on bubbleIn,#E6F5EC,#16291F,13.59,7.0,True
+sabz: success on bg/s3,#4ADE9C,#06110D,11.17,4.5,True
+sabz: success on s3,#4ADE9C,#1F382B,7.37,4.5,True
+sabz: warning on bg/s3,#FFC857,#06110D,12.48,4.5,True
+sabz: warning on s3,#FFC857,#1F382B,8.23,4.5,True
+sabz: danger on bg/s3,#FF6B6B,#06110D,6.92,4.5,True
+sabz: danger on s3,#FF6B6B,#1F382B,4.56,4.5,True
+sabz: info on bg/s3,#6EA8FF,#06110D,7.96,4.5,True
+sabz: info on s3,#6EA8FF,#1F382B,5.25,4.5,True
+sabz: vaultInk on bg,#B9B1FF,#06110D,9.87,4.5,True
+sabz: onVault on vault,#FFFFFF,#4A3FD6,7.06,4.5,True
+sabz: outline on bg,#447160,#06110D,3.45,3.0,True
+jamni: text on bg,#F6EBFF,#12081A,16.97,7.0,True
+jamni: text2 on bg,#BBA4CF,#12081A,8.67,4.5,True
+jamni: text on s1,#F6EBFF,#1E1029,15.71,7.0,True
+jamni: text2 on s1,#BBA4CF,#1E1029,8.03,4.5,True
+jamni: text on s2,#F6EBFF,#2B1A3A,13.91,7.0,True
+jamni: text2 on s2,#BBA4CF,#2B1A3A,7.11,4.5,True
+jamni: text on s3,#F6EBFF,#3A2650,11.6,7.0,True
+jamni: text2 on s3,#BBA4CF,#3A2650,5.93,4.5,True
+jamni: onBubbleIn on bubbleIn,#F6EBFF,#2B1A3A,13.91,7.0,True
+jamni: success on bg/s3,#4ADE9C,#12081A,11.36,4.5,True
+jamni: success on s3,#4ADE9C,#3A2650,7.77,4.5,True
+jamni: warning on bg/s3,#FFC857,#12081A,12.69,4.5,True
+jamni: warning on s3,#FFC857,#3A2650,8.68,4.5,True
+jamni: danger on bg/s3,#FF6B6B,#12081A,7.04,4.5,True
+jamni: danger on s3,#FF6B6B,#3A2650,4.81,4.5,True
+jamni: info on bg/s3,#6EA8FF,#12081A,8.1,4.5,True
+jamni: info on s3,#6EA8FF,#3A2650,5.54,4.5,True
+jamni: vaultInk on bg,#B9B1FF,#12081A,10.04,4.5,True
+jamni: onVault on vault,#FFFFFF,#4A3FD6,7.06,4.5,True
+jamni: outline on bg,#6F579F,#12081A,3.29,3.0,True
+parchment: text on bg,#1B1D2E,#FAF7F2,15.57,7.0,True
+parchment: text2 on bg,#5B5F7E,#FAF7F2,5.81,4.5,True
+parchment: text on s1,#1B1D2E,#FFFFFF,16.64,7.0,True
+parchment: text2 on s1,#5B5F7E,#FFFFFF,6.21,4.5,True
+parchment: text on s2,#1B1D2E,#F1ECE3,14.14,7.0,True
+parchment: text2 on s2,#5B5F7E,#F1ECE3,5.28,4.5,True
+parchment: text on s3,#1B1D2E,#E8E1D5,12.81,7.0,True
+parchment: text2 on s3,#5B5F7E,#E8E1D5,4.78,4.5,True
+parchment: onBubbleIn on bubbleIn,#1B1D2E,#F1ECE3,14.14,7.0,True
+parchment: success on bg/s3,#047353,#FAF7F2,5.49,4.5,True
+parchment: success on s3,#047353,#E8E1D5,4.51,4.5,True
+parchment: warning on bg/s3,#A04B09,#FAF7F2,5.61,4.5,True
+parchment: warning on s3,#A04B09,#E8E1D5,4.61,4.5,True
+parchment: danger on bg/s3,#BE2626,#FAF7F2,5.62,4.5,True
+parchment: danger on s3,#BE2626,#E8E1D5,4.62,4.5,True
+parchment: info on bg/s3,#1D4ED8,#FAF7F2,6.27,4.5,True
+parchment: info on s3,#1D4ED8,#E8E1D5,5.16,4.5,True
+parchment: vaultInk on bg,#4338CA,#FAF7F2,7.4,4.5,True
+parchment: onVault on vault,#FFFFFF,#4A3FD6,7.06,4.5,True
+parchment: outline on bg,#999061,#FAF7F2,3.02,3.0,True
+chandni: text on bg,#14182E,#F4F6FF,16.23,7.0,True
+chandni: text2 on bg,#545A7C,#F4F6FF,6.22,4.5,True
+chandni: text on s1,#14182E,#FFFFFF,17.5,7.0,True
+chandni: text2 on s1,#545A7C,#FFFFFF,6.71,4.5,True
+chandni: text on s2,#14182E,#E9EDFB,14.98,7.0,True
+chandni: text2 on s2,#545A7C,#E9EDFB,5.74,4.5,True
+chandni: text on s3,#14182E,#DDE3F7,13.67,7.0,True
+chandni: text2 on s3,#545A7C,#DDE3F7,5.24,4.5,True
+chandni: onBubbleIn on bubbleIn,#14182E,#E9EDFB,14.98,7.0,True
+chandni: success on bg/s3,#047353,#F4F6FF,5.44,4.5,True
+chandni: success on s3,#047353,#DDE3F7,4.58,4.5,True
+chandni: warning on bg/s3,#A04B09,#F4F6FF,5.56,4.5,True
+chandni: warning on s3,#A04B09,#DDE3F7,4.68,4.5,True
+chandni: danger on bg/s3,#C22727,#F4F6FF,5.39,4.5,True
+chandni: danger on s3,#C22727,#DDE3F7,4.54,4.5,True
+chandni: info on bg/s3,#1D4ED8,#F4F6FF,6.21,4.5,True
+chandni: info on s3,#1D4ED8,#DDE3F7,5.24,4.5,True
+chandni: vaultInk on bg,#4338CA,#F4F6FF,7.33,4.5,True
+chandni: onVault on vault,#FFFFFF,#4A3FD6,7.06,4.5,True
+chandni: outline on bg,#6B8BD6,#F4F6FF,3.1,3.0,True
+sabzazar: text on bg,#10201A,#F2F8F4,15.69,7.0,True
+sabzazar: text2 on bg,#4A6558,#F2F8F4,5.92,4.5,True
+sabzazar: text on s1,#10201A,#FFFFFF,16.89,7.0,True
+sabzazar: text2 on s1,#4A6558,#FFFFFF,6.38,4.5,True
+sabzazar: text on s2,#10201A,#E4F0E8,14.42,7.0,True
+sabzazar: text2 on s2,#4A6558,#E4F0E8,5.44,4.5,True
+sabzazar: text on s3,#10201A,#D6E7DC,13.13,7.0,True
+sabzazar: text2 on s3,#4A6558,#D6E7DC,4.96,4.5,True
+sabzazar: onBubbleIn on bubbleIn,#10201A,#E4F0E8,14.42,7.0,True
+sabzazar: success on bg/s3,#047353,#F2F8F4,5.45,4.5,True
+sabzazar: success on s3,#047353,#D6E7DC,4.56,4.5,True
+sabzazar: warning on bg/s3,#A04B09,#F2F8F4,5.57,4.5,True
+sabzazar: warning on s3,#A04B09,#D6E7DC,4.66,4.5,True
+sabzazar: danger on bg/s3,#C22727,#F2F8F4,5.4,4.5,True
+sabzazar: danger on s3,#C22727,#D6E7DC,4.52,4.5,True
+sabzazar: info on bg/s3,#1D4ED8,#F2F8F4,6.23,4.5,True
+sabzazar: info on s3,#1D4ED8,#D6E7DC,5.21,4.5,True
+sabzazar: vaultInk on bg,#4338CA,#F2F8F4,7.34,4.5,True
+sabzazar: onVault on vault,#FFFFFF,#4A3FD6,7.06,4.5,True
+sabzazar: outline on bg,#659B6C,#F2F8F4,3.02,3.0,True
+gulab: text on bg,#2A1219,#FFF5F7,16.39,7.0,True
+gulab: text2 on bg,#77505B,#FFF5F7,6.38,4.5,True
+gulab: text on s1,#2A1219,#FFFFFF,17.51,7.0,True
+gulab: text2 on s1,#77505B,#FFFFFF,6.81,4.5,True
+gulab: text on s2,#2A1219,#FCE7EC,14.83,7.0,True
+gulab: text2 on s2,#77505B,#FCE7EC,5.77,4.5,True
+gulab: text on s3,#2A1219,#F8D7DF,13.16,7.0,True
+gulab: text2 on s3,#77505B,#F8D7DF,5.12,4.5,True
+gulab: onBubbleIn on bubbleIn,#2A1219,#FCE7EC,14.83,7.0,True
+gulab: success on bg/s3,#046E4F,#FFF5F7,5.87,4.5,True
+gulab: success on s3,#046E4F,#F8D7DF,4.71,4.5,True
+gulab: warning on bg/s3,#A04B09,#FFF5F7,5.61,4.5,True
+gulab: warning on s3,#A04B09,#F8D7DF,4.5,4.5,True
+gulab: danger on bg/s3,#BE2626,#FFF5F7,5.62,4.5,True
+gulab: danger on s3,#BE2626,#F8D7DF,4.51,4.5,True
+gulab: info on bg/s3,#1D4ED8,#FFF5F7,6.27,4.5,True
+gulab: info on s3,#1D4ED8,#F8D7DF,5.03,4.5,True
+gulab: vaultInk on bg,#4338CA,#FFF5F7,7.4,4.5,True
+gulab: onVault on vault,#FFFFFF,#4A3FD6,7.06,4.5,True
+gulab: outline on bg,#D56C8C,#FFF5F7,3.09,3.0,True
+hc-dark: text on bg,#FFFFFF,#000000,21.0,12,True
+hc-dark: text2 on bg,#E6E6E6,#000000,16.83,7,True
+hc-dark: text on s1,#FFFFFF,#0A0A0A,19.8,12,True
+hc-dark: text2 on s1,#E6E6E6,#0A0A0A,15.86,7,True
+hc-dark: text on s2,#FFFFFF,#141414,18.42,12,True
+hc-dark: text2 on s2,#E6E6E6,#141414,14.76,7,True
+hc-dark: text on s3,#FFFFFF,#1E1E1E,16.67,12,True
+hc-dark: text2 on s3,#E6E6E6,#1E1E1E,13.36,7,True
+hc-dark: onBubbleIn on bubbleIn,#FFFFFF,#141414,18.42,7.0,True
+hc-dark: success on bg/s3,#4ADE9C,#000000,12.22,4.5,True
+hc-dark: success on s3,#4ADE9C,#1E1E1E,9.7,4.5,True
+hc-dark: warning on bg/s3,#FFC857,#000000,13.65,4.5,True
+hc-dark: warning on s3,#FFC857,#1E1E1E,10.84,4.5,True
+hc-dark: danger on bg/s3,#FF6B6B,#000000,7.57,4.5,True
+hc-dark: danger on s3,#FF6B6B,#1E1E1E,6.01,4.5,True
+hc-dark: info on bg/s3,#6EA8FF,#000000,8.71,4.5,True
+hc-dark: info on s3,#6EA8FF,#1E1E1E,6.91,4.5,True
+hc-dark: vaultInk on bg,#B9B1FF,#000000,10.8,4.5,True
+hc-dark: onVault on vault,#FFFFFF,#4A3FD6,7.06,4.5,True
+hc-dark: outline on bg,#FFFFFF,#000000,21.0,3.0,True
+hc-light: text on bg,#000000,#FFFFFF,21.0,12,True
+hc-light: text2 on bg,#1F1F1F,#FFFFFF,16.48,7,True
+hc-light: text on s1,#000000,#FFFFFF,21.0,12,True
+hc-light: text2 on s1,#1F1F1F,#FFFFFF,16.48,7,True
+hc-light: text on s2,#000000,#F2F2F2,18.76,12,True
+hc-light: text2 on s2,#1F1F1F,#F2F2F2,14.72,7,True
+hc-light: text on s3,#000000,#E6E6E6,16.83,12,True
+hc-light: text2 on s3,#1F1F1F,#E6E6E6,13.21,7,True
+hc-light: onBubbleIn on bubbleIn,#000000,#F2F2F2,18.76,7.0,True
+hc-light: success on bg/s3,#047353,#FFFFFF,5.86,4.5,True
+hc-light: success on s3,#047353,#E6E6E6,4.7,4.5,True
+hc-light: warning on bg/s3,#A54D09,#FFFFFF,5.73,4.5,True
+hc-light: warning on s3,#A54D09,#E6E6E6,4.59,4.5,True
+hc-light: danger on bg/s3,#C62828,#FFFFFF,5.62,4.5,True
+hc-light: danger on s3,#C62828,#E6E6E6,4.5,4.5,True
+hc-light: info on bg/s3,#1D4ED8,#FFFFFF,6.7,4.5,True
+hc-light: info on s3,#1D4ED8,#E6E6E6,5.37,4.5,True
+hc-light: vaultInk on bg,#4338CA,#FFFFFF,7.9,4.5,True
+hc-light: onVault on vault,#FFFFFF,#4A3FD6,7.06,4.5,True
+hc-light: outline on bg,#000000,#FFFFFF,21.0,3.0,True
+accent dawn: ink on dusk (all surfaces),#F073A1,#2A3060,4.54,4.5,True
+accent dawn: ink on amoled (all surfaces),#EC5A92,#232638,4.58,4.5,True
+accent dawn: ink on midnight (all surfaces),#EF699B,#1B2C5C,4.59,4.5,True
+accent dawn: ink on sabz (all surfaces),#F073A1,#1F382B,4.62,4.5,True
+accent dawn: ink on jamni (all surfaces),#EF699B,#3A2650,4.55,4.5,True
+accent dawn: ink on parchment (all surfaces),#BE185D,#E8E1D5,4.65,4.5,True
+accent dawn: ink on chandni (all surfaces),#BE185D,#DDE3F7,4.72,4.5,True
+accent dawn: ink on sabzazar (all surfaces),#BE185D,#D6E7DC,4.69,4.5,True
+accent dawn: ink on gulab (all surfaces),#BE185D,#F8D7DF,4.54,4.5,True
+accent dawn: ink on hc-dark (all surfaces),#E94B89,#1E1E1E,4.63,4.5,True
+accent dawn: ink on hc-light (all surfaces),#BE185D,#E6E6E6,4.84,4.5,True
+accent dawn: white on fill,#FFFFFF,#BE185D,6.04,4.5,True
+accent ember: ink on dusk (all surfaces),#F37A49,#2A3060,4.55,4.5,True
+accent ember: ink on amoled (all surfaces),#F35E1C,#232638,4.57,4.5,True
+accent ember: ink on midnight (all surfaces),#F36D35,#1B2C5C,4.52,4.5,True
+accent ember: ink on sabz (all surfaces),#F37644,#1F382B,4.51,4.5,True
+accent ember: ink on jamni (all surfaces),#F3703A,#3A2650,4.57,4.5,True
+accent ember: ink on parchment (all surfaces),#B33B0C,#E8E1D5,4.56,4.5,True
+accent ember: ink on chandni (all surfaces),#B33B0C,#DDE3F7,4.62,4.5,True
+accent ember: ink on sabzazar (all surfaces),#B33B0C,#D6E7DC,4.6,4.5,True
+accent ember: ink on gulab (all surfaces),#AE390C,#F8D7DF,4.65,4.5,True
+accent ember: ink on hc-dark (all surfaces),#EA510C,#1E1E1E,4.51,4.5,True
+accent ember: ink on hc-light (all surfaces),#B83D0C,#E6E6E6,4.53,4.5,True
+accent ember: white on fill,#FFFFFF,#C2410C,5.18,4.5,True
+accent saffron: ink on dusk (all surfaces),#F6791C,#2A3060,4.54,4.5,True
+accent saffron: ink on amoled (all surfaces),#EB6909,#232638,4.66,4.5,True
+accent saffron: ink on midnight (all surfaces),#F56D09,#1B2C5C,4.53,4.5,True
+accent saffron: ink on sabz (all surfaces),#F67617,#1F382B,4.53,4.5,True
+accent saffron: ink on jamni (all surfaces),#F6700D,#3A2650,4.6,4.5,True
+accent saffron: ink on parchment (all surfaces),#A04B09,#E8E1D5,4.61,4.5,True
+accent saffron: ink on chandni (all surfaces),#A04B09,#DDE3F7,4.68,4.5,True
+accent saffron: ink on sabzazar (all surfaces),#A04B09,#D6E7DC,4.66,4.5,True
+accent saffron: ink on gulab (all surfaces),#A04B09,#F8D7DF,4.5,4.5,True
+accent saffron: ink on hc-dark (all surfaces),#DC6309,#1E1E1E,4.63,4.5,True
+accent saffron: ink on hc-light (all surfaces),#A54D09,#E6E6E6,4.59,4.5,True
+accent saffron: white on fill,#FFFFFF,#B45309,5.02,4.5,True
+accent rose: ink on dusk (all surfaces),#F073A1,#2A3060,4.54,4.5,True
+accent rose: ink on amoled (all surfaces),#EC5A92,#232638,4.58,4.5,True
+accent rose: ink on midnight (all surfaces),#EF699B,#1B2C5C,4.59,4.5,True
+accent rose: ink on sabz (all surfaces),#F073A1,#1F382B,4.62,4.5,True
+accent rose: ink on jamni (all surfaces),#EF699B,#3A2650,4.55,4.5,True
+accent rose: ink on parchment (all surfaces),#BE185D,#E8E1D5,4.65,4.5,True
+accent rose: ink on chandni (all surfaces),#BE185D,#DDE3F7,4.72,4.5,True
+accent rose: ink on sabzazar (all surfaces),#BE185D,#D6E7DC,4.69,4.5,True
+accent rose: ink on gulab (all surfaces),#BE185D,#F8D7DF,4.54,4.5,True
+accent rose: ink on hc-dark (all surfaces),#E94B89,#1E1E1E,4.63,4.5,True
+accent rose: ink on hc-light (all surfaces),#BE185D,#E6E6E6,4.84,4.5,True
+accent rose: white on fill,#FFFFFF,#BE185D,6.04,4.5,True
+accent orchid: ink on dusk (all surfaces),#BD87F1,#2A3060,4.67,4.5,True
+accent orchid: ink on amoled (all surfaces),#B173ED,#232638,4.66,4.5,True
+accent orchid: ink on midnight (all surfaces),#B77DEF,#1B2C5C,4.61,4.5,True
+accent orchid: ink on sabz (all surfaces),#BA82F0,#1F382B,4.54,4.5,True
+accent orchid: ink on jamni (all surfaces),#B77DEF,#3A2650,4.57,4.5,True
+accent orchid: ink on parchment (all surfaces),#7E22CE,#E8E1D5,5.37,4.5,True
+accent orchid: ink on chandni (all surfaces),#7E22CE,#DDE3F7,5.46,4.5,True
+accent orchid: ink on sabzazar (all surfaces),#7E22CE,#D6E7DC,5.43,4.5,True
+accent orchid: ink on gulab (all surfaces),#7E22CE,#F8D7DF,5.25,4.5,True
+accent orchid: ink on hc-dark (all surfaces),#A965EA,#1E1E1E,4.55,4.5,True
+accent orchid: ink on hc-light (all surfaces),#7E22CE,#E6E6E6,5.6,4.5,True
+accent orchid: white on fill,#FFFFFF,#7E22CE,6.98,4.5,True
+accent indigo: ink on dusk (all surfaces),#9593F3,#2A3060,4.58,4.5,True
+accent indigo: ink on amoled (all surfaces),#8684F2,#232638,4.69,4.5,True
+accent indigo: ink on midnight (all surfaces),#908EF3,#1B2C5C,4.71,4.5,True
+accent indigo: ink on sabz (all surfaces),#9593F3,#1F382B,4.67,4.5,True
+accent indigo: ink on jamni (all surfaces),#908EF3,#3A2650,4.67,4.5,True
+accent indigo: ink on parchment (all surfaces),#4F46E5,#E8E1D5,4.84,4.5,True
+accent indigo: ink on chandni (all surfaces),#4F46E5,#DDE3F7,4.91,4.5,True
+accent indigo: ink on sabzazar (all surfaces),#4F46E5,#D6E7DC,4.89,4.5,True
+accent indigo: ink on gulab (all surfaces),#4F46E5,#F8D7DF,4.72,4.5,True
+accent indigo: ink on hc-dark (all surfaces),#7C7AF0,#1E1E1E,4.68,4.5,True
+accent indigo: ink on hc-light (all surfaces),#4F46E5,#E6E6E6,5.04,4.5,True
+accent indigo: white on fill,#FFFFFF,#4F46E5,6.29,4.5,True
+accent ocean: ink on dusk (all surfaces),#0CA3FC,#2A3060,4.53,4.5,True
+accent ocean: ink on amoled (all surfaces),#0393E7,#232638,4.5,4.5,True
+accent ocean: ink on midnight (all surfaces),#039CF6,#1B2C5C,4.54,4.5,True
+accent ocean: ink on sabz (all surfaces),#07A1FC,#1F382B,4.53,4.5,True
+accent ocean: ink on jamni (all surfaces),#039CF6,#3A2650,4.51,4.5,True
+accent ocean: ink on parchment (all surfaces),#0369A1,#E8E1D5,4.57,4.5,True
+accent ocean: ink on chandni (all surfaces),#0369A1,#DDE3F7,4.64,4.5,True
+accent ocean: ink on sabzazar (all surfaces),#0369A1,#D6E7DC,4.61,4.5,True
+accent ocean: ink on gulab (all surfaces),#03669C,#F8D7DF,4.66,4.5,True
+accent ocean: ink on hc-dark (all surfaces),#038DDD,#1E1E1E,4.65,4.5,True
+accent ocean: ink on hc-light (all surfaces),#0369A1,#E6E6E6,4.75,4.5,True
+accent ocean: white on fill,#FFFFFF,#0369A1,5.93,4.5,True
+accent teal: ink on dusk (all surfaces),#1DB1A6,#2A3060,4.67,4.5,True
+accent teal: ink on amoled (all surfaces),#19A196,#232638,4.68,4.5,True
+accent teal: ink on midnight (all surfaces),#1BA99E,#1B2C5C,4.62,4.5,True
+accent teal: ink on sabz (all surfaces),#1CADA2,#1F382B,4.55,4.5,True
+accent teal: ink on jamni (all surfaces),#1BA99E,#3A2650,4.59,4.5,True
+accent teal: ink on parchment (all surfaces),#0E716A,#E8E1D5,4.5,4.5,True
+accent teal: ink on chandni (all surfaces),#0E716A,#DDE3F7,4.57,4.5,True
+accent teal: ink on sabzazar (all surfaces),#0E716A,#D6E7DC,4.55,4.5,True
+accent teal: ink on gulab (all surfaces),#0D6C66,#F8D7DF,4.7,4.5,True
+accent teal: ink on hc-dark (all surfaces),#16958A,#1E1E1E,4.53,4.5,True
+accent teal: ink on hc-light (all surfaces),#0E716A,#E6E6E6,4.69,4.5,True
+accent teal: white on fill,#FFFFFF,#0F766E,5.47,4.5,True
+accent emerald: ink on dusk (all surfaces),#04B487,#2A3060,4.66,4.5,True
+accent emerald: ink on amoled (all surfaces),#04A57B,#232638,4.75,4.5,True
+accent emerald: ink on midnight (all surfaces),#04AA7F,#1B2C5C,4.52,4.5,True
+accent emerald: ink on sabz (all surfaces),#04AF83,#1F382B,4.5,4.5,True
+accent emerald: ink on jamni (all surfaces),#04AF83,#3A2650,4.75,4.5,True
+accent emerald: ink on parchment (all surfaces),#047353,#E8E1D5,4.51,4.5,True
+accent emerald: ink on chandni (all surfaces),#047353,#DDE3F7,4.58,4.5,True
+accent emerald: ink on sabzazar (all surfaces),#047353,#D6E7DC,4.56,4.5,True
+accent emerald: ink on gulab (all surfaces),#046E4F,#F8D7DF,4.71,4.5,True
+accent emerald: ink on hc-dark (all surfaces),#049B73,#1E1E1E,4.72,4.5,True
+accent emerald: ink on hc-light (all surfaces),#047353,#E6E6E6,4.7,4.5,True
+accent emerald: white on fill,#FFFFFF,#047857,5.48,4.5,True
+accent forest: ink on dusk (all surfaces),#22B457,#2A3060,4.58,4.5,True
+accent forest: ink on amoled (all surfaces),#1EA44F,#232638,4.61,4.5,True
+accent forest: ink on midnight (all surfaces),#20AC53,#1B2C5C,4.54,4.5,True
+accent forest: ink on sabz (all surfaces),#22B457,#1F382B,4.66,4.5,True
+accent forest: ink on jamni (all surfaces),#20AC53,#3A2650,4.51,4.5,True
+accent forest: ink on parchment (all surfaces),#127437,#E8E1D5,4.52,4.5,True
+accent forest: ink on chandni (all surfaces),#127437,#DDE3F7,4.58,4.5,True
+accent forest: ink on sabzazar (all surfaces),#127437,#D6E7DC,4.56,4.5,True
+accent forest: ink on gulab (all surfaces),#117035,#F8D7DF,4.65,4.5,True
+accent forest: ink on hc-dark (all surfaces),#1C9C4B,#1E1E1E,4.69,4.5,True
+accent forest: ink on hc-light (all surfaces),#127437,#E6E6E6,4.7,4.5,True
+accent forest: white on fill,#FFFFFF,#15803D,5.02,4.5,True
+accent slate: ink on dusk (all surfaces),#919FB5,#2A3060,4.63,4.5,True
+accent slate: ink on amoled (all surfaces),#8290AB,#232638,4.64,4.5,True
+accent slate: ink on midnight (all surfaces),#8896AF,#1B2C5C,4.5,4.5,True
+accent slate: ink on sabz (all surfaces),#8E9CB3,#1F382B,4.56,4.5,True
+accent slate: ink on jamni (all surfaces),#8B99B1,#3A2650,4.63,4.5,True
+accent slate: ink on parchment (all surfaces),#475569,#E8E1D5,5.83,4.5,True
+accent slate: ink on chandni (all surfaces),#475569,#DDE3F7,5.92,4.5,True
+accent slate: ink on sabzazar (all surfaces),#475569,#D6E7DC,5.89,4.5,True
+accent slate: ink on gulab (all surfaces),#475569,#F8D7DF,5.69,4.5,True
+accent slate: ink on hc-dark (all surfaces),#7987A5,#1E1E1E,4.62,4.5,True
+accent slate: ink on hc-light (all surfaces),#475569,#E6E6E6,6.07,4.5,True
+accent slate: white on fill,#FFFFFF,#475569,7.58,4.5,True
+accent mono: ink on dusk (all surfaces),#9C9CAC,#2A3060,4.59,4.5,True
+accent mono: ink on amoled (all surfaces),#8D8DA2,#232638,4.6,4.5,True
+accent mono: ink on midnight (all surfaces),#9696A8,#1B2C5C,4.63,4.5,True
+accent mono: ink on sabz (all surfaces),#9999AA,#1F382B,4.52,4.5,True
+accent mono: ink on jamni (all surfaces),#9696A8,#3A2650,4.59,4.5,True
+accent mono: ink on parchment (all surfaces),#3F3F46,#E8E1D5,8.04,4.5,True
+accent mono: ink on chandni (all surfaces),#3F3F46,#DDE3F7,8.16,4.5,True
+accent mono: ink on sabzazar (all surfaces),#3F3F46,#D6E7DC,8.12,4.5,True
+accent mono: ink on gulab (all surfaces),#3F3F46,#F8D7DF,7.85,4.5,True
+accent mono: ink on hc-dark (all surfaces),#84849C,#1E1E1E,4.57,4.5,True
+accent mono: ink on hc-light (all surfaces),#3F3F46,#E6E6E6,8.37,4.5,True
+accent mono: white on fill,#FFFFFF,#3F3F46,10.44,4.5,True
+Dawn stop 1 white text,#FFFFFF,#C2410C,5.18,4.5,True
+Dawn stop 2 white text,#FFFFFF,#BE185D,6.04,4.5,True
+Dawn stop 3 white text,#FFFFFF,#6D28D9,7.1,4.5,True

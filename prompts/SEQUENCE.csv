@@ -1,0 +1,149 @@
+seq,slice,phase,folder,file,title,depends,ids
+1,P00-S01,P00,00-setup,01-p00-s01.md,Toolchain check,,ENG-01
+2,P00-S02,P00,00-setup,02-p00-s02.md,Repository skeleton and handover files,P00-S01,ENG-02 ADM-13 SCR-253
+3,P01-S01,P01,01-design-system,01-p01-s01.md,"Flutter shell, token generation, perf gate",P00-S02,ENG-03 PRF-01
+4,P01-S02,P01,01-design-system,02-p01-s02.md,Theme engine: 11 themes x 12 accents,P01-S01,ENG-04
+5,P01-S03,P01,01-design-system,03-p01-s03.md,"Fonts, icons and brand assets",P01-S02,ENG-05
+6,P01-S04,P01,01-design-system,04-p01-s04.md,Adaptive layout and device tiers,P01-S03,ENG-06 NET-01 STG-06
+7,P01-S05,P01,01-design-system,05-p01-s05.md,"Localisation, bidi and Urdu typography",P01-S04,ENG-07 LOC-01 STL-01
+8,P01-S06,P01,01-design-system,06-p01-s06.md,"Components 1: buttons, chips, fields, toggles",P01-S05,CMP-01 CMP-02 CMP-03 CMP-04 CMP-05 CMP-06 CMP-07 CMP-08 CMP-09 CMP-10 CMP-11
+9,P01-S07,P01,01-design-system,07-p01-s07.md,"Components 2: avatars, tiles, bubbles, composer, bars",P01-S06,CMP-12 CMP-13 CMP-14 CMP-15 CMP-16 CMP-17 CMP-18 CMP-19 CMP-20 CMP-21 CMP-22
+10,P01-S08,P01,01-design-system,08-p01-s08.md,"Components 3: sheets, feedback, indicators",P01-S07,CMP-23 CMP-24 CMP-25 CMP-26 CMP-27 CMP-28 CMP-29 CMP-30 CMP-31 CMP-32 PRF-08 CMP-43
+11,P01-S09,P01,01-design-system,09-p01-s09.md,Debug gallery and golden harness,P01-S08,ENG-08
+12,P02-S01,P02,02-core-crypto,01-p02-s01.md,Rust workspace and supply-chain rules,P01-S09,ENG-09
+13,P02-S02,P02,02-core-crypto,02-p02-s02.md,Primitive wrappers and streaming AEAD,P02-S01,ENG-10
+14,P02-S03,P02,02-core-crypto,03-p02-s03.md,Identity keys and prekeys,P02-S02,ENG-11
+15,P02-S04,P02,02-core-crypto,04-p02-s04.md,Hybrid post-quantum handshake,P02-S03,ENG-12
+16,P02-S05,P02,02-core-crypto,05-p02-s05.md,Double Ratchet,P02-S04,ENG-13
+17,P02-S06,P02,02-core-crypto,06-p02-s06.md,"Safety numbers, padding, recovery and key derivation",P02-S05,ENG-14
+18,P02-S07,P02,02-core-crypto,07-p02-s07.md,FFI facade and Android build,P02-S06,ENG-15
+19,P02-S08,P02,02-core-crypto,08-p02-s08.md,Protocol documents and fuzz targets,P02-S07,ENG-16
+20,P03-S01,P03,03-gateway-core,01-p03-s01.md,Gateway stores and compose stack,P02-S08,ENG-17
+21,P03-S02,P03,03-gateway-core,02-p03-s02.md,"Codes, accounts and tokens",P03-S01,ENG-18
+22,P03-S03,P03,03-gateway-core,03-p03-s03.md,"Usernames, key bundles, registration lock",P03-S02,ENG-19
+23,P03-S04,P03,03-gateway-core,04-p03-s04.md,Message relay and durable queues,P03-S03,ENG-20
+24,P03-S05,P03,03-gateway-core,05-p03-s05.md,Hardening and limits,P03-S04,ENG-21
+25,P04-S01,P04,04-gateway-media-push-devices,01-p04-s01.md,Encrypted media storage,P03-S05,ENG-22
+26,P04-S02,P04,04-gateway-media-push-devices,02-p04-s02.md,Content-free push,P04-S01,ENG-23
+27,P04-S03,P04,04-gateway-media-push-devices,03-p04-s03.md,"Linking, approval, links, burners, wipe",P04-S02,ENG-24
+28,P04-S04,P04,04-gateway-media-push-devices,04-p04-s04.md,"Reports, appeals, deletion, backup blobs",P04-S03,ENG-25
+29,P04-S05,P04,04-gateway-media-push-devices,05-p04-s05.md,"Scheduled envelopes, check-in, update manifest",P04-S04,ENG-26
+30,P05-S01,P05,05-client-storage-transport,01-p05-s01.md,Encrypted database and integrity,P04-S05,ENG-27 PRF-05 ALR-25 STN-15 SCR-185
+31,P05-S02,P05,05-client-storage-transport,02-p05-s02.md,"Isolates, threads and logging",P05-S01,ENG-30 PRF-02
+32,P05-S03,P05,05-client-storage-transport,03-p05-s03.md,Transport and outbox,P05-S02,ENG-28
+33,P05-S04,P05,05-client-storage-transport,04-p05-s04.md,Settings engine from CSV,P05-S03,ENG-29
+34,P05-S05,P05,05-client-storage-transport,05-p05-s05.md,Instant start,P05-S04,PRF-03
+35,P05-S06,P05,05-client-storage-transport,06-p05-s06.md,Composer journal and Safe mode,P05-S05,PRF-06 PRF-07 ALR-24 STN-14 JNY-17 SCR-184
+36,P06-S01,P06,06-onboarding-accounts,01-p06-s01.md,Sign-up and age gate,P05-S06,ACC-01 ACC-21 STC-15 SCR-002 SCR-003 SCR-004 SCR-005
+37,P06-S02,P06,06-onboarding-accounts,02-p06-s02.md,"Username, profile, status and cards",P06-S01,ACC-10 ACC-06 EXP-06 EXP-07 ACC-22 STA-01 STA-02 STA-03 STA-10 STA-11 STA-12 CMP-34 SCR-015 SCR-020 SCR-201 SCR-202
+38,P06-S03,P06,06-onboarding-accounts,03-p06-s03.md,App lock and registration lock,P06-S02,PRV-14 ACC-09 STC-01 STC-02 STC-03 SCR-007 SCR-017
+39,P06-S04,P06,06-onboarding-accounts,04-p06-s04.md,"Recovery key, passkeys and security keys",P06-S03,ACC-13 ACC-20 ACC-07 STC-04 STC-05 STC-14 SCR-008 SCR-018
+40,P06-S05,P06,06-onboarding-accounts,05-p06-s05.md,"Add friends, links and invites",P06-S04,ACC-02 ACC-14 GRW-03 STA-04 SCR-009 SCR-010 SCR-016
+41,P06-S06,P06,06-onboarding-accounts,06-p06-s06.md,Linked devices and approval,P06-S05,ACC-03 ACC-04 ACC-12 ACC-17 ALR-18 STC-06 STC-07 STC-12 SCR-011 SCR-012 SCR-013 SCR-014
+42,P06-S07,P06,06-onboarding-accounts,07-p06-s07.md,"Remote wipe, accounts, nicknames",P06-S06,ACC-16 ACC-08 ACC-11 ALR-20 STA-07 STC-11 SCR-019
+43,P06-S08,P06,06-onboarding-accounts,08-p06-s08.md,Account lifecycle,P06-S07,ACC-05 ACC-15 ACC-18 ALR-01 ALR-03 ALR-04 ALR-07 ALR-12 STA-08 STA-09 STC-13 JNY-01 JNY-05 JNY-10 JNY-11 SCR-001 SCR-006 SCR-021 SCR-022 SCR-023
+44,P07A-S01,P07A,07-messaging,01-p07a-s01.md,"Send path, edit, delete, undo, queue",P06-S08,MSG-02 MSG-03 MSG-18 MSG-09 NET-06 STE-04 STG-07 SCR-027 SCR-034
+45,P07A-S02,P07A,07-messaging,02-p07a-s02.md,"Fast lists, folders and swipes",P07A-S01,PRF-04 ORG-13 ORG-01 ORG-02 ORG-05 ORG-07 STE-12 STE-13 STF-03 STE-30 SCR-035 SCR-036
+46,P07A-S03,P07A,07-messaging,03-p07a-s03.md,"Drafts, receipts, typing and previews",P07A-S02,MSG-05 MSG-06 MSG-07 MSG-33 MSG-37 MSG-08 STB-08 STB-25 STE-42
+47,P07A-S04,P07A,07-messaging,04-p07a-s04.md,"Search, forward, quote, rich text",P07A-S03,MSG-10 MSG-04 MSG-14 MSG-20 MSG-21 MSG-19 STE-06 SCR-028 SCR-029 SCR-030
+48,P07A-S05,P07A,07-messaging,05-p07a-s05.md,"Scheduling, reminders, info, wallpapers",P07A-S04,MSG-11 MSG-12 MSG-13 MSG-15 STE-14 STE-15 SCR-033
+49,P07A-S06,P07A,07-messaging,06-p07a-s06.md,"Starred, saved, pins, labels, personas",P07A-S05,ORG-03 ORG-04 ORG-06 ORG-08 PER-01 PER-02 STA-05 STA-06 JNY-02 SCR-024 SCR-025 SCR-026 SCR-031 SCR-032 SCR-037 SCR-038 SCR-039
+50,P07B-S01,P07B,07-messaging,07-p07b-s01.md,Message rules,P07A-S06,RSL-01 RSL-02 RSL-03 RSL-04 STE-02 STE-03 SCR-040 SCR-041
+51,P07B-S02,P07B,07-messaging,08-p07b-s02.md,Whisper Send and quick tools,P07B-S01,MSG-17 MSG-35 MSG-34 MSG-38 STB-24 STE-41 SCR-042 SCR-207
+52,P07B-S03,P07B,07-messaging,09-p07b-s03.md,Search depth and Urdu input,P07B-S02,MSG-22 MSG-36 EXP-05 LOC-13 STL-07 SCR-046
+53,P07B-S04,P07B,07-messaging,10-p07b-s04.md,"Keep, history, threads, links",P07B-S03,MSG-23 MSG-24 MSG-25 MSG-30 STE-16 STE-17 STE-18 SCR-044 SCR-047 SCR-048
+54,P07B-S05,P07B,07-messaging,11-p07b-s05.md,"Collections, repeats, expression",P07B-S04,MSG-26 MSG-27 MSG-28 MSG-29 EXP-09 EXP-11 STE-19 STE-20 STE-21 STE-39 STE-40 SCR-043 SCR-045 SCR-052 SCR-205
+55,P07B-S06,P07B,07-messaging,12-p07b-s06.md,Chat management,P07B-S05,ORG-09 ORG-10 ORG-11 ORG-12 ORG-14 ORG-15 STE-22 STE-23 STE-24 STE-25 STE-43 SCR-050 SCR-051 SCR-209 SCR-210
+56,P07B-S07,P07B,07-messaging,13-p07b-s07.md,Spaces and audience lists,P07B-S06,SPC-01 ORG-16 STB-26 STE-31 STE-32 CMP-33 CMP-41 SCR-187 SCR-188 SCR-208
+57,P07B-S08,P07B,07-messaging,14-p07b-s08.md,"Today, tasks and calendar",P07B-S07,SPC-02 SPC-04 SPC-07 STE-33 STE-35 CMP-39 SCR-189 SCR-191 SCR-192 SCR-195
+58,P07B-S09,P07B,07-messaging,15-p07b-s09.md,"Command palette, snippets, broadcast",P07B-S08,SPC-03 SPC-08 MSG-32 STE-34 JNY-18 CMP-35 SCR-049 SCR-190 SCR-196 SCR-206
+59,P07C-S01,P07C,07-messaging,16-p07c-s01.md,"Timers, visibility and overrides",P07B-S09,PRV-01 PRV-02 PRV-03 PRV-11 STB-01 STB-03 STB-04 STB-06 STB-07 STE-01 SCR-056 SCR-057
+60,P07C-S02,P07C,07-messaging,17-p07c-s02.md,"Capture, clipboard, blur",P07C-S01,PRV-05 PRV-07 PRV-08 PRV-15 PRV-16 PRV-20 STB-12 STB-13 STB-14 STB-15 STB-16 STB-21
+61,P07C-S03,P07C,07-messaging,18-p07c-s03.md,"Links, photos, discovery, metadata, hardware key",P07C-S02,PRV-06 PRV-09 PRV-21 PRV-22 PRV-24 STB-02 STB-09 STB-22 STB-23 STC-16 SCR-229 SCR-230 SCR-231
+62,P07C-S04,P07C,07-messaging,19-p07c-s04.md,"Requests, spam and reports",P07C-S03,SAF-03 SAF-04 SAF-01 SAF-02 STB-05 SCR-055 SCR-058 SCR-059
+63,P07C-S05,P07C,07-messaging,20-p07c-s05.md,Child safety and appeals,P07C-S04,SAF-05 SAF-06 ALR-02 JNY-09 SCR-053 SCR-054 SCR-060 SCR-061
+64,P08-S01,P08,08-media,01-p08-s01.md,Capture and send pipeline,P07C-S05,MED-01 MED-08 MED-07 MED-20 PRF-10 NET-02 NET-12 STB-10 STG-04 STG-05 STG-14 STG-15 STG-20 SCR-062 SCR-063 SCR-068
+65,P08-S02,P08,08-media,02-p08-s02.md,Large files and downloads,P08-S01,MED-02 NET-03 MED-05 STG-01 STG-02 STG-03
+66,P08-S03,P08,08-media,03-p08-s03.md,Voice notes and video notes,P08-S02,MED-03 MED-19 MED-26 MED-18 STG-18 SCR-067 SCR-072
+67,P08-S04,P08,08-media,04-p08-s04.md,View-once and sandboxed viewing,P08-S03,MED-04 PRV-23 STC-17 SCR-215
+68,P08-S05,P08,08-media,05-p08-s05.md,"Galleries, albums, multi-select, contact hub",P08-S04,MED-06 MED-17 MED-30 SPC-05 SCR-069 SCR-193 SCR-213
+69,P08-S06,P08,08-media,06-p08-s06.md,"Editor, trimming and scanner",P08-S05,MED-12 MED-25 MED-16 MED-15 SCR-064 SCR-065 SCR-066 SCR-211
+70,P08-S07,P08,08-media,07-p08-s07.md,"GIFs, stickers and packs",P08-S06,MED-09 MED-10 EXP-02 EXP-03 STE-38 CMP-42 SCR-071 SCR-198 SCR-199
+71,P08-S08,P08,08-media,08-p08-s08.md,"Effects, ink, cards",P08-S07,EXP-01 EXP-04 EXP-12 LOC-12 STE-36 STE-37 CMP-36 CMP-38 SCR-197 SCR-200 SCR-204 SCR-216
+72,P08-S09,P08,08-media,09-p08-s09.md,"Location, motion, memories, audio",P08-S08,MED-11 MED-22 MED-27 MED-28 MED-29 STG-17 STG-19 SCR-070 SCR-212 SCR-214
+73,P09-S01,P09,09-notifications,01-p09-s01.md,Notification pipeline and channels,P08-S09,NTF-01 NTF-02 NTF-10 NTF-13 STF-08 STF-09
+74,P09-S02,P09,09-notifications,02-p09-s02.md,"Per-chat, privacy levels, actions, dismiss sync",P09-S01,NTF-03 NTF-05 NTF-09 NTF-21 STF-01 STF-02 STF-11 STF-20
+75,P09-S03,P09,09-notifications,03-p09-s03.md,"Hush, priority, focus, digests",P09-S02,NTF-04 NTF-11 NTF-12 NTF-18 NTF-19 NTF-20 STF-04 STF-05 STF-06 STF-14 STF-15 STF-19 SCR-075 SCR-076 SCR-078
+76,P09-S04,P09,09-notifications,04-p09-s04.md,"Alerts, health, centre, progress",P09-S03,NTF-06 NTF-07 NTF-08 NTF-16 STF-12 STF-13 STF-18 SCR-073 SCR-077
+77,P09-S05,P09,09-notifications,05-p09-s05.md,"Prayer, driving, Ramadan, Hijri, Qibla, birthdays",P09-S04,NTF-14 NTF-17 LOC-09 LOC-10 LOC-11 SPC-06 ALR-06 STF-16 STF-17 STF-21 STF-22 STF-23 STL-08 JNY-20 SCR-074 SCR-079 SCR-080 SCR-194 SCR-235 SCR-236 SCR-237
+78,P10-S01,P10,10-vault,01-p10-s01.md,"Vault format, keys, lock model",P09-S05,ENG-31 VLT-14 VLT-01 STD-01 STD-02 STD-03 STD-04 STD-05 STD-06 SCR-082
+79,P10-S02,P10,10-vault,02-p10-s02.md,Viewers and gallery,P10-S01,VLT-02 VLT-23 VLT-12 VLT-03 VLT-04 STD-07 SCR-084 SCR-085 SCR-086 SCR-087
+80,P10-S03,P10,10-vault,03-p10-s03.md,"Camera, import, export, chats, trash",P10-S02,VLT-09 VLT-10 VLT-11 VLT-13 VLT-19 VLT-20 VLT-06 STD-13 SCR-088 SCR-089 SCR-090 SCR-091 SCR-092
+81,P10-S04,P10,10-vault,04-p10-s04.md,Leak harness,P10-S03,LKV-01 LKV-02 LKV-03 LKV-04 LKV-05 LKV-06 LKV-07 LKV-08 LKV-09 LKV-10 LKV-11 LKV-12 LKV-13 LKV-14 LKV-15 LKV-16 LKV-17 LKV-18 LKV-19 LKV-20 LKV-21 LKV-22 LKV-23 LKV-24 LKV-25 LKV-26 LKV-27 LKV-28 LKV-29 SCR-081 SCR-083
+82,P11-S01,P11,11-vault-extras,01-p11-s01.md,"Notes, contacts, ID wallet",P10-S04,VLT-05 VLT-07 VLT-08 SCR-093 SCR-094 SCR-095
+83,P11-S02,P11,11-vault-extras,02-p11-s02.md,"Decoy, duress, disguise, intruder log",P11-S01,VLT-15 VLT-16 VLT-17 VLT-18 STD-08 STD-09 STD-10 STD-11 SCR-096 SCR-097 SCR-098
+84,P11-S03,P11,11-vault-extras,03-p11-s03.md,"Send from Vault, storage, checkup, footprint",P11-S02,VLT-24 VLT-25 VLT-26 VLT-27 MSG-31 ALR-15 STD-14 STD-15 JNY-06 SCR-099 SCR-100 SCR-101
+85,P12-S01,P12,12-backup-engine,01-p12-s01.md,"Chunker, manifests, encryption, dedupe",P11-S03,ENG-32
+86,P12-S02,P12,12-backup-engine,02-p12-s02.md,"Retention, GC, destinations",P12-S01,ENG-33
+87,P12-S03,P12,12-backup-engine,03-p12-s03.md,"Scheduling, verification, drills",P12-S02,ENG-34
+88,P12-S04,P12,12-backup-engine,04-p12-s04.md,Restore planner and journal,P12-S03,ENG-35
+89,P13-S01,P13,13-backup-ui,01-p13-s01.md,Local backup and recovery key UI,P12-S04,BKP-01 BKP-04 BKP-18 BKP-16 STJ-01 STJ-06 STJ-11 SCR-103 SCR-106
+90,P13-S02,P13,13-backup-ui,02-p13-s02.md,"Cloud, schedules, scope, versions",P13-S01,BKP-02 BKP-03 BKP-06 BKP-07 BKP-05 STJ-02 STJ-03 STJ-04 STJ-05 SCR-104 SCR-105
+91,P13-S03,P13,13-backup-ui,03-p13-s03.md,"Health, drills, Vault backup, forecast, offload",P13-S02,BKP-09 BKP-14 BKP-08 BKP-19 BKP-15 STD-17 STG-10 STJ-07 STJ-12 SCR-102 SCR-108 SCR-112 SCR-113
+92,P13-S04,P13,13-backup-ui,04-p13-s04.md,"Restore wizard, transfer, history sync",P13-S03,BKP-10 BKP-11 BKP-17 STJ-10 SCR-107 SCR-111
+93,P13-S05,P13,13-backup-ui,05-p13-s05.md,Export and import,P13-S04,BKP-13 GRW-01 GRW-02 GRW-09 ALR-05 ALR-17 STJ-08 JNY-04 JNY-08 SCR-109 SCR-110
+94,P14A-S01,P14A,14-groups-channels,01-p14a-s01.md,Group core and roles,P13-S05,MSG-01 GRP-01 GRP-27 GRP-14 GRP-13 STE-05 STE-27 SCR-114 SCR-115 SCR-227
+95,P14A-S02,P14A,14-groups-channels,02-p14a-s02.md,Large groups and history,P14A-S01,GRP-02 GRP-03 GRP-12 GRP-19 SCR-121
+96,P14A-S03,P14A,14-groups-channels,03-p14a-s03.md,"Joining, moderation, admin tools",P14A-S02,GRP-04 GRP-08 GRP-06 GRP-07 SAF-07 GRP-09 GRP-29 SCR-116 SCR-117 SCR-120 SCR-228
+97,P14A-S04,P14A,14-groups-channels,04-p14a-s04.md,"Polls, events, lists, expenses",P14A-S03,MSG-16 GRP-10 GRP-11 GRP-26 JNY-03 JNY-21 SCR-118 SCR-119 SCR-226
+98,P14B-S01,P14B,14-groups-channels,05-p14b-s01.md,Channels,P14A-S04,GRP-05 GRP-22 GRP-23 GRP-28 PER-03 SCR-123 SCR-222 SCR-223 SCR-225
+99,P14B-S02,P14B,14-groups-channels,06-p14b-s02.md,"Communities, moderation, directory",P14B-S01,GRP-15 GRP-16 GRP-17 GRP-18 GRP-21 GRP-20 GRP-24 GRP-25 STE-28 STE-29 SCR-122 SCR-124 SCR-125 SCR-126 SCR-127 SCR-224
+100,P14B-S03,P14B,14-groups-channels,07-p14b-s03.md,Moments,P14B-S02,MOM-01 MOM-02 MOM-03 MOM-04 MOM-05 MOM-06 MOM-07 JNY-14 SCR-128 SCR-129 SCR-130
+101,P15-S01,P15,15-calls,01-p15-s01.md,Call engine,P14B-S03,ENG-36
+102,P15-S02,P15,15-calls,02-p15-s02.md,1-on-1 calls,P15-S01,CAL-01 CAL-02 CAL-03 CAL-04 CAL-05 CAL-06 PRV-12 STB-11 STH-01 SCR-131 SCR-132 SCR-133
+103,P15-S03,P15,15-calls,03-p15-s03.md,Audio and network quality,P15-S02,CAL-10 CAL-25 CAL-29 CAL-16 CAL-23 CAL-33 STH-15 STH-16 STH-20 SCR-137
+104,P15-S04,P15,15-calls,04-p15-s04.md,Group calls and layouts,P15-S03,CAL-07 CAL-08 CAL-26 CAL-28 CAL-11 CAL-12 CAL-13 CAL-20 STH-02 STH-13 STH-14 STH-19 CMP-37 SCR-138 SCR-217
+105,P15-S05,P15,15-calls,05-p15-s05.md,"Links, lobby, verification, scheduling, breakouts",P15-S04,CAL-09 CAL-15 CAL-14 CAL-18 CAL-31 STH-03 SCR-134 SCR-135 SCR-221
+106,P15-S06,P15,15-calls,06-p15-s06.md,"Messages, screening, recording, PTT, favourites",P15-S05,CAL-17 CAL-24 CAL-27 CAL-30 CAL-32 CAL-34 ALR-27 STH-11 STH-12 STH-18 STH-21 STH-22 JNY-19 SCR-136 SCR-218 SCR-219 SCR-220
+107,P16-S01,P16,16-presenting,01-p16-s01.md,Sources and privacy shield,P15-S06,ENG-37 SHR-01 SHR-02 SHR-05 SHR-07 SHR-08 SHR-09 SHR-10 STH-04 STH-05 STH-06 STH-07 SCR-140
+108,P16-S02,P16,16-presenting,02-p16-s02.md,In-app presenting,P16-S01,SHR-03 SHR-04 SHR-15 SHR-16 STH-17 SCR-142
+109,P16-S03,P16,16-presenting,03-p16-s03.md,"Whiteboard, audience, recording",P16-S02,SHR-06 SHR-11 SHR-12 SHR-13 ALR-14 STH-08 STH-09 JNY-07 SCR-139 SCR-141 SCR-143
+110,P17-S01,P17,17-ai,01-p17-s01.md,"AI runtime: tiers, model manager, routing",P16-S03,ENG-38 AI-24 AI-61
+111,P17-S02,P17,17-ai,02-p17-s02.md,Local index and Ask everything,P17-S01,ENG-39 AI-12 AI-37 LOC-06 STL-06 CMP-45
+112,P17-S03,P17,17-ai,03-p17-s03.md,"Evaluation, safety and consent layer",P17-S02,ENG-40 AI-59 AI-60 AI-22 AI-62
+113,P17-S04,P17,17-ai,04-p17-s04.md,Translation and language,P17-S03,AI-01 AI-02 AI-47 AI-54 AI-26 AI-30
+114,P17-S05,P17,17-ai,05-p17-s05.md,Writing help,P17-S04,AI-03 AI-41 AI-07 AI-08 AI-45 AI-46 AI-36 AI-10 AI-23
+115,P17-S06,P17,17-ai,06-p17-s06.md,Speech and voice,P17-S05,AI-06 AI-05 AI-09 AI-53 AI-17 AI-58 AI-65 AI-32 AI-44 AI-34
+116,P17-S07,P17,17-ai,07-p17-s07.md,Summaries and action,P17-S06,AI-04 AI-38 AI-42 AI-48 AI-18 AI-20 AI-19 AI-21
+117,P17-S08,P17,17-ai,08-p17-s08.md,Safety AI,P17-S07,AI-11 AI-31 SAF-13 AI-35 AI-29 AI-28 AI-52 AI-16 AI-57
+118,P17-S09,P17,17-ai,09-p17-s09.md,Vision and media AI,P17-S08,AI-14 AI-39 AI-15 AI-33 AI-50 AI-40 MED-13 MED-23 VLT-29 AI-49 VLT-21 VLT-22 AI-63 STD-16 STE-26
+119,P17-S10,P17,17-ai,10-p17-s10.md,Assistant and knowledge tools,P17-S09,AI-43 AI-25 AI-27 AI-51 AI-13 AI-55 AI-56 AI-64 ALR-08 ALR-28 STE-07 STF-07 STH-10 STI-01 STI-02 STI-03 STI-04 STI-05 STI-06 STI-07 STI-08 STI-09 STI-10 STI-11 STL-04 STM-07 STI-12 STI-13 STI-14 STI-15 STI-16 STI-17 STI-18 STI-19 STI-20 STI-21 STI-22 JNY-23 CMP-44 SCR-144 SCR-145 SCR-146 SCR-147 SCR-148 SCR-149 SCR-242 SCR-243 SCR-244 SCR-245 SCR-246 SCR-247 SCR-248 SCR-249 SCR-250
+120,P18-S01,P18,18-settings,01-p18-s01.md,"Settings home, search, presets, overrides",P17-S10,SET-01 SET-02 SET-03 SET-04 SET-26 SET-25 STJ-09 STN-04 STK-25 STN-16 SCR-152 SCR-153 SCR-154 SCR-240 SCR-241
+121,P18-S02,P18,18-settings,02-p18-s02.md,Appearance studio and theme builder,P18-S01,SET-05 SET-22 SET-23 SET-24 SET-20 EXP-08 SET-06 STK-01 STK-02 STK-03 STK-04 STK-05 STK-06 STK-07 STK-08 STK-09 STK-18 STK-21 STK-22 STK-23 STK-24 CMP-40 SCR-158 SCR-164 SCR-203 SCR-238 SCR-239
+122,P18-S03,P18,18-settings,03-p18-s03.md,"Gestures, navigation, language, sound, performance",P18-S02,SET-07 SET-08 SET-09 SET-10 SET-11 STE-08 STE-09 STE-10 STE-11 STK-10 STK-11 STK-12 STK-13 STK-14 STL-02 STL-03 STL-05 SCR-159
+123,P18-S04,P18,18-settings,04-p18-s04.md,Accessibility and Simple mode,P18-S03,SET-12 LOC-03 LOC-04 LOC-07 LOC-14 SET-17 STK-16 STM-01 STM-02 STM-03 STM-04 STM-05 STM-06 STM-08 STM-09 STM-10 STM-11 STM-12 SCR-160 SCR-163
+124,P18-S05,P18,18-settings,05-p18-s05.md,"Widgets, shortcuts, wellbeing, tours, experiments, rules",P18-S04,SET-13 SET-21 SET-18 SET-19 SET-16 BOT-04 STK-15 STK-17 STK-19 STK-20 STN-02 SCR-161 SCR-162 SCR-165
+125,P18-S06,P18,18-settings,06-p18-s06.md,Security centre and privacy checkup,P18-S05,SET-14 SET-15 PRV-10 PRV-17 PRV-18 ALR-19 STB-18 STB-19 STB-20 STC-08 STC-10 STD-12 STF-10 STN-03 STN-05 JNY-13 JNY-16 SCR-150 SCR-151 SCR-155 SCR-156 SCR-157 SCR-166
+126,P19-S01,P19,19-resilience,01-p19-s01.md,Resilient transport,P18-S06,PRF-11 NET-09 NET-10 NET-07 NET-04 ALR-22 STG-11 STN-01 STN-07 STN-08 STN-09 SCR-168 SCR-169
+127,P19-S02,P19,19-resilience,02-p19-s02.md,"Data, battery and storage",P19-S01,NET-11 NET-13 PRF-12 NET-05 PRF-17 ALR-23 STG-08 STG-09 STG-12 STG-13 STG-16 STN-13 SCR-167 SCR-174 SCR-186
+128,P19-S03,P19,19-resilience,03-p19-s03.md,"Flags, kill-switches, rollouts, updates",P19-S02,PRF-14 PRF-15 ADM-02 ADM-08 ADM-12 ADM-11 ADM-07 ALR-21 ALR-26 STN-10 STN-12 SCR-170 SCR-173
+129,P19-S04,P19,19-resilience,04-p19-s04.md,Operations and transparency,P19-S03,ADM-01 ADM-03 ADM-04 ADM-05 ADM-06 ADM-10 PRV-13 STB-17 STN-06 STN-11 SCR-171 SCR-172 SCR-176
+130,P19-S05,P19,19-resilience,05-p19-s05.md,Growth tools,P19-S04,GRW-04 GRW-05 GRW-07 GRW-08 ALR-10 ALR-11 ALR-13 JNY-12 SCR-175
+131,P20-S01,P20,20-safety,01-p20-s01.md,"Sealed sender, franking, restrict",P19-S05,PRV-04 SAF-10 SAF-16 SCR-181
+132,P20-S02,P20,20-safety,02-p20-s02.md,Warnings and scanning,P20-S01,SAF-08 SAF-09 SAF-17 STC-09 SCR-180
+133,P20-S03,P20,20-safety,03-p20-s03.md,"Check-in, SOS, trusted circle",P20-S02,SAF-11 SAF-14 SAF-18 SCR-177 SCR-178 SCR-232
+134,P20-S04,P20,20-safety,04-p20-s04.md,"Help, image abuse and Safety Academy",P20-S03,SAF-15 SAF-19 SAF-20 ALR-16 JNY-15 SCR-179 SCR-233 SCR-234
+135,P21-S01,P21,21-expansion,01-p21-s01.md,"Legacy, family, link viewer, nearby, documents",P20-S04,ACC-19 SAF-12 PRV-19 MED-14 MED-21 MED-24
+136,P21-S02,P21,21-expansion,02-p21-s02.md,"Vault sync, secrets, backup cross-platform, push fallback, nearby net",P21-S01,VLT-28 VLT-30 VLT-31 BKP-12 NTF-15 NET-08 ADM-09 GRW-06
+137,P21-S03,P21,21-expansion,03-p21-s03.md,Calls and presenting v2,P21-S02,CAL-19 CAL-21 CAL-22 SHR-14 SHR-17 EXP-10
+138,P21-S04,P21,21-expansion,04-p21-s04.md,Desktop and companions,P21-S03,DSK-01 DSK-02 DSK-04 DSK-05 DSK-06
+139,P21-S05,P21,21-expansion,05-p21-s05.md,"Bots, payments, business",P21-S04,BOT-01 BOT-02 BOT-03 PAY-01 PAY-02 BIZ-01 BIZ-02 BIZ-03 BIZ-04 BIZ-05
+140,P21-S06,P21,21-expansion,06-p21-s06.md,More languages,P21-S05,LOC-05 LOC-08 LOC-15
+141,P21B-S01,P21B,21-expansion,07-p21b-s01.md,Apple clients,P21-S06,DSK-08 DSK-10 DSK-12
+142,P21B-S02,P21B,21-expansion,08-p21b-s02.md,Linux desktop,P21B-S01,DSK-09 JNY-22 SCR-252
+143,P22-S01,P22,22-hardening,01-p22-s01.md,"Watchdogs, size, replay tests, perf certification",P21B-S02,PRF-09 PRF-16 PRF-18 ENG-41 STN-17
+144,P22-S02,P22,22-hardening,02-p22-s02.md,Chaos and soak,P22-S01,PRF-13 ENG-44
+145,P22-S03,P22,22-hardening,03-p22-s03.md,"Adaptive, desktop input, accessibility",P22-S02,LOC-02 DSK-03 DSK-07 DSK-11 ENG-42 SCR-182 SCR-251
+146,P22-S04,P22,22-hardening,04-p22-s04.md,Compliance and supply chain,P22-S03,ENG-43 ALR-09 SCR-183
+147,P23-S01,P23,23-release,01-p23-s01.md,Final audit,P22-S04,ENG-45
+148,P23-S02,P23,23-release,02-p23-s02.md,Release candidate and handover,P23-S01,ENG-46

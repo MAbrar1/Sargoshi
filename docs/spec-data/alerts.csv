@@ -1,0 +1,29 @@
+id,trigger,severity,where_it_shows,actions,build_phase,new_v6,blueprint_ref
+ALR-01,A new device was linked,Critical,"Push on all your devices, sheet, notification centre","Review device, This wasn't me",P06,,11-notifications.md
+ALR-02,A contact's safety number changed,Warning,"A banner at the top of that chat. It is a chat banner, not a notification, so Hush mode does not affect it. It cannot be dismissed without a choice","Verify, Continue anyway",P07C,,11-notifications.md
+ALR-03,A sign-in code was requested,Warning,Push to your existing devices,"This was me, This wasn't me",P06,,11-notifications.md
+ALR-04,Wrong Vault or app PIN 3 times,Critical,Local sheet and a saved log entry,"Try later, Reset",P06,,11-notifications.md
+ALR-05,"No backup, or backup older than 7 days with failures, or older than 30 days","Notice, then Warning",Card in Settings and the chat list,Back up now,P13,,11-notifications.md
+ALR-06,Push health check failed,Warning,Card in the chat list,Fix notifications,P09,,11-notifications.md
+ALR-07,Registration lock or recovery key changed,Critical,Push on all devices,"Review, This wasn't me",P06,,11-notifications.md
+ALR-08,Scam or phishing risk (AI-11),Warning,Banner above the message,"Why?, Report, Ignore",P17,,11-notifications.md
+ALR-09,"Integrity check failed, or rooted or jailbroken",Warning,Card in Settings > Security,Learn more. Never blocks use,P22,,11-notifications.md
+ALR-10,Storage low,"Notice, then Warning",Card in Settings,Free up space,P19,,11-notifications.md
+ALR-11,App too old for the protocol,Critical,Full-screen sheet,Update now,P19,,11-notifications.md
+ALR-12,Invite or call link about to expire,Info,Banner,Make a new link,P06,,11-notifications.md
+ALR-13,Moderator action on your account,Critical,"Push, sheet, notification centre","See the reason, Appeal",P19,,11-notifications.md
+ALR-14,Screen share or call in progress,Notice (persistent),Ongoing notification and in-app bar,"Stop sharing, Return to call",P16,,11-notifications.md
+ALR-15,Vault checkup found a risk,Warning,Card in Security centre,Fix now,P11,,11-notifications.md
+ALR-16,Check-in timer about to expire,Warning,"Notification with sound. The one Warning that Hush mode never holds, because the person set the timer","I'm safe, Add time",P20,,11-notifications.md
+ALR-17,Restore drill failed,Warning,Card in Backup dashboard,"Back up again, Learn more",P13,,11-notifications.md
+ALR-18,Suspicious device-link request (ACC-17),Critical,Push on all devices and a sheet,"Deny, Review",P06,,11-notifications.md
+ALR-19,Lockdown mode is on,Notice (persistent),Card in the chat list and Security centre,"Review, Turn off",P18,,11-notifications.md
+ALR-20,This device was signed out and wiped by you (ACC-16),Notice,Sheet on the next open,"Sign in again, Learn more",P06,,11-notifications.md
+ALR-21,Update available from the verified channel (ADM-08),"Notice, Critical for security fixes","Card, or a full-screen sheet for Critical","Update now, Later",P19,,11-notifications.md
+ALR-22,Network outage detected (NET-10),Info,Banner in the chat list,See options,P19,,11-notifications.md
+ALR-23,Data cap near (NET-11),Notice,Card in Settings,"See usage, Change cap",P19,,11-notifications.md
+ALR-24,Safe mode started after repeated crashes (PRF-07),Notice,Card in the chat list and Settings > Advanced,"Export diagnostics, Restart normally",P05,1,11-notifications.md
+ALR-25,Database repaired from backup or integrity check failed (PRF-05),Warning,Sheet on next open and Security centre,"See what changed, Run backup check",P05,1,11-notifications.md
+ALR-26,A feature was switched off remotely (PRF-14),Info,Banner on that feature and What is new,Learn why,P19,1,11-notifications.md
+ALR-27,"A call or presentation is being recorded (CAL-27, SHR-12)",Notice (persistent),Ongoing notification and in-call bar for everyone,"Leave, Ask to stop",P15,1,11-notifications.md
+ALR-28,"AI used the cloud for one request (AI-22, AI-62)",Info,Entry in the AI activity log and a quiet toast,"Review, Turn cloud AI off",P17,1,11-notifications.md

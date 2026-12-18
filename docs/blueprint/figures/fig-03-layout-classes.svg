@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1240 870" width="1240" height="870" role="img"><defs><linearGradient id="f3-dawn" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#C2410C"/><stop offset=".5" stop-color="#BE185D"/><stop offset="1" stop-color="#6D28D9"/></linearGradient>
+<linearGradient id="f3-bub" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#C2410C"/><stop offset="1" stop-color="#BE185D"/></linearGradient>
+<linearGradient id="f3-vault" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4A3FD6"/><stop offset="1" stop-color="#2B2397"/></linearGradient></defs><rect width="1240" height="870" fill="#0E0E18"/>
+<text x="40.0" y="56.0" font-family="'Plus Jakarta Sans','Inter',sans-serif" font-size="30" font-weight="800" fill="#FFFFFF" text-anchor="start">Layout by window size class</text>
+<text x="40.0" y="86.0" font-family="'Inter',sans-serif" font-size="15" font-weight="400" fill="#B9B4C9" text-anchor="start">Five classes. Extra width goes to panes and windows, never to wider text lines. Drawn at 0.34 scale.</text>
+<rect x="40.0" y="100.0" width="64.0" height="4.0" rx="2" fill="url(#f3-dawn)"/>
+<rect x="40.0" y="140.0" width="122.4" height="251.6" rx="10" fill="#101020" stroke="#34344A" stroke-width="2"/>
+<rect x="42.0" y="158.0" width="118.4" height="225.6" rx="6" fill="#20254A"/>
+<text x="101.2" y="269.8" font-family="'Inter',sans-serif" font-size="10.5" font-weight="600" fill="#F3EEF8" text-anchor="middle">One pane</text>
+<text x="101.2" y="153.0" font-family="'Plus Jakarta Sans','Inter',sans-serif" font-size="10.5" font-weight="700" fill="#B9B4C9" text-anchor="middle">Compact</text>
+<rect x="190.0" y="140.0" width="244.8" height="306.0" rx="10" fill="#101020" stroke="#34344A" stroke-width="2"/>
+<rect x="192.0" y="158.0" width="111.6" height="280.0" rx="6" fill="#20254A"/>
+<text x="247.8" y="297.0" font-family="'Inter',sans-serif" font-size="10.5" font-weight="600" fill="#F3EEF8" text-anchor="middle">List 340</text>
+<rect x="307.6" y="158.0" width="125.2" height="280.0" rx="6" fill="#161A33"/>
+<text x="370.2" y="297.0" font-family="'Inter',sans-serif" font-size="10.5" font-weight="600" fill="#F3EEF8" text-anchor="middle">Chat</text>
+<text x="312.4" y="153.0" font-family="'Plus Jakarta Sans','Inter',sans-serif" font-size="10.5" font-weight="700" fill="#B9B4C9" text-anchor="middle">Medium</text>
+<rect x="450.0" y="140.0" width="340.0" height="238.0" rx="10" fill="#101020" stroke="#34344A" stroke-width="2"/>
+<rect x="452.0" y="158.0" width="20.5" height="212.0" rx="6" fill="#2A3060"/>
+<rect x="476.5" y="158.0" width="108.2" height="212.0" rx="6" fill="#20254A"/>
+<text x="530.6" y="263.0" font-family="'Inter',sans-serif" font-size="10.5" font-weight="600" fill="#F3EEF8" text-anchor="middle">List</text>
+<rect x="588.7" y="158.0" width="199.3" height="212.0" rx="6" fill="#161A33"/>
+<text x="688.3" y="263.0" font-family="'Inter',sans-serif" font-size="10.5" font-weight="600" fill="#F3EEF8" text-anchor="middle">Chat</text>
+<text x="620.0" y="153.0" font-family="'Plus Jakarta Sans','Inter',sans-serif" font-size="10.5" font-weight="700" fill="#B9B4C9" text-anchor="middle">Expanded</text>
+<rect x="40.0" y="500.0" width="476.0" height="272.0" rx="10" fill="#101020" stroke="#34344A" stroke-width="2"/>
+<rect x="42.0" y="518.0" width="20.5" height="246.0" rx="6" fill="#2A3060"/>
+<rect x="66.5" y="518.0" width="111.6" height="246.0" rx="6" fill="#20254A"/>
+<text x="122.3" y="640.0" font-family="'Inter',sans-serif" font-size="10.5" font-weight="600" fill="#F3EEF8" text-anchor="middle">List</text>
+<rect x="182.1" y="518.0" width="223.1" height="246.0" rx="6" fill="#161A33"/>
+<text x="293.6" y="640.0" font-family="'Inter',sans-serif" font-size="10.5" font-weight="600" fill="#F3EEF8" text-anchor="middle">Chat</text>
+<rect x="409.2" y="518.0" width="104.8" height="246.0" rx="6" fill="#2A3060"/>
+<text x="461.6" y="640.0" font-family="'Inter',sans-serif" font-size="10.5" font-weight="600" fill="#F3EEF8" text-anchor="middle">Inspector 320</text>
+<text x="278.0" y="513.0" font-family="'Plus Jakarta Sans','Inter',sans-serif" font-size="10.5" font-weight="700" fill="#B9B4C9" text-anchor="middle">Large</text>
+<rect x="540.0" y="500.0" width="612.0" height="340.0" rx="10" fill="#101020" stroke="#34344A" stroke-width="2"/>
+<rect x="542.0" y="518.0" width="20.5" height="314.0" rx="6" fill="#2A3060"/>
+<rect x="566.5" y="518.0" width="125.2" height="314.0" rx="6" fill="#20254A"/>
+<text x="629.1" y="674.0" font-family="'Inter',sans-serif" font-size="10.5" font-weight="600" fill="#F3EEF8" text-anchor="middle">List</text>
+<rect x="695.7" y="518.0" width="254.4" height="314.0" rx="6" fill="#161A33"/>
+<text x="822.9" y="674.0" font-family="'Inter',sans-serif" font-size="10.5" font-weight="600" fill="#F3EEF8" text-anchor="middle">Chat</text>
+<rect x="954.1" y="518.0" width="104.8" height="314.0" rx="6" fill="#2A3060"/>
+<text x="1006.5" y="674.0" font-family="'Inter',sans-serif" font-size="10.5" font-weight="600" fill="#F3EEF8" text-anchor="middle">Inspector</text>
+<rect x="1062.9" y="518.0" width="87.1" height="314.0" rx="6" fill="#20254A"/>
+<text x="1106.4" y="674.0" font-family="'Inter',sans-serif" font-size="10.5" font-weight="600" fill="#F3EEF8" text-anchor="middle">Extra windows</text>
+<text x="846.0" y="513.0" font-family="'Plus Jakarta Sans','Inter',sans-serif" font-size="10.5" font-weight="700" fill="#B9B4C9" text-anchor="middle">Extra large</text>
+<rect x="810.0" y="140.0" width="390.0" height="330.0" rx="20" fill="#171726" stroke="#2C2C44" stroke-width="1"/>
+<text x="830.0" y="170.0" font-family="'Inter',sans-serif" font-size="13" font-weight="700" fill="#B9B4C9" text-anchor="start">Grid and margins</text>
+<text x="830.0" y="190.0" font-family="'Inter',sans-serif" font-size="11.5" font-weight="700" fill="#B9B4C9" text-anchor="start">Class</text>
+<text x="920.0" y="190.0" font-family="'Inter',sans-serif" font-size="11.5" font-weight="700" fill="#B9B4C9" text-anchor="start">Width dp</text>
+<text x="1060.0" y="190.0" font-family="'Inter',sans-serif" font-size="11.5" font-weight="700" fill="#B9B4C9" text-anchor="start">Col</text>
+<text x="1120.0" y="190.0" font-family="'Inter',sans-serif" font-size="11.5" font-weight="700" fill="#B9B4C9" text-anchor="start">Margin</text>
+<rect x="826.0" y="204.0" width="358.0" height="38.0" rx="8" fill="#161A33"/>
+<text x="830.0" y="228.0" font-family="'Inter',sans-serif" font-size="13" font-weight="600" fill="#F3EEF8" text-anchor="start">Compact</text>
+<text x="920.0" y="228.0" font-family="'Inter',sans-serif" font-size="13" font-weight="400" fill="#F3EEF8" text-anchor="start">under 600</text>
+<text x="1060.0" y="228.0" font-family="'Inter',sans-serif" font-size="13" font-weight="400" fill="#F3EEF8" text-anchor="start">4</text>
+<text x="1120.0" y="228.0" font-family="'Inter',sans-serif" font-size="13" font-weight="400" fill="#F3EEF8" text-anchor="start">16</text>
+<rect x="826.0" y="250.0" width="358.0" height="38.0" rx="8" fill="#20254A"/>
+<text x="830.0" y="274.0" font-family="'Inter',sans-serif" font-size="13" font-weight="600" fill="#F3EEF8" text-anchor="start">Medium</text>
+<text x="920.0" y="274.0" font-family="'Inter',sans-serif" font-size="13" font-weight="400" fill="#F3EEF8" text-anchor="start">600 to 839</text>
+<text x="1060.0" y="274.0" font-family="'Inter',sans-serif" font-size="13" font-weight="400" fill="#F3EEF8" text-anchor="start">8</text>
+<text x="1120.0" y="274.0" font-family="'Inter',sans-serif" font-size="13" font-weight="400" fill="#F3EEF8" text-anchor="start">24</text>
+<rect x="826.0" y="296.0" width="358.0" height="38.0" rx="8" fill="#161A33"/>
+<text x="830.0" y="320.0" font-family="'Inter',sans-serif" font-size="13" font-weight="600" fill="#F3EEF8" text-anchor="start">Expanded</text>
+<text x="920.0" y="320.0" font-family="'Inter',sans-serif" font-size="13" font-weight="400" fill="#F3EEF8" text-anchor="start">840 to 1199</text>
+<text x="1060.0" y="320.0" font-family="'Inter',sans-serif" font-size="13" font-weight="400" fill="#F3EEF8" text-anchor="start">12</text>
+<text x="1120.0" y="320.0" font-family="'Inter',sans-serif" font-size="13" font-weight="400" fill="#F3EEF8" text-anchor="start">32</text>
+<rect x="826.0" y="342.0" width="358.0" height="38.0" rx="8" fill="#20254A"/>
+<text x="830.0" y="366.0" font-family="'Inter',sans-serif" font-size="13" font-weight="600" fill="#F3EEF8" text-anchor="start">Large</text>
+<text x="920.0" y="366.0" font-family="'Inter',sans-serif" font-size="13" font-weight="400" fill="#F3EEF8" text-anchor="start">1200 to 1599</text>
+<text x="1060.0" y="366.0" font-family="'Inter',sans-serif" font-size="13" font-weight="400" fill="#F3EEF8" text-anchor="start">12</text>
+<text x="1120.0" y="366.0" font-family="'Inter',sans-serif" font-size="13" font-weight="400" fill="#F3EEF8" text-anchor="start">40</text>
+<rect x="826.0" y="388.0" width="358.0" height="38.0" rx="8" fill="#161A33"/>
+<text x="830.0" y="412.0" font-family="'Inter',sans-serif" font-size="13" font-weight="600" fill="#F3EEF8" text-anchor="start">Extra large</text>
+<text x="920.0" y="412.0" font-family="'Inter',sans-serif" font-size="13" font-weight="400" fill="#F3EEF8" text-anchor="start">1600 up</text>
+<text x="1060.0" y="412.0" font-family="'Inter',sans-serif" font-size="13" font-weight="400" fill="#F3EEF8" text-anchor="start">12</text>
+<text x="1120.0" y="412.0" font-family="'Inter',sans-serif" font-size="13" font-weight="400" fill="#F3EEF8" text-anchor="start">48</text>
+<text x="830.0" y="462.0" font-family="'Inter',sans-serif" font-size="11.5" font-weight="400" fill="#B9B4C9" text-anchor="start">Gutters 8, 16, 16, 24, 24 dp</text>
+<text x="40.0" y="408.0" font-family="'Inter',sans-serif" font-size="11.5" font-weight="400" fill="#B9B4C9" text-anchor="start">Bottom bar, one pane</text>
+<text x="190.0" y="470.0" font-family="'Inter',sans-serif" font-size="11.5" font-weight="400" fill="#B9B4C9" text-anchor="start">List 340 dp plus chat</text>
+<text x="450.0" y="394.0" font-family="'Inter',sans-serif" font-size="11.5" font-weight="400" fill="#B9B4C9" text-anchor="start">Rail, list, chat</text>
+<text x="40.0" y="836.0" font-family="'Inter',sans-serif" font-size="12.5" font-weight="400" fill="#B9B4C9" text-anchor="start">Rail 72 dp. Chat text lines stay near 66 characters on every class.</text>
+</svg>

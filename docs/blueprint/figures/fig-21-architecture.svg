@@ -1,0 +1,102 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1240 900" width="1240" height="900" role="img"><defs><linearGradient id="f21-dawn" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#C2410C"/><stop offset=".5" stop-color="#BE185D"/><stop offset="1" stop-color="#6D28D9"/></linearGradient>
+<linearGradient id="f21-bub" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#C2410C"/><stop offset="1" stop-color="#BE185D"/></linearGradient>
+<linearGradient id="f21-vault" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4A3FD6"/><stop offset="1" stop-color="#2B2397"/></linearGradient></defs><rect width="1240" height="900" fill="#0E0E18"/>
+<text x="40.0" y="56.0" font-family="'Plus Jakarta Sans','Inter',sans-serif" font-size="30" font-weight="800" fill="#FFFFFF" text-anchor="start">Architecture and data flow</text>
+<text x="40.0" y="86.0" font-family="'Inter',sans-serif" font-size="15" font-weight="400" fill="#B9B4C9" text-anchor="start">Engine first: one Rust core shared by every client. The server relays ciphertext and never holds keys.</text>
+<rect x="40.0" y="100.0" width="64.0" height="4.0" rx="2" fill="url(#f21-dawn)"/>
+<rect x="40.0" y="130.0" width="520.0" height="600.0" rx="20" fill="#171726" stroke="#2C2C44" stroke-width="1"/>
+<text x="60.0" y="160.0" font-family="'Inter',sans-serif" font-size="13" font-weight="700" fill="#B9B4C9" text-anchor="start">Device (Android first; Linux, iOS, macOS share the core)</text>
+<rect x="60.0" y="170.0" width="480.0" height="62.0" rx="14" fill="#20254A" stroke="#2C2C44" stroke-width="1"/>
+<g transform="translate(72.0 182.0) scale(0.08594)" fill="#F073A1"><path d="M176,16H80A24,24,0,0,0,56,40V216a24,24,0,0,0,24,24h96a24,24,0,0,0,24-24V40A24,24,0,0,0,176,16ZM72,64H184V192H72Zm8-32h96a8,8,0,0,1,8,8v8H72V40A8,8,0,0,1,80,32Zm96,192H80a8,8,0,0,1-8-8v-8H184v8A8,8,0,0,1,176,224Z"/></g>
+<text x="104.0" y="198.0" font-family="'Plus Jakarta Sans','Inter',sans-serif" font-size="13.5" font-weight="700" fill="#F3EEF8" text-anchor="start">Flutter UI</text>
+<text x="74.0" y="218.0" font-family="'Inter',sans-serif" font-size="11.5" font-weight="400" fill="#B9B4C9" text-anchor="start">Riverpod, go_router, tokens, five window classes, RTL</text>
+<rect x="60.0" y="246.0" width="230.0" height="62.0" rx="14" fill="#20254A" stroke="#2C2C44" stroke-width="1"/>
+<g transform="translate(72.0 258.0) scale(0.08594)" fill="#F073A1"><path d="M176,148a12,12,0,1,1-12-12A12,12,0,0,1,176,148ZM92,136a12,12,0,1,0,12,12A12,12,0,0,0,92,136Zm148,24v24a16,16,0,0,1-16,16H32a16,16,0,0,1-16-16V161.13A113.38,113.38,0,0,1,51.4,78.72L26.34,53.66A8,8,0,0,1,37.66,42.34L63.82,68.5a111.43,111.43,0,0,1,128.55-.19l26-26a8,8,0,0,1,11.32,11.32L204.82,78.5c.75.71,1.5,1.43,2.24,2.17A111.25,111.25,0,0,1,240,160Zm-16,0a96,96,0,0,0-96-96h-.34C74.91,64.18,32,107.75,32,161.13V184H224Z"/></g>
+<text x="104.0" y="274.0" font-family="'Plus Jakarta Sans','Inter',sans-serif" font-size="13.5" font-weight="700" fill="#F3EEF8" text-anchor="start">Kotlin modules</text>
+<text x="74.0" y="294.0" font-family="'Inter',sans-serif" font-size="11.5" font-weight="400" fill="#B9B4C9" text-anchor="start">Keystore, push, calls, secure window</text>
+<rect x="310.0" y="246.0" width="230.0" height="62.0" rx="14" fill="#20254A" stroke="#2C2C44" stroke-width="1"/>
+<g transform="translate(322.0 258.0) scale(0.08594)" fill="#F073A1"><path d="M128,24C74.17,24,32,48.6,32,80v96c0,31.4,42.17,56,96,56s96-24.6,96-56V80C224,48.6,181.83,24,128,24Zm80,104c0,9.62-7.88,19.43-21.61,26.92C170.93,163.35,150.19,168,128,168s-42.93-4.65-58.39-13.08C55.88,147.43,48,137.62,48,128V111.36c17.06,15,46.23,24.64,80,24.64s62.94-9.68,80-24.64ZM69.61,53.08C85.07,44.65,105.81,40,128,40s42.93,4.65,58.39,13.08C200.12,60.57,208,70.38,208,80s-7.88,19.43-21.61,26.92C170.93,115.35,150.19,120,128,120s-42.93-4.65-58.39-13.08C55.88,99.43,48,89.62,48,80S55.88,60.57,69.61,53.08ZM186.39,202.92C170.93,211.35,150.19,216,128,216s-42.93-4.65-58.39-13.08C55.88,195.43,48,185.62,48,176V159.36c17.06,15,46.23,24.64,80,24.64s62.94-9.68,80-24.64V176C208,185.62,200.12,195.43,186.39,202.92Z"/></g>
+<text x="354.0" y="274.0" font-family="'Plus Jakarta Sans','Inter',sans-serif" font-size="13.5" font-weight="700" fill="#F3EEF8" text-anchor="start">Drift + SQLCipher</text>
+<text x="324.0" y="294.0" font-family="'Inter',sans-serif" font-size="11.5" font-weight="400" fill="#B9B4C9" text-anchor="start">Encrypted local database, outbox</text>
+<rect x="60.0" y="324.0" width="480.0" height="250.0" rx="16" fill="#241A44" stroke="#4A3FD6" stroke-width="1.5"/>
+<text x="80.0" y="352.0" font-family="'Plus Jakarta Sans','Inter',sans-serif" font-size="14" font-weight="700" fill="#CFC8FF" text-anchor="start">Rust core (sg-*), reached through sg-ffi</text>
+<rect x="80.0" y="372.0" width="142.0" height="80.0" rx="12" fill="#33285F"/>
+<text x="92.0" y="398.0" font-family="'Plus Jakarta Sans','Inter',sans-serif" font-size="13" font-weight="700" fill="#FFFFFF" text-anchor="start">Crypto</text>
+<text x="92.0" y="418.0" font-family="'Inter',sans-serif" font-size="11" font-weight="400" fill="#D8D2F5" text-anchor="start">Vetted crates, no</text>
+<text x="92.0" y="432.0" font-family="'Inter',sans-serif" font-size="11" font-weight="400" fill="#D8D2F5" text-anchor="start">custom primitives</text>
+<rect x="232.0" y="372.0" width="142.0" height="80.0" rx="12" fill="#33285F"/>
+<text x="244.0" y="398.0" font-family="'Plus Jakarta Sans','Inter',sans-serif" font-size="13" font-weight="700" fill="#FFFFFF" text-anchor="start">OpenMLS</text>
+<text x="244.0" y="418.0" font-family="'Inter',sans-serif" font-size="11" font-weight="400" fill="#D8D2F5" text-anchor="start">Group key agreement</text>
+<rect x="384.0" y="372.0" width="142.0" height="80.0" rx="12" fill="#33285F"/>
+<text x="396.0" y="398.0" font-family="'Plus Jakarta Sans','Inter',sans-serif" font-size="13" font-weight="700" fill="#FFFFFF" text-anchor="start">Vault</text>
+<text x="396.0" y="418.0" font-family="'Inter',sans-serif" font-size="11" font-weight="400" fill="#D8D2F5" text-anchor="start">Format, keys, lock</text>
+<text x="396.0" y="432.0" font-family="'Inter',sans-serif" font-size="11" font-weight="400" fill="#D8D2F5" text-anchor="start">model</text>
+<rect x="80.0" y="464.0" width="142.0" height="80.0" rx="12" fill="#33285F"/>
+<text x="92.0" y="490.0" font-family="'Plus Jakarta Sans','Inter',sans-serif" font-size="13" font-weight="700" fill="#FFFFFF" text-anchor="start">Backup</text>
+<text x="92.0" y="510.0" font-family="'Inter',sans-serif" font-size="11" font-weight="400" fill="#D8D2F5" text-anchor="start">Chunker, manifests,</text>
+<text x="92.0" y="524.0" font-family="'Inter',sans-serif" font-size="11" font-weight="400" fill="#D8D2F5" text-anchor="start">restore</text>
+<rect x="232.0" y="464.0" width="142.0" height="80.0" rx="12" fill="#33285F"/>
+<text x="244.0" y="490.0" font-family="'Plus Jakarta Sans','Inter',sans-serif" font-size="13" font-weight="700" fill="#FFFFFF" text-anchor="start">Outbox</text>
+<text x="244.0" y="510.0" font-family="'Inter',sans-serif" font-size="11" font-weight="400" fill="#D8D2F5" text-anchor="start">Queue and retry</text>
+<rect x="384.0" y="464.0" width="142.0" height="80.0" rx="12" fill="#33285F"/>
+<text x="396.0" y="490.0" font-family="'Plus Jakarta Sans','Inter',sans-serif" font-size="13" font-weight="700" fill="#FFFFFF" text-anchor="start">Search index</text>
+<text x="396.0" y="510.0" font-family="'Inter',sans-serif" font-size="11" font-weight="400" fill="#D8D2F5" text-anchor="start">Encrypted, on device</text>
+<rect x="60.0" y="590.0" width="480.0" height="62.0" rx="14" fill="#2A1F2E" stroke="#2C2C44" stroke-width="1"/>
+<g transform="translate(72.0 602.0) scale(0.08594)" fill="#F073A1"><path d="M197.58,129.06,146,110l-19-51.62a15.92,15.92,0,0,0-29.88,0L78,110l-51.62,19a15.92,15.92,0,0,0,0,29.88L78,178l19,51.62a15.92,15.92,0,0,0,29.88,0L146,178l51.62-19a15.92,15.92,0,0,0,0-29.88ZM137,164.22a8,8,0,0,0-4.74,4.74L112,223.85,91.78,169A8,8,0,0,0,87,164.22L32.15,144,87,123.78A8,8,0,0,0,91.78,119L112,64.15,132.22,119a8,8,0,0,0,4.74,4.74L191.85,144ZM144,40a8,8,0,0,1,8-8h16V16a8,8,0,0,1,16,0V32h16a8,8,0,0,1,0,16H184V64a8,8,0,0,1-16,0V48H152A8,8,0,0,1,144,40ZM248,88a8,8,0,0,1-8,8h-8v8a8,8,0,0,1-16,0V96h-8a8,8,0,0,1,0-16h8V72a8,8,0,0,1,16,0v8h8A8,8,0,0,1,248,88Z"/></g>
+<text x="104.0" y="618.0" font-family="'Plus Jakarta Sans','Inter',sans-serif" font-size="13.5" font-weight="700" fill="#F3EEF8" text-anchor="start">On-device AI layer</text>
+<text x="74.0" y="638.0" font-family="'Inter',sans-serif" font-size="11.5" font-weight="400" fill="#B9B4C9" text-anchor="start">65 features, local models first, approval cards, per-space index</text>
+<text x="300.0" y="690.0" font-family="'Inter',sans-serif" font-size="12.5" font-weight="700" fill="#4ADE9C" text-anchor="middle">Private keys never leave this box</text>
+<rect x="580.0" y="130.0" width="70.0" height="600.0" rx="10" fill="none" stroke="#5D5A7A" stroke-width="1.5"/>
+<g transform="translate(615 430) rotate(-90)">
+<text x="0.0" y="5.0" font-family="'Inter',sans-serif" font-size="12.5" font-weight="600" fill="#B9B4C9" text-anchor="middle">TLS, WebSocket + HTTPS, ciphertext only</text>
+</g>
+<line x1="540.0" y1="200.0" x2="580.0" y2="200.0" stroke="#8A86A6" stroke-width="1.8"/>
+<path d="M580 200 L571.0 204.3 L571.0 195.7 Z" fill="#8A86A6"/>
+<line x1="580.0" y1="260.0" x2="540.0" y2="260.0" stroke="#8A86A6" stroke-width="1.8"/>
+<path d="M540 260 L549.0 255.7 L549.0 264.3 Z" fill="#8A86A6"/>
+<rect x="670.0" y="130.0" width="530.0" height="600.0" rx="20" fill="#171726" stroke="#2C2C44" stroke-width="1"/>
+<text x="690.0" y="160.0" font-family="'Inter',sans-serif" font-size="13" font-weight="700" fill="#B9B4C9" text-anchor="start">Server (Rust gateway, axum) and services</text>
+<rect x="690.0" y="170.0" width="490.0" height="62.0" rx="14" fill="#20254A" stroke="#2C2C44" stroke-width="1"/>
+<g transform="translate(702.0 182.0) scale(0.08594)" fill="#F073A1"><path d="M160,40A88.09,88.09,0,0,0,81.29,88.67,64,64,0,1,0,72,216h88a88,88,0,0,0,0-176Zm0,160H72a48,48,0,0,1,0-96c1.1,0,2.2,0,3.29.11A88,88,0,0,0,72,128a8,8,0,0,0,16,0,72,72,0,1,1,72,72Z"/></g>
+<text x="734.0" y="198.0" font-family="'Plus Jakarta Sans','Inter',sans-serif" font-size="13.5" font-weight="700" fill="#F3EEF8" text-anchor="start">Gateway</text>
+<text x="704.0" y="218.0" font-family="'Inter',sans-serif" font-size="11.5" font-weight="400" fill="#B9B4C9" text-anchor="start">Accounts, key directory, message queues, rate limits, abuse</text>
+<rect x="690.0" y="262.0" width="240.0" height="72.0" rx="14" fill="#20254A" stroke="#2C2C44" stroke-width="1"/>
+<g transform="translate(702.0 274.0) scale(0.08594)" fill="#F073A1"><path d="M128,24C74.17,24,32,48.6,32,80v96c0,31.4,42.17,56,96,56s96-24.6,96-56V80C224,48.6,181.83,24,128,24Zm80,104c0,9.62-7.88,19.43-21.61,26.92C170.93,163.35,150.19,168,128,168s-42.93-4.65-58.39-13.08C55.88,147.43,48,137.62,48,128V111.36c17.06,15,46.23,24.64,80,24.64s62.94-9.68,80-24.64ZM69.61,53.08C85.07,44.65,105.81,40,128,40s42.93,4.65,58.39,13.08C200.12,60.57,208,70.38,208,80s-7.88,19.43-21.61,26.92C170.93,115.35,150.19,120,128,120s-42.93-4.65-58.39-13.08C55.88,99.43,48,89.62,48,80S55.88,60.57,69.61,53.08ZM186.39,202.92C170.93,211.35,150.19,216,128,216s-42.93-4.65-58.39-13.08C55.88,195.43,48,185.62,48,176V159.36c17.06,15,46.23,24.64,80,24.64s62.94-9.68,80-24.64V176C208,185.62,200.12,195.43,186.39,202.92Z"/></g>
+<text x="734.0" y="290.0" font-family="'Plus Jakarta Sans','Inter',sans-serif" font-size="13.5" font-weight="700" fill="#F3EEF8" text-anchor="start">Postgres</text>
+<text x="704.0" y="310.0" font-family="'Inter',sans-serif" font-size="11.5" font-weight="400" fill="#B9B4C9" text-anchor="start">Accounts, devices, key packages</text>
+<rect x="940.0" y="262.0" width="240.0" height="72.0" rx="14" fill="#20254A" stroke="#2C2C44" stroke-width="1"/>
+<g transform="translate(952.0 274.0) scale(0.08594)" fill="#F073A1"><path d="M230.91,172A8,8,0,0,1,228,182.91l-96,56a8,8,0,0,1-8.06,0l-96-56A8,8,0,0,1,36,169.09l92,53.65,92-53.65A8,8,0,0,1,230.91,172ZM220,121.09l-92,53.65L36,121.09A8,8,0,0,0,28,134.91l96,56a8,8,0,0,0,8.06,0l96-56A8,8,0,1,0,220,121.09ZM24,80a8,8,0,0,1,4-6.91l96-56a8,8,0,0,1,8.06,0l96,56a8,8,0,0,1,0,13.82l-96,56a8,8,0,0,1-8.06,0l-96-56A8,8,0,0,1,24,80Zm23.88,0L128,126.74,208.12,80,128,33.26Z"/></g>
+<text x="984.0" y="290.0" font-family="'Plus Jakarta Sans','Inter',sans-serif" font-size="13.5" font-weight="700" fill="#F3EEF8" text-anchor="start">Redis Streams</text>
+<text x="954.0" y="310.0" font-family="'Inter',sans-serif" font-size="11.5" font-weight="400" fill="#B9B4C9" text-anchor="start">Message queues and fan-out</text>
+<rect x="690.0" y="346.0" width="240.0" height="72.0" rx="14" fill="#20254A" stroke="#2C2C44" stroke-width="1"/>
+<g transform="translate(702.0 358.0) scale(0.08594)" fill="#F073A1"><path d="M208,136H48a16,16,0,0,0-16,16v48a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V152A16,16,0,0,0,208,136Zm0,64H48V152H208v48Zm0-160H48A16,16,0,0,0,32,56v48a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V56A16,16,0,0,0,208,40Zm0,64H48V56H208v48ZM192,80a12,12,0,1,1-12-12A12,12,0,0,1,192,80Zm0,96a12,12,0,1,1-12-12A12,12,0,0,1,192,176Z"/></g>
+<text x="734.0" y="374.0" font-family="'Plus Jakarta Sans','Inter',sans-serif" font-size="13.5" font-weight="700" fill="#F3EEF8" text-anchor="start">Object store</text>
+<text x="704.0" y="394.0" font-family="'Inter',sans-serif" font-size="11.5" font-weight="400" fill="#B9B4C9" text-anchor="start">S3 compatible, encrypted blobs</text>
+<rect x="940.0" y="346.0" width="240.0" height="72.0" rx="14" fill="#20254A" stroke="#2C2C44" stroke-width="1"/>
+<g transform="translate(952.0 358.0) scale(0.08594)" fill="#F073A1"><path d="M251.77,73a8,8,0,0,0-8.21.39L208,97.05V72a16,16,0,0,0-16-16H32A16,16,0,0,0,16,72V184a16,16,0,0,0,16,16H192a16,16,0,0,0,16-16V159l35.56,23.71A8,8,0,0,0,248,184a8,8,0,0,0,8-8V80A8,8,0,0,0,251.77,73ZM192,184H32V72H192V184Zm48-22.95-32-21.33V116.28L240,95Z"/></g>
+<text x="984.0" y="374.0" font-family="'Plus Jakarta Sans','Inter',sans-serif" font-size="13.5" font-weight="700" fill="#F3EEF8" text-anchor="start">LiveKit</text>
+<text x="954.0" y="394.0" font-family="'Inter',sans-serif" font-size="11.5" font-weight="400" fill="#B9B4C9" text-anchor="start">Group calls, relay only</text>
+<rect x="690.0" y="440.0" width="490.0" height="62.0" rx="14" fill="#20254A" stroke="#2C2C44" stroke-width="1"/>
+<g transform="translate(702.0 452.0) scale(0.08594)" fill="#F073A1"><path d="M221.8,175.94C216.25,166.38,208,139.33,208,104a80,80,0,1,0-160,0c0,35.34-8.26,62.38-13.81,71.94A16,16,0,0,0,48,200H88.81a40,40,0,0,0,78.38,0H208a16,16,0,0,0,13.8-24.06ZM128,216a24,24,0,0,1-22.62-16h45.24A24,24,0,0,1,128,216ZM48,184c7.7-13.24,16-43.92,16-80a64,64,0,1,1,128,0c0,36.05,8.28,66.73,16,80Z"/></g>
+<text x="734.0" y="468.0" font-family="'Plus Jakarta Sans','Inter',sans-serif" font-size="13.5" font-weight="700" fill="#F3EEF8" text-anchor="start">Push relay</text>
+<text x="704.0" y="488.0" font-family="'Inter',sans-serif" font-size="11.5" font-weight="400" fill="#B9B4C9" text-anchor="start">Content-free wake-ups (FCM, UnifiedPush). Text is built on the phone</text>
+<rect x="690.0" y="520.0" width="490.0" height="190.0" rx="14" fill="#1F1F33" stroke="#2C2C44" stroke-width="1"/>
+<text x="710.0" y="548.0" font-family="'Plus Jakarta Sans','Inter',sans-serif" font-size="13.5" font-weight="700" fill="#F3EEF8" text-anchor="start">What the server can and cannot see</text>
+<g transform="translate(712.0 574.0) scale(0.08594)" fill="#4ADE9C"><path d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm37.66,130.34a8,8,0,0,1-11.32,11.32L128,139.31l-26.34,26.35a8,8,0,0,1-11.32-11.32L116.69,128,90.34,101.66a8,8,0,0,1,11.32-11.32L128,116.69l26.34-26.35a8,8,0,0,1,11.32,11.32L139.31,128Z"/></g>
+<text x="744.0" y="591.0" font-family="'Inter',sans-serif" font-size="12.5" font-weight="400" fill="#F3EEF8" text-anchor="start">Message text, media, Vault, backups, contact names</text>
+<g transform="translate(712.0 606.0) scale(0.08594)" fill="#4ADE9C"><path d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm37.66,130.34a8,8,0,0,1-11.32,11.32L128,139.31l-26.34,26.35a8,8,0,0,1-11.32-11.32L116.69,128,90.34,101.66a8,8,0,0,1,11.32-11.32L128,116.69l26.34-26.35a8,8,0,0,1,11.32,11.32L139.31,128Z"/></g>
+<text x="744.0" y="623.0" font-family="'Inter',sans-serif" font-size="12.5" font-weight="400" fill="#F3EEF8" text-anchor="start">Private keys and recovery key</text>
+<g transform="translate(712.0 638.0) scale(0.08594)" fill="#FFC857"><path d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm-8,56a8,8,0,0,1,16,0v56a8,8,0,0,1-16,0Zm8,104a12,12,0,1,1,12-12A12,12,0,0,1,128,184Z"/></g>
+<text x="744.0" y="655.0" font-family="'Inter',sans-serif" font-size="12.5" font-weight="400" fill="#F3EEF8" text-anchor="start">Ciphertext size and timing</text>
+<g transform="translate(712.0 670.0) scale(0.08594)" fill="#FFC857"><path d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm-8,56a8,8,0,0,1,16,0v56a8,8,0,0,1-16,0Zm8,104a12,12,0,1,1,12-12A12,12,0,0,1,128,184Z"/></g>
+<text x="744.0" y="687.0" font-family="'Inter',sans-serif" font-size="12.5" font-weight="400" fill="#F3EEF8" text-anchor="start">Account ids, routing and push tokens</text>
+<line x1="540.0" y1="470.0" x2="580.0" y2="470.0" stroke="#8A86A6" stroke-width="1.8"/>
+<path d="M580 470 L571.0 474.3 L571.0 465.7 Z" fill="#8A86A6"/>
+<line x1="580.0" y1="520.0" x2="540.0" y2="520.0" stroke="#8A86A6" stroke-width="1.8"/>
+<path d="M540 520 L549.0 515.7 L549.0 524.3 Z" fill="#8A86A6"/>
+<text x="40.0" y="770.0" font-family="'Inter',sans-serif" font-size="13" font-weight="400" fill="#B9B4C9" text-anchor="start">Backups go from the device to a store the owner chooses, already encrypted with a key only the owner holds.</text>
+<text x="40.0" y="794.0" font-family="'Inter',sans-serif" font-size="13" font-weight="400" fill="#B9B4C9" text-anchor="start">Sealed sender and message franking arrive in P20. A qualified cryptographer must review the protocol before public launch (risk R-01).</text>
+<rect x="40.0" y="820.0" width="1160.0" height="52.0" rx="14" fill="#161A33" stroke="#2C2C44" stroke-width="1"/>
+<g transform="translate(56.0 834.0) scale(0.09375)" fill="#6EA8FF"><path d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm-4,48a12,12,0,1,1-12,12A12,12,0,0,1,124,72Zm12,112a16,16,0,0,1-16-16V128a8,8,0,0,1,0-16,16,16,0,0,1,16,16v40a8,8,0,0,1,0,16Z"/></g>
+<text x="92.0" y="852.0" font-family="'Inter',sans-serif" font-size="13" font-weight="600" fill="#F3EEF8" text-anchor="start">Honest scope: this is the design. Nothing here is claimed as built until the ledger row has a PASS in VERIFICATION.md.</text>
+</svg>

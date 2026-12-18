@@ -1,0 +1,19 @@
+Token,Hex,Use,Contrast on its background
+Dusk bg,#0B0D1A,App background (S0),n/a
+Dusk s1,#161A33,"Cards, list rows (S1)",n/a
+Dusk s2,#20254A,"Raised surfaces, incoming bubble (S2)",n/a
+Dusk s3,#2A3060,"Sheets, menus (S3)",n/a
+Dusk line,#2E3463,Dividers,n/a
+Dusk outline,#5D63A7,Input outlines (3:1),3.5:1
+Dusk text,#EDEBFF,Primary text,16.5:1
+Dusk text2,#A7A9C7,Secondary text,8.41:1
+Dusk success,#4ADE9C,Success,11.24:1
+Dusk warning,#FFC857,Warning,12.56:1
+Dusk danger,#FF7070,Danger,7.18:1
+Dusk info,#6EA8FF,Info,8.01:1
+Dusk vault,#4A3FD6,Vault surface,n/a
+Dusk vaultInk,#B9B1FF,Vault text and icons,9.93:1
+Dusk onVault,#FFFFFF,Text on Vault fill,7.06:1
+Ember,#C2410C,Dawn gradient stop,n/a
+Rose,#BE185D,Dawn gradient stop,n/a
+Orchid,#6D28D9,Dawn gradient stop,n/a

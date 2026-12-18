@@ -1,0 +1,192 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1240 900" width="1240" height="900" role="img"><defs><linearGradient id="f23-dawn" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#C2410C"/><stop offset=".5" stop-color="#BE185D"/><stop offset="1" stop-color="#6D28D9"/></linearGradient>
+<linearGradient id="f23-bub" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#C2410C"/><stop offset="1" stop-color="#BE185D"/></linearGradient>
+<linearGradient id="f23-vault" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4A3FD6"/><stop offset="1" stop-color="#2B2397"/></linearGradient></defs><rect width="1240" height="900" fill="#0E0E18"/>
+<text x="40.0" y="56.0" font-family="'Plus Jakarta Sans','Inter',sans-serif" font-size="30" font-weight="800" fill="#FFFFFF" text-anchor="start">Build phases and prompt pack</text>
+<text x="40.0" y="86.0" font-family="'Inter',sans-serif" font-size="15" font-weight="400" fill="#B9B4C9" text-anchor="start">28 phases, 148 micro-prompts, 1,217 ledger rows. Each prompt is one small slice (9 KB or less) so an agent never needs the whole codebase.</text>
+<rect x="40.0" y="100.0" width="64.0" height="4.0" rx="2" fill="url(#f23-dawn)"/>
+<rect x="40.0" y="130.0" width="184.0" height="34.0" rx="17" fill="#C2410C"/>
+<text x="132.0" y="152.0" font-family="'Plus Jakarta Sans','Inter',sans-serif" font-size="12.5" font-weight="700" fill="#FFFFFF" text-anchor="middle">Foundation</text>
+<rect x="40.0" y="176.0" width="184.0" height="86.0" rx="14" fill="#161A33" stroke="#2C2C44" stroke-width="1"/>
+<rect x="40.0" y="176.0" width="6.0" height="86.0" rx="3" fill="#C2410C"/>
+<text x="58.0" y="202.0" font-family="'Plus Jakarta Sans','Inter',sans-serif" font-size="14" font-weight="800" fill="#F3EEF8" text-anchor="start">P00</text>
+<text x="210.0" y="202.0" font-family="'Inter',sans-serif" font-size="11.5" font-weight="600" fill="#B9B4C9" text-anchor="end">2 slices</text>
+<text x="58.0" y="224.0" font-family="'Inter',sans-serif" font-size="12.5" font-weight="500" fill="#F3EEF8" text-anchor="start">Bootstrap and toolchain</text>
+<rect x="40.0" y="272.0" width="184.0" height="86.0" rx="14" fill="#161A33" stroke="#2C2C44" stroke-width="1"/>
+<rect x="40.0" y="272.0" width="6.0" height="86.0" rx="3" fill="#C2410C"/>
+<text x="58.0" y="298.0" font-family="'Plus Jakarta Sans','Inter',sans-serif" font-size="14" font-weight="800" fill="#F3EEF8" text-anchor="start">P01</text>
+<text x="210.0" y="298.0" font-family="'Inter',sans-serif" font-size="11.5" font-weight="600" fill="#B9B4C9" text-anchor="end">9 slices</text>
+<text x="58.0" y="320.0" font-family="'Inter',sans-serif" font-size="12.5" font-weight="500" fill="#F3EEF8" text-anchor="start">Design system and shell</text>
+<rect x="40.0" y="368.0" width="184.0" height="86.0" rx="14" fill="#161A33" stroke="#2C2C44" stroke-width="1"/>
+<rect x="40.0" y="368.0" width="6.0" height="86.0" rx="3" fill="#C2410C"/>
+<text x="58.0" y="394.0" font-family="'Plus Jakarta Sans','Inter',sans-serif" font-size="14" font-weight="800" fill="#F3EEF8" text-anchor="start">P02</text>
+<text x="210.0" y="394.0" font-family="'Inter',sans-serif" font-size="11.5" font-weight="600" fill="#B9B4C9" text-anchor="end">8 slices</text>
+<text x="58.0" y="416.0" font-family="'Inter',sans-serif" font-size="12.5" font-weight="500" fill="#F3EEF8" text-anchor="start">Rust crypto core</text>
+<rect x="40.0" y="464.0" width="184.0" height="86.0" rx="14" fill="#161A33" stroke="#2C2C44" stroke-width="1"/>
+<rect x="40.0" y="464.0" width="6.0" height="86.0" rx="3" fill="#C2410C"/>
+<text x="58.0" y="490.0" font-family="'Plus Jakarta Sans','Inter',sans-serif" font-size="14" font-weight="800" fill="#F3EEF8" text-anchor="start">P03</text>
+<text x="210.0" y="490.0" font-family="'Inter',sans-serif" font-size="11.5" font-weight="600" fill="#B9B4C9" text-anchor="end">5 slices</text>
+<text x="58.0" y="512.0" font-family="'Inter',sans-serif" font-size="12.5" font-weight="500" fill="#F3EEF8" text-anchor="start">Gateway foundation</text>
+<rect x="40.0" y="560.0" width="184.0" height="86.0" rx="14" fill="#161A33" stroke="#2C2C44" stroke-width="1"/>
+<rect x="40.0" y="560.0" width="6.0" height="86.0" rx="3" fill="#C2410C"/>
+<text x="58.0" y="586.0" font-family="'Plus Jakarta Sans','Inter',sans-serif" font-size="14" font-weight="800" fill="#F3EEF8" text-anchor="start">P04</text>
+<text x="210.0" y="586.0" font-family="'Inter',sans-serif" font-size="11.5" font-weight="600" fill="#B9B4C9" text-anchor="end">5 slices</text>
+<text x="58.0" y="608.0" font-family="'Inter',sans-serif" font-size="12.5" font-weight="500" fill="#F3EEF8" text-anchor="start">Gateway services</text>
+<rect x="40.0" y="656.0" width="184.0" height="86.0" rx="14" fill="#161A33" stroke="#2C2C44" stroke-width="1"/>
+<rect x="40.0" y="656.0" width="6.0" height="86.0" rx="3" fill="#C2410C"/>
+<text x="58.0" y="682.0" font-family="'Plus Jakarta Sans','Inter',sans-serif" font-size="14" font-weight="800" fill="#F3EEF8" text-anchor="start">P05</text>
+<text x="210.0" y="682.0" font-family="'Inter',sans-serif" font-size="11.5" font-weight="600" fill="#B9B4C9" text-anchor="end">6 slices</text>
+<text x="58.0" y="704.0" font-family="'Inter',sans-serif" font-size="12.5" font-weight="500" fill="#F3EEF8" text-anchor="start">Data layer and settings</text>
+<text x="58.0" y="721.0" font-family="'Inter',sans-serif" font-size="12.5" font-weight="500" fill="#F3EEF8" text-anchor="start">engine</text>
+<rect x="234.0" y="130.0" width="184.0" height="34.0" rx="17" fill="#BE185D"/>
+<text x="326.0" y="152.0" font-family="'Plus Jakarta Sans','Inter',sans-serif" font-size="12.5" font-weight="700" fill="#FFFFFF" text-anchor="middle">Messaging</text>
+<rect x="234.0" y="176.0" width="184.0" height="86.0" rx="14" fill="#161A33" stroke="#2C2C44" stroke-width="1"/>
+<rect x="234.0" y="176.0" width="6.0" height="86.0" rx="3" fill="#BE185D"/>
+<text x="252.0" y="202.0" font-family="'Plus Jakarta Sans','Inter',sans-serif" font-size="14" font-weight="800" fill="#F3EEF8" text-anchor="start">P06</text>
+<text x="404.0" y="202.0" font-family="'Inter',sans-serif" font-size="11.5" font-weight="600" fill="#B9B4C9" text-anchor="end">8 slices</text>
+<text x="252.0" y="224.0" font-family="'Inter',sans-serif" font-size="12.5" font-weight="500" fill="#F3EEF8" text-anchor="start">Onboarding and</text>
+<text x="252.0" y="241.0" font-family="'Inter',sans-serif" font-size="12.5" font-weight="500" fill="#F3EEF8" text-anchor="start">accounts</text>
+<rect x="234.0" y="272.0" width="184.0" height="86.0" rx="14" fill="#161A33" stroke="#2C2C44" stroke-width="1"/>
+<rect x="234.0" y="272.0" width="6.0" height="86.0" rx="3" fill="#BE185D"/>
+<text x="252.0" y="298.0" font-family="'Plus Jakarta Sans','Inter',sans-serif" font-size="14" font-weight="800" fill="#F3EEF8" text-anchor="start">P07A</text>
+<text x="404.0" y="298.0" font-family="'Inter',sans-serif" font-size="11.5" font-weight="600" fill="#B9B4C9" text-anchor="end">6 slices</text>
+<text x="252.0" y="320.0" font-family="'Inter',sans-serif" font-size="12.5" font-weight="500" fill="#F3EEF8" text-anchor="start">Chat core</text>
+<rect x="234.0" y="368.0" width="184.0" height="86.0" rx="14" fill="#161A33" stroke="#2C2C44" stroke-width="1"/>
+<rect x="234.0" y="368.0" width="6.0" height="86.0" rx="3" fill="#BE185D"/>
+<text x="252.0" y="394.0" font-family="'Plus Jakarta Sans','Inter',sans-serif" font-size="14" font-weight="800" fill="#F3EEF8" text-anchor="start">P07B</text>
+<text x="404.0" y="394.0" font-family="'Inter',sans-serif" font-size="11.5" font-weight="600" fill="#B9B4C9" text-anchor="end">9 slices</text>
+<text x="252.0" y="416.0" font-family="'Inter',sans-serif" font-size="12.5" font-weight="500" fill="#F3EEF8" text-anchor="start">Message rules</text>
+<rect x="234.0" y="464.0" width="184.0" height="86.0" rx="14" fill="#161A33" stroke="#2C2C44" stroke-width="1"/>
+<rect x="234.0" y="464.0" width="6.0" height="86.0" rx="3" fill="#BE185D"/>
+<text x="252.0" y="490.0" font-family="'Plus Jakarta Sans','Inter',sans-serif" font-size="14" font-weight="800" fill="#F3EEF8" text-anchor="start">P07C</text>
+<text x="404.0" y="490.0" font-family="'Inter',sans-serif" font-size="11.5" font-weight="600" fill="#B9B4C9" text-anchor="end">5 slices</text>
+<text x="252.0" y="512.0" font-family="'Inter',sans-serif" font-size="12.5" font-weight="500" fill="#F3EEF8" text-anchor="start">Privacy controls</text>
+<rect x="234.0" y="560.0" width="184.0" height="86.0" rx="14" fill="#161A33" stroke="#2C2C44" stroke-width="1"/>
+<rect x="234.0" y="560.0" width="6.0" height="86.0" rx="3" fill="#BE185D"/>
+<text x="252.0" y="586.0" font-family="'Plus Jakarta Sans','Inter',sans-serif" font-size="14" font-weight="800" fill="#F3EEF8" text-anchor="start">P08</text>
+<text x="404.0" y="586.0" font-family="'Inter',sans-serif" font-size="11.5" font-weight="600" fill="#B9B4C9" text-anchor="end">9 slices</text>
+<text x="252.0" y="608.0" font-family="'Inter',sans-serif" font-size="12.5" font-weight="500" fill="#F3EEF8" text-anchor="start">Media, files, voice</text>
+<rect x="234.0" y="656.0" width="184.0" height="86.0" rx="14" fill="#161A33" stroke="#2C2C44" stroke-width="1"/>
+<rect x="234.0" y="656.0" width="6.0" height="86.0" rx="3" fill="#BE185D"/>
+<text x="252.0" y="682.0" font-family="'Plus Jakarta Sans','Inter',sans-serif" font-size="14" font-weight="800" fill="#F3EEF8" text-anchor="start">P09</text>
+<text x="404.0" y="682.0" font-family="'Inter',sans-serif" font-size="11.5" font-weight="600" fill="#B9B4C9" text-anchor="end">5 slices</text>
+<text x="252.0" y="704.0" font-family="'Inter',sans-serif" font-size="12.5" font-weight="500" fill="#F3EEF8" text-anchor="start">Notifications and alerts</text>
+<rect x="428.0" y="130.0" width="184.0" height="34.0" rx="17" fill="#4A3FD6"/>
+<text x="520.0" y="152.0" font-family="'Plus Jakarta Sans','Inter',sans-serif" font-size="12.5" font-weight="700" fill="#FFFFFF" text-anchor="middle">Vault and backup</text>
+<rect x="428.0" y="176.0" width="184.0" height="86.0" rx="14" fill="#161A33" stroke="#2C2C44" stroke-width="1"/>
+<rect x="428.0" y="176.0" width="6.0" height="86.0" rx="3" fill="#4A3FD6"/>
+<text x="446.0" y="202.0" font-family="'Plus Jakarta Sans','Inter',sans-serif" font-size="14" font-weight="800" fill="#F3EEF8" text-anchor="start">P10</text>
+<text x="598.0" y="202.0" font-family="'Inter',sans-serif" font-size="11.5" font-weight="600" fill="#B9B4C9" text-anchor="end">4 slices</text>
+<text x="446.0" y="224.0" font-family="'Inter',sans-serif" font-size="12.5" font-weight="500" fill="#F3EEF8" text-anchor="start">Vault core</text>
+<rect x="428.0" y="272.0" width="184.0" height="86.0" rx="14" fill="#161A33" stroke="#2C2C44" stroke-width="1"/>
+<rect x="428.0" y="272.0" width="6.0" height="86.0" rx="3" fill="#4A3FD6"/>
+<text x="446.0" y="298.0" font-family="'Plus Jakarta Sans','Inter',sans-serif" font-size="14" font-weight="800" fill="#F3EEF8" text-anchor="start">P11</text>
+<text x="598.0" y="298.0" font-family="'Inter',sans-serif" font-size="11.5" font-weight="600" fill="#B9B4C9" text-anchor="end">3 slices</text>
+<text x="446.0" y="320.0" font-family="'Inter',sans-serif" font-size="12.5" font-weight="500" fill="#F3EEF8" text-anchor="start">Vault advanced</text>
+<rect x="428.0" y="368.0" width="184.0" height="86.0" rx="14" fill="#161A33" stroke="#2C2C44" stroke-width="1"/>
+<rect x="428.0" y="368.0" width="6.0" height="86.0" rx="3" fill="#4A3FD6"/>
+<text x="446.0" y="394.0" font-family="'Plus Jakarta Sans','Inter',sans-serif" font-size="14" font-weight="800" fill="#F3EEF8" text-anchor="start">P12</text>
+<text x="598.0" y="394.0" font-family="'Inter',sans-serif" font-size="11.5" font-weight="600" fill="#B9B4C9" text-anchor="end">4 slices</text>
+<text x="446.0" y="416.0" font-family="'Inter',sans-serif" font-size="12.5" font-weight="500" fill="#F3EEF8" text-anchor="start">Backup engine</text>
+<rect x="428.0" y="464.0" width="184.0" height="86.0" rx="14" fill="#161A33" stroke="#2C2C44" stroke-width="1"/>
+<rect x="428.0" y="464.0" width="6.0" height="86.0" rx="3" fill="#4A3FD6"/>
+<text x="446.0" y="490.0" font-family="'Plus Jakarta Sans','Inter',sans-serif" font-size="14" font-weight="800" fill="#F3EEF8" text-anchor="start">P13</text>
+<text x="598.0" y="490.0" font-family="'Inter',sans-serif" font-size="11.5" font-weight="600" fill="#B9B4C9" text-anchor="end">5 slices</text>
+<text x="446.0" y="512.0" font-family="'Inter',sans-serif" font-size="12.5" font-weight="500" fill="#F3EEF8" text-anchor="start">Backup and restore UI</text>
+<rect x="622.0" y="130.0" width="184.0" height="34.0" rx="17" fill="#0F766E"/>
+<text x="714.0" y="152.0" font-family="'Plus Jakarta Sans','Inter',sans-serif" font-size="12.5" font-weight="700" fill="#FFFFFF" text-anchor="middle">Groups and calls</text>
+<rect x="622.0" y="176.0" width="184.0" height="86.0" rx="14" fill="#161A33" stroke="#2C2C44" stroke-width="1"/>
+<rect x="622.0" y="176.0" width="6.0" height="86.0" rx="3" fill="#0F766E"/>
+<text x="640.0" y="202.0" font-family="'Plus Jakarta Sans','Inter',sans-serif" font-size="14" font-weight="800" fill="#F3EEF8" text-anchor="start">P14A</text>
+<text x="792.0" y="202.0" font-family="'Inter',sans-serif" font-size="11.5" font-weight="600" fill="#B9B4C9" text-anchor="end">4 slices</text>
+<text x="640.0" y="224.0" font-family="'Inter',sans-serif" font-size="12.5" font-weight="500" fill="#F3EEF8" text-anchor="start">Groups with MLS</text>
+<rect x="622.0" y="272.0" width="184.0" height="86.0" rx="14" fill="#161A33" stroke="#2C2C44" stroke-width="1"/>
+<rect x="622.0" y="272.0" width="6.0" height="86.0" rx="3" fill="#0F766E"/>
+<text x="640.0" y="298.0" font-family="'Plus Jakarta Sans','Inter',sans-serif" font-size="14" font-weight="800" fill="#F3EEF8" text-anchor="start">P14B</text>
+<text x="792.0" y="298.0" font-family="'Inter',sans-serif" font-size="11.5" font-weight="600" fill="#B9B4C9" text-anchor="end">3 slices</text>
+<text x="640.0" y="320.0" font-family="'Inter',sans-serif" font-size="12.5" font-weight="500" fill="#F3EEF8" text-anchor="start">Communities and</text>
+<text x="640.0" y="337.0" font-family="'Inter',sans-serif" font-size="12.5" font-weight="500" fill="#F3EEF8" text-anchor="start">Moments</text>
+<rect x="622.0" y="368.0" width="184.0" height="86.0" rx="14" fill="#161A33" stroke="#2C2C44" stroke-width="1"/>
+<rect x="622.0" y="368.0" width="6.0" height="86.0" rx="3" fill="#0F766E"/>
+<text x="640.0" y="394.0" font-family="'Plus Jakarta Sans','Inter',sans-serif" font-size="14" font-weight="800" fill="#F3EEF8" text-anchor="start">P15</text>
+<text x="792.0" y="394.0" font-family="'Inter',sans-serif" font-size="11.5" font-weight="600" fill="#B9B4C9" text-anchor="end">6 slices</text>
+<text x="640.0" y="416.0" font-family="'Inter',sans-serif" font-size="12.5" font-weight="500" fill="#F3EEF8" text-anchor="start">Calls</text>
+<rect x="622.0" y="464.0" width="184.0" height="86.0" rx="14" fill="#161A33" stroke="#2C2C44" stroke-width="1"/>
+<rect x="622.0" y="464.0" width="6.0" height="86.0" rx="3" fill="#0F766E"/>
+<text x="640.0" y="490.0" font-family="'Plus Jakarta Sans','Inter',sans-serif" font-size="14" font-weight="800" fill="#F3EEF8" text-anchor="start">P16</text>
+<text x="792.0" y="490.0" font-family="'Inter',sans-serif" font-size="11.5" font-weight="600" fill="#B9B4C9" text-anchor="end">3 slices</text>
+<text x="640.0" y="512.0" font-family="'Inter',sans-serif" font-size="12.5" font-weight="500" fill="#F3EEF8" text-anchor="start">Presenting</text>
+<rect x="816.0" y="130.0" width="184.0" height="34.0" rx="17" fill="#6D28D9"/>
+<text x="908.0" y="152.0" font-family="'Plus Jakarta Sans','Inter',sans-serif" font-size="12.5" font-weight="700" fill="#FFFFFF" text-anchor="middle">AI and polish</text>
+<rect x="816.0" y="176.0" width="184.0" height="86.0" rx="14" fill="#161A33" stroke="#2C2C44" stroke-width="1"/>
+<rect x="816.0" y="176.0" width="6.0" height="86.0" rx="3" fill="#6D28D9"/>
+<text x="834.0" y="202.0" font-family="'Plus Jakarta Sans','Inter',sans-serif" font-size="14" font-weight="800" fill="#F3EEF8" text-anchor="start">P17</text>
+<text x="986.0" y="202.0" font-family="'Inter',sans-serif" font-size="11.5" font-weight="600" fill="#B9B4C9" text-anchor="end">10 slices</text>
+<text x="834.0" y="224.0" font-family="'Inter',sans-serif" font-size="12.5" font-weight="500" fill="#F3EEF8" text-anchor="start">On-device AI</text>
+<rect x="816.0" y="272.0" width="184.0" height="86.0" rx="14" fill="#161A33" stroke="#2C2C44" stroke-width="1"/>
+<rect x="816.0" y="272.0" width="6.0" height="86.0" rx="3" fill="#6D28D9"/>
+<text x="834.0" y="298.0" font-family="'Plus Jakarta Sans','Inter',sans-serif" font-size="14" font-weight="800" fill="#F3EEF8" text-anchor="start">P18</text>
+<text x="986.0" y="298.0" font-family="'Inter',sans-serif" font-size="11.5" font-weight="600" fill="#B9B4C9" text-anchor="end">6 slices</text>
+<text x="834.0" y="320.0" font-family="'Inter',sans-serif" font-size="12.5" font-weight="500" fill="#F3EEF8" text-anchor="start">Settings and</text>
+<text x="834.0" y="337.0" font-family="'Inter',sans-serif" font-size="12.5" font-weight="500" fill="#F3EEF8" text-anchor="start">accessibility</text>
+<rect x="816.0" y="368.0" width="184.0" height="86.0" rx="14" fill="#161A33" stroke="#2C2C44" stroke-width="1"/>
+<rect x="816.0" y="368.0" width="6.0" height="86.0" rx="3" fill="#6D28D9"/>
+<text x="834.0" y="394.0" font-family="'Plus Jakarta Sans','Inter',sans-serif" font-size="14" font-weight="800" fill="#F3EEF8" text-anchor="start">P19</text>
+<text x="986.0" y="394.0" font-family="'Inter',sans-serif" font-size="11.5" font-weight="600" fill="#B9B4C9" text-anchor="end">5 slices</text>
+<text x="834.0" y="416.0" font-family="'Inter',sans-serif" font-size="12.5" font-weight="500" fill="#F3EEF8" text-anchor="start">Resilience and growth</text>
+<rect x="1010.0" y="130.0" width="184.0" height="34.0" rx="17" fill="#1D4ED8"/>
+<text x="1102.0" y="152.0" font-family="'Plus Jakarta Sans','Inter',sans-serif" font-size="12.5" font-weight="700" fill="#FFFFFF" text-anchor="middle">Trust and ship</text>
+<rect x="1010.0" y="176.0" width="184.0" height="86.0" rx="14" fill="#161A33" stroke="#2C2C44" stroke-width="1"/>
+<rect x="1010.0" y="176.0" width="6.0" height="86.0" rx="3" fill="#1D4ED8"/>
+<text x="1028.0" y="202.0" font-family="'Plus Jakarta Sans','Inter',sans-serif" font-size="14" font-weight="800" fill="#F3EEF8" text-anchor="start">P20</text>
+<text x="1180.0" y="202.0" font-family="'Inter',sans-serif" font-size="11.5" font-weight="600" fill="#B9B4C9" text-anchor="end">4 slices</text>
+<text x="1028.0" y="224.0" font-family="'Inter',sans-serif" font-size="12.5" font-weight="500" fill="#F3EEF8" text-anchor="start">Trust and safety</text>
+<rect x="1010.0" y="272.0" width="184.0" height="86.0" rx="14" fill="#161A33" stroke="#2C2C44" stroke-width="1"/>
+<rect x="1010.0" y="272.0" width="6.0" height="86.0" rx="3" fill="#1D4ED8"/>
+<text x="1028.0" y="298.0" font-family="'Plus Jakarta Sans','Inter',sans-serif" font-size="14" font-weight="800" fill="#F3EEF8" text-anchor="start">P21</text>
+<text x="1180.0" y="298.0" font-family="'Inter',sans-serif" font-size="11.5" font-weight="600" fill="#B9B4C9" text-anchor="end">6 slices</text>
+<text x="1028.0" y="320.0" font-family="'Inter',sans-serif" font-size="12.5" font-weight="500" fill="#F3EEF8" text-anchor="start">Version 2 rows</text>
+<rect x="1010.0" y="368.0" width="184.0" height="86.0" rx="14" fill="#161A33" stroke="#2C2C44" stroke-width="1"/>
+<rect x="1010.0" y="368.0" width="6.0" height="86.0" rx="3" fill="#1D4ED8"/>
+<text x="1028.0" y="394.0" font-family="'Plus Jakarta Sans','Inter',sans-serif" font-size="14" font-weight="800" fill="#F3EEF8" text-anchor="start">P21B</text>
+<text x="1180.0" y="394.0" font-family="'Inter',sans-serif" font-size="11.5" font-weight="600" fill="#B9B4C9" text-anchor="end">2 slices</text>
+<text x="1028.0" y="416.0" font-family="'Inter',sans-serif" font-size="12.5" font-weight="500" fill="#F3EEF8" text-anchor="start">Apple and Linux</text>
+<rect x="1010.0" y="464.0" width="184.0" height="86.0" rx="14" fill="#161A33" stroke="#2C2C44" stroke-width="1"/>
+<rect x="1010.0" y="464.0" width="6.0" height="86.0" rx="3" fill="#1D4ED8"/>
+<text x="1028.0" y="490.0" font-family="'Plus Jakarta Sans','Inter',sans-serif" font-size="14" font-weight="800" fill="#F3EEF8" text-anchor="start">P22</text>
+<text x="1180.0" y="490.0" font-family="'Inter',sans-serif" font-size="11.5" font-weight="600" fill="#B9B4C9" text-anchor="end">4 slices</text>
+<text x="1028.0" y="512.0" font-family="'Inter',sans-serif" font-size="12.5" font-weight="500" fill="#F3EEF8" text-anchor="start">Hardening</text>
+<rect x="1010.0" y="560.0" width="184.0" height="86.0" rx="14" fill="#161A33" stroke="#2C2C44" stroke-width="1"/>
+<rect x="1010.0" y="560.0" width="6.0" height="86.0" rx="3" fill="#1D4ED8"/>
+<text x="1028.0" y="586.0" font-family="'Plus Jakarta Sans','Inter',sans-serif" font-size="14" font-weight="800" fill="#F3EEF8" text-anchor="start">P23</text>
+<text x="1180.0" y="586.0" font-family="'Inter',sans-serif" font-size="11.5" font-weight="600" fill="#B9B4C9" text-anchor="end">2 slices</text>
+<text x="1028.0" y="608.0" font-family="'Inter',sans-serif" font-size="12.5" font-weight="500" fill="#F3EEF8" text-anchor="start">Release candidate</text>
+<rect x="40.0" y="756.0" width="1160.0" height="118.0" rx="18" fill="#1F1F33" stroke="#2C2C44" stroke-width="1"/>
+<text x="60.0" y="786.0" font-family="'Plus Jakarta Sans','Inter',sans-serif" font-size="14" font-weight="700" fill="#F3EEF8" text-anchor="start">Agent session ritual (every session, in new chats and new machines)</text>
+<rect x="60.0" y="804.0" width="148.0" height="50.0" rx="12" fill="#20254A"/>
+<g transform="translate(70.0 817.0) scale(0.08594)" fill="#F073A1"><path d="M213.66,82.34l-56-56A8,8,0,0,0,152,24H56A16,16,0,0,0,40,40V216a16,16,0,0,0,16,16H200a16,16,0,0,0,16-16V88A8,8,0,0,0,213.66,82.34ZM160,51.31,188.69,80H160ZM200,216H56V40h88V88a8,8,0,0,0,8,8h48V216Zm-32-80a8,8,0,0,1-8,8H96a8,8,0,0,1,0-16h64A8,8,0,0,1,168,136Zm0,32a8,8,0,0,1-8,8H96a8,8,0,0,1,0-16h64A8,8,0,0,1,168,168Z"/></g>
+<text x="100.0" y="834.0" font-family="'Inter',sans-serif" font-size="12" font-weight="700" fill="#F3EEF8" text-anchor="start">AGENTS.md</text>
+<text x="215.0" y="834.0" font-family="'Inter',sans-serif" font-size="16" font-weight="700" fill="#B9B4C9" text-anchor="middle">›</text>
+<rect x="224.0" y="804.0" width="148.0" height="50.0" rx="12" fill="#20254A"/>
+<g transform="translate(234.0 817.0) scale(0.08594)" fill="#F073A1"><path d="M221.87,83.16A104.1,104.1,0,1,1,195.67,49l22.67-22.68a8,8,0,0,1,11.32,11.32l-96,96a8,8,0,0,1-11.32-11.32l27.72-27.72a40,40,0,1,0,17.87,31.09,8,8,0,1,1,16-.9,56,56,0,1,1-22.38-41.65L184.3,60.39a87.88,87.88,0,1,0,23.13,29.67,8,8,0,0,1,14.44-6.9Z"/></g>
+<text x="264.0" y="834.0" font-family="'Inter',sans-serif" font-size="12" font-weight="700" fill="#F3EEF8" text-anchor="start">STATUS.md</text>
+<text x="379.0" y="834.0" font-family="'Inter',sans-serif" font-size="16" font-weight="700" fill="#B9B4C9" text-anchor="middle">›</text>
+<rect x="388.0" y="804.0" width="148.0" height="50.0" rx="12" fill="#20254A"/>
+<g transform="translate(398.0 817.0) scale(0.08594)" fill="#F073A1"><path d="M224,128a8,8,0,0,1-8,8H128a8,8,0,0,1,0-16h88A8,8,0,0,1,224,128ZM128,72h88a8,8,0,0,0,0-16H128a8,8,0,0,0,0,16Zm88,112H128a8,8,0,0,0,0,16h88a8,8,0,0,0,0-16ZM82.34,42.34,56,68.69,45.66,58.34A8,8,0,0,0,34.34,69.66l16,16a8,8,0,0,0,11.32,0l32-32A8,8,0,0,0,82.34,42.34Zm0,64L56,132.69,45.66,122.34a8,8,0,0,0-11.32,11.32l16,16a8,8,0,0,0,11.32,0l32-32a8,8,0,0,0-11.32-11.32Zm0,64L56,196.69,45.66,186.34a8,8,0,0,0-11.32,11.32l16,16a8,8,0,0,0,11.32,0l32-32a8,8,0,0,0-11.32-11.32Z"/></g>
+<text x="428.0" y="834.0" font-family="'Inter',sans-serif" font-size="12" font-weight="700" fill="#F3EEF8" text-anchor="start">One slice prompt</text>
+<text x="543.0" y="834.0" font-family="'Inter',sans-serif" font-size="16" font-weight="700" fill="#B9B4C9" text-anchor="middle">›</text>
+<rect x="552.0" y="804.0" width="148.0" height="50.0" rx="12" fill="#20254A"/>
+<g transform="translate(562.0 817.0) scale(0.08594)" fill="#F073A1"><path d="M251.34,112,183.88,44.08a96.1,96.1,0,0,0-135.77,0l-.09.09L34.25,58.4A8,8,0,0,0,45.74,69.53L59.47,55.35a79.92,79.92,0,0,1,18.71-13.9L124.68,88l-96,96a16,16,0,0,0,0,22.63l20.69,20.69a16,16,0,0,0,22.63,0l96-96,14.34,14.34h0L200,163.3a16,16,0,0,0,22.63,0l28.69-28.69A16,16,0,0,0,251.34,112ZM60.68,216,40,195.31l68-68L128.68,148ZM162.34,114.32,140,136.67,119.31,116l22.35-22.35a8,8,0,0,0,0-11.32L94.32,35a80,80,0,0,1,78.23,20.41l44.22,44.51L188,128.66l-14.34-14.34A8,8,0,0,0,162.34,114.32Zm49,37.66-12-12L228,111.25l12,12Z"/></g>
+<text x="592.0" y="834.0" font-family="'Inter',sans-serif" font-size="12" font-weight="700" fill="#F3EEF8" text-anchor="start">Build the slice</text>
+<text x="707.0" y="834.0" font-family="'Inter',sans-serif" font-size="16" font-weight="700" fill="#B9B4C9" text-anchor="middle">›</text>
+<rect x="716.0" y="804.0" width="148.0" height="50.0" rx="12" fill="#20254A"/>
+<g transform="translate(726.0 817.0) scale(0.08594)" fill="#F073A1"><path d="M208,40H48A16,16,0,0,0,32,56v56c0,52.72,25.52,84.67,46.93,102.19,23.06,18.86,46,25.26,47,25.53a8,8,0,0,0,4.2,0c1-.27,23.91-6.67,47-25.53C198.48,196.67,224,164.72,224,112V56A16,16,0,0,0,208,40Zm0,72c0,37.07-13.66,67.16-40.6,89.42A129.3,129.3,0,0,1,128,223.62a128.25,128.25,0,0,1-38.92-21.81C61.82,179.51,48,149.3,48,112l0-56,160,0ZM82.34,141.66a8,8,0,0,1,11.32-11.32L112,148.69l50.34-50.35a8,8,0,0,1,11.32,11.32l-56,56a8,8,0,0,1-11.32,0Z"/></g>
+<text x="756.0" y="834.0" font-family="'Inter',sans-serif" font-size="12" font-weight="700" fill="#F3EEF8" text-anchor="start">tools/verify.mjs</text>
+<text x="871.0" y="834.0" font-family="'Inter',sans-serif" font-size="16" font-weight="700" fill="#B9B4C9" text-anchor="middle">›</text>
+<rect x="880.0" y="804.0" width="148.0" height="50.0" rx="12" fill="#20254A"/>
+<g transform="translate(890.0 817.0) scale(0.08594)" fill="#F073A1"><path d="M225.86,102.82c-3.77-3.94-7.67-8-9.14-11.57-1.36-3.27-1.44-8.69-1.52-13.94-.15-9.76-.31-20.82-8-28.51s-18.75-7.85-28.51-8c-5.25-.08-10.67-.16-13.94-1.52-3.56-1.47-7.63-5.37-11.57-9.14C146.28,23.51,138.44,16,128,16s-18.27,7.51-25.18,14.14c-3.94,3.77-8,7.67-11.57,9.14C88,40.64,82.56,40.72,77.31,40.8c-9.76.15-20.82.31-28.51,8S41,67.55,40.8,77.31c-.08,5.25-.16,10.67-1.52,13.94-1.47,3.56-5.37,7.63-9.14,11.57C23.51,109.72,16,117.56,16,128s7.51,18.27,14.14,25.18c3.77,3.94,7.67,8,9.14,11.57,1.36,3.27,1.44,8.69,1.52,13.94.15,9.76.31,20.82,8,28.51s18.75,7.85,28.51,8c5.25.08,10.67.16,13.94,1.52,3.56,1.47,7.63,5.37,11.57,9.14C109.72,232.49,117.56,240,128,240s18.27-7.51,25.18-14.14c3.94-3.77,8-7.67,11.57-9.14,3.27-1.36,8.69-1.44,13.94-1.52,9.76-.15,20.82-.31,28.51-8s7.85-18.75,8-28.51c.08-5.25.16-10.67,1.52-13.94,1.47-3.56,5.37-7.63,9.14-11.57C232.49,146.28,240,138.44,240,128S232.49,109.73,225.86,102.82Zm-11.55,39.29c-4.79,5-9.75,10.17-12.38,16.52-2.52,6.1-2.63,13.07-2.73,19.82-.1,7-.21,14.33-3.32,17.43s-10.39,3.22-17.43,3.32c-6.75.1-13.72.21-19.82,2.73-6.35,2.63-11.52,7.59-16.52,12.38S132,224,128,224s-9.15-4.92-14.11-9.69-10.17-9.75-16.52-12.38c-6.1-2.52-13.07-2.63-19.82-2.73-7-.1-14.33-.21-17.43-3.32s-3.22-10.39-3.32-17.43c-.1-6.75-.21-13.72-2.73-19.82-2.63-6.35-7.59-11.52-12.38-16.52S32,132,32,128s4.92-9.15,9.69-14.11,9.75-10.17,12.38-16.52c2.52-6.1,2.63-13.07,2.73-19.82.1-7,.21-14.33,3.32-17.43S70.51,56.9,77.55,56.8c6.75-.1,13.72-.21,19.82-2.73,6.35-2.63,11.52-7.59,16.52-12.38S124,32,128,32s9.15,4.92,14.11,9.69,10.17,9.75,16.52,12.38c6.1,2.52,13.07,2.63,19.82,2.73,7,.1,14.33.21,17.43,3.32s3.22,10.39,3.32,17.43c.1,6.75.21,13.72,2.73,19.82,2.63,6.35,7.59,11.52,12.38,16.52S224,124,224,128,219.08,137.15,214.31,142.11ZM173.66,98.34a8,8,0,0,1,0,11.32l-56,56a8,8,0,0,1-11.32,0l-24-24a8,8,0,0,1,11.32-11.32L112,148.69l50.34-50.35A8,8,0,0,1,173.66,98.34Z"/></g>
+<text x="920.0" y="834.0" font-family="'Inter',sans-serif" font-size="12" font-weight="700" fill="#F3EEF8" text-anchor="start">Ledger claim</text>
+<text x="1035.0" y="834.0" font-family="'Inter',sans-serif" font-size="16" font-weight="700" fill="#B9B4C9" text-anchor="middle">›</text>
+<rect x="1044.0" y="804.0" width="148.0" height="50.0" rx="12" fill="#20254A"/>
+<g transform="translate(1054.0 817.0) scale(0.08594)" fill="#F073A1"><path d="M229.66,157.66l-48,48a8,8,0,0,1-11.32-11.32L204.69,160H128A104.11,104.11,0,0,1,24,56a8,8,0,0,1,16,0,88.1,88.1,0,0,0,88,88h76.69l-34.35-34.34a8,8,0,0,1,11.32-11.32l48,48A8,8,0,0,1,229.66,157.66Z"/></g>
+<text x="1084.0" y="834.0" font-family="'Inter',sans-serif" font-size="12" font-weight="700" fill="#F3EEF8" text-anchor="start">Handoff note</text>
+</svg>
