@@ -176,6 +176,16 @@
    "from": "P00"
   },
   {
+   "path": "perf",
+   "type": "dir",
+   "from": "P01"
+  },
+  {
+   "path": "perf/budgets.json",
+   "type": "file",
+   "from": "P01"
+  },
+  {
    "path": "apps/mobile",
    "type": "dir",
    "from": "P01"
@@ -335,6 +345,7 @@
    "gradle",
    "engine",
    ".gradle",
+   ".kotlin",
    "build",
    ".idea"
   ],
@@ -424,6 +435,7 @@
   "infra",
   "ledger",
   "node_modules",
+  "perf",
   "prompts",
   "rust-toolchain.toml",
   "rustfmt.toml",

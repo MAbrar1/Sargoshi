@@ -153,6 +153,21 @@ Then repeat the "Toolchain check" commands above and run `flutter doctor -v`.
 
 Toolchains are not stored in the repository and are not committed.
 
+## Build check (P01-S01)
+
+From `apps/mobile`, with the environment loaded:
+
+```bash
+. "$HOME/.sargoshi-env.sh"
+cd apps/mobile
+flutter pub get
+flutter analyze --fatal-infos
+flutter test
+flutter build apk --debug
+```
+
+On 2026-12-18 this produced `build/app/outputs/flutter-apk/app-debug.apk` (151 MB debug APK; first build 451.5 s while Gradle downloaded its wrapper and dependencies into `$HOME/.gradle`). `android/gradle.properties` uses `-Xmx3G -XX:MaxMetaspaceSize=1G` to fit this 8 GB VM. `android/.kotlin/` is Gradle/Kotlin build output and is ignored. The debug APK is not the store-split release size; the release size budget is checked later.
+
 ## The gate
 - `node tools/gate.mjs` project checks (tree, reality, registry, generators)
 - `node tools/gate.mjs --full` plus flutter analyze/test and cargo fmt/clippy/test/deny when those projects exist

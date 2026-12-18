@@ -1,0 +1,21 @@
+# @summary Flutter manifest for the Sargoshi Android client shell.
+name: sargoshi
+description: "Sargoshi private, Urdu-first messenger (Flutter Android client)."
+publish_to: 'none'
+version: 0.1.0+1
+
+environment:
+  sdk: ^3.14.3
+
+dependencies:
+  flutter:
+    sdk: flutter
+  material_ui: 1.14.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: 6.0.0
+
+flutter:
+  uses-material-design: true

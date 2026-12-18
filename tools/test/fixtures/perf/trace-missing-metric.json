@@ -1,0 +1,9 @@
+{
+  "device": "t1",
+  "metrics": {
+    "coldStartMs": 1100,
+    "frameP95Ms": 15.8,
+    "memoryMb": 190,
+    "idleBatteryPctPerHour": 0.6
+  }
+}

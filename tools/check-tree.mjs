@@ -20,7 +20,7 @@ for (const [dir, allowed] of Object.entries(spec.allowedChildren)) {
 const rootEntries = fs.readdirSync(ROOT).filter((n) => n !== '.git' && n !== 'node_modules');
 for (const n of rootEntries) if (!spec.allowedRoot.includes(n)) problems.push(`unexpected root entry: ${n}`);
 // file naming
-const walkAll = (d, acc = []) => { if (!fs.existsSync(d)) return acc; for (const e of fs.readdirSync(d, { withFileTypes: true })) { if (['.git', 'node_modules', 'build', '.dart_tool', 'target', '.gradle', '.idea', 'docs'].includes(e.name)) continue; const p = path.join(d, e.name); e.isDirectory() ? walkAll(p, acc) : acc.push(p); } return acc; };
+const walkAll = (d, acc = []) => { if (!fs.existsSync(d)) return acc; for (const e of fs.readdirSync(d, { withFileTypes: true })) { if (['.git', 'node_modules', 'build', '.dart_tool', 'target', '.gradle', '.kotlin', '.idea', 'docs'].includes(e.name)) continue; const p = path.join(d, e.name); e.isDirectory() ? walkAll(p, acc) : acc.push(p); } return acc; };
 for (const f of walkAll(path.join(ROOT, 'apps/mobile/lib')).concat(fs.existsSync(path.join(ROOT, 'apps/mobile/test')) ? walkAll(path.join(ROOT, 'apps/mobile/test')) : [])) {
   if (f.endsWith('.dart') && !/^[a-z0-9_]+(\.(g|freezed|mocks))?\.dart$/.test(path.basename(f))) problems.push(`dart file must be snake_case: ${path.relative(ROOT, f)}`);
 }

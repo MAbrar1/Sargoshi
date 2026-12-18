@@ -1,0 +1,36 @@
+{
+  "version": 1,
+  "source": "PERFORMANCE.md",
+  "maxRegressionPct": 10,
+  "devices": ["t1", "t2", "t3"],
+  "metrics": {
+    "coldStartMs": {
+      "unit": "ms",
+      "budget": { "t1": 1200, "t2": 1200, "t3": 700 },
+      "source": "PERFORMANCE.md: Cold start to interactive chat list under 1.2 s (T1), under 0.7 s (T3); T2 must meet the T1 ceiling."
+    },
+    "frameP95Ms": {
+      "unit": "ms",
+      "budget": { "t1": 16.67, "t2": 16.67, "t3": 16.67 },
+      "source": "PERFORMANCE.md: Scroll chat and list 60 fps, under 1% janky frames (1000 ms / 60 fps = 16.67 ms)."
+    },
+    "memoryMb": {
+      "unit": "MB",
+      "budget": { "t1": 220, "t2": 220, "t3": 220 },
+      "source": "PERFORMANCE.md: Memory, chat open under 220 MB T1; the T1 ceiling applies to all three reference phones."
+    },
+    "installSizeMb": {
+      "unit": "MB",
+      "budget": { "t1": 60, "t2": 60, "t3": 60 },
+      "source": "PERFORMANCE.md: APK size (arm64, store split) under 60 MB without models."
+    },
+    "idleBatteryPctPerHour": {
+      "unit": "%/h",
+      "budget": { "t1": 1.0, "t2": 1.0, "t3": 1.0 },
+      "source": "PERFORMANCE.md: Idle battery (app in background) under 1% per hour."
+    }
+  },
+  "unbudgeted": {
+    "data": "PERFORMANCE.md has no numeric data budget yet. Add a metric under metrics when it defines one; perf-gate checks every metric listed there."
+  }
+}

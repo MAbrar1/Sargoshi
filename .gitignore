@@ -2,6 +2,7 @@
 build/
 .dart_tool/
 .gradle/
+.kotlin/
 target/
 node_modules/
 *.apk

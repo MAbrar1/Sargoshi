@@ -1,0 +1,17 @@
+{
+  "device": "t3",
+  "metrics": {
+    "coldStartMs": 650,
+    "frameP95Ms": 15.0,
+    "memoryMb": 180,
+    "installSizeMb": 44,
+    "idleBatteryPctPerHour": 0.5
+  },
+  "previous": {
+    "coldStartMs": 500,
+    "frameP95Ms": 15.0,
+    "memoryMb": 180,
+    "installSizeMb": 44,
+    "idleBatteryPctPerHour": 0.5
+  }
+}

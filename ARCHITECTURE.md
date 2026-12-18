@@ -46,6 +46,8 @@ Enforced by `node tools/check-tree.mjs` (reads `tools/tree-spec.json`). A path m
 | `STATUS.md` | file | P00 | Resume file: CURRENT_PHASE and the session log |
 | `docs/quality/DEVICE-RUNS.md` | file | P00 | Device/emulator evidence table |
 | `docs/runbooks/LOCAL-DEV.md` | file | P00 | Real commands to build, test and run locally |
+| `perf` | dir | P01 | Performance budgets as code (perf gate inputs) |
+| `perf/budgets.json` | file | P01 | Pinned performance budgets from PERFORMANCE.md and the 10% regression rule |
 | `apps` | dir | P00 | Client applications |
 | `core` | dir | P00 | Shared Rust crypto and protocol workspace |
 | `server` | dir | P00 | Rust gateway workspace and SQL migrations |
@@ -82,7 +84,7 @@ Enforced by `node tools/check-tree.mjs` (reads `tools/tree-spec.json`). A path m
 - `server/`: `crates`, `migrations`
 - `infra/`: `compose`, `docker`, `observability`, `scripts`
 - `apps/mobile/`: `ios`, `macos`, `linux`, `windows`, `android`, `assets`, `lib`, `test`, `integration_test`, `tool`, `.dart_tool`, `build`, `.idea`
-- `apps/mobile/android/`: `app`, `gradle`, `engine`, `.gradle`, `build`, `.idea`
+- `apps/mobile/android/`: `app`, `gradle`, `engine`, `.gradle`, `.kotlin`, `build`, `.idea`
 - `apps/mobile/assets/`: `fonts`, `brand`, `models`
 - `apps/mobile/lib/`: `app`, `core`, `data`, `features`, `l10n`, `platform`, `shared`, `debug`
 - `apps/mobile/lib/core/`: `theme`, `adaptive`, `tiers`, `bidi`, `logging`, `errors`, `l10n`, `util`, `security`

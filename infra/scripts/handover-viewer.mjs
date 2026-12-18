@@ -4,6 +4,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { parseCSV } from '../../tools/lib.mjs';
 
 export const DEFAULT_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 
@@ -16,61 +17,40 @@ function readRequired(root, relPath) {
   return fs.readFileSync(full, 'utf8');
 }
 
-function parseCsvLine(line) {
-  const out = [];
-  let cell = '';
-  let quoted = false;
-  for (let i = 0; i < line.length; i++) {
-    const c = line[i];
-    if (quoted) {
-      if (c === '"' && line[i + 1] === '"') { cell += '"'; i++; }
-      else if (c === '"') quoted = false;
-      else cell += c;
-    } else if (c === '"') quoted = true;
-    else if (c === ',') { out.push(cell); cell = ''; }
-    else cell += c;
-  }
-  out.push(cell);
-  return out;
-}
-
 function parseLedger(text) {
-  const lines = text.split('\n').filter((l) => l.trim() !== '');
-  if (lines.length === 0) return { total: 0, statuses: Object.fromEntries(STATUSES.map((s) => [s, 0])), terminal: 0, open: 0 };
-  const header = parseCsvLine(lines[0]);
+  const statuses = Object.fromEntries(STATUSES.map((s) => [s, 0]));
+  const [header, ...rows] = parseCSV(text).filter((row) => row.length > 1 || row[0] !== '');
+  if (!header) return { total: 0, statuses, terminal: 0, open: 0 };
   const statusIndex = header.indexOf('status');
   if (statusIndex < 0) throw new Error('ledger/status.csv has no status column');
-  const statuses = Object.fromEntries(STATUSES.map((s) => [s, 0]));
-  for (const line of lines.slice(1)) {
-    const cells = parseCsvLine(line);
-    const status = cells[statusIndex];
+  for (const row of rows) {
+    const status = row[statusIndex] || 'UNKNOWN';
     statuses[status] = (statuses[status] || 0) + 1;
   }
-  const total = lines.length - 1;
+  const total = rows.length;
   const terminal = STATUSES.filter((s) => TERMINAL.has(s)).reduce((n, s) => n + (statuses[s] || 0), 0);
   return { total, statuses, terminal, open: total - terminal };
 }
 
 function parseStatus(text) {
-  const phase = (text.match(/^CURRENT_PHASE:\s*(P\d{2}[A-C]?)/m) || [])[1] || 'unknown';
-  const nextMatch = text.match(/^- \*\*Next slice:\*\*\s*(.+)$/m);
-  return { phase, nextSlice: nextMatch ? nextMatch[1].trim() : 'none' };
+  const phase = text.match(/^CURRENT_PHASE:\s*(P\d{2}[A-C]?)/m)?.[1] ?? 'unknown';
+  const nextSlice = text.match(/^- \*\*Next slice:\*\*\s*(.+)$/m)?.[1]?.trim() ?? 'none';
+  return { phase, nextSlice };
 }
 
 function parseCodemap(text) {
-  const files = Number((text.match(/^Files:\s*(\d+)/m) || [])[1] || 0);
-  const withoutSummary = Number((text.match(/Without @summary:\s*(\d+)/) || [])[1] || 0);
-  const ids = (text.match(/^\| [A-Z]{2,4}-\d{2,3}[^|]*\|/gm) || []).length;
-  return { files, withoutSummary, tagRows: ids };
+  const files = Number(text.match(/^Files:\s*(\d+)/m)?.[1] ?? 0);
+  const withoutSummary = Number(text.match(/Without @summary:\s*(\d+)/)?.[1] ?? 0);
+  return { files, withoutSummary };
 }
 
 function parseVerification(text) {
-  return text.split('\n').filter((l) => /^\| \d{4}-\d{2}-\d{2}/.test(l)).slice(-5).map((l) => l.trim());
+  return text.split('\n').filter((l) => /^\| \d{4}-\d{2}-\d{2}/.test(l)).slice(0, 5);
 }
 
 function parseBlockers(text) {
-  const rows = text.split('\n').filter((l) => /^\| /.test(l) && !/^\| (Item|---)/.test(l));
-  const open = rows.filter((l) => /\| open \|$/i.test(l) || /\| OPEN\b/.test(l) || /\| BLOCKED\b/.test(l));
+  const rows = text.split('\n').filter((l) => l.startsWith('| ') && !l.startsWith('| Item') && !l.startsWith('|---'));
+  const open = rows.filter((l) => /\|\s*(open|OPEN|BLOCKED)\s*\|\s*$/i.test(l));
   return { total: rows.length, open: open.length };
 }
 
@@ -78,9 +58,9 @@ export function readHandover(root = DEFAULT_ROOT) {
   const status = parseStatus(readRequired(root, 'STATUS.md'));
   const ledger = parseLedger(readRequired(root, 'ledger/status.csv'));
   const codemap = parseCodemap(readRequired(root, 'CODEMAP.md'));
-  const verification = parseVerification(readRequired(root, 'VERIFICATION.md'));
+  const latestVerification = parseVerification(readRequired(root, 'VERIFICATION.md'));
   const blockers = parseBlockers(readRequired(root, 'BLOCKERS.md'));
-  return { root, ...status, ledger, codemap, lastVerification: verification, blockers };
+  return { root, ...status, ledger, codemap, latestVerification, blockers };
 }
 
 export function formatHandover(data) {
@@ -90,20 +70,16 @@ export function formatHandover(data) {
     `Current phase: ${data.phase}`,
     `Next slice: ${data.nextSlice}`,
     `Ledger: ${data.ledger.total} rows, ${data.ledger.terminal} terminal, ${data.ledger.open} open (${counts})`,
-    `Codemap: ${data.codemap.files} files, ${data.codemap.withoutSummary} without @summary, ${data.codemap.tagRows} tagged ids`,
+    `Codemap: ${data.codemap.files} files, ${data.codemap.withoutSummary} without @summary`,
     `Blockers: ${data.blockers.open} open of ${data.blockers.total} rows`,
-    `Verification entries (last ${data.lastVerification.length}):`,
-    ...data.lastVerification.map((l) => `  ${l}`),
+    `Latest verification rows (${data.latestVerification.length}):`,
+    ...data.latestVerification.map((l) => `  ${l}`),
   ].join('\n');
 }
 
 export function main(argv = process.argv.slice(2)) {
-  const asJson = argv.includes('--json');
-  const rootIndex = argv.indexOf('--root');
-  const root = rootIndex >= 0 && argv[rootIndex + 1] ? path.resolve(argv[rootIndex + 1]) : DEFAULT_ROOT;
-  const data = readHandover(root);
-  process.stdout.write((asJson ? JSON.stringify(data, null, 2) : formatHandover(data)) + '\n');
-  return data;
+  const data = readHandover();
+  process.stdout.write((argv.includes('--json') ? JSON.stringify(data, null, 2) : formatHandover(data)) + '\n');
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {

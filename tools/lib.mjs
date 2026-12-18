@@ -80,7 +80,7 @@ export function writeStatus(rows) {
 export function walk(dir, { skip = [], exts = null } = {}) {
   const out = [];
   if (!fs.existsSync(dir)) return out;
-  const SKIP = new Set(['node_modules', '.git', 'build', '.dart_tool', 'target', '.gradle', '.idea', 'Pods', ...skip]);
+  const SKIP = new Set(['node_modules', '.git', 'build', '.dart_tool', 'target', '.gradle', '.kotlin', '.idea', 'Pods', ...skip]);
   const rec = (d) => {
     for (const e of fs.readdirSync(d, { withFileTypes: true })) {
       if (SKIP.has(e.name)) continue;

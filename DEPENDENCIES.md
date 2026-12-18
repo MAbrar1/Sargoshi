@@ -15,7 +15,7 @@ Checked on the build machine (Ubuntu 24.04.5 LTS x86_64) on 2026-12-18. Installe
 | Flutter | 3.50.3 stable (framework revision 493b58a7f9, engine revision 9512202666) |
 | Dart | 3.14.3 stable (ships with Flutter 3.50.3; DevTools 2.61.0) |
 | Java (JDK) | Eclipse Temurin 17.0.21.1+2 LTS (`openjdk version "17.0.21.1" 2026-11-17`, `javac 17.0.21.1`) |
-| Gradle | Not installed globally; the Flutter Android project uses its own wrapper from P01 |
+| Gradle | Not installed globally; `apps/mobile` uses the Flutter-generated wrapper: Gradle 9.5.0 (`gradle-wrapper.properties`), Android Gradle plugin 9.3.1, Kotlin Gradle plugin 2.4.20 (verified by a real `flutter build apk --debug` on 2026-12-18) |
 | rustc | 1.100.1 (20ddd0171 2026-11-25) |
 | Cargo | 1.100.1 (3acc79c0c 2026-11-05); Rust 1.100.1 release, CLI version as printed by `cargo --version` |
 | rustup | 1.29.4 (373310ae7 2026-12-15) |
@@ -26,3 +26,5 @@ Checked on the build machine (Ubuntu 24.04.5 LTS x86_64) on 2026-12-18. Installe
 ## Libraries
 | Ecosystem | Name | Version | Licence | Why | Verified |
 |---|---|---|---|---|---|
+| pub.dev | material_ui | 1.14.0 | BSD-3-Clause | Official Flutter Material UI library used by the generated Flutter 3.50 app shell (MaterialApp, ThemeData, ColorScheme) | 2026-12-18 on pub.dev (requires Dart ^3.13.0, Flutter >=3.47.0) |
+| pub.dev | flutter_lints | 6.0.0 | BSD-3-Clause | Recommended Flutter/Dart lint set used by `flutter analyze --fatal-infos` | 2026-12-18 on pub.dev (requires Dart ^3.8.0) |

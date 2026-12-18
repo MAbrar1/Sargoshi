@@ -7,31 +7,26 @@ import os from 'node:os';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { readHandover, formatHandover, DEFAULT_ROOT } from '../handover-viewer.mjs';
+import { readHandover, formatHandover } from '../handover-viewer.mjs';
 
 const viewerPath = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'handover-viewer.mjs');
 
-test('reads the live repository handover pack', () => {
+test('reads and formats the live repository handover pack', () => {
   const data = readHandover();
-  assert.equal(data.phase, 'P00');
-  assert.ok(data.ledger.total > 0, 'ledger must have rows');
+  assert.match(data.phase, /^P\d{2}[A-C]?$/);
+  assert.equal(data.ledger.total, 1217);
   assert.equal(data.ledger.total, data.ledger.terminal + data.ledger.open);
-  assert.ok(data.ledger.statuses.NOT_STARTED >= 0);
-  assert.match(data.nextSlice, /P\d{2}-S\d{2}/);
-  assert.ok(data.codemap.files >= 0);
-  assert.ok(Array.isArray(data.lastVerification));
-  assert.ok(data.lastVerification.length > 0, 'verification log must have entries');
-});
+  assert.match(data.nextSlice, /^(P\d{2}-S\d{2}|none)/);
+  assert.ok(data.codemap.files > 0);
+  assert.ok(data.latestVerification.length > 0 && data.latestVerification.length <= 5);
 
-test('formats a complete report for a new session', () => {
-  const report = formatHandover(readHandover());
-  assert.match(report, /^Handover pack: /m);
-  assert.match(report, /^Current phase: P00$/m);
-  assert.match(report, /^Next slice: P\d{2}-S\d{2}/m);
-  assert.match(report, /^Ledger: \d+ rows, \d+ terminal, \d+ open/m);
-  assert.match(report, /^Codemap: \d+ files/m);
-  assert.match(report, /^Blockers: \d+ open of \d+ rows/m);
-  assert.match(report, /^Verification entries/m);
+  const report = formatHandover(data);
+  assert.match(report, /^Current phase: P\d{2}[A-C]?$/m);
+  assert.match(report, /^Next slice: /m);
+  assert.match(report, /^Ledger: 1217 rows, \d+ terminal, \d+ open/m);
+  assert.match(report, /^Codemap: \d+ files, 0 without @summary$/m);
+  assert.match(report, /^Blockers: \d+ open of \d+ rows$/m);
+  assert.match(report, /^Latest verification rows \([1-5]\):/m);
 });
 
 test('fails clearly when a required handover file is missing', () => {
@@ -43,9 +38,11 @@ test('fails clearly when a required handover file is missing', () => {
   }
 });
 
-test('CLI prints JSON when given --json', () => {
-  const out = execFileSync(process.execPath, [viewerPath, '--json'], { cwd: DEFAULT_ROOT, encoding: 'utf8' });
+test('CLI prints JSON that matches readHandover', () => {
+  const out = execFileSync(process.execPath, [viewerPath, '--json'], { encoding: 'utf8' });
   const data = JSON.parse(out);
-  assert.equal(data.phase, 'P00');
-  assert.equal(data.ledger.total, data.ledger.terminal + data.ledger.open);
+  const live = readHandover();
+  assert.equal(data.phase, live.phase);
+  assert.equal(data.ledger.total, live.ledger.total);
+  assert.equal(data.ledger.terminal, live.ledger.terminal);
 });

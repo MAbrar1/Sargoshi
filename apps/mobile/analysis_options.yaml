@@ -1,0 +1,7 @@
+# @summary Analyzer and lint settings for apps/mobile.
+include: package:flutter_lints/flutter.yaml
+
+analyzer:
+  exclude:
+    - build/**
+    - android/**

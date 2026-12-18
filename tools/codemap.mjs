@@ -9,7 +9,7 @@ import { ROOT, walk, rel, CODE_EXTS, flag, isTestPath } from './lib.mjs';
 
 const ROOTS = ['apps', 'core', 'server', 'infra'];
 const EXTS = new Set([...CODE_EXTS, '.arb', '.md', '.json', '.proto']);
-const files = ROOTS.flatMap((d) => walk(path.join(ROOT, d), { exts: [...EXTS] })).map(rel).filter((f) => !/\.(g|freezed)\.dart$|(^|\/)generated\//.test(f)).sort();
+const files = ROOTS.flatMap((d) => walk(path.join(ROOT, d), { exts: [...EXTS] })).map(rel).filter((f) => !/\.(g|freezed)\.dart$|(^|\/)generated\/|(^|\/)GeneratedPluginRegistrant\.(java|kt)$/.test(f)).sort();
 const TAG = /SG:([A-Z]{2,4}-\d{2,3}(?:-\d{2})?)/g;
 const byDir = new Map(); const tagMap = new Map(); let missing = 0;
 for (const f of files) {
