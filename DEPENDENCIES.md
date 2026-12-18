@@ -3,7 +3,7 @@
 Toolchain versions are recorded by P00 from the real machine. Every library is added here when first used: name, exact version, licence, source (pub.dev / crates.io / Maven), why, and the date you verified it exists and is maintained.
 
 ## Toolchain (filled by P00)
-Checked on the build machine (Ubuntu 24.04.5 LTS x86_64) on 2026-12-18. Install steps: `docs/runbooks/LOCAL-DEV.md`.
+Checked on the build machine (Ubuntu 24.04.5 LTS x86_64) on 2026-12-18. Installed per user under `$HOME/toolchains`, `$HOME/Android/Sdk`, `$HOME/.cargo`, `$HOME/.rustup`; environment file: `$HOME/.sargoshi-env.sh`. Install steps and real notes: `docs/runbooks/LOCAL-DEV.md`.
 
 | Tool | Version |
 |---|---|
@@ -12,16 +12,16 @@ Checked on the build machine (Ubuntu 24.04.5 LTS x86_64) on 2026-12-18. Install 
 | Git | 2.43.0 |
 | curl | 8.5.0 |
 | unzip | 6.00 |
-| Flutter | MISSING on build machine (required 3.50.3 stable) |
-| Dart | MISSING (ships with Flutter 3.50.3 as 3.14.3) |
-| Java (JDK) | MISSING (required Eclipse Temurin 17.0.21.1+2 LTS) |
-| Gradle | MISSING (no global install; project wrapper comes from P01) |
-| rustc | MISSING (required Rust stable 1.100.1) |
-| Cargo | MISSING (required 0.101.0) |
-| rustup | MISSING |
-| Rust Android targets | MISSING (aarch64-linux-android, armv7-linux-androideabi, x86_64-linux-android, i686-linux-android) |
-| Android SDK (`ANDROID_HOME`) | MISSING (required: platform-tools, platforms;android-36, build-tools;36.0.0, ndk;27.3.13750724, emulator) |
-| Emulator or Android phone | MISSING (no `/dev/kvm`; no attached phone) |
+| Flutter | 3.50.3 stable (framework revision 493b58a7f9, engine revision 9512202666) |
+| Dart | 3.14.3 stable (ships with Flutter 3.50.3; DevTools 2.61.0) |
+| Java (JDK) | Eclipse Temurin 17.0.21.1+2 LTS (`openjdk version "17.0.21.1" 2026-11-17`, `javac 17.0.21.1`) |
+| Gradle | Not installed globally; the Flutter Android project uses its own wrapper from P01 |
+| rustc | 1.100.1 (20ddd0171 2026-11-25) |
+| Cargo | 1.100.1 (3acc79c0c 2026-11-05); Rust 1.100.1 release, CLI version as printed by `cargo --version` |
+| rustup | 1.29.4 (373310ae7 2026-12-15) |
+| Rust Android targets | aarch64-linux-android, armv7-linux-androideabi, x86_64-linux-android, i686-linux-android (plus x86_64-unknown-linux-gnu host) |
+| Android SDK (`ANDROID_HOME`) | `$HOME/Android/Sdk`: cmdline-tools 24.0.0 (`sdkmanager 1.1.17205650 (Android CLI)`), platform-tools 37.0.3 (`adb 1.0.41`), platforms;android-36 (rev 2), build-tools;36.0.0, ndk;27.3.13750724 (r27d, 2.0 GB, 8675 files), emulator 37.3.10.0 (build_id 16970787) |
+| Emulator or Android phone | Emulator 37.3.10.0 installed and runs (`emulator -version`; needs local X11/pulse libraries in `$HOME/.local/lib/x11`). No `/dev/kvm`, so an AVD cannot boot on this VM; no AVD created and no phone attached (`adb devices` empty). A physical phone can be attached on the owner's machine. |
 
 ## Libraries
 | Ecosystem | Name | Version | Licence | Why | Verified |
