@@ -130,6 +130,14 @@ export function readSequence() {
   const f = path.join(PROMPTS, 'SEQUENCE.csv');
   return fs.existsSync(f) ? readTable(f).map((r) => ({ ...r, ids: r.ids.split(' ').filter(Boolean) })) : [];
 }
+// VERIFICATION.md keeps the newest evidence rows first, directly below the log marker.
+export const VERIFICATION_ROW = /^\| \d{4}-\d{2}-\d{2}/;
+export function verificationRows(text, limit = Infinity) {
+  return text.split('\n').filter((l) => VERIFICATION_ROW.test(l)).slice(0, limit);
+}
+export function insertVerificationRow(text, row, mark = '<!-- LOG -->') {
+  return text.includes(mark) ? text.replace(mark, mark + '\n' + row) : text + '\n' + row + '\n';
+}
 export const today = () => new Date().toISOString().slice(0, 10);
 export function arg(name, def = null) {
   const i = process.argv.indexOf('--' + name);

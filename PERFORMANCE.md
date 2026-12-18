@@ -26,3 +26,10 @@ See ARCHITECTURE.md "Performance rules". Regression of more than 10% against the
 ## Results
 | Date | Slice | Metric | Value | Device | Command |
 |---|---|---|---|---|---|
+| 2026-12-18 | P01-S02 | APK size (arm64, store split) | 14.8 MB | Build host (no phone; Flutter 3.50.3 release build) | `cd apps/mobile && flutter build apk --release --split-per-abi --target-platform android-arm64` |
+
+## Measurement loop
+- Collector: `node tools/perf-collect.mjs --device t1|t2|t3 --apk apps/mobile/build/app/outputs/flutter-apk/app-arm64-v8a-release.apk [--serial <adb-serial>] [--battery-seconds 3600] [--update-baseline]`.
+- The collector installs the arm64 release split APK on one connected phone, measures cold start (median of 3 force-stopped launches), frame p95 (`dumpsys gfxinfo`), memory PSS, arm64 APK size and idle battery over the requested window, then checks the result with `tools/perf-gate.mjs`.
+- A passing run writes `perf/baselines/<device>.json`; a failing run exits non-zero and leaves the old baseline untouched. CI runs `tools/perf-gate.mjs` on every stored baseline.
+- Pending: cold start, frame p95, memory, idle battery and data rows for T1, T2 and T3 need real phones. This VM has no `/dev/kvm` and no attached phone, so no phone rows are recorded yet. Do not invent values.

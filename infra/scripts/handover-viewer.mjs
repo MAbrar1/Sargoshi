@@ -4,7 +4,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { parseCSV } from '../../tools/lib.mjs';
+import { parseCSV, verificationRows } from '../../tools/lib.mjs';
 
 export const DEFAULT_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 
@@ -45,7 +45,7 @@ function parseCodemap(text) {
 }
 
 function parseVerification(text) {
-  return text.split('\n').filter((l) => /^\| \d{4}-\d{2}-\d{2}/.test(l)).slice(0, 5);
+  return verificationRows(text, 5);
 }
 
 function parseBlockers(text) {

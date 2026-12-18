@@ -1,11 +1,12 @@
-// @summary Golden tests for the Sargoshi shell in Dusk and Parchment.
-// SG:ENG-03
+// @summary Golden tests for the Sargoshi shell in all 11 surface themes.
+// SG:ENG-03 SG:ENG-04
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:sargoshi/app/sargoshi_app.dart';
+import 'package:sargoshi/core/theme/generated/sargoshi_tokens.g.dart';
 
 void main() {
-  for (final theme in ['dusk', 'parchment']) {
+  for (final theme in SgTokens.themes.keys) {
     testWidgets('shell golden in $theme theme', (tester) async {
       tester.view.physicalSize = const Size(360, 640);
       tester.view.devicePixelRatio = 1.0;

@@ -1,6 +1,6 @@
 # VERIFICATION
 
-Evidence log. Rows are appended by `node tools/verify.mjs` only (run a real command, record its exit code and output tail). A ledger claim for a `proc` row or a phase gate needs a matching PASS row here. Newest at the bottom.
+Evidence log. Rows are appended by `node tools/verify.mjs` only (run a real command, record its exit code and output tail). A ledger claim for a `proc` row or a phase gate needs a matching PASS row here. Newest at the top, directly below the log marker.
 
 Commands:
 - `node tools/verify.mjs run --slice P00-S01 --ids "ENG-01" -- <command>`
@@ -10,6 +10,13 @@ Commands:
 | Date | Slice | Ids | Command | Result | Output tail |
 |---|---|---|---|---|---|
 <!-- LOG -->
+| 2026-12-18 | P01-S02 | `bash -lc . "$HOME/.sargoshi-env.sh"; node tools/gate.mjs --full` | PASS | ids: ENG-04. PASS flutter test / / GATE PASSED (out#f21a4f36aa) |
+| 2026-12-18 | P01-S02 | `bash -lc node --test infra/scripts/test/*.test.mjs` | PASS | ids: ENG-04 PRF-01. ℹ skipped 0 / ℹ todo 0 / ℹ duration_ms 555.364191 (out#9448e31f6d) |
+| 2026-12-18 | P01-S02 | `bash -lc . "$HOME/.sargoshi-env.sh"; node tools/gate.mjs --full` | FAIL | ids: ENG-04. P01-S02: all rows terminal but VERIFICATION.md has no PASS gate run for it / / GATE FAILED: 1 step(s). Fix them. Do not claim completion. (out#38f1444159) |
+| 2026-12-18 | P01-S02 | `bash -lc . "$HOME/.sargoshi-env.sh"; node tools/gate.mjs --full` | FAIL | ids: ENG-04. STATUS.md is stale. Run: node tools/status.mjs / / GATE FAILED: 1 step(s). Fix them. Do not claim completion. (out#cdc47c6316) |
+| 2026-12-18 | P01-S02 | `node tools/perf-collect.mjs --device t1 --battery-seconds 1` | FAIL | ids: PRF-01. * daemon not running; starting now at tcp:5037 / * daemon started successfully / perf-collect: ERROR no Android device in "device" state; co (out#8a5408bde7) |
+| 2026-12-18 | P01-S02 | `bash -lc node --test infra/scripts/test/*.test.mjs` | FAIL | ids: ENG-04 PRF-01. operator: 'deepStrictEqual', / diff: 'simple' / } (out#1db730ec3c) |
+| 2026-12-18 | P01-S02 | `bash -lc . "$HOME/.sargoshi-env.sh"; cd apps/mobile && flutter analyze --fatal-infos && flutter test` | PASS | ids: ENG-04. 00:04 +28: /workspace/chats/d09f19025106ccf535e68c9d/apps/mobile/test/core/theme/theme_switching_test.dart: theme switch does not rebuild su (out#874fa09fa4) |
 | 2026-12-18 | P01-S01 | `bash -c sed -i "s/0xFF0B0D1A/0xFF000000/" apps/mobile/lib/core/theme/generated/sargoshi_tokens.g.dart; node tools/gate.mjs > /tmp/drift2.log 2>&1; rc=$?; tail -18 /tmp/drift2.log; node tools/gen-tokens.mjs >/dev/null; exit $rc` | FAIL | ids: ENG-03. FAIL gen-tokens.mjs --check (generated files up to date) / / GATE FAILED: 1 step(s). Fix them. Do not claim completion. (out#8c12c9ce22) |
 | 2026-12-18 | P01-S01 | `bash -lc . "$HOME/.sargoshi-env.sh"; node tools/gate.mjs --full` | PASS | ids: ENG-03 PRF-01. PASS flutter test / / GATE PASSED (out#b4a7af3b9c) |
 | 2026-12-18 | P01-S01 | `bash -lc . "$HOME/.sargoshi-env.sh"; node tools/gate.mjs --full` | FAIL | ids: ENG-03 PRF-01. unexpected directory apps/mobile/android/.kotlin (allowed: app, gradle, engine, .gradle, build, .idea) / / GATE FAILED: 1 step(s). Fix them. (out#6b1e3cc193) |

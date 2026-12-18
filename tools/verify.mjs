@@ -7,13 +7,13 @@ import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import { spawnSync } from 'node:child_process';
-import { ROOT, arg, today, readSequence, readStatus, TERMINAL } from './lib.mjs';
+import { ROOT, arg, today, readSequence, readStatus, TERMINAL, insertVerificationRow } from './lib.mjs';
 
 const F = path.join(ROOT, 'VERIFICATION.md');
 const MARK = '<!-- LOG -->';
 const cmd = process.argv[2];
 const read = () => (fs.existsSync(F) ? fs.readFileSync(F, 'utf8') : '');
-const append = (row) => { const t = read(); fs.writeFileSync(F, t.includes(MARK) ? t.replace(MARK, MARK + '\n' + row) : t + '\n' + row + '\n'); };
+const append = (row) => { fs.writeFileSync(F, insertVerificationRow(read(), row, MARK)); };
 const clean = (s) => String(s).replace(/\|/g, '/').replace(/\s+/g, ' ').trim();
 
 if (cmd === 'run') {

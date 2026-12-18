@@ -54,7 +54,7 @@ adb devices
 | Flutter | present | 3.50.3 stable, framework revision 493b58a7f9, engine revision 9512202666 (`$HOME/toolchains/flutter`) |
 | Dart | present | 3.14.3 stable, DevTools 2.61.0 |
 | Java (JDK) | present | Eclipse Temurin 17.0.21.1+2 LTS: `openjdk version "17.0.21.1" 2026-11-17`, `javac 17.0.21.1` |
-| Gradle | absent globally | not needed yet; the Flutter Android project uses its own wrapper from P01 |
+| Gradle | wrapper in project | Gradle 9.5.0 wrapper in `apps/mobile/android/gradle/wrapper/gradle-wrapper.properties`; AGP 9.3.1, Kotlin Gradle plugin 2.4.20; first debug build 451.5 s |
 | rustc | present | 1.100.1 (20ddd0171 2026-11-25) |
 | Cargo | present | 1.100.1 (3acc79c0c 2026-11-05) |
 | rustup | present | 1.29.4 (373310ae7 2026-12-15) |
@@ -166,7 +166,35 @@ flutter test
 flutter build apk --debug
 ```
 
-On 2026-12-18 this produced `build/app/outputs/flutter-apk/app-debug.apk` (151 MB debug APK; first build 451.5 s while Gradle downloaded its wrapper and dependencies into `$HOME/.gradle`). `android/gradle.properties` uses `-Xmx3G -XX:MaxMetaspaceSize=1G` to fit this 8 GB VM. `android/.kotlin/` is Gradle/Kotlin build output and is ignored. The debug APK is not the store-split release size; the release size budget is checked later.
+On 2026-12-18 this produced `build/app/outputs/flutter-apk/app-debug.apk` (151 MB debug APK; first build 451.5 s while Gradle downloaded its wrapper and dependencies into `$HOME/.gradle`). `android/gradle.properties` uses `-Xmx3G -XX:MaxMetaspaceSize=1G` to fit this 8 GB VM. `android/.kotlin/` is Gradle/Kotlin build output and is ignored. The debug APK is not the store-split release size.
+
+Release size measurement (P01-S02):
+
+```bash
+cd apps/mobile
+flutter build apk --release --split-per-abi --target-platform android-arm64
+```
+
+On 2026-12-18 this built `build/app/outputs/flutter-apk/app-arm64-v8a-release.apk` (14.8 MB; Gradle task 199.8 s). The 60 MB install-size budget in `PERFORMANCE.md` is met by this shell build; the result is recorded in `PERFORMANCE.md` Results.
+
+## Performance collection (PRF-01)
+
+`tools/perf-collect.mjs` measures one connected Android phone over adb and checks the result with `tools/perf-gate.mjs`:
+
+```bash
+. "$HOME/.sargoshi-env.sh"
+node tools/perf-collect.mjs --device t1 \
+  --apk apps/mobile/build/app/outputs/flutter-apk/app-arm64-v8a-release.apk \
+  --serial <adb-serial> --battery-seconds 3600 --update-baseline
+```
+
+Use `--device t2` and `--device t3` for the other two reference phones. The collector installs the arm64 release split APK, measures cold start (median of 3 force-stopped launches), frame p95 from `dumpsys gfxinfo`, memory PSS from `dumpsys meminfo`, APK size and idle battery over the requested window. A passing run writes `perf/baselines/<device>.json`; a failing run exits non-zero and keeps the old baseline. Candidate traces go to `perf/traces/<device>.json` (git-ignored).
+
+This VM has no `/dev/kvm` and no attached phone, so the collector has not been run on a real device here. The parser tests run with `node --test infra/scripts/test/perf-collect.test.mjs`; real T1/T2/T3 baselines are still pending (see `BLOCKERS.md` and `PERFORMANCE.md`).
+
+## CI
+
+`.github/workflows/gate.yml` runs `node tools/gate.mjs`, the Node tooling tests, Flutter pub get, `flutter analyze --fatal-infos`, `flutter test`, `flutter build apk --debug`, and `node tools/perf-gate.mjs` on every stored baseline in `perf/baselines/`. It uses Flutter 3.50.3, Temurin JDK 17, Android platform 36, build-tools 36.0.0 and NDK 27.3.13750724.
 
 ## The gate
 - `node tools/gate.mjs` project checks (tree, reality, registry, generators)

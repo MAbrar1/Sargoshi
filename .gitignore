@@ -3,6 +3,7 @@ build/
 .dart_tool/
 .gradle/
 .kotlin/
+perf/traces/
 target/
 node_modules/
 *.apk

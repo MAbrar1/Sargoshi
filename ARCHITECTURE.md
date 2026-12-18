@@ -48,6 +48,8 @@ Enforced by `node tools/check-tree.mjs` (reads `tools/tree-spec.json`). A path m
 | `docs/runbooks/LOCAL-DEV.md` | file | P00 | Real commands to build, test and run locally |
 | `perf` | dir | P01 | Performance budgets as code (perf gate inputs) |
 | `perf/budgets.json` | file | P01 | Pinned performance budgets from PERFORMANCE.md and the 10% regression rule |
+| `perf/baselines` | dir | P01 | Real per-phone performance baselines written by tools/perf-collect.mjs |
+| `perf/baselines/README.md` | file | P01 | How baselines are collected, checked and stored |
 | `apps` | dir | P00 | Client applications |
 | `core` | dir | P00 | Shared Rust crypto and protocol workspace |
 | `server` | dir | P00 | Rust gateway workspace and SQL migrations |

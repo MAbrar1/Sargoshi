@@ -4,6 +4,7 @@
 //   node tools/ledger.mjs status [--phase P07A]      counts per kind and status
 //   node tools/ledger.mjs next [--phase P07A] [--kind REG|AI|ALR|ST|JNY|LKV|CMP|SCR] [--n 8] next rows to work on, with spec text
 //   node tools/ledger.mjs start ID...                mark IN_PROGRESS
+//   node tools/ledger.mjs reopen ID...               move a claimed row back to IN_PROGRESS to fix evidence order
 //   node tools/ledger.mjs claim ID... [--credentials] [--note "..."]   verify evidence tags then mark DONE
 //   node tools/ledger.mjs waive ID... --status DESIGN_ONLY|DEFERRED|EXTERNAL_BLOCKED --reason "..." --doc docs/...
 import fs from 'node:fs';
@@ -44,6 +45,10 @@ if (cmd === 'init') {
   const { rows, byId } = load();
   for (const id of ids) { const r = byId.get(id); if (!r) fail('unknown id ' + id); if (r.status === 'NOT_STARTED') { r.status = 'IN_PROGRESS'; r.updated = today(); } }
   writeStatus(rows); console.log('started', ids.join(' '));
+} else if (cmd === 'reopen') {
+  const { rows, byId } = load();
+  for (const id of ids) { const r = byId.get(id); if (!r) fail('unknown id ' + id); if (r.status !== 'NOT_STARTED') { r.status = 'IN_PROGRESS'; r.updated = today(); } }
+  writeStatus(rows); console.log('reopened', ids.join(' '));
 } else if (cmd === 'claim') {
   const { rows, byId, specById } = load(); const tags = collectTags(); const problems = [];
   for (const id of ids) {

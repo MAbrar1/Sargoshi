@@ -186,6 +186,16 @@
    "from": "P01"
   },
   {
+   "path": "perf/baselines",
+   "type": "dir",
+   "from": "P01"
+  },
+  {
+   "path": "perf/baselines/README.md",
+   "type": "file",
+   "from": "P01"
+  },
+  {
    "path": "apps/mobile",
    "type": "dir",
    "from": "P01"

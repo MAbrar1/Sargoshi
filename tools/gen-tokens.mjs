@@ -5,6 +5,7 @@
 //   node tools/gen-tokens.mjs --check   exit 1 when the generated file is stale or tokens are invalid
 import fs from 'node:fs';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { ROOT, flag } from './lib.mjs';
 
 const SOURCE = path.join(ROOT, 'docs', 'blueprint', 'design-tokens.json');
@@ -22,11 +23,13 @@ const hex = (value, where) => {
   return `Color(0xFF${value.slice(1).toUpperCase()})`;
 };
 
-function validate(tokens) {
+export function validate(tokens) {
   const themeIds = Object.keys(tokens.themes || {});
   if (themeIds.length === 0) fail('design-tokens.json has no themes');
   for (const id of themeIds) {
     const theme = tokens.themes[id];
+    if (typeof theme.name !== 'string' || !theme.name.trim()) fail(`theme "${id}" must have a name`);
+    if (theme.scheme !== 'dark' && theme.scheme !== 'light') fail(`theme "${id}".scheme must be dark or light`);
     const missing = THEME_KEYS.filter((k) => !(k in theme));
     if (missing.length) fail(`theme "${id}" is missing tokens: ${missing.join(', ')}`);
     for (const key of THEME_KEYS) hex(theme[key], `themes.${id}.${key}`);
@@ -35,6 +38,7 @@ function validate(tokens) {
   if (accentIds.length === 0) fail('design-tokens.json has no accents');
   for (const id of accentIds) {
     const accent = tokens.accents[id];
+    if (typeof accent.name !== 'string' || !accent.name.trim()) fail(`accent "${id}" must have a name`);
     hex(accent.fill, `accents.${id}.fill`);
     const missing = themeIds.filter((t) => !(t in accent));
     if (missing.length) fail(`accent "${id}" is missing theme colours: ${missing.join(', ')}`);
@@ -49,8 +53,12 @@ function validate(tokens) {
   }
   if (!Array.isArray(tokens.space) || tokens.space.length === 0) fail('design-tokens.json has no space tokens');
   tokens.space.forEach((v, i) => num(v, `space[${i}]`));
-  for (const [id, value] of Object.entries(tokens.radius || {})) num(value, `radius.${id}`);
-  for (const [id, value] of Object.entries(tokens.elevation || {})) {
+  const radius = Object.entries(tokens.radius || {});
+  if (radius.length === 0) fail('design-tokens.json has no radius tokens');
+  for (const [id, value] of radius) num(value, `radius.${id}`);
+  const elevation = Object.entries(tokens.elevation || {});
+  if (elevation.length === 0) fail('design-tokens.json has no elevation tokens');
+  for (const [id, value] of elevation) {
     if (typeof value !== 'string') fail(`elevation.${id} must be a string`);
   }
   for (const key of ['micro', 'standard', 'screen', 'emphasis']) num(tokens.motion?.[key], `motion.${key}`);
@@ -63,10 +71,13 @@ function validate(tokens) {
     if (!Array.isArray(value) || value.length !== 4) fail(`type.${role} must be [family, weight, size, lineHeight]`);
     if (typeof value[0] !== 'string') fail(`type.${role}[0] must be a font family`);
     num(value[1], `type.${role}[1]`);
+    if (value[1] < 100 || value[1] > 900 || value[1] % 100 !== 0) fail(`type.${role}[1] must be a 100..900 font weight`);
     num(value[2], `type.${role}[2]`);
     num(value[3], `type.${role}[3]`);
   }
-  for (const [id, value] of Object.entries(tokens.windowClasses || {})) num(value, `windowClasses.${id}`);
+  const windowClasses = Object.entries(tokens.windowClasses || {});
+  if (windowClasses.length === 0) fail('design-tokens.json has no window classes');
+  for (const [id, value] of windowClasses) num(value, `windowClasses.${id}`);
   num(tokens.target?.min, 'target.min');
   num(tokens.target?.comfortable, 'target.comfortable');
   num(tokens.fontScale?.min, 'fontScale.min');
@@ -74,7 +85,7 @@ function validate(tokens) {
   return { themeIds, accentIds, typeEntries };
 }
 
-function generate(tokens) {
+export function generate(tokens) {
   const { themeIds, accentIds, typeEntries } = validate(tokens);
   const l = [];
   l.push('// @summary Generated Sargoshi design tokens from docs/blueprint/design-tokens.json; do not edit by hand.');
@@ -221,22 +232,24 @@ function generate(tokens) {
   return l.join('\n');
 }
 
-try {
-  const tokens = JSON.parse(fs.readFileSync(SOURCE, 'utf8'));
-  const generated = generate(tokens);
-  if (flag('check')) {
-    const current = fs.existsSync(OUTPUT) ? fs.readFileSync(OUTPUT, 'utf8') : '';
-    if (current !== generated) {
-      console.error('gen-tokens: stale generated tokens. Run: node tools/gen-tokens.mjs');
-      process.exit(1);
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  try {
+    const tokens = JSON.parse(fs.readFileSync(SOURCE, 'utf8'));
+    const generated = generate(tokens);
+    if (flag('check')) {
+      const current = fs.existsSync(OUTPUT) ? fs.readFileSync(OUTPUT, 'utf8') : '';
+      if (current !== generated) {
+        console.error('gen-tokens: stale generated tokens. Run: node tools/gen-tokens.mjs');
+        process.exit(1);
+      }
+      console.log('gen-tokens: OK');
+    } else {
+      fs.mkdirSync(path.dirname(OUTPUT), { recursive: true });
+      fs.writeFileSync(OUTPUT, generated);
+      console.log(`gen-tokens: wrote ${path.relative(ROOT, OUTPUT)}`);
     }
-    console.log('gen-tokens: OK');
-  } else {
-    fs.mkdirSync(path.dirname(OUTPUT), { recursive: true });
-    fs.writeFileSync(OUTPUT, generated);
-    console.log(`gen-tokens: wrote ${path.relative(ROOT, OUTPUT)}`);
+  } catch (err) {
+    console.error(`gen-tokens: ${err.message}`);
+    process.exit(1);
   }
-} catch (err) {
-  console.error(`gen-tokens: ${err.message}`);
-  process.exit(1);
 }

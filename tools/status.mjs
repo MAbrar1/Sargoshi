@@ -4,7 +4,7 @@
 //   node tools/status.mjs --check   exit 1 when STATUS.md is stale (used by the gate)
 import fs from 'node:fs';
 import path from 'node:path';
-import { ROOT, readStatus, readSequence, TERMINAL, PHASES, currentPhase, today, flag } from './lib.mjs';
+import { ROOT, readStatus, readSequence, TERMINAL, PHASES, currentPhase, today, flag, verificationRows } from './lib.mjs';
 
 const B = '<!-- AUTO:BEGIN -->', E = '<!-- AUTO:END -->';
 const st = new Map(readStatus().map((r) => [r.id, r]));
@@ -21,7 +21,7 @@ const all = [...st.values()];
 const count = (f) => all.filter(f).length;
 const read = (f) => (fs.existsSync(path.join(ROOT, f)) ? fs.readFileSync(path.join(ROOT, f), 'utf8') : '');
 const blockers = (read('BLOCKERS.md').match(/^\| (OPEN|BLOCKED)/gm) || []).length;
-const ver = read('VERIFICATION.md').split('\n').filter((l) => /^\| \d{4}-\d{2}-\d{2}/.test(l)).slice(-5);
+const ver = verificationRows(read('VERIFICATION.md'), 5);
 const perPhase = PHASES.map((p) => {
   const rows = all.filter((r) => r.phase === p); const done = rows.filter((r) => TERMINAL.has(r.status)).length;
   const sl = states.filter((s) => s.phase === p); const sd = sl.filter((s) => s.state === 'DONE').length;
