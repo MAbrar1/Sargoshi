@@ -17,3 +17,4 @@ Every row marked DONE_NEEDS_CREDENTIALS or EXTERNAL_BLOCKED must have its id on 
 | Lawyer review of privacy policy, terms, PTA position | Owner / counsel | launch | open |
 | Apple Mac, Apple developer account and signing | Owner | iOS and macOS clients (P21B) | open |
 | Hosted or on-device model files and licences for AI tiers | Owner | AI features at full quality | open |
+| Build machine without Flutter 3.50.3, Dart, JDK 17, Rust 1.100.1 + Android targets, Android SDK 36 + NDK + emulator/phone (this VM has none; install steps in docs/runbooks/LOCAL-DEV.md) | Owner / build environment | P00-S01 (ENG-01) and every build slice that runs flutter, cargo, gradle or adb | open |

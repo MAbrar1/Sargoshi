@@ -10,3 +10,4 @@ Commands:
 | Date | Slice | Ids | Command | Result | Output tail |
 |---|---|---|---|---|---|
 <!-- LOG -->
+| 2026-12-18 | P00-S01 | `bash -c missing=0; for t in flutter dart java rustc cargo rustup adb sdkmanager emulator; do if command -v "$t" >/dev/null 2>&1; then echo "present $t"; else echo "MISSING $t"; missing=1; fi; done; [ -n "$ANDROID_HOME" ] && [ -d "$ANDROID_HOME/platforms/android-36" ] // { echo "MISSING Android SDK platform 36"; missing=1; }; [ -e /dev/kvm ] // { echo "MISSING /dev/kvm"; missing=1; }; exit "$missing"` | FAIL | ids: ENG-01. MISSING emulator / MISSING Android SDK platform 36 / MISSING /dev/kvm (out#00dc120255) |
