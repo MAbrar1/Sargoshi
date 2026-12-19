@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import '../core/theme/generated/sargoshi_tokens.g.dart';
 import '../core/theme/sg_theme.dart';
 import '../shared/sg_logo.dart';
+import '../superwall_setup.dart';
 
 class SgShell extends StatelessWidget {
   const SgShell({super.key});
@@ -22,6 +23,7 @@ class SgShell extends StatelessWidget {
     return Scaffold(
       key: const Key('sg-shell-scaffold'),
       backgroundColor: sg.bg,
+      appBar: AppBar(actions: const [SuperwallUpgradeButton()]),
       body: SafeArea(
         child: Center(
           child: DecoratedBox(

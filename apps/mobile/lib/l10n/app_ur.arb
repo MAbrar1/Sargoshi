@@ -16,5 +16,6 @@
   "numberOptionWestern": "مغربی",
   "numberOptionEasternArabic": "مشرقی عربی",
   "groupLanguageAndRegion": "زبان اور خطہ",
-  "groupMediaAndStorage": "میڈیا اور اسٹوریج"
+  "groupMediaAndStorage": "میڈیا اور اسٹوریج",
+  "upgradeButtonLabel": "اپ گریڈ"
 }

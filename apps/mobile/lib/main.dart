@@ -8,9 +8,11 @@ import 'package:material_ui/material_ui.dart';
 import 'app/sargoshi_app.dart';
 import 'core/tiers/sg_device_tier.dart';
 import 'platform/sg_platform_bridge.dart';
+import 'superwall_setup.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  configureSuperwall();
   const bridge = MethodChannelSgPlatformBridge();
   final facts = await bridge.readDeviceFacts();
   final liteUiMode = await bridge.readSetting(SgSettingKeys.liteUiMode);

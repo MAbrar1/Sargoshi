@@ -72,4 +72,7 @@ class SgLocalizationsUr extends SgLocalizations {
 
   @override
   String get groupMediaAndStorage => 'میڈیا اور اسٹوریج';
+
+  @override
+  String get upgradeButtonLabel => 'اپ گریڈ';
 }

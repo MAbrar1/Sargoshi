@@ -39,5 +39,6 @@
   "numberOptionWestern": "Western",
   "numberOptionEasternArabic": "Eastern Arabic",
   "groupLanguageAndRegion": "Language and region",
-  "groupMediaAndStorage": "Media and storage"
+  "groupMediaAndStorage": "Media and storage",
+  "upgradeButtonLabel": "Upgrade"
 }
