@@ -1,8 +1,9 @@
 // @summary Shared test support for provider scopes: a recording platform bridge, concrete device facts and a scope builder.
-// SG:ENG-06 SG:STG-06
+// SG:ENG-06 SG:STG-06 SG:CMP-01
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:sargoshi/core/l10n/sg_language.dart';
+import 'package:sargoshi/core/theme/sg_theme.dart';
 import 'package:sargoshi/core/tiers/sg_device_tier.dart';
 import 'package:sargoshi/platform/sg_platform_bridge.dart';
 
@@ -84,5 +85,26 @@ Widget sgTestScope({
         sgSystemLocaleProvider.overrideWithValue(systemLocale),
     ],
     child: child,
+  );
+}
+
+/// Wraps one control preview in a resolved Sargoshi theme for widget and golden tests.
+Widget sgControlTestApp({
+  required Widget child,
+  String themeId = 'dusk',
+  String accentId = 'dawn',
+  TextDirection direction = TextDirection.ltr,
+}) {
+  final resolved = SgThemeData.resolve(themeId: themeId, accentId: accentId);
+  return MaterialApp(
+    debugShowCheckedModeBanner: false,
+    theme: resolved.themeData,
+    home: Scaffold(
+      backgroundColor: resolved.tokenTheme.bg,
+      body: Directionality(
+        textDirection: direction,
+        child: Center(child: child),
+      ),
+    ),
   );
 }

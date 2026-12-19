@@ -10,6 +10,9 @@ Commands:
 | Date | Slice | Ids | Command | Result | Output tail |
 |---|---|---|---|---|---|
 <!-- LOG -->
+| 2026-12-19 | P01-S06 | `bash -lc . "$HOME/.sargoshi-env.sh"; node tools/gate.mjs --full` | PASS | ids: CMP-01 CMP-02 CMP-03 CMP-04 CMP-05 CMP-06 CMP-07 CMP-08 CMP-09 CMP-10 CMP-11. PASS flutter test / / GATE PASSED (out#a9a3106ecc) |
+| 2026-12-19 | P01-S06 | `bash -lc . "$HOME/.sargoshi-env.sh"; node tools/gate.mjs --full` | FAIL | ids: CMP-01 CMP-02 CMP-03 CMP-04 CMP-05 CMP-06 CMP-07 CMP-08 CMP-09 CMP-10 CMP-11. STATUS.md is stale. Run: node tools/status.mjs / / GATE FAILED: 1 step(s). Fix them. Do not claim completion. (out#44363e0348) |
+| 2026-12-19 | P01-S06 | `bash -lc . "$HOME/.sargoshi-env.sh"; node tools/gate.mjs --full` | FAIL | ids: CMP-01 CMP-02 CMP-03 CMP-04 CMP-05 CMP-06 CMP-07 CMP-08 CMP-09 CMP-10 CMP-11. splashColor: const Color(0x00000000), / / GATE FAILED: 1 step(s). Fix them. Do not claim completion. (out#cf642b90d4) |
 | 2026-12-19 | P01-S05 | `bash -lc . "$HOME/.sargoshi-env.sh"; node tools/gate.mjs --full` | PASS | ids: ENG-07 LOC-01 STL-01. PASS flutter test / / GATE PASSED (out#0b9946a142) |
 | 2026-12-19 | P01-S04 | `bash -lc . "$HOME/.sargoshi-env.sh"; node tools/gate.mjs --full` | PASS | ids: ENG-06 NET-01 STG-06. PASS flutter test / / GATE PASSED (out#3e75c2d2a7) |
 | 2026-12-19 | P01-S03 | `bash -lc . "$HOME/.sargoshi-env.sh"; node tools/gate.mjs --full` | PASS | ids: ENG-05. PASS flutter test / / GATE PASSED (out#bc0cc9cb05) |
