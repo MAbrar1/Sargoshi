@@ -13,16 +13,22 @@ class SgLocalizationsEn extends SgLocalizations {
   String get appTitle => 'Sargoshi';
 
   @override
-  String get contrastGuardCorrected =>
-      'Contrast guard corrected the dynamic accent to reach 4.5:1 on this theme.';
-
-  @override
   String get contrastGuardAccentUnreachable =>
       'The selected accent cannot reach 4.5:1 on this theme. Choose another accent.';
 
   @override
   String contrastGuardAccentWhiteUnreachable(String accentId) {
     return 'The selected accent $accentId cannot reach 4.5:1 with white text.';
+  }
+
+  @override
+  String contrastGuardPairRefused(String ratio, String requiredRatio) {
+    return 'Contrast $ratio:1 is below the required $requiredRatio:1. This colour pair is refused.';
+  }
+
+  @override
+  String contrastGuardThemeFails(String themeId, String accentId) {
+    return 'Theme $themeId with accent $accentId fails contrast. Choose another accent.';
   }
 
   @override

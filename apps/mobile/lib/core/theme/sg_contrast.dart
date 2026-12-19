@@ -17,15 +17,37 @@ enum SgContrastUse {
   final double minRatio;
 }
 
-class SgContrastException implements Exception {
-  const SgContrastException(this.message, {this.ratio, this.requiredRatio});
+enum SgContrastFailure {
+  pairRefused,
+  accentUnreachable,
+  accentWhiteUnreachable,
+  themeFails,
+}
 
-  final String message;
+/// Structured contrast failure. User-facing copy is resolved with `SgContrastMessages`.
+class SgContrastException implements Exception {
+  const SgContrastException({
+    required this.kind,
+    this.label = '',
+    this.ratio,
+    this.requiredRatio,
+    this.accentId,
+    this.themeId,
+  });
+
+  final SgContrastFailure kind;
+  final String label;
   final double? ratio;
   final double? requiredRatio;
+  final String? accentId;
+  final String? themeId;
 
   @override
-  String toString() => message;
+  String toString() =>
+      'SgContrastException(${kind.name}'
+      '${label.isEmpty ? '' : ', $label'}'
+      '${ratio == null ? '' : ', ratio: ${ratio!.toStringAsFixed(2)}'}'
+      '${requiredRatio == null ? '' : ', required: $requiredRatio'})';
 }
 
 /// Result of checking one foreground/background pair.
@@ -49,20 +71,6 @@ class SgContrastResult {
   final Color? correctedForeground;
 
   bool get passes => ratio + 1e-9 >= requiredRatio;
-
-  String get message {
-    final prefix = label.isEmpty ? '' : '$label: ';
-    final current = '${prefix}contrast ${ratio.toStringAsFixed(2)}:1 is below ${requiredRatio.toStringAsFixed(1)}:1.';
-    if (passes) return '${prefix}contrast ${ratio.toStringAsFixed(2)}:1 meets ${requiredRatio.toStringAsFixed(1)}:1.';
-    if (correctedForeground == null) return '$current This colour pair is refused.';
-    final fixed = sgContrastRatio(correctedForeground!, background);
-    return '$current Use the nearest passing colour (${fixed.toStringAsFixed(2)}:1).';
-  }
-
-  String get refusalMessage {
-    final prefix = label.isEmpty ? '' : '$label: ';
-    return '${prefix}contrast ${ratio.toStringAsFixed(2)}:1 is below ${requiredRatio.toStringAsFixed(1)}:1. This colour pair is refused.';
-  }
 }
 
 double sgContrastRatio(Color first, Color second) {
@@ -89,8 +97,16 @@ Color? nearestPassingTone({
   required List<Color> backgrounds,
   double minRatio = 4.5,
 }) {
-  if (backgrounds.isEmpty) throw ArgumentError.value(backgrounds, 'backgrounds', 'At least one background is required');
-  if (_lowestRatio(foreground, backgrounds) + 1e-9 >= minRatio) return foreground;
+  if (backgrounds.isEmpty) {
+    throw ArgumentError.value(
+      backgrounds,
+      'backgrounds',
+      'At least one background is required',
+    );
+  }
+  if (_lowestRatio(foreground, backgrounds) + 1e-9 >= minRatio) {
+    return foreground;
+  }
   Color? best;
   var bestStep = 2.0;
   for (final target in const [_wcagWhite, _wcagBlack]) {
@@ -127,7 +143,11 @@ abstract final class SgContrastGuard {
         label: label,
       );
     }
-    final corrected = nearestPassingTone(foreground: foreground, backgrounds: [background], minRatio: use.minRatio);
+    final corrected = nearestPassingTone(
+      foreground: foreground,
+      backgrounds: [background],
+      minRatio: use.minRatio,
+    );
     return SgContrastResult(
       foreground: foreground,
       background: background,
@@ -146,11 +166,21 @@ abstract final class SgContrastGuard {
     SgContrastUse use = SgContrastUse.text,
     String label = '',
   }) {
-    final result = check(foreground: foreground, background: background, use: use, label: label);
+    final result = check(
+      foreground: foreground,
+      background: background,
+      use: use,
+      label: label,
+    );
     if (result.passes) return foreground;
     final corrected = result.correctedForeground;
     if (corrected == null) {
-      throw SgContrastException(result.refusalMessage, ratio: result.ratio, requiredRatio: result.requiredRatio);
+      throw SgContrastException(
+        kind: SgContrastFailure.pairRefused,
+        label: result.label,
+        ratio: result.ratio,
+        requiredRatio: result.requiredRatio,
+      );
     }
     return corrected;
   }
@@ -162,9 +192,19 @@ abstract final class SgContrastGuard {
     SgContrastUse use = SgContrastUse.text,
     String label = '',
   }) {
-    final result = check(foreground: foreground, background: background, use: use, label: label);
+    final result = check(
+      foreground: foreground,
+      background: background,
+      use: use,
+      label: label,
+    );
     if (!result.passes) {
-      throw SgContrastException(result.refusalMessage, ratio: result.ratio, requiredRatio: result.requiredRatio);
+      throw SgContrastException(
+        kind: SgContrastFailure.pairRefused,
+        label: result.label,
+        ratio: result.ratio,
+        requiredRatio: result.requiredRatio,
+      );
     }
     return result;
   }
@@ -189,25 +229,51 @@ abstract final class SgThemeGuard {
       final ratio = sgContrastRatio(fg, bg);
       if (ratio + 1e-9 < minRatio) {
         final use = minRatio >= 4.5 ? SgContrastUse.text : SgContrastUse.ui;
-        issues.add(SgContrastResult(
-          foreground: fg,
-          background: bg,
-          ratio: ratio,
-          requiredRatio: minRatio,
-          use: use,
-          label: label,
-          correctedForeground: nearestPassingTone(foreground: fg, backgrounds: [bg], minRatio: minRatio),
-        ));
+        issues.add(
+          SgContrastResult(
+            foreground: fg,
+            background: bg,
+            ratio: ratio,
+            requiredRatio: minRatio,
+            use: use,
+            label: label,
+            correctedForeground: nearestPassingTone(
+              foreground: fg,
+              backgrounds: [bg],
+              minRatio: minRatio,
+            ),
+          ),
+        );
       }
     }
 
-    final surfaces = {'bg': tokens.bg, 's1': tokens.s1, 's2': tokens.s2, 's3': tokens.s3};
+    final surfaces = {
+      'bg': tokens.bg,
+      's1': tokens.s1,
+      's2': tokens.s2,
+      's3': tokens.s3,
+    };
     for (final entry in surfaces.entries) {
-      check(tokens.text, entry.value, textMin, '${tokens.id} text on ${entry.key}');
-      check(tokens.text2, entry.value, secondaryMin, '${tokens.id} text2 on ${entry.key}');
+      check(
+        tokens.text,
+        entry.value,
+        textMin,
+        '${tokens.id} text on ${entry.key}',
+      );
+      check(
+        tokens.text2,
+        entry.value,
+        secondaryMin,
+        '${tokens.id} text2 on ${entry.key}',
+      );
       check(ink, entry.value, 4.5, '${tokens.id} accent on ${entry.key}');
     }
-    check(tokens.onBubbleIn, tokens.bubbleIn, textMin, '${tokens.id} onBubbleIn on bubbleIn');
+    check(
+      tokens.onBubbleIn,
+      tokens.bubbleIn,
+      textMin,
+      '${tokens.id} onBubbleIn on bubbleIn',
+    );
     check(tokens.success, tokens.bg, 4.5, '${tokens.id} success on bg');
     check(tokens.warning, tokens.bg, 4.5, '${tokens.id} warning on bg');
     check(tokens.danger, tokens.bg, 4.5, '${tokens.id} danger on bg');
@@ -224,20 +290,40 @@ abstract final class SgThemeGuard {
   }
 
   /// Corrects a dynamic accent to the nearest passing tones; throws a plain refusal when impossible.
-  static Color ensureAccentInk({required SgThemeTokens tokens, required Color candidate}) {
+  static Color ensureAccentInk({
+    required SgThemeTokens tokens,
+    required Color candidate,
+  }) {
     final backgroundList = [tokens.bg, tokens.s1, tokens.s2, tokens.s3];
-    final corrected = nearestPassingTone(foreground: candidate, backgrounds: backgroundList, minRatio: 4.5);
+    final corrected = nearestPassingTone(
+      foreground: candidate,
+      backgrounds: backgroundList,
+      minRatio: 4.5,
+    );
     if (corrected == null) {
-      throw const SgContrastException('The selected accent cannot reach 4.5:1 on this theme. Choose another accent.');
+      throw const SgContrastException(
+        kind: SgContrastFailure.accentUnreachable,
+      );
     }
     return corrected;
   }
 
-  static Color ensureAccentFill({required SgAccentTokens accent, required SgThemeTokens tokens, required Color candidate}) {
+  static Color ensureAccentFill({
+    required SgAccentTokens accent,
+    required SgThemeTokens tokens,
+    required Color candidate,
+  }) {
     final white = tokens.onVault;
-    final corrected = nearestPassingTone(foreground: candidate, backgrounds: [white], minRatio: 4.5);
+    final corrected = nearestPassingTone(
+      foreground: candidate,
+      backgrounds: [white],
+      minRatio: 4.5,
+    );
     if (corrected == null) {
-      throw SgContrastException('The selected accent ${accent.id} cannot reach 4.5:1 with white text.');
+      throw SgContrastException(
+        kind: SgContrastFailure.accentWhiteUnreachable,
+        accentId: accent.id,
+      );
     }
     return corrected;
   }

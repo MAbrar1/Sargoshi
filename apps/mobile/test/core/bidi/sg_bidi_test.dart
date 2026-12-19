@@ -37,6 +37,10 @@ void main() {
       SgBidi.isolate('www.sargoshi.app'),
       contains('\u2068www.sargoshi.app\u2069'),
     );
+    expect(
+      SgBidi.isolate('سلام \u2068@ali_99\u2069 کل 250'),
+      'سلام \u2068@ali_99\u2069 کل \u2068250\u2069',
+    );
   });
 
   test('script runs separate Arabic from Latin runs for per-run fonts', () {

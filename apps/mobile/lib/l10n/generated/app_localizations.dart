@@ -101,12 +101,6 @@ abstract class SgLocalizations {
   /// **'Sargoshi'**
   String get appTitle;
 
-  /// No description provided for @contrastGuardCorrected.
-  ///
-  /// In en, this message translates to:
-  /// **'Contrast guard corrected the dynamic accent to reach 4.5:1 on this theme.'**
-  String get contrastGuardCorrected;
-
   /// No description provided for @contrastGuardAccentUnreachable.
   ///
   /// In en, this message translates to:
@@ -118,6 +112,18 @@ abstract class SgLocalizations {
   /// In en, this message translates to:
   /// **'The selected accent {accentId} cannot reach 4.5:1 with white text.'**
   String contrastGuardAccentWhiteUnreachable(String accentId);
+
+  /// No description provided for @contrastGuardPairRefused.
+  ///
+  /// In en, this message translates to:
+  /// **'Contrast {ratio}:1 is below the required {requiredRatio}:1. This colour pair is refused.'**
+  String contrastGuardPairRefused(String ratio, String requiredRatio);
+
+  /// No description provided for @contrastGuardThemeFails.
+  ///
+  /// In en, this message translates to:
+  /// **'Theme {themeId} with accent {accentId} fails contrast. Choose another accent.'**
+  String contrastGuardThemeFails(String themeId, String accentId);
 
   /// Message count with ICU plural forms.
   ///

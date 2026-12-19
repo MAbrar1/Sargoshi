@@ -70,8 +70,32 @@ abstract final class SgBidi {
   }
 
   /// Isolates numbers, usernames, emails and links with FSI/PDI so punctuation does not jump.
+  /// Existing isolated spans are kept unchanged and the rest of the text is still processed.
   static String isolate(String text) {
-    if (text.contains(fsi)) return text;
+    if (!text.contains(fsi) && !text.contains(pdi)) {
+      return _isolateSegment(text);
+    }
+    final out = StringBuffer();
+    var index = 0;
+    while (index < text.length) {
+      final start = text.indexOf(fsi, index);
+      if (start < 0) {
+        out.write(_isolateSegment(text.substring(index)));
+        break;
+      }
+      out.write(_isolateSegment(text.substring(index, start)));
+      final end = text.indexOf(pdi, start + 1);
+      if (end < 0) {
+        out.write(_isolateSegment(text.substring(start)));
+        break;
+      }
+      out.write(text.substring(start, end + 1));
+      index = end + 1;
+    }
+    return out.toString();
+  }
+
+  static String _isolateSegment(String text) {
     return text.replaceAllMapped(
       _isolatedToken,
       (match) => '$fsi${match[0]}$pdi',

@@ -8,7 +8,11 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:sargoshi/app/sargoshi_app.dart';
 import 'package:sargoshi/app/sg_shell.dart';
+import 'package:sargoshi/core/adaptive/sg_lite_ui.dart';
+import 'package:sargoshi/core/l10n/sg_contrast_messages.dart';
 import 'package:sargoshi/core/l10n/sg_language.dart';
+import 'package:sargoshi/core/l10n/sg_numbers.dart';
+import 'package:sargoshi/core/theme/sg_contrast.dart';
 import 'package:sargoshi/core/tiers/sg_device_tier.dart';
 import 'package:sargoshi/l10n/generated/app_localizations.dart';
 import 'package:sargoshi/platform/sg_platform_bridge.dart';
@@ -47,9 +51,7 @@ void main() {
         reason: '$key is empty in Urdu',
       );
       expect(
-        urText.runes.any(
-          (rune) => rune >= 0x0600 && rune <= 0x06FF,
-        ),
+        urText.runes.any((rune) => rune >= 0x0600 && rune <= 0x06FF),
         isTrue,
         reason: '$key has no Urdu script text',
       );
@@ -95,6 +97,78 @@ void main() {
     expect(en.languageSettingLabel, 'App language');
     expect(ur.languageSettingLabel, 'ایپ کی زبان');
   });
+
+  test('setting metadata keys exist in both ARB files', () {
+    final en = _arb('lib/l10n/app_en.arb');
+    final ur = _arb('lib/l10n/app_ur.arb');
+    for (final key in [
+      SgAppLanguageSetting.labelKey,
+      SgAppLanguageSetting.groupKey,
+      SgNumberSetting.labelKey,
+      SgNumberSetting.groupKey,
+      SgLiteUiSetting.labelKey,
+      SgLiteUiSetting.groupKey,
+    ]) {
+      expect(_messageKeys(en), contains(key));
+      expect(_messageKeys(ur), contains(key));
+    }
+  });
+
+  test(
+    'contrast guard failures resolve to English or Urdu copy from ARB',
+    () async {
+      final en = await SgLocalizations.delegate.load(const Locale('en'));
+      final ur = await SgLocalizations.delegate.load(const Locale('ur'));
+      SgContrastException pairRefused() {
+        try {
+          SgContrastGuard.requirePass(
+            foreground: const Color(0xFF666666),
+            background: const Color(0xFF000000),
+            label: 'Input outline',
+          );
+        } on SgContrastException catch (error) {
+          return error;
+        }
+        fail('requirePass must throw for a low contrast pair');
+      }
+
+      final pair = pairRefused();
+      expect(SgContrastMessages.of(en, pair), contains('4.5:1'));
+      expect(SgContrastMessages.of(en, pair), contains('refused'));
+      final urPair = SgContrastMessages.of(ur, pair);
+      expect(urPair, contains('4.5:1'));
+      expect(urPair, contains('مسترد'));
+      expect(urPair, isNot(contains('refused')));
+
+      const whiteFail = SgContrastException(
+        kind: SgContrastFailure.accentWhiteUnreachable,
+        accentId: 'rose',
+      );
+      expect(
+        SgContrastMessages.of(en, whiteFail),
+        'The selected accent rose cannot reach 4.5:1 with white text.',
+      );
+      expect(SgContrastMessages.of(ur, whiteFail), contains('rose'));
+
+      const inkFail = SgContrastException(
+        kind: SgContrastFailure.accentUnreachable,
+      );
+      expect(
+        SgContrastMessages.of(en, inkFail),
+        contains('Choose another accent'),
+      );
+      expect(SgContrastMessages.of(ur, inkFail), contains('دوسرا رنگ'));
+
+      const themeFail = SgContrastException(
+        kind: SgContrastFailure.themeFails,
+        themeId: 'dusk',
+        accentId: 'rose',
+      );
+      expect(SgContrastMessages.of(en, themeFail), contains('dusk'));
+      expect(SgContrastMessages.of(en, themeFail), contains('rose'));
+      expect(SgContrastMessages.of(ur, themeFail), contains('dusk'));
+    },
+  );
 
   test('STL-01 metadata and locale resolution follow the setting and the system language', () {
     expect(SgAppLanguageSetting.id, 'STL-01');

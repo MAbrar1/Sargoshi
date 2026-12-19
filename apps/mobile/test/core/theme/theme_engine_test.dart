@@ -129,7 +129,7 @@ void main() {
       background: background,
     );
     expect(failed.passes, isFalse);
-    expect(failed.message, contains('below 4.5:1'));
+    expect(failed.ratio, lessThan(4.5));
     expect(failed.correctedForeground, isNotNull);
     expect(
       sgContrastRatio(failed.correctedForeground!, background),
@@ -161,11 +161,10 @@ void main() {
         label: 'Input outline',
       ),
       throwsA(
-        isA<SgContrastException>().having(
-          (e) => e.message,
-          'message',
-          contains('Input outline: contrast'),
-        ),
+        isA<SgContrastException>()
+            .having((e) => e.kind, 'kind', SgContrastFailure.pairRefused)
+            .having((e) => e.label, 'label', 'Input outline')
+            .having((e) => e.ratio, 'ratio', lessThan(4.5)),
       ),
     );
     expect(
@@ -175,15 +174,15 @@ void main() {
       ),
       throwsA(
         isA<SgContrastException>().having(
-          (e) => e.message,
-          'message',
-          contains('refused'),
+          (e) => e.kind,
+          'kind',
+          SgContrastFailure.pairRefused,
         ),
       ),
     );
   });
 
-  test('theme guard reports a failing custom accent with a plain message', () {
+  test('theme guard reports a failing custom accent', () {
     final dusk = SgTokens.themes['dusk']!;
     final dawn = SgTokens.accents['dawn']!;
     final issues = SgThemeGuard.validate(
@@ -192,7 +191,7 @@ void main() {
       accentInk: dusk.bg,
     );
     expect(issues, isNotEmpty);
-    expect(issues.first.message, contains('below'));
+    expect(issues.first.passes, isFalse);
     expect(issues.first.label, contains('accent on bg'));
   });
 

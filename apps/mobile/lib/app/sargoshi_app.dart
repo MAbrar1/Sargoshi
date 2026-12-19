@@ -31,13 +31,15 @@ class SargoshiApp extends ConsumerStatefulWidget {
   ConsumerState<SargoshiApp> createState() => _SargoshiAppState();
 }
 
-class _SargoshiAppState extends ConsumerState<SargoshiApp> {
+class _SargoshiAppState extends ConsumerState<SargoshiApp>
+    with WidgetsBindingObserver {
   late final SgThemeController _controller;
   late final bool _ownsController;
 
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     _ownsController = widget.controller == null;
     _controller =
         widget.controller ??
@@ -56,7 +58,13 @@ class _SargoshiAppState extends ConsumerState<SargoshiApp> {
   }
 
   @override
+  void didChangeLocales(List<Locale>? locales) {
+    if (mounted) ref.invalidate(sgSystemLocaleProvider);
+  }
+
+  @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     if (_ownsController) _controller.dispose();
     super.dispose();
   }

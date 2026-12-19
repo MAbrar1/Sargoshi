@@ -2,11 +2,24 @@
   "@@locale": "en",
   "@summary": "English ARB strings for Sargoshi, with placeholders and plural metadata.",
   "appTitle": "Sargoshi",
-  "contrastGuardCorrected": "Contrast guard corrected the dynamic accent to reach 4.5:1 on this theme.",
   "contrastGuardAccentUnreachable": "The selected accent cannot reach 4.5:1 on this theme. Choose another accent.",
   "contrastGuardAccentWhiteUnreachable": "The selected accent {accentId} cannot reach 4.5:1 with white text.",
   "@contrastGuardAccentWhiteUnreachable": {
     "placeholders": {
+      "accentId": {"type": "String"}
+    }
+  },
+  "contrastGuardPairRefused": "Contrast {ratio}:1 is below the required {requiredRatio}:1. This colour pair is refused.",
+  "@contrastGuardPairRefused": {
+    "placeholders": {
+      "ratio": {"type": "String"},
+      "requiredRatio": {"type": "String"}
+    }
+  },
+  "contrastGuardThemeFails": "Theme {themeId} with accent {accentId} fails contrast. Choose another accent.",
+  "@contrastGuardThemeFails": {
+    "placeholders": {
+      "themeId": {"type": "String"},
       "accentId": {"type": "String"}
     }
   },

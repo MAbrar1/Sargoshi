@@ -31,7 +31,7 @@ void main() {
     expect(SgNumbers.formatInt(1234567), '1,234,567');
     expect(
       SgNumbers.formatInt(1234567, style: SgNumberStyle.easternArabic),
-      '١,٢٣٤,٥٦٧',
+      '١٬٢٣٤٬٥٦٧',
     );
     expect(SgNumbers.formatDecimal(12.5, fractionDigits: 2), '12.50');
     expect(
@@ -40,7 +40,7 @@ void main() {
         style: SgNumberStyle.easternArabic,
         fractionDigits: 2,
       ),
-      '-٣.٢٥',
+      '-٣٫٢٥',
     );
     expect(() => SgNumbers.formatDecimal(double.nan), throwsArgumentError);
     expect(

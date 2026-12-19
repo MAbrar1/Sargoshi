@@ -80,6 +80,10 @@ abstract final class SgNumbers {
     for (final rune in text.runes) {
       if (rune >= 0x30 && rune <= 0x39) {
         buffer.write(_easternArabicDigits[rune - 0x30]);
+      } else if (rune == 0x2C) {
+        buffer.writeCharCode(0x066C);
+      } else if (rune == 0x2E) {
+        buffer.writeCharCode(0x066B);
       } else {
         buffer.writeCharCode(rune);
       }

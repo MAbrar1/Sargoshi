@@ -13,16 +13,22 @@ class SgLocalizationsUr extends SgLocalizations {
   String get appTitle => 'سرگوشی';
 
   @override
-  String get contrastGuardCorrected =>
-      'کنٹراسٹ گارڈ نے اس تھیم پر 4.5:1 تک پہنچنے کے لیے رنگ کو درست کیا۔';
-
-  @override
   String get contrastGuardAccentUnreachable =>
       'منتخب رنگ اس تھیم پر 4.5:1 تک نہیں پہنچ سکتا۔ دوسرا رنگ منتخب کریں۔';
 
   @override
   String contrastGuardAccentWhiteUnreachable(String accentId) {
     return 'منتخب رنگ $accentId سفید متن کے ساتھ 4.5:1 تک نہیں پہنچ سکتا۔';
+  }
+
+  @override
+  String contrastGuardPairRefused(String ratio, String requiredRatio) {
+    return 'کنٹراسٹ $ratio:1 مطلوبہ $requiredRatio:1 سے کم ہے۔ یہ رنگ جوڑا مسترد ہے۔';
+  }
+
+  @override
+  String contrastGuardThemeFails(String themeId, String accentId) {
+    return 'تھیم $themeId رنگ $accentId کے ساتھ کنٹراسٹ میں ناکام ہے۔ دوسرا رنگ منتخب کریں۔';
   }
 
   @override

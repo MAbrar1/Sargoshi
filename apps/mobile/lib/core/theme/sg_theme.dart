@@ -191,7 +191,12 @@ abstract final class SgThemeData {
       );
       if (issues.isNotEmpty) {
         throw SgContrastException(
-          'Theme $themeId with accent $accentId fails contrast: ${issues.first.message}',
+          kind: SgContrastFailure.themeFails,
+          themeId: themeId,
+          accentId: accentId,
+          label: issues.first.label,
+          ratio: issues.first.ratio,
+          requiredRatio: issues.first.requiredRatio,
         );
       }
     } else {
