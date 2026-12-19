@@ -1,6 +1,6 @@
 // @summary Foldable posture detection from display features: flat, book (vertical hinge) and tabletop (horizontal hinge).
 // SG:ENG-06 — foldable postures come from real hinge bounds, not from a device model list.
-import 'dart:ui' show DisplayFeature, DisplayFeatureType;
+import 'dart:ui' show DisplayFeature, DisplayFeatureState, DisplayFeatureType;
 
 import 'package:flutter/widgets.dart' show Size;
 
@@ -14,7 +14,8 @@ SgFoldPosture detectFoldPosture({
   if (size.isEmpty) return SgFoldPosture.flat;
   for (final feature in displayFeatures) {
     if (feature.type == DisplayFeatureType.unknown ||
-        feature.type == DisplayFeatureType.cutout) {
+        feature.type == DisplayFeatureType.cutout ||
+        feature.state == DisplayFeatureState.postureFlat) {
       continue;
     }
     final bounds = feature.bounds;

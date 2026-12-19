@@ -28,7 +28,7 @@ Files: 57. Without @summary: 0.
 - `AndroidManifest.xml` (40 lines) Main Android manifest for app.sargoshi with backups and extraction disabled. -->
 
 ### `apps/mobile/android/app/src/main/kotlin/app/sargoshi/`
-- `MainActivity.kt` (93 lines) Android host activity for the Flutter shell and the real platform channel for device facts and persisted settings.
+- `MainActivity.kt` (94 lines) Android host activity for the Flutter shell and the real platform channel for device facts and persisted settings.
 
 ### `apps/mobile/android/app/src/main/res/drawable/`
 - `launch_background.xml` (13 lines) Launch screen background drawable for the Android host. -->
@@ -56,9 +56,9 @@ Files: 57. Without @summary: 0.
 - `sg_shell.dart` (61 lines) Sargoshi shell screen: renders the brand mark and surface card using inherited theme tokens.
 
 ### `apps/mobile/lib/core/adaptive/`
-- `sg_lite_ui.dart` (161 lines) Lite UI (NET-01) and setting STG-06: Auto/On/Off mode, the resolved lite profile (no blur, no shadows, 150 ms transitions, small caches) and its Riverpod providers.
+- `sg_lite_ui.dart` (160 lines) Lite UI (NET-01) and setting STG-06: Auto/On/Off mode, the resolved lite profile (no blur, no shadows, 150 ms transitions, small caches) and its Riverpod providers.
 - `sg_pane_scaffold.dart` (264 lines) SgPaneScaffold: adaptive list, detail and info panes for all five window classes, foldable postures and compact navigation.
-- `sg_posture.dart` (32 lines) Foldable posture detection from display features: flat, book (vertical hinge) and tabletop (horizontal hinge).
+- `sg_posture.dart` (33 lines) Foldable posture detection from display features: flat, book (vertical hinge) and tabletop (horizontal hinge).
 - `sg_window_class.dart` (130 lines) Window classes from the design tokens and the layout spec for each class: navigation, panes, grid, margins and readable widths.
 
 ### `apps/mobile/lib/core/theme/`
@@ -80,10 +80,10 @@ Files: 57. Without @summary: 0.
 - `sg_shell_golden_test.dart` (25 lines) Golden tests for the Sargoshi shell in all 11 surface themes.
 
 ### `apps/mobile/test/core/adaptive/`
-- `lite_ui_test.dart` (198 lines) Tests for Lite UI (NET-01), setting STG-06, Auto/On/Off resolution, transitions, cache limits and no disk or crypto imports.
+- `lite_ui_test.dart` (214 lines) Tests for Lite UI (NET-01), setting STG-06, Auto/On/Off resolution, transitions, cache limits and no disk or crypto imports.
 - `pane_scaffold_golden_test.dart` (94 lines) Golden tests for SgPaneScaffold at 360, 412, 600, 840 and 1280 dp plus Parchment, AMOLED and High-contrast Dark.
 - `pane_scaffold_test.dart` (294 lines) Widget tests for SgPaneScaffold: pane sets per window class, RTL rail, 200% text reflow and foldable postures.
-- `posture_test.dart` (67 lines) Tests for foldable posture detection from display features.
+- `posture_test.dart` (82 lines) Tests for foldable posture detection from display features.
 - `window_class_test.dart` (79 lines) Tests for window classes, token thresholds and the adaptive layout spec per class.
 
 ### `apps/mobile/test/core/theme/`
@@ -93,7 +93,7 @@ Files: 57. Without @summary: 0.
 - `theme_switching_test.dart` (133 lines) Widget tests for animated theme switching and inherited tokens without full-tree rebuilds.
 
 ### `apps/mobile/test/core/tiers/`
-- `sg_device_tier_test.dart` (157 lines) Tests for device tier detection, thermal downgrade and the persisted manual override provider.
+- `sg_device_tier_test.dart` (177 lines) Tests for device tier detection, thermal downgrade and the persisted manual override provider.
 
 ### `apps/mobile/test/shared/`
 - `fonts_test.dart` (99 lines) Tests that required OFL fonts are bundled with the token weights, the Nastaliq pack is optional, and nothing loads fonts at runtime.
@@ -101,7 +101,7 @@ Files: 57. Without @summary: 0.
 - `logo_golden_test.dart` (54 lines) Golden tests for SgLogo at 16, 24, 48 and 96 dp and tests for variant selection.
 
 ### `apps/mobile/test/support/`
-- `sg_test_support.dart` (74 lines) Shared test support for provider scopes: a recording platform bridge, concrete device facts and a scope builder.
+- `sg_test_support.dart` (76 lines) Shared test support for provider scopes: a recording platform bridge, concrete device facts and a scope builder.
 
 ### `core/`
 - `README.md` (6 lines) Shared Rust crypto and protocol workspace root; crates start in P02. -->

@@ -33,10 +33,11 @@ const SgDeviceFacts testT3Facts = SgDeviceFacts(
 );
 
 class RecordingPlatformBridge implements SgPlatformBridge {
-  RecordingPlatformBridge({Map<String, String?>? settings})
+  RecordingPlatformBridge({Map<String, String?>? settings, this.failWrites = false})
     : settings = {...?settings};
 
   final Map<String, String?> settings;
+  final bool failWrites;
   final Map<String, String> writes = <String, String>{};
 
   @override
@@ -47,6 +48,7 @@ class RecordingPlatformBridge implements SgPlatformBridge {
 
   @override
   Future<void> writeSetting(String key, String value) async {
+    if (failWrites) throw StateError('Platform write failed');
     writes[key] = value;
     settings[key] = value;
   }

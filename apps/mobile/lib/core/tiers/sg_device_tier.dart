@@ -97,10 +97,10 @@ class SgTierOverrideNotifier extends Notifier<SgDeviceTier?> {
 
   Future<void> setOverride(SgDeviceTier? tier) async {
     if (state == tier) return;
-    state = tier;
     await ref
         .read(sgPlatformBridgeProvider)
         .writeSetting(SgSettingKeys.tierOverride, tier?.name ?? '');
+    state = tier;
   }
 }
 

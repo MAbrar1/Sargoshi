@@ -50,7 +50,6 @@ class SgLiteProfile {
     required this.transitionDuration,
     required this.imageCacheMaxBytes,
     required this.listCacheExtent,
-    required this.glassEnabled,
   });
 
   final bool enabled;
@@ -59,7 +58,6 @@ class SgLiteProfile {
   final Duration transitionDuration;
   final int imageCacheMaxBytes;
   final double listCacheExtent;
-  final bool glassEnabled;
 
   bool get fastListPath => enabled;
 
@@ -72,7 +70,6 @@ class SgLiteProfile {
         transitionDuration: sgLiteTransitionDuration,
         imageCacheMaxBytes: sgLiteImageCacheBytes,
         listCacheExtent: 0,
-        glassEnabled: false,
       );
     }
     return SgLiteProfile(
@@ -82,7 +79,6 @@ class SgLiteProfile {
       transitionDuration: SgTokens.motion.standard,
       imageCacheMaxBytes: sgStandardImageCacheBytes,
       listCacheExtent: sgStandardListCacheExtent,
-      glassEnabled: true,
     );
   }
 }
@@ -95,10 +91,10 @@ class SgLiteUiModeNotifier extends Notifier<SgLiteUiMode> {
 
   Future<void> setMode(SgLiteUiMode mode) async {
     if (state == mode) return;
-    state = mode;
     await ref
         .read(sgPlatformBridgeProvider)
         .writeSetting(SgSettingKeys.liteUiMode, mode.name);
+    state = mode;
   }
 }
 
@@ -137,17 +133,20 @@ class _SgLiteProfileBinderState extends ConsumerState<SgLiteProfileBinder> {
   void initState() {
     super.initState();
     _previousBytes = PaintingBinding.instance.imageCache.maximumSizeBytes;
+    ref.listenManual<SgLiteProfile>(
+      sgLiteUiProfileProvider,
+      (_, next) => _apply(next.imageCacheMaxBytes),
+      fireImmediately: true,
+    );
+  }
+
+  void _apply(int bytes) {
+    final cache = PaintingBinding.instance.imageCache;
+    if (cache.maximumSizeBytes != bytes) cache.maximumSizeBytes = bytes;
   }
 
   @override
-  Widget build(BuildContext context) {
-    final profile = ref.watch(sgLiteUiProfileProvider);
-    final cache = PaintingBinding.instance.imageCache;
-    if (cache.maximumSizeBytes != profile.imageCacheMaxBytes) {
-      cache.maximumSizeBytes = profile.imageCacheMaxBytes;
-    }
-    return widget.child;
-  }
+  Widget build(BuildContext context) => widget.child;
 
   @override
   void dispose() {

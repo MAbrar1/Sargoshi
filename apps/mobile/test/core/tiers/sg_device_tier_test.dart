@@ -112,6 +112,26 @@ void main() {
     },
   );
 
+  test('a failed platform write leaves the tier override unchanged', () async {
+    final container = ProviderContainer.test(
+      overrides: [
+        sgPlatformBridgeProvider.overrideWithValue(
+          RecordingPlatformBridge(failWrites: true),
+        ),
+        sgDeviceFactsProvider.overrideWithValue(testT2Facts),
+        sgInitialSettingsProvider.overrideWithValue(const SgInitialSettings()),
+      ],
+    );
+    await expectLater(
+      container
+          .read(sgTierOverrideProvider.notifier)
+          .setOverride(SgDeviceTier.t1),
+      throwsStateError,
+    );
+    expect(container.read(sgTierOverrideProvider), isNull);
+    expect(container.read(sgDeviceTierProvider), SgDeviceTier.t2);
+  });
+
   test('a saved override is loaded at startup and invalid wire values are rejected', () {
     final container = ProviderContainer.test(
       overrides: [

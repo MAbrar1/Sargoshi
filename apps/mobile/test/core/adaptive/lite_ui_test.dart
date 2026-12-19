@@ -34,7 +34,6 @@ void main() {
     expect(lite.enabled, isTrue);
     expect(lite.blurEnabled, isFalse);
     expect(lite.shadowsEnabled, isFalse);
-    expect(lite.glassEnabled, isFalse);
     expect(lite.fastListPath, isTrue);
     expect(lite.transitionDuration, const Duration(milliseconds: 150));
     expect(lite.imageCacheMaxBytes, 16 * 1024 * 1024);
@@ -44,7 +43,6 @@ void main() {
     expect(normal.enabled, isFalse);
     expect(normal.blurEnabled, isTrue);
     expect(normal.shadowsEnabled, isTrue);
-    expect(normal.glassEnabled, isTrue);
     expect(normal.fastListPath, isFalse);
     expect(normal.transitionDuration, const Duration(milliseconds: 200));
     expect(normal.imageCacheMaxBytes, 64 * 1024 * 1024);
@@ -122,6 +120,24 @@ void main() {
       expect(bridge.writes[SgSettingKeys.liteUiMode], 'auto');
     },
   );
+
+  test('a failed platform write leaves the Lite UI mode unchanged', () async {
+    final container = ProviderContainer.test(
+      overrides: [
+        sgPlatformBridgeProvider.overrideWithValue(
+          RecordingPlatformBridge(failWrites: true),
+        ),
+        sgDeviceFactsProvider.overrideWithValue(testT2Facts),
+        sgInitialSettingsProvider.overrideWithValue(const SgInitialSettings()),
+      ],
+    );
+    await expectLater(
+      container.read(sgLiteUiModeProvider.notifier).setMode(SgLiteUiMode.on),
+      throwsStateError,
+    );
+    expect(container.read(sgLiteUiModeProvider), SgLiteUiMode.auto);
+    expect(container.read(sgLiteUiProfileProvider).enabled, isFalse);
+  });
 
   test('manual tier override changes Auto Lite UI resolution', () async {
     final container = ProviderContainer.test(

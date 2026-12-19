@@ -29,7 +29,8 @@ class MainActivity : FlutterActivity() {
                         if (key == null || key !in allowedKeys) {
                             result.error("bad_key", "Unknown setting key: $key", null)
                         } else {
-                            result.success(prefs().getString(key, null))
+                            val stored = prefs().getString(key, null)
+                            result.success(if (stored != null && isValidValue(key, stored)) stored else null)
                         }
                     }
                     "writeSetting" -> {
@@ -40,8 +41,8 @@ class MainActivity : FlutterActivity() {
                         } else if (value == null || !isValidValue(key, value)) {
                             result.error("bad_value", "Invalid value for $key: $value", null)
                         } else {
-                            prefs().edit().putString(key, value).apply()
-                            result.success(null)
+                            val saved = prefs().edit().putString(key, value).commit()
+                            if (saved) result.success(null) else result.error("write_failed", "Could not save $key", null)
                         }
                     }
                     else -> result.notImplemented()

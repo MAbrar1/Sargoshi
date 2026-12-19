@@ -44,6 +44,21 @@ void main() {
     );
   });
 
+  test('a flat-state hinge does not force book or tabletop posture', () {
+    const flatHinge = DisplayFeature(
+      bounds: Rect.fromLTWH(419, 0, 2, 640),
+      type: DisplayFeatureType.hinge,
+      state: DisplayFeatureState.postureFlat,
+    );
+    expect(
+      detectFoldPosture(
+        size: const Size(840, 640),
+        displayFeatures: const [flatHinge],
+      ),
+      SgFoldPosture.flat,
+    );
+  });
+
   test('cutouts, unknown features and tiny folds do not change posture', () {
     const cutout = DisplayFeature(
       bounds: Rect.fromLTWH(400, 0, 40, 30),
