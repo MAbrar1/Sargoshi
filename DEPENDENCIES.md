@@ -28,9 +28,23 @@ Checked on the build machine (Ubuntu 24.04.5 LTS x86_64) on 2026-12-18. Installe
 |---|---|---|---|---|---|
 | pub.dev | material_ui | 1.14.0 | BSD-3-Clause | Official Flutter Material UI library used by the generated Flutter 3.50 app shell (MaterialApp, ThemeData, ColorScheme) | 2026-12-18 on pub.dev (requires Dart ^3.13.0, Flutter >=3.47.0) |
 | pub.dev | flutter_lints | 6.0.0 | BSD-3-Clause | Recommended Flutter/Dart lint set used by `flutter analyze --fatal-infos` | 2026-12-18 on pub.dev (requires Dart ^3.8.0) |
+| pub.dev | flutter_svg | 2.6.0 | MIT | Draws the bundled SVG logo kit (`assets/brand/`) through `SvgPicture.asset`; transitive packages (http, vector_graphics, vector_graphics_codec, vector_graphics_compiler, xml, path_parsing, petitparser, cli_util, args, ffi, web, typed_data) are pinned in `pubspec.lock` | 2026-12-19 on pub.dev (requires Dart ^3.12.0, Flutter >=3.44.0) |
+
+## Bundled fonts and icon assets
+
+All fonts are open licence. Static TTF instances were generated from the official Google Fonts variable fonts on 2026-12-19 with fontTools `varLib.instancer` (`updateFontNames=True`, or False when the upstream STAT table lacks the requested weight) and copied into `apps/mobile/assets/fonts/` with their `OFL.txt` files in `assets/fonts/licenses/`.
+
+| Asset | Family / weight | Source | Licence |
+|---|---|---|---|
+| Plus Jakarta Sans 600/700/800 | `PlusJakartaSans` | `google/fonts/ofl/plusjakartasans/PlusJakartaSans[wght].ttf` | SIL OFL 1.1 |
+| Inter 400/600 (opsz 14) | `Inter` | `google/fonts/ofl/inter/Inter[opsz,wght].ttf` | SIL OFL 1.1 |
+| JetBrains Mono 600 | `JetBrainsMono` | `google/fonts/ofl/jetbrainsmono/JetBrainsMono[wght].ttf` | SIL OFL 1.1 |
+| Noto Naskh Arabic 400 | `NotoNaskhArabic` | `google/fonts/ofl/notonaskharabic/NotoNaskhArabic[wght].ttf` | SIL OFL 1.1 |
+| Noto Nastaliq Urdu 400/700 (optional pack, not bundled) | `NotoNastaliqUrdu` | `google/fonts/ofl/notonastaliqurdu/NotoNastaliqUrdu[wght].ttf` | SIL OFL 1.1 |
+| Phosphor Regular/Fill/Duotone TTF | `PhosphorRegular`, `PhosphorFill`, `PhosphorDuotone` | `phosphor_flutter` 2.1.0 package fonts (from `@phosphor-icons/core`) | MIT |
 
 ## CI actions
-Checked on GitHub on 2026-12-18. The workflow pins Flutter 3.50.3, JDK 17, Android SDK 36 and NDK 27.3.13750724 to match the local toolchain.
+Checked on GitHub on 2026-12-18 and tag refs re-checked with `git ls-remote` on 2026-12-19. The workflow pins Flutter 3.50.3, JDK 17, Android SDK 36 and NDK 27.3.13750724 to match the local toolchain. `tools/check-workflows.mjs` checks the workflow locally.
 
 | Action | Ref | Why |
 |---|---|---|

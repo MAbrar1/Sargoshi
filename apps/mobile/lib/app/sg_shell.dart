@@ -1,10 +1,12 @@
 // @summary Sargoshi shell screen: renders the brand mark and surface card using inherited theme tokens.
 // SG:ENG-03
 // SG:ENG-04 — reads inherited tokens from the theme engine instead of hard-coded colours.
+// SG:ENG-05 — brand mark draws from the bundled SVG logo kit through SgLogo.
 import 'package:material_ui/material_ui.dart';
 
 import '../core/theme/generated/sargoshi_tokens.g.dart';
 import '../core/theme/sg_theme.dart';
+import '../shared/sg_logo.dart';
 
 class SgShell extends StatelessWidget {
   const SgShell({super.key});
@@ -12,7 +14,7 @@ class SgShell extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final sg = SgTheme.of(context);
-    final markSize = SgTokens.space[8];
+    final markSize = SgTokens.space[7];
     final accentSize = SgTokens.space[2];
     final gap = SgTokens.space[3];
     final cardRadius = SgTokens.radius['card']!;
@@ -34,17 +36,9 @@ class SgShell extends StatelessWidget {
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  DecoratedBox(
+                  KeyedSubtree(
                     key: const Key('sg-shell-mark'),
-                    decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                        colors: SgTokens.brand.dawnGradient,
-                        begin: Alignment.topLeft,
-                        end: Alignment.bottomRight,
-                      ),
-                      borderRadius: BorderRadius.all(Radius.circular(cardRadius)),
-                    ),
-                    child: SizedBox.square(dimension: markSize),
+                    child: SgLogo(size: markSize),
                   ),
                   SizedBox(height: gap),
                   DecoratedBox(

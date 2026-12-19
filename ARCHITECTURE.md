@@ -62,12 +62,13 @@ Enforced by `node tools/check-tree.mjs` (reads `tools/tree-spec.json`). A path m
 | `apps/mobile/lib/core` | dir | P01 | Cross-cutting: theme, adaptive, tiers, bidi, logging, errors |
 | `apps/mobile/lib/core/theme` | dir | P01 | Themes; generated/ holds sargoshi_tokens.g.dart |
 | `apps/mobile/lib/shared` | dir | P01 | The 32 shared components, SgIcon, SgLogo, scaffolds |
+| `apps/mobile/lib/shared/generated` | dir | P01 | Generated icon table `sargoshi_icons.g.dart` (from docs/spec-data/icons.csv) |
 | `apps/mobile/lib/l10n` | dir | P01 | app_en.arb, app_ur.arb and generated localisations |
 | `apps/mobile/lib/features` | dir | P06 | One folder per feature: presentation/ application/ domain/ |
 | `apps/mobile/lib/data` | dir | P05 | Drift database, DAOs, repositories, settings catalogue |
 | `apps/mobile/lib/platform` | dir | P01 | Dart side of platform channels and FFI bindings |
 | `apps/mobile/lib/debug` | dir | P01 | Debug-only gallery (compiled out of release) |
-| `apps/mobile/assets` | dir | P01 | fonts/, brand/, no other binaries without a DECISIONS entry |
+| `apps/mobile/assets` | dir | P01 | fonts/ (OFL fonts, Phosphor fonts, optional/nastaliq pack), brand/ (logo kit SVGs and PNGs), no other binaries without a DECISIONS entry |
 | `apps/mobile/android` | dir | P01 | Android host app |
 | `apps/mobile/test` | dir | P01 | Unit, widget and golden tests mirroring lib/ |
 | `core/crates` | dir | P02 | Rust crates sg-* |
@@ -90,6 +91,7 @@ Enforced by `node tools/check-tree.mjs` (reads `tools/tree-spec.json`). A path m
 - `apps/mobile/assets/`: `fonts`, `brand`, `models`
 - `apps/mobile/lib/`: `app`, `core`, `data`, `features`, `l10n`, `platform`, `shared`, `debug`
 - `apps/mobile/lib/core/`: `theme`, `adaptive`, `tiers`, `bidi`, `logging`, `errors`, `l10n`, `util`, `security`
+- `apps/mobile/lib/shared/`: `generated`
 - `core/crates/`: `sg-common`, `sg-crypto`, `sg-handshake`, `sg-ratchet`, `sg-group`, `sg-vault`, `sg-backup`, `sg-ffi`, `sg-testvectors`
 - `server/crates/`: `sg-gateway`, `sg-common`, `sg-store`, `sg-auth`, `sg-relay`, `sg-push`, `sg-media`, `sg-calls`, `sg-jobs`, `sg-admin`
 

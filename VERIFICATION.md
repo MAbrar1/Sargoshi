@@ -10,6 +10,8 @@ Commands:
 | Date | Slice | Ids | Command | Result | Output tail |
 |---|---|---|---|---|---|
 <!-- LOG -->
+| 2026-12-19 | P01-S03 | `bash -lc . "$HOME/.sargoshi-env.sh"; node tools/gate.mjs --full` | PASS | ids: ENG-05. PASS flutter test / / GATE PASSED (out#bc0cc9cb05) |
+| 2026-12-19 | P01-S03 | `bash -lc . "$HOME/.sargoshi-env.sh"; node tools/gate.mjs --full` | FAIL | ids: ENG-05. ^ / / GATE FAILED: 2 step(s). Fix them. Do not claim completion. (out#f851a54c47) |
 | 2026-12-18 | P01-S02 | `bash -lc . "$HOME/.sargoshi-env.sh"; node tools/gate.mjs --full` | PASS | ids: ENG-04. PASS flutter test / / GATE PASSED (out#f21a4f36aa) |
 | 2026-12-18 | P01-S02 | `bash -lc node --test infra/scripts/test/*.test.mjs` | PASS | ids: ENG-04 PRF-01. ℹ skipped 0 / ℹ todo 0 / ℹ duration_ms 555.364191 (out#9448e31f6d) |
 | 2026-12-18 | P01-S02 | `bash -lc . "$HOME/.sargoshi-env.sh"; node tools/gate.mjs --full` | FAIL | ids: ENG-04. P01-S02: all rows terminal but VERIFICATION.md has no PASS gate run for it / / GATE FAILED: 1 step(s). Fix them. Do not claim completion. (out#38f1444159) |

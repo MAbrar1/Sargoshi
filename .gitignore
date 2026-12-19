@@ -4,6 +4,7 @@ build/
 .gradle/
 .kotlin/
 perf/traces/
+test/**/failures/
 target/
 node_modules/
 *.apk

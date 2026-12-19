@@ -1,0 +1,679 @@
+{
+ "source": "phosphor_flutter 2.1.0 (pub.dev) lib/src/phosphor_icons_{regular,fill,duotone}.dart, derived from @phosphor-icons/core",
+ "licence": "MIT",
+ "version": "2.1.0",
+ "glyphs": {
+  "chat-circle-dots": {
+   "function": "Chats",
+   "regular": 57708,
+   "fill": 57708,
+   "duotone": 57709,
+   "duotoneSecondary": 57708
+  },
+  "vault": {
+   "function": "Vault",
+   "regular": 59246,
+   "fill": 59246,
+   "duotone": 59247,
+   "duotoneSecondary": 59246
+  },
+  "phone": {
+   "function": "Calls",
+   "regular": 58296,
+   "fill": 58296,
+   "duotone": 58297,
+   "duotoneSecondary": 58296
+  },
+  "lock-key": {
+   "function": "Private lock",
+   "regular": 58110,
+   "fill": 58110,
+   "duotone": 58111,
+   "duotoneSecondary": 58110
+  },
+  "aperture": {
+   "function": "Moments",
+   "regular": 57354,
+   "fill": 57354,
+   "duotone": 57355,
+   "duotoneSecondary": 57354
+  },
+  "shield-check": {
+   "function": "Verified",
+   "regular": 58380,
+   "fill": 58380,
+   "duotone": 58383,
+   "duotoneSecondary": 58380
+  },
+  "user-circle": {
+   "function": "You",
+   "regular": 58564,
+   "fill": 58564,
+   "duotone": 58565,
+   "duotoneSecondary": 58564
+  },
+  "shield-warning": {
+   "function": "Safety warning",
+   "regular": 58386,
+   "fill": 58386,
+   "duotone": 58388,
+   "duotoneSecondary": 58386
+  },
+  "paper-plane-tilt": {
+   "function": "Send",
+   "regular": 58264,
+   "fill": 58264,
+   "duotone": 58265,
+   "duotoneSecondary": 58264
+  },
+  "eye-slash": {
+   "function": "Hidden",
+   "regular": 57892,
+   "fill": 57892,
+   "duotone": 57893,
+   "duotoneSecondary": 57892
+  },
+  "paperclip": {
+   "function": "Attach",
+   "regular": 58266,
+   "fill": 58266,
+   "duotone": 58267,
+   "duotoneSecondary": 58266
+  },
+  "moon": {
+   "function": "Hush mode",
+   "regular": 58160,
+   "fill": 58160,
+   "duotone": 58161,
+   "duotoneSecondary": 58160
+  },
+  "camera": {
+   "function": "Camera",
+   "regular": 57614,
+   "fill": 57614,
+   "duotone": 57615,
+   "duotoneSecondary": 57614
+  },
+  "translate": {
+   "function": "Translate",
+   "regular": 58530,
+   "fill": 58530,
+   "duotone": 58531,
+   "duotoneSecondary": 58530
+  },
+  "microphone": {
+   "function": "Voice",
+   "regular": 58150,
+   "fill": 58150,
+   "duotone": 58151,
+   "duotoneSecondary": 58150
+  },
+  "sparkle": {
+   "function": "AI",
+   "regular": 59042,
+   "fill": 59042,
+   "duotone": 59043,
+   "duotoneSecondary": 59042
+  },
+  "image": {
+   "function": "Photos",
+   "regular": 58058,
+   "fill": 58058,
+   "duotone": 58059,
+   "duotoneSecondary": 58058
+  },
+  "magic-wand": {
+   "function": "Rewrite",
+   "regular": 59062,
+   "fill": 59062,
+   "duotone": 59063,
+   "duotoneSecondary": 59062
+  },
+  "video": {
+   "function": "Video",
+   "regular": 59200,
+   "fill": 59200,
+   "duotone": 59201,
+   "duotoneSecondary": 59200
+  },
+  "cloud-arrow-up": {
+   "function": "Backup",
+   "regular": 57774,
+   "fill": 57774,
+   "duotone": 57775,
+   "duotoneSecondary": 57774
+  },
+  "file-text": {
+   "function": "Files",
+   "regular": 57914,
+   "fill": 57914,
+   "duotone": 57915,
+   "duotoneSecondary": 57914
+  },
+  "cloud-check": {
+   "function": "Backup healthy",
+   "regular": 57776,
+   "fill": 57776,
+   "duotone": 57777,
+   "duotoneSecondary": 57776
+  },
+  "note-pencil": {
+   "function": "Notes",
+   "regular": 58188,
+   "fill": 58188,
+   "duotone": 58189,
+   "duotoneSecondary": 58188
+  },
+  "clock-counter-clockwise": {
+   "function": "Restore",
+   "regular": 57760,
+   "fill": 57760,
+   "duotone": 57761,
+   "duotoneSecondary": 57760
+  },
+  "identification-card": {
+   "function": "ID wallet",
+   "regular": 58056,
+   "fill": 58056,
+   "duotone": 58057,
+   "duotoneSecondary": 58056
+  },
+  "export": {
+   "function": "Export",
+   "regular": 60144,
+   "fill": 60144,
+   "duotone": 60145,
+   "duotoneSecondary": 60144
+  },
+  "address-book": {
+   "function": "Contacts",
+   "regular": 59128,
+   "fill": 59128,
+   "duotone": 59129,
+   "duotoneSecondary": 59128
+  },
+  "monitor-arrow-up": {
+   "function": "Present screen",
+   "regular": 58762,
+   "fill": 58762,
+   "duotone": 58763,
+   "duotoneSecondary": 58762
+  },
+  "bell": {
+   "function": "Notifications",
+   "regular": 57550,
+   "fill": 57550,
+   "duotone": 57551,
+   "duotoneSecondary": 57550
+  },
+  "screencast": {
+   "function": "Cast mirror",
+   "regular": 58372,
+   "fill": 58372,
+   "duotone": 58375,
+   "duotoneSecondary": 58372
+  },
+  "gear": {
+   "function": "Settings",
+   "regular": 57968,
+   "fill": 57968,
+   "duotone": 57969,
+   "duotoneSecondary": 57968
+  },
+  "chalkboard-simple": {
+   "function": "Whiteboard",
+   "regular": 58878,
+   "fill": 58878,
+   "duotone": 58879,
+   "duotoneSecondary": 58878
+  },
+  "sliders-horizontal": {
+   "function": "Customise",
+   "regular": 58420,
+   "fill": 58420,
+   "duotone": 58421,
+   "duotoneSecondary": 58420
+  },
+  "cursor-click": {
+   "function": "Pointer",
+   "regular": 59336,
+   "fill": 59336,
+   "duotone": 59337,
+   "duotoneSecondary": 59336
+  },
+  "palette": {
+   "function": "Appearance",
+   "regular": 59080,
+   "fill": 59080,
+   "duotone": 59081,
+   "duotoneSecondary": 59080
+  },
+  "mask-happy": {
+   "function": "Persona",
+   "regular": 59892,
+   "fill": 59892,
+   "duotone": 59893,
+   "duotoneSecondary": 59892
+  },
+  "magnifying-glass": {
+   "function": "Search",
+   "regular": 58124,
+   "fill": 58124,
+   "duotone": 58125,
+   "duotoneSecondary": 58124
+  },
+  "timer": {
+   "function": "Check-in timer",
+   "regular": 58514,
+   "fill": 58514,
+   "duotone": 58515,
+   "duotoneSecondary": 58514
+  },
+  "fingerprint": {
+   "function": "Biometrics",
+   "regular": 57918,
+   "fill": 57918,
+   "duotone": 57919,
+   "duotoneSecondary": 57918
+  },
+  "key": {
+   "function": "Recovery key",
+   "regular": 58070,
+   "fill": 58070,
+   "duotone": 58071,
+   "duotoneSecondary": 58070
+  },
+  "password": {
+   "function": "PIN",
+   "regular": 59218,
+   "fill": 59218,
+   "duotone": 59219,
+   "duotoneSecondary": 59218
+  },
+  "qr-code": {
+   "function": "QR",
+   "regular": 58342,
+   "fill": 58342,
+   "duotone": 58343,
+   "duotoneSecondary": 58342
+  },
+  "devices": {
+   "function": "Devices",
+   "regular": 60324,
+   "fill": 60324,
+   "duotone": 60325,
+   "duotoneSecondary": 60324
+  },
+  "hard-drives": {
+   "function": "Storage",
+   "regular": 58016,
+   "fill": 58016,
+   "duotone": 58017,
+   "duotoneSecondary": 58016
+  },
+  "scan": {
+   "function": "Scan document",
+   "regular": 60342,
+   "fill": 60342,
+   "duotone": 60343,
+   "duotoneSecondary": 60342
+  },
+  "trash": {
+   "function": "Delete",
+   "regular": 58534,
+   "fill": 58534,
+   "duotone": 58535,
+   "duotoneSecondary": 58534
+  },
+  "robot": {
+   "function": "AI assistant",
+   "regular": 59234,
+   "fill": 59234,
+   "duotone": 59235,
+   "duotoneSecondary": 59234
+  },
+  "text-align-left": {
+   "function": "AI summary",
+   "regular": 58500,
+   "fill": 58500,
+   "duotone": 58501,
+   "duotoneSecondary": 58500
+  },
+  "lightning": {
+   "function": "Smart reply",
+   "regular": 58078,
+   "fill": 58078,
+   "duotone": 58079,
+   "duotoneSecondary": 58078
+  },
+  "microphone-stage": {
+   "function": "Voice transcript",
+   "regular": 59228,
+   "fill": 59228,
+   "duotone": 59229,
+   "duotoneSecondary": 59228
+  },
+  "binoculars": {
+   "function": "Ask everything",
+   "regular": 60004,
+   "fill": 60004,
+   "duotone": 60005,
+   "duotoneSecondary": 60004
+  },
+  "list-checks": {
+   "function": "AI activity log",
+   "regular": 60124,
+   "fill": 60124,
+   "duotone": 60125,
+   "duotoneSecondary": 60124
+  },
+  "seal-check": {
+   "function": "Approval card",
+   "regular": 58886,
+   "fill": 58886,
+   "duotone": 58887,
+   "duotoneSecondary": 58886
+  },
+  "cpu": {
+   "function": "Model manager",
+   "regular": 58896,
+   "fill": 58896,
+   "duotone": 58897,
+   "duotoneSecondary": 58896
+  },
+  "chart-bar-horizontal": {
+   "function": "Polls",
+   "regular": 57682,
+   "fill": 57682,
+   "duotone": 57683,
+   "duotoneSecondary": 57682
+  },
+  "calendar-dots": {
+   "function": "Events",
+   "regular": 59316,
+   "fill": 59316,
+   "duotone": 59317,
+   "duotoneSecondary": 59316
+  },
+  "clock-countdown": {
+   "function": "Schedule send",
+   "regular": 60716,
+   "fill": 60716,
+   "duotone": 60717,
+   "duotoneSecondary": 60716
+  },
+  "push-pin": {
+   "function": "Pin",
+   "regular": 58338,
+   "fill": 58338,
+   "duotone": 58339,
+   "duotoneSecondary": 58338
+  },
+  "bell-slash": {
+   "function": "Mute",
+   "regular": 57556,
+   "fill": 57556,
+   "duotone": 57557,
+   "duotoneSecondary": 57556
+  },
+  "archive": {
+   "function": "Archive",
+   "regular": 57356,
+   "fill": 57356,
+   "duotone": 57357,
+   "duotoneSecondary": 57356
+  },
+  "star": {
+   "function": "Star",
+   "regular": 58474,
+   "fill": 58474,
+   "duotone": 58475,
+   "duotoneSecondary": 58474
+  },
+  "smiley": {
+   "function": "Reactions",
+   "regular": 58422,
+   "fill": 58422,
+   "duotone": 58423,
+   "duotoneSecondary": 58422
+  },
+  "sticker": {
+   "function": "Stickers",
+   "regular": 58796,
+   "fill": 58796,
+   "duotone": 58797,
+   "duotoneSecondary": 58796
+  },
+  "gif": {
+   "function": "GIF",
+   "regular": 57972,
+   "fill": 57972,
+   "duotone": 57973,
+   "duotoneSecondary": 57972
+  },
+  "arrow-bend-up-left": {
+   "function": "Reply",
+   "regular": 57380,
+   "fill": 57380,
+   "duotone": 57381,
+   "duotoneSecondary": 57380
+  },
+  "arrow-bend-up-right": {
+   "function": "Forward",
+   "regular": 57382,
+   "fill": 57382,
+   "duotone": 57383,
+   "duotoneSecondary": 57382
+  },
+  "pencil-simple": {
+   "function": "Edit",
+   "regular": 58292,
+   "fill": 58292,
+   "duotone": 58293,
+   "duotoneSecondary": 58292
+  },
+  "share-network": {
+   "function": "Share",
+   "regular": 58376,
+   "fill": 58376,
+   "duotone": 58379,
+   "duotoneSecondary": 58376
+  },
+  "download-simple": {
+   "function": "Download",
+   "regular": 57868,
+   "fill": 57868,
+   "duotone": 57869,
+   "duotoneSecondary": 57868
+  },
+  "upload-simple": {
+   "function": "Upload",
+   "regular": 58560,
+   "fill": 58560,
+   "duotone": 58561,
+   "duotoneSecondary": 58560
+  },
+  "link": {
+   "function": "Link",
+   "regular": 58082,
+   "fill": 58082,
+   "duotone": 58083,
+   "duotoneSecondary": 58082
+  },
+  "squares-four": {
+   "function": "Spaces",
+   "regular": 58468,
+   "fill": 58468,
+   "duotone": 58469,
+   "duotoneSecondary": 58468
+  },
+  "circle-dashed": {
+   "function": "Status",
+   "regular": 58882,
+   "fill": 58882,
+   "duotone": 58883,
+   "duotoneSecondary": 58882
+  },
+  "image-square": {
+   "function": "Wallpaper",
+   "regular": 58060,
+   "fill": 58060,
+   "duotone": 58061,
+   "duotoneSecondary": 58060
+  },
+  "paint-brush-broad": {
+   "function": "Theme builder",
+   "regular": 58768,
+   "fill": 58768,
+   "duotone": 58769,
+   "duotoneSecondary": 58768
+  },
+  "desktop": {
+   "function": "Desktop",
+   "regular": 58720,
+   "fill": 58720,
+   "duotone": 58721,
+   "duotoneSecondary": 58720
+  },
+  "device-tablet": {
+   "function": "Tablet",
+   "regular": 57830,
+   "fill": 57830,
+   "duotone": 57831,
+   "duotoneSecondary": 57830
+  },
+  "keyboard": {
+   "function": "Keyboard shortcut",
+   "regular": 58072,
+   "fill": 58072,
+   "duotone": 58073,
+   "duotoneSecondary": 58072
+  },
+  "command": {
+   "function": "Command palette",
+   "regular": 57796,
+   "fill": 57796,
+   "duotone": 57797,
+   "duotoneSecondary": 57796
+  },
+  "cloud-slash": {
+   "function": "Offline",
+   "regular": 57782,
+   "fill": 57782,
+   "duotone": 57783,
+   "duotoneSecondary": 57782
+  },
+  "battery-charging": {
+   "function": "Battery saver",
+   "regular": 57530,
+   "fill": 57530,
+   "duotone": 57531,
+   "duotoneSecondary": 57530
+  },
+  "chart-line-up": {
+   "function": "Data saver",
+   "regular": 57686,
+   "fill": 57686,
+   "duotone": 57687,
+   "duotoneSecondary": 57686
+  },
+  "wifi-high": {
+   "function": "Nearby",
+   "regular": 58602,
+   "fill": 58602,
+   "duotone": 58603,
+   "duotoneSecondary": 58602
+  },
+  "map-pin": {
+   "function": "Location",
+   "regular": 58134,
+   "fill": 58134,
+   "duotone": 58135,
+   "duotoneSecondary": 58134
+  },
+  "user-rectangle": {
+   "function": "Contact card",
+   "regular": 58578,
+   "fill": 58578,
+   "duotone": 58579,
+   "duotoneSecondary": 58578
+  },
+  "heartbeat": {
+   "function": "Check-in",
+   "regular": 58028,
+   "fill": 58028,
+   "duotone": 58029,
+   "duotoneSecondary": 58028
+  },
+  "siren": {
+   "function": "SOS",
+   "regular": 59832,
+   "fill": 59832,
+   "duotone": 59833,
+   "duotoneSecondary": 59832
+  },
+  "users-three": {
+   "function": "Family",
+   "regular": 59022,
+   "fill": 59022,
+   "duotone": 59023,
+   "duotoneSecondary": 59022
+  },
+  "hourglass": {
+   "function": "Legacy contact",
+   "regular": 58034,
+   "fill": 58034,
+   "duotone": 58035,
+   "duotoneSecondary": 58034
+  },
+  "funnel": {
+   "function": "Search filter",
+   "regular": 57958,
+   "fill": 57958,
+   "duotone": 57959,
+   "duotoneSecondary": 57958
+  },
+  "globe": {
+   "function": "Language",
+   "regular": 57992,
+   "fill": 57992,
+   "duotone": 57993,
+   "duotoneSecondary": 57992
+  },
+  "person-simple-circle": {
+   "function": "Accessibility",
+   "regular": 61016,
+   "fill": 61016,
+   "duotone": 61017,
+   "duotoneSecondary": 61016
+  },
+  "vibrate": {
+   "function": "Haptics",
+   "regular": 58584,
+   "fill": 58584,
+   "duotone": 58585,
+   "duotoneSecondary": 58584
+  },
+  "speaker-high": {
+   "function": "Sound",
+   "regular": 58442,
+   "fill": 58442,
+   "duotone": 58443,
+   "duotoneSecondary": 58442
+  },
+  "moon-stars": {
+   "function": "Focus",
+   "regular": 58766,
+   "fill": 58766,
+   "duotone": 58767,
+   "duotoneSecondary": 58766
+  },
+  "app-window": {
+   "function": "Widgets",
+   "regular": 58842,
+   "fill": 58842,
+   "duotone": 58843,
+   "duotoneSecondary": 58842
+  }
+ }
+}

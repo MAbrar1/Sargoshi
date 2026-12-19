@@ -12,6 +12,7 @@ const steps = [
   ['tree', 'node', ['tools/check-tree.mjs'], '.'],
   ['reality', 'node', ['tools/check-reality.mjs'], '.'],
   ['prompts', 'node', ['tools/check-prompts.mjs'], '.'],
+  ['workflows', 'node', ['tools/check-workflows.mjs'], '.'],
   ['status current', 'node', ['tools/status.mjs', '--check'], '.'],
   ['codemap current', 'node', ['tools/codemap.mjs', '--check'], '.'],
   ['verification log', 'node', ['tools/verify.mjs', 'check'], '.'],
