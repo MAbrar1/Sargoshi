@@ -94,11 +94,16 @@ Widget sgControlTestApp({
   String themeId = 'dusk',
   String accentId = 'dawn',
   TextDirection direction = TextDirection.ltr,
+  TextScaler textScaler = TextScaler.noScaling,
 }) {
   final resolved = SgThemeData.resolve(themeId: themeId, accentId: accentId);
   return MaterialApp(
     debugShowCheckedModeBanner: false,
     theme: resolved.themeData,
+    builder: (context, app) => MediaQuery(
+      data: MediaQuery.of(context).copyWith(textScaler: textScaler),
+      child: app ?? const SizedBox.shrink(),
+    ),
     home: Scaffold(
       backgroundColor: resolved.tokenTheme.bg,
       body: Directionality(

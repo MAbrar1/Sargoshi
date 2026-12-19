@@ -504,6 +504,18 @@ void main() {
         tester.getSize(find.byKey(const ValueKey('sg-text-field-box'))).height,
         44,
       );
+      expect(
+        tester
+            .getSize(find.byKey(const ValueKey('sg-text-field-target')))
+            .height,
+        48,
+      );
+      expect(
+        tester.getSize(find.byKey(const ValueKey('sg-text-field-target'))).width,
+        greaterThanOrEqualTo(
+          tester.getSize(find.byKey(const ValueKey('sg-text-field-box'))).width,
+        ),
+      );
       expect(find.byType(SgIcon), findsOneWidget);
 
       await tester.pumpWidget(

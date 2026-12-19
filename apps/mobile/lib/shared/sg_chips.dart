@@ -61,6 +61,13 @@ class SgChip extends StatelessWidget {
         : theme.accentFill;
     final textStyle = Theme.of(context).textTheme.labelMedium
         ?.copyWith(color: foreground, fontWeight: FontWeight.w600);
+    final textScaler = MediaQuery.textScalerOf(context);
+    final scaledLine = textScaler.scale(
+      (textStyle?.fontSize ?? 0) * (textStyle?.height ?? 1.2),
+    );
+    final chipHeight = scaledLine + SgTokens.space[1] > SgTokens.space[6]
+        ? scaledLine + SgTokens.space[1]
+        : SgTokens.space[6];
     final onTap = switch (variant) {
       SgChipVariant.filter =>
         onSelected == null ? null : () => onSelected!(!selected),
@@ -92,8 +99,9 @@ class SgChip extends StatelessWidget {
         return Center(
           child: SizedBox(
             key: const ValueKey('sg-chip-body'),
-            height: SgTokens.space[6],
+            height: chipHeight,
             child: DecoratedBox(
+              key: focused ? const ValueKey('sg-focus-ring') : null,
               decoration: BoxDecoration(
                 color: bodyFill,
                 borderRadius: radius,
@@ -112,12 +120,14 @@ class SgChip extends StatelessWidget {
                       ),
                       SizedBox(width: SgTokens.space[1]),
                     ],
-                    SgBidiText(
-                      label,
-                      style: textStyle,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      direction: Directionality.of(context),
+                    Flexible(
+                      child: SgBidiText(
+                        label,
+                        style: textStyle,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        direction: Directionality.of(context),
+                      ),
                     ),
                     if (variant == SgChipVariant.input) ...[
                       SizedBox(width: SgTokens.space[1]),
@@ -172,11 +182,22 @@ class SgSegmentedControl<T> extends StatelessWidget {
     final radius = BorderRadius.circular(SgTokens.radius['bubble']!);
     final selectedIndex = options.indexWhere((option) => option.value == value);
     final labelStyle = Theme.of(context).textTheme.labelMedium;
+    final textScaler = MediaQuery.textScalerOf(context);
+    final scaledLine = textScaler.scale(
+      (labelStyle?.fontSize ?? 0) * (labelStyle?.height ?? 1.2),
+    );
+    final baseSegmentHeight = SgTokens.space[6] + SgTokens.space[0];
+    final segmentHeight = scaledLine + SgTokens.space[1] > baseSegmentHeight
+        ? scaledLine + SgTokens.space[1]
+        : baseSegmentHeight;
+    final outerHeight = segmentHeight + SgTokens.space[1] > SgTokens.target.min
+        ? segmentHeight + SgTokens.space[1]
+        : SgTokens.target.min;
     return Semantics(
       label: semanticLabel,
       container: true,
       child: SizedBox(
-        height: SgTokens.target.min,
+        height: outerHeight,
         child: Stack(
           alignment: Alignment.center,
           children: [
@@ -200,7 +221,7 @@ class SgSegmentedControl<T> extends StatelessWidget {
                           ? () => onChanged!(options[i].value)
                           : null,
                       enabled: enabled && onChanged != null,
-                      minHeight: SgTokens.target.min,
+                      minHeight: outerHeight,
                       semanticLabel: options[i].label,
                       semanticSelected: i == selectedIndex,
                       borderRadius: radius,
@@ -227,7 +248,7 @@ class SgSegmentedControl<T> extends StatelessWidget {
                         return Center(
                           child: Container(
                             key: ValueKey('sg-segment-$i'),
-                            height: SgTokens.space[6] + SgTokens.space[0],
+                            height: segmentHeight,
                             alignment: Alignment.center,
                             decoration: BoxDecoration(
                               color: fill,

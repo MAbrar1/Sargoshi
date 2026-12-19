@@ -330,6 +330,20 @@ void main() {
     for (final name in _components) {
       testWidgets('$name golden in $theme', (tester) async {
         await tester.pumpWidget(_preview(name, theme, rtl: false));
+        if (name == 'text_field') {
+          expect(
+            tester
+                .getSize(find.byKey(const ValueKey('sg-text-field-target')).at(1))
+                .height,
+            48,
+          );
+          expect(
+            tester
+                .getSize(find.byKey(const ValueKey('sg-text-field-box')).at(1))
+                .height,
+            44,
+          );
+        }
         await expectLater(
           find.byKey(const ValueKey('sg-preview')),
           matchesGoldenFile('goldens/controls_${theme}_$name.png'),

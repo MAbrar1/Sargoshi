@@ -196,6 +196,7 @@ class _SgFillButton extends StatelessWidget {
                     Positioned.fill(
                       child: IgnorePointer(
                         child: DecoratedBox(
+                          key: const ValueKey('sg-focus-ring'),
                           decoration: BoxDecoration(
                             borderRadius: radius,
                             border: Border.all(color: focusRing, width: 2),
@@ -342,6 +343,7 @@ class SgIconButton extends StatelessWidget {
                 Positioned.fill(
                   child: IgnorePointer(
                     child: DecoratedBox(
+                      key: const ValueKey('sg-focus-ring'),
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
                         border: Border.all(color: theme.accentFill, width: 2),
@@ -433,12 +435,14 @@ class SgFab extends StatelessWidget {
                     else
                       SgIcon(icon, size: SgTokens.space[5], color: foreground),
                     SizedBox(width: SgTokens.space[2]),
-                    SgBidiText(
-                      label!,
-                      style: labelStyle,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      direction: Directionality.of(context),
+                    Flexible(
+                      child: SgBidiText(
+                        label!,
+                        style: labelStyle,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        direction: Directionality.of(context),
+                      ),
                     ),
                   ],
                 ),
@@ -478,6 +482,7 @@ class SgFab extends StatelessWidget {
                     Positioned.fill(
                       child: IgnorePointer(
                         child: DecoratedBox(
+                          key: const ValueKey('sg-focus-ring'),
                           decoration: BoxDecoration(
                             borderRadius: radius,
                             border: Border.all(

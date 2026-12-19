@@ -60,6 +60,7 @@ class SgTextField extends StatefulWidget {
 class _SgTextFieldState extends State<SgTextField> {
   late final TextEditingController _internalController =
       TextEditingController();
+  late final FocusNode _focusNode;
   late bool _obscure;
 
   TextEditingController get _controller =>
@@ -72,6 +73,7 @@ class _SgTextFieldState extends State<SgTextField> {
   @override
   void initState() {
     super.initState();
+    _focusNode = FocusNode();
     _obscure = widget.obscureText ?? _isObscuringVariant;
   }
 
@@ -86,6 +88,7 @@ class _SgTextFieldState extends State<SgTextField> {
 
   @override
   void dispose() {
+    _focusNode.dispose();
     _internalController.dispose();
     super.dispose();
   }
@@ -97,15 +100,31 @@ class _SgTextFieldState extends State<SgTextField> {
     final isSearch = widget.variant == SgTextFieldVariant.search;
     final hasError = widget.errorText != null && widget.errorText!.isNotEmpty;
     final radius = BorderRadius.circular(SgTokens.radius['button']!);
-    final fieldHeight = isSearch
-        ? SgTokens.space[8] - SgTokens.space[0]
-        : SgTokens.target.comfortable;
     final bodyStyle = themeData.textTheme.bodyMedium?.copyWith(
       color: widget.enabled ? theme.text : theme.text2,
     );
     final captionStyle = themeData.textTheme.bodySmall?.copyWith(
       color: theme.text2,
     );
+    final textScaler = MediaQuery.textScalerOf(context);
+    final bodyLine =
+        (bodyStyle?.fontSize ?? 0) * (bodyStyle?.height ?? 1.2);
+    final lineCount = widget.variant == SgTextFieldVariant.pin ||
+            widget.variant == SgTextFieldVariant.passphrase
+        ? 1
+        : (widget.maxLines < 1 ? 1 : widget.maxLines);
+    final verticalPadding = SgTokens.space[1] * 2;
+    final scaledContentHeight = textScaler.scale(bodyLine * lineCount) +
+        verticalPadding;
+    final baseHeight = isSearch
+        ? SgTokens.space[8] - SgTokens.space[0]
+        : SgTokens.target.comfortable;
+    final fieldHeight = scaledContentHeight > baseHeight
+        ? scaledContentHeight
+        : baseHeight;
+    final targetHeight = fieldHeight > SgTokens.target.min
+        ? fieldHeight
+        : SgTokens.target.min;
     final iconColor = widget.enabled ? theme.text2 : theme.outline;
     final borderSide = BorderSide(
       color: hasError ? theme.danger : theme.line,
@@ -128,12 +147,13 @@ class _SgTextFieldState extends State<SgTextField> {
             enabled: widget.enabled,
           )
         : null;
-    final field = SizedBox(
+    final fieldBox = SizedBox(
       key: const ValueKey('sg-text-field-box'),
       height: fieldHeight,
       child: TextField(
         key: const ValueKey('sg-text-field-input'),
         controller: _controller,
+        focusNode: _focusNode,
         enabled: widget.enabled,
         obscureText: _isObscuringVariant
             ? _obscure
@@ -168,7 +188,7 @@ class _SgTextFieldState extends State<SgTextField> {
           hintStyle: bodyStyle?.copyWith(color: theme.text2),
           contentPadding: EdgeInsets.symmetric(
             horizontal: SgTokens.space[3],
-            vertical: SgTokens.space[2],
+            vertical: SgTokens.space[1],
           ),
           prefixIcon: prefix == null
               ? null
@@ -182,7 +202,7 @@ class _SgTextFieldState extends State<SgTextField> {
                 ),
           prefixIconConstraints: BoxConstraints(
             minWidth: SgTokens.target.min,
-            minHeight: SgTokens.target.min,
+            minHeight: fieldHeight,
           ),
           suffixIcon: suffix,
           suffixIconConstraints: BoxConstraints(
@@ -217,6 +237,15 @@ class _SgTextFieldState extends State<SgTextField> {
             borderSide: BorderSide(color: theme.danger, width: 2),
           ),
         ),
+      ),
+    );
+    final field = SizedBox(
+      key: const ValueKey('sg-text-field-target'),
+      height: targetHeight,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: widget.enabled ? _focusNode.requestFocus : null,
+        child: Center(child: fieldBox),
       ),
     );
     return Column(
@@ -308,6 +337,7 @@ class SgToggle extends StatelessWidget {
               width: SgTokens.space[8] - 2,
               height: SgTokens.space[6] - 6,
               child: DecoratedBox(
+                key: focused ? const ValueKey('sg-focus-ring') : null,
                 decoration: BoxDecoration(
                   color: fill,
                   borderRadius: BorderRadius.circular(SgTokens.radius['chip']!),
@@ -359,7 +389,7 @@ class SgToggle extends StatelessWidget {
 
 enum SgSliderVariant { continuous, stepped }
 
-class SgSlider extends StatelessWidget {
+class SgSlider extends StatefulWidget {
   const SgSlider({
     super.key,
     required this.value,
@@ -388,52 +418,100 @@ class SgSlider extends StatelessWidget {
   final bool enabled;
   final String? semanticLabel;
 
-  String get _shownValue =>
-      valueLabel ??
-      SgNumbers.formatDecimal(
-        value,
-        fractionDigits: variant == SgSliderVariant.stepped ? 0 : 1,
-      );
+  @override
+  State<SgSlider> createState() => _SgSliderState();
+}
+
+class _SgSliderState extends State<SgSlider> {
+  late final FocusNode _focusNode;
+  bool _focused = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _focusNode = FocusNode();
+    _focusNode.addListener(_onFocusChange);
+  }
+
+  void _onFocusChange() {
+    if (_focused == _focusNode.hasFocus) return;
+    setState(() => _focused = _focusNode.hasFocus);
+  }
+
+  @override
+  void dispose() {
+    _focusNode.removeListener(_onFocusChange);
+    _focusNode.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
     final theme = SgTheme.of(context);
     final valueStyle = Theme.of(context).textTheme.labelMedium
         ?.copyWith(color: theme.text, fontWeight: FontWeight.w600);
-    final shown = _shownValue;
+    final shown = widget.valueLabel ??
+        SgNumbers.formatDecimal(
+          widget.value,
+          fractionDigits: widget.variant == SgSliderVariant.stepped ? 0 : 1,
+        );
     final slider = SizedBox(
       height: SgTokens.target.min,
-      child: SliderTheme(
-        data: SliderThemeData(
-          trackHeight: SgTokens.space[0],
-          activeTrackColor: theme.accentFill,
-          inactiveTrackColor: theme.s3,
-          thumbColor: theme.accentFill,
-          overlayColor: theme.accentFill.withValues(alpha: 0.12),
-          disabledActiveTrackColor: theme.outline,
-          disabledInactiveTrackColor: theme.line,
-          disabledThumbColor: theme.outline,
-          activeTickMarkColor: theme.onVault,
-          inactiveTickMarkColor: theme.text2,
-          thumbShape: RoundSliderThumbShape(
-            enabledThumbRadius: SgTokens.space[4] / 2,
-            disabledThumbRadius: SgTokens.space[4] / 2,
+      child: Stack(
+        alignment: Alignment.center,
+        children: [
+          SliderTheme(
+            data: SliderThemeData(
+              trackHeight: SgTokens.space[0],
+              activeTrackColor: theme.accentFill,
+              inactiveTrackColor: theme.s3,
+              thumbColor: theme.accentFill,
+              overlayColor: theme.accentFill.withValues(alpha: 0.12),
+              disabledActiveTrackColor: theme.outline,
+              disabledInactiveTrackColor: theme.line,
+              disabledThumbColor: theme.outline,
+              activeTickMarkColor: theme.onVault,
+              inactiveTickMarkColor: theme.text2,
+              thumbShape: RoundSliderThumbShape(
+                enabledThumbRadius: SgTokens.space[4] / 2,
+                disabledThumbRadius: SgTokens.space[4] / 2,
+              ),
+              overlayShape: RoundSliderOverlayShape(
+                overlayRadius: SgTokens.space[5],
+              ),
+              showValueIndicator: ShowValueIndicator.never,
+            ),
+            child: Slider(
+              key: const ValueKey('sg-slider'),
+              focusNode: _focusNode,
+              value: widget.value.clamp(widget.min, widget.max),
+              min: widget.min,
+              max: widget.max,
+              divisions: widget.divisions,
+              onChanged: widget.enabled ? widget.onChanged : null,
+              label: shown,
+              semanticFormatterCallback: (_) => shown,
+            ),
           ),
-          overlayShape: RoundSliderOverlayShape(
-            overlayRadius: SgTokens.space[5],
-          ),
-          showValueIndicator: ShowValueIndicator.never,
-        ),
-        child: Slider(
-          key: const ValueKey('sg-slider'),
-          value: value.clamp(min, max),
-          min: min,
-          max: max,
-          divisions: divisions,
-          onChanged: enabled ? onChanged : null,
-          label: shown,
-          semanticFormatterCallback: (_) => shown,
-        ),
+          if (_focused)
+            Positioned(
+              left: SgTokens.space[4],
+              right: SgTokens.space[4],
+              top: SgTokens.space[2],
+              bottom: SgTokens.space[2],
+              child: IgnorePointer(
+                child: DecoratedBox(
+                  key: const ValueKey('sg-focus-ring'),
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(
+                      SgTokens.radius['chip']!,
+                    ),
+                    border: Border.all(color: theme.accentFill, width: 2),
+                  ),
+                ),
+              ),
+            ),
+        ],
       ),
     );
     final row = Row(
@@ -451,8 +529,8 @@ class SgSlider extends StatelessWidget {
         ),
       ],
     );
-    if (semanticLabel == null) return row;
-    return Semantics(label: semanticLabel, container: true, child: row);
+    if (widget.semanticLabel == null) return row;
+    return Semantics(label: widget.semanticLabel, container: true, child: row);
   }
 }
 
@@ -533,6 +611,7 @@ class SgCheckbox extends StatelessWidget {
                   ),
                 if (focused)
                   DecoratedBox(
+                    key: const ValueKey('sg-focus-ring'),
                     decoration: BoxDecoration(
                       border: Border.all(color: theme.accentFill, width: 2),
                       shape: BoxShape.circle,
@@ -556,8 +635,8 @@ class SgCheckbox extends StatelessWidget {
             ],
           ],
         );
-        return SizedBox(
-          height: SgTokens.target.min,
+        return ConstrainedBox(
+          constraints: BoxConstraints(minHeight: SgTokens.target.min),
           child: Center(child: content),
         );
       },
@@ -646,6 +725,7 @@ class SgRadio<T> extends StatelessWidget {
                   ),
                 if (focused)
                   DecoratedBox(
+                    key: const ValueKey('sg-focus-ring'),
                     decoration: BoxDecoration(
                       border: Border.all(color: theme.accentFill, width: 2),
                       shape: BoxShape.circle,
@@ -669,8 +749,8 @@ class SgRadio<T> extends StatelessWidget {
             ],
           ],
         );
-        return SizedBox(
-          height: SgTokens.target.min,
+        return ConstrainedBox(
+          constraints: BoxConstraints(minHeight: SgTokens.target.min),
           child: Center(child: content),
         );
       },
