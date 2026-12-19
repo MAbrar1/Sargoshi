@@ -107,17 +107,17 @@ class _SgTextFieldState extends State<SgTextField> {
       color: theme.text2,
     );
     final textScaler = MediaQuery.textScalerOf(context);
-    final bodyLine =
-        (bodyStyle?.fontSize ?? 0) * (bodyStyle?.height ?? 1.2);
-    final lineCount = widget.variant == SgTextFieldVariant.pin ||
+    final bodyLine = (bodyStyle?.fontSize ?? 0) * (bodyStyle?.height ?? 1.2);
+    final lineCount =
+        widget.variant == SgTextFieldVariant.pin ||
             widget.variant == SgTextFieldVariant.passphrase
         ? 1
         : (widget.maxLines < 1 ? 1 : widget.maxLines);
     final verticalPadding = SgTokens.space[1] * 2;
-    final scaledContentHeight = textScaler.scale(bodyLine * lineCount) +
-        verticalPadding;
+    final scaledContentHeight =
+        textScaler.scale(bodyLine * lineCount) + verticalPadding;
     final baseHeight = isSearch
-        ? SgTokens.space[8] - SgTokens.space[0]
+        ? SgTokens.component.textFieldSearchHeight
         : SgTokens.target.comfortable;
     final fieldHeight = scaledContentHeight > baseHeight
         ? scaledContentHeight
@@ -128,7 +128,9 @@ class _SgTextFieldState extends State<SgTextField> {
     final iconColor = widget.enabled ? theme.text2 : theme.outline;
     final borderSide = BorderSide(
       color: hasError ? theme.danger : theme.line,
-      width: hasError ? 1.5 : 1,
+      width: hasError
+          ? SgTokens.component.controlStrongBorderWidth
+          : SgTokens.component.controlBorderWidth,
     );
     final prefix = isSearch
         ? (widget.prefixIcon ?? 'magnifying-glass')
@@ -221,7 +223,7 @@ class _SgTextFieldState extends State<SgTextField> {
             borderRadius: radius,
             borderSide: BorderSide(
               color: hasError ? theme.danger : theme.accentFill,
-              width: 2,
+              width: SgTokens.component.focusRingWidth,
             ),
           ),
           disabledBorder: OutlineInputBorder(
@@ -230,11 +232,17 @@ class _SgTextFieldState extends State<SgTextField> {
           ),
           errorBorder: OutlineInputBorder(
             borderRadius: radius,
-            borderSide: BorderSide(color: theme.danger, width: 1.5),
+            borderSide: BorderSide(
+              color: theme.danger,
+              width: SgTokens.component.controlStrongBorderWidth,
+            ),
           ),
           focusedErrorBorder: OutlineInputBorder(
             borderRadius: radius,
-            borderSide: BorderSide(color: theme.danger, width: 2),
+            borderSide: BorderSide(
+              color: theme.danger,
+              width: SgTokens.component.focusRingWidth,
+            ),
           ),
         ),
       ),
@@ -334,8 +342,8 @@ class SgToggle extends StatelessWidget {
           children: [
             SizedBox(
               key: const ValueKey('sg-toggle-track'),
-              width: SgTokens.space[8] - 2,
-              height: SgTokens.space[6] - 6,
+              width: SgTokens.component.toggleWidth,
+              height: SgTokens.component.toggleHeight,
               child: DecoratedBox(
                 key: focused ? const ValueKey('sg-focus-ring') : null,
                 decoration: BoxDecoration(
@@ -343,24 +351,23 @@ class SgToggle extends StatelessWidget {
                   borderRadius: BorderRadius.circular(SgTokens.radius['chip']!),
                   border: Border.all(
                     color: focused ? ringColor : theme.line,
-                    width: focused ? 2 : 1,
+                    width: focused
+                        ? SgTokens.component.focusRingWidth
+                        : SgTokens.component.controlBorderWidth,
                   ),
                 ),
                 child: Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 3,
-                    vertical: 3,
-                  ),
+                  padding: EdgeInsets.all(SgTokens.component.togglePadding),
                   child: AnimatedAlign(
                     duration: SgTokens.motion.micro,
                     curve: Curves.easeOut,
                     alignment: value
-                        ? Alignment.centerRight
-                        : Alignment.centerLeft,
+                        ? AlignmentDirectional.centerEnd
+                        : AlignmentDirectional.centerStart,
                     child: Container(
                       key: const ValueKey('sg-toggle-thumb'),
-                      width: SgTokens.space[4],
-                      height: SgTokens.space[4],
+                      width: SgTokens.component.toggleThumb,
+                      height: SgTokens.component.toggleThumb,
                       decoration: BoxDecoration(
                         color: thumbColor,
                         shape: BoxShape.circle,
@@ -450,7 +457,8 @@ class _SgSliderState extends State<SgSlider> {
     final theme = SgTheme.of(context);
     final valueStyle = Theme.of(context).textTheme.labelMedium
         ?.copyWith(color: theme.text, fontWeight: FontWeight.w600);
-    final shown = widget.valueLabel ??
+    final shown =
+        widget.valueLabel ??
         SgNumbers.formatDecimal(
           widget.value,
           fractionDigits: widget.variant == SgSliderVariant.stepped ? 0 : 1,
@@ -462,7 +470,7 @@ class _SgSliderState extends State<SgSlider> {
         children: [
           SliderTheme(
             data: SliderThemeData(
-              trackHeight: SgTokens.space[0],
+              trackHeight: SgTokens.component.sliderTrackHeight,
               activeTrackColor: theme.accentFill,
               inactiveTrackColor: theme.s3,
               thumbColor: theme.accentFill,
@@ -473,11 +481,11 @@ class _SgSliderState extends State<SgSlider> {
               activeTickMarkColor: theme.onVault,
               inactiveTickMarkColor: theme.text2,
               thumbShape: RoundSliderThumbShape(
-                enabledThumbRadius: SgTokens.space[4] / 2,
-                disabledThumbRadius: SgTokens.space[4] / 2,
+                enabledThumbRadius: SgTokens.component.sliderThumb / 2,
+                disabledThumbRadius: SgTokens.component.sliderThumb / 2,
               ),
               overlayShape: RoundSliderOverlayShape(
-                overlayRadius: SgTokens.space[5],
+                overlayRadius: SgTokens.component.sliderOverlay,
               ),
               showValueIndicator: ShowValueIndicator.never,
             ),
@@ -506,7 +514,10 @@ class _SgSliderState extends State<SgSlider> {
                     borderRadius: BorderRadius.circular(
                       SgTokens.radius['chip']!,
                     ),
-                    border: Border.all(color: theme.accentFill, width: 2),
+                    border: Border.all(
+                      color: theme.accentFill,
+                      width: SgTokens.component.focusRingWidth,
+                    ),
                   ),
                 ),
               ),
@@ -519,7 +530,10 @@ class _SgSliderState extends State<SgSlider> {
         Expanded(child: slider),
         SizedBox(width: SgTokens.space[1]),
         ConstrainedBox(
-          constraints: BoxConstraints(minWidth: SgTokens.space[8]),
+          constraints: BoxConstraints(
+            minWidth: SgTokens.space[8],
+            maxWidth: SgTokens.space[9],
+          ),
           child: SgBidiText(
             shown,
             style: valueStyle,
@@ -558,8 +572,8 @@ class SgCheckbox extends StatelessWidget {
         ?.copyWith(color: theme.text);
     final box = SizedBox(
       key: const ValueKey('sg-checkbox-box'),
-      width: SgTokens.space[5],
-      height: SgTokens.space[5],
+      width: SgTokens.component.checkboxSize,
+      height: SgTokens.component.checkboxSize,
       child: Stack(
         alignment: Alignment.center,
         children: [
@@ -570,7 +584,7 @@ class SgCheckbox extends StatelessWidget {
                 borderRadius: radius,
                 border: Border.all(
                   color: value ? theme.accentFill : theme.outline,
-                  width: 2,
+                  width: SgTokens.component.focusRingWidth,
                 ),
               ),
             ),
@@ -613,7 +627,10 @@ class SgCheckbox extends StatelessWidget {
                   DecoratedBox(
                     key: const ValueKey('sg-focus-ring'),
                     decoration: BoxDecoration(
-                      border: Border.all(color: theme.accentFill, width: 2),
+                      border: Border.all(
+                        color: theme.accentFill,
+                        width: SgTokens.component.focusRingWidth,
+                      ),
                       shape: BoxShape.circle,
                     ),
                     child: SizedBox.square(dimension: SgTokens.target.min),
@@ -670,8 +687,8 @@ class SgRadio<T> extends StatelessWidget {
         ?.copyWith(color: theme.text);
     final dot = SizedBox(
       key: const ValueKey('sg-radio-dot'),
-      width: SgTokens.space[5],
-      height: SgTokens.space[5],
+      width: SgTokens.component.checkboxSize,
+      height: SgTokens.component.checkboxSize,
       child: Stack(
         alignment: Alignment.center,
         children: [
@@ -681,7 +698,7 @@ class SgRadio<T> extends StatelessWidget {
                 shape: BoxShape.circle,
                 border: Border.all(
                   color: checked ? theme.accentFill : theme.outline,
-                  width: 2,
+                  width: SgTokens.component.focusRingWidth,
                 ),
               ),
             ),
@@ -727,7 +744,10 @@ class SgRadio<T> extends StatelessWidget {
                   DecoratedBox(
                     key: const ValueKey('sg-focus-ring'),
                     decoration: BoxDecoration(
-                      border: Border.all(color: theme.accentFill, width: 2),
+                      border: Border.all(
+                        color: theme.accentFill,
+                        width: SgTokens.component.focusRingWidth,
+                      ),
                       shape: BoxShape.circle,
                     ),
                     child: SizedBox.square(dimension: SgTokens.target.min),
@@ -768,7 +788,7 @@ class _SgCheckPainter extends CustomPainter {
     final paint = Paint()
       ..color = color
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 2.5
+      ..strokeWidth = SgTokens.component.checkStroke
       ..strokeCap = StrokeCap.round
       ..strokeJoin = StrokeJoin.round;
     final path = Path()

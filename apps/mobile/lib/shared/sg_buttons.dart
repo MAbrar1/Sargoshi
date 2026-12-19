@@ -92,7 +92,12 @@ class SgTonalButton extends StatelessWidget {
       radius: radius,
       keyValue: 'sg-tonal-surface',
       fill: theme.s2,
-      border: danger ? Border.all(color: theme.danger, width: 1.5) : null,
+      border: danger
+          ? Border.all(
+              color: theme.danger,
+              width: SgTokens.component.controlStrongBorderWidth,
+            )
+          : null,
     );
   }
 }
@@ -125,7 +130,10 @@ class SgGhostButton extends StatelessWidget {
       focusRing: theme.accentFill,
       radius: radius,
       keyValue: 'sg-ghost-surface',
-      border: Border.all(color: theme.line, width: 1.5),
+      border: Border.all(
+        color: theme.line,
+        width: SgTokens.component.controlStrongBorderWidth,
+      ),
     );
   }
 }
@@ -199,7 +207,10 @@ class _SgFillButton extends StatelessWidget {
                           key: const ValueKey('sg-focus-ring'),
                           decoration: BoxDecoration(
                             borderRadius: radius,
-                            border: Border.all(color: focusRing, width: 2),
+                            border: Border.all(
+                              color: focusRing,
+                              width: SgTokens.component.focusRingWidth,
+                            ),
                           ),
                         ),
                       ),
@@ -246,8 +257,11 @@ class _SgButtonContent extends StatelessWidget {
     final leading = loading
         ? SizedBox.square(
             key: const ValueKey('sg-button-loading'),
-            dimension: SgTokens.space[4],
-            child: CircularProgressIndicator(strokeWidth: 2, color: foreground),
+            dimension: SgTokens.component.buttonLoadingSize,
+            child: CircularProgressIndicator(
+              strokeWidth: SgTokens.component.loadingStroke,
+              color: foreground,
+            ),
           )
         : icon == null
         ? null
@@ -346,7 +360,10 @@ class SgIconButton extends StatelessWidget {
                       key: const ValueKey('sg-focus-ring'),
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
-                        border: Border.all(color: theme.accentFill, width: 2),
+                        border: Border.all(
+                          color: theme.accentFill,
+                          width: SgTokens.component.focusRingWidth,
+                        ),
                       ),
                     ),
                   ),
@@ -354,9 +371,9 @@ class SgIconButton extends StatelessWidget {
               if (loading)
                 SizedBox.square(
                   key: const ValueKey('sg-button-loading'),
-                  dimension: SgTokens.space[4],
+                  dimension: SgTokens.component.buttonLoadingSize,
                   child: CircularProgressIndicator(
-                    strokeWidth: 2,
+                    strokeWidth: SgTokens.component.loadingStroke,
                     color: iconColor,
                   ),
                 )
@@ -426,9 +443,9 @@ class SgFab extends StatelessWidget {
                     if (loading)
                       SizedBox.square(
                         key: const ValueKey('sg-button-loading'),
-                        dimension: SgTokens.space[4],
+                        dimension: SgTokens.component.buttonLoadingSize,
                         child: CircularProgressIndicator(
-                          strokeWidth: 2,
+                          strokeWidth: SgTokens.component.loadingStroke,
                           color: foreground,
                         ),
                       )
@@ -450,9 +467,9 @@ class SgFab extends StatelessWidget {
             : loading
             ? SizedBox.square(
                 key: const ValueKey('sg-button-loading'),
-                dimension: SgTokens.space[4],
+                dimension: SgTokens.component.buttonLoadingSize,
                 child: CircularProgressIndicator(
-                  strokeWidth: 2,
+                  strokeWidth: SgTokens.component.loadingStroke,
                   color: foreground,
                 ),
               )
@@ -487,7 +504,7 @@ class SgFab extends StatelessWidget {
                             borderRadius: radius,
                             border: Border.all(
                               color: theme.accentInk,
-                              width: 2,
+                              width: SgTokens.component.focusRingWidth,
                             ),
                           ),
                         ),

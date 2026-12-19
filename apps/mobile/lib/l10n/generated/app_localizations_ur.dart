@@ -75,4 +75,17 @@ class SgLocalizationsUr extends SgLocalizations {
 
   @override
   String get upgradeButtonLabel => 'اپ گریڈ';
+
+  @override
+  String get actionRetry => 'دوبارہ کوشش کریں';
+
+  @override
+  String get actionReport => 'رپورٹ کریں';
+
+  @override
+  String get errorBoundaryTitle => 'کچھ غلط ہو گیا';
+
+  @override
+  String get errorBoundaryMessage =>
+      'یہ حصہ لوڈ نہیں ہو سکا۔ آپ کا باقی ڈیٹا محفوظ ہے۔ دوبارہ کوشش کریں یا مسئلہ رپورٹ کریں۔';
 }

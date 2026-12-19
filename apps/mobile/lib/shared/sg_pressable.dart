@@ -21,6 +21,7 @@ class SgPressable extends StatefulWidget {
     this.semanticChecked,
     this.inMutuallyExclusiveGroup,
     this.borderRadius,
+    this.enableFeedback = true,
   });
 
   final Widget Function(BuildContext context, SgPressableState state) builder;
@@ -37,6 +38,7 @@ class SgPressable extends StatefulWidget {
   final bool? semanticChecked;
   final bool? inMutuallyExclusiveGroup;
   final BorderRadius? borderRadius;
+  final bool enableFeedback;
 
   @override
   State<SgPressable> createState() => _SgPressableState();
@@ -86,6 +88,7 @@ class _SgPressableState extends State<SgPressable> {
         onHighlightChanged: _interactive ? _setPressed : null,
         onFocusChange: _interactive ? _setFocused : null,
         canRequestFocus: _interactive,
+        enableFeedback: widget.enableFeedback,
         focusColor: Colors.transparent,
         highlightColor: Colors.transparent,
         hoverColor: Colors.transparent,

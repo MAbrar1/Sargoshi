@@ -5,6 +5,7 @@
 // SG:ENG-07 — English and Urdu localisations, locale resolution and first-frame app title.
 // SG:LOC-01 — the selected locale sets text direction for the whole app, including RTL Urdu.
 // SG:STL-01 — app language choice is read from the persisted provider.
+// SG:PRF-08 — every route page sits in an error boundary with retry and report actions.
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -13,6 +14,7 @@ import '../core/l10n/sg_language.dart';
 import '../core/theme/generated/sargoshi_tokens.g.dart';
 import '../core/theme/sg_theme.dart';
 import '../l10n/generated/app_localizations.dart';
+import '../shared/sg_error_boundary.dart';
 import 'sg_shell.dart';
 
 class SargoshiApp extends ConsumerStatefulWidget {
@@ -89,7 +91,18 @@ class _SargoshiAppState extends ConsumerState<SargoshiApp>
           controller: _controller,
           child: SgLiteProfileBinder(child: child ?? const SizedBox.shrink()),
         ),
-        home: const SgShell(),
+        home: Builder(
+          builder: (context) {
+            final l10n = SgLocalizations.of(context);
+            return SgErrorBoundary(
+              title: l10n.errorBoundaryTitle,
+              message: l10n.errorBoundaryMessage,
+              retryLabel: l10n.actionRetry,
+              reportLabel: l10n.actionReport,
+              child: const SgShell(),
+            );
+          },
+        ),
       ),
     );
   }

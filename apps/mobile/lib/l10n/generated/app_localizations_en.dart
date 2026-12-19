@@ -75,4 +75,17 @@ class SgLocalizationsEn extends SgLocalizations {
 
   @override
   String get upgradeButtonLabel => 'Upgrade';
+
+  @override
+  String get actionRetry => 'Retry';
+
+  @override
+  String get actionReport => 'Report';
+
+  @override
+  String get errorBoundaryTitle => 'Something went wrong';
+
+  @override
+  String get errorBoundaryMessage =>
+      'This part could not load. Your other data is safe. Try again or report the problem.';
 }

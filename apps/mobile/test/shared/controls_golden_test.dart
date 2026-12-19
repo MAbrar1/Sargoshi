@@ -333,7 +333,9 @@ void main() {
         if (name == 'text_field') {
           expect(
             tester
-                .getSize(find.byKey(const ValueKey('sg-text-field-target')).at(1))
+                .getSize(
+                  find.byKey(const ValueKey('sg-text-field-target')).at(1),
+                )
                 .height,
             48,
           );

@@ -82,11 +82,21 @@ export function validate(tokens) {
   num(tokens.target?.comfortable, 'target.comfortable');
   num(tokens.fontScale?.min, 'fontScale.min');
   num(tokens.fontScale?.max, 'fontScale.max');
-  return { themeIds, accentIds, typeEntries };
+  const componentEntries = Object.entries(tokens.component || {});
+  if (componentEntries.length === 0) fail('design-tokens.json has no component tokens');
+  for (const [id, value] of componentEntries) {
+    if (Array.isArray(value)) {
+      if (value.length === 0) fail(`component.${id} must not be empty`);
+      value.forEach((v, i) => num(v, `component.${id}[${i}]`));
+    } else {
+      num(value, `component.${id}`);
+    }
+  }
+  return { themeIds, accentIds, typeEntries, componentEntries };
 }
 
 export function generate(tokens) {
-  const { themeIds, accentIds, typeEntries } = validate(tokens);
+  const { themeIds, accentIds, typeEntries, componentEntries } = validate(tokens);
   const l = [];
   l.push('// @summary Generated Sargoshi design tokens from docs/blueprint/design-tokens.json; do not edit by hand.');
   l.push('// GENERATED CODE - DO NOT MODIFY BY HAND.');
@@ -155,6 +165,16 @@ export function generate(tokens) {
   l.push('  const SgFontScaleTokens({required this.min, required this.max});');
   l.push('  final double min;');
   l.push('  final double max;');
+  l.push('}');
+  l.push('');
+  l.push('class SgComponentTokens {');
+  l.push('  const SgComponentTokens({');
+  for (const [id] of componentEntries) l.push(`    required this.${id},`);
+  l.push('  });');
+  l.push('');
+  for (const [id, value] of componentEntries) {
+    l.push(Array.isArray(value) ? `  final List<double> ${id};` : `  final double ${id};`);
+  }
   l.push('}');
   l.push('');
   l.push('abstract final class SgTokens {');
@@ -227,6 +247,15 @@ export function generate(tokens) {
   l.push('');
   l.push(`  static const SgTargetTokens target = SgTargetTokens(min: ${num(tokens.target.min, 'target.min')}, comfortable: ${num(tokens.target.comfortable, 'target.comfortable')});`);
   l.push(`  static const SgFontScaleTokens fontScale = SgFontScaleTokens(min: ${num(tokens.fontScale.min, 'fontScale.min')}, max: ${num(tokens.fontScale.max, 'fontScale.max')});`);
+  l.push('');
+  l.push('  static const SgComponentTokens component = SgComponentTokens(');
+  for (const [id, value] of componentEntries) {
+    const rendered = Array.isArray(value)
+      ? `<double>[${value.map((v, i) => num(v, `component.${id}[${i}]`)).join(', ')}]`
+      : num(value, `component.${id}`);
+    l.push(`    ${id}: ${rendered},`);
+  }
+  l.push('  );');
   l.push('}');
   l.push('');
   return l.join('\n');

@@ -15,30 +15,25 @@ import 'sg_pressable.dart';
 enum SgAvatarShape { circle, roundedSquare }
 
 class SgAvatar extends StatelessWidget {
-  const SgAvatar({
+  SgAvatar({
     super.key,
     required this.name,
-    this.size = 48,
+    this.size,
     this.shape = SgAvatarShape.circle,
     this.image,
     this.semanticLabel,
   }) : assert(
-         size == 24 ||
-             size == 32 ||
-             size == 38 ||
-             size == 48 ||
-             size == 64 ||
-             size == 96,
-         'Avatar sizes are 24, 32, 38, 48, 64 or 96',
+         size == null || SgTokens.component.avatarSizes.contains(size),
+         'Avatar size must come from SgTokens.component.avatarSizes',
        );
 
   final String name;
-  final double size;
+  final double? size;
   final SgAvatarShape shape;
   final ImageProvider? image;
   final String? semanticLabel;
 
-  static const List<double> allowedSizes = [24, 32, 38, 48, 64, 96];
+  static List<double> get allowedSizes => SgTokens.component.avatarSizes;
 
   static String initialsFor(String name) {
     final parts = name
@@ -70,24 +65,27 @@ class SgAvatar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = SgTheme.of(context);
+    final resolvedSize = size ?? SgTokens.component.avatarSizes[3];
     final fill = stableFill(theme, name);
     final ink = stableInk(theme, fill);
     final radius = shape == SgAvatarShape.circle
         ? null
         : BorderRadius.circular(
-            size <= 38
+            resolvedSize <= SgTokens.component.avatarSizes[2]
                 ? SgTokens.radius['button']!
                 : SgTokens.radius['card']!,
           );
     final style = Theme.of(context).textTheme.labelLarge?.copyWith(
       color: ink,
       fontWeight: FontWeight.w600,
-      fontSize: size * 0.36,
+      fontSize: resolvedSize * SgTokens.component.avatarFontFactor,
       height: 1,
     );
     final fallback = Center(
       child: Padding(
-        padding: EdgeInsets.all(size * 0.14),
+        padding: EdgeInsets.all(
+          resolvedSize * SgTokens.component.avatarPaddingFactor,
+        ),
         child: FittedBox(
           fit: BoxFit.scaleDown,
           child: SgBidiText(
@@ -100,10 +98,10 @@ class SgAvatar extends StatelessWidget {
       ),
     );
     final avatar = SizedBox.square(
-      key: ValueKey('sg-avatar-${size.toInt()}'),
-      dimension: size,
+      key: ValueKey('sg-avatar-${resolvedSize.toInt()}'),
+      dimension: resolvedSize,
       child: ClipRRect(
-        borderRadius: radius ?? BorderRadius.circular(size),
+        borderRadius: radius ?? BorderRadius.circular(resolvedSize),
         child: DecoratedBox(
           decoration: BoxDecoration(
             color: fill,
@@ -116,8 +114,8 @@ class SgAvatar extends StatelessWidget {
               : Image(
                   image: image!,
                   fit: BoxFit.cover,
-                  width: size,
-                  height: size,
+                  width: resolvedSize,
+                  height: resolvedSize,
                   errorBuilder: (context, error, stackTrace) => fallback,
                 ),
         ),
@@ -174,14 +172,11 @@ class SgBadge extends StatelessWidget {
     final label = variant == SgBadgeVariant.count
         ? (count > maxCount ? '$maxCount+' : '$count')
         : '';
-    final textStyle = Theme.of(context).textTheme.labelSmall?.copyWith(
-      color: theme.onVault,
-      fontWeight: FontWeight.w600,
-    );
-    final scaledLine = MediaQuery.textScalerOf(context).scale(
-      (textStyle?.fontSize ?? 0) * (textStyle?.height ?? 1.2),
-    );
-    const badgeHeight = 22.0;
+    final textStyle = Theme.of(context).textTheme.labelSmall
+        ?.copyWith(color: theme.onVault, fontWeight: FontWeight.w600);
+    final scaledLine = MediaQuery.textScalerOf(context)
+        .scale((textStyle?.fontSize ?? 0) * (textStyle?.height ?? 1.2));
+    final badgeHeight = SgTokens.component.badgeHeight;
     final pillHeight = scaledLine <= SgTokens.space[3]
         ? badgeHeight
         : scaledLine + SgTokens.space[0];
@@ -197,14 +192,14 @@ class SgBadge extends StatelessWidget {
                   color: theme.accentFill,
                   shape: BoxShape.circle,
                 ),
-                child: SizedBox.square(dimension: SgTokens.space[1] + 2),
+                child: SizedBox.square(dimension: SgTokens.component.badgeDot),
               ),
             ),
           )
         : Container(
             key: const ValueKey('sg-badge-body'),
             height: pillHeight,
-            constraints: const BoxConstraints(minWidth: badgeHeight),
+            constraints: BoxConstraints(minWidth: badgeHeight),
             padding: EdgeInsets.symmetric(horizontal: SgTokens.space[0]),
             alignment: Alignment.center,
             decoration: BoxDecoration(
@@ -258,9 +253,9 @@ class SgListTile extends StatelessWidget {
   final String? semanticLabel;
 
   double get minHeight => switch (variant) {
-    SgListTileVariant.oneLine => SgTokens.target.comfortable,
-    SgListTileVariant.twoLine => SgTokens.space[8] + SgTokens.space[5],
-    SgListTileVariant.threeLine => SgTokens.space[8] + SgTokens.space[7],
+    SgListTileVariant.oneLine => SgTokens.component.listTileOneLine,
+    SgListTileVariant.twoLine => SgTokens.component.listTileTwoLine,
+    SgListTileVariant.threeLine => SgTokens.component.listTileThreeLine,
   };
 
   @override
@@ -278,7 +273,7 @@ class SgListTile extends StatelessWidget {
         (leadingIcon == null
             ? null
             : SizedBox.square(
-                dimension: SgTokens.space[7],
+                dimension: SgTokens.component.listTileLeading,
                 child: DecoratedBox(
                   decoration: BoxDecoration(
                     color: theme.s2,
@@ -294,8 +289,7 @@ class SgListTile extends StatelessWidget {
                 ),
               ));
     final hasSubtitle = subtitle != null && subtitle!.isNotEmpty;
-    final hasSupporting =
-        supportingText != null && supportingText!.isNotEmpty;
+    final hasSupporting = supportingText != null && supportingText!.isNotEmpty;
     final content = ConstrainedBox(
       constraints: BoxConstraints(minHeight: minHeight),
       child: Padding(
@@ -372,7 +366,10 @@ class SgListTile extends StatelessWidget {
                       borderRadius: BorderRadius.circular(
                         SgTokens.radius['button']!,
                       ),
-                      border: Border.all(color: theme.accentFill, width: 2),
+                      border: Border.all(
+                        color: theme.accentFill,
+                        width: SgTokens.component.focusRingWidth,
+                      ),
                     ),
                   ),
                 ),
@@ -410,7 +407,7 @@ class SgCard extends StatelessWidget {
 
   Color _severityColor(SgTokenTheme theme) => switch (severity) {
     SgCardSeverity.info => theme.info,
-    SgCardSeverity.notice => theme.warning,
+    SgCardSeverity.notice => theme.text2,
     SgCardSeverity.warning => theme.warning,
     SgCardSeverity.critical => theme.danger,
   };
@@ -434,9 +431,7 @@ class SgCard extends StatelessWidget {
         child: Stack(
           children: [
             Padding(
-              padding:
-                  padding ??
-                  EdgeInsets.all(SgTokens.space[4]),
+              padding: padding ?? EdgeInsets.all(SgTokens.space[4]),
               child: child,
             ),
             if (alert)
@@ -444,7 +439,7 @@ class SgCard extends StatelessWidget {
                 start: 0,
                 top: 0,
                 bottom: 0,
-                width: 5,
+                width: SgTokens.component.cardAlertEdge,
                 child: IgnorePointer(
                   child: ColoredBox(
                     key: const ValueKey('sg-card-severity-edge'),
@@ -475,7 +470,10 @@ class SgCard extends StatelessWidget {
                     key: const ValueKey('sg-focus-ring'),
                     decoration: BoxDecoration(
                       borderRadius: radius,
-                      border: Border.all(color: theme.accentFill, width: 2),
+                      border: Border.all(
+                        color: theme.accentFill,
+                        width: SgTokens.component.focusRingWidth,
+                      ),
                     ),
                   ),
                 ),
@@ -502,10 +500,8 @@ class SgRuleBadge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = SgTheme.of(context);
-    final captionStyle = Theme.of(context).textTheme.bodySmall?.copyWith(
-      color: theme.warning,
-      fontWeight: FontWeight.w600,
-    );
+    final captionStyle = Theme.of(context).textTheme.bodySmall
+        ?.copyWith(color: theme.warning, fontWeight: FontWeight.w600);
     final pill = Container(
       key: const ValueKey('sg-rule-badge'),
       padding: EdgeInsets.symmetric(
@@ -515,14 +511,16 @@ class SgRuleBadge extends StatelessWidget {
       decoration: BoxDecoration(
         color: theme.warning.withValues(alpha: 0.16),
         borderRadius: BorderRadius.circular(SgTokens.radius['chip']!),
-        border: Border.all(
-          color: theme.warning.withValues(alpha: 0.55),
-        ),
+        border: Border.all(color: theme.warning.withValues(alpha: 0.55)),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          SgIcon(icon, size: 15, color: theme.warning),
+          SgIcon(
+            icon,
+            size: SgTokens.component.ruleBadgeIcon,
+            color: theme.warning,
+          ),
           SizedBox(width: SgTokens.space[0]),
           Flexible(
             child: SgBidiText(
@@ -538,6 +536,9 @@ class SgRuleBadge extends StatelessWidget {
     );
     final semantics = semanticLabel;
     if (semantics == null) return pill;
-    return Semantics(label: semantics, child: pill);
+    return Semantics(
+      label: semantics,
+      child: ExcludeSemantics(child: pill),
+    );
   }
 }

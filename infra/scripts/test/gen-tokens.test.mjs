@@ -35,3 +35,15 @@ test('invalid theme scheme and empty radii are rejected', () => {
   noRadii.radius = {};
   assert.throws(() => validate(noRadii), /no radius tokens/);
 });
+
+test('component tokens must be valid numbers or lists, and are required', () => {
+  const noComponent = source();
+  delete noComponent.component;
+  assert.throws(() => validate(noComponent), /no component tokens/);
+  const badNumber = source();
+  badNumber.component.badgeHeight = 'tall';
+  assert.throws(() => validate(badNumber), /component.badgeHeight must be a finite number/);
+  const badList = source();
+  badList.component.avatarSizes = [];
+  assert.throws(() => validate(badList), /component.avatarSizes must not be empty/);
+});

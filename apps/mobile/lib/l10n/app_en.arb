@@ -6,28 +6,40 @@
   "contrastGuardAccentWhiteUnreachable": "The selected accent {accentId} cannot reach 4.5:1 with white text.",
   "@contrastGuardAccentWhiteUnreachable": {
     "placeholders": {
-      "accentId": {"type": "String"}
+      "accentId": {
+        "type": "String"
+      }
     }
   },
   "contrastGuardPairRefused": "Contrast {ratio}:1 is below the required {requiredRatio}:1. This colour pair is refused.",
   "@contrastGuardPairRefused": {
     "placeholders": {
-      "ratio": {"type": "String"},
-      "requiredRatio": {"type": "String"}
+      "ratio": {
+        "type": "String"
+      },
+      "requiredRatio": {
+        "type": "String"
+      }
     }
   },
   "contrastGuardThemeFails": "Theme {themeId} with accent {accentId} fails contrast. Choose another accent.",
   "@contrastGuardThemeFails": {
     "placeholders": {
-      "themeId": {"type": "String"},
-      "accentId": {"type": "String"}
+      "themeId": {
+        "type": "String"
+      },
+      "accentId": {
+        "type": "String"
+      }
     }
   },
   "messageCount": "{count, plural, =0{No messages} =1{1 message} other{{count} messages}}",
   "@messageCount": {
     "description": "Message count with ICU plural forms.",
     "placeholders": {
-      "count": {"type": "int"}
+      "count": {
+        "type": "int"
+      }
     }
   },
   "liteUiSettingLabel": "Lite UI",
@@ -40,5 +52,9 @@
   "numberOptionEasternArabic": "Eastern Arabic",
   "groupLanguageAndRegion": "Language and region",
   "groupMediaAndStorage": "Media and storage",
-  "upgradeButtonLabel": "Upgrade"
+  "upgradeButtonLabel": "Upgrade",
+  "actionRetry": "Retry",
+  "actionReport": "Report",
+  "errorBoundaryTitle": "Something went wrong",
+  "errorBoundaryMessage": "This part could not load. Your other data is safe. Try again or report the problem."
 }

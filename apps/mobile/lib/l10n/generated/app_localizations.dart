@@ -196,6 +196,30 @@ abstract class SgLocalizations {
   /// In en, this message translates to:
   /// **'Upgrade'**
   String get upgradeButtonLabel;
+
+  /// No description provided for @actionRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry'**
+  String get actionRetry;
+
+  /// No description provided for @actionReport.
+  ///
+  /// In en, this message translates to:
+  /// **'Report'**
+  String get actionReport;
+
+  /// No description provided for @errorBoundaryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Something went wrong'**
+  String get errorBoundaryTitle;
+
+  /// No description provided for @errorBoundaryMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'This part could not load. Your other data is safe. Try again or report the problem.'**
+  String get errorBoundaryMessage;
 }
 
 class _SgLocalizationsDelegate extends LocalizationsDelegate<SgLocalizations> {

@@ -57,10 +57,7 @@ Widget _demo(String name, {required bool rtl}) {
           SizedBox(width: SgTokens.space[2]),
           const SgBadge(count: 120, maxCount: 99),
           SizedBox(width: SgTokens.space[2]),
-          const SgBadge(
-            variant: SgBadgeVariant.dot,
-            semanticLabel: 'Unread',
-          ),
+          const SgBadge(variant: SgBadgeVariant.dot, semanticLabel: 'Unread'),
         ],
       );
     case 'list_tile':
@@ -97,9 +94,7 @@ Widget _demo(String name, {required bool rtl}) {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          SgCard(
-            child: Text(_t(rtl, 'Backup is ready', 'بیک اپ تیار ہے')),
-          ),
+          SgCard(child: Text(_t(rtl, 'Backup is ready', 'بیک اپ تیار ہے'))),
           _gap(SgTokens.space[1]),
           SgCard(
             variant: SgCardVariant.outlined,
@@ -297,10 +292,7 @@ Widget _demo(String name, {required bool rtl}) {
           icon: 'aperture',
           label: _t(rtl, 'Moments', 'لمحات'),
         ),
-        SgNavigationDestination(
-          icon: 'phone',
-          label: _t(rtl, 'Calls', 'کالز'),
-        ),
+        SgNavigationDestination(icon: 'phone', label: _t(rtl, 'Calls', 'کالز')),
         SgNavigationDestination(
           icon: 'user-circle',
           label: _t(rtl, 'You', 'آپ'),
@@ -340,9 +332,8 @@ Widget _preview(
     debugShowCheckedModeBanner: false,
     theme: resolved.themeData,
     builder: (context, app) => MediaQuery(
-      data: MediaQuery.of(context).copyWith(
-        textScaler: TextScaler.linear(textScale),
-      ),
+      data: MediaQuery.of(context)
+          .copyWith(textScaler: TextScaler.linear(textScale)),
       child: app ?? const SizedBox.shrink(),
     ),
     home: Scaffold(
@@ -391,9 +382,8 @@ Widget _bubblePreview(
     debugShowCheckedModeBanner: false,
     theme: resolved.themeData,
     builder: (context, app) => MediaQuery(
-      data: MediaQuery.of(context).copyWith(
-        textScaler: TextScaler.linear(textScale),
-      ),
+      data: MediaQuery.of(context)
+          .copyWith(textScaler: TextScaler.linear(textScale)),
       child: app ?? const SizedBox.shrink(),
     ),
     home: Scaffold(

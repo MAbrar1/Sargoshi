@@ -5,6 +5,7 @@
 // SG:CMP-20 — top app bar: standard, large, Vault and search variants, 64 or 112 high, collapses on scroll.
 // SG:CMP-21 — bottom navigation: four destinations, 80 high, labels always shown.
 // SG:CMP-22 — navigation rail: four to six destinations, 72 wide, labels shown when expanded.
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
@@ -25,7 +26,7 @@ class SgChatBubble extends StatelessWidget {
     required this.text,
     required this.time,
     this.kind = SgChatBubbleKind.incoming,
-    this.maxWidth = 560,
+    this.maxWidth,
     this.whisperLabel,
     this.badgeIcon = 'eye-slash',
     this.semanticLabel,
@@ -34,7 +35,7 @@ class SgChatBubble extends StatelessWidget {
   final String text;
   final String time;
   final SgChatBubbleKind kind;
-  final double maxWidth;
+  final double? maxWidth;
   final String? whisperLabel;
   final String badgeIcon;
   final String? semanticLabel;
@@ -54,25 +55,25 @@ class SgChatBubble extends StatelessWidget {
     final bodyStyle = (isSystem ? textTheme.bodySmall : textTheme.bodyMedium)
         ?.copyWith(color: foreground);
     final timeStyle = textTheme.labelSmall?.copyWith(
-      color: isOutgoing
-          ? theme.onVault.withValues(alpha: 0.82)
-          : theme.text2,
+      color: isOutgoing ? theme.onVault.withValues(alpha: 0.82) : theme.text2,
       fontWeight: FontWeight.w600,
     );
     final bubbleColor = isSystem ? theme.s2 : theme.bubbleIn;
     final decoration = BoxDecoration(
       color: isOutgoing ? null : bubbleColor,
       gradient: isOutgoing
-          ? LinearGradient(
-              colors: [SgTokens.brand.ember, SgTokens.brand.rose],
-            )
+          ? LinearGradient(colors: [SgTokens.brand.ember, SgTokens.brand.rose])
           : null,
       borderRadius: BorderRadius.circular(SgTokens.radius['bubble']!),
     );
     final badge = Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        SgIcon(badgeIcon, size: 15, color: theme.text2),
+        SgIcon(
+          badgeIcon,
+          size: SgTokens.component.bubbleIcon,
+          color: theme.text2,
+        ),
         if (whisperLabel != null && whisperLabel!.isNotEmpty) ...[
           SizedBox(width: SgTokens.space[0]),
           Flexible(
@@ -81,6 +82,7 @@ class SgChatBubble extends StatelessWidget {
               style: textTheme.bodySmall?.copyWith(color: theme.text2),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
+              direction: Directionality.of(context),
             ),
           ),
         ],
@@ -88,11 +90,13 @@ class SgChatBubble extends StatelessWidget {
     );
     return LayoutBuilder(
       builder: (context, constraints) {
-        final paneWidth = constraints.maxWidth.isFinite
-            ? constraints.maxWidth
-            : maxWidth;
-        final fraction = isWhisper ? 0.6 : 0.78;
-        final cap = math.min(paneWidth * fraction, maxWidth);
+        final capWidth = maxWidth ?? SgTokens.component.bubbleMaxWidth;
+        final fraction = isWhisper
+            ? SgTokens.component.bubbleWhisperFraction
+            : SgTokens.component.bubbleOutgoingFraction;
+        final cap = constraints.maxWidth.isFinite
+            ? math.min(constraints.maxWidth * fraction, capWidth)
+            : capWidth;
         final content = IntrinsicWidth(
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -132,7 +136,10 @@ class SgChatBubble extends StatelessWidget {
         final bubble = Container(
           key: ValueKey('sg-bubble-${kind.name}'),
           constraints: BoxConstraints(maxWidth: cap),
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+          padding: EdgeInsets.symmetric(
+            horizontal: SgTokens.component.bubblePaddingX,
+            vertical: SgTokens.component.bubblePaddingY,
+          ),
           decoration: decoration,
           child: content,
         );
@@ -145,7 +152,10 @@ class SgChatBubble extends StatelessWidget {
           child: bubble,
         );
         final result = isWhisper
-            ? Opacity(opacity: 0.78, child: aligned)
+            ? Opacity(
+                opacity: SgTokens.component.bubbleWhisperOpacity,
+                child: aligned,
+              )
             : aligned;
         final semantics = semanticLabel;
         if (semantics == null) return result;
@@ -183,18 +193,32 @@ class _SgReactionBarState extends State<SgReactionBar> {
   String? _lastEmoji;
   DateTime? _lastDown;
   String? _suppressReact;
+  Timer? _suppressTimer;
+
+  @override
+  void dispose() {
+    _suppressTimer?.cancel();
+    super.dispose();
+  }
 
   void _handleDown(String emoji) {
     final now = DateTime.now();
+    final window = Duration(
+      milliseconds: SgTokens.component.reactionDoubleTapMs.round(),
+    );
     final isDouble =
         _lastEmoji == emoji &&
         _lastDown != null &&
-        now.difference(_lastDown!) <= const Duration(milliseconds: 300);
+        now.difference(_lastDown!) <= window;
     if (isDouble) {
+      _suppressTimer?.cancel();
       _suppressReact = emoji;
       (widget.onChoose ?? widget.onReact)(emoji);
       _lastEmoji = null;
       _lastDown = null;
+      _suppressTimer = Timer(window, () {
+        if (mounted && _suppressReact == emoji) _suppressReact = null;
+      });
     } else {
       _lastEmoji = emoji;
       _lastDown = now;
@@ -203,6 +227,7 @@ class _SgReactionBarState extends State<SgReactionBar> {
 
   void _handleTap(String emoji) {
     if (_suppressReact == emoji) {
+      _suppressTimer?.cancel();
       _suppressReact = null;
       return;
     }
@@ -227,8 +252,8 @@ class _SgReactionBarState extends State<SgReactionBar> {
               child: AnimatedContainer(
                 duration: SgTokens.motion.micro,
                 curve: Curves.easeOut,
-                width: SgTokens.target.min - SgTokens.space[1],
-                height: SgTokens.target.min - SgTokens.space[1],
+                width: SgTokens.component.reactionVisual,
+                height: SgTokens.component.reactionVisual,
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
                   color: pressed
@@ -243,7 +268,7 @@ class _SgReactionBarState extends State<SgReactionBar> {
                         : chosen
                         ? theme.accentFill
                         : Colors.transparent,
-                    width: 2,
+                    width: SgTokens.component.focusRingWidth,
                   ),
                 ),
                 child: Text(
@@ -349,7 +374,10 @@ class SgComposer extends StatefulWidget {
     this.onQuickActionsReordered,
     this.maxLines = 6,
     this.autofocus = false,
-  }) : assert(maxLines >= 1 && maxLines <= 6, 'The composer grows to six lines'),
+  }) : assert(
+         maxLines >= 1 && maxLines <= 6,
+         'The composer grows to six lines',
+       ),
        assert(
          variant != SgComposerVariant.voice ||
              (onRecord != null && recordLabel != null),
@@ -441,7 +469,7 @@ class _SgComposerState extends State<SgComposer> {
     if (_actions.isEmpty) return const SizedBox.shrink();
     return SizedBox(
       key: const ValueKey('sg-composer-quick-actions'),
-      height: SgTokens.target.min,
+      height: SgTokens.component.composerQuickActionHeight,
       child: ReorderableListView.builder(
         scrollDirection: Axis.horizontal,
         buildDefaultDragHandles: false,
@@ -481,88 +509,90 @@ class _SgComposerState extends State<SgComposer> {
         borderRadius: radius,
         child: DecoratedBox(
           key: const ValueKey('sg-composer-context'),
-          decoration: BoxDecoration(color: theme.s1),
-          child: IntrinsicHeight(
-            child: Row(
-              children: [
-                SizedBox(
-                  width: 3,
-                  child: ColoredBox(color: theme.accentFill),
-                ),
-                Expanded(
-                  child: Padding(
-                    padding: EdgeInsets.symmetric(
-                      horizontal: SgTokens.space[2],
-                      vertical: SgTokens.space[1],
-                    ),
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        if (widget.contextLabel != null &&
-                            widget.contextLabel!.isNotEmpty)
-                          SgBidiText(
-                            widget.contextLabel!,
-                            style: textTheme.labelSmall?.copyWith(
-                              color: theme.accentFill,
-                              fontWeight: FontWeight.w600,
-                            ),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
+          decoration: BoxDecoration(
+            color: theme.s1,
+            border: BorderDirectional(
+              start: BorderSide(
+                color: theme.accentFill,
+                width: SgTokens.component.composerContextBar,
+              ),
+            ),
+          ),
+          child: Row(
+            children: [
+              Expanded(
+                child: Padding(
+                  padding: EdgeInsets.symmetric(
+                    horizontal: SgTokens.space[2],
+                    vertical: SgTokens.space[1],
+                  ),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      if (widget.contextLabel != null &&
+                          widget.contextLabel!.isNotEmpty)
+                        SgBidiText(
+                          widget.contextLabel!,
+                          style: textTheme.labelSmall?.copyWith(
+                            color: theme.accentFill,
+                            fontWeight: FontWeight.w600,
                           ),
-                        if (widget.contextText != null &&
-                            widget.contextText!.isNotEmpty)
-                          SgBidiText(
-                            widget.contextText!,
-                            style: textTheme.bodySmall?.copyWith(
-                              color: theme.text2,
-                            ),
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      if (widget.contextText != null &&
+                          widget.contextText!.isNotEmpty)
+                        SgBidiText(
+                          widget.contextText!,
+                          style: textTheme.bodySmall?.copyWith(
+                            color: theme.text2,
                           ),
-                      ],
-                    ),
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                    ],
                   ),
                 ),
-                if (widget.onCancel != null)
-                  SgPressable(
-                    onTap: widget.onCancel,
-                    semanticLabel: widget.cancelLabel,
-                    borderRadius: BorderRadius.circular(SgTokens.target.min),
-                    builder: (context, state) {
-                      final focused = state == SgPressableState.focused;
-                      return SizedBox.square(
-                        dimension: SgTokens.target.min,
-                        child: Center(
-                          child: DecoratedBox(
-                            key: focused ? const ValueKey('sg-focus-ring') : null,
-                            decoration: BoxDecoration(
-                              shape: BoxShape.circle,
-                              border: focused
-                                  ? Border.all(
-                                      color: theme.accentFill,
-                                      width: 2,
-                                    )
-                                  : null,
-                            ),
-                            child: SizedBox.square(
-                              dimension: SgTokens.space[6],
-                              child: Center(
-                                child: Text(
-                                  '×',
-                                  style: textTheme.titleLarge?.copyWith(
-                                    color: theme.text2,
-                                  ),
+              ),
+              if (widget.onCancel != null)
+                SgPressable(
+                  onTap: widget.onCancel,
+                  semanticLabel: widget.cancelLabel,
+                  borderRadius: BorderRadius.circular(SgTokens.target.min),
+                  builder: (context, state) {
+                    final focused = state == SgPressableState.focused;
+                    return SizedBox.square(
+                      dimension: SgTokens.target.min,
+                      child: Center(
+                        child: DecoratedBox(
+                          key: focused ? const ValueKey('sg-focus-ring') : null,
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            border: focused
+                                ? Border.all(
+                                    color: theme.accentFill,
+                                    width: SgTokens.component.focusRingWidth,
+                                  )
+                                : null,
+                          ),
+                          child: SizedBox.square(
+                            dimension: SgTokens.space[6],
+                            child: Center(
+                              child: Text(
+                                '×',
+                                style: textTheme.titleLarge?.copyWith(
+                                  color: theme.text2,
                                 ),
                               ),
                             ),
                           ),
                         ),
-                      );
-                    },
-                  ),
-              ],
-            ),
+                      ),
+                    );
+                  },
+                ),
+            ],
           ),
         ),
       ),
@@ -572,9 +602,8 @@ class _SgComposerState extends State<SgComposer> {
   Widget _inputRow() {
     final theme = SgTheme.of(context);
     final radius = BorderRadius.circular(SgTokens.radius['button']!);
-    final textStyle = Theme.of(context).textTheme.bodyMedium?.copyWith(
-      color: theme.text,
-    );
+    final textStyle = Theme.of(context).textTheme.bodyMedium
+        ?.copyWith(color: theme.text);
     final canSend = _controller.text.trim().isNotEmpty;
     final sendIcon = widget.variant == SgComposerVariant.edit
         ? 'pencil-simple'
@@ -608,7 +637,10 @@ class _SgComposerState extends State<SgComposer> {
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: radius,
-          borderSide: BorderSide(color: theme.accentFill, width: 2),
+          borderSide: BorderSide(
+            color: theme.accentFill,
+            width: SgTokens.component.focusRingWidth,
+          ),
         ),
       ),
     );
@@ -625,7 +657,7 @@ class _SgComposerState extends State<SgComposer> {
         return Center(
           child: SizedBox.square(
             key: const ValueKey('sg-composer-send-visual'),
-            dimension: SgTokens.space[8] - SgTokens.space[0],
+            dimension: SgTokens.component.composerSendVisual,
             child: DecoratedBox(
               decoration: BoxDecoration(
                 gradient: LinearGradient(colors: SgTokens.brand.dawnGradient),
@@ -652,7 +684,7 @@ class _SgComposerState extends State<SgComposer> {
                             shape: BoxShape.circle,
                             border: Border.all(
                               color: theme.accentInk,
-                              width: 2,
+                              width: SgTokens.component.focusRingWidth,
                             ),
                           ),
                         ),
@@ -682,8 +714,7 @@ class _SgComposerState extends State<SgComposer> {
       children: [
         Expanded(child: field),
         SizedBox(width: SgTokens.space[0]),
-        ?attach,
-        if (attach != null) SizedBox(width: SgTokens.space[0]),
+        if (attach != null) ...[attach, SizedBox(width: SgTokens.space[0])],
         sendButton,
       ],
     );
@@ -707,9 +738,8 @@ class _SgComposerState extends State<SgComposer> {
         Expanded(
           child: SgBidiText(
             widget.hintText ?? widget.recordLabel!,
-            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-              color: theme.text2,
-            ),
+            style: Theme.of(context).textTheme.bodyMedium
+                ?.copyWith(color: theme.text2),
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
             direction: Directionality.of(context),
@@ -838,7 +868,10 @@ class _SgTopAppBarState extends State<SgTopAppBar> {
     if (widget.variant != SgTopAppBarVariant.large) return 0;
     final controller = widget.controller;
     if (controller == null || !controller.hasClients) return 0;
-    return (controller.offset / 48).clamp(0.0, 1.0);
+    return (controller.offset / SgTokens.component.topBarCollapseRange).clamp(
+      0.0,
+      1.0,
+    );
   }
 
   @override
@@ -851,21 +884,20 @@ class _SgTopAppBarState extends State<SgTopAppBar> {
     final foreground = isVault ? theme.onVault : theme.text;
     final background = isVault ? theme.vault : theme.s1;
     final progress = _collapseProgress;
-    final collapsedBase = SgTokens.space[9];
-    final expandedBase = SgTokens.space[9] + SgTokens.space[8];
+    final collapsedBase = SgTokens.component.topBarHeight;
+    final expandedBase = SgTokens.component.topBarLargeHeight;
     final animatedBase = isLarge
         ? expandedBase - (expandedBase - collapsedBase) * progress
         : collapsedBase;
     final textScaler = MediaQuery.textScalerOf(context);
     final titleLarge = isLarge && progress < 0.5;
-    final titleStyle = (titleLarge
-            ? textTheme.headlineSmall
-            : textTheme.titleSmall)
-        ?.copyWith(color: foreground, fontWeight: FontWeight.w600);
+    final titleStyle =
+        (titleLarge ? textTheme.headlineSmall : textTheme.titleSmall)?.copyWith(
+          color: foreground,
+          fontWeight: FontWeight.w600,
+        );
     final subtitleStyle = textTheme.bodySmall?.copyWith(
-      color: isVault
-          ? theme.onVault.withValues(alpha: 0.82)
-          : theme.text2,
+      color: isVault ? theme.onVault.withValues(alpha: 0.82) : theme.text2,
     );
     final titleLine = textScaler.scale(
       (titleStyle?.fontSize ?? 0) * (titleStyle?.height ?? 1.2),
@@ -913,7 +945,7 @@ class _SgTopAppBarState extends State<SgTopAppBar> {
                           shape: BoxShape.circle,
                           border: Border.all(
                             color: isVault ? theme.onVault : theme.accentFill,
-                            width: 2,
+                            width: SgTokens.component.focusRingWidth,
                           ),
                         ),
                       ),
@@ -966,7 +998,10 @@ class _SgTopAppBarState extends State<SgTopAppBar> {
         widget.leadingWidget ??
         (widget.leadingAction == null
             ? null
-            : actionButton(widget.leadingAction!, keyName: 'sg-top-bar-leading'));
+            : actionButton(
+                widget.leadingAction!,
+                keyName: 'sg-top-bar-leading',
+              ));
     return Container(
       key: const ValueKey('sg-top-app-bar'),
       height: barHeight,
@@ -1022,8 +1057,8 @@ class _SgNavIndicator extends StatelessWidget {
     final theme = SgTheme.of(context);
     return Container(
       key: selected ? indicatorKey : null,
-      width: SgTokens.target.comfortable,
-      height: SgTokens.space[6] + SgTokens.space[0],
+      width: SgTokens.component.navIndicatorWidth,
+      height: SgTokens.component.navIndicatorHeight,
       alignment: Alignment.center,
       decoration: BoxDecoration(
         color: selected
@@ -1068,7 +1103,9 @@ class SgBottomNavigation extends StatelessWidget {
     final labelStyle = Theme.of(context).textTheme.labelSmall;
     final bar = ConstrainedBox(
       key: const ValueKey('sg-bottom-navigation'),
-      constraints: BoxConstraints(minHeight: SgTokens.space[10]),
+      constraints: BoxConstraints(
+        minHeight: SgTokens.component.bottomNavHeight,
+      ),
       child: DecoratedBox(
         decoration: BoxDecoration(
           color: theme.s1,
@@ -1077,71 +1114,75 @@ class SgBottomNavigation extends StatelessWidget {
         child: Padding(
           padding: EdgeInsets.symmetric(vertical: SgTokens.space[1]),
           child: Row(
-        children: [
-          for (var i = 0; i < destinations.length; i++)
-            Expanded(
-              child: SgPressable(
-                key: ValueKey('sg-nav-destination-$i'),
-                onTap: () => onSelected(i),
-                minHeight: SgTokens.space[10] - SgTokens.space[1] * 2,
-                semanticLabel: destinations[i].label,
-                semanticSelected: i == currentIndex,
-                borderRadius: BorderRadius.circular(SgTokens.radius['button']!),
-                builder: (context, state) {
-                  final selected = i == currentIndex;
-                  final focused = state == SgPressableState.focused;
-                  final content = Column(
-                    mainAxisSize: MainAxisSize.min,
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      _SgNavIndicator(
-                        icon: destinations[i].icon,
-                        selected: selected,
-                        foreground: theme.text2,
-                        indicatorKey: ValueKey('sg-bottom-nav-pill-$i'),
-                      ),
-                      SizedBox(height: SgTokens.space[0]),
-                      SgBidiText(
-                        destinations[i].label,
-                        style: labelStyle?.copyWith(
-                          color: selected ? theme.text : theme.text2,
-                          fontWeight: selected
-                              ? FontWeight.w600
-                              : FontWeight.w500,
-                        ),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        direction: Directionality.of(context),
-                      ),
-                    ],
-                  );
-                  if (!focused) return content;
-                  return Stack(
-                    alignment: Alignment.center,
-                    children: [
-                      content,
-                      Positioned.fill(
-                        child: IgnorePointer(
-                          child: DecoratedBox(
-                            key: const ValueKey('sg-focus-ring'),
-                            decoration: BoxDecoration(
-                              borderRadius: BorderRadius.circular(
-                                SgTokens.radius['button']!,
-                              ),
-                              border: Border.all(
-                                color: theme.accentFill,
-                                width: 2,
+            children: [
+              for (var i = 0; i < destinations.length; i++)
+                Expanded(
+                  child: SgPressable(
+                    key: ValueKey('sg-nav-destination-$i'),
+                    onTap: () => onSelected(i),
+                    minHeight:
+                        SgTokens.component.bottomNavHeight -
+                        SgTokens.space[1] * 2,
+                    semanticLabel: destinations[i].label,
+                    semanticSelected: i == currentIndex,
+                    borderRadius: BorderRadius.circular(
+                      SgTokens.radius['button']!,
+                    ),
+                    builder: (context, state) {
+                      final selected = i == currentIndex;
+                      final focused = state == SgPressableState.focused;
+                      final content = Column(
+                        mainAxisSize: MainAxisSize.min,
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          _SgNavIndicator(
+                            icon: destinations[i].icon,
+                            selected: selected,
+                            foreground: theme.text2,
+                            indicatorKey: ValueKey('sg-bottom-nav-pill-$i'),
+                          ),
+                          SizedBox(height: SgTokens.space[0]),
+                          SgBidiText(
+                            destinations[i].label,
+                            style: labelStyle?.copyWith(
+                              color: selected ? theme.text : theme.text2,
+                              fontWeight: selected
+                                  ? FontWeight.w600
+                                  : FontWeight.w500,
+                            ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            direction: Directionality.of(context),
+                          ),
+                        ],
+                      );
+                      if (!focused) return content;
+                      return Stack(
+                        alignment: Alignment.center,
+                        children: [
+                          content,
+                          Positioned.fill(
+                            child: IgnorePointer(
+                              child: DecoratedBox(
+                                key: const ValueKey('sg-focus-ring'),
+                                decoration: BoxDecoration(
+                                  borderRadius: BorderRadius.circular(
+                                    SgTokens.radius['button']!,
+                                  ),
+                                  border: Border.all(
+                                    color: theme.accentFill,
+                                    width: SgTokens.component.focusRingWidth,
+                                  ),
+                                ),
                               ),
                             ),
                           ),
-                        ),
-                      ),
-                    ],
-                  );
-                },
-              ),
-            ),
-        ],
+                        ],
+                      );
+                    },
+                  ),
+                ),
+            ],
           ),
         ),
       ),
@@ -1180,17 +1221,15 @@ class SgNavigationRail extends StatelessWidget {
     final theme = SgTheme.of(context);
     final labelStyle = Theme.of(context).textTheme.labelSmall;
     final width = expanded
-        ? SgTokens.space[8] + SgTokens.space[5] + SgTokens.space[8]
-        : SgTokens.space[8] + SgTokens.space[5];
+        ? SgTokens.component.navRailExpandedWidth
+        : SgTokens.component.navRailWidth;
     final rail = SizedBox(
       key: const ValueKey('sg-navigation-rail'),
       width: width,
       child: DecoratedBox(
         decoration: BoxDecoration(
           color: theme.s1,
-          border: BorderDirectional(
-            end: BorderSide(color: theme.line),
-          ),
+          border: BorderDirectional(end: BorderSide(color: theme.line)),
         ),
         child: Padding(
           padding: EdgeInsets.symmetric(
@@ -1201,89 +1240,92 @@ class SgNavigationRail extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
-          for (var i = 0; i < destinations.length; i++)
-            Padding(
-              padding: EdgeInsets.symmetric(vertical: SgTokens.space[0]),
-              child: SizedBox(
-                width: expanded
-                    ? width - SgTokens.space[1] * 2
-                    : SgTokens.target.comfortable,
-                child: SgPressable(
-                  key: ValueKey('sg-rail-destination-$i'),
-                  onTap: () => onSelected(i),
-                  minHeight: SgTokens.target.comfortable,
-                  semanticLabel: destinations[i].label,
-                  semanticSelected: i == currentIndex,
-                  borderRadius: BorderRadius.circular(
-                    SgTokens.radius['button']!,
+              for (var i = 0; i < destinations.length; i++)
+                Padding(
+                  padding: EdgeInsets.symmetric(vertical: SgTokens.space[0]),
+                  child: SizedBox(
+                    width: expanded
+                        ? width - SgTokens.space[1] * 2
+                        : SgTokens.target.comfortable,
+                    child: SgPressable(
+                      key: ValueKey('sg-rail-destination-$i'),
+                      onTap: () => onSelected(i),
+                      minHeight: SgTokens.target.comfortable,
+                      semanticLabel: destinations[i].label,
+                      semanticSelected: i == currentIndex,
+                      borderRadius: BorderRadius.circular(
+                        SgTokens.radius['button']!,
+                      ),
+                      builder: (context, state) {
+                        final selected = i == currentIndex;
+                        final focused = state == SgPressableState.focused;
+                        final content = Row(
+                          mainAxisSize: expanded
+                              ? MainAxisSize.max
+                              : MainAxisSize.min,
+                          mainAxisAlignment: expanded
+                              ? MainAxisAlignment.start
+                              : MainAxisAlignment.center,
+                          children: [
+                            _SgNavIndicator(
+                              icon: destinations[i].icon,
+                              selected: selected,
+                              foreground: theme.text2,
+                              indicatorKey: ValueKey('sg-rail-pill-$i'),
+                            ),
+                            if (expanded) ...[
+                              SizedBox(width: SgTokens.space[1]),
+                              Expanded(
+                                child: SgBidiText(
+                                  destinations[i].label,
+                                  style: labelStyle?.copyWith(
+                                    color: selected ? theme.text : theme.text2,
+                                    fontWeight: selected
+                                        ? FontWeight.w600
+                                        : FontWeight.w500,
+                                  ),
+                                  maxLines: 2,
+                                  overflow: TextOverflow.ellipsis,
+                                  direction: Directionality.of(context),
+                                ),
+                              ),
+                            ],
+                          ],
+                        );
+                        final child = !expanded
+                            ? Tooltip(
+                                message: destinations[i].label,
+                                child: content,
+                              )
+                            : content;
+                        if (!focused) return child;
+                        return Stack(
+                          alignment: Alignment.center,
+                          children: [
+                            child,
+                            Positioned.fill(
+                              child: IgnorePointer(
+                                child: DecoratedBox(
+                                  key: const ValueKey('sg-focus-ring'),
+                                  decoration: BoxDecoration(
+                                    borderRadius: BorderRadius.circular(
+                                      SgTokens.radius['button']!,
+                                    ),
+                                    border: Border.all(
+                                      color: theme.accentFill,
+                                      width: SgTokens.component.focusRingWidth,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ],
+                        );
+                      },
+                    ),
                   ),
-                  builder: (context, state) {
-                    final selected = i == currentIndex;
-                    final focused = state == SgPressableState.focused;
-                    final content = Row(
-                      mainAxisSize: expanded
-                          ? MainAxisSize.max
-                          : MainAxisSize.min,
-                      mainAxisAlignment: expanded
-                          ? MainAxisAlignment.start
-                          : MainAxisAlignment.center,
-                      children: [
-                        _SgNavIndicator(
-                          icon: destinations[i].icon,
-                          selected: selected,
-                          foreground: theme.text2,
-                          indicatorKey: ValueKey('sg-rail-pill-$i'),
-                        ),
-                        if (expanded) ...[
-                          SizedBox(width: SgTokens.space[1]),
-                          Expanded(
-                            child: SgBidiText(
-                              destinations[i].label,
-                              style: labelStyle?.copyWith(
-                                color: selected ? theme.text : theme.text2,
-                                fontWeight: selected
-                                    ? FontWeight.w600
-                                    : FontWeight.w500,
-                              ),
-                              maxLines: 2,
-                              overflow: TextOverflow.ellipsis,
-                              direction: Directionality.of(context),
-                            ),
-                          ),
-                        ],
-                      ],
-                    );
-                    final child = !expanded
-                        ? Tooltip(message: destinations[i].label, child: content)
-                        : content;
-                    if (!focused) return child;
-                    return Stack(
-                      alignment: Alignment.center,
-                      children: [
-                        child,
-                        Positioned.fill(
-                          child: IgnorePointer(
-                            child: DecoratedBox(
-                              key: const ValueKey('sg-focus-ring'),
-                              decoration: BoxDecoration(
-                                borderRadius: BorderRadius.circular(
-                                  SgTokens.radius['button']!,
-                                ),
-                                border: Border.all(
-                                  color: theme.accentFill,
-                                  width: 2,
-                                ),
-                              ),
-                            ),
-                          ),
-                        ),
-                      ],
-                    );
-                  },
                 ),
-              ),
-            ),
-        ],
+            ],
           ),
         ),
       ),

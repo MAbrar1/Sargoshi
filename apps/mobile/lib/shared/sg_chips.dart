@@ -65,9 +65,10 @@ class SgChip extends StatelessWidget {
     final scaledLine = textScaler.scale(
       (textStyle?.fontSize ?? 0) * (textStyle?.height ?? 1.2),
     );
-    final chipHeight = scaledLine + SgTokens.space[1] > SgTokens.space[6]
+    final chipHeight =
+        scaledLine + SgTokens.space[1] > SgTokens.component.chipHeight
         ? scaledLine + SgTokens.space[1]
-        : SgTokens.space[6];
+        : SgTokens.component.chipHeight;
     final onTap = switch (variant) {
       SgChipVariant.filter =>
         onSelected == null ? null : () => onSelected!(!selected),
@@ -94,7 +95,9 @@ class SgChip extends StatelessWidget {
             : fill;
         final border = Border.all(
           color: focused ? ringColor : (isSelected ? selectedFill : theme.line),
-          width: focused ? 2 : 1,
+          width: focused
+              ? SgTokens.component.focusRingWidth
+              : SgTokens.component.controlBorderWidth,
         );
         return Center(
           child: SizedBox(
@@ -115,7 +118,7 @@ class SgChip extends StatelessWidget {
                     if (icon != null) ...[
                       SgIcon(
                         icon!,
-                        size: SgTokens.space[3] + SgTokens.space[0],
+                        size: SgTokens.component.chipIcon,
                         color: foreground,
                       ),
                       SizedBox(width: SgTokens.space[1]),
@@ -186,7 +189,7 @@ class SgSegmentedControl<T> extends StatelessWidget {
     final scaledLine = textScaler.scale(
       (labelStyle?.fontSize ?? 0) * (labelStyle?.height ?? 1.2),
     );
-    final baseSegmentHeight = SgTokens.space[6] + SgTokens.space[0];
+    final baseSegmentHeight = SgTokens.component.segmentHeight;
     final segmentHeight = scaledLine + SgTokens.space[1] > baseSegmentHeight
         ? scaledLine + SgTokens.space[1]
         : baseSegmentHeight;
@@ -202,8 +205,8 @@ class SgSegmentedControl<T> extends StatelessWidget {
           alignment: Alignment.center,
           children: [
             Positioned.fill(
-              top: SgTokens.space[1] - 2,
-              bottom: SgTokens.space[1] - 2,
+              top: (outerHeight - segmentHeight) / 2,
+              bottom: (outerHeight - segmentHeight) / 2,
               child: DecoratedBox(
                 decoration: BoxDecoration(
                   color: theme.s1,
@@ -258,7 +261,7 @@ class SgSegmentedControl<T> extends StatelessWidget {
                                       color: selected
                                           ? theme.accentInk
                                           : theme.accentFill,
-                                      width: 2,
+                                      width: SgTokens.component.focusRingWidth,
                                     )
                                   : null,
                             ),
@@ -271,7 +274,7 @@ class SgSegmentedControl<T> extends StatelessWidget {
                                 if (options[i].icon != null) ...[
                                   SgIcon(
                                     options[i].icon!,
-                                    size: SgTokens.space[3] + SgTokens.space[0],
+                                    size: SgTokens.component.chipIcon,
                                     color: foreground,
                                   ),
                                   SizedBox(width: SgTokens.space[1]),

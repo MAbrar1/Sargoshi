@@ -101,6 +101,170 @@ class SgFontScaleTokens {
   final double max;
 }
 
+class SgComponentTokens {
+  const SgComponentTokens({
+    required this.avatarSizes,
+    required this.avatarPaddingFactor,
+    required this.avatarFontFactor,
+    required this.badgeHeight,
+    required this.badgeDot,
+    required this.listTileOneLine,
+    required this.listTileTwoLine,
+    required this.listTileThreeLine,
+    required this.listTileLeading,
+    required this.cardAlertEdge,
+    required this.ruleBadgeIcon,
+    required this.reactionVisual,
+    required this.reactionDoubleTapMs,
+    required this.bubblePaddingX,
+    required this.bubblePaddingY,
+    required this.bubbleMaxWidth,
+    required this.bubbleOutgoingFraction,
+    required this.bubbleWhisperFraction,
+    required this.bubbleWhisperOpacity,
+    required this.bubbleIcon,
+    required this.composerContextBar,
+    required this.composerSendVisual,
+    required this.composerQuickActionHeight,
+    required this.topBarHeight,
+    required this.topBarLargeHeight,
+    required this.topBarCollapseRange,
+    required this.bottomNavHeight,
+    required this.navIndicatorWidth,
+    required this.navIndicatorHeight,
+    required this.navRailWidth,
+    required this.navRailExpandedWidth,
+    required this.textFieldSearchHeight,
+    required this.controlBorderWidth,
+    required this.controlStrongBorderWidth,
+    required this.controlSelectedBorderWidth,
+    required this.focusRingWidth,
+    required this.toggleWidth,
+    required this.toggleHeight,
+    required this.toggleThumb,
+    required this.togglePadding,
+    required this.sliderTrackHeight,
+    required this.sliderThumb,
+    required this.sliderOverlay,
+    required this.checkboxSize,
+    required this.checkStroke,
+    required this.buttonLoadingSize,
+    required this.loadingStroke,
+    required this.fabShadowBlur,
+    required this.fabShadowOffsetY,
+    required this.chipHeight,
+    required this.chipIcon,
+    required this.segmentHeight,
+    required this.sheetHandleWidth,
+    required this.sheetHandleHeight,
+    required this.sheetMaxHeightFraction,
+    required this.dialogMaxWidth,
+    required this.snackbarDurationMs,
+    required this.alertCardCompactHeight,
+    required this.alertCardTallHeight,
+    required this.alertIcon,
+    required this.pinKey,
+    required this.pinGap,
+    required this.statRingSmall,
+    required this.statRingLarge,
+    required this.statRingStrokeMin,
+    required this.statRingStrokeMax,
+    required this.progressThin,
+    required this.progressThick,
+    required this.progressRingSize,
+    required this.skeletonListRowHeight,
+    required this.skeletonCardHeight,
+    required this.skeletonLineHeight,
+    required this.skeletonLineShortWidth,
+    required this.skeletonCircle,
+    required this.skeletonDelayMs,
+    required this.emptyIconMin,
+    required this.emptyIconMax,
+    required this.emptyIconDefault,
+    required this.errorCardMaxWidth,
+  });
+
+  final List<double> avatarSizes;
+  final double avatarPaddingFactor;
+  final double avatarFontFactor;
+  final double badgeHeight;
+  final double badgeDot;
+  final double listTileOneLine;
+  final double listTileTwoLine;
+  final double listTileThreeLine;
+  final double listTileLeading;
+  final double cardAlertEdge;
+  final double ruleBadgeIcon;
+  final double reactionVisual;
+  final double reactionDoubleTapMs;
+  final double bubblePaddingX;
+  final double bubblePaddingY;
+  final double bubbleMaxWidth;
+  final double bubbleOutgoingFraction;
+  final double bubbleWhisperFraction;
+  final double bubbleWhisperOpacity;
+  final double bubbleIcon;
+  final double composerContextBar;
+  final double composerSendVisual;
+  final double composerQuickActionHeight;
+  final double topBarHeight;
+  final double topBarLargeHeight;
+  final double topBarCollapseRange;
+  final double bottomNavHeight;
+  final double navIndicatorWidth;
+  final double navIndicatorHeight;
+  final double navRailWidth;
+  final double navRailExpandedWidth;
+  final double textFieldSearchHeight;
+  final double controlBorderWidth;
+  final double controlStrongBorderWidth;
+  final double controlSelectedBorderWidth;
+  final double focusRingWidth;
+  final double toggleWidth;
+  final double toggleHeight;
+  final double toggleThumb;
+  final double togglePadding;
+  final double sliderTrackHeight;
+  final double sliderThumb;
+  final double sliderOverlay;
+  final double checkboxSize;
+  final double checkStroke;
+  final double buttonLoadingSize;
+  final double loadingStroke;
+  final double fabShadowBlur;
+  final double fabShadowOffsetY;
+  final double chipHeight;
+  final double chipIcon;
+  final double segmentHeight;
+  final double sheetHandleWidth;
+  final double sheetHandleHeight;
+  final double sheetMaxHeightFraction;
+  final double dialogMaxWidth;
+  final double snackbarDurationMs;
+  final double alertCardCompactHeight;
+  final double alertCardTallHeight;
+  final double alertIcon;
+  final double pinKey;
+  final double pinGap;
+  final double statRingSmall;
+  final double statRingLarge;
+  final double statRingStrokeMin;
+  final double statRingStrokeMax;
+  final double progressThin;
+  final double progressThick;
+  final double progressRingSize;
+  final double skeletonListRowHeight;
+  final double skeletonCardHeight;
+  final double skeletonLineHeight;
+  final double skeletonLineShortWidth;
+  final double skeletonCircle;
+  final double skeletonDelayMs;
+  final double emptyIconMin;
+  final double emptyIconMax;
+  final double emptyIconDefault;
+  final double errorCardMaxWidth;
+}
+
 abstract final class SgTokens {
   static const String version = '6.0';
   static const SgBrandTokens brand = SgBrandTokens(
@@ -713,4 +877,86 @@ abstract final class SgTokens {
 
   static const SgTargetTokens target = SgTargetTokens(min: 48.0, comfortable: 56.0);
   static const SgFontScaleTokens fontScale = SgFontScaleTokens(min: 0.85, max: 2.0);
+
+  static const SgComponentTokens component = SgComponentTokens(
+    avatarSizes: <double>[24.0, 32.0, 38.0, 48.0, 64.0, 96.0],
+    avatarPaddingFactor: 0.14,
+    avatarFontFactor: 0.36,
+    badgeHeight: 22.0,
+    badgeDot: 10.0,
+    listTileOneLine: 56.0,
+    listTileTwoLine: 72.0,
+    listTileThreeLine: 88.0,
+    listTileLeading: 40.0,
+    cardAlertEdge: 5.0,
+    ruleBadgeIcon: 15.0,
+    reactionVisual: 44.0,
+    reactionDoubleTapMs: 300.0,
+    bubblePaddingX: 14.0,
+    bubblePaddingY: 10.0,
+    bubbleMaxWidth: 560.0,
+    bubbleOutgoingFraction: 0.78,
+    bubbleWhisperFraction: 0.6,
+    bubbleWhisperOpacity: 0.78,
+    bubbleIcon: 15.0,
+    composerContextBar: 3.0,
+    composerSendVisual: 44.0,
+    composerQuickActionHeight: 48.0,
+    topBarHeight: 64.0,
+    topBarLargeHeight: 112.0,
+    topBarCollapseRange: 48.0,
+    bottomNavHeight: 80.0,
+    navIndicatorWidth: 56.0,
+    navIndicatorHeight: 36.0,
+    navRailWidth: 72.0,
+    navRailExpandedWidth: 120.0,
+    textFieldSearchHeight: 44.0,
+    controlBorderWidth: 1.0,
+    controlStrongBorderWidth: 1.5,
+    controlSelectedBorderWidth: 2.0,
+    focusRingWidth: 2.0,
+    toggleWidth: 46.0,
+    toggleHeight: 26.0,
+    toggleThumb: 20.0,
+    togglePadding: 3.0,
+    sliderTrackHeight: 4.0,
+    sliderThumb: 20.0,
+    sliderOverlay: 24.0,
+    checkboxSize: 24.0,
+    checkStroke: 2.5,
+    buttonLoadingSize: 16.0,
+    loadingStroke: 2.0,
+    fabShadowBlur: 20.0,
+    fabShadowOffsetY: 2.0,
+    chipHeight: 32.0,
+    chipIcon: 20.0,
+    segmentHeight: 36.0,
+    sheetHandleWidth: 36.0,
+    sheetHandleHeight: 4.0,
+    sheetMaxHeightFraction: 0.92,
+    dialogMaxWidth: 360.0,
+    snackbarDurationMs: 5000.0,
+    alertCardCompactHeight: 84.0,
+    alertCardTallHeight: 118.0,
+    alertIcon: 24.0,
+    pinKey: 52.0,
+    pinGap: 12.0,
+    statRingSmall: 80.0,
+    statRingLarge: 92.0,
+    statRingStrokeMin: 9.0,
+    statRingStrokeMax: 10.0,
+    progressThin: 4.0,
+    progressThick: 10.0,
+    progressRingSize: 48.0,
+    skeletonListRowHeight: 72.0,
+    skeletonCardHeight: 84.0,
+    skeletonLineHeight: 12.0,
+    skeletonLineShortWidth: 64.0,
+    skeletonCircle: 40.0,
+    skeletonDelayMs: 400.0,
+    emptyIconMin: 64.0,
+    emptyIconMax: 96.0,
+    emptyIconDefault: 80.0,
+    errorCardMaxWidth: 480.0,
+  );
 }

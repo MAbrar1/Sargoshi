@@ -65,7 +65,9 @@ Enforced by `node tools/check-tree.mjs` (reads `tools/tree-spec.json`). A path m
 | `apps/mobile/lib/core/tiers` | dir | P01 | Device tier detection T1 to T3 and the single tier provider with persisted override |
 | `apps/mobile/lib/core/bidi` | dir | P01 | Bidirectional text isolation, direction, RTL mirroring helpers and Urdu type roles |
 | `apps/mobile/lib/core/l10n` | dir | P01 | App language and number style settings, locale resolution and Riverpod providers |
-| `apps/mobile/lib/shared` | dir | P01 | Shared components: CMP-01 to CMP-11 in sg_pressable, sg_buttons, sg_chips, sg_inputs; CMP-12 to CMP-15 and CMP-17 in sg_identity; CMP-16 and CMP-18 to CMP-22 in sg_messaging; plus SgIcon, SgLogo, SgBidiText and scaffolds |
+| `apps/mobile/lib/core/errors` | dir | P01 | Typed SgAppError and SgResult plus the UI, native and FFI error mapper for PRF-08 |
+| `apps/mobile/lib/core/logging` | dir | P01 | Redacting SgLog records typed error codes and kinds without user content |
+| `apps/mobile/lib/shared` | dir | P01 | Shared components: CMP-01 to CMP-11 in sg_pressable, sg_buttons, sg_chips, sg_inputs; CMP-12 to CMP-15 and CMP-17 in sg_identity; CMP-16 and CMP-18 to CMP-22 in sg_messaging; CMP-23 to CMP-27 in sg_feedback; CMP-28 to CMP-32 in sg_indicators; CMP-43 and PRF-08 in sg_error_boundary; plus SgIcon, SgLogo, SgBidiText and scaffolds |
 | `apps/mobile/lib/shared/generated` | dir | P01 | Generated icon table `sargoshi_icons.g.dart` (from docs/spec-data/icons.csv) |
 | `apps/mobile/lib/l10n` | dir | P01 | app_en.arb, app_ur.arb; generated/ holds the gen-l10n Dart classes from l10n.yaml |
 | `apps/mobile/lib/features` | dir | P06 | One folder per feature: presentation/ application/ domain/ |

@@ -17,5 +17,9 @@
   "numberOptionEasternArabic": "مشرقی عربی",
   "groupLanguageAndRegion": "زبان اور خطہ",
   "groupMediaAndStorage": "میڈیا اور اسٹوریج",
-  "upgradeButtonLabel": "اپ گریڈ"
+  "upgradeButtonLabel": "اپ گریڈ",
+  "actionRetry": "دوبارہ کوشش کریں",
+  "actionReport": "رپورٹ کریں",
+  "errorBoundaryTitle": "کچھ غلط ہو گیا",
+  "errorBoundaryMessage": "یہ حصہ لوڈ نہیں ہو سکا۔ آپ کا باقی ڈیٹا محفوظ ہے۔ دوبارہ کوشش کریں یا مسئلہ رپورٹ کریں۔"
 }
