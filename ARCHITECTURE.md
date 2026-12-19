@@ -61,6 +61,8 @@ Enforced by `node tools/check-tree.mjs` (reads `tools/tree-spec.json`). A path m
 | `apps/mobile/lib/app` | dir | P01 | App widget, router, bootstrap, global providers |
 | `apps/mobile/lib/core` | dir | P01 | Cross-cutting: theme, adaptive, tiers, bidi, logging, errors |
 | `apps/mobile/lib/core/theme` | dir | P01 | Themes; generated/ holds sargoshi_tokens.g.dart |
+| `apps/mobile/lib/core/adaptive` | dir | P01 | Window classes, pane scaffold, foldable postures and Lite UI profile/setting STG-06 |
+| `apps/mobile/lib/core/tiers` | dir | P01 | Device tier detection T1 to T3 and the single tier provider with persisted override |
 | `apps/mobile/lib/shared` | dir | P01 | The 32 shared components, SgIcon, SgLogo, scaffolds |
 | `apps/mobile/lib/shared/generated` | dir | P01 | Generated icon table `sargoshi_icons.g.dart` (from docs/spec-data/icons.csv) |
 | `apps/mobile/lib/l10n` | dir | P01 | app_en.arb, app_ur.arb and generated localisations |

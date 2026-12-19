@@ -1,0 +1,150 @@
+// @summary Platform bridge to the Android host: real device facts and settings over one typed MethodChannel, plus the Riverpod bridge provider.
+// SG:ENG-06 — reads RAM, low-RAM flag, SoC strings, SDK and thermal status from the host once off the UI isolate.
+// SG:STG-06 — reads and writes persisted setting values for Lite UI mode and the tier override.
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+/// Preference keys shared with MainActivity.kt.
+class SgSettingKeys {
+  static const String liteUiMode = 'lite_ui_mode';
+  static const String tierOverride = 'tier_override';
+}
+
+/// Android PowerManager thermal status values 0..6.
+enum SgThermalStatus {
+  none,
+  light,
+  moderate,
+  severe,
+  critical,
+  emergency,
+  shutdown,
+}
+
+/// Real device facts collected once from the Android host.
+class SgDeviceFacts {
+  const SgDeviceFacts({
+    required this.totalRamBytes,
+    required this.isLowRamDevice,
+    required this.socManufacturer,
+    required this.socModel,
+    required this.androidSdkInt,
+    required this.thermalStatus,
+  });
+
+  final int totalRamBytes;
+  final bool isLowRamDevice;
+  final String socManufacturer;
+  final String socModel;
+  final int androidSdkInt;
+  final SgThermalStatus thermalStatus;
+
+  factory SgDeviceFacts.fromMap(Map<Object?, Object?> map) {
+    int readInt(String key) {
+      final value = map[key];
+      if (value is int) return value;
+      throw FormatException(
+        'Device facts field "$key" must be an int, got $value',
+      );
+    }
+
+    bool readBool(String key) {
+      final value = map[key];
+      if (value is bool) return value;
+      throw FormatException(
+        'Device facts field "$key" must be a bool, got $value',
+      );
+    }
+
+    String readString(String key) {
+      final value = map[key];
+      if (value is String) return value;
+      throw FormatException(
+        'Device facts field "$key" must be a String, got $value',
+      );
+    }
+
+    final totalRamBytes = readInt('totalRamBytes');
+    if (totalRamBytes <= 0) {
+      throw const FormatException(
+        'Device facts field "totalRamBytes" must be positive',
+      );
+    }
+    final sdk = readInt('androidSdkInt');
+    if (sdk <= 0) {
+      throw const FormatException(
+        'Device facts field "androidSdkInt" must be positive',
+      );
+    }
+    final thermal = readInt('thermalStatus');
+    if (thermal < 0 || thermal >= SgThermalStatus.values.length) {
+      throw FormatException(
+        'Device facts field "thermalStatus" is out of range: $thermal',
+      );
+    }
+    return SgDeviceFacts(
+      totalRamBytes: totalRamBytes,
+      isLowRamDevice: readBool('isLowRamDevice'),
+      socManufacturer: readString('socManufacturer'),
+      socModel: readString('socModel'),
+      androidSdkInt: sdk,
+      thermalStatus: SgThermalStatus.values[thermal],
+    );
+  }
+}
+
+/// App settings loaded before the first frame. Defaults match the blueprint: Lite UI Auto, no tier override.
+class SgInitialSettings {
+  const SgInitialSettings({this.liteUiMode = 'auto', this.tierOverride = ''});
+
+  final String liteUiMode;
+  final String tierOverride;
+}
+
+final sgInitialSettingsProvider = Provider<SgInitialSettings>(
+  (ref) => const SgInitialSettings(),
+);
+
+/// Typed boundary to the Android host so tests can supply their own implementation only in test code.
+abstract interface class SgPlatformBridge {
+  Future<SgDeviceFacts> readDeviceFacts();
+  Future<String?> readSetting(String key);
+  Future<void> writeSetting(String key, String value);
+}
+
+/// Real MethodChannel bridge. The native side does all disk and system reads, not the Dart UI isolate.
+class MethodChannelSgPlatformBridge implements SgPlatformBridge {
+  const MethodChannelSgPlatformBridge();
+
+  static const MethodChannel _channel = MethodChannel('app.sargoshi/platform');
+
+  @override
+  Future<SgDeviceFacts> readDeviceFacts() async {
+    final raw = await _channel.invokeMapMethod<Object?, Object?>(
+      'readDeviceFacts',
+    );
+    if (raw == null) {
+      throw StateError('The Android host returned no device facts');
+    }
+    return SgDeviceFacts.fromMap(raw);
+  }
+
+  @override
+  Future<String?> readSetting(String key) {
+    return _channel.invokeMethod<String>('readSetting', <String, Object>{
+      'key': key,
+    });
+  }
+
+  @override
+  Future<void> writeSetting(String key, String value) async {
+    await _channel.invokeMethod<void>('writeSetting', <String, Object>{
+      'key': key,
+      'value': value,
+    });
+  }
+}
+
+final sgPlatformBridgeProvider = Provider<SgPlatformBridge>(
+  (ref) => const MethodChannelSgPlatformBridge(),
+);

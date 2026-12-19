@@ -1,7 +1,9 @@
 // @summary Theme engine: resolves 11 surface themes x 12 accents into ThemeData, inherited tokens and animated switching.
 // SG:ENG-04 — ThemeData factory per theme and accent, dynamic colour mapping, high-contrast themes and schedule hook.
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../adaptive/sg_lite_ui.dart';
 import 'generated/sargoshi_tokens.g.dart';
 import 'sg_contrast.dart';
 
@@ -14,7 +16,9 @@ class SgThemeSelection {
 
   @override
   bool operator ==(Object other) =>
-      other is SgThemeSelection && other.themeId == themeId && other.accentId == accentId;
+      other is SgThemeSelection &&
+      other.themeId == themeId &&
+      other.accentId == accentId;
 
   @override
   int get hashCode => Object.hash(themeId, accentId);
@@ -165,11 +169,19 @@ abstract final class SgThemeData {
   }) {
     final tokens = SgTokens.themes[themeId];
     if (tokens == null) {
-      throw ArgumentError.value(themeId, 'themeId', 'Unknown design token theme');
+      throw ArgumentError.value(
+        themeId,
+        'themeId',
+        'Unknown design token theme',
+      );
     }
     final accent = SgTokens.accents[accentId];
     if (accent == null) {
-      throw ArgumentError.value(accentId, 'accentId', 'Unknown design token accent');
+      throw ArgumentError.value(
+        accentId,
+        'accentId',
+        'Unknown design token accent',
+      );
     }
 
     Color accentInk;
@@ -179,14 +191,30 @@ abstract final class SgThemeData {
     if (dynamicAccent == null) {
       accentInk = accent.byTheme[themeId] ?? accent.fill;
       accentFill = accent.fill;
-      final issues = SgThemeGuard.validate(tokens: tokens, accent: accent, accentInk: accentInk, accentFill: accentFill);
+      final issues = SgThemeGuard.validate(
+        tokens: tokens,
+        accent: accent,
+        accentInk: accentInk,
+        accentFill: accentFill,
+      );
       if (issues.isNotEmpty) {
-        throw SgContrastException('Theme $themeId with accent $accentId fails contrast: ${issues.first.message}');
+        throw SgContrastException(
+          'Theme $themeId with accent $accentId fails contrast: ${issues.first.message}',
+        );
       }
     } else {
-      final guardedInk = SgThemeGuard.ensureAccentInk(tokens: tokens, candidate: dynamicAccent);
-      final guardedFill = SgThemeGuard.ensureAccentFill(accent: accent, tokens: tokens, candidate: dynamicAccent);
-      corrected = guardedInk.toARGB32() != dynamicAccent.toARGB32() || guardedFill.toARGB32() != dynamicAccent.toARGB32();
+      final guardedInk = SgThemeGuard.ensureAccentInk(
+        tokens: tokens,
+        candidate: dynamicAccent,
+      );
+      final guardedFill = SgThemeGuard.ensureAccentFill(
+        accent: accent,
+        tokens: tokens,
+        candidate: dynamicAccent,
+      );
+      corrected =
+          guardedInk.toARGB32() != dynamicAccent.toARGB32() ||
+          guardedFill.toARGB32() != dynamicAccent.toARGB32();
       accentInk = guardedInk;
       accentFill = guardedFill;
       guardMessage = corrected
@@ -204,7 +232,9 @@ abstract final class SgThemeData {
       accentCorrected: corrected,
       guardMessage: guardMessage,
     );
-    final brightness = tokens.scheme == 'dark' ? Brightness.dark : Brightness.light;
+    final brightness = tokens.scheme == 'dark'
+        ? Brightness.dark
+        : Brightness.light;
     final scheme = ColorScheme(
       brightness: brightness,
       primary: accentFill,
@@ -325,7 +355,8 @@ class SgThemeController extends ChangeNotifier {
 
   String get themeId => _themeId;
   String get accentId => _accentId;
-  SgThemeSelection get selection => SgThemeSelection(themeId: _themeId, accentId: _accentId);
+  SgThemeSelection get selection =>
+      SgThemeSelection(themeId: _themeId, accentId: _accentId);
 
   static String _requireTheme(String id) {
     if (!SgTokens.themes.containsKey(id)) {
@@ -380,8 +411,11 @@ class SgThemeController extends ChangeNotifier {
 
 /// Makes the theme controller available to descendant controls without rebuilding the app root.
 class SgThemeScope extends InheritedNotifier<SgThemeController> {
-  const SgThemeScope({super.key, required SgThemeController controller, required super.child})
-      : super(notifier: controller);
+  const SgThemeScope({
+    super.key,
+    required SgThemeController controller,
+    required super.child,
+  }) : super(notifier: controller);
 
   static SgThemeController of(BuildContext context) {
     final scope = context.dependOnInheritedWidgetOfExactType<SgThemeScope>();
@@ -393,24 +427,32 @@ class SgThemeScope extends InheritedNotifier<SgThemeController> {
   }
 }
 
-/// Animates token changes over 200 ms and keeps non-theme subtrees from rebuilding.
-class SgThemeSurface extends StatelessWidget {
-  const SgThemeSurface({super.key, required this.controller, required this.child});
+/// Animates token changes over the normal 200 ms token duration or the 150 ms Lite UI duration, and keeps non-theme subtrees from rebuilding.
+class SgThemeSurface extends ConsumerWidget {
+  const SgThemeSurface({
+    super.key,
+    required this.controller,
+    required this.child,
+  });
 
   final SgThemeController controller;
   final Widget child;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final duration = ref.watch(sgLiteUiProfileProvider).transitionDuration;
     return ListenableBuilder(
       listenable: controller,
       child: child,
       builder: (context, child) {
-        final resolved = SgThemeData.resolve(themeId: controller.themeId, accentId: controller.accentId);
+        final resolved = SgThemeData.resolve(
+          themeId: controller.themeId,
+          accentId: controller.accentId,
+        );
         return AnimatedTheme(
           key: const ValueKey('sg-theme-animation'),
           data: resolved.themeData,
-          duration: SgTokens.motion.standard,
+          duration: duration,
           curve: Curves.easeOut,
           child: child ?? const SizedBox.shrink(),
         );

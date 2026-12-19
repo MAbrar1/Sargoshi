@@ -4,12 +4,18 @@
 // SG:PRF-01 — shell keeps startup and frame work minimal; budgets live in perf/budgets.json and tools/perf-gate.mjs.
 import 'package:material_ui/material_ui.dart';
 
+import '../core/adaptive/sg_lite_ui.dart';
 import '../core/theme/generated/sargoshi_tokens.g.dart';
 import '../core/theme/sg_theme.dart';
 import 'sg_shell.dart';
 
 class SargoshiApp extends StatefulWidget {
-  const SargoshiApp({super.key, this.themeId = 'dusk', this.accentId = 'dawn', this.controller});
+  const SargoshiApp({
+    super.key,
+    this.themeId = 'dusk',
+    this.accentId = 'dawn',
+    this.controller,
+  });
 
   final String themeId;
   final String accentId;
@@ -27,14 +33,18 @@ class _SargoshiAppState extends State<SargoshiApp> {
   void initState() {
     super.initState();
     _ownsController = widget.controller == null;
-    _controller = widget.controller ?? SgThemeController(themeId: widget.themeId, accentId: widget.accentId);
+    _controller =
+        widget.controller ??
+        SgThemeController(themeId: widget.themeId, accentId: widget.accentId);
   }
 
   @override
   void didUpdateWidget(covariant SargoshiApp oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (widget.controller == null && _ownsController &&
-        (oldWidget.themeId != widget.themeId || oldWidget.accentId != widget.accentId)) {
+    if (widget.controller == null &&
+        _ownsController &&
+        (oldWidget.themeId != widget.themeId ||
+            oldWidget.accentId != widget.accentId)) {
       _controller.select(themeId: widget.themeId, accentId: widget.accentId);
     }
   }
@@ -51,11 +61,14 @@ class _SargoshiAppState extends State<SargoshiApp> {
       controller: _controller,
       child: MaterialApp(
         debugShowCheckedModeBanner: false,
-        theme: SgThemeData.resolve(themeId: _controller.themeId, accentId: _controller.accentId).themeData,
+        theme: SgThemeData.resolve(
+          themeId: _controller.themeId,
+          accentId: _controller.accentId,
+        ).themeData,
         themeAnimationDuration: SgTokens.motion.standard,
         builder: (context, child) => SgThemeSurface(
           controller: _controller,
-          child: child ?? const SizedBox.shrink(),
+          child: SgLiteProfileBinder(child: child ?? const SizedBox.shrink()),
         ),
         home: const SgShell(),
       ),
