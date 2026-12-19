@@ -190,6 +190,12 @@ abstract class SgLocalizations {
   /// In en, this message translates to:
   /// **'Media and storage'**
   String get groupMediaAndStorage;
+
+  /// No description provided for @upgradeButtonLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Upgrade'**
+  String get upgradeButtonLabel;
 }
 
 class _SgLocalizationsDelegate extends LocalizationsDelegate<SgLocalizations> {

@@ -72,4 +72,7 @@ class SgLocalizationsEn extends SgLocalizations {
 
   @override
   String get groupMediaAndStorage => 'Media and storage';
+
+  @override
+  String get upgradeButtonLabel => 'Upgrade';
 }
