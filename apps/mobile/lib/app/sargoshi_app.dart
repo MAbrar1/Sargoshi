@@ -1,15 +1,21 @@
-// @summary Root Sargoshi app widget: wires the theme engine and inherited tokens into the Flutter shell.
+// @summary Root Sargoshi app widget: wires localisation, the theme engine and inherited tokens into the Flutter shell.
 // SG:ENG-03 — app shell with generated design tokens.
 // SG:ENG-04 — theme engine with animated inherited tokens, contrast guard and schedule hook.
 // SG:PRF-01 — shell keeps startup and frame work minimal; budgets live in perf/budgets.json and tools/perf-gate.mjs.
+// SG:ENG-07 — English and Urdu localisations, locale resolution and first-frame app title.
+// SG:LOC-01 — the selected locale sets text direction for the whole app, including RTL Urdu.
+// SG:STL-01 — app language choice is read from the persisted provider.
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../core/adaptive/sg_lite_ui.dart';
+import '../core/l10n/sg_language.dart';
 import '../core/theme/generated/sargoshi_tokens.g.dart';
 import '../core/theme/sg_theme.dart';
+import '../l10n/generated/app_localizations.dart';
 import 'sg_shell.dart';
 
-class SargoshiApp extends StatefulWidget {
+class SargoshiApp extends ConsumerStatefulWidget {
   const SargoshiApp({
     super.key,
     this.themeId = 'dusk',
@@ -22,10 +28,10 @@ class SargoshiApp extends StatefulWidget {
   final SgThemeController? controller;
 
   @override
-  State<SargoshiApp> createState() => _SargoshiAppState();
+  ConsumerState<SargoshiApp> createState() => _SargoshiAppState();
 }
 
-class _SargoshiAppState extends State<SargoshiApp> {
+class _SargoshiAppState extends ConsumerState<SargoshiApp> {
   late final SgThemeController _controller;
   late final bool _ownsController;
 
@@ -57,10 +63,15 @@ class _SargoshiAppState extends State<SargoshiApp> {
 
   @override
   Widget build(BuildContext context) {
+    final locale = ref.watch(sgResolvedLocaleProvider);
     return SgThemeScope(
       controller: _controller,
       child: MaterialApp(
         debugShowCheckedModeBanner: false,
+        locale: locale,
+        supportedLocales: SgLocalizations.supportedLocales,
+        localizationsDelegates: SgLocalizations.localizationsDelegates,
+        onGenerateTitle: (context) => SgLocalizations.of(context).appTitle,
         theme: SgThemeData.resolve(
           themeId: _controller.themeId,
           accentId: _controller.accentId,

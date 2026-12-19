@@ -1,6 +1,7 @@
 // @summary Platform bridge to the Android host: real device facts and settings over one typed MethodChannel, plus the Riverpod bridge provider.
 // SG:ENG-06 — reads RAM, low-RAM flag, SoC strings, SDK and thermal status from the host once off the UI isolate.
-// SG:STG-06 — reads and writes persisted setting values for Lite UI mode and the tier override.
+// SG:STG-06 — reads and writes persisted setting values for Lite UI mode, tier override, app language and number style.
+// SG:STL-01 — app language and number style are loaded once before the first frame.
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -8,6 +9,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 class SgSettingKeys {
   static const String liteUiMode = 'lite_ui_mode';
   static const String tierOverride = 'tier_override';
+  static const String appLanguage = 'app_language';
+  static const String numberStyle = 'number_style';
 }
 
 /// Android PowerManager thermal status values 0..6.
@@ -95,10 +98,17 @@ class SgDeviceFacts {
 
 /// App settings loaded before the first frame. Defaults match the blueprint: Lite UI Auto, no tier override.
 class SgInitialSettings {
-  const SgInitialSettings({this.liteUiMode = 'auto', this.tierOverride = ''});
+  const SgInitialSettings({
+    this.liteUiMode = 'auto',
+    this.tierOverride = '',
+    this.appLanguage = 'system',
+    this.numberStyle = 'western',
+  });
 
   final String liteUiMode;
   final String tierOverride;
+  final String appLanguage;
+  final String numberStyle;
 }
 
 final sgInitialSettingsProvider = Provider<SgInitialSettings>(

@@ -14,7 +14,8 @@ const TAG = /SG:([A-Z]{2,4}-\d{2,3}(?:-\d{2})?)/g;
 const byDir = new Map(); const tagMap = new Map(); let missing = 0;
 for (const f of files) {
   const txt = fs.readFileSync(path.join(ROOT, f), 'utf8');
-  const m = txt.slice(0, 600).match(/@summary\s+(.+)/);
+  const head = txt.slice(0, 600);
+  const m = head.match(/@summary\s+(.+)/) || head.match(/"@summary"\s*:\s*"([^"]+)"/);
   const summary = m ? m[1].replace(/\*\/\s*$/, '').trim() : null; if (!summary) missing++;
   const d = path.dirname(f); if (!byDir.has(d)) byDir.set(d, []);
   byDir.get(d).push({ f, summary, lines: txt.split('\n').length });

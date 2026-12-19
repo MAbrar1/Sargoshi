@@ -25,8 +25,8 @@ extension SgLiteUiModeWire on SgLiteUiMode {
 abstract final class SgLiteUiSetting {
   static const String id = 'STG-06';
   static const String featureId = 'NET-01';
-  static const String group = 'Media and storage';
-  static const String label = 'Lite UI';
+  static const String groupKey = 'groupMediaAndStorage';
+  static const String labelKey = 'liteUiSettingLabel';
   static const List<SgLiteUiMode> options = [
     SgLiteUiMode.auto,
     SgLiteUiMode.on,

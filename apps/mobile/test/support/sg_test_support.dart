@@ -2,6 +2,7 @@
 // SG:ENG-06 SG:STG-06
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:sargoshi/core/l10n/sg_language.dart';
 import 'package:sargoshi/core/tiers/sg_device_tier.dart';
 import 'package:sargoshi/platform/sg_platform_bridge.dart';
 
@@ -33,8 +34,10 @@ const SgDeviceFacts testT3Facts = SgDeviceFacts(
 );
 
 class RecordingPlatformBridge implements SgPlatformBridge {
-  RecordingPlatformBridge({Map<String, String?>? settings, this.failWrites = false})
-    : settings = {...?settings};
+  RecordingPlatformBridge({
+    Map<String, String?>? settings,
+    this.failWrites = false,
+  }) : settings = {...?settings};
 
   final Map<String, String?> settings;
   final bool failWrites;
@@ -59,6 +62,9 @@ Widget sgTestScope({
   SgDeviceFacts facts = testT2Facts,
   String liteUiMode = 'auto',
   String tierOverride = '',
+  String appLanguage = 'system',
+  String numberStyle = 'western',
+  Locale? systemLocale,
   RecordingPlatformBridge? bridge,
 }) {
   final platformBridge = bridge ?? RecordingPlatformBridge();
@@ -67,8 +73,15 @@ Widget sgTestScope({
       sgPlatformBridgeProvider.overrideWithValue(platformBridge),
       sgDeviceFactsProvider.overrideWithValue(facts),
       sgInitialSettingsProvider.overrideWithValue(
-        SgInitialSettings(liteUiMode: liteUiMode, tierOverride: tierOverride),
+        SgInitialSettings(
+          liteUiMode: liteUiMode,
+          tierOverride: tierOverride,
+          appLanguage: appLanguage,
+          numberStyle: numberStyle,
+        ),
       ),
+      if (systemLocale != null)
+        sgSystemLocaleProvider.overrideWithValue(systemLocale),
     ],
     child: child,
   );

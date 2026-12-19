@@ -1,0 +1,220 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
+import 'package:material_ui/material_ui.dart' show GlobalMaterialLocalizations;
+import 'package:intl/intl.dart' as intl;
+
+import 'app_localizations_en.dart';
+import 'app_localizations_ur.dart';
+
+// ignore_for_file: type=lint
+
+/// Callers can lookup localized strings with an instance of SgLocalizations
+/// returned by `SgLocalizations.of(context)`.
+///
+/// Applications need to include `SgLocalizations.delegate()` in their app's
+/// `localizationDelegates` list, and the locales they support in the app's
+/// `supportedLocales` list. For example:
+///
+/// ```dart
+/// import 'generated/app_localizations.dart';
+///
+/// return MaterialApp(
+///   localizationsDelegates: SgLocalizations.localizationsDelegates,
+///   supportedLocales: SgLocalizations.supportedLocales,
+///   home: MyApplicationHome(),
+/// );
+/// ```
+///
+/// ## Update pubspec.yaml
+///
+/// Please make sure to update your pubspec.yaml to include the following
+/// packages:
+///
+/// ```yaml
+/// dependencies:
+///   # Internationalization support.
+///   flutter_localizations:
+///     sdk: flutter
+///   intl: any # Use the pinned version from flutter_localizations
+///
+///   # Rest of dependencies
+/// ```
+///
+/// ## iOS Applications
+///
+/// iOS applications define key application metadata, including supported
+/// locales, in an Info.plist file that is built into the application bundle.
+/// To configure the locales supported by your app, you’ll need to edit this
+/// file.
+///
+/// First, open your project’s ios/Runner.xcworkspace Xcode workspace file.
+/// Then, in the Project Navigator, open the Info.plist file under the Runner
+/// project’s Runner folder.
+///
+/// Next, select the Information Property List item, select Add Item from the
+/// Editor menu, then select Localizations from the pop-up menu.
+///
+/// Select and expand the newly-created Localizations item then, for each
+/// locale your application supports, add a new item and select the locale
+/// you wish to add from the pop-up menu in the Value field. This list should
+/// be consistent with the languages listed in the SgLocalizations.supportedLocales
+/// property.
+abstract class SgLocalizations {
+  SgLocalizations(String locale)
+    : localeName = intl.Intl.canonicalizedLocale(locale.toString());
+
+  final String localeName;
+
+  static SgLocalizations of(BuildContext context) {
+    return Localizations.of<SgLocalizations>(context, SgLocalizations)!;
+  }
+
+  static const LocalizationsDelegate<SgLocalizations> delegate =
+      _SgLocalizationsDelegate();
+
+  /// A list of this localizations delegate along with the default localizations
+  /// delegates.
+  ///
+  /// Returns a list of localizations delegates containing this delegate along with
+  /// GlobalMaterialLocalizations.delegates.
+  ///
+  /// Additional delegates can be added by appending to this list in
+  /// MaterialApp. This list does not have to be used at all if a custom list
+  /// of delegates is preferred or required.
+  static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
+      <LocalizationsDelegate<dynamic>>[
+        delegate,
+        ...GlobalMaterialLocalizations.delegates,
+      ];
+
+  /// A list of this localizations delegate's supported locales.
+  static const List<Locale> supportedLocales = <Locale>[
+    Locale('en'),
+    Locale('ur'),
+  ];
+
+  /// No description provided for @appTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sargoshi'**
+  String get appTitle;
+
+  /// No description provided for @contrastGuardCorrected.
+  ///
+  /// In en, this message translates to:
+  /// **'Contrast guard corrected the dynamic accent to reach 4.5:1 on this theme.'**
+  String get contrastGuardCorrected;
+
+  /// No description provided for @contrastGuardAccentUnreachable.
+  ///
+  /// In en, this message translates to:
+  /// **'The selected accent cannot reach 4.5:1 on this theme. Choose another accent.'**
+  String get contrastGuardAccentUnreachable;
+
+  /// No description provided for @contrastGuardAccentWhiteUnreachable.
+  ///
+  /// In en, this message translates to:
+  /// **'The selected accent {accentId} cannot reach 4.5:1 with white text.'**
+  String contrastGuardAccentWhiteUnreachable(String accentId);
+
+  /// Message count with ICU plural forms.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{No messages} =1{1 message} other{{count} messages}}'**
+  String messageCount(int count);
+
+  /// No description provided for @liteUiSettingLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Lite UI'**
+  String get liteUiSettingLabel;
+
+  /// No description provided for @languageSettingLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'App language'**
+  String get languageSettingLabel;
+
+  /// No description provided for @languageOptionSystem.
+  ///
+  /// In en, this message translates to:
+  /// **'System'**
+  String get languageOptionSystem;
+
+  /// No description provided for @languageOptionEnglish.
+  ///
+  /// In en, this message translates to:
+  /// **'English'**
+  String get languageOptionEnglish;
+
+  /// No description provided for @languageOptionUrdu.
+  ///
+  /// In en, this message translates to:
+  /// **'Urdu'**
+  String get languageOptionUrdu;
+
+  /// No description provided for @numberSettingLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Numbers'**
+  String get numberSettingLabel;
+
+  /// No description provided for @numberOptionWestern.
+  ///
+  /// In en, this message translates to:
+  /// **'Western'**
+  String get numberOptionWestern;
+
+  /// No description provided for @numberOptionEasternArabic.
+  ///
+  /// In en, this message translates to:
+  /// **'Eastern Arabic'**
+  String get numberOptionEasternArabic;
+
+  /// No description provided for @groupLanguageAndRegion.
+  ///
+  /// In en, this message translates to:
+  /// **'Language and region'**
+  String get groupLanguageAndRegion;
+
+  /// No description provided for @groupMediaAndStorage.
+  ///
+  /// In en, this message translates to:
+  /// **'Media and storage'**
+  String get groupMediaAndStorage;
+}
+
+class _SgLocalizationsDelegate extends LocalizationsDelegate<SgLocalizations> {
+  const _SgLocalizationsDelegate();
+
+  @override
+  Future<SgLocalizations> load(Locale locale) {
+    return SynchronousFuture<SgLocalizations>(lookupSgLocalizations(locale));
+  }
+
+  @override
+  bool isSupported(Locale locale) =>
+      <String>['en', 'ur'].contains(locale.languageCode);
+
+  @override
+  bool shouldReload(_SgLocalizationsDelegate old) => false;
+}
+
+SgLocalizations lookupSgLocalizations(Locale locale) {
+  // Lookup logic when only language code is specified.
+  switch (locale.languageCode) {
+    case 'en':
+      return SgLocalizationsEn();
+    case 'ur':
+      return SgLocalizationsUr();
+  }
+
+  throw FlutterError(
+    'SgLocalizations.delegate failed to load unsupported locale "$locale". This is likely '
+    'an issue with the localizations generation tool. Please file an issue '
+    'on GitHub with a reproducible sample app and the gen-l10n configuration '
+    'that was used.',
+  );
+}

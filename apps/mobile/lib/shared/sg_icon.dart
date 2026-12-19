@@ -2,6 +2,7 @@
 // SG:ENG-05 — icon table generated from docs/spec-data/icons.csv; only listed directional icons mirror in RTL.
 import 'package:material_ui/material_ui.dart';
 
+import '../core/bidi/sg_bidi.dart';
 import '../core/theme/generated/sargoshi_tokens.g.dart';
 import '../core/theme/sg_theme.dart';
 import 'generated/sargoshi_icons.g.dart';
@@ -39,7 +40,7 @@ class SgIcon extends StatelessWidget {
       throw ArgumentError.value(resolvedSize, 'size', 'Duotone icons are only for 64 to 96 dp empty-state art');
     }
     final resolvedColor = color ?? SgTheme.of(context).text;
-    final mirror = Directionality.of(context) == TextDirection.rtl && SgIcons.mirrored.contains(name);
+    final mirror = SgBidi.shouldMirrorIcon(name, Directionality.of(context));
 
     late final Widget icon;
     if (resolvedStyle == SgIconStyle.duotone) {

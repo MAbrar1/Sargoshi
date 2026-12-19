@@ -15,6 +15,8 @@ Future<void> main() async {
   final facts = await bridge.readDeviceFacts();
   final liteUiMode = await bridge.readSetting(SgSettingKeys.liteUiMode);
   final tierOverride = await bridge.readSetting(SgSettingKeys.tierOverride);
+  final appLanguage = await bridge.readSetting(SgSettingKeys.appLanguage);
+  final numberStyle = await bridge.readSetting(SgSettingKeys.numberStyle);
   runApp(
     ProviderScope(
       overrides: [
@@ -24,6 +26,8 @@ Future<void> main() async {
           SgInitialSettings(
             liteUiMode: liteUiMode ?? 'auto',
             tierOverride: tierOverride ?? '',
+            appLanguage: appLanguage ?? 'system',
+            numberStyle: numberStyle ?? 'western',
           ),
         ),
       ],

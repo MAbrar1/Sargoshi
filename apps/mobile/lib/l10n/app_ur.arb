@@ -1,0 +1,19 @@
+{
+  "@@locale": "ur",
+  "@summary": "Urdu ARB strings for Sargoshi, machine-drafted and tagged for native review (D-10).",
+  "appTitle": "سرگوشی",
+  "contrastGuardCorrected": "کنٹراسٹ گارڈ نے اس تھیم پر 4.5:1 تک پہنچنے کے لیے رنگ کو درست کیا۔",
+  "contrastGuardAccentUnreachable": "منتخب رنگ اس تھیم پر 4.5:1 تک نہیں پہنچ سکتا۔ دوسرا رنگ منتخب کریں۔",
+  "contrastGuardAccentWhiteUnreachable": "منتخب رنگ {accentId} سفید متن کے ساتھ 4.5:1 تک نہیں پہنچ سکتا۔",
+  "messageCount": "{count, plural, =0{کوئی پیغام نہیں} =1{1 پیغام} other{{count} پیغامات}}",
+  "liteUiSettingLabel": "لائٹ یو آئی",
+  "languageSettingLabel": "ایپ کی زبان",
+  "languageOptionSystem": "سسٹم",
+  "languageOptionEnglish": "انگریزی",
+  "languageOptionUrdu": "اردو",
+  "numberSettingLabel": "اعداد",
+  "numberOptionWestern": "مغربی",
+  "numberOptionEasternArabic": "مشرقی عربی",
+  "groupLanguageAndRegion": "زبان اور خطہ",
+  "groupMediaAndStorage": "میڈیا اور اسٹوریج"
+}

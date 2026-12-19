@@ -1,0 +1,69 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for Urdu (`ur`).
+class SgLocalizationsUr extends SgLocalizations {
+  SgLocalizationsUr([String locale = 'ur']) : super(locale);
+
+  @override
+  String get appTitle => 'سرگوشی';
+
+  @override
+  String get contrastGuardCorrected =>
+      'کنٹراسٹ گارڈ نے اس تھیم پر 4.5:1 تک پہنچنے کے لیے رنگ کو درست کیا۔';
+
+  @override
+  String get contrastGuardAccentUnreachable =>
+      'منتخب رنگ اس تھیم پر 4.5:1 تک نہیں پہنچ سکتا۔ دوسرا رنگ منتخب کریں۔';
+
+  @override
+  String contrastGuardAccentWhiteUnreachable(String accentId) {
+    return 'منتخب رنگ $accentId سفید متن کے ساتھ 4.5:1 تک نہیں پہنچ سکتا۔';
+  }
+
+  @override
+  String messageCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count پیغامات',
+      one: '1 پیغام',
+      zero: 'کوئی پیغام نہیں',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get liteUiSettingLabel => 'لائٹ یو آئی';
+
+  @override
+  String get languageSettingLabel => 'ایپ کی زبان';
+
+  @override
+  String get languageOptionSystem => 'سسٹم';
+
+  @override
+  String get languageOptionEnglish => 'انگریزی';
+
+  @override
+  String get languageOptionUrdu => 'اردو';
+
+  @override
+  String get numberSettingLabel => 'اعداد';
+
+  @override
+  String get numberOptionWestern => 'مغربی';
+
+  @override
+  String get numberOptionEasternArabic => 'مشرقی عربی';
+
+  @override
+  String get groupLanguageAndRegion => 'زبان اور خطہ';
+
+  @override
+  String get groupMediaAndStorage => 'میڈیا اور اسٹوریج';
+}

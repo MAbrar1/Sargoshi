@@ -63,9 +63,11 @@ Enforced by `node tools/check-tree.mjs` (reads `tools/tree-spec.json`). A path m
 | `apps/mobile/lib/core/theme` | dir | P01 | Themes; generated/ holds sargoshi_tokens.g.dart |
 | `apps/mobile/lib/core/adaptive` | dir | P01 | Window classes, pane scaffold, foldable postures and Lite UI profile/setting STG-06 |
 | `apps/mobile/lib/core/tiers` | dir | P01 | Device tier detection T1 to T3 and the single tier provider with persisted override |
+| `apps/mobile/lib/core/bidi` | dir | P01 | Bidirectional text isolation, direction, RTL mirroring helpers and Urdu type roles |
+| `apps/mobile/lib/core/l10n` | dir | P01 | App language and number style settings, locale resolution and Riverpod providers |
 | `apps/mobile/lib/shared` | dir | P01 | The 32 shared components, SgIcon, SgLogo, scaffolds |
 | `apps/mobile/lib/shared/generated` | dir | P01 | Generated icon table `sargoshi_icons.g.dart` (from docs/spec-data/icons.csv) |
-| `apps/mobile/lib/l10n` | dir | P01 | app_en.arb, app_ur.arb and generated localisations |
+| `apps/mobile/lib/l10n` | dir | P01 | app_en.arb, app_ur.arb; generated/ holds the gen-l10n Dart classes from l10n.yaml |
 | `apps/mobile/lib/features` | dir | P06 | One folder per feature: presentation/ application/ domain/ |
 | `apps/mobile/lib/data` | dir | P05 | Drift database, DAOs, repositories, settings catalogue |
 | `apps/mobile/lib/platform` | dir | P01 | Dart side of platform channels and FFI bindings |

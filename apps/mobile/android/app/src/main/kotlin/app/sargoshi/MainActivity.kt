@@ -1,6 +1,7 @@
 // @summary Android host activity for the Flutter shell and the real platform channel for device facts and persisted settings.
 // SG:ENG-06 — supplies RAM, low-RAM flag, SoC strings, SDK level and thermal status; all reads happen on the platform thread.
-// SG:STG-06 — stores the Lite UI mode and tier override in private SharedPreferences.
+// SG:STG-06 — stores Lite UI mode and tier override in private SharedPreferences.
+// SG:STL-01 — stores app language and number style in private SharedPreferences.
 package app.sargoshi
 
 import android.app.ActivityManager
@@ -14,9 +15,11 @@ import io.flutter.plugin.common.MethodChannel
 class MainActivity : FlutterActivity() {
     private val channelName = "app.sargoshi/platform"
     private val prefsName = "sargoshi_settings"
-    private val allowedKeys = setOf("lite_ui_mode", "tier_override")
+    private val allowedKeys = setOf("lite_ui_mode", "tier_override", "app_language", "number_style")
     private val allowedLiteModes = setOf("auto", "on", "off")
     private val allowedTiers = setOf("", "t1", "t2", "t3")
+    private val allowedLanguages = setOf("system", "en", "ur")
+    private val allowedNumberStyles = setOf("western", "easternArabic")
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
@@ -58,6 +61,8 @@ class MainActivity : FlutterActivity() {
     private fun isValidValue(key: String, value: String): Boolean = when (key) {
         "lite_ui_mode" -> value in allowedLiteModes
         "tier_override" -> value in allowedTiers
+        "app_language" -> value in allowedLanguages
+        "number_style" -> value in allowedNumberStyles
         else -> false
     }
 

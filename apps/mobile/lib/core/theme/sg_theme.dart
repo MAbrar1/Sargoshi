@@ -37,7 +37,6 @@ class SgTokenTheme extends ThemeExtension<SgTokenTheme> {
     required this.accentFill,
     required this.accentInk,
     required this.accentCorrected,
-    this.guardMessage,
   });
 
   final String themeId;
@@ -47,7 +46,6 @@ class SgTokenTheme extends ThemeExtension<SgTokenTheme> {
   final Color accentFill;
   final Color accentInk;
   final bool accentCorrected;
-  final String? guardMessage;
 
   bool get isHighContrast => themeId.startsWith('hc-');
 
@@ -79,7 +77,6 @@ class SgTokenTheme extends ThemeExtension<SgTokenTheme> {
     Color? accentFill,
     Color? accentInk,
     bool? accentCorrected,
-    String? guardMessage,
   }) {
     return SgTokenTheme(
       themeId: themeId ?? this.themeId,
@@ -89,7 +86,6 @@ class SgTokenTheme extends ThemeExtension<SgTokenTheme> {
       accentFill: accentFill ?? this.accentFill,
       accentInk: accentInk ?? this.accentInk,
       accentCorrected: accentCorrected ?? this.accentCorrected,
-      guardMessage: guardMessage ?? this.guardMessage,
     );
   }
 
@@ -129,7 +125,6 @@ class SgTokenTheme extends ThemeExtension<SgTokenTheme> {
       accentFill: Color.lerp(accentFill, other.accentFill, t)!,
       accentInk: Color.lerp(accentInk, other.accentInk, t)!,
       accentCorrected: t < 0.5 ? accentCorrected : other.accentCorrected,
-      guardMessage: t < 0.5 ? guardMessage : other.guardMessage,
     );
   }
 }
@@ -144,7 +139,6 @@ class SgResolvedTheme {
     required this.accentFill,
     required this.accentInk,
     required this.accentCorrected,
-    required this.guardMessage,
     required this.tokenTheme,
     required this.themeData,
   });
@@ -156,7 +150,6 @@ class SgResolvedTheme {
   final Color accentFill;
   final Color accentInk;
   final bool accentCorrected;
-  final String? guardMessage;
   final SgTokenTheme tokenTheme;
   final ThemeData themeData;
 }
@@ -187,7 +180,6 @@ abstract final class SgThemeData {
     Color accentInk;
     Color accentFill;
     var corrected = false;
-    String? guardMessage;
     if (dynamicAccent == null) {
       accentInk = accent.byTheme[themeId] ?? accent.fill;
       accentFill = accent.fill;
@@ -217,9 +209,6 @@ abstract final class SgThemeData {
           guardedFill.toARGB32() != dynamicAccent.toARGB32();
       accentInk = guardedInk;
       accentFill = guardedFill;
-      guardMessage = corrected
-          ? 'Contrast guard corrected the dynamic accent to reach 4.5:1 on this theme.'
-          : null;
     }
 
     final tokenTheme = SgTokenTheme(
@@ -230,7 +219,6 @@ abstract final class SgThemeData {
       accentFill: accentFill,
       accentInk: accentInk,
       accentCorrected: corrected,
-      guardMessage: guardMessage,
     );
     final brightness = tokens.scheme == 'dark'
         ? Brightness.dark
@@ -325,7 +313,6 @@ abstract final class SgThemeData {
       accentFill: accentFill,
       accentInk: accentInk,
       accentCorrected: corrected,
-      guardMessage: guardMessage,
       tokenTheme: tokenTheme,
       themeData: data,
     );

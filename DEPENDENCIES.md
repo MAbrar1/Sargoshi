@@ -29,6 +29,8 @@ Checked on the build machine (Ubuntu 24.04.5 LTS x86_64) on 2026-12-18. Installe
 | pub.dev | material_ui | 1.14.0 | BSD-3-Clause | Official Flutter Material UI library used by the generated Flutter 3.50 app shell (MaterialApp, ThemeData, ColorScheme) | 2026-12-18 on pub.dev (requires Dart ^3.13.0, Flutter >=3.47.0) |
 | pub.dev | flutter_lints | 6.0.0 | BSD-3-Clause | Recommended Flutter/Dart lint set used by `flutter analyze --fatal-infos` | 2026-12-18 on pub.dev (requires Dart ^3.8.0) |
 | pub.dev | flutter_svg | 2.6.0 | MIT | Draws the bundled SVG logo kit (`assets/brand/`) through `SvgPicture.asset`; transitive packages (http, vector_graphics, vector_graphics_codec, vector_graphics_compiler, xml, path_parsing, petitparser, cli_util, args, ffi, web, typed_data) are pinned in `pubspec.lock` | 2026-12-19 on pub.dev (requires Dart ^3.12.0, Flutter >=3.44.0) |
+| Flutter SDK | flutter_localizations | SDK bundled with Flutter 3.50.3 | BSD-3-Clause (Flutter) | Material, widgets and Cupertino localisations for the English and Urdu ARB delegates | 2026-12-19 with Flutter 3.50.3 |
+| pub.dev | intl | 0.20.3 | BSD-3-Clause | Number formatting and locale data for `SgNumbers` (was already a transitive package in `pubspec.lock`) | 2026-12-19 on pub.dev (requires Dart ^3.9.0) |
 | pub.dev | flutter_riverpod | 3.5.0 | MIT | Single provider scope for device tier, tier override and Lite UI mode (D-31); brings riverpod 3.5.0, state_notifier 1.0.0, uuid 4.7.0, fixnum 1.1.1 and crypto 3.0.8, all pinned in `pubspec.lock` | 2026-12-19 on pub.dev (requires Dart ^3.12.0, Flutter >=3.0.0) |
 
 ## Bundled fonts and icon assets

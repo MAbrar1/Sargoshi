@@ -1,0 +1,30 @@
+{
+  "@@locale": "en",
+  "@summary": "English ARB strings for Sargoshi, with placeholders and plural metadata.",
+  "appTitle": "Sargoshi",
+  "contrastGuardCorrected": "Contrast guard corrected the dynamic accent to reach 4.5:1 on this theme.",
+  "contrastGuardAccentUnreachable": "The selected accent cannot reach 4.5:1 on this theme. Choose another accent.",
+  "contrastGuardAccentWhiteUnreachable": "The selected accent {accentId} cannot reach 4.5:1 with white text.",
+  "@contrastGuardAccentWhiteUnreachable": {
+    "placeholders": {
+      "accentId": {"type": "String"}
+    }
+  },
+  "messageCount": "{count, plural, =0{No messages} =1{1 message} other{{count} messages}}",
+  "@messageCount": {
+    "description": "Message count with ICU plural forms.",
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "liteUiSettingLabel": "Lite UI",
+  "languageSettingLabel": "App language",
+  "languageOptionSystem": "System",
+  "languageOptionEnglish": "English",
+  "languageOptionUrdu": "Urdu",
+  "numberSettingLabel": "Numbers",
+  "numberOptionWestern": "Western",
+  "numberOptionEasternArabic": "Eastern Arabic",
+  "groupLanguageAndRegion": "Language and region",
+  "groupMediaAndStorage": "Media and storage"
+}
