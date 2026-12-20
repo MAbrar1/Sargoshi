@@ -1,10 +1,12 @@
-//! @summary Sargoshi crypto wrappers: secret keys, HKDF, X25519, Ed25519, ChaCha20-Poly1305, Argon2id and STREAM (SG:ENG-10).
+//! @summary Sargoshi crypto wrappers: primitives, identity keys, signed prekeys and bundle verification (SG:ENG-10, SG:ENG-11).
 #![forbid(unsafe_code)]
 
 pub mod aead;
 pub mod argon2id;
 pub mod asymmetric;
+pub mod identity;
 pub mod kdf;
+pub mod prekeys;
 pub mod secret;
 pub mod stream;
 

@@ -1,5 +1,7 @@
-//! @summary Sargoshi protocol version, version validation and stable numeric error codes (SG:ENG-09, SG:ENG-10).
+//! @summary Sargoshi protocol version, bundle wire format and stable numeric error codes (SG:ENG-09, SG:ENG-10, SG:ENG-11).
 #![forbid(unsafe_code)]
+
+pub mod bundle;
 
 /// Current Sargoshi wire protocol version.
 pub const PROTOCOL_VERSION: u8 = 1;
@@ -36,6 +38,10 @@ pub enum SgError {
     SigningFailed,
     /// A reader or writer used by a streaming helper failed.
     Io,
+    /// An identity bundle failed its wire framing checks.
+    MalformedBundle,
+    /// The operating system random source failed.
+    RandomnessUnavailable,
 }
 
 impl SgError {
@@ -57,6 +63,8 @@ impl SgError {
             Self::InvalidPublicKey => 12,
             Self::SigningFailed => 13,
             Self::Io => 14,
+            Self::MalformedBundle => 15,
+            Self::RandomnessUnavailable => 16,
         }
     }
 }

@@ -35,7 +35,7 @@ Checked on the build machine (Ubuntu 24.04.5 LTS x86_64) on 2026-12-18. Installe
 
 ## Rust supply-chain tooling
 
-No external crate is pinned in the Rust workspace yet (P02-S01 uses only local path crates). Every crate added later is checked with `cargo info` and recorded here before it is pinned (D-38).
+P02-S01 pinned no external crate (local path crates only). Every crate added later is checked with `cargo info` and recorded here before it is pinned (D-38).
 
 | Tool | Version | Licence | Source | Audit status | Released | Why | Verified |
 |---|---|---|---|---|---|---|---|
@@ -80,3 +80,11 @@ Checked on GitHub on 2026-12-18 and tag refs re-checked with `git ls-remote` on 
 | sha2 | 0.11.3 | MIT OR Apache-2.0 | 2026-11-30 (20 days) | No public independent audit found | SHA-256 for HKDF and Ed25519 internals | 2026-12-20 with `cargo info sha2@0.11.3` and crates.io; meets the 14-day rule |
 | x25519-dalek | 3.0.0 | BSD-3-Clause | 2026-07-06 (167 days) | Quarkslab reviewed dalek libraries in 2019 (curve25519-dalek 1.2.1; brief look at x25519-dalek 0.5.2); no audit of 3.0.0 or curve25519-dalek 5.x is known | X25519 key agreement with low-order point rejection | 2026-12-20 with `cargo info x25519-dalek@3.0.0` and crates.io |
 | zeroize | 1.9.2 | Apache-2.0 OR MIT | 2026-11-17 (33 days) | No public independent audit found | Zeroizing `SecretKey` on drop and explicit zeroize | 2026-12-20 with `cargo info zeroize@1.9.2` and crates.io; derive feature enabled |
+
+## Rust crate added in P02-S03 (SG:ENG-11)
+
+`getrandom` is the only new direct crate. `cargo info getrandom@0.4.3` and the crates.io API were checked on 2026-12-20 before pinning. Version 0.4.4 was released on 2026-12-07 and was only 13 days old on 2026-12-20, so it fails the 14-day rule; 0.4.3 is pinned instead and satisfies the `^0.4.0` requirement of the dev-dependency tree. `proptest` 1.12.0 is now also a dev-dependency of `sg-proto` (already recorded above). `deny.toml` needs no new licence: `getrandom` is MIT OR Apache-2.0, both already allowed.
+
+| Crate | Version | Licence | Released (age on 2026-12-20) | Audit status | Why | Verified |
+|---|---|---|---|---|---|---|
+| getrandom | 0.4.3 | MIT OR Apache-2.0 | 2026-06-17 (186 days) | No public independent audit found; maintained by the rust-random project | Operating system random bytes for identity, signed prekey and one-time prekey generation | 2026-12-20 with `cargo info getrandom@0.4.3` and crates.io; repository rust-random/getrandom; `cargo deny check` passes |

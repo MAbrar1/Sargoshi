@@ -1,4 +1,4 @@
-//! @summary Tests for the protocol version and stable error codes (SG:ENG-09, SG:ENG-10).
+//! @summary Tests for the protocol version and stable error codes (SG:ENG-09, SG:ENG-10, SG:ENG-11).
 #![forbid(unsafe_code)]
 
 use sg_proto::{PROTOCOL_VERSION, SgError, validate_version};
@@ -33,9 +33,11 @@ fn error_codes_are_stable_and_distinct() {
         SgError::InvalidPublicKey,
         SgError::SigningFailed,
         SgError::Io,
+        SgError::MalformedBundle,
+        SgError::RandomnessUnavailable,
     ];
     assert_eq!(
         errors.map(SgError::code),
-        [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14]
+        [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16]
     );
 }

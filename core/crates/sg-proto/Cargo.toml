@@ -1,6 +1,6 @@
 [package]
 name = "sg-proto"
-description = "Sargoshi protocol version, validation and stable numeric error codes."
+description = "Sargoshi protocol version, identity bundle format and stable numeric error codes."
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
@@ -11,3 +11,6 @@ repository.workspace = true
 workspace = true
 
 [dependencies]
+
+[dev-dependencies]
+proptest = "1.12.0"
