@@ -1,4 +1,4 @@
-# @summary Package manifest for sg-crypto: crypto wrappers, ML-KEM-768 and hybrid handshake.
+# @summary Package manifest for sg-crypto: crypto wrappers, ML-KEM-768, hybrid handshake, Double Ratchet and engine helper derivations.
 [package]
 name = "sg-crypto"
 description = "Sargoshi primitive wrappers and streaming AEAD over audited crates; no primitive is written here."
@@ -15,6 +15,7 @@ workspace = true
 sg-proto = { path = "../sg-proto", version = "0.1.0" }
 aead-stream = { version = "0.6.0", features = ["alloc"] }
 argon2 = { version = "0.6.0", default-features = false, features = ["alloc", "zeroize"] }
+bip39 = { version = "=3.0.0", default-features = false, features = ["alloc", "zeroize"] }
 chacha20poly1305 = { version = "0.11.0", default-features = false, features = ["alloc", "zeroize"] }
 ed25519-dalek = { version = "3.0.0", features = ["zeroize"] }
 getrandom = "=0.4.3"

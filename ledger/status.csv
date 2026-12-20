@@ -529,9 +529,9 @@ ENG-10,ENG,P02,DONE,,2026-12-20
 ENG-11,ENG,P02,DONE,,2026-12-20
 ENG-12,ENG,P02,DONE,,2026-12-20
 ENG-13,ENG,P02,DONE,"Double Ratchet in sg-crypto::ratchet with skipped-key and replay limits, header encryption, state serialisation, no-op PQ hook; sg-proto envelope parser; authenticated first messages in session_test; evidence P02-S05 full gate PASS",2026-12-20
-ENG-14,ENG,P02,NOT_STARTED,,
+ENG-14,ENG,P02,DONE,"Safety number and QR payload, padding buckets, BIP-39 recovery phrase and backup key, Vault Argon2id blob and key derivation; fixed vectors in sg-testvec; P02-S06 full gate PASS",2026-12-20
 ENG-15,ENG,P02,NOT_STARTED,,
-ENG-16,ENG,P02,NOT_STARTED,,
+ENG-16,ENG,P02,DONE,"PROTOCOL.md, THREAT_MODEL.md, PQ-RATCHET.md, AUDIT-PREP.md written; core/fuzz crate with five targets compiling in normal gate; check-fuzz tests; CI Rust setup; dependency records; R-01 blocker updated; P02-S08 gate PASS",2026-12-20
 ENG-17,ENG,P03,NOT_STARTED,,
 ENG-18,ENG,P03,NOT_STARTED,,
 ENG-19,ENG,P03,NOT_STARTED,,

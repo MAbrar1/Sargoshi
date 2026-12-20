@@ -1,0 +1,242 @@
+# Sargoshi protocol specification (v1, P02)
+
+Status: implemented in `core/crates/sg-proto`, `core/crates/sg-crypto`,
+`core/crates/sg-testvec` and `core/fuzz` as of P02-S08. This document is the
+source for the cryptographer review recorded in `BLOCKERS.md` (R-01).
+
+## 1. Scope and conventions
+
+- Protocol version is `1`. All integers are big-endian unless stated.
+- Formats use a 4-byte ASCII magic, one version byte, a flags byte with
+  reserved bits rejected, fixed fields, then an optional block or opaque body.
+- Parsers reject wrong lengths, unknown versions, reserved flag bits, invalid
+  header values, duplicate entries and trailing bytes.
+- Keys are 32 bytes unless stated. Ed25519 signatures are 64 bytes.
+- Not implemented in v1, reserved for later slices: sealed sender, message
+  franking, sparse ML-KEM post-quantum ratchet, backup chunk encryption,
+  group/MLS messaging. The PQ ratchet design note is `PQ-RATCHET.md`.
+
+## 2. Keys and identity bundle
+
+Account identity (one per account, stable across linked devices):
+
+- `IdentitySigningKey`: Ed25519. Public key `IK_A_sign` (32 bytes).
+- `IdentityDhKey`: X25519. Public key `IK_A_dh` (32 bytes), signed with the
+  Ed25519 signing key over `"Sargoshi/IK-DH/v1" || IK_A_dh`.
+- Signed prekey `SPK`: X25519 key with `id: u32` and `created_at: u64`, signed
+  over `"Sargoshi/SPK/v1" || SPK_pub`. Signatures use Ed25519 `verify_strict`.
+- Post-quantum signed prekey `PQSPK`: ML-KEM-768 encapsulation key (1,184
+  bytes) with `id: u32`, signed over `"Sargoshi/PQSPK/v1" || encapsulation_key`.
+- One-time prekey `OPK`: X25519 key with `id: u32`, unsigned.
+
+Bundle v1 layout (magic `SGKB`):
+
+| Offset | Size | Field |
+|---|---|---|
+| 0 | 4 | magic `SGKB` |
+| 4 | 1 | version `1` |
+| 5 | 1 | flags: bit 0 = PQSPK present, bit 1 = OPK present; other bits zero |
+| 6 | 32 | signing key |
+| 38 | 32 | DH identity key |
+| 70 | 64 | DH identity signature |
+| 134 | 108 | SPK: `id(4) || public(32) || created_at(8) || signature(64)` |
+| 242 | 1,252 if flag 0 | PQSPK: `id(4) || encapsulation_key(1184) || signature(64)` |
+| next | 36 if flag 1 | OPK: `id(4) || public(32)` |
+
+Base length is 242 bytes; the full bundle is 1,530 bytes with both optional
+blocks. `verify_bundle` verifies the DH identity signature, SPK signature and
+PQSPK signature, and validates that the ML-KEM-768 encapsulation key encoding
+passes the FIPS 203 modulus check (`InvalidPublicKey`). It does not accept a
+missing PQSPK for a session (downgrade rejection happens in the handshake).
+
+Known signature-coverage deviation (D-42): the blueprint defines the SPK and
+PQSPK signature inputs without `id` or `created_at`, so those fields are not
+signed. OPKs are unsigned. The responder rejects mismatched SPK/PQSPK ids with
+`PreKeyMismatch`, does not trust `created_at`, and a malicious server could
+still swap or alter unsigned metadata. This is a launch risk (R-01).
+
+## 3. PQXDH handshake
+
+The handshake follows blueprint section 19.1 with these points pinned:
+
+- Initiator verifies the bundle, generates ephemeral X25519 `EK_A`, computes
+  `DH1 = DH(IK_A, SPK_B)`, `DH2 = DH(EK_A, IK_B)`, `DH3 = DH(EK_A, SPK_B)`,
+  optional `DH4 = DH(EK_A, OPK_B)` when an OPK is present, and ML-KEM-768
+  `(ct, ss) = Encaps(PQSPK_B)`.
+- `SK = HKDF-SHA256(salt = 32 zero bytes, ikm = 0xFF*32 || DH1 || DH2 || DH3 || [DH4] || ss, info = "Sargoshi/PQXDH/v1", len = 32)`.
+  The IKM buffer is zeroized after use.
+- `AD = IK_A_dh_pub || IK_B_dh_pub || encoded PQSPK public key`.
+- Initiator DH signature in the initial header covers
+  `"Sargoshi/IK-DH/v1" || IK_A_dh_pub`.
+- Responder requires its own PQSPK (missing bundle PQSPK gives
+  `DowngradeDetected`), validates the initiator signature, checks the SPK id
+  against the current SPK or the 7-day grace window at time `now`, decapsulates
+  `ct`, and repeats the derivation.
+- `accept_handshake` (handshake-only API) consumes the named OPK immediately;
+  reusing it fails with `PreKeyMismatch`.
+- `start_session` / `accept_session` attach the first Double Ratchet message
+  under the handshake AD. `accept_session` authenticates that first message
+  before consuming the OPK. A tampered body, tampered KEM ciphertext, stripped
+  OPK flag or missing body leaves the OPK in `PreKeyRotation`.
+
+Initial message v1 layout (magic `SGIH`):
+
+| Field | Size |
+|---|---|
+| magic `SGIH` | 4 |
+| version `1` | 1 |
+| flags (bit 0 = OPK id present) | 1 |
+| initiator signing key | 32 |
+| initiator DH key | 32 |
+| DH identity signature | 64 |
+| ephemeral key `EK_A` | 32 |
+| ML-KEM-768 ciphertext | 1,088 |
+| signed prekey id | 4 |
+| PQ signed prekey id | 4 |
+| optional one-time prekey id | 4 if flag 0 |
+| body: first Double Ratchet envelope | rest, must be non-empty in `accept_session` |
+
+Header base length is 1,262 bytes (1,266 with an OPK id).
+
+No replay cache for OPK-less initial messages is built in P02; the transport and
+session layer must keep it, as `accept_handshake` documents.
+
+## 4. Double Ratchet
+
+Implemented in `sg-crypto::ratchet`; envelope framing in `sg-proto::envelope`.
+
+- `KDF_RK = HKDF-SHA256(salt = root_key, ikm = dh_output, info = "Sargoshi/DR/v1/root")`
+  expanded to 64 bytes: first 32 bytes are the new root key, last 32 are the
+  chain key.
+- `KDF_CK`: message-key seed = `HMAC-SHA256(chain_key, 0x01)`, next chain key =
+  `HMAC-SHA256(chain_key, 0x02)`.
+- Message key expansion: `HKDF-SHA256(salt = empty, ikm = seed, info = "Sargoshi/DR/v1/message")`
+  to 44 bytes: 32-byte ChaCha20-Poly1305 key, 12-byte nonce. Each key and
+  nonce pair is used once.
+- Padding: plaintext is zero-filled and gets a big-endian `u32` plaintext
+  length suffix to the next multiple of 160 bytes. Decryption checks every pad
+  byte and the suffix range.
+- Plain header (41 bytes): version `1`, ratchet public key (32), previous chain
+  length (u32), message number (u32). Body AEAD associated data is
+  `handshake_AD || header_bytes`.
+- Envelope plain form: 41-byte header followed by ChaCha20-Poly1305 ciphertext
+  (ciphertext includes the 16-byte tag and is at least 16 bytes).
+- Optional header encryption (implemented extension; blueprint only defines the
+  plain header as AD): the plain 41-byte header is encrypted with
+  ChaCha20-Poly1305 under a session header key
+  `HKDF-SHA256(salt = handshake_AD, ikm = SK, info = "Sargoshi/DR/v1/header")`
+  with a fresh random 12-byte nonce and `handshake_AD` as header AAD. The outer
+  byte is `0x81` (`0x80 | 1`), then nonce (12), encrypted header (57), body
+  ciphertext. The decrypted plain header is still the body AAD suffix.
+- Skipped keys: at most 1,000 skipped keys per chain step and 2,000 cached
+  keys per session. Duplicates, already-used headers and old chain numbers
+  return `ReplayDetected`; limit breaches return `SkippedKeyLimit`. A failed
+  authentication leaves the state unchanged.
+- Ratchet state serialisation: magic `SGDR`, version `1`, flags (remote key,
+  sending chain, receiving chain), root key, local DH secret, header key,
+  optional remote DH public key, sending number, receiving number, previous
+  chain length, optional chain keys, skipped count and entries
+  `ratchet_key(32) || message_number(4) || seed(32)`. Secrets zeroize on drop,
+  counts are bounded and duplicate skipped entries are rejected. The state blob
+  has no MAC; the application must store it in SQLCipher. Parsed state is
+  trusted only after that storage boundary.
+- `PqRatchetHook` has a default `DefaultPqRatchetHook`; the sparse ML-KEM-768
+  ratchet is not implemented in v1.
+
+## 5. Safety number and QR payload
+
+Safety number definition (blueprint 19.1, with the account identifier made
+explicit because the blueprint signature line omits it):
+
+1. For each side, input is `version_byte(1) || identity_signing_pub(32) || account_id_bytes`.
+   `account_id` is 1 to 256 bytes and is stable for the account.
+2. Apply SHA-512, then re-apply SHA-512 to the 64-byte digest 5,199 more times
+   (5,200 hashes total). Take the first 30 bytes.
+3. Split 30 bytes into six 5-byte big-endian chunks; convert each chunk to
+   `chunk mod 100000`, formatted as five decimal digits with leading zeros.
+4. Order the two 30-byte digests by unsigned byte comparison (first half then
+   second half), then print all 12 groups separated by single spaces: 60 digits
+   in 12 groups of 5. Both sides compute the same string.
+5. QR payload for one party is ASCII
+   `sargoshi:verify:v1:<account-hex>:<identity-key-hex>` with lowercase hex,
+   no padding. The parser accepts only canonical lowercase hex, a non-empty
+   account id of at most 256 bytes and exactly 32 bytes of identity key.
+
+Test vectors are in `core/crates/sg-testvec/tests/engine_helpers_test.rs`.
+
+## 6. Recovery phrase and backup key
+
+- Entropy is 32 random bytes from the operating system source, encoded as a
+  24-word English BIP-39 phrase by `bip39` 3.0.0 (word-list encoding only).
+- Phrase parsing accepts only valid 24-word English BIP-39 phrases; wrong
+  checksum, wrong word count, unknown words and non-English forms fail with
+  `MalformedRecoveryPhrase`.
+- Backup key: `HKDF-SHA256(salt = empty, ikm = 32-byte BIP-39 entropy, info = "Sargoshi/Backup/v1", len = 32)`.
+  The blueprint says "then HKDF-SHA256 with info ... to a 32-byte key" without
+  naming the IKM; v1 uses the decoded entropy, not the phrase text, to avoid
+  Unicode normalization ambiguity. This is recorded as a deviation to review.
+- Backup chunk encryption (1 MiB ChaCha20-Poly1305 chunks with counter and
+  final-chunk flag) is not implemented in P02; it belongs to the backup engine.
+
+## 7. Vault key derivation and stored blob
+
+- Vault key derivation blob v1 is 37 bytes, magic `SGVK`:
+  version `1` (1), salt (16), `m_cost_kib` (u32), `t_cost` (u32), `p_cost`
+  (u32), `output_len` (u32). It contains public metadata only.
+- `generate_vault_kdf_blob` draws a random 16-byte salt and requires parameters
+  at or above the OWASP minimum (m = 19,456 KiB, t = 2, p = 1) and a 32-byte
+  output.
+- `K_pin = Argon2id v1.3(pin, salt, m, t, p, output_len = 32)`. The blob must be
+  validated before deriving: weak parameters return `InvalidParameters`, salt
+  shorter than 8 bytes returns `InvalidSaltLength`, output length other than 32
+  returns `InvalidOutputLength`.
+- `K_unlock = HKDF-SHA256(salt = blob salt, ikm = K_pin || K_hw, info = "Sargoshi/Vault/unlock/v1")`.
+  `K_hw` is the caller's non-empty hardware-backed key material; empty `K_hw`
+  returns `InvalidKeyLength`.
+- From the Vault master key `VMK`:
+  - database key: `HKDF-SHA256(salt empty, ikm = VMK, info = "Sargoshi/Vault/db/v1")`
+  - wrap key: `info = "Sargoshi/Vault/wrap/v1"`
+  - index key: `info = "Sargoshi/Vault/index/v1"`
+  The db label is from blueprint 19.2; the wrap and index labels are chosen
+  here because the blueprint names those keys without labels. They are a
+  deviation to confirm with the cryptographer.
+- The wrapped `VMK` files and Keystore-backed `K_hw` lifetime are Vault engine
+  work, not part of P02.
+
+## 8. Stable error codes
+
+Codes 1 to 26 are stable and tested in `sg-proto/tests/protocol_test.rs`:
+1 `UnsupportedVersion`, 2 `InvalidKeyLength`, 3 `InvalidNonceLength`,
+4 `InvalidTagLength`, 5 `DecryptionFailed`, 6 `InvalidOutputLength`,
+7 `InvalidSaltLength`, 8 `WeakPublicKey`, 9 `InvalidSignature`,
+10 `MalformedStream`, 11 `InvalidParameters`, 12 `InvalidPublicKey`,
+13 `SigningFailed`, 14 `Io`, 15 `MalformedBundle`,
+16 `RandomnessUnavailable`, 17 `MalformedInitialMessage`,
+18 `DowngradeDetected`, 19 `PreKeyMismatch`, 20 `ReplayDetected`,
+21 `SkippedKeyLimit`, 22 `MalformedEnvelope`, 23 `MalformedRatchetState`,
+24 `MalformedSafetyQr`, 25 `MalformedRecoveryPhrase`, 26 `MalformedVaultBlob`.
+
+## 9. Fuzz and test surface
+
+`core/fuzz` is a standalone cargo-fuzz crate, excluded from the root workspace.
+Targets: `bundle_decode`, `initial_message_split`, `envelope_decode`,
+`safety_qr_decode`, `vault_blob_decode`. The normal gate runs
+`tools/check-fuzz.mjs`, which checks layout, target parser calls, seed corpus
+and `cargo check --locked --bins`; running the fuzzers needs nightly and is
+outside the default gate. Seed corpus files come from the fixed fixtures.
+
+## 10. Deviations summary for the cryptographer
+
+1. Bundle SPK/PQSPK signatures do not cover `id` or `created_at`; OPKs are
+   unsigned (D-42, R-01).
+2. Header encryption is an optional extension beyond the blueprint's plain
+   header; it uses a session header key and version byte `0x81`.
+3. Safety number includes an explicit account identifier and pins the 5,200
+   SHA-512 iteration count; exact Signal compatibility is not claimed.
+4. Backup key HKDF uses decoded BIP-39 entropy as IKM.
+5. Vault wrap and index HKDF labels are chosen here; the blueprint only names
+   the db label.
+6. Sparse ML-KEM ratchet, sealed sender, message franking and backup chunk
+   encryption are not implemented; only the PQ hook and design note exist.
+7. `ml-kem` 0.3.4 and the other primitive crates have the audit status recorded
+   in DEPENDENCIES.md; no independent audit of this composition exists yet.

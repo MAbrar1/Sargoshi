@@ -79,10 +79,11 @@ Enforced by `node tools/check-tree.mjs` (reads `tools/tree-spec.json`). A path m
 | `apps/mobile/android` | dir | P01 | Android host app |
 | `apps/mobile/test` | dir | P01 | Unit, widget and golden tests mirroring lib/ |
 | `core/crates` | dir | P02 | Rust crates sg-* |
-| `core/crates/sg-proto` | dir | P02 | Protocol version, validation, stable numeric error codes, identity bundle, initial handshake message and Double Ratchet envelope wire formats |
-| `core/crates/sg-crypto` | dir | P02 | Crypto wrappers: primitives, STREAM, identity keys, signed and post-quantum prekeys, one-time prekeys, bundle verification, rotation rules, ML-KEM-768, hybrid PQXDH handshake and Double Ratchet |
+| `core/crates/sg-proto` | dir | P02 | Protocol version, validation, stable numeric error codes, identity bundle, initial handshake message, Double Ratchet envelope, safety QR payload and Vault key blob wire formats |
+| `core/crates/sg-crypto` | dir | P02 | Crypto wrappers: primitives, STREAM, identity keys, signed and post-quantum prekeys, one-time prekeys, bundle verification, rotation rules, ML-KEM-768, hybrid PQXDH handshake, Double Ratchet, padding, safety number, recovery phrase and Vault key derivation |
 | `core/crates/sg-testvec` | dir | P02 | Known-answer test-vector comparison helpers |
 | `core/crates/sg-ffi` | dir | P02 | Safe FFI facade; the only crate allowed to use unsafe code |
+| `core/fuzz` | dir | P02 | Standalone cargo-fuzz crate, excluded from the root workspace; targets for bundle, initial message, envelope, safety QR and Vault blob parsers |
 | `Cargo.toml` | file | P02 | Workspace manifest for core/ and server/ |
 | `rust-toolchain.toml` | file | P02 | Pinned Rust toolchain |
 | `server/crates` | dir | P03 | Gateway crates |
@@ -94,7 +95,7 @@ Enforced by `node tools/check-tree.mjs` (reads `tools/tree-spec.json`). A path m
 - `docs/`: `architecture`, `blueprint`, `compliance`, `quality`, `runbooks`, `spec-data`
 - `docs/quality/`: `screens`
 - `apps/`: `mobile`, `landing`
-- `core/`: `crates`
+- `core/`: `crates`, `fuzz`
 - `server/`: `crates`, `migrations`
 - `infra/`: `compose`, `docker`, `observability`, `scripts`
 - `apps/mobile/`: `ios`, `macos`, `linux`, `windows`, `android`, `assets`, `lib`, `test`, `integration_test`, `tool`, `.dart_tool`, `build`, `.idea`
@@ -126,6 +127,7 @@ sargoshi/
 │  │  └─ test/ integration_test/
 │  └─ landing/  (static site, P19)
 ├─ core/crates/      sg-common sg-proto sg-crypto sg-handshake sg-ratchet sg-group sg-vault sg-backup sg-ffi sg-testvec sg-testvectors
+├─ core/fuzz/        cargo-fuzz crate (excluded from root workspace)
 ├─ server/crates/    sg-gateway sg-common sg-store sg-auth sg-relay sg-push sg-media sg-calls sg-jobs sg-admin
 ├─ server/migrations/
 └─ infra/            compose/ docker/ observability/ scripts/

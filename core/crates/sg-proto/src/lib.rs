@@ -1,9 +1,11 @@
-//! @summary Sargoshi protocol version, bundle, initial message and ratchet envelope wire formats and stable numeric error codes (SG:ENG-09, SG:ENG-10, SG:ENG-11, SG:ENG-12, SG:ENG-13).
+//! @summary Sargoshi protocol version, wire formats and stable numeric error codes (SG:ENG-09, SG:ENG-10, SG:ENG-11, SG:ENG-12, SG:ENG-13, SG:ENG-14).
 #![forbid(unsafe_code)]
 
 pub mod bundle;
 pub mod envelope;
 pub mod initial;
+pub mod safety;
+pub mod vault;
 
 /// Current Sargoshi wire protocol version.
 pub const PROTOCOL_VERSION: u8 = 1;
@@ -61,6 +63,12 @@ pub enum SgError {
     MalformedEnvelope,
     /// A serialised ratchet state failed its framing checks.
     MalformedRatchetState,
+    /// A safety number QR payload failed its framing checks.
+    MalformedSafetyQr,
+    /// A recovery phrase is not a valid 24-word English BIP-39 phrase.
+    MalformedRecoveryPhrase,
+    /// A Vault key derivation blob failed its framing checks.
+    MalformedVaultBlob,
 }
 
 impl SgError {
@@ -91,6 +99,9 @@ impl SgError {
             Self::SkippedKeyLimit => 21,
             Self::MalformedEnvelope => 22,
             Self::MalformedRatchetState => 23,
+            Self::MalformedSafetyQr => 24,
+            Self::MalformedRecoveryPhrase => 25,
+            Self::MalformedVaultBlob => 26,
         }
     }
 }

@@ -34,3 +34,4 @@ local.properties
 # logs and scratch
 *.log
 *.tmp
+core/fuzz/artifacts/

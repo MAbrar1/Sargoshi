@@ -1,4 +1,4 @@
-//! @summary Sargoshi crypto wrappers: primitives, identity keys, signed prekeys, ML-KEM-768, the hybrid handshake and the Double Ratchet (SG:ENG-10, SG:ENG-11, SG:ENG-12, SG:ENG-13).
+//! @summary Sargoshi crypto wrappers: primitives, identity keys, signed prekeys, ML-KEM-768, hybrid handshake, Double Ratchet and engine helper derivations (SG:ENG-10, SG:ENG-11, SG:ENG-12, SG:ENG-13, SG:ENG-14).
 #![forbid(unsafe_code)]
 
 pub mod aead;
@@ -8,10 +8,14 @@ pub mod handshake;
 pub mod identity;
 pub mod kdf;
 pub mod mlkem;
+pub mod padding;
 pub mod prekeys;
 pub mod ratchet;
+pub mod recovery;
+pub mod safety;
 pub mod secret;
 pub mod stream;
+pub mod vault;
 
 use sg_proto::SgError;
 

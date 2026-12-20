@@ -74,6 +74,21 @@ impl Argon2idParams {
     pub const fn output_len(&self) -> usize {
         self.output_len
     }
+
+    /// Checks that the parameters meet the OWASP minimum.
+    ///
+    /// # Errors
+    /// Returns [`SgError::InvalidParameters`] when memory, time or parallelism
+    /// is below the OWASP minimum.
+    pub fn validate(&self) -> SgResult<()> {
+        if self.m_cost_kib < ARGON2_OWASP_MIN_M_COST_KIB
+            || self.t_cost < ARGON2_OWASP_MIN_T_COST
+            || self.p_cost < ARGON2_OWASP_MIN_P_COST
+        {
+            return Err(SgError::InvalidParameters);
+        }
+        Ok(())
+    }
 }
 
 impl Default for Argon2idParams {
@@ -98,12 +113,7 @@ pub fn argon2id_derive(
     if out.len() != params.output_len {
         return Err(SgError::InvalidOutputLength);
     }
-    if params.m_cost_kib < ARGON2_OWASP_MIN_M_COST_KIB
-        || params.t_cost < ARGON2_OWASP_MIN_T_COST
-        || params.p_cost < ARGON2_OWASP_MIN_P_COST
-    {
-        return Err(SgError::InvalidParameters);
-    }
+    params.validate()?;
     if salt.len() < ARGON2_MIN_SALT_LEN {
         return Err(SgError::InvalidSaltLength);
     }

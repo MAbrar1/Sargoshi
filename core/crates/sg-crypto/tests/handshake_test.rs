@@ -271,8 +271,9 @@ fn tampered_header_is_rejected_or_gives_a_different_key() {
                 assert_ne!(accepted.shared_secret().expose_secret(), &original_secret);
             }
 
-            // Stripping the optional OPK flag changes the shared secret; the
-            // first ratchet message authentication must reject it in P02-S05.
+            // Stripping the optional OPK flag changes the shared secret.
+            // accept_session rejects that change on the first ratchet message;
+            // this handshake-only check sees only the different shared secret.
             let mut stripped = original;
             stripped.one_time_prekey_id = None;
             let accepted = accept_handshake(

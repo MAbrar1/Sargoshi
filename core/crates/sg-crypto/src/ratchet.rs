@@ -15,8 +15,9 @@ use zeroize::{Zeroize, Zeroizing};
 use crate::aead::{chacha20poly1305_decrypt, chacha20poly1305_encrypt};
 use crate::asymmetric::{X25519PublicKey, X25519SecretKey};
 use crate::kdf::hkdf_sha256;
+use crate::padding::{pad_message, unpad_message};
 use crate::secret::SecretKey;
-use crate::{NONCE_LEN, PADDING_BLOCK, SgResult};
+use crate::{NONCE_LEN, SgResult};
 
 /// Maximum number of message keys skipped in one chain step.
 pub const MAX_SKIP: u32 = 1_000;
@@ -195,71 +196,17 @@ pub fn expand_message_key(seed: &SecretKey) -> SgResult<(SecretKey, [u8; NONCE_L
     Ok((key, nonce))
 }
 
-/// Pads plaintext with zero bytes and a big-endian 32-bit length suffix to the
-/// next multiple of [`PADDING_BLOCK`] bytes (160).
-///
-/// # Errors
-/// Returns [`SgError::InvalidParameters`] when the plaintext cannot fit in the
-/// 32-bit suffix or the padded length overflows.
-pub fn pad_message(plaintext: &[u8]) -> SgResult<Vec<u8>> {
-    let suffix_len = 4_usize;
-    let length = u32::try_from(plaintext.len()).map_err(|_| SgError::InvalidParameters)?;
-    let minimum = plaintext
-        .len()
-        .checked_add(suffix_len)
-        .ok_or(SgError::InvalidParameters)?;
-    let padded_len = minimum
-        .checked_add(PADDING_BLOCK - 1)
-        .ok_or(SgError::InvalidParameters)?
-        / PADDING_BLOCK
-        * PADDING_BLOCK;
-    let mut out = vec![0_u8; padded_len];
-    if let Some(destination) = out.get_mut(..plaintext.len()) {
-        destination.copy_from_slice(plaintext);
-    }
-    if let Some(suffix) = out.get_mut(padded_len - suffix_len..) {
-        suffix.copy_from_slice(&length.to_be_bytes());
-    }
-    Ok(out)
-}
-
-/// Removes the padding added by [`pad_message`] and checks every pad byte.
-///
-/// # Errors
-/// Returns [`SgError::DecryptionFailed`] for a malformed padded block or an
-/// out-of-range length suffix.
-pub fn unpad_message(padded: &[u8]) -> SgResult<Vec<u8>> {
-    if padded.len() < 4 || !padded.len().is_multiple_of(PADDING_BLOCK) {
-        return Err(SgError::DecryptionFailed);
-    }
-    let mut length_bytes = [0_u8; 4];
-    let suffix = padded
-        .get(padded.len() - 4..)
-        .ok_or(SgError::DecryptionFailed)?;
-    length_bytes.copy_from_slice(suffix);
-    let length =
-        usize::try_from(u32::from_be_bytes(length_bytes)).map_err(|_| SgError::DecryptionFailed)?;
-    let padding_end = padded
-        .len()
-        .checked_sub(4)
-        .ok_or(SgError::DecryptionFailed)?;
-    if length > padding_end {
-        return Err(SgError::DecryptionFailed);
-    }
-    let pad = padded
-        .get(length..padding_end)
-        .ok_or(SgError::DecryptionFailed)?;
-    if pad.iter().any(|byte| *byte != 0) {
-        return Err(SgError::DecryptionFailed);
-    }
-    let plaintext = padded.get(..length).ok_or(SgError::DecryptionFailed)?;
-    Ok(plaintext.to_vec())
-}
-
 fn decrypt_payload(seed: &SecretKey, aad: &[u8], ciphertext: &[u8]) -> SgResult<Vec<u8>> {
     let (key, nonce) = expand_message_key(seed)?;
-    let padded = chacha20poly1305_decrypt(&key, &nonce, aad, ciphertext)?;
-    unpad_message(&padded)
+    let padded = Zeroizing::new(chacha20poly1305_decrypt(&key, &nonce, aad, ciphertext)?);
+    unpad_message(padded.as_slice())
+}
+
+fn clone_secret(key: &SecretKey) -> SecretKey {
+    let mut bytes = *key.expose_secret();
+    let copy = SecretKey::from_bytes(bytes);
+    bytes.zeroize();
+    copy
 }
 
 fn step_chain(chain: &ChainKey) -> SgResult<(SecretKey, ChainKey)> {
@@ -321,7 +268,7 @@ impl RatchetState {
         signed_prekey_secret: X25519SecretKey,
         associated_data: &[u8],
     ) -> SgResult<Self> {
-        let root_key = SecretKey::from_bytes(*shared_secret.expose_secret());
+        let root_key = clone_secret(shared_secret);
         let header_key = derive_header_key(shared_secret, associated_data)?;
         Ok(Self {
             root_key,
@@ -418,10 +365,10 @@ impl RatchetState {
         };
         let header_bytes = ratchet_header_encode(&header);
         let aad = concat_ad(associated_data, &header_bytes);
-        let padded = pad_message(plaintext)?;
+        let padded = Zeroizing::new(pad_message(plaintext)?);
         let (seed, next_chain) = step_chain(chain)?;
         let (message_key, nonce) = expand_message_key(&seed)?;
-        let ciphertext = chacha20poly1305_encrypt(&message_key, &nonce, &aad, &padded)?;
+        let ciphertext = chacha20poly1305_encrypt(&message_key, &nonce, &aad, padded.as_slice())?;
         let envelope = if encrypt_header {
             let header_nonce = random_nonce()?;
             let encrypted_header = chacha20poly1305_encrypt(
@@ -514,7 +461,7 @@ impl RatchetState {
         }
 
         let mut next_chain = ChainKey {
-            key: SecretKey::from_bytes(*chain.key.expose_secret()),
+            key: clone_secret(&chain.key),
             index: chain.index,
         };
         let mut skipped = Vec::with_capacity(pending_count);
@@ -559,7 +506,7 @@ impl RatchetState {
                 return Err(SgError::SkippedKeyLimit);
             }
             let mut next_chain = ChainKey {
-                key: SecretKey::from_bytes(*old_chain.key.expose_secret()),
+                key: clone_secret(&old_chain.key),
                 index: old_chain.index,
             };
             for _ in 0..old_skip {
@@ -639,7 +586,17 @@ impl RatchetState {
         let flags = u8::from(self.dh_remote.is_some())
             | (u8::from(self.sending_chain.is_some()) << 1)
             | (u8::from(self.receiving_chain.is_some()) << 2);
-        let mut out = Zeroizing::new(Vec::new());
+        let capacity = 4
+            + 1
+            + 1
+            + 32 * 3
+            + usize::from(self.dh_remote.is_some()) * 32
+            + 12
+            + usize::from(self.sending_chain.is_some()) * 32
+            + usize::from(self.receiving_chain.is_some()) * 32
+            + 4
+            + self.skipped.len().saturating_mul(68);
+        let mut out = Zeroizing::new(Vec::with_capacity(capacity));
         out.extend_from_slice(&RATCHET_STATE_MAGIC);
         out.push(RATCHET_STATE_VERSION);
         out.push(flags);

@@ -1,4 +1,4 @@
-//! @summary Tests for the protocol version, label and stable error codes (SG:ENG-09, SG:ENG-10, SG:ENG-11, SG:ENG-12).
+//! @summary Tests for the protocol version, label and stable error codes (SG:ENG-09, SG:ENG-10, SG:ENG-11, SG:ENG-12, SG:ENG-14).
 #![forbid(unsafe_code)]
 
 use sg_proto::{POST_QUANTUM_LABEL, PROTOCOL_VERSION, SgError, validate_version};
@@ -42,11 +42,15 @@ fn error_codes_are_stable_and_distinct() {
         SgError::SkippedKeyLimit,
         SgError::MalformedEnvelope,
         SgError::MalformedRatchetState,
+        SgError::MalformedSafetyQr,
+        SgError::MalformedRecoveryPhrase,
+        SgError::MalformedVaultBlob,
     ];
     assert_eq!(
         errors.map(SgError::code),
         [
-            1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23
+            1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24,
+            25, 26,
         ]
     );
 }

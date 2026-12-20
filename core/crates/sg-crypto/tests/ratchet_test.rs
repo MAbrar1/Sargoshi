@@ -4,9 +4,10 @@
 use proptest::prelude::*;
 use sg_crypto::SgResult;
 use sg_crypto::asymmetric::X25519SecretKey;
+use sg_crypto::padding::{pad_message, unpad_message};
 use sg_crypto::ratchet::{
     DefaultPqRatchetHook, KDF_ROOT_INFO, MAX_CACHED_MESSAGE_KEYS, MAX_SKIP, PqRatchetHook,
-    RatchetState, expand_message_key, kdf_ck, kdf_rk, pad_message, unpad_message,
+    RatchetState, expand_message_key, kdf_ck, kdf_rk,
 };
 use sg_crypto::secret::SecretKey;
 use sg_proto::SgError;
@@ -151,7 +152,7 @@ fn out_of_order_messages_decrypt_and_replays_are_rejected() {
             let decrypted = envelopes
                 .get(index)
                 .map(|envelope| pair.bob.decrypt(envelope, AD));
-            assert!(decrypted.is_some());
+            assert!(matches!(decrypted, Some(Ok(_))));
             if let Some(Ok(plaintext)) = decrypted {
                 assert_eq!(plaintext, plaintexts[index].as_bytes());
             }
@@ -178,7 +179,7 @@ fn out_of_order_messages_decrypt_and_replays_are_rejected() {
             let decrypted = replies
                 .get(index)
                 .map(|envelope| pair.alice.decrypt(envelope, AD));
-            assert!(decrypted.is_some());
+            assert!(matches!(decrypted, Some(Ok(_))));
             if let Some(Ok(plaintext)) = decrypted {
                 assert_eq!(plaintext, text.as_bytes());
             }
@@ -430,7 +431,7 @@ proptest! {
                 let decrypted = envelopes
                     .get(index)
                     .map(|envelope| pair.bob.decrypt(envelope, AD));
-                prop_assert!(decrypted.is_some());
+                prop_assert!(matches!(decrypted, Some(Ok(_))));
                 if let Some(Ok(plaintext)) = decrypted {
                     prop_assert_eq!(plaintext, (index as u32).to_be_bytes());
                 }

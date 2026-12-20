@@ -12,3 +12,7 @@ repository.workspace = true
 workspace = true
 
 [dependencies]
+
+[dev-dependencies]
+sg-crypto = { path = "../sg-crypto", version = "0.1.0" }
+sg-proto = { path = "../sg-proto", version = "0.1.0" }

@@ -1,0 +1,54 @@
+# @summary Package manifest for sg-proto-fuzz: cargo-fuzz targets for the protocol parsers.
+[package]
+name = "sg-proto-fuzz"
+description = "cargo-fuzz targets for Sargoshi protocol parser hardening."
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.100"
+publish = false
+
+[workspace]
+
+[profile.release]
+debug = 1
+overflow-checks = true
+debug-assertions = true
+
+[dependencies]
+libfuzzer-sys = "=0.4.13"
+sg-proto = { path = "../crates/sg-proto", version = "0.1.0" }
+
+[[bin]]
+name = "bundle_decode"
+path = "fuzz_targets/bundle_decode.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "initial_message_split"
+path = "fuzz_targets/initial_message_split.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "envelope_decode"
+path = "fuzz_targets/envelope_decode.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "safety_qr_decode"
+path = "fuzz_targets/safety_qr_decode.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "vault_blob_decode"
+path = "fuzz_targets/vault_blob_decode.rs"
+test = false
+doc = false
+bench = false

@@ -1,6 +1,7 @@
 # Sargoshi Rust workspace: shared crypto core and, from P03, the gateway.
 [workspace]
 resolver = "3"
+exclude = ["core/fuzz"]
 members = [
   "core/crates/sg-proto",
   "core/crates/sg-crypto",

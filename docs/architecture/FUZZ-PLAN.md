@@ -1,13 +1,16 @@
 # Fuzz target plan for P02-S08
 
-This plan lands the fuzz targets for the three protocol parsers that exist after
-P02-S05:
+This plan now lands the fuzz targets for the protocol parsers in P02-S08. The
+first three targets cover P02-S05 parsers; `safety_qr_decode` and
+`vault_blob_decode` cover the P02-S06 parsers as its acceptance requires.
 
 | Target | Parser entry point | Expected result on arbitrary bytes |
 |---|---|---|
 | `bundle_decode` | `sg_proto::bundle::bundle_decode` | `Ok` or `Err(MalformedBundle)`; never panic, never allocate from untrusted lengths |
 | `initial_message_split` | `sg_proto::initial::initial_message_split` | `Ok` or `Err(MalformedInitialMessage)`; parsed header and body re-encode to the same bytes |
 | `envelope_decode` | `sg_proto::envelope::envelope_decode` | `Ok` or `Err(MalformedEnvelope)`; plain and encrypted-header envelopes re-encode to the same bytes |
+| `safety_qr_decode` | `sg_proto::safety::safety_qr_decode` | valid UTF-8 text either fails `MalformedSafetyQr` or re-encodes to the same payload |
+| `vault_blob_decode` | `sg_proto::vault::VaultKdfBlob::decode` | `Ok` or `Err(MalformedVaultBlob)`; decoded blobs re-encode to the same bytes |
 
 ## Exact crate layout
 
@@ -21,11 +24,15 @@ core/fuzz/
     bundle_decode.rs
     initial_message_split.rs
     envelope_decode.rs
+    safety_qr_decode.rs
+    vault_blob_decode.rs
   corpus/
     bundle_decode/seed-0
     initial_message_split/seed-0
     envelope_decode/seed-plain-0
     envelope_decode/seed-encrypted-header-0
+    safety_qr_decode/seed-0
+    vault_blob_decode/seed-0
 ```
 
 - `core/fuzz/Cargo.toml` has its own empty `[workspace]` table so the root
@@ -36,8 +43,7 @@ core/fuzz/
   1.100. Dependencies: `libfuzzer-sys = "=0.4.13"` (checked 2026-12-20:
   released 2026-06-04, licence `(MIT OR Apache-2.0) AND NCSA`) and
   `sg-proto = { path = "../crates/sg-proto" }`.
-- `[[bin]]` entries for `bundle_decode`, `initial_message_split` and
-  `envelope_decode`, each with `path = "fuzz_targets/<name>.rs"`,
+- `[[bin]]` entries for all five targets, each with `path = "fuzz_targets/<name>.rs"`,
   `test = false`, `doc = false`, `bench = false`.
 - Release profile: `debug = 1`, `overflow-checks = true`,
   `debug-assertions = true`.
@@ -53,10 +59,10 @@ core/fuzz/
 
 ## Tree and supply-chain integration
 
-P02-S08 must make these changes in the same commit as the fuzz crate:
+P02-S08 makes these changes in the same commit as the fuzz crate:
 
 1. `tools/tree-spec.json`: add `"fuzz"` to `allowedChildren.core` and add
-   ``core/fuzz` as a required directory from P02-S08.
+   `core/fuzz` as a required directory from phase P02.
 2. `ARCHITECTURE.md`: add the required-path row for `core/fuzz` (purpose:
    cargo-fuzz targets for bundle, initial message and envelope parsing, only
    from P02-S08) and list `fuzz` under `core/`.
