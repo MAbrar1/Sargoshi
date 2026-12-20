@@ -79,6 +79,10 @@ Enforced by `node tools/check-tree.mjs` (reads `tools/tree-spec.json`). A path m
 | `apps/mobile/android` | dir | P01 | Android host app |
 | `apps/mobile/test` | dir | P01 | Unit, widget and golden tests mirroring lib/ |
 | `core/crates` | dir | P02 | Rust crates sg-* |
+| `core/crates/sg-proto` | dir | P02 | Protocol version, validation and stable numeric error codes |
+| `core/crates/sg-crypto` | dir | P02 | Crypto size constants and result alias; primitives from P02-S02 |
+| `core/crates/sg-testvec` | dir | P02 | Known-answer test-vector comparison helpers |
+| `core/crates/sg-ffi` | dir | P02 | Safe FFI facade; the only crate allowed to use unsafe code |
 | `Cargo.toml` | file | P02 | Workspace manifest for core/ and server/ |
 | `rust-toolchain.toml` | file | P02 | Pinned Rust toolchain |
 | `server/crates` | dir | P03 | Gateway crates |
@@ -100,7 +104,7 @@ Enforced by `node tools/check-tree.mjs` (reads `tools/tree-spec.json`). A path m
 - `apps/mobile/lib/core/`: `theme`, `adaptive`, `tiers`, `bidi`, `logging`, `errors`, `l10n`, `util`, `security`
 - `apps/mobile/lib/shared/`: `generated`
 - `apps/mobile/lib/debug/`: `gallery`
-- `core/crates/`: `sg-common`, `sg-crypto`, `sg-handshake`, `sg-ratchet`, `sg-group`, `sg-vault`, `sg-backup`, `sg-ffi`, `sg-testvectors`
+- `core/crates/`: `sg-common`, `sg-proto`, `sg-crypto`, `sg-handshake`, `sg-ratchet`, `sg-group`, `sg-vault`, `sg-backup`, `sg-ffi`, `sg-testvec`, `sg-testvectors`
 - `server/crates/`: `sg-gateway`, `sg-common`, `sg-store`, `sg-auth`, `sg-relay`, `sg-push`, `sg-media`, `sg-calls`, `sg-jobs`, `sg-admin`
 
 ## Canonical layout (target at P23)
@@ -121,7 +125,7 @@ sargoshi/
 │  │  ├─ lib/ (app/ core/ data/ features/ l10n/ platform/ shared/ debug/)
 │  │  └─ test/ integration_test/
 │  └─ landing/  (static site, P19)
-├─ core/crates/      sg-common sg-crypto sg-handshake sg-ratchet sg-group sg-vault sg-backup sg-ffi sg-testvectors
+├─ core/crates/      sg-common sg-proto sg-crypto sg-handshake sg-ratchet sg-group sg-vault sg-backup sg-ffi sg-testvec sg-testvectors
 ├─ server/crates/    sg-gateway sg-common sg-store sg-auth sg-relay sg-push sg-media sg-calls sg-jobs sg-admin
 ├─ server/migrations/
 └─ infra/            compose/ docker/ observability/ scripts/

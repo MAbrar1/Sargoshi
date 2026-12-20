@@ -16,7 +16,7 @@ Checked on the build machine (Ubuntu 24.04.5 LTS x86_64) on 2026-12-18. Installe
 | Dart | 3.14.3 stable (ships with Flutter 3.50.3; DevTools 2.61.0) |
 | Java (JDK) | Eclipse Temurin 17.0.21.1+2 LTS (`openjdk version "17.0.21.1" 2026-11-17`, `javac 17.0.21.1`) |
 | Gradle | Not installed globally; `apps/mobile` uses the Flutter-generated wrapper: Gradle 9.5.0 (`gradle-wrapper.properties`), Android Gradle plugin 9.3.1, Kotlin Gradle plugin 2.4.20 (verified by a real `flutter build apk --debug` on 2026-12-18) |
-| rustc | 1.100.1 (20ddd0171 2026-11-25) |
+| rustc | 1.100.1 (20ddd0171 2026-11-25); pinned in `rust-toolchain.toml` as channel `1.100.1` with rustfmt and clippy, installed by rustup 1.29.4 on 2026-12-20 |
 | Cargo | 1.100.1 (3acc79c0c 2026-11-05); Rust 1.100.1 release, CLI version as printed by `cargo --version` |
 | rustup | 1.29.4 (373310ae7 2026-12-15) |
 | Rust Android targets | aarch64-linux-android, armv7-linux-androideabi, x86_64-linux-android, i686-linux-android (plus x86_64-unknown-linux-gnu host) |
@@ -32,6 +32,14 @@ Checked on the build machine (Ubuntu 24.04.5 LTS x86_64) on 2026-12-18. Installe
 | Flutter SDK | flutter_localizations | SDK bundled with Flutter 3.50.3 | BSD-3-Clause (Flutter) | Material, widgets and Cupertino localisations for the English and Urdu ARB delegates | 2026-12-19 with Flutter 3.50.3 |
 | pub.dev | intl | 0.20.3 | BSD-3-Clause | Number formatting and locale data for `SgNumbers` (was already a transitive package in `pubspec.lock`) | 2026-12-19 on pub.dev (requires Dart ^3.9.0) |
 | pub.dev | flutter_riverpod | 3.5.0 | MIT | Single provider scope for device tier, tier override and Lite UI mode (D-31); brings riverpod 3.5.0, state_notifier 1.0.0, uuid 4.7.0, fixnum 1.1.1 and crypto 3.0.8, all pinned in `pubspec.lock` | 2026-12-19 on pub.dev (requires Dart ^3.12.0, Flutter >=3.0.0) |
+
+## Rust supply-chain tooling
+
+No external crate is pinned in the Rust workspace yet (P02-S01 uses only local path crates). Every crate added later is checked with `cargo info` and recorded here before it is pinned (D-38).
+
+| Tool | Version | Licence | Source | Audit status | Released | Why | Verified |
+|---|---|---|---|---|---|---|---|
+| cargo-deny | 0.22.3 | MIT OR Apache-2.0 | crates.io (verified with `cargo info cargo-deny --verbose`); official GitHub release tarball `cargo-deny-0.22.3-x86_64-unknown-linux-musl.tar.gz`, sha256 `f035cdae94653ba549241b4ef9e442b35649e9f7f5c1ee462381571763a9ff8c`, installed to `$HOME/.cargo/bin/cargo-deny` | Build-time tool only (not linked into the app); no independent audit found in the release notes; used for the `cargo deny check` supply-chain gate | 2026-12-03 (17 days old on 2026-12-20, meets the 14-day rule) | Licence, ban, advisory and source checks in the gate (`deny.toml`) | 2026-12-20 on crates.io and the official GitHub release page; `cargo deny --version` prints `cargo-deny 0.22.3` |
 
 ## Bundled fonts and icon assets
 

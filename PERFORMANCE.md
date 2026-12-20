@@ -27,6 +27,7 @@ See ARCHITECTURE.md "Performance rules". Regression of more than 10% against the
 | Date | Slice | Metric | Value | Device | Command |
 |---|---|---|---|---|---|
 | 2026-12-18 | P01-S02 | APK size (arm64, store split) | 14.8 MB | Build host (no phone; Flutter 3.50.3 release build) | `cd apps/mobile && flutter build apk --release --split-per-abi --target-platform android-arm64` |
+| 2026-12-20 | P01-S09 / P02-S01 | APK size (arm64, store split) | 22.0 MiB (22,995,850 bytes; sha256 c03735244c5e55edd8a7159930236ba8e5a9b5db38790e9ed10a9116f34b0739); release `libapp.so` 4,322 KiB has no gallery strings | Build host (no phone; Flutter 3.50.3 release build, Gradle 422.6 s) | `cd apps/mobile && flutter build apk --release --split-per-abi --target-platform android-arm64` |
 
 ## Measurement loop
 - Collector: `node tools/perf-collect.mjs --device t1|t2|t3 --apk apps/mobile/build/app/outputs/flutter-apk/app-arm64-v8a-release.apk [--serial <adb-serial>] [--battery-seconds 7200] [--frame-swipes 4] [--update-baseline]`.

@@ -1,0 +1,29 @@
+//! @summary Tests for the protocol version and stable error codes (SG:ENG-09).
+#![forbid(unsafe_code)]
+
+use sg_proto::{PROTOCOL_VERSION, SgError, validate_version};
+
+#[test]
+fn current_protocol_version_is_accepted() {
+    assert_eq!(PROTOCOL_VERSION, 1);
+    assert_eq!(validate_version(PROTOCOL_VERSION), Ok(()));
+}
+
+#[test]
+fn other_protocol_versions_are_rejected() {
+    for version in [0_u8, 2, 127, 255] {
+        assert_eq!(validate_version(version), Err(SgError::UnsupportedVersion));
+    }
+}
+
+#[test]
+fn error_codes_are_stable_and_distinct() {
+    let errors = [
+        SgError::UnsupportedVersion,
+        SgError::InvalidKeyLength,
+        SgError::InvalidNonceLength,
+        SgError::InvalidTagLength,
+        SgError::DecryptionFailed,
+    ];
+    assert_eq!(errors.map(SgError::code), [1, 2, 3, 4, 5]);
+}

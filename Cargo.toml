@@ -1,0 +1,25 @@
+# Sargoshi Rust workspace: shared crypto core and, from P03, the gateway.
+[workspace]
+resolver = "3"
+members = [
+  "core/crates/sg-proto",
+  "core/crates/sg-crypto",
+  "core/crates/sg-testvec",
+  "core/crates/sg-ffi",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.100"
+publish = false
+repository = "https://github.com/MAbrar1/Sargoshi"
+
+[workspace.lints.rust]
+missing_docs = "warn"
+unreachable_pub = "warn"
+
+[workspace.lints.clippy]
+unwrap_used = "deny"
+expect_used = "deny"
+panic = "deny"

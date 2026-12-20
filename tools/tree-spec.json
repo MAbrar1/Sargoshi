@@ -67,6 +67,10 @@
   {"path": "apps/mobile/android", "type": "dir", "from": "P01"},
   {"path": "apps/mobile/test", "type": "dir", "from": "P01"},
   {"path": "core/crates", "type": "dir", "from": "P02"},
+  {"path": "core/crates/sg-proto", "type": "dir", "from": "P02"},
+  {"path": "core/crates/sg-crypto", "type": "dir", "from": "P02"},
+  {"path": "core/crates/sg-testvec", "type": "dir", "from": "P02"},
+  {"path": "core/crates/sg-ffi", "type": "dir", "from": "P02"},
   {"path": "Cargo.toml", "type": "file", "from": "P02"},
   {"path": "rust-toolchain.toml", "type": "file", "from": "P02"},
   {"path": "server/crates", "type": "dir", "from": "P03"},
@@ -87,7 +91,7 @@
   "apps/mobile/lib/core": ["theme", "adaptive", "tiers", "bidi", "logging", "errors", "l10n", "util", "security"],
   "apps/mobile/lib/shared": ["generated"],
   "apps/mobile/lib/debug": ["gallery"],
-  "core/crates": ["sg-common", "sg-crypto", "sg-handshake", "sg-ratchet", "sg-group", "sg-vault", "sg-backup", "sg-ffi", "sg-testvectors"],
+  "core/crates": ["sg-common", "sg-proto", "sg-crypto", "sg-handshake", "sg-ratchet", "sg-group", "sg-vault", "sg-backup", "sg-ffi", "sg-testvec", "sg-testvectors"],
   "server/crates": ["sg-gateway", "sg-common", "sg-store", "sg-auth", "sg-relay", "sg-push", "sg-media", "sg-calls", "sg-jobs", "sg-admin"]
  },
  "allowedRoot": [
