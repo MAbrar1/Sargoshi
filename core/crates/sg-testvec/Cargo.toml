@@ -1,3 +1,4 @@
+# @summary Package manifest for sg-testvec: known-answer test-vector helpers.
 [package]
 name = "sg-testvec"
 description = "Known-answer test-vector comparison helpers for the Sargoshi crypto core."

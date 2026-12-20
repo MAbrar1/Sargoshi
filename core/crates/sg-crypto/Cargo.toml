@@ -1,3 +1,4 @@
+# @summary Package manifest for sg-crypto: crypto wrappers, ML-KEM-768 and hybrid handshake.
 [package]
 name = "sg-crypto"
 description = "Sargoshi primitive wrappers and streaming AEAD over audited crates; no primitive is written here."
