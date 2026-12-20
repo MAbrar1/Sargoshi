@@ -49,6 +49,72 @@ fn split_chunks(ciphertext: &[u8], chunk_size: usize) -> Vec<Vec<u8>> {
     chunks
 }
 
+fn encrypt_chunks(
+    key: &SecretKey,
+    prefix: &[u8; STREAM_NONCE_PREFIX_LEN],
+    chunk_size: usize,
+    aad: &[u8],
+    plaintext: &[u8],
+) -> Result<Vec<u8>, SgError> {
+    let mut reader: &[u8] = plaintext;
+    let mut out = Vec::new();
+    stream_encrypt(key, prefix, chunk_size, aad, &mut reader, &mut out)?;
+    Ok(out)
+}
+
+#[test]
+fn stream_round_trips_empty_and_exact_chunk_multiple_plaintexts() {
+    let key = SecretKey::from_bytes([0x31_u8; 32]);
+    let prefix = [0x77_u8; STREAM_NONCE_PREFIX_LEN];
+    let chunk_size = 16_usize;
+    for length in [0_usize, 16, 32, 48, 33] {
+        let plaintext: Vec<u8> = (0..length).map(|index| (index % 251) as u8).collect();
+        let encrypted = encrypt_chunks(&key, &prefix, chunk_size, b"aad", &plaintext);
+        assert!(
+            encrypted.is_ok(),
+            "encryption must succeed for length {length}"
+        );
+        if let Ok(encrypted) = encrypted {
+            assert_eq!(
+                decrypt_bytes(&key, &prefix, chunk_size, b"aad", &encrypted),
+                Ok(plaintext)
+            );
+        }
+    }
+}
+
+#[test]
+fn stream_rejects_trailing_bytes_wrong_aad_and_wrong_key() {
+    let key = SecretKey::from_bytes([0x42_u8; 32]);
+    let other_key = SecretKey::from_bytes([0x43_u8; 32]);
+    let prefix = [0x12_u8; STREAM_NONCE_PREFIX_LEN];
+    let chunk_size = 16_usize;
+    let plaintext: Vec<u8> = (0..40_u8).collect();
+    let encrypted = encrypt_chunks(&key, &prefix, chunk_size, b"aad", &plaintext);
+    assert!(encrypted.is_ok());
+    if let Ok(encrypted) = encrypted {
+        let mut trailing = encrypted.clone();
+        trailing.push(0);
+        assert_eq!(
+            decrypt_bytes(&key, &prefix, chunk_size, b"aad", &trailing),
+            Err(SgError::DecryptionFailed)
+        );
+        assert_eq!(
+            decrypt_bytes(&key, &prefix, chunk_size, b"other", &encrypted),
+            Err(SgError::DecryptionFailed)
+        );
+        assert_eq!(
+            decrypt_bytes(&other_key, &prefix, chunk_size, b"aad", &encrypted),
+            Err(SgError::DecryptionFailed)
+        );
+        let empty: &[u8] = &[];
+        assert_eq!(
+            decrypt_bytes(&key, &prefix, chunk_size, b"aad", empty),
+            Err(SgError::MalformedStream)
+        );
+    }
+}
+
 fn key_strategy() -> impl Strategy<Value = [u8; 32]> {
     any::<[u8; 32]>()
 }

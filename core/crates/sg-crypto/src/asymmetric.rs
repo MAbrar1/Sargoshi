@@ -97,12 +97,13 @@ pub struct Ed25519SigningKey {
 }
 
 impl Ed25519SigningKey {
-    /// Creates a signing key from a 32-byte seed.
+    /// Creates a signing key from a 32-byte seed. The temporary seed copy is
+    /// cleared before returning.
     #[must_use]
-    pub fn from_bytes(bytes: [u8; ED25519_KEY_LEN]) -> Self {
-        Self {
-            inner: SigningKey::from_bytes(&bytes),
-        }
+    pub fn from_bytes(mut bytes: [u8; ED25519_KEY_LEN]) -> Self {
+        let inner = SigningKey::from_bytes(&bytes);
+        bytes.zeroize();
+        Self { inner }
     }
 
     /// Copies a 32-byte Ed25519 seed from a slice.

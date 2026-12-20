@@ -2,9 +2,9 @@
 
 use std::io::{ErrorKind, Read, Write};
 
-use aead_stream::aead::{Key, Payload};
+use aead_stream::aead::Payload;
 use aead_stream::{DecryptorBE32, EncryptorBE32, Nonce as StreamNonce, StreamBE32};
-use chacha20poly1305::ChaCha20Poly1305;
+use chacha20poly1305::{ChaCha20Poly1305, KeyInit};
 use sg_proto::SgError;
 
 use crate::secret::SecretKey;
@@ -21,8 +21,8 @@ pub const STREAM_MAX_CHUNK_SIZE: usize = 4 * 1024 * 1024;
 
 type NoncePrefix = StreamNonce<ChaCha20Poly1305, StreamBE32<ChaCha20Poly1305>>;
 
-fn key_array(key: &SecretKey) -> Key<ChaCha20Poly1305> {
-    (*key.expose_secret()).into()
+fn new_cipher(key: &SecretKey) -> SgResult<ChaCha20Poly1305> {
+    ChaCha20Poly1305::new_from_slice(key.expose_secret()).map_err(|_| SgError::InvalidKeyLength)
 }
 
 fn nonce_prefix_array(prefix: &[u8; STREAM_NONCE_PREFIX_LEN]) -> NoncePrefix {
@@ -59,9 +59,8 @@ impl StreamEncryptor {
         chunk_size: usize,
     ) -> SgResult<Self> {
         validate_chunk_size(chunk_size)?;
-        let key_array = key_array(key);
         let prefix = nonce_prefix_array(nonce_prefix);
-        let inner = EncryptorBE32::<ChaCha20Poly1305>::new(&key_array, &prefix);
+        let inner = EncryptorBE32::<ChaCha20Poly1305>::from_aead(new_cipher(key)?, &prefix);
         Ok(Self { inner, chunk_size })
     }
 
@@ -126,9 +125,8 @@ impl StreamDecryptor {
         chunk_size: usize,
     ) -> SgResult<Self> {
         validate_chunk_size(chunk_size)?;
-        let key_array = key_array(key);
         let prefix = nonce_prefix_array(nonce_prefix);
-        let inner = DecryptorBE32::<ChaCha20Poly1305>::new(&key_array, &prefix);
+        let inner = DecryptorBE32::<ChaCha20Poly1305>::from_aead(new_cipher(key)?, &prefix);
         Ok(Self { inner, chunk_size })
     }
 

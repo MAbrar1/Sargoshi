@@ -363,6 +363,14 @@ fn argon2id_rejects_weak_parameters_short_salt_and_wrong_output_length() {
 }
 
 #[test]
+fn secret_key_zeroize_clears_the_bytes_in_place() {
+    let mut key = SecretKey::from_bytes([0x5a_u8; 32]);
+    assert_eq!(key.expose_secret(), &[0x5a_u8; 32]);
+    key.zeroize();
+    assert_eq!(key.expose_secret(), &[0_u8; 32]);
+}
+
+#[test]
 fn result_alias_accepts_crypto_results() {
     let result: SgResult<u8> = Ok(1);
     assert_eq!(result, Ok(1));
