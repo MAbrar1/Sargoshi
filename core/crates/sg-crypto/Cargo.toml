@@ -1,6 +1,6 @@
 [package]
 name = "sg-crypto"
-description = "Sargoshi crypto size constants and result alias; primitives arrive in P02-S02."
+description = "Sargoshi primitive wrappers and streaming AEAD over audited crates; no primitive is written here."
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
@@ -12,3 +12,14 @@ workspace = true
 
 [dependencies]
 sg-proto = { path = "../sg-proto", version = "0.1.0" }
+aead-stream = { version = "0.6.0", features = ["alloc"] }
+argon2 = { version = "0.6.0", default-features = false, features = ["alloc", "zeroize"] }
+chacha20poly1305 = { version = "0.11.0", default-features = false, features = ["alloc", "zeroize"] }
+ed25519-dalek = { version = "3.0.0", features = ["zeroize"] }
+hkdf = { version = "0.13.0" }
+sha2 = { version = "0.11.3", default-features = false, features = ["alloc", "zeroize"] }
+x25519-dalek = { version = "3.0.0", features = ["static_secrets", "zeroize"] }
+zeroize = { version = "1.9.2", features = ["derive"] }
+
+[dev-dependencies]
+proptest = "1.12.0"

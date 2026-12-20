@@ -1,5 +1,12 @@
-//! @summary Crypto size constants and result alias for the Sargoshi core (SG:ENG-09).
+//! @summary Sargoshi crypto wrappers: secret keys, HKDF, X25519, Ed25519, ChaCha20-Poly1305, Argon2id and STREAM (SG:ENG-10).
 #![forbid(unsafe_code)]
+
+pub mod aead;
+pub mod argon2id;
+pub mod asymmetric;
+pub mod kdf;
+pub mod secret;
+pub mod stream;
 
 use sg_proto::SgError;
 

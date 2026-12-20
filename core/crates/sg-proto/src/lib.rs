@@ -1,4 +1,4 @@
-//! @summary Sargoshi protocol version, version validation and stable numeric error codes (SG:ENG-09).
+//! @summary Sargoshi protocol version, version validation and stable numeric error codes (SG:ENG-09, SG:ENG-10).
 #![forbid(unsafe_code)]
 
 /// Current Sargoshi wire protocol version.
@@ -18,6 +18,24 @@ pub enum SgError {
     InvalidTagLength,
     /// Authenticated decryption failed.
     DecryptionFailed,
+    /// A requested output length is outside the allowed range.
+    InvalidOutputLength,
+    /// A salt is shorter than the allowed minimum.
+    InvalidSaltLength,
+    /// A key exchange produced an all-zero shared secret (low-order point).
+    WeakPublicKey,
+    /// A signature is invalid or failed verification.
+    InvalidSignature,
+    /// A streaming AEAD framing, order or size check failed.
+    MalformedStream,
+    /// Parameters are outside the allowed range.
+    InvalidParameters,
+    /// A public key is not a valid point or encoding.
+    InvalidPublicKey,
+    /// Signing failed inside the primitive crate.
+    SigningFailed,
+    /// A reader or writer used by a streaming helper failed.
+    Io,
 }
 
 impl SgError {
@@ -30,6 +48,15 @@ impl SgError {
             Self::InvalidNonceLength => 3,
             Self::InvalidTagLength => 4,
             Self::DecryptionFailed => 5,
+            Self::InvalidOutputLength => 6,
+            Self::InvalidSaltLength => 7,
+            Self::WeakPublicKey => 8,
+            Self::InvalidSignature => 9,
+            Self::MalformedStream => 10,
+            Self::InvalidParameters => 11,
+            Self::InvalidPublicKey => 12,
+            Self::SigningFailed => 13,
+            Self::Io => 14,
         }
     }
 }

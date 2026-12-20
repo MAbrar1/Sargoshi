@@ -28,6 +28,11 @@ See ARCHITECTURE.md "Performance rules". Regression of more than 10% against the
 |---|---|---|---|---|---|
 | 2026-12-18 | P01-S02 | APK size (arm64, store split) | 14.8 MB | Build host (no phone; Flutter 3.50.3 release build) | `cd apps/mobile && flutter build apk --release --split-per-abi --target-platform android-arm64` |
 | 2026-12-20 | P01-S09 / P02-S01 | APK size (arm64, store split) | 22.0 MiB (22,995,850 bytes; sha256 c03735244c5e55edd8a7159930236ba8e5a9b5db38790e9ed10a9116f34b0739); release `libapp.so` 4,322 KiB has no gallery strings | Build host (no phone; Flutter 3.50.3 release build, Gradle 422.6 s) | `cd apps/mobile && flutter build apk --release --split-per-abi --target-platform android-arm64` |
+| 2026-12-20 | P02-S02 | Crypto host baseline: HKDF-SHA256 32-byte derive 0.77 us/op; HKDF key 0.78 us/op | First crypto baseline (single release run) | Build host x86_64 (no phone) | `cargo test --release -p sg-crypto --test bench_test -- --ignored --nocapture` |
+| 2026-12-20 | P02-S02 | Crypto host baseline: X25519 DH 93.7 us/op; Ed25519 sign+verify 75.2 us/op | First crypto baseline (single release run) | Build host x86_64 (no phone) | `cargo test --release -p sg-crypto --test bench_test -- --ignored --nocapture` |
+| 2026-12-20 | P02-S02 | Crypto host baseline: ChaCha20-Poly1305 64 KiB encrypt 60.4 us (1035 MiB/s), decrypt 65.0 us | First crypto baseline (single release run) | Build host x86_64 (no phone) | `cargo test --release -p sg-crypto --test bench_test -- --ignored --nocapture` |
+| 2026-12-20 | P02-S02 | Crypto host baseline: STREAM 64 KiB chunks, 16 MiB encrypt 212.7 MiB/s, decrypt 730.3 MiB/s | First crypto baseline (single release run) | Build host x86_64 (no phone) | `cargo test --release -p sg-crypto --test bench_test -- --ignored --nocapture` |
+| 2026-12-20 | P02-S02 | Crypto host baseline: Argon2id 19 MiB, t=2, p=1, 32-byte output 30.7 ms | First crypto baseline; phone target is 250 to 500 ms and is not measured | Build host x86_64 (no phone) | `cargo test --release -p sg-crypto --test bench_test -- --ignored --nocapture` |
 
 ## Measurement loop
 - Collector: `node tools/perf-collect.mjs --device t1|t2|t3 --apk apps/mobile/build/app/outputs/flutter-apk/app-arm64-v8a-release.apk [--serial <adb-serial>] [--battery-seconds 7200] [--frame-swipes 4] [--update-baseline]`.
