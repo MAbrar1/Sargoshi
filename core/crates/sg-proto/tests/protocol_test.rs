@@ -1,7 +1,7 @@
-//! @summary Tests for the protocol version and stable error codes (SG:ENG-09, SG:ENG-10, SG:ENG-11).
+//! @summary Tests for the protocol version, label and stable error codes (SG:ENG-09, SG:ENG-10, SG:ENG-11, SG:ENG-12).
 #![forbid(unsafe_code)]
 
-use sg_proto::{PROTOCOL_VERSION, SgError, validate_version};
+use sg_proto::{POST_QUANTUM_LABEL, PROTOCOL_VERSION, SgError, validate_version};
 
 #[test]
 fn current_protocol_version_is_accepted() {
@@ -35,9 +35,19 @@ fn error_codes_are_stable_and_distinct() {
         SgError::Io,
         SgError::MalformedBundle,
         SgError::RandomnessUnavailable,
+        SgError::MalformedInitialMessage,
+        SgError::DowngradeDetected,
+        SgError::PreKeyMismatch,
     ];
     assert_eq!(
         errors.map(SgError::code),
-        [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16]
+        [
+            1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19
+        ]
     );
+}
+
+#[test]
+fn post_quantum_label_is_unchanged() {
+    assert_eq!(POST_QUANTUM_LABEL, "Post-quantum protected (beta)");
 }

@@ -12,6 +12,8 @@ use crate::asymmetric::{
     Ed25519Signature, Ed25519SigningKey, Ed25519VerifyingKey, X25519PublicKey, X25519SecretKey,
 };
 use crate::kdf::hkdf_sha256_key;
+use crate::mlkem::{ML_KEM_768_CIPHERTEXT_LEN, MlKem768DecapsulationKey};
+use crate::secret::SecretKey;
 
 /// Signature context for the identity DH key (`Sargoshi/IK-DH/v1`).
 pub const IDENTITY_DH_CONTEXT: &[u8] = b"Sargoshi/IK-DH/v1";
@@ -108,6 +110,14 @@ impl IdentityKeys {
     #[must_use]
     pub const fn dh_signature(&self) -> &Ed25519Signature {
         &self.dh_signature
+    }
+
+    /// Computes an X25519 shared secret with the identity DH secret key.
+    ///
+    /// # Errors
+    /// Returns [`SgError::WeakPublicKey`] for a low-order peer point.
+    pub fn diffie_hellman(&self, peer: &X25519PublicKey) -> SgResult<SecretKey> {
+        self.dh.diffie_hellman(peer)
     }
 
     /// Signs a post-quantum signed prekey for an ML-KEM-768 encapsulation key.
@@ -212,6 +222,73 @@ impl SignedPreKey {
     #[must_use]
     pub const fn secret_key(&self) -> &X25519SecretKey {
         &self.secret
+    }
+}
+
+/// A post-quantum signed prekey: an ML-KEM-768 key pair whose encapsulation
+/// key is signed by the identity key. It zeroizes on drop and has no `Debug`.
+pub struct PqSignedPreKey {
+    key: MlKem768DecapsulationKey,
+    public: PqSignedPreKeyPublic,
+}
+
+impl PqSignedPreKey {
+    /// Generates a new ML-KEM-768 key pair and signs its encapsulation key
+    /// under the identity key with the given prekey id.
+    ///
+    /// # Errors
+    /// Returns [`SgError::RandomnessUnavailable`] or [`SgError::SigningFailed`].
+    pub fn generate(identity: &IdentityKeys, id: u32) -> SgResult<Self> {
+        let key = MlKem768DecapsulationKey::generate()?;
+        Self::from_decapsulation_key(identity, id, key)
+    }
+
+    /// Signs an existing ML-KEM-768 decapsulation key as a post-quantum
+    /// signed prekey.
+    ///
+    /// # Errors
+    /// Returns [`SgError::SigningFailed`] when signing fails.
+    pub fn from_decapsulation_key(
+        identity: &IdentityKeys,
+        id: u32,
+        key: MlKem768DecapsulationKey,
+    ) -> SgResult<Self> {
+        let encapsulation_key = key.encapsulation_key_bytes();
+        let public = identity.sign_pq_signed_prekey(id, encapsulation_key)?;
+        Ok(Self { key, public })
+    }
+
+    /// Returns the prekey identifier.
+    #[must_use]
+    pub const fn id(&self) -> u32 {
+        self.public.id
+    }
+
+    /// Returns the public record published in a bundle.
+    #[must_use]
+    pub fn public_record(&self) -> PqSignedPreKeyPublic {
+        self.public.clone()
+    }
+
+    /// Returns the ML-KEM-768 encapsulation key bytes carried in the bundle.
+    #[must_use]
+    pub const fn encapsulation_key_bytes(&self) -> &[u8; PQ_SIGNED_PREKEY_KEY_LEN] {
+        &self.public.encapsulation_key
+    }
+
+    /// Returns the decapsulation key for persistence and key agreement.
+    #[must_use]
+    pub const fn decapsulation_key(&self) -> &MlKem768DecapsulationKey {
+        &self.key
+    }
+
+    /// Decapsulates an ML-KEM-768 ciphertext inside the initial message.
+    ///
+    /// # Errors
+    /// Returns [`SgError::InvalidParameters`] when the ciphertext length is
+    /// wrong.
+    pub fn decapsulate(&self, ciphertext: &[u8; ML_KEM_768_CIPHERTEXT_LEN]) -> SgResult<SecretKey> {
+        self.key.decapsulate(ciphertext)
     }
 }
 

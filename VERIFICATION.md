@@ -10,6 +10,7 @@ Commands:
 | Date | Slice | Ids | Command | Result | Output tail |
 |---|---|---|---|---|---|
 <!-- LOG -->
+| 2026-12-20 | P02-S04 | `bash -lc . "$HOME/.sargoshi-env.sh"; node tools/gate.mjs --full` | PASS | ids: ENG-12. Doc-tests sg_ffi / Doc-tests sg_proto / Doc-tests sg_testvec (out#1327d8b438) |
 | 2026-12-20 | P02-S03 | `bash -lc . "$HOME/.sargoshi-env.sh"; node tools/gate.mjs --full` | PASS | ids: ENG-11. Doc-tests sg_ffi / Doc-tests sg_proto / Doc-tests sg_testvec (out#1725979ede) |
 | 2026-12-20 | P02-S03 | `bash -lc . "$HOME/.sargoshi-env.sh"; node tools/gate.mjs --full` | FAIL | ids: ENG-11. Doc-tests sg_testvec / / GATE FAILED: 2 step(s). Fix them. Do not claim completion. (out#6b3523246a) |
 | 2026-12-20 | P02-S02 | `bash -lc . "$HOME/.sargoshi-env.sh"; node tools/gate.mjs --full` | PASS | ids: ENG-10. Doc-tests sg_ffi / Doc-tests sg_proto / Doc-tests sg_testvec (out#4c84916871) |

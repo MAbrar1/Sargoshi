@@ -79,8 +79,8 @@ Enforced by `node tools/check-tree.mjs` (reads `tools/tree-spec.json`). A path m
 | `apps/mobile/android` | dir | P01 | Android host app |
 | `apps/mobile/test` | dir | P01 | Unit, widget and golden tests mirroring lib/ |
 | `core/crates` | dir | P02 | Rust crates sg-* |
-| `core/crates/sg-proto` | dir | P02 | Protocol version, validation, stable numeric error codes and the identity bundle wire format |
-| `core/crates/sg-crypto` | dir | P02 | Crypto wrappers: primitives, STREAM, identity keys, signed prekeys, one-time prekeys, bundle verification and rotation rules |
+| `core/crates/sg-proto` | dir | P02 | Protocol version, validation, stable numeric error codes, identity bundle wire format and initial handshake message wire format |
+| `core/crates/sg-crypto` | dir | P02 | Crypto wrappers: primitives, STREAM, identity keys, signed and post-quantum prekeys, one-time prekeys, bundle verification, rotation rules, ML-KEM-768 and hybrid PQXDH handshake |
 | `core/crates/sg-testvec` | dir | P02 | Known-answer test-vector comparison helpers |
 | `core/crates/sg-ffi` | dir | P02 | Safe FFI facade; the only crate allowed to use unsafe code |
 | `Cargo.toml` | file | P02 | Workspace manifest for core/ and server/ |

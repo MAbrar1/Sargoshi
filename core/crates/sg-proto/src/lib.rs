@@ -1,10 +1,14 @@
-//! @summary Sargoshi protocol version, bundle wire format and stable numeric error codes (SG:ENG-09, SG:ENG-10, SG:ENG-11).
+//! @summary Sargoshi protocol version, bundle and initial message wire formats and stable numeric error codes (SG:ENG-09, SG:ENG-10, SG:ENG-11, SG:ENG-12).
 #![forbid(unsafe_code)]
 
 pub mod bundle;
+pub mod initial;
 
 /// Current Sargoshi wire protocol version.
 pub const PROTOCOL_VERSION: u8 = 1;
+
+/// Product label for sessions with the hybrid post-quantum handshake.
+pub const POST_QUANTUM_LABEL: &str = "Post-quantum protected (beta)";
 
 /// Stable error codes exposed to the FFI boundary and the Dart error mapper.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -42,6 +46,12 @@ pub enum SgError {
     MalformedBundle,
     /// The operating system random source failed.
     RandomnessUnavailable,
+    /// An initial handshake message failed its wire framing checks.
+    MalformedInitialMessage,
+    /// A peer offered a bundle without the required post-quantum prekey.
+    DowngradeDetected,
+    /// An initial message refers to a prekey this device does not hold.
+    PreKeyMismatch,
 }
 
 impl SgError {
@@ -65,6 +75,9 @@ impl SgError {
             Self::Io => 14,
             Self::MalformedBundle => 15,
             Self::RandomnessUnavailable => 16,
+            Self::MalformedInitialMessage => 17,
+            Self::DowngradeDetected => 18,
+            Self::PreKeyMismatch => 19,
         }
     }
 }

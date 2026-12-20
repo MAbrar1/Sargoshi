@@ -1,11 +1,13 @@
-//! @summary Sargoshi crypto wrappers: primitives, identity keys, signed prekeys and bundle verification (SG:ENG-10, SG:ENG-11).
+//! @summary Sargoshi crypto wrappers: primitives, identity keys, signed prekeys, ML-KEM-768 and the hybrid handshake (SG:ENG-10, SG:ENG-11, SG:ENG-12).
 #![forbid(unsafe_code)]
 
 pub mod aead;
 pub mod argon2id;
 pub mod asymmetric;
+pub mod handshake;
 pub mod identity;
 pub mod kdf;
+pub mod mlkem;
 pub mod prekeys;
 pub mod secret;
 pub mod stream;
