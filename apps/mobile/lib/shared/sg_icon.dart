@@ -31,13 +31,30 @@ class SgIcon extends StatelessWidget {
   Widget build(BuildContext context) {
     final entry = SgIcons.lookup(name);
     if (entry == null) {
-      throw ArgumentError.value(name, 'name', 'Unknown icon name; use a name from docs/spec-data/icons.csv');
+      throw ArgumentError.value(
+        name,
+        'name',
+        'Unknown icon name; use a name from docs/spec-data/icons.csv',
+      );
     }
     final resolvedSize = size ?? SgTokens.space[5];
-    if (resolvedSize <= 0) throw ArgumentError.value(resolvedSize, 'size', 'Icon size must be positive');
-    final resolvedStyle = style == SgIconStyle.regular && active ? SgIconStyle.fill : style;
-    if (resolvedStyle == SgIconStyle.duotone && (resolvedSize < 64 || resolvedSize > 96)) {
-      throw ArgumentError.value(resolvedSize, 'size', 'Duotone icons are only for 64 to 96 dp empty-state art');
+    if (resolvedSize <= 0) {
+      throw ArgumentError.value(
+        resolvedSize,
+        'size',
+        'Icon size must be positive',
+      );
+    }
+    final resolvedStyle = style == SgIconStyle.regular && active
+        ? SgIconStyle.fill
+        : style;
+    if (resolvedStyle == SgIconStyle.duotone &&
+        (resolvedSize < 64 || resolvedSize > 96)) {
+      throw ArgumentError.value(
+        resolvedSize,
+        'size',
+        'Duotone icons are only for 64 to 96 dp empty-state art',
+      );
     }
     final resolvedColor = color ?? SgTheme.of(context).text;
     final mirror = SgBidi.shouldMirrorIcon(name, Directionality.of(context));
@@ -50,15 +67,26 @@ class SgIcon extends StatelessWidget {
           alignment: Alignment.center,
           children: [
             Opacity(
-              opacity: 0.2,
-              child: Icon(entry.duotoneSecondary, size: resolvedSize, color: resolvedColor),
+              opacity: SgTokens.opacity.duotone,
+              child: Icon(
+                entry.duotoneSecondary,
+                size: resolvedSize,
+                color: resolvedColor,
+              ),
             ),
-            Icon(entry.duotone, size: resolvedSize, color: resolvedColor, semanticLabel: semanticLabel),
+            Icon(
+              entry.duotone,
+              size: resolvedSize,
+              color: resolvedColor,
+              semanticLabel: semanticLabel,
+            ),
           ],
         ),
       );
     } else {
-      final data = resolvedStyle == SgIconStyle.fill ? entry.fill : entry.regular;
+      final data = resolvedStyle == SgIconStyle.fill
+          ? entry.fill
+          : entry.regular;
       icon = Icon(
         data,
         size: resolvedSize,

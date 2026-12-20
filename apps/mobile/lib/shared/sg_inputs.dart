@@ -335,7 +335,10 @@ class SgToggle extends StatelessWidget {
         final pressed = state == SgPressableState.pressed;
         final focused = state == SgPressableState.focused;
         final fill = pressed
-            ? Color.alphaBlend(theme.text.withValues(alpha: 0.08), trackColor)
+            ? Color.alphaBlend(
+                theme.text.withValues(alpha: SgTokens.opacity.pressed),
+                trackColor,
+              )
             : trackColor;
         return Row(
           mainAxisSize: MainAxisSize.min,
@@ -474,7 +477,9 @@ class _SgSliderState extends State<SgSlider> {
               activeTrackColor: theme.accentFill,
               inactiveTrackColor: theme.s3,
               thumbColor: theme.accentFill,
-              overlayColor: theme.accentFill.withValues(alpha: 0.12),
+              overlayColor: theme.accentFill.withValues(
+                alpha: SgTokens.opacity.sliderOverlay,
+              ),
               disabledActiveTrackColor: theme.outline,
               disabledInactiveTrackColor: theme.line,
               disabledThumbColor: theme.outline,
@@ -618,7 +623,9 @@ class SgCheckbox extends StatelessWidget {
                 if (pressed)
                   DecoratedBox(
                     decoration: BoxDecoration(
-                      color: theme.text.withValues(alpha: 0.08),
+                      color: theme.text.withValues(
+                        alpha: SgTokens.opacity.pressed,
+                      ),
                       shape: BoxShape.circle,
                     ),
                     child: SizedBox.square(dimension: SgTokens.target.min),
@@ -735,7 +742,9 @@ class SgRadio<T> extends StatelessWidget {
                 if (pressed)
                   DecoratedBox(
                     decoration: BoxDecoration(
-                      color: theme.text.withValues(alpha: 0.08),
+                      color: theme.text.withValues(
+                        alpha: SgTokens.opacity.pressed,
+                      ),
                       shape: BoxShape.circle,
                     ),
                     child: SizedBox.square(dimension: SgTokens.target.min),

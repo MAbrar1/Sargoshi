@@ -197,7 +197,9 @@ class _SgFillButton extends StatelessWidget {
                   if (pressed)
                     Positioned.fill(
                       child: ColoredBox(
-                        color: overlayColor.withValues(alpha: 0.08),
+                        color: overlayColor.withValues(
+                          alpha: SgTokens.opacity.pressed,
+                        ),
                       ),
                     ),
                   if (focused)
@@ -347,7 +349,9 @@ class SgIconButton extends StatelessWidget {
                   child: IgnorePointer(
                     child: DecoratedBox(
                       decoration: BoxDecoration(
-                        color: overlayColor.withValues(alpha: 0.08),
+                        color: overlayColor.withValues(
+                          alpha: SgTokens.opacity.pressed,
+                        ),
                         shape: BoxShape.circle,
                       ),
                     ),
@@ -420,7 +424,7 @@ class SgFab extends StatelessWidget {
         ?.copyWith(color: foreground, fontWeight: FontWeight.w600);
     final isExtended = label != null && label!.isNotEmpty;
     final shadow = BoxShadow(
-      color: theme.scrim.withValues(alpha: 0.24),
+      color: theme.scrim.withValues(alpha: SgTokens.opacity.shadow),
       blurRadius: SgTokens.space[4],
       offset: Offset(0, SgTokens.space[1] / 2),
     );
@@ -492,7 +496,9 @@ class SgFab extends StatelessWidget {
                   if (pressed)
                     Positioned.fill(
                       child: ColoredBox(
-                        color: foreground.withValues(alpha: 0.08),
+                        color: foreground.withValues(
+                          alpha: SgTokens.opacity.pressed,
+                        ),
                       ),
                     ),
                   if (focused)

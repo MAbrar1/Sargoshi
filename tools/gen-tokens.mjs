@@ -92,11 +92,17 @@ export function validate(tokens) {
       num(value, `component.${id}`);
     }
   }
-  return { themeIds, accentIds, typeEntries, componentEntries };
+  const opacityEntries = Object.entries(tokens.opacity || {});
+  if (opacityEntries.length === 0) fail('design-tokens.json has no opacity tokens');
+  for (const [id, value] of opacityEntries) {
+    num(value, `opacity.${id}`);
+    if (value < 0 || value > 1) fail(`opacity.${id} must be between 0 and 1`);
+  }
+  return { themeIds, accentIds, typeEntries, componentEntries, opacityEntries };
 }
 
 export function generate(tokens) {
-  const { themeIds, accentIds, typeEntries, componentEntries } = validate(tokens);
+  const { themeIds, accentIds, typeEntries, componentEntries, opacityEntries } = validate(tokens);
   const l = [];
   l.push('// @summary Generated Sargoshi design tokens from docs/blueprint/design-tokens.json; do not edit by hand.');
   l.push('// GENERATED CODE - DO NOT MODIFY BY HAND.');
@@ -177,6 +183,14 @@ export function generate(tokens) {
   }
   l.push('}');
   l.push('');
+  l.push('class SgOpacityTokens {');
+  l.push('  const SgOpacityTokens({');
+  for (const [id] of opacityEntries) l.push(`    required this.${id},`);
+  l.push('  });');
+  l.push('');
+  for (const [id] of opacityEntries) l.push(`  final double ${id};`);
+  l.push('}');
+  l.push('');
   l.push('abstract final class SgTokens {');
   l.push(`  static const String version = ${quote(tokens.version ?? '')};`);
   l.push('  static const SgBrandTokens brand = SgBrandTokens(');
@@ -255,6 +269,10 @@ export function generate(tokens) {
       : num(value, `component.${id}`);
     l.push(`    ${id}: ${rendered},`);
   }
+  l.push('  );');
+  l.push('');
+  l.push('  static const SgOpacityTokens opacity = SgOpacityTokens(');
+  for (const [id, value] of opacityEntries) l.push(`    ${id}: ${num(value, `opacity.${id}`)},`);
   l.push('  );');
   l.push('}');
   l.push('');

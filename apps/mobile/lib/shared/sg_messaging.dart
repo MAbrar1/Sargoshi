@@ -55,7 +55,9 @@ class SgChatBubble extends StatelessWidget {
     final bodyStyle = (isSystem ? textTheme.bodySmall : textTheme.bodyMedium)
         ?.copyWith(color: foreground);
     final timeStyle = textTheme.labelSmall?.copyWith(
-      color: isOutgoing ? theme.onVault.withValues(alpha: 0.82) : theme.text2,
+      color: isOutgoing
+          ? theme.onVault.withValues(alpha: SgTokens.opacity.metaOnFill)
+          : theme.text2,
       fontWeight: FontWeight.w600,
     );
     final bubbleColor = isSystem ? theme.s2 : theme.bubbleIn;
@@ -259,7 +261,9 @@ class _SgReactionBarState extends State<SgReactionBar> {
                   color: pressed
                       ? theme.s3
                       : chosen
-                      ? theme.accentFill.withValues(alpha: 0.16)
+                      ? theme.accentFill.withValues(
+                          alpha: SgTokens.opacity.softTint,
+                        )
                       : Colors.transparent,
                   shape: BoxShape.circle,
                   border: Border.all(
@@ -670,7 +674,9 @@ class _SgComposerState extends State<SgComposer> {
                     Positioned.fill(
                       child: DecoratedBox(
                         decoration: BoxDecoration(
-                          color: theme.onVault.withValues(alpha: 0.08),
+                          color: theme.onVault.withValues(
+                            alpha: SgTokens.opacity.pressed,
+                          ),
                           shape: BoxShape.circle,
                         ),
                       ),
@@ -897,7 +903,9 @@ class _SgTopAppBarState extends State<SgTopAppBar> {
           fontWeight: FontWeight.w600,
         );
     final subtitleStyle = textTheme.bodySmall?.copyWith(
-      color: isVault ? theme.onVault.withValues(alpha: 0.82) : theme.text2,
+      color: isVault
+          ? theme.onVault.withValues(alpha: SgTokens.opacity.metaOnFill)
+          : theme.text2,
     );
     final titleLine = textScaler.scale(
       (titleStyle?.fontSize ?? 0) * (titleStyle?.height ?? 1.2),
@@ -931,7 +939,9 @@ class _SgTopAppBarState extends State<SgTopAppBar> {
                   Positioned.fill(
                     child: DecoratedBox(
                       decoration: BoxDecoration(
-                        color: foreground.withValues(alpha: 0.08),
+                        color: foreground.withValues(
+                          alpha: SgTokens.opacity.pressed,
+                        ),
                         shape: BoxShape.circle,
                       ),
                     ),
@@ -1062,7 +1072,7 @@ class _SgNavIndicator extends StatelessWidget {
       alignment: Alignment.center,
       decoration: BoxDecoration(
         color: selected
-            ? theme.accentFill.withValues(alpha: 0.22)
+            ? theme.accentFill.withValues(alpha: SgTokens.opacity.selectedTint)
             : Colors.transparent,
         borderRadius: BorderRadius.circular(SgTokens.radius['chip']!),
       ),

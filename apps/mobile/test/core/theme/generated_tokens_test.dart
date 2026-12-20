@@ -360,4 +360,29 @@ void main() {
       }
     },
   );
+
+  test('semantic opacity tokens match design-tokens.json', () {
+    final opacity = source['opacity'] as Map<String, dynamic>;
+    expect(opacity, isNotEmpty);
+    final generated = <String, double>{
+      'pressed': SgTokens.opacity.pressed,
+      'sliderOverlay': SgTokens.opacity.sliderOverlay,
+      'tint': SgTokens.opacity.tint,
+      'softTint': SgTokens.opacity.softTint,
+      'selectedTint': SgTokens.opacity.selectedTint,
+      'edgeStroke': SgTokens.opacity.edgeStroke,
+      'disabled': SgTokens.opacity.disabled,
+      'duotone': SgTokens.opacity.duotone,
+      'shadow': SgTokens.opacity.shadow,
+      'metaOnFill': SgTokens.opacity.metaOnFill,
+    };
+    expect(generated.keys.toSet(), opacity.keys.toSet());
+    for (final entry in opacity.entries) {
+      expect(
+        generated[entry.key],
+        (entry.value as num).toDouble(),
+        reason: 'opacity.${entry.key}',
+      );
+    }
+  });
 }

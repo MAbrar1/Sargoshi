@@ -265,6 +265,32 @@ class SgComponentTokens {
   final double errorCardMaxWidth;
 }
 
+class SgOpacityTokens {
+  const SgOpacityTokens({
+    required this.pressed,
+    required this.sliderOverlay,
+    required this.tint,
+    required this.softTint,
+    required this.selectedTint,
+    required this.edgeStroke,
+    required this.disabled,
+    required this.duotone,
+    required this.shadow,
+    required this.metaOnFill,
+  });
+
+  final double pressed;
+  final double sliderOverlay;
+  final double tint;
+  final double softTint;
+  final double selectedTint;
+  final double edgeStroke;
+  final double disabled;
+  final double duotone;
+  final double shadow;
+  final double metaOnFill;
+}
+
 abstract final class SgTokens {
   static const String version = '6.0';
   static const SgBrandTokens brand = SgBrandTokens(
@@ -958,5 +984,18 @@ abstract final class SgTokens {
     emptyIconMax: 96.0,
     emptyIconDefault: 80.0,
     errorCardMaxWidth: 480.0,
+  );
+
+  static const SgOpacityTokens opacity = SgOpacityTokens(
+    pressed: 0.08,
+    sliderOverlay: 0.12,
+    tint: 0.14,
+    softTint: 0.16,
+    selectedTint: 0.22,
+    edgeStroke: 0.55,
+    disabled: 0.38,
+    duotone: 0.2,
+    shadow: 0.24,
+    metaOnFill: 0.82,
   );
 }

@@ -60,6 +60,7 @@
   {"path": "apps/mobile/lib/data", "type": "dir", "from": "P05"},
   {"path": "apps/mobile/lib/platform", "type": "dir", "from": "P01"},
   {"path": "apps/mobile/lib/debug", "type": "dir", "from": "P01"},
+  {"path": "apps/mobile/lib/debug/gallery", "type": "dir", "from": "P01"},
   {"path": "apps/mobile/assets", "type": "dir", "from": "P01"},
   {"path": "apps/mobile/assets/fonts", "type": "dir", "from": "P01"},
   {"path": "apps/mobile/assets/brand", "type": "dir", "from": "P01"},
@@ -85,6 +86,7 @@
   "apps/mobile/lib": ["app", "core", "data", "features", "l10n", "platform", "shared", "debug"],
   "apps/mobile/lib/core": ["theme", "adaptive", "tiers", "bidi", "logging", "errors", "l10n", "util", "security"],
   "apps/mobile/lib/shared": ["generated"],
+  "apps/mobile/lib/debug": ["gallery"],
   "core/crates": ["sg-common", "sg-crypto", "sg-handshake", "sg-ratchet", "sg-group", "sg-vault", "sg-backup", "sg-ffi", "sg-testvectors"],
   "server/crates": ["sg-gateway", "sg-common", "sg-store", "sg-auth", "sg-relay", "sg-push", "sg-media", "sg-calls", "sg-jobs", "sg-admin"]
  },

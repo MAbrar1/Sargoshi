@@ -91,18 +91,7 @@ class _SargoshiAppState extends ConsumerState<SargoshiApp>
           controller: _controller,
           child: SgLiteProfileBinder(child: child ?? const SizedBox.shrink()),
         ),
-        home: Builder(
-          builder: (context) {
-            final l10n = SgLocalizations.of(context);
-            return SgErrorBoundary(
-              title: l10n.errorBoundaryTitle,
-              message: l10n.errorBoundaryMessage,
-              retryLabel: l10n.actionRetry,
-              reportLabel: l10n.actionReport,
-              child: const SgShell(),
-            );
-          },
-        ),
+        home: const SgRouteErrorBoundary(logEvent: 'home', child: SgShell()),
       ),
     );
   }

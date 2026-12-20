@@ -7,6 +7,7 @@ import '../core/errors/sg_error.dart';
 import '../core/logging/sg_log.dart';
 import '../core/theme/generated/sargoshi_tokens.g.dart';
 import '../core/theme/sg_theme.dart';
+import '../l10n/generated/app_localizations.dart';
 import 'sg_bidi_text.dart';
 import 'sg_buttons.dart';
 import 'sg_icon.dart';
@@ -52,7 +53,7 @@ class SgErrorBoundaryCard extends StatelessWidget {
           children: [
             DecoratedBox(
               decoration: BoxDecoration(
-                color: theme.danger.withValues(alpha: 0.14),
+                color: theme.danger.withValues(alpha: SgTokens.opacity.tint),
                 shape: BoxShape.circle,
               ),
               child: Padding(
@@ -163,25 +164,45 @@ class SgErrorBoundary extends StatefulWidget {
   State<SgErrorBoundary> createState() => _SgErrorBoundaryState();
 }
 
+/// Shared registry for ErrorWidget.builder so nested route boundaries restore the previous builder cleanly.
+abstract final class _SgErrorBoundaryRegistry {
+  static final List<_SgErrorBoundaryState> _states = [];
+  static ErrorWidgetBuilder? _original;
+
+  static void register(_SgErrorBoundaryState state) {
+    if (_states.isEmpty) _original = ErrorWidget.builder;
+    _states.add(state);
+    ErrorWidget.builder = _dispatch;
+  }
+
+  static void unregister(_SgErrorBoundaryState state) {
+    _states.remove(state);
+    if (_states.isEmpty) {
+      ErrorWidget.builder = _original ?? ErrorWidget.builder;
+      _original = null;
+    }
+  }
+
+  static Widget _dispatch(FlutterErrorDetails details) {
+    if (_states.isEmpty) return ErrorWidget(details.exception);
+    return _states.last._errorWidget(details);
+  }
+}
+
 class _SgErrorBoundaryState extends State<SgErrorBoundary> {
   int _generation = 0;
-  ErrorWidgetBuilder? _previousBuilder;
-  late final ErrorWidgetBuilder _builder = _handleErrorWidget;
   FlutterErrorDetails? _lastDetails;
   SgAppError? _lastError;
 
   @override
   void initState() {
     super.initState();
-    _previousBuilder = ErrorWidget.builder;
-    ErrorWidget.builder = _builder;
+    _SgErrorBoundaryRegistry.register(this);
   }
 
   @override
   void dispose() {
-    if (ErrorWidget.builder == _builder) {
-      ErrorWidget.builder = _previousBuilder ?? ErrorWidget.builder;
-    }
+    _SgErrorBoundaryRegistry.unregister(this);
     super.dispose();
   }
 
@@ -194,7 +215,7 @@ class _SgErrorBoundaryState extends State<SgErrorBoundary> {
     }
   }
 
-  Widget _handleErrorWidget(FlutterErrorDetails details) {
+  Widget _errorWidget(FlutterErrorDetails details) {
     final error = SgAppError.fromUi(details);
     if (!identical(details, _lastDetails)) {
       _lastDetails = details;
@@ -239,4 +260,73 @@ class _SgErrorBoundaryState extends State<SgErrorBoundary> {
       child: widget.child,
     );
   }
+}
+
+/// Wraps a routed screen in [SgErrorBoundary] with localised title, message, Retry and Report labels.
+// SG:PRF-08 — every route page sits in an error boundary, so a failing screen shows a retry card.
+class SgRouteErrorBoundary extends StatelessWidget {
+  const SgRouteErrorBoundary({
+    super.key,
+    required this.child,
+    this.logEvent = 'route',
+    this.variant = SgErrorCardVariant.inline,
+    this.onError,
+    this.onReport,
+    this.onRetry,
+  });
+
+  final Widget child;
+  final String logEvent;
+  final SgErrorCardVariant variant;
+  final ValueChanged<SgAppError>? onError;
+  final ValueChanged<SgAppError>? onReport;
+  final VoidCallback? onRetry;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = SgLocalizations.of(context);
+    return SgErrorBoundary(
+      logEvent: logEvent,
+      variant: variant,
+      title: l10n.errorBoundaryTitle,
+      message: l10n.errorBoundaryMessage,
+      retryLabel: l10n.actionRetry,
+      reportLabel: l10n.actionReport,
+      onError: onError,
+      onReport: onReport,
+      onRetry: onRetry,
+      child: child,
+    );
+  }
+}
+
+/// Route type for every pushed Sargoshi screen. Its page builder is always wrapped in [SgRouteErrorBoundary].
+// SG:PRF-08 — use this route for every screen so error containment holds beyond the home route.
+class SgErrorRoute<T> extends MaterialPageRoute<T> {
+  SgErrorRoute({
+    required WidgetBuilder builder,
+    super.settings,
+    super.fullscreenDialog,
+    super.maintainState,
+    this.logEvent = 'route',
+    this.variant = SgErrorCardVariant.inline,
+    this.onError,
+    this.onReport,
+    this.onRetry,
+  }) : super(
+         builder: (context) => SgRouteErrorBoundary(
+           logEvent: logEvent,
+           variant: variant,
+           onError: onError,
+           onReport: onReport,
+           onRetry: onRetry,
+           child: Builder(builder: builder),
+         ),
+       );
+
+  final String logEvent;
+  final SgErrorCardVariant variant;
+  final ValueChanged<SgAppError>? onError;
+  final ValueChanged<SgAppError>? onReport;
+  final VoidCallback? onRetry;
 }

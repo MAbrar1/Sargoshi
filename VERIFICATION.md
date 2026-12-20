@@ -10,6 +10,7 @@ Commands:
 | Date | Slice | Ids | Command | Result | Output tail |
 |---|---|---|---|---|---|
 <!-- LOG -->
+| 2026-12-20 | P01-S09 | `bash -lc . "$HOME/.sargoshi-env.sh"; node tools/gate.mjs --full` | PASS | ids: ENG-08. PASS flutter test / / GATE PASSED (out#5fb5295e81) |
 | 2026-12-19 | P01-S08 | `bash -lc export PATH="$HOME/toolchains/flutter/bin:$PATH"; node tools/gate.mjs --full` | PASS | ids: CMP-23 CMP-24 CMP-25 CMP-26 CMP-27 CMP-28 CMP-29 CMP-30 CMP-31 CMP-32 PRF-08 CMP-43. PASS flutter test / / GATE PASSED (out#7668d293b3) |
 | 2026-12-19 | P01-S07 | `bash -lc export PATH="$HOME/toolchains/flutter/bin:$PATH"; node tools/gate.mjs --full` | PASS | ids: CMP-12 CMP-13 CMP-14 CMP-15 CMP-16 CMP-17 CMP-18 CMP-19 CMP-20 CMP-21 CMP-22. PASS flutter test / / GATE PASSED (out#0f9c6ea3a6) |
 | 2026-12-19 | P01-S06 | `bash -lc . "$HOME/.sargoshi-env.sh"; node tools/gate.mjs --full` | PASS | ids: CMP-01 CMP-02 CMP-03 CMP-04 CMP-05 CMP-06 CMP-07 CMP-08 CMP-09 CMP-10 CMP-11. PASS flutter test / / GATE PASSED (out#a9a3106ecc) |

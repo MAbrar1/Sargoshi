@@ -485,7 +485,7 @@ class SgBanner extends StatelessWidget {
       child: DecoratedBox(
         key: const ValueKey('sg-banner'),
         decoration: BoxDecoration(
-          color: accent.withValues(alpha: 0.14),
+          color: accent.withValues(alpha: SgTokens.opacity.tint),
           border: Border(
             bottom: BorderSide(
               color: theme.line,

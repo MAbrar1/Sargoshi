@@ -509,9 +509,11 @@ class SgRuleBadge extends StatelessWidget {
         vertical: SgTokens.space[0],
       ),
       decoration: BoxDecoration(
-        color: theme.warning.withValues(alpha: 0.16),
+        color: theme.warning.withValues(alpha: SgTokens.opacity.softTint),
         borderRadius: BorderRadius.circular(SgTokens.radius['chip']!),
-        border: Border.all(color: theme.warning.withValues(alpha: 0.55)),
+        border: Border.all(
+          color: theme.warning.withValues(alpha: SgTokens.opacity.edgeStroke),
+        ),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,

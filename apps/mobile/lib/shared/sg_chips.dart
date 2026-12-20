@@ -88,7 +88,7 @@ class SgChip extends StatelessWidget {
         final bodyFill = pressed
             ? Color.alphaBlend(
                 (isSelected ? theme.onVault : theme.text).withValues(
-                  alpha: 0.08,
+                  alpha: SgTokens.opacity.pressed,
                 ),
                 fill,
               )
@@ -235,13 +235,17 @@ class SgSegmentedControl<T> extends StatelessWidget {
                         final fill = selected
                             ? (pressed
                                   ? Color.alphaBlend(
-                                      theme.onVault.withValues(alpha: 0.08),
+                                      theme.onVault.withValues(
+                                        alpha: SgTokens.opacity.pressed,
+                                      ),
                                       theme.accentFill,
                                     )
                                   : theme.accentFill)
                             : (pressed
                                   ? Color.alphaBlend(
-                                      theme.text.withValues(alpha: 0.08),
+                                      theme.text.withValues(
+                                        alpha: SgTokens.opacity.pressed,
+                                      ),
                                       theme.s1,
                                     )
                                   : theme.s1);

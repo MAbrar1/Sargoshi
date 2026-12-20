@@ -2,6 +2,8 @@
 // SG:CMP-01 SG:CMP-02 SG:CMP-03 SG:CMP-04 SG:CMP-05 SG:CMP-06 SG:CMP-07 SG:CMP-08 SG:CMP-09 SG:CMP-10 SG:CMP-11
 import 'package:material_ui/material_ui.dart';
 
+import '../core/theme/generated/sargoshi_tokens.g.dart';
+
 enum SgPressableState { normal, pressed, focused, disabled }
 
 class SgPressable extends StatefulWidget {
@@ -117,7 +119,9 @@ class _SgPressableState extends State<SgPressable> {
           ? inner
           : ExcludeSemantics(child: inner),
     );
-    if (!_enabled) return Opacity(opacity: 0.38, child: content);
+    if (!_enabled) {
+      return Opacity(opacity: SgTokens.opacity.disabled, child: content);
+    }
     return content;
   }
 }

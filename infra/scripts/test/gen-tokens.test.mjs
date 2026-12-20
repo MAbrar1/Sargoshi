@@ -36,6 +36,18 @@ test('invalid theme scheme and empty radii are rejected', () => {
   assert.throws(() => validate(noRadii), /no radius tokens/);
 });
 
+test('opacity tokens must be numbers between 0 and 1, and are required', () => {
+  const noOpacity = source();
+  delete noOpacity.opacity;
+  assert.throws(() => validate(noOpacity), /no opacity tokens/);
+  const badNumber = source();
+  badNumber.opacity.pressed = 'light';
+  assert.throws(() => validate(badNumber), /opacity\.pressed must be a finite number/);
+  const outOfRange = source();
+  outOfRange.opacity.pressed = 1.4;
+  assert.throws(() => validate(outOfRange), /opacity\.pressed must be between 0 and 1/);
+});
+
 test('component tokens must be valid numbers or lists, and are required', () => {
   const noComponent = source();
   delete noComponent.component;

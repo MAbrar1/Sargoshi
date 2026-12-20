@@ -73,7 +73,8 @@ Enforced by `node tools/check-tree.mjs` (reads `tools/tree-spec.json`). A path m
 | `apps/mobile/lib/features` | dir | P06 | One folder per feature: presentation/ application/ domain/ |
 | `apps/mobile/lib/data` | dir | P05 | Drift database, DAOs, repositories, settings catalogue |
 | `apps/mobile/lib/platform` | dir | P01 | Dart side of platform channels and FFI bindings |
-| `apps/mobile/lib/debug` | dir | P01 | Debug-only gallery (compiled out of release) |
+| `apps/mobile/lib/debug` | dir | P01 | Debug-only code (not imported by release main) |
+| `apps/mobile/lib/debug/gallery` | dir | P01 | ENG-08 debug component gallery and debug entry point; golden harness lives in test/support/sg_golden_harness.dart |
 | `apps/mobile/assets` | dir | P01 | fonts/ (OFL fonts, Phosphor fonts, optional/nastaliq pack), brand/ (logo kit SVGs and PNGs), no other binaries without a DECISIONS entry |
 | `apps/mobile/android` | dir | P01 | Android host app |
 | `apps/mobile/test` | dir | P01 | Unit, widget and golden tests mirroring lib/ |
@@ -98,6 +99,7 @@ Enforced by `node tools/check-tree.mjs` (reads `tools/tree-spec.json`). A path m
 - `apps/mobile/lib/`: `app`, `core`, `data`, `features`, `l10n`, `platform`, `shared`, `debug`
 - `apps/mobile/lib/core/`: `theme`, `adaptive`, `tiers`, `bidi`, `logging`, `errors`, `l10n`, `util`, `security`
 - `apps/mobile/lib/shared/`: `generated`
+- `apps/mobile/lib/debug/`: `gallery`
 - `core/crates/`: `sg-common`, `sg-crypto`, `sg-handshake`, `sg-ratchet`, `sg-group`, `sg-vault`, `sg-backup`, `sg-ffi`, `sg-testvectors`
 - `server/crates/`: `sg-gateway`, `sg-common`, `sg-store`, `sg-auth`, `sg-relay`, `sg-push`, `sg-media`, `sg-calls`, `sg-jobs`, `sg-admin`
 
