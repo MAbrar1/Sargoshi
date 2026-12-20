@@ -676,6 +676,7 @@ dependencies = [
  "ed25519-dalek",
  "getrandom",
  "hkdf",
+ "hmac",
  "ml-kem",
  "proptest",
  "sg-proto",

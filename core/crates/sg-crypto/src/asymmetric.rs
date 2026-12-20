@@ -16,6 +16,7 @@ pub const ED25519_KEY_LEN: usize = 32;
 pub const ED25519_SIGNATURE_LEN: usize = 64;
 
 /// An X25519 private key. It zeroizes on drop and has no `Debug`.
+#[derive(Clone)]
 pub struct X25519SecretKey {
     inner: StaticSecret,
 }
@@ -37,6 +38,12 @@ impl X25519SecretKey {
         let array: [u8; X25519_KEY_LEN] =
             bytes.try_into().map_err(|_| SgError::InvalidKeyLength)?;
         Ok(Self::from_bytes(array))
+    }
+
+    /// Exposes the raw 32-byte scalar for state serialisation only.
+    #[must_use]
+    pub fn expose_secret(&self) -> &[u8; X25519_KEY_LEN] {
+        self.inner.as_bytes()
     }
 
     /// Derives the matching X25519 public key.

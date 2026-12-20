@@ -97,6 +97,18 @@ impl PreKeyRotation {
             .collect()
     }
 
+    /// Returns a borrowed one-time prekey secret without removing it.
+    ///
+    /// The first-message handshake path uses this to authenticate the initial
+    /// Double Ratchet message before committing the one-time prekey removal.
+    #[must_use]
+    pub fn one_time_prekey_secret(&self, id: u32) -> Option<&X25519SecretKey> {
+        self.one_time_prekeys
+            .iter()
+            .find(|prekey| prekey.id() == id)
+            .map(OneTimePreKey::secret_key)
+    }
+
     /// Removes a one-time prekey by id and returns it, or `None` when the id
     /// is unknown. Bundle fetch consumes an OPK on the server (P03); call this
     /// after a session accepts a bundle that used that OPK.

@@ -1,7 +1,8 @@
-//! @summary Sargoshi protocol version, bundle and initial message wire formats and stable numeric error codes (SG:ENG-09, SG:ENG-10, SG:ENG-11, SG:ENG-12).
+//! @summary Sargoshi protocol version, bundle, initial message and ratchet envelope wire formats and stable numeric error codes (SG:ENG-09, SG:ENG-10, SG:ENG-11, SG:ENG-12, SG:ENG-13).
 #![forbid(unsafe_code)]
 
 pub mod bundle;
+pub mod envelope;
 pub mod initial;
 
 /// Current Sargoshi wire protocol version.
@@ -52,6 +53,14 @@ pub enum SgError {
     DowngradeDetected,
     /// An initial message refers to a prekey this device does not hold.
     PreKeyMismatch,
+    /// A message reuses a ratchet header or a message key that was already used.
+    ReplayDetected,
+    /// A ratchet chain would cache more skipped keys than the protocol limit.
+    SkippedKeyLimit,
+    /// A ratchet envelope failed its wire framing checks.
+    MalformedEnvelope,
+    /// A serialised ratchet state failed its framing checks.
+    MalformedRatchetState,
 }
 
 impl SgError {
@@ -78,6 +87,10 @@ impl SgError {
             Self::MalformedInitialMessage => 17,
             Self::DowngradeDetected => 18,
             Self::PreKeyMismatch => 19,
+            Self::ReplayDetected => 20,
+            Self::SkippedKeyLimit => 21,
+            Self::MalformedEnvelope => 22,
+            Self::MalformedRatchetState => 23,
         }
     }
 }

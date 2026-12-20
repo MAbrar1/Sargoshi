@@ -96,3 +96,9 @@ Checked on GitHub on 2026-12-18 and tag refs re-checked with `git ls-remote` on 
 | Crate | Version | Licence | Released (age on 2026-12-20) | Audit status | Why | Verified |
 |---|---|---|---|---|---|---|
 | ml-kem | 0.3.4 | Apache-2.0 OR MIT | 2026-10-31 (50 days) | No public independent audit found; the crate README states the implementation has never been independently audited; maintained by the RustCrypto KEMs project | ML-KEM-768 (FIPS 203) key generation, encapsulation and decapsulation for the hybrid handshake | 2026-12-20 with `cargo info ml-kem@0.3.4` and crates.io; repository RustCrypto/KEMs; `zeroize` and `hazmat` features; `cargo deny check` passes (new transitive crates are MIT/Apache-2.0; `deny.toml` unchanged) |
+
+## Rust crate change in P02-S05 (SG:ENG-13)
+
+`hmac` 0.13.0 was already present as a transitive crate in `Cargo.lock` (recorded above in the P02-S02 section) and is now a direct dependency of `sg-crypto` for `KDF_CK` (`HMAC-SHA256(chain_key, 0x01)` and `HMAC-SHA256(chain_key, 0x02)`). `cargo info hmac@0.13.0` and the crates.io API were checked on 2026-12-20: licence MIT OR Apache-2.0, released 2026-03-30 (265 days old), no public independent audit found. No new crate version or licence was added and `deny.toml` is unchanged.
+
+The P02-S08 fuzz tools are only planned in `docs/architecture/FUZZ-PLAN.md` and are not pinned yet: P02-S08 must record `libfuzzer-sys` 0.4.13 and `cargo-fuzz` 0.13.2 in this file before pinning them.

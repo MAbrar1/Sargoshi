@@ -12,7 +12,9 @@ use crate::asymmetric::{
     Ed25519Signature, Ed25519SigningKey, Ed25519VerifyingKey, X25519PublicKey, X25519SecretKey,
 };
 use crate::kdf::hkdf_sha256_key;
-use crate::mlkem::{ML_KEM_768_CIPHERTEXT_LEN, MlKem768DecapsulationKey};
+use crate::mlkem::{
+    ML_KEM_768_CIPHERTEXT_LEN, MlKem768DecapsulationKey, ml_kem768_validate_encapsulation_key,
+};
 use crate::secret::SecretKey;
 
 /// Signature context for the identity DH key (`Sargoshi/IK-DH/v1`).
@@ -412,6 +414,7 @@ pub fn verify_bundle(bundle: &IdentityPublicBundle) -> SgResult<VerifiedBundle> 
         Some(pq) => {
             let pq_message = signature_input(PQ_SIGNED_PREKEY_CONTEXT, &pq.encapsulation_key);
             signing_key.verify_strict(&pq_message, &Ed25519Signature::from_bytes(pq.signature))?;
+            ml_kem768_validate_encapsulation_key(&pq.encapsulation_key)?;
             Some(VerifiedPqSignedPreKey {
                 id: pq.id,
                 encapsulation_key: Box::new(pq.encapsulation_key),

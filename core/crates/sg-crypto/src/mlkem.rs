@@ -85,6 +85,20 @@ impl MlKem768DecapsulationKey {
     }
 }
 
+/// Validates an ML-KEM-768 encapsulation key encoding (FIPS 203 modulus and
+/// length checks) without encapsulating.
+///
+/// # Errors
+/// Returns [`SgError::InvalidPublicKey`] when the encoding is not a valid
+/// encapsulation key.
+pub fn ml_kem768_validate_encapsulation_key(
+    encapsulation_key: &[u8; ML_KEM_768_ENCAPSULATION_KEY_LEN],
+) -> SgResult<()> {
+    MlKem768EncapsulationKeyInner::new_from_slice(&encapsulation_key[..])
+        .map(|_| ())
+        .map_err(|_| SgError::InvalidPublicKey)
+}
+
 /// Encapsulates a fresh secret to an ML-KEM-768 encapsulation key.
 ///
 /// The 32-byte encapsulation randomness comes from the operating system random

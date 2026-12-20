@@ -1,8 +1,8 @@
-//! @summary Hybrid PQXDH handshake with X25519 and ML-KEM-768 plus downgrade rejection (SG:ENG-12).
+//! @summary Hybrid PQXDH handshake with X25519 and ML-KEM-768, downgrade rejection and authenticated session start (SG:ENG-12, SG:ENG-13).
 
 use sg_proto::SgError;
-use sg_proto::initial::InitialMessageHeader;
-use zeroize::Zeroize;
+use sg_proto::initial::{InitialMessageHeader, initial_message_encode, initial_message_split};
+use zeroize::{Zeroize, Zeroizing};
 
 use crate::SgResult;
 use crate::asymmetric::{Ed25519Signature, Ed25519VerifyingKey, X25519PublicKey, X25519SecretKey};
@@ -12,6 +12,7 @@ use crate::identity::{
 use crate::kdf::hkdf_sha256_key;
 use crate::mlkem::{ML_KEM_768_ENCAPSULATION_KEY_LEN, ml_kem768_encapsulate};
 use crate::prekeys::PreKeyRotation;
+use crate::ratchet::RatchetState;
 use crate::secret::SecretKey;
 
 /// HKDF info label for the hybrid handshake secret (`Sargoshi/PQXDH/v1`).
@@ -45,7 +46,9 @@ pub fn derive_pqxdh_key(
     dh4: Option<&SecretKey>,
     kem_shared: &SecretKey,
 ) -> SgResult<SecretKey> {
-    let mut ikm = Vec::with_capacity(32 + 32 * 3 + if dh4.is_some() { 32 } else { 0 } + 32);
+    let mut ikm = Zeroizing::new(Vec::with_capacity(
+        32 + 32 * 3 + if dh4.is_some() { 32 } else { 0 } + 32,
+    ));
     ikm.extend_from_slice(&PQXDH_DOMAIN_PREFIX);
     ikm.extend_from_slice(dh1.expose_secret());
     ikm.extend_from_slice(dh2.expose_secret());
@@ -54,9 +57,7 @@ pub fn derive_pqxdh_key(
         ikm.extend_from_slice(dh4.expose_secret());
     }
     ikm.extend_from_slice(kem_shared.expose_secret());
-    let result = hkdf_sha256_key(&PQXDH_SALT, &ikm, PQXDH_INFO);
-    ikm.zeroize();
-    result
+    hkdf_sha256_key(&PQXDH_SALT, ikm.as_slice(), PQXDH_INFO)
 }
 
 /// Builds the associated data for the first Double Ratchet message:
@@ -90,6 +91,8 @@ pub struct HandshakeInitiation {
     header: InitialMessageHeader,
     associated_data: Vec<u8>,
     shared_secret: SecretKey,
+    ephemeral: X25519SecretKey,
+    remote_signed_prekey: X25519PublicKey,
 }
 
 impl HandshakeInitiation {
@@ -112,9 +115,33 @@ impl HandshakeInitiation {
     }
 
     /// Splits the result into the header, associated data and secret.
+    ///
+    /// The initial ratchet state is dropped and zeroized.
     #[must_use]
     pub fn into_parts(self) -> (InitialMessageHeader, Vec<u8>, SecretKey) {
         (self.header, self.associated_data, self.shared_secret)
+    }
+
+    /// Consumes the initiation and returns the initial header, associated data
+    /// and the initiator Double Ratchet state ready for the first message.
+    ///
+    /// # Errors
+    /// Returns a key agreement, HKDF or randomness error.
+    pub fn into_session(self) -> SgResult<(InitialMessageHeader, Vec<u8>, RatchetState)> {
+        let Self {
+            header,
+            associated_data,
+            shared_secret,
+            ephemeral,
+            remote_signed_prekey,
+        } = self;
+        let ratchet = RatchetState::initiator(
+            &shared_secret,
+            ephemeral,
+            remote_signed_prekey,
+            &associated_data,
+        )?;
+        Ok((header, associated_data, ratchet))
     }
 }
 
@@ -201,6 +228,8 @@ fn initiate_with_verified_bundle(
         header,
         associated_data,
         shared_secret,
+        ephemeral: ephemeral.clone(),
+        remote_signed_prekey: verified.signed_prekey.public_key,
     })
 }
 
@@ -228,8 +257,8 @@ pub fn initiate_handshake(
 /// The responder verifies the initiator's identity DH signature, checks that
 /// the header names its own post-quantum prekey and a valid signed prekey
 /// (current or inside the grace period at time `now`), consumes the named
-/// one-time prekey from `rotation` before any later retry, and repeats the
-/// key agreement with ML-KEM-768 decapsulation.
+/// one-time prekey from `rotation`, and repeats the key agreement with ML-KEM-768
+/// decapsulation.
 ///
 /// Replays that reuse a one-time prekey fail with [`SgError::PreKeyMismatch`]
 /// because that key was removed. Replays without a one-time prekey need the
@@ -242,6 +271,22 @@ pub fn initiate_handshake(
 pub fn accept_handshake(
     identity: &IdentityKeys,
     rotation: &mut PreKeyRotation,
+    pq_signed_prekey: &PqSignedPreKey,
+    header: &InitialMessageHeader,
+    now: u64,
+) -> SgResult<HandshakeAcceptance> {
+    let acceptance = compute_acceptance(identity, rotation, pq_signed_prekey, header, now)?;
+    if let Some(id) = acceptance.consumed_one_time_prekey_id() {
+        rotation
+            .consume_one_time_prekey(id)
+            .ok_or(SgError::PreKeyMismatch)?;
+    }
+    Ok(acceptance)
+}
+
+fn compute_acceptance(
+    identity: &IdentityKeys,
+    rotation: &PreKeyRotation,
     pq_signed_prekey: &PqSignedPreKey,
     header: &InitialMessageHeader,
     now: u64,
@@ -260,16 +305,14 @@ pub fn accept_handshake(
     let dh3 = signed_prekey_secret.diffie_hellman(&ephemeral)?;
     let dh2 = identity.diffie_hellman(&ephemeral)?;
 
-    let consumed_one_time_prekey = match header.one_time_prekey_id {
-        Some(id) => Some(
-            rotation
-                .consume_one_time_prekey(id)
-                .ok_or(SgError::PreKeyMismatch)?,
-        ),
-        None => None,
-    };
-    let dh4 = match &consumed_one_time_prekey {
-        Some(opk) => Some(opk.secret_key().diffie_hellman(&ephemeral)?),
+    let one_time_prekey_id = header.one_time_prekey_id;
+    let dh4 = match one_time_prekey_id {
+        Some(id) => {
+            let opk = rotation
+                .one_time_prekey_secret(id)
+                .ok_or(SgError::PreKeyMismatch)?;
+            Some(opk.diffie_hellman(&ephemeral)?)
+        }
         None => None,
     };
 
@@ -284,7 +327,72 @@ pub fn accept_handshake(
     Ok(HandshakeAcceptance {
         shared_secret,
         associated_data,
-        consumed_one_time_prekey_id: consumed_one_time_prekey.as_ref().map(|opk| opk.id()),
+        consumed_one_time_prekey_id: one_time_prekey_id,
         initiator_signing_key,
     })
+}
+
+/// Starts a PQXDH session and returns the complete initial message (initial
+/// header followed by the first Double Ratchet envelope) and the initiator
+/// ratchet state.
+///
+/// The first envelope is encrypted under the handshake associated data, so the
+/// responder can reject a stripped one-time prekey flag or a tampered ML-KEM
+/// ciphertext before the one-time prekey is consumed.
+///
+/// # Errors
+/// Returns the same errors as [`initiate_handshake`] plus encryption errors.
+pub fn start_session(
+    identity: &IdentityKeys,
+    bundle: &sg_proto::bundle::IdentityPublicBundle,
+    first_plaintext: &[u8],
+) -> SgResult<(Vec<u8>, RatchetState)> {
+    let initiation = initiate_handshake(identity, bundle)?;
+    let (header, associated_data, mut ratchet) = initiation.into_session()?;
+    let envelope = ratchet.encrypt(first_plaintext, &associated_data)?;
+    Ok((initial_message_encode(&header, &envelope), ratchet))
+}
+
+/// Accepts a complete initial message, authenticates its first Double Ratchet
+/// envelope under the handshake associated data, and only then removes the
+/// named one-time prekey from `rotation`.
+///
+/// A wrong key, a stripped one-time prekey flag, a tampered ciphertext or a
+/// tampered header fails authentication and leaves the one-time prekey in
+/// place. A missing or empty first envelope returns
+/// [`SgError::MalformedInitialMessage`].
+///
+/// # Errors
+/// Returns the handshake errors, [`SgError::MalformedInitialMessage`] for bad
+/// framing or an empty body, and ratchet decryption errors for a failed first
+/// message.
+pub fn accept_session(
+    identity: &IdentityKeys,
+    rotation: &mut PreKeyRotation,
+    pq_signed_prekey: &PqSignedPreKey,
+    initial_message: &[u8],
+    now: u64,
+) -> SgResult<(Vec<u8>, RatchetState, Option<u32>)> {
+    let (header, body) = initial_message_split(initial_message)?;
+    if body.is_empty() {
+        return Err(SgError::MalformedInitialMessage);
+    }
+    let acceptance = compute_acceptance(identity, rotation, pq_signed_prekey, &header, now)?;
+    let signed_prekey_secret = rotation
+        .signed_prekey_secret(header.signed_prekey_id, now)
+        .ok_or(SgError::PreKeyMismatch)?
+        .clone();
+    let mut ratchet = RatchetState::responder(
+        acceptance.shared_secret(),
+        signed_prekey_secret,
+        acceptance.associated_data(),
+    )?;
+    let plaintext = ratchet.decrypt(body, acceptance.associated_data())?;
+    let consumed = acceptance.consumed_one_time_prekey_id();
+    if let Some(id) = consumed {
+        rotation
+            .consume_one_time_prekey(id)
+            .ok_or(SgError::PreKeyMismatch)?;
+    }
+    Ok((plaintext, ratchet, consumed))
 }

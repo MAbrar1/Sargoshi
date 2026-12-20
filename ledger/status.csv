@@ -528,7 +528,7 @@ ENG-09,ENG,P02,DONE,,2026-12-20
 ENG-10,ENG,P02,DONE,,2026-12-20
 ENG-11,ENG,P02,DONE,,2026-12-20
 ENG-12,ENG,P02,DONE,,2026-12-20
-ENG-13,ENG,P02,NOT_STARTED,,
+ENG-13,ENG,P02,DONE,"Double Ratchet in sg-crypto::ratchet with skipped-key and replay limits, header encryption, state serialisation, no-op PQ hook; sg-proto envelope parser; authenticated first messages in session_test; evidence P02-S05 full gate PASS",2026-12-20
 ENG-14,ENG,P02,NOT_STARTED,,
 ENG-15,ENG,P02,NOT_STARTED,,
 ENG-16,ENG,P02,NOT_STARTED,,
