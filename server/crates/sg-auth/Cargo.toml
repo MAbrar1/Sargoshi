@@ -1,4 +1,4 @@
-# @summary Package manifest for sg-auth: one-time codes, accounts and device-bound rotating tokens (SG:ENG-18).
+# @summary Package manifest for sg-auth: one-time codes, accounts, device tokens, usernames, key bundles and registration lock (SG:ENG-18, SG:ENG-19).
 [package]
 name = "sg-auth"
 description = "Sargoshi authentication: HMAC one-time codes, accounts, device-bound access tokens and rotating refresh tokens."
@@ -12,6 +12,7 @@ repository.workspace = true
 workspace = true
 
 [dependencies]
+argon2 = { version = "=0.6.0", default-features = false, features = ["alloc", "zeroize"] }
 base64 = "=0.23.1"
 getrandom = "=0.4.3"
 hmac = "=0.13.0"

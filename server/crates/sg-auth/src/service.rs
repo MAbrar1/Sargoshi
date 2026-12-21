@@ -1,4 +1,4 @@
-//! @summary Auth service: HMAC one-time codes with limits, accounts and rotating device tokens (SG:ENG-18).
+//! @summary Auth service: one-time codes, accounts, rotating tokens, username lookups, key bundles and registration lock (SG:ENG-18, SG:ENG-19).
 use std::net::{IpAddr, Ipv4Addr};
 use std::sync::Arc;
 
@@ -8,6 +8,12 @@ use sqlx::{PgConnection, PgPool, Row};
 use crate::config::AuthConfig;
 use crate::crypto::{constant_time_eq, generate_otp_code, hmac_sha256, random_token, sha256};
 use crate::error::AuthError;
+use crate::identity::{
+    DeviceKeyBundle, IdentityKeyJson, KeyBundleFetch, KeyBundleUpload, KeyCount, KeysUploaded,
+    OneTimePreKeyJson, PqPreKeyJson, SignedPreKeyJson, USERNAME_LOOKUP_PER_MINUTE, decode_upload,
+    encode_base64, hash_registration_lock_pin, validate_registration_lock_pin, validate_username,
+    verify_registration_lock_pin,
+};
 use crate::sender::{OtpRouter, OtpSender, OtpTarget};
 
 /// One-time code lifetime in seconds (5 minutes).
@@ -70,7 +76,7 @@ pub struct TokenBundle {
     pub refresh_expires_at: i64,
 }
 
-/// Account and device identifiers with a fresh token bundle.
+/// Account and device identifiers with a fresh token bundle and blinded lookup handle.
 #[derive(Serialize)]
 pub struct AccountSession {
     /// Account identifier.
@@ -79,6 +85,8 @@ pub struct AccountSession {
     pub device_id: String,
     /// Fresh access and refresh tokens bound to the device.
     pub tokens: TokenBundle,
+    /// Random handle for blinded key lookup (QR/contact links) without sending the username.
+    pub lookup_handle: String,
 }
 
 /// Result of a verified one-time code: a single-use registration token.
@@ -192,7 +200,9 @@ impl AuthService {
     ///
     /// A successful verification consumes the challenge; a later replay of the
     /// same code returns [`AuthError::CodeReplay`]. Five failed attempts lock
-    /// the challenge.
+    /// the challenge. Accounts created from this identifier with a registration
+    /// lock require no PIN through this convenience method; use
+    /// [`AuthService::verify_otp_with_lock`] when a PIN may be needed.
     ///
     /// # Errors
     /// Returns validation, rate-limit, replay, expiry or attempt errors.
@@ -201,6 +211,27 @@ impl AuthService {
         identifier: &str,
         code: &str,
         device_name: &str,
+        client_ip: IpAddr,
+    ) -> Result<VerifiedRegistration, AuthError> {
+        self.verify_otp_with_lock(identifier, code, device_name, None, client_ip)
+            .await
+    }
+
+    /// Verifies a one-time code, checks an account registration lock when one
+    /// exists for the identifier, and returns a single-use registration token.
+    ///
+    /// A wrong registration lock PIN leaves the challenge unconsumed and counts
+    /// toward the per-account hourly check limit. The Argon2id check is slow.
+    ///
+    /// # Errors
+    /// Returns validation, rate-limit, replay, expiry, attempt or registration
+    /// lock errors.
+    pub async fn verify_otp_with_lock(
+        &self,
+        identifier: &str,
+        code: &str,
+        device_name: &str,
+        registration_lock_pin: Option<&str>,
         client_ip: IpAddr,
     ) -> Result<VerifiedRegistration, AuthError> {
         let (_, canonical) = parse_identifier(identifier)?;
@@ -270,6 +301,39 @@ impl AuthService {
             }
             return Err(AuthError::InvalidCode);
         }
+        if let Some(account) = sqlx::query(
+            "SELECT id::text AS id, registration_lock_salt, registration_lock_hash \
+             FROM accounts WHERE identifier_hmac = $1 AND deleted_at IS NULL FOR UPDATE",
+        )
+        .bind(identifier_hmac.as_slice())
+        .fetch_optional(&mut *transaction)
+        .await?
+        {
+            let account_id: String = account.try_get("id")?;
+            let salt: Option<Vec<u8>> = account.try_get("registration_lock_salt")?;
+            let hash: Option<Vec<u8>> = account.try_get("registration_lock_hash")?;
+            if let (Some(salt), Some(hash)) = (salt, hash) {
+                let Some(pin) = registration_lock_pin else {
+                    return Err(AuthError::RegistrationLockRequired);
+                };
+                let pin = validate_registration_lock_pin(pin)?;
+                let bucket = hmac_sha256(
+                    self.config.hmac_secret(),
+                    b"Sargoshi/Rate/registration-lock/v1",
+                    &[account_id.as_bytes()],
+                )?;
+                enforce_bucket(
+                    &mut transaction,
+                    &bucket,
+                    crate::identity::REGISTRATION_LOCK_CHECKS_PER_HOUR,
+                    3600,
+                )
+                .await?;
+                if !verify_registration_lock_pin(pin.as_str(), &salt, &hash)? {
+                    return Err(AuthError::InvalidRegistrationLockPin);
+                }
+            }
+        }
         sqlx::query("UPDATE otp_challenges SET consumed_at = now() WHERE id = $1::uuid")
             .bind(&challenge_id)
             .execute(&mut *transaction)
@@ -319,7 +383,7 @@ impl AuthService {
         let token_hash = sha256(registration_token.as_bytes());
         let mut transaction = self.pool.begin().await?;
         let registration = sqlx::query(
-            "SELECT device_name FROM registration_tokens \
+            "SELECT identifier_hmac, device_name FROM registration_tokens \
              WHERE token_hash = $1 AND consumed_at IS NULL AND expires_at > now() \
              FOR UPDATE",
         )
@@ -329,21 +393,31 @@ impl AuthService {
         let Some(registration) = registration else {
             return Err(AuthError::InvalidRegistrationToken);
         };
+        let identifier_hmac: Vec<u8> = registration.try_get("identifier_hmac")?;
         let device_name: String = registration.try_get("device_name")?;
         sqlx::query("UPDATE registration_tokens SET consumed_at = now() WHERE token_hash = $1")
             .bind(&token_hash[..])
             .execute(&mut *transaction)
             .await?;
+        let lookup_handle = random_token()?;
+        let lookup_handle_hash = sha256(lookup_handle.as_bytes());
         let account_id: String = match sqlx::query_scalar(
-            "INSERT INTO accounts (username, display_name) VALUES ($1, $2) RETURNING id::text",
+            "INSERT INTO accounts \
+                 (username, display_name, identifier_hmac, lookup_handle_hash) \
+             VALUES ($1, $2, $3, $4) RETURNING id::text",
         )
         .bind(&username)
         .bind(&display_name)
+        .bind(identifier_hmac.as_slice())
+        .bind(&lookup_handle_hash[..])
         .fetch_one(&mut *transaction)
         .await
         {
             Ok(id) => id,
             Err(sqlx::Error::Database(error)) if error.code().as_deref() == Some("23505") => {
+                if error.constraint() == Some("accounts_identifier_hmac_key") {
+                    return Err(AuthError::IdentifierTaken);
+                }
                 return Err(AuthError::UsernameTaken);
             }
             Err(error) => return Err(AuthError::Database(error)),
@@ -361,6 +435,7 @@ impl AuthService {
             account_id,
             device_id,
             tokens,
+            lookup_handle: lookup_handle.to_string(),
         })
     }
 
@@ -447,6 +522,7 @@ impl AuthService {
             account_id,
             device_id,
             tokens,
+            lookup_handle: String::new(),
         })
     }
 
@@ -478,6 +554,416 @@ impl AuthService {
             account_id: row.try_get("account_id")?,
             device_id: row.try_get("device_id")?,
         })
+    }
+
+    /// Uploads or replaces the identity keys, signed prekeys and one-time
+    /// prekeys for the authenticated device.
+    ///
+    /// The write is idempotent: an upload replaces the device's previous keys
+    /// atomically. The path device id must match the access token device.
+    ///
+    /// # Errors
+    /// Returns validation errors for malformed bundles, [`AuthError::DeviceForbidden`]
+    /// for another device and database errors.
+    pub async fn upload_keys(
+        &self,
+        session: &Session,
+        device_id: &str,
+        upload: &KeyBundleUpload,
+    ) -> Result<KeysUploaded, AuthError> {
+        if session.device_id != device_id {
+            return Err(AuthError::DeviceForbidden);
+        }
+        let decoded = decode_upload(upload)?;
+        let mut transaction = self.pool.begin().await?;
+        let active: bool = sqlx::query_scalar(
+            "SELECT EXISTS (SELECT 1 FROM devices \
+             WHERE id = $1::uuid AND account_id = $2::uuid AND revoked_at IS NULL)",
+        )
+        .bind(device_id)
+        .bind(&session.account_id)
+        .fetch_one(&mut *transaction)
+        .await?;
+        if !active {
+            return Err(AuthError::DeviceForbidden);
+        }
+        sqlx::query("DELETE FROM identity_keys WHERE device_id = $1::uuid")
+            .bind(device_id)
+            .execute(&mut *transaction)
+            .await?;
+        sqlx::query("DELETE FROM signed_prekeys WHERE device_id = $1::uuid")
+            .bind(device_id)
+            .execute(&mut *transaction)
+            .await?;
+        sqlx::query("DELETE FROM pq_prekeys WHERE device_id = $1::uuid")
+            .bind(device_id)
+            .execute(&mut *transaction)
+            .await?;
+        sqlx::query("DELETE FROM one_time_prekeys WHERE device_id = $1::uuid")
+            .bind(device_id)
+            .execute(&mut *transaction)
+            .await?;
+        sqlx::query(
+            "INSERT INTO identity_keys (device_id, signing_pub, dh_pub, dh_sig) \
+             VALUES ($1::uuid, $2, $3, $4)",
+        )
+        .bind(device_id)
+        .bind(&decoded.signing_pub)
+        .bind(&decoded.dh_pub)
+        .bind(&decoded.dh_sig)
+        .execute(&mut *transaction)
+        .await?;
+        sqlx::query(
+            "INSERT INTO signed_prekeys (device_id, id, pub, sig, created_at) \
+             VALUES ($1::uuid, $2, $3, $4, to_timestamp($5::bigint))",
+        )
+        .bind(device_id)
+        .bind(decoded.spk_id)
+        .bind(&decoded.spk_pub)
+        .bind(&decoded.spk_sig)
+        .bind(decoded.spk_created_at)
+        .execute(&mut *transaction)
+        .await?;
+        sqlx::query(
+            "INSERT INTO pq_prekeys (device_id, id, ek, sig, last_resort) \
+             VALUES ($1::uuid, $2, $3, $4, $5)",
+        )
+        .bind(device_id)
+        .bind(decoded.pq_id)
+        .bind(&decoded.pq_ek)
+        .bind(&decoded.pq_sig)
+        .bind(decoded.pq_last_resort)
+        .execute(&mut *transaction)
+        .await?;
+        for (id, public_key) in &decoded.one_time_prekeys {
+            sqlx::query(
+                "INSERT INTO one_time_prekeys (device_id, id, pub) \
+                 VALUES ($1::uuid, $2, $3)",
+            )
+            .bind(device_id)
+            .bind(id)
+            .bind(public_key)
+            .execute(&mut *transaction)
+            .await?;
+        }
+        transaction.commit().await?;
+        Ok(KeysUploaded {
+            one_time_prekeys: decoded.one_time_prekeys.len(),
+        })
+    }
+
+    /// Returns the number of unconsumed one-time prekeys for the calling device.
+    ///
+    /// # Errors
+    /// Returns database errors.
+    pub async fn key_count(&self, session: &Session) -> Result<KeyCount, AuthError> {
+        let count: i64 = sqlx::query_scalar(
+            "SELECT count(*)::bigint FROM one_time_prekeys \
+             WHERE device_id = $1::uuid AND consumed_at IS NULL",
+        )
+        .bind(&session.device_id)
+        .fetch_one(&self.pool)
+        .await?;
+        Ok(KeyCount {
+            one_time_prekeys: count,
+        })
+    }
+
+    /// Fetches one bundle per active device for an exact username lookup.
+    ///
+    /// Lookups are limited to 30 per minute per authenticated account. Unknown
+    /// usernames, reserved names, deleted accounts and accounts with no bundles
+    /// all return the same [`AuthError::KeyNotFound`] error. Each returned
+    /// bundle consumes one fresh one-time prekey for that device.
+    ///
+    /// # Errors
+    /// Returns [`AuthError::RateLimited`], [`AuthError::KeyNotFound`] or database errors.
+    pub async fn fetch_bundles_by_username(
+        &self,
+        session: &Session,
+        username: &str,
+    ) -> Result<Vec<DeviceKeyBundle>, AuthError> {
+        self.take_username_lookup_limit(session).await?;
+        if validate_username(username).is_err() {
+            return Err(AuthError::KeyNotFound);
+        }
+        let account_id: Option<String> = sqlx::query_scalar(
+            "SELECT id::text FROM accounts WHERE username = $1 AND deleted_at IS NULL",
+        )
+        .bind(username)
+        .fetch_optional(&self.pool)
+        .await?;
+        let Some(account_id) = account_id else {
+            return Err(AuthError::KeyNotFound);
+        };
+        self.fetch_bundles_for_account(&account_id).await
+    }
+
+    /// Fetches bundles using a blinded random lookup handle instead of a username.
+    ///
+    /// The handle is returned once at account creation and can be placed in QR
+    /// or contact links so the username is not sent. It shares the 30 lookups
+    /// per minute per-account limit and returns the same uniform not-found
+    /// error for unknown handles. Each returned bundle consumes one OPK.
+    ///
+    /// # Errors
+    /// Returns [`AuthError::RateLimited`], [`AuthError::KeyNotFound`] or database errors.
+    pub async fn fetch_bundles_by_handle(
+        &self,
+        session: &Session,
+        lookup_handle: &str,
+    ) -> Result<Vec<DeviceKeyBundle>, AuthError> {
+        self.take_username_lookup_limit(session).await?;
+        if lookup_handle.is_empty() || lookup_handle.len() > 256 {
+            return Err(AuthError::KeyNotFound);
+        }
+        let handle_hash = sha256(lookup_handle.as_bytes());
+        let account_id: Option<String> = sqlx::query_scalar(
+            "SELECT id::text FROM accounts \
+             WHERE lookup_handle_hash = $1 AND deleted_at IS NULL",
+        )
+        .bind(&handle_hash[..])
+        .fetch_optional(&self.pool)
+        .await?;
+        let Some(account_id) = account_id else {
+            return Err(AuthError::KeyNotFound);
+        };
+        self.fetch_bundles_for_account(&account_id).await
+    }
+
+    /// Sets or changes the registration lock PIN for the authenticated account.
+    ///
+    /// A change requires the current PIN. Checks are rate-limited per account
+    /// and each Argon2id verification is slow. The PIN is stored only as an
+    /// Argon2id hash with a fresh 16-byte salt.
+    ///
+    /// # Errors
+    /// Returns validation, registration lock, rate-limit or database errors.
+    pub async fn set_registration_lock(
+        &self,
+        session: &Session,
+        pin: &str,
+        current_pin: Option<&str>,
+    ) -> Result<(), AuthError> {
+        let pin = validate_registration_lock_pin(pin)?;
+        let mut transaction = self.pool.begin().await?;
+        let row = sqlx::query(
+            "SELECT registration_lock_salt, registration_lock_hash FROM accounts \
+             WHERE id = $1::uuid AND deleted_at IS NULL FOR UPDATE",
+        )
+        .bind(&session.account_id)
+        .fetch_optional(&mut *transaction)
+        .await?;
+        let Some(row) = row else {
+            return Err(AuthError::InvalidAccessToken);
+        };
+        let salt: Option<Vec<u8>> = row.try_get("registration_lock_salt")?;
+        let hash: Option<Vec<u8>> = row.try_get("registration_lock_hash")?;
+        if let (Some(salt), Some(hash)) = (salt, hash) {
+            let Some(current_pin) = current_pin else {
+                return Err(AuthError::InvalidRegistrationLockPin);
+            };
+            let current_pin = validate_registration_lock_pin(current_pin)
+                .map_err(|_| AuthError::InvalidRegistrationLockPin)?;
+            enforce_bucket(
+                &mut transaction,
+                &self.registration_lock_bucket(&session.account_id)?,
+                crate::identity::REGISTRATION_LOCK_CHECKS_PER_HOUR,
+                3600,
+            )
+            .await?;
+            if !verify_registration_lock_pin(current_pin.as_str(), &salt, &hash)? {
+                return Err(AuthError::InvalidRegistrationLockPin);
+            }
+        }
+        let (new_salt, new_hash) = hash_registration_lock_pin(pin.as_str())?;
+        sqlx::query(
+            "UPDATE accounts SET registration_lock_salt = $1, registration_lock_hash = $2, \
+             registration_lock_updated_at = now() WHERE id = $3::uuid",
+        )
+        .bind(&new_salt[..])
+        .bind(&new_hash[..])
+        .bind(&session.account_id)
+        .execute(&mut *transaction)
+        .await?;
+        transaction.commit().await?;
+        Ok(())
+    }
+
+    /// Removes the registration lock PIN after verifying the current PIN.
+    ///
+    /// # Errors
+    /// Returns registration lock, rate-limit or database errors.
+    pub async fn remove_registration_lock(
+        &self,
+        session: &Session,
+        pin: &str,
+    ) -> Result<(), AuthError> {
+        let pin = validate_registration_lock_pin(pin)
+            .map_err(|_| AuthError::InvalidRegistrationLockPin)?;
+        let mut transaction = self.pool.begin().await?;
+        let row = sqlx::query(
+            "SELECT registration_lock_salt, registration_lock_hash FROM accounts \
+             WHERE id = $1::uuid AND deleted_at IS NULL FOR UPDATE",
+        )
+        .bind(&session.account_id)
+        .fetch_optional(&mut *transaction)
+        .await?;
+        let Some(row) = row else {
+            return Err(AuthError::RegistrationLockNotSet);
+        };
+        let salt: Option<Vec<u8>> = row.try_get("registration_lock_salt")?;
+        let hash: Option<Vec<u8>> = row.try_get("registration_lock_hash")?;
+        let (Some(salt), Some(hash)) = (salt, hash) else {
+            return Err(AuthError::RegistrationLockNotSet);
+        };
+        enforce_bucket(
+            &mut transaction,
+            &self.registration_lock_bucket(&session.account_id)?,
+            crate::identity::REGISTRATION_LOCK_CHECKS_PER_HOUR,
+            3600,
+        )
+        .await?;
+        if !verify_registration_lock_pin(pin.as_str(), &salt, &hash)? {
+            return Err(AuthError::InvalidRegistrationLockPin);
+        }
+        sqlx::query(
+            "UPDATE accounts SET registration_lock_salt = NULL, registration_lock_hash = NULL, \
+             registration_lock_updated_at = now() WHERE id = $1::uuid",
+        )
+        .bind(&session.account_id)
+        .execute(&mut *transaction)
+        .await?;
+        transaction.commit().await?;
+        Ok(())
+    }
+
+    fn registration_lock_bucket(&self, account_id: &str) -> Result<[u8; 32], AuthError> {
+        hmac_sha256(
+            self.config.hmac_secret(),
+            b"Sargoshi/Rate/registration-lock/v1",
+            &[account_id.as_bytes()],
+        )
+    }
+
+    async fn take_username_lookup_limit(&self, session: &Session) -> Result<(), AuthError> {
+        let bucket = hmac_sha256(
+            self.config.hmac_secret(),
+            b"Sargoshi/Rate/keys-lookup/v1",
+            &[session.account_id.as_bytes()],
+        )?;
+        let mut transaction = self.pool.begin().await?;
+        enforce_bucket(&mut transaction, &bucket, USERNAME_LOOKUP_PER_MINUTE, 60).await?;
+        transaction.commit().await?;
+        Ok(())
+    }
+
+    async fn fetch_bundles_for_account(
+        &self,
+        account_id: &str,
+    ) -> Result<Vec<DeviceKeyBundle>, AuthError> {
+        let mut transaction = self.pool.begin().await?;
+        let devices: Vec<String> = sqlx::query_scalar(
+            "SELECT id::text FROM devices \
+             WHERE account_id = $1::uuid AND revoked_at IS NULL \
+             ORDER BY created_at ASC, id ASC",
+        )
+        .bind(account_id)
+        .fetch_all(&mut *transaction)
+        .await?;
+        let mut bundles = Vec::new();
+        for device_id in devices {
+            let row = sqlx::query(
+                "SELECT i.signing_pub, i.dh_pub, i.dh_sig, \
+                        s.id AS spk_id, s.pub AS spk_pub, \
+                        EXTRACT(EPOCH FROM s.created_at)::bigint AS spk_created_at, s.sig AS spk_sig, \
+                        p.id AS pq_id, p.ek AS pq_ek, p.sig AS pq_sig, p.last_resort AS pq_last_resort \
+                 FROM identity_keys i \
+                 JOIN LATERAL ( \
+                     SELECT id, pub, sig, created_at FROM signed_prekeys \
+                     WHERE device_id = i.device_id ORDER BY created_at DESC, id DESC LIMIT 1 \
+                 ) s ON true \
+                 JOIN LATERAL ( \
+                     SELECT id, ek, sig, last_resort FROM pq_prekeys \
+                     WHERE device_id = i.device_id ORDER BY id DESC LIMIT 1 \
+                 ) p ON true \
+                 WHERE i.device_id = $1::uuid",
+            )
+            .bind(&device_id)
+            .fetch_optional(&mut *transaction)
+            .await?;
+            let Some(row) = row else {
+                continue;
+            };
+            let opk = sqlx::query(
+                "SELECT id, pub FROM one_time_prekeys \
+                 WHERE device_id = $1::uuid AND consumed_at IS NULL \
+                 ORDER BY id ASC LIMIT 1 FOR UPDATE",
+            )
+            .bind(&device_id)
+            .fetch_optional(&mut *transaction)
+            .await?;
+            let one_time_prekey = if let Some(opk) = opk {
+                let id: i32 = opk.try_get("id")?;
+                let public_key: Vec<u8> = opk.try_get("pub")?;
+                let consumed = sqlx::query(
+                    "UPDATE one_time_prekeys SET consumed_at = now() \
+                     WHERE device_id = $1::uuid AND id = $2 AND consumed_at IS NULL",
+                )
+                .bind(&device_id)
+                .bind(id)
+                .execute(&mut *transaction)
+                .await?;
+                if consumed.rows_affected() != 1 {
+                    return Err(AuthError::Database(sqlx::Error::RowNotFound));
+                }
+                Some(OneTimePreKeyJson {
+                    id: u32::try_from(id).map_err(|_| AuthError::InvalidKeyBundle)?,
+                    public_key: encode_base64(&public_key),
+                })
+            } else {
+                None
+            };
+            let signing_pub: Vec<u8> = row.try_get("signing_pub")?;
+            let dh_pub: Vec<u8> = row.try_get("dh_pub")?;
+            let dh_sig: Vec<u8> = row.try_get("dh_sig")?;
+            let spk_id: i32 = row.try_get("spk_id")?;
+            let spk_pub: Vec<u8> = row.try_get("spk_pub")?;
+            let spk_created_at: i64 = row.try_get("spk_created_at")?;
+            let spk_sig: Vec<u8> = row.try_get("spk_sig")?;
+            let pq_id: i32 = row.try_get("pq_id")?;
+            let pq_ek: Vec<u8> = row.try_get("pq_ek")?;
+            let pq_sig: Vec<u8> = row.try_get("pq_sig")?;
+            let pq_last_resort: bool = row.try_get("pq_last_resort")?;
+            bundles.push(DeviceKeyBundle {
+                device_id,
+                bundle: KeyBundleFetch {
+                    identity: IdentityKeyJson {
+                        signing_pub: encode_base64(&signing_pub),
+                        dh_pub: encode_base64(&dh_pub),
+                        dh_sig: encode_base64(&dh_sig),
+                    },
+                    signed_prekey: SignedPreKeyJson {
+                        id: u32::try_from(spk_id).map_err(|_| AuthError::InvalidKeyBundle)?,
+                        public_key: encode_base64(&spk_pub),
+                        created_at: spk_created_at,
+                        signature: encode_base64(&spk_sig),
+                    },
+                    pq_prekey: PqPreKeyJson {
+                        id: u32::try_from(pq_id).map_err(|_| AuthError::InvalidKeyBundle)?,
+                        ek: encode_base64(&pq_ek),
+                        signature: encode_base64(&pq_sig),
+                        last_resort: pq_last_resort,
+                    },
+                    one_time_prekey,
+                },
+            });
+        }
+        if bundles.is_empty() {
+            return Err(AuthError::KeyNotFound);
+        }
+        transaction.commit().await?;
+        Ok(bundles)
     }
 
     async fn enforce_ip_limit(
@@ -517,7 +1003,7 @@ impl AuthService {
 
     async fn take_rate_limit(&self, bucket: &[u8; 32], limit: i64) -> Result<(), AuthError> {
         let mut transaction = self.pool.begin().await?;
-        enforce_bucket(&mut transaction, bucket, limit).await?;
+        enforce_bucket(&mut transaction, bucket, limit, 3600).await?;
         transaction.commit().await?;
         Ok(())
     }
@@ -527,6 +1013,7 @@ fn enforce_bucket<'a>(
     connection: &'a mut PgConnection,
     bucket: &'a [u8; 32],
     limit: i64,
+    window_seconds: i64,
 ) -> std::pin::Pin<Box<dyn std::future::Future<Output = Result<(), AuthError>> + Send + 'a>> {
     Box::pin(async move {
         let mut key_bytes = [0_u8; 8];
@@ -541,7 +1028,7 @@ fn enforce_bucket<'a>(
              WHERE bucket = $1 AND at <= now() - ($2::bigint * interval '1 second')",
         )
         .bind(&bucket[..])
-        .bind(3600_i64)
+        .bind(window_seconds)
         .execute(&mut *connection)
         .await?;
         let count: i64 = sqlx::query_scalar(
@@ -549,7 +1036,7 @@ fn enforce_bucket<'a>(
              WHERE bucket = $1 AND at > now() - ($2::bigint * interval '1 second')",
         )
         .bind(&bucket[..])
-        .bind(3600_i64)
+        .bind(window_seconds)
         .fetch_one(&mut *connection)
         .await?;
         if count >= limit {
@@ -652,26 +1139,6 @@ fn validate_device_name(raw: &str) -> Result<String, AuthError> {
         return Err(AuthError::InvalidDeviceName);
     }
     Ok(trimmed.to_owned())
-}
-
-fn validate_username(raw: &str) -> Result<String, AuthError> {
-    let bytes = raw.as_bytes();
-    if !(3..=32).contains(&bytes.len()) {
-        return Err(AuthError::InvalidUsername);
-    }
-    let Some(first) = bytes.first() else {
-        return Err(AuthError::InvalidUsername);
-    };
-    if !first.is_ascii_lowercase() {
-        return Err(AuthError::InvalidUsername);
-    }
-    if !bytes
-        .iter()
-        .all(|byte| byte.is_ascii_lowercase() || byte.is_ascii_digit() || *byte == b'_')
-    {
-        return Err(AuthError::InvalidUsername);
-    }
-    Ok(raw.to_owned())
 }
 
 fn validate_display_name(raw: &str) -> Result<String, AuthError> {

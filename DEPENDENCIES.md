@@ -167,3 +167,7 @@ Checked on crates.io on 2026-12-21. Only one new registry crate was added to `Ca
 | reqwest | 0.13.5 | MIT OR Apache-2.0 | 2026-09-08 (104 days) | No public independent audit found | Generic HTTP SMS adapter with JSON, rustls and no redirects | 2026-12-21 with crates.io; already in lock via `object_store`; direct dependency of `sg-auth` |
 | tokio-rustls | 0.26.6 | MIT OR Apache-2.0 | 2026-09-28 (84 days) | No public independent audit found | TLS (implicit and STARTTLS) for the SMTP adapter | 2026-12-21 with crates.io; already in lock via `reqwest`; direct dependency of `sg-auth` |
 | webpki-roots | 1.0.12 | CDLA-Permissive-2.0 | 2026-11-10 (41 days) | No public independent audit found; Mozilla root store | Trusted TLS roots for SMTP TLS modes | 2026-12-21 with crates.io; pinned `=1.0.12`; licence already allowed in P03-S01 |
+
+## Rust crates added in P03-S03 (SG:ENG-19)
+
+No new registry crate or version was added to `Cargo.lock`. `argon2` 0.6.0 (already recorded for `sg-crypto`, MIT OR Apache-2.0, 115 days old, no public independent audit found) is now also a direct dependency of `sg-auth` at the same pinned version for registration lock PIN hashing; `base64` 0.23.1 is now also a dev-dependency of `sg-gateway` for test bundle JSON; both were already in the lock and pass `cargo deny check`.

@@ -1,4 +1,4 @@
-# @summary Package manifest for sg-gateway: axum REST gateway with health checks over the real stores.
+# @summary Package manifest for sg-gateway: axum REST gateway with health, auth, key and registration-lock routes over real stores.
 [package]
 name = "sg-gateway"
 description = "Sargoshi gateway HTTP server backed by PostgreSQL, Redis Streams and S3-compatible storage."
@@ -23,6 +23,7 @@ tracing = "=0.1.44"
 tracing-subscriber = "=0.3.23"
 
 [dev-dependencies]
+base64 = "=0.23.1"
 bytes = "=1.12.2"
 http-body-util = "=0.1.5"
 sqlx = { version = "=0.9.1", default-features = false, features = ["runtime-tokio", "postgres", "macros"] }

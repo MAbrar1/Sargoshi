@@ -26,6 +26,7 @@ pub(crate) struct VerifyRequest {
     identifier: String,
     code: String,
     device_name: String,
+    registration_lock_pin: Option<String>,
 }
 
 #[derive(Deserialize)]
@@ -72,7 +73,13 @@ pub(crate) async fn verify_otp(
 ) -> Response {
     match state
         .auth()
-        .verify_otp(&body.identifier, &body.code, &body.device_name, peer.ip())
+        .verify_otp_with_lock(
+            &body.identifier,
+            &body.code,
+            &body.device_name,
+            body.registration_lock_pin.as_deref(),
+            peer.ip(),
+        )
         .await
     {
         Ok(result) => (StatusCode::OK, Json(result)).into_response(),
@@ -117,12 +124,28 @@ pub(crate) async fn refresh_tokens(
     }
 }
 
-fn error_response(error: &AuthError) -> Response {
+pub(crate) fn error_response(error: &AuthError) -> Response {
     let (status, code) = match error {
         AuthError::InvalidIdentifier => (StatusCode::BAD_REQUEST, "invalid_identifier"),
         AuthError::InvalidDeviceName => (StatusCode::BAD_REQUEST, "invalid_device_name"),
         AuthError::InvalidUsername => (StatusCode::BAD_REQUEST, "invalid_username"),
+        AuthError::UsernameReserved => (StatusCode::BAD_REQUEST, "username_reserved"),
         AuthError::InvalidDisplayName => (StatusCode::BAD_REQUEST, "invalid_display_name"),
+        AuthError::IdentifierTaken => (StatusCode::CONFLICT, "identifier_taken"),
+        AuthError::InvalidAccessToken => (StatusCode::UNAUTHORIZED, "invalid_access_token"),
+        AuthError::KeyNotFound => (StatusCode::NOT_FOUND, "not_found"),
+        AuthError::InvalidKeyBundle => (StatusCode::BAD_REQUEST, "invalid_key_bundle"),
+        AuthError::DeviceForbidden => (StatusCode::FORBIDDEN, "device_forbidden"),
+        AuthError::RegistrationLockRequired => {
+            (StatusCode::FORBIDDEN, "registration_lock_required")
+        }
+        AuthError::InvalidRegistrationLockPin => {
+            (StatusCode::UNAUTHORIZED, "invalid_registration_lock_pin")
+        }
+        AuthError::InvalidRegistrationLockPinShape => {
+            (StatusCode::BAD_REQUEST, "invalid_registration_lock_pin")
+        }
+        AuthError::RegistrationLockNotSet => (StatusCode::BAD_REQUEST, "registration_lock_not_set"),
         AuthError::InvalidCode => (StatusCode::UNAUTHORIZED, "invalid_code"),
         AuthError::CodeExpired => (StatusCode::UNAUTHORIZED, "code_expired"),
         AuthError::CodeReplay => (StatusCode::UNAUTHORIZED, "code_replay"),

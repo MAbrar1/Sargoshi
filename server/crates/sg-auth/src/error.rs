@@ -25,6 +25,9 @@ pub enum AuthError {
     /// The username is empty, too long or has an invalid character.
     #[error("invalid username")]
     InvalidUsername,
+    /// The username is reserved for the service.
+    #[error("reserved username")]
+    UsernameReserved,
     /// The display name is empty, too long or contains control characters.
     #[error("invalid display name")]
     InvalidDisplayName,
@@ -64,6 +67,33 @@ pub enum AuthError {
     /// The one-time code could not be delivered by the configured adapter.
     #[error("one-time code delivery failed")]
     DeliveryFailed,
+    /// The verified identifier already belongs to an account.
+    #[error("identifier already registered")]
+    IdentifierTaken,
+    /// The access token is unknown or malformed.
+    #[error("invalid access token")]
+    InvalidAccessToken,
+    /// The username, lookup handle or key bundle was not found.
+    #[error("not found")]
+    KeyNotFound,
+    /// The key bundle has invalid base64, lengths, ids or count.
+    #[error("invalid key bundle")]
+    InvalidKeyBundle,
+    /// The authenticated device does not match the target device.
+    #[error("device forbidden")]
+    DeviceForbidden,
+    /// The account has a registration lock; a PIN is required to continue.
+    #[error("registration lock required")]
+    RegistrationLockRequired,
+    /// The registration lock PIN was rejected.
+    #[error("invalid registration lock pin")]
+    InvalidRegistrationLockPin,
+    /// The registration lock PIN is not 6 to 12 ASCII digits.
+    #[error("invalid registration lock pin shape")]
+    InvalidRegistrationLockPinShape,
+    /// The account has no registration lock to remove.
+    #[error("registration lock not set")]
+    RegistrationLockNotSet,
     /// A PostgreSQL operation failed.
     #[error("postgres operation failed")]
     Database(#[from] sqlx::Error),
@@ -77,6 +107,7 @@ impl fmt::Debug for AuthError {
             Self::InvalidIdentifier => "InvalidIdentifier",
             Self::InvalidDeviceName => "InvalidDeviceName",
             Self::InvalidUsername => "InvalidUsername",
+            Self::UsernameReserved => "UsernameReserved",
             Self::InvalidDisplayName => "InvalidDisplayName",
             Self::InvalidCode => "InvalidCode",
             Self::CodeExpired => "CodeExpired",
@@ -90,6 +121,15 @@ impl fmt::Debug for AuthError {
             Self::DeviceRevoked => "DeviceRevoked",
             Self::RandomnessUnavailable => "RandomnessUnavailable",
             Self::DeliveryFailed => "DeliveryFailed",
+            Self::IdentifierTaken => "IdentifierTaken",
+            Self::InvalidAccessToken => "InvalidAccessToken",
+            Self::KeyNotFound => "KeyNotFound",
+            Self::InvalidKeyBundle => "InvalidKeyBundle",
+            Self::DeviceForbidden => "DeviceForbidden",
+            Self::RegistrationLockRequired => "RegistrationLockRequired",
+            Self::InvalidRegistrationLockPin => "InvalidRegistrationLockPin",
+            Self::InvalidRegistrationLockPinShape => "InvalidRegistrationLockPinShape",
+            Self::RegistrationLockNotSet => "RegistrationLockNotSet",
             Self::Database(_) => "Database",
         };
         formatter.debug_tuple("AuthError").field(&name).finish()

@@ -1,14 +1,15 @@
-//! @summary Axum gateway router, shared state and health endpoint over real stores (SG:ENG-17).
+//! @summary Axum gateway router, shared state and routes for health, auth, keys and registration lock (SG:ENG-17, SG:ENG-18, SG:ENG-19).
 #![forbid(unsafe_code)]
 
 use std::sync::Arc;
 
 use axum::Router;
-use axum::routing::{get, post};
+use axum::routing::{get, post, put};
 use sg_auth::{AuthConfig, AuthError, AuthService};
 use sg_store::{BlobStore, MinioBlobStore, PgStore, RedisQueues, StoreConfig, StoreError};
 
 mod auth;
+mod keys;
 
 pub mod health;
 
@@ -100,7 +101,17 @@ pub fn build_router(state: GatewayState) -> Router {
         .route("/v1/auth/otp", post(auth::request_otp))
         .route("/v1/auth/verify", post(auth::verify_otp))
         .route("/v1/accounts", post(auth::create_account))
+        .route(
+            "/v1/accounts/registration-lock",
+            put(keys::set_registration_lock).delete(keys::remove_registration_lock),
+        )
         .route("/v1/auth/refresh", post(auth::refresh_tokens))
+        .route("/v1/keys/count", get(keys::count))
+        .route("/v1/keys/lookup", post(keys::lookup))
+        .route(
+            "/v1/keys/{name}",
+            get(keys::fetch_by_username).put(keys::upload),
+        )
         .with_state(state)
 }
 

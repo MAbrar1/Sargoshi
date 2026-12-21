@@ -127,6 +127,21 @@ async fn migration_case(admin_url: &str) -> Result<(), Box<dyn Error>> {
             .await?;
             assert!(exists, "expected migration table {table}");
         }
+        for column in [
+            "identifier_hmac",
+            "lookup_handle_hash",
+            "registration_lock_salt",
+            "registration_lock_hash",
+        ] {
+            let exists: bool = sqlx::query_scalar(
+                "SELECT EXISTS (SELECT 1 FROM information_schema.columns \
+                 WHERE table_schema = 'public' AND table_name = 'accounts' AND column_name = $1)",
+            )
+            .bind(column)
+            .fetch_one(store.pool())
+            .await?;
+            assert!(exists, "expected accounts column {column}");
+        }
         let first =
             sqlx::query("INSERT INTO accounts (username, display_name) VALUES ('Alice', 'A')")
                 .execute(store.pool())
@@ -144,7 +159,7 @@ async fn migration_case(admin_url: &str) -> Result<(), Box<dyn Error>> {
             sqlx::query_scalar("SELECT count(*)::bigint FROM _sqlx_migrations")
                 .fetch_one(store.pool())
                 .await?;
-        assert_eq!(applied_before, 2, "two forward migration rows expected");
+        assert_eq!(applied_before, 3, "three forward migration rows expected");
         store.migrate().await?;
         let applied_after: i64 =
             sqlx::query_scalar("SELECT count(*)::bigint FROM _sqlx_migrations")
@@ -231,7 +246,7 @@ async fn failed_migration_rolls_back_case(admin_url: &str) -> Result<(), Box<dyn
         let applied: i64 = sqlx::query_scalar("SELECT count(*)::bigint FROM _sqlx_migrations")
             .fetch_one(store.pool())
             .await?;
-        assert_eq!(applied, 2, "the two good migrations must stay applied");
+        assert_eq!(applied, 3, "the three good migrations must stay applied");
         let all_success: bool =
             sqlx::query_scalar("SELECT bool_and(success) FROM _sqlx_migrations")
                 .fetch_one(store.pool())

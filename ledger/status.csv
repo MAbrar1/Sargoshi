@@ -534,7 +534,7 @@ ENG-15,ENG,P02,DONE,,2026-12-21
 ENG-16,ENG,P02,DONE,"PROTOCOL.md, THREAT_MODEL.md, PQ-RATCHET.md, AUDIT-PREP.md written; core/fuzz crate with five targets compiling in normal gate; check-fuzz tests; CI Rust setup; dependency records; R-01 blocker updated; P02-S08 gate PASS",2026-12-20
 ENG-17,ENG,P03,DONE,,2026-12-21
 ENG-18,ENG,P03,DONE,,2026-12-21
-ENG-19,ENG,P03,NOT_STARTED,,
+ENG-19,ENG,P03,DONE,,2026-12-21
 ENG-20,ENG,P03,NOT_STARTED,,
 ENG-21,ENG,P03,NOT_STARTED,,
 ENG-22,ENG,P04,NOT_STARTED,,

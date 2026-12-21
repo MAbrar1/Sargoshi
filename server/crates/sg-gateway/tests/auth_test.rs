@@ -1,4 +1,4 @@
-//! @summary End-to-end auth HTTP tests over the real router, PostgreSQL, Redis, object store, SMTP and SMS adapters (SG:ENG-18).
+//! @summary End-to-end HTTP tests for auth, usernames, key bundles and registration lock over real PostgreSQL/Redis and SMTP/SMS adapters (SG:ENG-18, SG:ENG-19).
 use std::error::Error;
 use std::future::Future;
 use std::net::{IpAddr, Ipv4Addr, SocketAddr};
@@ -11,6 +11,8 @@ use axum::Router;
 use axum::body::Body;
 use axum::extract::ConnectInfo;
 use axum::http::{Request, StatusCode};
+use base64::Engine;
+use base64::engine::general_purpose::STANDARD;
 use http_body_util::BodyExt;
 use serde_json::{Value, json};
 use sg_auth::{AuthConfig, AuthService, OtpRouter, SmsConfig, SmtpConfig, SmtpTls};
@@ -23,13 +25,62 @@ use tower::ServiceExt;
 
 static COUNTER: AtomicU64 = AtomicU64::new(0);
 
-fn next_username() -> String {
+fn next_number() -> u128 {
     let count = COUNTER.fetch_add(1, Ordering::SeqCst);
     let nanos = SystemTime::now()
         .duration_since(UNIX_EPOCH)
         .map(|duration| duration.as_nanos())
         .unwrap_or_default();
-    format!("u{}{}{}", std::process::id(), nanos, count)
+    nanos
+        .wrapping_add(u128::from(count))
+        .wrapping_add(u128::from(std::process::id()))
+}
+
+fn next_username() -> String {
+    format!("u{}", next_number())
+}
+
+fn next_phone() -> String {
+    format!("+923{:09}", next_number() % 1_000_000_000)
+}
+
+fn next_ip() -> [u8; 4] {
+    let value = next_number();
+    [
+        203,
+        0,
+        u8::try_from((value >> 8) % 250).unwrap_or(0) + 1,
+        u8::try_from(value % 250).unwrap_or(0) + 1,
+    ]
+}
+
+fn b64(bytes: &[u8]) -> String {
+    STANDARD.encode(bytes)
+}
+
+fn device_bundle_json() -> Value {
+    json!({
+        "identity": {
+            "signing_pub": b64(&[1_u8; 32]),
+            "dh_pub": b64(&[2_u8; 32]),
+            "dh_sig": b64(&[3_u8; 64])
+        },
+        "signed_prekey": {
+            "id": 7,
+            "public_key": b64(&[4_u8; 32]),
+            "created_at": 1_700_000_000,
+            "signature": b64(&[5_u8; 64])
+        },
+        "pq_prekey": {
+            "id": 9,
+            "ek": b64(&[6_u8; 1184]),
+            "signature": b64(&[7_u8; 64]),
+            "last_resort": false
+        },
+        "one_time_prekeys": [
+            {"id": 1, "public_key": b64(&[8_u8; 32])}
+        ]
+    })
 }
 
 fn store_env() -> Option<(String, String)> {
@@ -224,9 +275,23 @@ async fn call(
     body: Option<Value>,
     ip: [u8; 4],
 ) -> Result<(StatusCode, String), Box<dyn Error>> {
+    call_with_token(router, method, path, body, ip, None).await
+}
+
+async fn call_with_token(
+    router: &Router,
+    method: &str,
+    path: &str,
+    body: Option<Value>,
+    ip: [u8; 4],
+    token: Option<&str>,
+) -> Result<(StatusCode, String), Box<dyn Error>> {
     let mut builder = Request::builder().method(method).uri(path);
     if body.is_some() {
         builder = builder.header("content-type", "application/json");
+    }
+    if let Some(token) = token {
+        builder = builder.header("authorization", format!("Bearer {token}"));
     }
     let body = match body {
         Some(value) => Body::from(value.to_string()),
@@ -246,6 +311,11 @@ async fn call(
 fn json_field(body: &str, field: &str) -> Option<String> {
     let value: Value = serde_json::from_str(body).ok()?;
     value.get(field)?.as_str().map(str::to_owned)
+}
+
+fn json_u64(body: &str, field: &str) -> Option<u64> {
+    let value: Value = serde_json::from_str(body).ok()?;
+    value.get(field)?.as_u64()
 }
 
 async fn auth_flow_case() -> Result<(), Box<dyn Error>> {
@@ -274,7 +344,7 @@ async fn auth_flow_case() -> Result<(), Box<dyn Error>> {
     let auth = AuthService::new(postgres.pool().clone(), Arc::new(config), router_sender);
     let state = GatewayState::from_parts(postgres.clone(), redis, blobs, auth);
     let router = build_router(state);
-    let ip = [203, 0, 113, 10];
+    let ip = next_ip();
     let missing = call(&router, "GET", "/missing", None, ip).await?;
     assert_eq!(missing.0, StatusCode::NOT_FOUND);
     let invalid = call(
@@ -291,12 +361,12 @@ async fn auth_flow_case() -> Result<(), Box<dyn Error>> {
         Some("invalid_identifier")
     );
 
-    let phone = "+923001234567";
+    let phone = next_phone();
     let otp = call(
         &router,
         "POST",
         "/v1/auth/otp",
-        Some(json!({"identifier": phone})),
+        Some(json!({"identifier": phone.as_str()})),
         ip,
     )
     .await?;
@@ -314,7 +384,7 @@ async fn auth_flow_case() -> Result<(), Box<dyn Error>> {
         &router,
         "POST",
         "/v1/auth/verify",
-        Some(json!({"identifier": phone, "code": wrong, "device_name": "Test phone"})),
+        Some(json!({"identifier": phone.as_str(), "code": wrong, "device_name": "Test phone"})),
         ip,
     )
     .await?;
@@ -323,7 +393,7 @@ async fn auth_flow_case() -> Result<(), Box<dyn Error>> {
         &router,
         "POST",
         "/v1/auth/verify",
-        Some(json!({"identifier": phone, "code": code, "device_name": "Test phone"})),
+        Some(json!({"identifier": phone.as_str(), "code": code, "device_name": "Test phone"})),
         ip,
     )
     .await?;
@@ -334,7 +404,7 @@ async fn auth_flow_case() -> Result<(), Box<dyn Error>> {
         &router,
         "POST",
         "/v1/auth/verify",
-        Some(json!({"identifier": phone, "code": code, "device_name": "Test phone"})),
+        Some(json!({"identifier": phone.as_str(), "code": code, "device_name": "Test phone"})),
         ip,
     )
     .await?;
@@ -381,6 +451,252 @@ async fn auth_flow_case() -> Result<(), Box<dyn Error>> {
     assert_eq!(access_token.len(), 64);
     assert_eq!(refresh_token.len(), 64);
     assert!(!account.1.contains("registration_token"));
+    let lookup_handle = account_json
+        .get("lookup_handle")
+        .and_then(Value::as_str)
+        .ok_or("missing lookup handle")?
+        .to_owned();
+    assert_eq!(lookup_handle.len(), 64);
+    let upload = call_with_token(
+        &router,
+        "PUT",
+        &format!("/v1/keys/{device_id}"),
+        Some(device_bundle_json()),
+        ip,
+        Some(&access_token),
+    )
+    .await?;
+    assert_eq!(upload.0, StatusCode::OK);
+    assert_eq!(json_u64(&upload.1, "one_time_prekeys"), Some(1));
+    let count_before = call_with_token(
+        &router,
+        "GET",
+        "/v1/keys/count",
+        None,
+        ip,
+        Some(&access_token),
+    )
+    .await?;
+    assert_eq!(count_before.0, StatusCode::OK);
+    assert_eq!(json_u64(&count_before.1, "one_time_prekeys"), Some(1));
+    let fetched = call_with_token(
+        &router,
+        "GET",
+        &format!("/v1/keys/{username}"),
+        None,
+        ip,
+        Some(&access_token),
+    )
+    .await?;
+    assert_eq!(fetched.0, StatusCode::OK);
+    let fetched_json: Value = serde_json::from_str(&fetched.1)?;
+    assert_eq!(
+        fetched_json
+            .get("bundles")
+            .and_then(Value::as_array)
+            .and_then(|bundles| bundles.first())
+            .and_then(|bundle| bundle.get("bundle"))
+            .and_then(|bundle| bundle.get("one_time_prekey"))
+            .and_then(|prekey| prekey.get("id"))
+            .and_then(Value::as_u64),
+        Some(1)
+    );
+    let blinded = call_with_token(
+        &router,
+        "POST",
+        "/v1/keys/lookup",
+        Some(json!({"lookup_handle": lookup_handle})),
+        ip,
+        Some(&access_token),
+    )
+    .await?;
+    assert_eq!(blinded.0, StatusCode::OK);
+    let blinded_json: Value = serde_json::from_str(&blinded.1)?;
+    assert_eq!(
+        blinded_json
+            .get("bundles")
+            .and_then(Value::as_array)
+            .and_then(|bundles| bundles.first())
+            .and_then(|bundle| bundle.get("device_id"))
+            .and_then(Value::as_str),
+        Some(device_id.as_str())
+    );
+    let count_after = call_with_token(
+        &router,
+        "GET",
+        "/v1/keys/count",
+        None,
+        ip,
+        Some(&access_token),
+    )
+    .await?;
+    assert_eq!(json_u64(&count_after.1, "one_time_prekeys"), Some(0));
+    let missing_user = call_with_token(
+        &router,
+        "GET",
+        "/v1/keys/nobody_here_12345",
+        None,
+        ip,
+        Some(&access_token),
+    )
+    .await?;
+    let missing_handle = call_with_token(
+        &router,
+        "POST",
+        "/v1/keys/lookup",
+        Some(json!({"lookup_handle": "not-a-real-handle"})),
+        ip,
+        Some(&access_token),
+    )
+    .await?;
+    assert_eq!(missing_user.0, StatusCode::NOT_FOUND);
+    assert_eq!(missing_handle.0, StatusCode::NOT_FOUND);
+    assert_eq!(
+        missing_user.1, missing_handle.1,
+        "not-found responses must be uniform"
+    );
+    assert_eq!(
+        json_field(&missing_user.1, "error").as_deref(),
+        Some("not_found")
+    );
+    let unauthorized = call(&router, "GET", "/v1/keys/count", None, ip).await?;
+    assert_eq!(unauthorized.0, StatusCode::UNAUTHORIZED);
+    assert_eq!(
+        json_field(&unauthorized.1, "error").as_deref(),
+        Some("invalid_access_token")
+    );
+    for _ in 4..30 {
+        let lookup = call_with_token(
+            &router,
+            "GET",
+            "/v1/keys/another_missing_user",
+            None,
+            ip,
+            Some(&access_token),
+        )
+        .await?;
+        assert_eq!(lookup.0, StatusCode::NOT_FOUND);
+    }
+    let limited = call_with_token(
+        &router,
+        "GET",
+        "/v1/keys/another_missing_user",
+        None,
+        ip,
+        Some(&access_token),
+    )
+    .await?;
+    assert_eq!(limited.0, StatusCode::TOO_MANY_REQUESTS);
+    assert_eq!(
+        json_field(&limited.1, "error").as_deref(),
+        Some("rate_limited")
+    );
+
+    let lock_set = call_with_token(
+        &router,
+        "PUT",
+        "/v1/accounts/registration-lock",
+        Some(json!({"pin": "123456"})),
+        ip,
+        Some(&access_token),
+    )
+    .await?;
+    assert_eq!(lock_set.0, StatusCode::NO_CONTENT);
+    let locked_otp = call(
+        &router,
+        "POST",
+        "/v1/auth/otp",
+        Some(json!({"identifier": phone.as_str()})),
+        ip,
+    )
+    .await?;
+    assert_eq!(locked_otp.0, StatusCode::ACCEPTED);
+    let locked_sms = sms_rx.recv().await.ok_or("no locked sms")?;
+    let locked_code = extract_code(&String::from_utf8(locked_sms)?).ok_or("no locked code")?;
+    let lock_required = call(
+        &router,
+        "POST",
+        "/v1/auth/verify",
+        Some(json!({"identifier": phone.as_str(), "code": locked_code, "device_name": "Locked"})),
+        ip,
+    )
+    .await?;
+    assert_eq!(lock_required.0, StatusCode::FORBIDDEN);
+    assert_eq!(
+        json_field(&lock_required.1, "error").as_deref(),
+        Some("registration_lock_required")
+    );
+    let lock_wrong = call(
+        &router,
+        "POST",
+        "/v1/auth/verify",
+        Some(json!({
+            "identifier": phone.as_str(),
+            "code": locked_code,
+            "device_name": "Locked",
+            "registration_lock_pin": "654321"
+        })),
+        ip,
+    )
+    .await?;
+    assert_eq!(lock_wrong.0, StatusCode::UNAUTHORIZED);
+    assert_eq!(
+        json_field(&lock_wrong.1, "error").as_deref(),
+        Some("invalid_registration_lock_pin")
+    );
+    let lock_ok = call(
+        &router,
+        "POST",
+        "/v1/auth/verify",
+        Some(json!({
+            "identifier": phone.as_str(),
+            "code": locked_code,
+            "device_name": "Locked",
+            "registration_lock_pin": "123456"
+        })),
+        ip,
+    )
+    .await?;
+    assert_eq!(lock_ok.0, StatusCode::OK);
+    let second_registration =
+        json_field(&lock_ok.1, "registration_token").ok_or("no second token")?;
+    let duplicate_identifier = call(
+        &router,
+        "POST",
+        "/v1/accounts",
+        Some(json!({
+            "registration_token": second_registration,
+            "username": next_username(),
+            "display_name": "Duplicate"
+        })),
+        ip,
+    )
+    .await?;
+    assert_eq!(duplicate_identifier.0, StatusCode::CONFLICT);
+    assert_eq!(
+        json_field(&duplicate_identifier.1, "error").as_deref(),
+        Some("identifier_taken")
+    );
+    let lock_remove_wrong = call_with_token(
+        &router,
+        "DELETE",
+        "/v1/accounts/registration-lock",
+        Some(json!({"pin": "000000"})),
+        ip,
+        Some(&access_token),
+    )
+    .await?;
+    assert_eq!(lock_remove_wrong.0, StatusCode::UNAUTHORIZED);
+    let lock_remove = call_with_token(
+        &router,
+        "DELETE",
+        "/v1/accounts/registration-lock",
+        Some(json!({"pin": "123456"})),
+        ip,
+        Some(&access_token),
+    )
+    .await?;
+    assert_eq!(lock_remove.0, StatusCode::NO_CONTENT);
     let refreshed = call(
         &router,
         "POST",
@@ -432,12 +748,13 @@ async fn auth_flow_case() -> Result<(), Box<dyn Error>> {
     );
 
     let email = format!("http-{}@example.com", next_username());
+    let email_ip = next_ip();
     let email_otp = call(
         &router,
         "POST",
         "/v1/auth/otp",
-        Some(json!({"identifier": email})),
-        [203, 0, 113, 11],
+        Some(json!({"identifier": email.as_str()})),
+        email_ip,
     )
     .await?;
     assert_eq!(email_otp.0, StatusCode::ACCEPTED);
@@ -449,8 +766,10 @@ async fn auth_flow_case() -> Result<(), Box<dyn Error>> {
         &router,
         "POST",
         "/v1/auth/verify",
-        Some(json!({"identifier": email, "code": email_code, "device_name": "Test phone"})),
-        [203, 0, 113, 11],
+        Some(
+            json!({"identifier": email.as_str(), "code": email_code, "device_name": "Test phone"}),
+        ),
+        email_ip,
     )
     .await?;
     assert_eq!(email_verify.0, StatusCode::OK);

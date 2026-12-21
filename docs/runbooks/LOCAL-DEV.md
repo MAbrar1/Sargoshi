@@ -239,6 +239,17 @@ export SG_SMS_URL=https://sms-provider.example/send SG_SMS_API_KEY=<provider key
 
 Tests: `SG_TEST_DATABASE_URL` runs the domain flow, limits and reuse tests in `sg-auth`; adding `SG_TEST_REDIS_URL` runs the HTTP flow in `sg-gateway` with real SMTP and HTTP SMS capture servers. `cargo test --workspace --locked` in CI also runs the store, health and S3 tests against the compose stack.
 
+## Usernames, key bundles and registration lock (P03-S03)
+
+Usernames are 3 to 32 lowercase ASCII characters (letters, digits, underscore; must start with a letter) and reject reserved service names (`admin`, `support`, `sargoshi`, `sargoshi_*`, and the list in `server/crates/sg-auth/src/identity.rs`). Authenticated routes use `Authorization: Bearer <access_token>`:
+
+- `PUT /v1/keys/{device_id}` with `{identity, signed_prekey, pq_prekey, one_time_prekeys}` replaces the device keys atomically (identity signing key 32 bytes, DH key 32 bytes, DH signature 64 bytes, SPK public 32 + signature 64, PQ ML-KEM key 1,184 bytes + signature 64, up to 100 OPKs of 32 bytes; all keys base64).
+- `GET /v1/keys/{username}` and `POST /v1/keys/lookup {lookup_handle}` return one bundle per active device and consume one one-time prekey per device; both share 30 lookups per minute per account and return the same 404 `not_found` for unknown, reserved, deleted or bundle-less targets. Account creation returns a random `lookup_handle` once for blinded lookups.
+- `GET /v1/keys/count` returns `{one_time_prekeys}` for the calling device.
+- `PUT /v1/accounts/registration-lock {pin, current_pin?}` sets or changes a 6 to 12 digit PIN; `DELETE /v1/accounts/registration-lock {pin}` removes it. `POST /v1/auth/verify` accepts optional `registration_lock_pin`; after a matching code, an account with a lock requires the PIN within 10 checks per account per hour (Argon2id over 19 MiB). A wrong PIN leaves the code challenge unconsumed.
+
+The ignored auth write benchmark runs with `SG_TEST_DATABASE_URL` and `SG_TEST_REDIS_URL`: `cargo test --release -p sg-gateway --test auth_bench_test -- --ignored --nocapture`. It starts local SMTP/SMS capture servers and prints p95 for OTP request, verify, account creation and refresh (250 ms host budget).
+
 ## The gate
 - `node tools/gate.mjs` project checks (tree, reality, registry, generators)
 - `node tools/gate.mjs --full` plus flutter analyze/test and cargo fmt/clippy/test/deny when those projects exist
