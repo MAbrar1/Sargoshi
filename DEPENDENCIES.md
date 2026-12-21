@@ -124,3 +124,36 @@ P02-S07: `sg-ffi` uses `getrandom` 0.4.3 and `zeroize` 1.9.2 directly at the sam
 | libfuzzer-sys | 0.4.13 | (MIT OR Apache-2.0) AND NCSA | 2026-06-04 (199 days) | No public independent audit found; maintained by rust-fuzz | Fuzz target runtime linked only into `core/fuzz` bins | 2026-12-20 with cargo info and crates.io; pinned `=0.4.13`; `check-fuzz` compiles all six targets with `--locked`; `cargo deny` on `core/fuzz` passes |
 | cargo-fuzz | 0.13.2 | MIT OR Apache-2.0 | 2026-06-09 (194 days) | No public independent audit found; maintained by rust-fuzz | Build-time `cargo fuzz` runner; not linked into app or test binaries | 2026-12-20 with cargo info and crates.io; optional nightly runs documented in `AUDIT-PREP.md` |
 
+## Rust crates added in P03-S01 (SG:ENG-17)
+
+All direct crates were checked on crates.io on 2026-12-21 before pinning and every one is at least 14 days old. `deny.toml` adds `MIT-0`, `ISC`, `Zlib`, `BSL-1.0` and `CDLA-Permissive-2.0` for transitive crates, and skips duplicate versions of `base64@0.22.1`, `crypto-common@0.1.6`, `digest@0.10.7`, `hashbrown@0.16.1` and `syn@2.0.119` (the workspace still uses the other version of each). `serde_json` was raised from 1.0.154 to 1.0.157 for RUSTSEC-2026-0649, RUSTSEC-2026-0650 and RUSTSEC-2026-0659 (released 2026-12-07, 14 days old on 2026-12-21). A fresh resolve picked 23 transitive crates younger than 14 days; `Cargo.lock` pins them to older releases: `smallvec` 1.16.6, `cc` 1.13.0, `backon` 1.7.0, `jobserver` 0.1.35, `rustc-hash` 2.1.4, `hyper-rustls` 0.27.10, `jni` 0.22.4, `jni-macros` 0.22.4, `httpdate` 1.0.3, `aws-lc-rs` 1.19.0, `aws-lc-sys` 0.47.0, `socket2` 0.6.5, `rustls` 0.23.48, `mio` 1.2.5, `tracing-attributes` 0.1.31, `tracing-core` 0.1.36, `find-msvc-tools` 0.1.17, `chrono` 0.4.45, `hyper-util` 0.1.21, `schannel` 0.1.30, `combine` 4.6.9, `simd_cesu8` 1.2.0 and `hyper` 1.13.0. The script check of `Cargo.lock` found 228 added registry packages, 0 younger than 14 days. `cargo deny check` passes.
+
+| Crate | Version | Licence | Released (age on 2026-12-21) | Audit status | Why | Verified |
+|---|---|---|---|---|---|---|
+| axum | 0.8.9 | MIT | 2026-04-14 (251 days) | No public independent audit found; maintained by tokio-rs | HTTP router for the gateway | 2026-12-21 with crates.io; direct dependency of `sg-gateway` |
+| bytes | 1.12.2 | MIT | 2026-11-17 (34 days) | No public independent audit found; maintained by tokio-rs | Byte buffers in store code | 2026-12-21 with crates.io; direct dependency of `sg-store` |
+| futures-util | 0.3.34 | MIT OR Apache-2.0 | 2026-08-11 (132 days) | No public independent audit found | Async stream/helper traits for object store and queue code | 2026-12-21 with crates.io; direct dependency of `sg-store` |
+| http-body-util | 0.1.5 (dev only) | MIT | 2026-08-12 (131 days) | No public independent audit found | Collect response bodies in gateway tests | 2026-12-21 with crates.io; dev-dependency of `sg-gateway` |
+| object_store | 0.14.2 | MIT/Apache-2.0 | 2026-09-15 (97 days) | No public independent audit found; maintained by apache/arrow-rs | S3-compatible blob storage client (feature `aws` only) | 2026-12-21 with crates.io; direct dependency of `sg-store` |
+| redis | 1.8.3 | BSD-3-Clause | 2026-11-23 (28 days) | No public independent audit found; maintained by redis-rs | Redis connection manager for Redis Streams queues | 2026-12-21 with crates.io; features `tokio-comp`, `connection-manager`, `streams` |
+| serde | 1.0.228 | MIT OR Apache-2.0 | 2025-09-27 (450 days) | No public independent audit found; maintained by serde-rs | JSON serialisation for gateway responses | 2026-12-21 with crates.io; direct dependency of `sg-gateway` |
+| serde_json | 1.0.157 | MIT OR Apache-2.0 | 2026-12-07 (14 days) | No public independent audit found; maintained by serde-rs | JSON body for `/health`; security patch for RUSTSEC-2026-0649/0650/0659 | 2026-12-21 with crates.io; meets the 14-day rule; `cargo deny check` passes |
+| sqlx | 0.9.1 | MIT OR Apache-2.0 | 2026-11-18 (33 days) | No public independent audit found | Postgres pool and embedded forward-only migrations | 2026-12-21 with crates.io; features `runtime-tokio`, `postgres`, `migrate`, `macros` |
+| thiserror | 2.0.21 | MIT OR Apache-2.0 | 2026-09-23 (89 days) | No public independent audit found | Typed store errors with redacted messages | 2026-12-21 with crates.io; direct dependency of `sg-store` |
+| tokio | 1.54.1 | MIT | 2026-10-21 (61 days) | No public independent audit found; maintained by tokio-rs | Async runtime for the gateway and store integration tests | 2026-12-21 with crates.io; direct dependency of `sg-store` |
+| tower | 0.5.3 (dev only) | MIT | 2026-01-12 (343 days) | No public independent audit found; maintained by tokio-rs | `ServiceExt::oneshot` in gateway tests | 2026-12-21 with crates.io; dev-dependency of `sg-gateway` |
+| tracing | 0.1.44 | MIT | 2025-12-18 (368 days) | No public independent audit found | Structured logs for gateway startup and shutdown | 2026-12-21 with crates.io; direct dependency of `sg-gateway` |
+| tracing-subscriber | 0.3.23 | MIT | 2026-03-13 (283 days) | No public independent audit found | Log formatting for the gateway binary | 2026-12-21 with crates.io; direct dependency of `sg-gateway` |
+
+### Compose images pinned in P03-S01
+
+Official MinIO community images and binaries were removed in 2026 (Docker Hub 404, dl.min.io 410, GitHub archived). The compose stack uses the maintained MinIO-compatible `pgsty/silo` fork with the same ports, environment variables and S3 API (D-51). Every image is pinned by tag and digest and was older than 14 days on 2026-12-21.
+
+| Image | Tag | Digest | Updated | Why |
+|---|---|---|---|---|
+| postgres | 16.15-alpine | sha256:aa6cb33cf4c19c765cefcf48d96176258800870a9a1e930ad126200f9d825139 | 2026-11-06 | Relational store for accounts, devices, keys and migrations |
+| redis | 7.4.12-alpine3.22 | sha256:7f7d30b7fdd09467bac58198a1f166dd69789d348d4fe859cccb20e0cf287fbe | 2026-11-12 | Durable Redis Streams queues |
+| pgsty/silo | RELEASE.2026-11-12T00-00-00Z | sha256:c20d112390b9a9ce8c11b8af95ad35bcaa62f4759663c09c936cd8d2b511f329 | 2026-11-12 | MinIO-compatible S3 object storage |
+| amazon/aws-cli | 2.43.3 | sha256:60216609894490414bd7b7e59738bd5fccbc885d131dd2d862c704766307c25d | 2026-12-04 | One-shot bucket creation (`minio-init`) |
+| axllent/mailpit | v1.34.1 | sha256:1c0beb8db617aa61841cfcbb166529a6c246f606059038e3b0bf08d609fbfb3d | 2026-11-30 | Local email capture for development |
+

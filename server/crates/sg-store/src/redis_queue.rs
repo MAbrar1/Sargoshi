@@ -1,0 +1,197 @@
+//! @summary Redis Streams per-device queue for opaque encrypted envelopes (SG:ENG-17).
+use std::fmt;
+
+use redis::aio::ConnectionManager;
+use redis::streams::{StreamRangeReply, StreamReadOptions, StreamReadReply};
+
+use crate::error::StoreError;
+
+/// One queued encrypted envelope and its stream entry id.
+#[derive(Clone, PartialEq, Eq)]
+pub struct QueuedEnvelope {
+    /// Redis Stream entry id (`<milliseconds>-<sequence>`).
+    pub entry_id: String,
+    /// Opaque ciphertext bytes; the gateway never interprets them.
+    pub envelope: Vec<u8>,
+}
+
+impl fmt::Debug for QueuedEnvelope {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        formatter
+            .debug_struct("QueuedEnvelope")
+            .field("entry_id", &self.entry_id)
+            .field("envelope_bytes", &self.envelope.len())
+            .finish()
+    }
+}
+
+/// Redis Streams client for per-device queues named `q:{device_id}`.
+#[derive(Clone)]
+pub struct RedisQueues {
+    connection: ConnectionManager,
+}
+
+impl RedisQueues {
+    /// Connects using a Redis URL.
+    pub async fn connect(redis_url: &str) -> Result<Self, StoreError> {
+        let client = redis::Client::open(redis_url)?;
+        let connection = client.get_connection_manager().await?;
+        Ok(Self { connection })
+    }
+
+    /// Runs a Redis `PING` readiness check.
+    pub async fn ping(&self) -> Result<(), StoreError> {
+        let mut connection = self.connection.clone();
+        let response: String = redis::cmd("PING").query_async(&mut connection).await?;
+        if response == "PONG" {
+            Ok(())
+        } else {
+            Err(StoreError::InvalidData("unexpected redis ping response"))
+        }
+    }
+
+    /// Appends one opaque envelope to the device queue and returns its entry id.
+    pub async fn append(&self, device_id: &str, envelope: &[u8]) -> Result<String, StoreError> {
+        validate_device_id(device_id)?;
+        let mut connection = self.connection.clone();
+        let entry_id: String = redis::cmd("XADD")
+            .arg(stream_key(device_id))
+            .arg("*")
+            .arg("e")
+            .arg(envelope)
+            .query_async(&mut connection)
+            .await?;
+        Ok(entry_id)
+    }
+
+    /// Returns pending envelopes in stream order without removing them.
+    pub async fn pending(&self, device_id: &str) -> Result<Vec<QueuedEnvelope>, StoreError> {
+        validate_device_id(device_id)?;
+        let mut connection = self.connection.clone();
+        let reply: StreamRangeReply = redis::cmd("XRANGE")
+            .arg(stream_key(device_id))
+            .arg("-")
+            .arg("+")
+            .query_async(&mut connection)
+            .await?;
+        let mut output = Vec::with_capacity(reply.ids.len());
+        for entry in reply.ids {
+            let mut envelope = None;
+            for (field, value) in entry.map {
+                if field == "e" {
+                    envelope = Some(redis_string_bytes(value)?);
+                }
+            }
+            let Some(envelope) = envelope else {
+                return Err(StoreError::InvalidData(
+                    "queued entry without envelope field",
+                ));
+            };
+            output.push(QueuedEnvelope {
+                entry_id: entry.id,
+                envelope,
+            });
+        }
+        Ok(output)
+    }
+
+    /// Acknowledges and removes one stream entry; returns true when an entry was removed.
+    pub async fn ack(&self, device_id: &str, entry_id: &str) -> Result<bool, StoreError> {
+        validate_device_id(device_id)?;
+        validate_entry_id(entry_id)?;
+        let mut connection = self.connection.clone();
+        let removed: i64 = redis::cmd("XDEL")
+            .arg(stream_key(device_id))
+            .arg(entry_id)
+            .query_async(&mut connection)
+            .await?;
+        Ok(removed > 0)
+    }
+
+    /// Reads at most `count` new entries for later WebSocket replay work.
+    pub async fn read_new(
+        &self,
+        device_id: &str,
+        last_id: &str,
+        count: usize,
+    ) -> Result<Vec<QueuedEnvelope>, StoreError> {
+        validate_device_id(device_id)?;
+        validate_entry_id(last_id)?;
+        if count == 0 || count > 1_000 {
+            return Err(StoreError::InvalidData("invalid stream read count"));
+        }
+        let mut connection = self.connection.clone();
+        let options = StreamReadOptions::default().count(count);
+        let reply: StreamReadReply = redis::cmd("XREAD")
+            .arg(options)
+            .arg("STREAMS")
+            .arg(stream_key(device_id))
+            .arg(last_id)
+            .query_async(&mut connection)
+            .await?;
+        let mut output = Vec::new();
+        for stream in reply.keys {
+            for entry in stream.ids {
+                let mut envelope = None;
+                for (field, value) in entry.map {
+                    if field == "e" {
+                        envelope = Some(redis_string_bytes(value)?);
+                    }
+                }
+                let Some(envelope) = envelope else {
+                    return Err(StoreError::InvalidData(
+                        "queued entry without envelope field",
+                    ));
+                };
+                output.push(QueuedEnvelope {
+                    entry_id: entry.id,
+                    envelope,
+                });
+            }
+        }
+        Ok(output)
+    }
+}
+
+impl fmt::Debug for RedisQueues {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        formatter
+            .debug_struct("RedisQueues")
+            .finish_non_exhaustive()
+    }
+}
+
+fn stream_key(device_id: &str) -> String {
+    format!("q:{device_id}")
+}
+
+fn validate_device_id(device_id: &str) -> Result<(), StoreError> {
+    if device_id.is_empty()
+        || device_id.len() > 128
+        || !device_id
+            .bytes()
+            .all(|byte| byte.is_ascii_alphanumeric() || byte == b'-' || byte == b'_')
+    {
+        return Err(StoreError::InvalidDeviceId);
+    }
+    Ok(())
+}
+
+fn validate_entry_id(entry_id: &str) -> Result<(), StoreError> {
+    if entry_id.is_empty()
+        || entry_id.len() > 64
+        || !entry_id
+            .bytes()
+            .all(|byte| byte.is_ascii_digit() || byte == b'-')
+    {
+        return Err(StoreError::InvalidData("invalid stream entry id"));
+    }
+    Ok(())
+}
+
+fn redis_string_bytes(value: redis::Value) -> Result<Vec<u8>, StoreError> {
+    match value {
+        redis::Value::BulkString(bytes) => Ok(bytes),
+        _ => Err(StoreError::InvalidData("unexpected redis string value")),
+    }
+}

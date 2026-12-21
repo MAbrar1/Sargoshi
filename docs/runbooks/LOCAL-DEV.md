@@ -196,6 +196,27 @@ This VM has no `/dev/kvm` and no attached phone, so the collector has not been r
 
 `.github/workflows/gate.yml` runs `node tools/gate.mjs` (including `tools/check-workflows.mjs`), the Node tooling tests, Flutter pub get, `flutter analyze --fatal-infos`, `flutter test`, `flutter build apk --debug`, and `node tools/perf-gate.mjs` on every stored baseline in `perf/baselines/`. It uses Flutter 3.50.3, Temurin JDK 17, Android platform 36, build-tools 36.0.0 and NDK 27.3.13750724. Check the workflow locally with `node tools/check-workflows.mjs`.
 
+## Gateway stores and compose stack (P03-S01)
+
+`infra/compose/docker-compose.yml` runs PostgreSQL 16.15, Redis 7.4.12, MinIO-compatible `pgsty/silo` object storage and Mailpit, all pinned by digest with healthchecks (D-51). Copy `infra/compose/.env.example` to `infra/compose/.env`, replace the placeholder passwords, and never commit `.env`. From the repository root:
+
+```bash
+docker compose --env-file infra/compose/.env -f infra/compose/docker-compose.yml up -d --wait postgres redis minio mailpit
+docker compose --env-file infra/compose/.env -f infra/compose/docker-compose.yml run --rm minio-init
+export SG_TEST_DATABASE_URL=postgres://sargoshi:<postgres-password>@127.0.0.1:5432/sargoshi
+export SG_TEST_REDIS_URL=redis://:<redis-password>@127.0.0.1:6379
+export SG_TEST_S3_ENDPOINT=http://127.0.0.1:9000
+export SG_TEST_S3_ACCESS_KEY=sargoshi
+export SG_TEST_S3_SECRET_KEY=<s3-password>
+export SG_TEST_S3_REGION=us-east-1
+export SG_TEST_S3_BUCKET=sargoshi-test
+cargo test --workspace --locked
+```
+
+Without `SG_TEST_*` the integration tests print a skip message and pass; with it they run against real Postgres, Redis and object storage. The ignored benchmark runs with `cargo test --release -p sg-gateway --test health_bench_test -- --ignored --nocapture`. The gateway binary uses `SG_GATEWAY_ADDR` (default `127.0.0.1:8080`) and serves `GET /health`; `StoreConfig::from_env` reads `DATABASE_URL`, `REDIS_URL` and `S3_*` variables.
+
+This VM has no Docker daemon, so the compose stack was not started here. Local evidence used native PostgreSQL 16.15, Redis 7.0.15, MinIO RELEASE.2025-09-07 and Mailpit binaries under `/tmp/sg-tools`; the compose startup is checked in GitHub Actions (`Start local services` and `Rust tests against real compose services` steps).
+
 ## The gate
 - `node tools/gate.mjs` project checks (tree, reality, registry, generators)
 - `node tools/gate.mjs --full` plus flutter analyze/test and cargo fmt/clippy/test/deny when those projects exist

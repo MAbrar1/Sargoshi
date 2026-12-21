@@ -1,0 +1,25 @@
+# @summary Package manifest for sg-store: PostgreSQL, Redis Streams and MinIO/S3 storage layers for the gateway.
+[package]
+name = "sg-store"
+description = "PostgreSQL, Redis Streams and S3-compatible object storage for the Sargoshi gateway."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+repository.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+bytes = "=1.12.2"
+futures-util = "=0.3.34"
+object_store = { version = "=0.14.2", default-features = false, features = ["aws"] }
+redis = { version = "=1.8.3", default-features = false, features = ["tokio-comp", "connection-manager", "streams"] }
+sqlx = { version = "=0.9.1", default-features = false, features = ["runtime-tokio", "postgres", "migrate", "macros"] }
+thiserror = "=2.0.21"
+tokio = { version = "=1.54.1", features = ["rt", "macros"] }
+tracing = "=0.1.44"
+
+[dev-dependencies]
+tokio = { version = "=1.54.1", features = ["rt-multi-thread", "macros"] }

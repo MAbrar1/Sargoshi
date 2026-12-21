@@ -7,6 +7,8 @@ members = [
   "core/crates/sg-crypto",
   "core/crates/sg-testvec",
   "core/crates/sg-ffi",
+  "server/crates/sg-store",
+  "server/crates/sg-gateway",
 ]
 
 [workspace.package]

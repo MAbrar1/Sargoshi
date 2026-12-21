@@ -10,6 +10,7 @@ Commands:
 | Date | Slice | Ids | Command | Result | Output tail |
 |---|---|---|---|---|---|
 <!-- LOG -->
+| 2026-12-21 | P03-S01 | `bash -lc export PATH="$HOME/.cargo/bin:$HOME/toolchains/flutter/bin:$PATH"; export SG_TEST_DATABASE_URL=postgres://sargoshi@127.0.0.1:5432/sargoshi_test SG_TEST_REDIS_URL=redis://127.0.0.1:6379 SG_TEST_S3_ENDPOINT=http://127.0.0.1:9000 SG_TEST_S3_ACCESS_KEY=sargoshi SG_TEST_S3_SECRET_KEY=sargoshi-secret SG_TEST_S3_REGION=us-east-1 SG_TEST_S3_BUCKET=sargoshi-test; node tools/gate.mjs --full` | PASS | ids: ENG-17. Doc-tests sg_proto / Doc-tests sg_store / Doc-tests sg_testvec (out#803c5fc7a3) |
 | 2026-12-21 | P02-S07 | `bash -lc export PATH="$HOME/.cargo/bin:$HOME/toolchains/flutter/bin:$PATH"; node tools/gate.mjs --full` | PASS | ids: ENG-15. Doc-tests sg_ffi / Doc-tests sg_proto / Doc-tests sg_testvec (out#1bee436889) |
 | 2026-12-21 | P02-S07 | `bash -lc export PATH="$HOME/.cargo/bin:$HOME/toolchains/flutter/bin:$PATH"; node tools/gate.mjs --full` | FAIL | ids: ENG-15. Doc-tests sg_testvec / / GATE FAILED: 2 step(s). Fix them. Do not claim completion. (out#2c6acb615f) |
 | 2026-12-21 | P02-S07 | `bash -lc export PATH="$HOME/.cargo/bin:$HOME/toolchains/flutter/bin:$PATH"; node tools/gate.mjs --full` | FAIL | ids: ENG-15. Doc-tests sg_testvec / / GATE FAILED: 2 step(s). Fix them. Do not claim completion. (out#708216f75f) |
