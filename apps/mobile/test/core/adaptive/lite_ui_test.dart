@@ -197,6 +197,9 @@ void main() {
         dir,
       ).listSync(recursive: true).whereType<File>()) {
         if (!entity.path.endsWith('.dart')) continue;
+        // SG:ENG-15: the FFI bridge must import dart:ffi/io/isolate. Its public
+        // methods all await Isolate.run, checked directly below instead.
+        if (entity.path.endsWith('platform/sg_crypto_bridge.dart')) continue;
         final source = entity.readAsStringSync();
         if (RegExp(r"import\s+'(dart:(io|isolate)|package:crypto/)")
             .hasMatch(source)) {
@@ -209,5 +212,11 @@ void main() {
       }
     }
     expect(offenders, isEmpty);
+    final bridge = File('lib/platform/sg_crypto_bridge.dart').readAsStringSync();
+    final publicFutures = RegExp(r'Future<[^>]+>\s+\w+\(')
+        .allMatches(bridge)
+        .length;
+    final workerRuns = RegExp(r'\bIsolate\.run\b').allMatches(bridge).length;
+    expect(workerRuns, greaterThanOrEqualTo(publicFutures));
   });
 }

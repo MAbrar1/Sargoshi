@@ -4,7 +4,7 @@ Every row marked DONE_NEEDS_CREDENTIALS or EXTERNAL_BLOCKED must have its id on 
 
 | Item | Needed from | Blocks (ids) | Status |
 |---|---|---|---|
-| Cryptographer review before launch of docs/architecture/PROTOCOL.md, THREAT_MODEL.md, PQ-RATCHET.md and AUDIT-PREP.md (include: bundle SPK/PQSPK ids and created_at are not signed, OPKs are unsigned; ml-kem 0.3.4 has no independent audit; header-encryption extension; safety-number account id; Vault wrap/index labels) | Owner / external expert | public launch (R-01) | open |
+| Cryptographer review before launch of docs/architecture/PROTOCOL.md, THREAT_MODEL.md, PQ-RATCHET.md and AUDIT-PREP.md (include: bundle SPK/PQSPK ids and created_at are not signed, OPKs are unsigned; ml-kem 0.3.4 has no independent audit; header-encryption extension; safety-number account id; Vault wrap/index labels; P02-S07 C ABI/state blobs and Dart heap copies) | Owner / external expert | public launch (R-01) | open |
 | Native Urdu reviewer for all Urdu copy, Roman Urdu converter, scam packs | Owner | public launch | open |
 | Firebase project and FCM server credentials | Owner | push delivery in production | open |
 | SMS provider account for one-time codes | Owner | production sign-up | open |

@@ -69,6 +69,8 @@ pub enum SgError {
     MalformedRecoveryPhrase,
     /// A Vault key derivation blob failed its framing checks.
     MalformedVaultBlob,
+    /// A panic was caught at the FFI boundary before it could cross it.
+    InternalPanic,
 }
 
 impl SgError {
@@ -102,6 +104,7 @@ impl SgError {
             Self::MalformedSafetyQr => 24,
             Self::MalformedRecoveryPhrase => 25,
             Self::MalformedVaultBlob => 26,
+            Self::InternalPanic => 27,
         }
     }
 }

@@ -48,15 +48,71 @@ impl PreKeyRotation {
         opk_start_id: u32,
         now: u64,
     ) -> SgResult<Self> {
+        Self::initialize_with_count(identity, spk_id, opk_start_id, OPK_TARGET_COUNT, now)
+    }
+
+    /// Creates the first signed prekey and `opk_count` one-time prekeys, up to
+    /// [`OPK_TARGET_COUNT`]. One-time prekey ids start at `opk_start_id` and
+    /// increase by one; ids are never reused.
+    ///
+    /// # Errors
+    /// Returns [`SgError::InvalidParameters`] when `opk_count` is too large or
+    /// the id range overflows, or a key generation error from randomness or
+    /// signing.
+    pub fn initialize_with_count(
+        identity: &IdentityKeys,
+        spk_id: u32,
+        opk_start_id: u32,
+        opk_count: usize,
+        now: u64,
+    ) -> SgResult<Self> {
+        if opk_count > OPK_TARGET_COUNT {
+            return Err(SgError::InvalidParameters);
+        }
         let current_signed_prekey = SignedPreKey::generate(identity, spk_id, now)?;
         let mut state = Self {
             current_signed_prekey,
             previous_signed_prekey: None,
-            one_time_prekeys: Vec::with_capacity(OPK_TARGET_COUNT),
+            one_time_prekeys: Vec::with_capacity(opk_count),
             next_opk_id: opk_start_id,
         };
-        state.generate_one_time_prekeys(OPK_TARGET_COUNT)?;
+        state.generate_one_time_prekeys(opk_count)?;
         Ok(state)
+    }
+
+    /// Rebuilds prekey state from persisted parts. The caller must have already
+    /// validated the signed prekey signatures against the identity.
+    ///
+    /// # Errors
+    /// Returns [`SgError::InvalidParameters`] for too many one-time prekeys,
+    /// duplicate ids, ids not below `next_opk_id`, or identical current and
+    /// previous signed prekey ids.
+    pub fn from_parts(
+        current_signed_prekey: SignedPreKey,
+        previous_signed_prekey: Option<(SignedPreKey, u64)>,
+        one_time_prekeys: Vec<OneTimePreKey>,
+        next_opk_id: u32,
+    ) -> SgResult<Self> {
+        if one_time_prekeys.len() > OPK_TARGET_COUNT {
+            return Err(SgError::InvalidParameters);
+        }
+        if let Some((previous, _)) = &previous_signed_prekey
+            && previous.id() == current_signed_prekey.id()
+        {
+            return Err(SgError::InvalidParameters);
+        }
+        let mut seen_ids = std::collections::BTreeSet::new();
+        for prekey in &one_time_prekeys {
+            if prekey.id() >= next_opk_id || !seen_ids.insert(prekey.id()) {
+                return Err(SgError::InvalidParameters);
+            }
+        }
+        Ok(Self {
+            current_signed_prekey,
+            previous_signed_prekey,
+            one_time_prekeys,
+            next_opk_id,
+        })
     }
 
     fn generate_one_time_prekeys(&mut self, count: usize) -> SgResult<usize> {
@@ -79,6 +135,28 @@ impl PreKeyRotation {
     #[must_use]
     pub const fn current_signed_prekey(&self) -> &SignedPreKey {
         &self.current_signed_prekey
+    }
+
+    /// Returns the previous signed prekey and its retirement time, if present.
+    #[must_use]
+    pub const fn previous_signed_prekey(&self) -> Option<(&SignedPreKey, u64)> {
+        match &self.previous_signed_prekey {
+            Some((prekey, retired_at)) => Some((prekey, *retired_at)),
+            None => None,
+        }
+    }
+
+    /// Returns the next unused one-time prekey id.
+    #[must_use]
+    pub const fn next_opk_id(&self) -> u32 {
+        self.next_opk_id
+    }
+
+    /// Returns all one-time prekeys held locally for encrypted persistence or
+    /// server upload.
+    #[must_use]
+    pub fn one_time_prekeys(&self) -> &[OneTimePreKey] {
+        &self.one_time_prekeys
     }
 
     /// Returns the number of one-time prekeys held locally.

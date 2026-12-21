@@ -14,6 +14,8 @@ jobs:
         with:
           toolchain: 1.100.1
           components: rustfmt, clippy
+      - name: Install Rust Android targets
+        run: rustup target add aarch64-linux-android armv7-linux-androideabi x86_64-linux-android
       - name: Install cargo-deny 0.22.3
         run: |
           curl -fLsS https://github.com/EmbarkStudios/cargo-deny/releases/download/0.22.3/cargo-deny-0.22.3-x86_64-unknown-linux-musl.tar.gz -o /tmp/cargo-deny.tar.gz
@@ -39,6 +41,8 @@ jobs:
         uses: android-actions/setup-android@v4
       - name: Install Android packages used by apps/mobile
         run: sdkmanager "platforms;android-36" "build-tools;36.0.0" "ndk;27.3.13750724"
+      - name: Build sg-ffi host library
+        run: node tools/build-ffi.mjs --host
       - name: Flutter pub get, analyze and tests
         working-directory: apps/mobile
         run: |

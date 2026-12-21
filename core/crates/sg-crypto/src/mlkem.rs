@@ -6,7 +6,7 @@ use ml_kem::ml_kem_768::{
 };
 use ml_kem::{B32, Decapsulate, KeyExport, Seed, TryKeyInit};
 use sg_proto::SgError;
-use zeroize::Zeroize;
+use zeroize::{Zeroize, Zeroizing};
 
 use crate::SgResult;
 use crate::secret::SecretKey;
@@ -30,6 +30,7 @@ fn random_array<const N: usize>() -> SgResult<[u8; N]> {
 /// `zeroize` feature and deliberately has no `Debug`.
 pub struct MlKem768DecapsulationKey {
     inner: MlKem768DecapsulationKeyInner,
+    seed: Zeroizing<[u8; ML_KEM_768_SEED_LEN]>,
 }
 
 impl MlKem768DecapsulationKey {
@@ -50,10 +51,19 @@ impl MlKem768DecapsulationKey {
     #[must_use]
     pub fn from_seed(mut seed: [u8; ML_KEM_768_SEED_LEN]) -> Self {
         let seed_array = Seed::from(seed);
+        let stored_seed = Zeroizing::new(seed);
         seed.zeroize();
         Self {
             inner: MlKem768DecapsulationKeyInner::from_seed(seed_array),
+            seed: stored_seed,
         }
+    }
+
+    /// Exports the 64-byte FIPS 203 seed (`d || z`) for encrypted persistence.
+    /// The returned buffer zeroizes on drop.
+    #[must_use]
+    pub fn to_seed(&self) -> Zeroizing<[u8; ML_KEM_768_SEED_LEN]> {
+        Zeroizing::new(*self.seed)
     }
 
     /// Returns the matching ML-KEM-768 encapsulation key bytes.

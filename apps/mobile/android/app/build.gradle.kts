@@ -33,3 +33,14 @@ kotlin {
 flutter {
     source = "../.."
 }
+
+val repoRoot = rootProject.projectDir.resolve("../../..")
+
+val buildRustFfi by tasks.registering(Exec::class) {
+    workingDir(repoRoot)
+    commandLine("node", "tools/build-ffi.mjs", "--android")
+}
+
+tasks.named("preBuild") {
+    dependsOn(buildRustFfi)
+}

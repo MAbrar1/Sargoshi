@@ -1,7 +1,7 @@
 # Sargoshi protocol specification (v1, P02)
 
 Status: implemented in `core/crates/sg-proto`, `core/crates/sg-crypto`,
-`core/crates/sg-testvec` and `core/fuzz` as of P02-S08. This document is the
+`core/crates/sg-testvec` and `core/fuzz` as of P02-S08 (with P02-S07 FFI). This document is the
 source for the cryptographer review recorded in `BLOCKERS.md` (R-01).
 
 ## 1. Scope and conventions
@@ -93,7 +93,7 @@ Initial message v1 layout (magic `SGIH`):
 | ML-KEM-768 ciphertext | 1,088 |
 | signed prekey id | 4 |
 | PQ signed prekey id | 4 |
-| optional one-time prekey id | 4 if flag 0 |
+| optional one-time prekey id | 4 if flags bit 0 is set |
 | body: first Double Ratchet envelope | rest, must be non-empty in `accept_session` |
 
 Header base length is 1,262 bytes (1,266 with an OPK id).
@@ -205,7 +205,7 @@ Test vectors are in `core/crates/sg-testvec/tests/engine_helpers_test.rs`.
 
 ## 8. Stable error codes
 
-Codes 1 to 26 are stable and tested in `sg-proto/tests/protocol_test.rs`:
+Codes 1 to 27 are stable and tested in `sg-proto/tests/protocol_test.rs`:
 1 `UnsupportedVersion`, 2 `InvalidKeyLength`, 3 `InvalidNonceLength`,
 4 `InvalidTagLength`, 5 `DecryptionFailed`, 6 `InvalidOutputLength`,
 7 `InvalidSaltLength`, 8 `WeakPublicKey`, 9 `InvalidSignature`,
@@ -214,13 +214,14 @@ Codes 1 to 26 are stable and tested in `sg-proto/tests/protocol_test.rs`:
 16 `RandomnessUnavailable`, 17 `MalformedInitialMessage`,
 18 `DowngradeDetected`, 19 `PreKeyMismatch`, 20 `ReplayDetected`,
 21 `SkippedKeyLimit`, 22 `MalformedEnvelope`, 23 `MalformedRatchetState`,
-24 `MalformedSafetyQr`, 25 `MalformedRecoveryPhrase`, 26 `MalformedVaultBlob`.
+24 `MalformedSafetyQr`, 25 `MalformedRecoveryPhrase`, 26 `MalformedVaultBlob`,
+27 `InternalPanic` (caught at the FFI boundary).
 
 ## 9. Fuzz and test surface
 
 `core/fuzz` is a standalone cargo-fuzz crate, excluded from the root workspace.
 Targets: `bundle_decode`, `initial_message_split`, `envelope_decode`,
-`safety_qr_decode`, `vault_blob_decode`. The normal gate runs
+`safety_qr_decode`, `vault_blob_decode`, `ratchet_state_decode`. The normal gate runs
 `tools/check-fuzz.mjs`, which checks layout, target parser calls, seed corpus
 and `cargo check --locked --bins`; running the fuzzers needs nightly and is
 outside the default gate. Seed corpus files come from the fixed fixtures.
@@ -240,3 +241,69 @@ outside the default gate. Seed corpus files come from the fixed fixtures.
    encryption are not implemented; only the PQ hook and design note exist.
 7. `ml-kem` 0.3.4 and the other primitive crates have the audit status recorded
    in DEPENDENCIES.md; no independent audit of this composition exists yet.
+8. The FFI layer is a plain C ABI (allowed by the blueprint), exposes one-shot
+   backup chunks and leaves `mls_*` wrappers to the MLS slice; safety number
+   FFI takes encoded QR parties so the account identifier is included.
+
+## 11. FFI facade, state blobs and Dart bindings (P02-S07)
+
+The blueprint allows `flutter_rust_bridge` or a plain C ABI. `sg-ffi` uses a
+plain C ABI over byte buffers (D-49) so the cache has no code-generation
+dependency. Every exported call validates non-null pointers, converts lengths
+checked, wraps the work in `std::panic::catch_unwind` and returns a stable
+numeric error code (`0` success, `1..26` protocol errors, `27 InternalPanic`).
+Outputs are heap buffers owned by the caller and must be released with
+`sg_free`, which clears the bytes before freeing them. No secret is logged.
+
+C ABI functions: `sg_protocol_version`, `sg_key_length`, `sg_validate_version`,
+`sg_identity_create`, `sg_prekeys_generate`, `sg_session_start`,
+`sg_session_accept`, `sg_session_encrypt`, `sg_session_decrypt`,
+`sg_safety_number`, `sg_backup_phrase_generate`, `sg_backup_key_from_phrase`,
+`sg_backup_encrypt_chunk`, `sg_backup_decrypt_chunk`, `sg_vault_key_derive`,
+`sg_free`.
+
+State blobs (all integers big-endian, all secret bytes zeroized on drop in
+Rust):
+
+- Identity secret blob: magic `SGID`, version `1`, 32-byte identity seed
+  (37 bytes). `IdentityKeys::from_seed` derives the signing and DH keys; the
+  public blob is magic `SGIP`, version `1`, signing public key (32), DH public
+  key (32), DH signature (64): 133 bytes.
+- Prekey secrets blob: magic `SGPK`, version `1`, flags (bit 0 = previous
+  signed prekey present), current SPK `id(4) || created_at(8) || secret(32)`,
+  PQSPK `id(4) || seed(64)`, `next_opk_id(4) || opk_count(4)`, optional
+  previous SPK `id(4) || retired_at(8) || secret(32)`, then each OPK
+  `id(4) || secret(32)`. `opk_count` is at most 100. PQSPK uses the same id as
+  the SPK in the FFI generator and is re-signed deterministically on load.
+  `prekeys_generate` returns the public upload bundle without an OPK; server
+  OPK assignment is P03 work. `session_accept` still consumes an OPK after the
+  first message authenticates when an initial message names one.
+- Session blob: magic `SGSB`, version `1`, `ad_len(4)`, handshake AD bytes,
+  then the `SGDR` ratchet state blob. The wrapper binds the AD used for every
+  ratchet message; state framing errors return `MalformedRatchetState` or
+  `InvalidParameters`.
+- FFI session bootstrap: `session_start` encrypts an empty first Double
+  Ratchet message under the handshake AD and returns the initial message;
+  `session_accept` authenticates it before consuming an OPK. Each
+  `session_encrypt` / `session_decrypt` takes the session blob and returns the
+  next blob, so the caller stores the blob in SQLCipher. Blob integrity relies
+  on that storage boundary, as for `RatchetState`.
+- Safety number: because a party includes an account identifier, the FFI
+  function takes two UTF-8 safety QR payloads (`sargoshi:verify:v1:...`) and
+  returns the 60-digit number.
+- Backup chunks: the FFI exposes one-shot ChaCha20-Poly1305 chunk encryption
+  with caller-supplied 32-byte key, 12-byte nonce and associated data. The
+  backup engine (later phase) owns the 1 MiB chunk framing, counter and
+  final-chunk flag in AD. `mls_*` wrappers are not part of P02; they arrive
+  with the MLS slice.
+
+Dart bindings live in `apps/mobile/lib/platform/sg_crypto_bridge.dart`. Every
+call runs inside `dart:isolate` `Isolate.run`, never on the UI isolate, and
+converts a non-zero numeric code to `SgAppError(kind: SgErrorKind.ffi,
+code: 'ffi.<code>')`. Android libraries for `arm64-v8a`, `armeabi-v7a` and
+`x86_64` are built by `node tools/build-ffi.mjs --android` (called by the
+Gradle `preBuild` task), copied to `src/main/jniLibs/<abi>/libsg_ffi.so` and
+loaded as `libsg_ffi.so`; the files are generated and ignored by git. Host
+tests load `build/native/host/libsg_ffi.so` built by
+`node tools/build-ffi.mjs --host` or `SG_FFI_LIBRARY`. The Dart test completes
+a real handshake and 100 messages each way.

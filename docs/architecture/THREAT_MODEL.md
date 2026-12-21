@@ -49,7 +49,11 @@ compromised operating system.
 
 1. **Phone app / Rust core**: callers pass plaintext and associated data into
    `sg-crypto`; keys never leave the core except through explicit secret blobs.
-   The FFI facade and Dart round trip are P02-S07 work and are not yet built.
+   `sg-ffi` exposes a plain C ABI over byte buffers with pointer/length checks,
+   stable numeric errors and `catch_unwind`; output buffers are cleared by
+   `sg_free`. The Dart bridge runs every call on worker isolates. Limit: Dart
+   heap copies of returned secret/plaintext bytes cannot be zeroized, and
+   persisted blobs rely on SQLCipher storage in later phases.
 2. **Core / transport**: the server relays opaque `sg-proto` payloads. The
    protocol parsers must treat every input as hostile and must not panic;
    `check-fuzz.mjs` compiles fuzz targets for every parser.
@@ -73,6 +77,9 @@ compromised operating system.
   explicit and needs product/cryptographer agreement.
 - RNG failures map to `RandomnessUnavailable`; a compromised OS RNG cannot be
   detected by this code.
+- The Dart side receives secret blobs and plaintext as ordinary `Uint8List`
+  values; Dart cannot guarantee zeroization of garbage-collected copies. The
+  Dart bridge runs calls on worker isolates and never on the UI isolate.
 
 ## 6. Out of scope for P02
 

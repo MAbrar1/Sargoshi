@@ -4,8 +4,8 @@
 use ml_kem::kem::TryKeyInit;
 use ml_kem::{B32, ml_kem_768};
 use sg_crypto::mlkem::{
-    ML_KEM_768_CIPHERTEXT_LEN, ML_KEM_768_ENCAPSULATION_KEY_LEN, ML_KEM_768_SHARED_SECRET_LEN,
-    MlKem768DecapsulationKey, ml_kem768_encapsulate,
+    ML_KEM_768_CIPHERTEXT_LEN, ML_KEM_768_ENCAPSULATION_KEY_LEN, ML_KEM_768_SEED_LEN,
+    ML_KEM_768_SHARED_SECRET_LEN, MlKem768DecapsulationKey, ml_kem768_encapsulate,
 };
 use sg_proto::SgError;
 
@@ -219,6 +219,26 @@ fn ml_kem_768_encapsulation_and_decapsulation_match_nist_vector() {
             }
             let _ = dk.encapsulation_key();
         }
+    }
+}
+
+#[test]
+fn decapsulation_key_seed_round_trips() {
+    let seed = [0x42_u8; ML_KEM_768_SEED_LEN];
+    let key = MlKem768DecapsulationKey::from_seed(seed);
+    let exported = key.to_seed();
+    assert_eq!(exported.as_ref(), &seed);
+    let restored = MlKem768DecapsulationKey::from_seed(*exported);
+    assert_eq!(
+        restored.encapsulation_key_bytes(),
+        key.encapsulation_key_bytes()
+    );
+    let ciphertext = [0x11_u8; ML_KEM_768_CIPHERTEXT_LEN];
+    let left = key.decapsulate(&ciphertext);
+    let right = restored.decapsulate(&ciphertext);
+    assert!(left.is_ok() && right.is_ok());
+    if let (Ok(left), Ok(right)) = (left, right) {
+        assert_eq!(left.expose_secret(), right.expose_secret());
     }
 }
 

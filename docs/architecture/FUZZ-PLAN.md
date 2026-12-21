@@ -1,8 +1,10 @@
-# Fuzz target plan for P02-S08
+# Fuzz target plan (P02-S08, extended by P02-S07)
 
-This plan now lands the fuzz targets for the protocol parsers in P02-S08. The
-first three targets cover P02-S05 parsers; `safety_qr_decode` and
-`vault_blob_decode` cover the P02-S06 parsers as its acceptance requires.
+The standalone `core/fuzz` cargo-fuzz crate covers the P02 protocol parsers. It
+has six targets; the first three cover P02-S05 parsers, `safety_qr_decode`
+and `vault_blob_decode` cover the P02-S06 parsers, and `ratchet_state_decode`
+was added in the P02-S07 review (D-50) because the ratchet state blob is a
+second parser in `sg-crypto`.
 
 | Target | Parser entry point | Expected result on arbitrary bytes |
 |---|---|---|
@@ -11,10 +13,12 @@ first three targets cover P02-S05 parsers; `safety_qr_decode` and
 | `envelope_decode` | `sg_proto::envelope::envelope_decode` | `Ok` or `Err(MalformedEnvelope)`; plain and encrypted-header envelopes re-encode to the same bytes |
 | `safety_qr_decode` | `sg_proto::safety::safety_qr_decode` | valid UTF-8 text either fails `MalformedSafetyQr` or re-encodes to the same payload |
 | `vault_blob_decode` | `sg_proto::vault::VaultKdfBlob::decode` | `Ok` or `Err(MalformedVaultBlob)`; decoded blobs re-encode to the same bytes |
+| `ratchet_state_decode` | `sg_crypto::ratchet::RatchetState::deserialize` | `Ok` or `Err(MalformedRatchetState)`; on `Ok`, plain and header-encrypted envelopes re-encode canonically |
 
-## Exact crate layout
+## Crate layout
 
-P02-S08 will add a standalone cargo-fuzz crate, not a root workspace member:
+`core/fuzz` is a standalone crate, excluded from the root workspace, with its
+own empty `[workspace]` table and lockfile:
 
 ```text
 core/fuzz/
@@ -26,6 +30,7 @@ core/fuzz/
     envelope_decode.rs
     safety_qr_decode.rs
     vault_blob_decode.rs
+    ratchet_state_decode.rs
   corpus/
     bundle_decode/seed-0
     initial_message_split/seed-0
@@ -33,72 +38,48 @@ core/fuzz/
     envelope_decode/seed-encrypted-header-0
     safety_qr_decode/seed-0
     vault_blob_decode/seed-0
+    ratchet_state_decode/seed-0
 ```
 
-- `core/fuzz/Cargo.toml` has its own empty `[workspace]` table so the root
-  workspace, `Cargo.lock`, clippy and `cargo deny` do not build libFuzzer into
-  the app or test targets. The root `Cargo.toml` gets
-  `exclude = ["core/fuzz"]` for clarity.
 - Package name: `sg-proto-fuzz`; `publish = false`; edition 2024; rust-version
-  1.100. Dependencies: `libfuzzer-sys = "=0.4.13"` (checked 2026-12-20:
-  released 2026-06-04, licence `(MIT OR Apache-2.0) AND NCSA`) and
-  `sg-proto = { path = "../crates/sg-proto" }`.
-- `[[bin]]` entries for all five targets, each with `path = "fuzz_targets/<name>.rs"`,
+  1.100. Dependencies: `libfuzzer-sys = "=0.4.13"`, `sg-proto = { path =
+  "../crates/sg-proto" }` and `sg-crypto = { path = "../crates/sg-crypto" }`.
+- `[[bin]]` entries for all six targets, each with `path = "fuzz_targets/<name>.rs"`,
   `test = false`, `doc = false`, `bench = false`.
 - Release profile: `debug = 1`, `overflow-checks = true`,
   `debug-assertions = true`.
-- Each target file starts with `#![no_main]`, `#![forbid(unsafe_code)]`,
-  imports `libfuzzer_sys::fuzz_target`, and calls only its named `sg-proto`
-  parser. `initial_message_split` and `envelope_decode` also assert the
-  canonical re-encode equality on `Ok` so a framing drift is a fuzz finding.
-- Corpus seeds are generated from the fixed fixtures in
-  `sg-proto/tests/{bundle,initial,envelope}_test.rs`: a valid bundle without
-  and with PQ/OPK blocks, valid initial messages without and with an OPK id,
-  a valid plain-header envelope and a valid encrypted-header envelope.
-  `*.log` and `core/fuzz/artifacts/` are ignored; corpus seeds are committed.
-
-## Tree and supply-chain integration
-
-P02-S08 makes these changes in the same commit as the fuzz crate:
-
-1. `tools/tree-spec.json`: add `"fuzz"` to `allowedChildren.core` and add
-   `core/fuzz` as a required directory from phase P02.
-2. `ARCHITECTURE.md`: add the required-path row for `core/fuzz` (purpose:
-   cargo-fuzz targets for bundle, initial message and envelope parsing, only
-   from P02-S08) and list `fuzz` under `core/`.
-3. `DECISIONS.md`: record the choice of a separate excluded cargo-fuzz crate
-   and the gate step (this plan is the input; D-45 records the design).
-4. `DEPENDENCIES.md`: add `cargo-fuzz` 0.13.2 (build-time tool, MIT OR
-   Apache-2.0, released 2026-06-09) and `libfuzzer-sys` 0.4.13 (fuzz-only,
-   `(MIT OR Apache-2.0) AND NCSA`, released 2026-06-04) before pinning.
-5. `deny.toml`: allow `NCSA` in the licence list, because
-   `libfuzzer-sys` carries it. The root `cargo deny check` still checks the
-   root workspace only.
+- Each target starts with `#![no_main]` and `#![forbid(unsafe_code)]`, imports
+  `libfuzzer_sys::fuzz_target` and calls its named parser. `bundle_decode`,
+  `initial_message_split`, `envelope_decode`, `safety_qr_decode`,
+  `vault_blob_decode` and `ratchet_state_decode` assert canonical re-encode
+  equality where applicable.
+- Seed corpus files come from fixed fixtures in `sg-proto/tests` and a
+  canonical 118-byte ratchet state blob. `*.log` and `core/fuzz/artifacts/` are
+  ignored; corpus seeds are committed.
+- The root `Cargo.toml` excludes `core/fuzz`, so clippy, tests and `cargo deny`
+  for the root workspace do not build libFuzzer. `deny.toml` allows `NCSA` for
+  `libfuzzer-sys`; `cargo deny` on `core/fuzz` passes.
 
 ## Gate integration
 
-Add `tools/check-fuzz.mjs` and run it from the normal `node tools/gate.mjs`
-step list, not only from `--full`, so `node tools/gate.mjs` proves the fuzz
-targets compile on every change:
+`tools/check-fuzz.mjs` runs in the normal `node tools/gate.mjs` step list:
 
-1. Check that `core/fuzz/Cargo.toml`, the three target files, the three
-   `[[bin]]` names and the seed corpus directories exist and are non-empty.
-2. Check that each target text imports `libfuzzer_sys::fuzz_target` and calls
-   its exact parser (`bundle_decode`, `initial_message_split`,
-   `envelope_decode`), so an empty or redirected target fails.
-3. Run `cargo check --manifest-path core/fuzz/Cargo.toml --bins` with
+1. Checks that `core/fuzz/Cargo.toml`, all six target files, all six `[[bin]]`
+   names and each seed corpus directory exist and are non-empty.
+2. Checks that each target imports `libfuzzer_sys::fuzz_target` and calls its
+   exact parser, so an empty or redirected target fails.
+3. Runs `cargo check --locked --manifest-path core/fuzz/Cargo.toml --bins` with
    `CARGO_TARGET_DIR=target/fuzz-check`. Stable Rust 1.100.1 compiles
-   `libfuzzer-sys` targets with `cargo check`; no nightly is needed for this
-   compile proof.
-4. `tools/gate.mjs` adds the step `['fuzz targets', 'node', ['tools/check-fuzz.mjs'], '.']`
-   after the registry/generator checks. Local and CI runs need `cargo` on
-   `PATH`; add a Rust 1.100.1 setup step to `.github/workflows/gate.yml`
-   before the gate step (and install `cargo-deny` 0.22.3 for the existing
-   `--full` cargo deny step). P02-S08 records this workflow update.
-5. Add `infra/scripts/test/check-fuzz.test.mjs` to prove that a missing
-   target, a missing parser call, an empty corpus directory and a binary name
-   mismatch are rejected, and that the live tree passes.
-6. Running the fuzzers is not part of the default gate because it takes
-   unbounded time. P02-S08 adds an optional scheduled workflow using
-   `cargo +nightly fuzz run <target> -- -max_total_time=60` for each target;
-   the gate only proves compile and corpus presence.
+   `libfuzzer-sys` targets with `cargo check`; no nightly is needed.
+4. `infra/scripts/test/check-fuzz.test.mjs` proves that a missing target, a
+   missing parser call, an empty corpus directory and a binary name mismatch
+   are rejected, and that the live tree passes.
+5. `.github/workflows/gate.yml` installs Rust 1.100.1 and `cargo-deny` 0.22.3
+   before the gate step, and installs the Android Rust targets for the FFI
+   build.
+
+Running the fuzzers is not part of the default gate because it takes unbounded
+time; there is no scheduled workflow yet. The manual nightly commands are in
+`AUDIT-PREP.md` (`cargo +nightly fuzz run <target> -- -max_total_time=60` for
+each target). The gate proves compile and corpus presence only; a nightly fuzz
+run has not been executed in this environment.

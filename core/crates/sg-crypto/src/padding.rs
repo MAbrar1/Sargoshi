@@ -33,13 +33,17 @@ pub fn pad_message(plaintext: &[u8]) -> SgResult<Vec<u8>> {
     let padded_len = padded_length(plaintext.len())?;
     let length = u32::try_from(plaintext.len()).map_err(|_| SgError::InvalidParameters)?;
     let mut out = vec![0_u8; padded_len];
-    if let Some(destination) = out.get_mut(..plaintext.len()) {
-        destination.copy_from_slice(plaintext);
-    }
-    let suffix_start = padded_len.saturating_sub(4);
-    if let Some(suffix) = out.get_mut(suffix_start..) {
-        suffix.copy_from_slice(&length.to_be_bytes());
-    }
+    let destination = out
+        .get_mut(..plaintext.len())
+        .ok_or(SgError::InvalidParameters)?;
+    destination.copy_from_slice(plaintext);
+    let suffix_start = padded_len
+        .checked_sub(4)
+        .ok_or(SgError::InvalidParameters)?;
+    let suffix = out
+        .get_mut(suffix_start..)
+        .ok_or(SgError::InvalidParameters)?;
+    suffix.copy_from_slice(&length.to_be_bytes());
     Ok(out)
 }
 
@@ -64,6 +68,9 @@ pub fn unpad_message(padded: &[u8]) -> SgResult<Vec<u8>> {
         .checked_sub(4)
         .ok_or(SgError::DecryptionFailed)?;
     if length > padding_end {
+        return Err(SgError::DecryptionFailed);
+    }
+    if padded_length(length).map_err(|_| SgError::DecryptionFailed)? != padded.len() {
         return Err(SgError::DecryptionFailed);
     }
     let pad = padded

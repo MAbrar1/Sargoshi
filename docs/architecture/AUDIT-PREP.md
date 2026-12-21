@@ -19,10 +19,13 @@ In scope:
   and ratchet KDFs.
 - `core/fuzz`: cargo-fuzz targets for bundle, initial message, envelope, safety
   QR and Vault blob parsers; `tools/check-fuzz.mjs` gate step.
+- `core/crates/sg-ffi`: C ABI boundary and state blobs; `apps/mobile/lib/platform/sg_crypto_bridge.dart`:
+  Dart bindings and worker-isolate calls.
 - `docs/architecture/PROTOCOL.md`, `THREAT_MODEL.md`, `PQ-RATCHET.md`.
 
-Out of scope for P02: Flutter UI, Android build (P02-S07), gateway, backup
-chunk encryption, group/MLS, Vault file formats, calls and AI.
+Out of scope for P02: Flutter UI, gateway, backup chunk framing, group/MLS,
+Vault file formats, calls and AI. The P02-S07 FFI/Android library build is
+now covered.
 
 ## 2. Specification and deviations
 
@@ -44,7 +47,9 @@ main deviations from blueprint 19.1 are:
 ## 3. Key invariants to check
 
 - No `unwrap`, `expect`, `panic!`, `todo!` or unsafe code in production crates;
-  `#![forbid(unsafe_code)]` in every crate except `sg-ffi`.
+  `#![forbid(unsafe_code)]` in every crate except `sg-ffi`. Every sg-ffi ABI
+  call catches unwinds, checks pointers/lengths and clears output buffers on
+  free.
 - All parsers reject wrong magic, version, flags, lengths, duplicate skipped
   entries and trailing bytes; no panic on arbitrary bytes (fuzz targets plus
   proptests).
@@ -88,6 +93,9 @@ cargo test -p sg-crypto --test vault_test
 cargo test -p sg-proto --test bundle_test --test initial_test --test envelope_test --test safety_test --test vault_test
 cargo test -p sg-testvec --test engine_helpers_test
 cargo test --release -p sg-crypto --test helpers_bench_test -- --ignored --nocapture
+cargo test -p sg-ffi
+cargo test --release -p sg-ffi --test ffi_bench_test -- --ignored --nocapture
+cd apps/mobile && flutter test test/platform/sg_crypto_bridge_test.dart
 ```
 
 Fuzz runs (optional, needs nightly and `cargo-fuzz` 0.13.2; the default gate
@@ -101,6 +109,7 @@ cargo +nightly fuzz run initial_message_split -- -max_total_time=60
 cargo +nightly fuzz run envelope_decode -- -max_total_time=60
 cargo +nightly fuzz run safety_qr_decode -- -max_total_time=60
 cargo +nightly fuzz run vault_blob_decode -- -max_total_time=60
+cargo +nightly fuzz run ratchet_state_decode -- -max_total_time=60
 ```
 
 ## 5. Recorded evidence
@@ -110,8 +119,9 @@ cargo +nightly fuzz run vault_blob_decode -- -max_total_time=60
 - `core/fuzz/corpus/` holds one valid seed per target from the fixed fixtures.
 - Fixed vectors live in `sg-crypto` known-answer tests and
   `sg-testvec/tests/engine_helpers_test.rs`.
-- `node tools/gate.mjs --full` is the final green check for P02 slices that
-  have run; P02-S07 (FFI/Android) is tracked separately in `STATUS.md`.
+- `node tools/gate.mjs --full` is the final green check for P02 slices. The
+  FFI host library is built by the gate before Flutter tests; Android debug
+  build bundles the three ABIs.
 
 ## 6. Questions for the cryptographer
 

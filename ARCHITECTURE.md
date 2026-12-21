@@ -72,7 +72,7 @@ Enforced by `node tools/check-tree.mjs` (reads `tools/tree-spec.json`). A path m
 | `apps/mobile/lib/l10n` | dir | P01 | app_en.arb, app_ur.arb; generated/ holds the gen-l10n Dart classes from l10n.yaml |
 | `apps/mobile/lib/features` | dir | P06 | One folder per feature: presentation/ application/ domain/ |
 | `apps/mobile/lib/data` | dir | P05 | Drift database, DAOs, repositories, settings catalogue |
-| `apps/mobile/lib/platform` | dir | P01 | Dart side of platform channels and FFI bindings |
+| `apps/mobile/lib/platform` | dir | P01 | Dart side of platform channels and FFI bindings (including `sg_crypto_bridge.dart` worker-isolate bindings) |
 | `apps/mobile/lib/debug` | dir | P01 | Debug-only code (not imported by release main) |
 | `apps/mobile/lib/debug/gallery` | dir | P01 | ENG-08 debug component gallery and debug entry point; golden harness lives in test/support/sg_golden_harness.dart |
 | `apps/mobile/assets` | dir | P01 | fonts/ (OFL fonts, Phosphor fonts, optional/nastaliq pack), brand/ (logo kit SVGs and PNGs), no other binaries without a DECISIONS entry |
@@ -82,8 +82,8 @@ Enforced by `node tools/check-tree.mjs` (reads `tools/tree-spec.json`). A path m
 | `core/crates/sg-proto` | dir | P02 | Protocol version, validation, stable numeric error codes, identity bundle, initial handshake message, Double Ratchet envelope, safety QR payload and Vault key blob wire formats |
 | `core/crates/sg-crypto` | dir | P02 | Crypto wrappers: primitives, STREAM, identity keys, signed and post-quantum prekeys, one-time prekeys, bundle verification, rotation rules, ML-KEM-768, hybrid PQXDH handshake, Double Ratchet, padding, safety number, recovery phrase and Vault key derivation |
 | `core/crates/sg-testvec` | dir | P02 | Known-answer test-vector comparison helpers |
-| `core/crates/sg-ffi` | dir | P02 | Safe FFI facade; the only crate allowed to use unsafe code |
-| `core/fuzz` | dir | P02 | Standalone cargo-fuzz crate, excluded from the root workspace; targets for bundle, initial message, envelope, safety QR and Vault blob parsers |
+| `core/crates/sg-ffi` | dir | P02 | Plain C ABI FFI facade with versioned state blobs, catch_unwind and zeroized outputs; the only crate allowed to use unsafe code |
+| `core/fuzz` | dir | P02 | Standalone cargo-fuzz crate, excluded from the root workspace; targets for bundle, initial message, envelope, safety QR, Vault blob and ratchet state parsers |
 | `Cargo.toml` | file | P02 | Workspace manifest for core/ and server/ |
 | `rust-toolchain.toml` | file | P02 | Pinned Rust toolchain |
 | `server/crates` | dir | P03 | Gateway crates |

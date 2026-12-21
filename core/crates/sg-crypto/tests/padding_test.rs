@@ -57,6 +57,14 @@ fn malformed_padding_is_rejected() {
         suffix.copy_from_slice(&157_u32.to_be_bytes());
     }
     assert_eq!(unpad_message(&too_long), Err(SgError::DecryptionFailed));
+    let mut non_canonical = [0_u8; 320];
+    if let Some(suffix) = non_canonical.get_mut(316..320) {
+        suffix.copy_from_slice(&5_u32.to_be_bytes());
+    }
+    assert_eq!(
+        unpad_message(&non_canonical),
+        Err(SgError::DecryptionFailed)
+    );
 }
 
 proptest! {

@@ -12,6 +12,7 @@ export const FUZZ_TARGETS = [
   { name: 'envelope_decode', parser: 'envelope_decode(' },
   { name: 'safety_qr_decode', parser: 'safety_qr_decode(' },
   { name: 'vault_blob_decode', parser: 'VaultKdfBlob::decode(' },
+  { name: 'ratchet_state_decode', parser: 'RatchetState::deserialize(' },
 ];
 
 export const FUZZ_ROOT = 'core/fuzz';

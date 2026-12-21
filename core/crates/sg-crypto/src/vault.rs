@@ -2,7 +2,7 @@
 
 use sg_proto::SgError;
 use sg_proto::vault::{VAULT_KDF_SALT_LEN, VaultKdfBlob};
-use zeroize::{Zeroize, Zeroizing};
+use zeroize::Zeroizing;
 
 use crate::argon2id::{Argon2idParams, argon2id_derive};
 use crate::kdf::hkdf_sha256_key;
@@ -81,11 +81,9 @@ pub fn vault_pin_key(pin: &[u8], blob: &VaultKdfBlob) -> SgResult<SecretKey> {
         return Err(SgError::InvalidOutputLength);
     }
     let params = Argon2idParams::new(blob.m_cost_kib(), blob.t_cost(), blob.p_cost(), output_len);
-    let mut out = [0_u8; KEY_LEN];
-    argon2id_derive(pin, blob.salt(), params, &mut out)?;
-    let key = SecretKey::from_bytes(out);
-    out.zeroize();
-    Ok(key)
+    let mut out = Zeroizing::new([0_u8; KEY_LEN]);
+    argon2id_derive(pin, blob.salt(), params, &mut out[..])?;
+    Ok(SecretKey::from_bytes(*out))
 }
 
 /// Derives the Vault unlock key:

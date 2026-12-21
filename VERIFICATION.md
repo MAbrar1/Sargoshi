@@ -10,6 +10,9 @@ Commands:
 | Date | Slice | Ids | Command | Result | Output tail |
 |---|---|---|---|---|---|
 <!-- LOG -->
+| 2026-12-21 | P02-S07 | `bash -lc export PATH="$HOME/.cargo/bin:$HOME/toolchains/flutter/bin:$PATH"; node tools/gate.mjs --full` | PASS | ids: ENG-15. Doc-tests sg_ffi / Doc-tests sg_proto / Doc-tests sg_testvec (out#1bee436889) |
+| 2026-12-21 | P02-S07 | `bash -lc export PATH="$HOME/.cargo/bin:$HOME/toolchains/flutter/bin:$PATH"; node tools/gate.mjs --full` | FAIL | ids: ENG-15. Doc-tests sg_testvec / / GATE FAILED: 2 step(s). Fix them. Do not claim completion. (out#2c6acb615f) |
+| 2026-12-21 | P02-S07 | `bash -lc export PATH="$HOME/.cargo/bin:$HOME/toolchains/flutter/bin:$PATH"; node tools/gate.mjs --full` | FAIL | ids: ENG-15. Doc-tests sg_testvec / / GATE FAILED: 2 step(s). Fix them. Do not claim completion. (out#708216f75f) |
 | 2026-12-20 | P02-S08 | `node tools/gate.mjs` | PASS | ids: ENG-16. / GATE PASSED / Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.05s (out#74a98c874b) |
 | 2026-12-20 | P02-S06 | `bash -lc export PATH="$HOME/.cargo/bin:$HOME/toolchains/flutter/bin:$PATH"; node tools/gate.mjs --full` | PASS | ids: ENG-14. Doc-tests sg_ffi / Doc-tests sg_proto / Doc-tests sg_testvec (out#b8236087eb) |
 | 2026-12-20 | P02-S05 | `bash -lc export PATH="$HOME/.cargo/bin:$HOME/toolchains/flutter/bin:$PATH"; node tools/gate.mjs --full` | PASS | ids: ENG-13. Doc-tests sg_ffi / Doc-tests sg_proto / Doc-tests sg_testvec (out#2fb880f4a4) |

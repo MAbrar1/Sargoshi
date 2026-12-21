@@ -17,6 +17,7 @@ debug-assertions = true
 [dependencies]
 libfuzzer-sys = "=0.4.13"
 sg-proto = { path = "../crates/sg-proto", version = "0.1.0" }
+sg-crypto = { path = "../crates/sg-crypto", version = "0.1.0" }
 
 [[bin]]
 name = "bundle_decode"
@@ -49,6 +50,13 @@ bench = false
 [[bin]]
 name = "vault_blob_decode"
 path = "fuzz_targets/vault_blob_decode.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "ratchet_state_decode"
+path = "fuzz_targets/ratchet_state_decode.rs"
 test = false
 doc = false
 bench = false

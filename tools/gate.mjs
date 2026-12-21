@@ -23,6 +23,7 @@ for (const g of fs.existsSync(path.join(ROOT, 'tools')) ? fs.readdirSync(path.jo
 if (flag('full') || arg('phase')) {
   const has = (p) => fs.existsSync(path.join(ROOT, p));
   if (has('apps/mobile/pubspec.yaml')) {
+    steps.push(['ffi host build', 'node', ['tools/build-ffi.mjs', '--host'], '.']);
     steps.push(['flutter analyze', 'flutter', ['analyze', '--fatal-infos'], 'apps/mobile']);
     steps.push(['flutter test', 'flutter', ['test'], 'apps/mobile']);
   }
