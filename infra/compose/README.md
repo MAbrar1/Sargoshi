@@ -10,3 +10,5 @@ docker compose --env-file infra/compose/.env -f infra/compose/docker-compose.yml
 
 Export `SG_TEST_DATABASE_URL`, `SG_TEST_REDIS_URL` and `SG_TEST_S3_*` as shown in `docs/runbooks/LOCAL-DEV.md` and run `cargo test --workspace`.
 The object store service uses the maintained `pgsty/silo` MinIO-compatible fork because official MinIO community images were removed in 2026 (D-51).
+
+Healthchecks check real readiness: PostgreSQL over TCP, Redis with `REDISCLI_AUTH`, object storage `/minio/health/ready` (with a `/minio/health/live` fallback), and Mailpit `readyz`. Migrations are forward-only with no down scripts; a failed migration rolls back, and local recovery is a forward fix or `docker compose ... down -v` (D-54).

@@ -2,6 +2,7 @@
 #![forbid(unsafe_code)]
 
 use std::error::Error;
+use std::net::SocketAddr;
 
 use sg_gateway::{GatewayState, bind_addr_from_env, build_router};
 use sg_store::StoreConfig;
@@ -19,9 +20,12 @@ async fn main() -> Result<(), Box<dyn Error>> {
     let state = GatewayState::connect(&config).await?;
     let listener = TcpListener::bind(&address).await?;
     tracing::info!(listen = %listener.local_addr()?, "gateway listening");
-    axum::serve(listener, build_router(state))
-        .with_graceful_shutdown(shutdown_signal())
-        .await?;
+    axum::serve(
+        listener,
+        build_router(state).into_make_service_with_connect_info::<SocketAddr>(),
+    )
+    .with_graceful_shutdown(shutdown_signal())
+    .await?;
     Ok(())
 }
 

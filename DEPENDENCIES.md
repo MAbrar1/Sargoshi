@@ -157,3 +157,13 @@ Official MinIO community images and binaries were removed in 2026 (Docker Hub 40
 | amazon/aws-cli | 2.43.3 | sha256:60216609894490414bd7b7e59738bd5fccbc885d131dd2d862c704766307c25d | 2026-12-04 | One-shot bucket creation (`minio-init`) |
 | axllent/mailpit | v1.34.1 | sha256:1c0beb8db617aa61841cfcbb166529a6c246f606059038e3b0bf08d609fbfb3d | 2026-11-30 | Local email capture for development |
 
+## Rust crates added in P03-S02 (SG:ENG-18)
+
+Checked on crates.io on 2026-12-21. Only one new registry crate was added to `Cargo.lock` for this slice (`webpki-roots` 1.0.12, already compatible with the CDLA-Permissive-2.0 licence allowed in P03-S01); `base64` 0.23.1, `reqwest` 0.13.5 and `tokio-rustls` 0.26.6 were already in the lock and are now direct dependencies of `sg-auth`, and `hmac`, `sha2`, `subtle`, `zeroize`, `getrandom`, `serde`, `sqlx`, `thiserror`, `tokio` and `tracing` reuse the already-pinned workspace versions. `lettre` was evaluated and rejected: 0.11.24 and 0.11.25 have RUSTSEC-2026-0665 to RUSTSEC-2026-0669 (fixed in 0.11.26), and 0.11.26 was released 2026-12-09, only 12 days old, so it fails the 14-day rule. The SMTP adapter is a small fixed-command submission client over `tokio-rustls`/`rustls` with no new primitive. `cargo deny check` passes.
+
+| Crate | Version | Licence | Released (age on 2026-12-21) | Audit status | Why | Verified |
+|---|---|---|---|---|---|---|
+| base64 | 0.23.1 | MIT OR Apache-2.0 | 2026-08-04 (139 days) | No public independent audit found | Base64 encoding for SMTP AUTH LOGIN only | 2026-12-21 with crates.io; already in lock via `reqwest`; direct dependency of `sg-auth` |
+| reqwest | 0.13.5 | MIT OR Apache-2.0 | 2026-09-08 (104 days) | No public independent audit found | Generic HTTP SMS adapter with JSON, rustls and no redirects | 2026-12-21 with crates.io; already in lock via `object_store`; direct dependency of `sg-auth` |
+| tokio-rustls | 0.26.6 | MIT OR Apache-2.0 | 2026-09-28 (84 days) | No public independent audit found | TLS (implicit and STARTTLS) for the SMTP adapter | 2026-12-21 with crates.io; already in lock via `reqwest`; direct dependency of `sg-auth` |
+| webpki-roots | 1.0.12 | CDLA-Permissive-2.0 | 2026-11-10 (41 days) | No public independent audit found; Mozilla root store | Trusted TLS roots for SMTP TLS modes | 2026-12-21 with crates.io; pinned `=1.0.12`; licence already allowed in P03-S01 |

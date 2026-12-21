@@ -34,6 +34,15 @@ fn migrations_are_numbered_forward_only_sql_files() {
                     content.starts_with("-- @summary"),
                     "migration must start with @summary: {name}"
                 );
+                assert!(
+                    !content.to_ascii_lowercase().contains("-- no-transaction"),
+                    "migrations must run in a transaction so a failure rolls back: {name}"
+                );
+                assert!(
+                    !content.to_ascii_lowercase().contains("drop table")
+                        && !content.to_ascii_lowercase().contains("drop column"),
+                    "forward-only migrations must not drop existing schema: {name}"
+                );
             }
         } else {
             assert!(
@@ -108,6 +117,16 @@ async fn migration_case(admin_url: &str) -> Result<(), Box<dyn Error>> {
         .fetch_one(store.pool())
         .await?;
         assert_eq!(citext, 1, "citext extension must be installed");
+        for table in ["registration_tokens", "access_tokens", "rate_limit_events"] {
+            let exists: bool = sqlx::query_scalar(
+                "SELECT EXISTS (SELECT 1 FROM information_schema.tables \
+                 WHERE table_schema = 'public' AND table_name = $1)",
+            )
+            .bind(table)
+            .fetch_one(store.pool())
+            .await?;
+            assert!(exists, "expected migration table {table}");
+        }
         let first =
             sqlx::query("INSERT INTO accounts (username, display_name) VALUES ('Alice', 'A')")
                 .execute(store.pool())
@@ -125,7 +144,7 @@ async fn migration_case(admin_url: &str) -> Result<(), Box<dyn Error>> {
             sqlx::query_scalar("SELECT count(*)::bigint FROM _sqlx_migrations")
                 .fetch_one(store.pool())
                 .await?;
-        assert_eq!(applied_before, 1, "one migration row expected");
+        assert_eq!(applied_before, 2, "two forward migration rows expected");
         store.migrate().await?;
         let applied_after: i64 =
             sqlx::query_scalar("SELECT count(*)::bigint FROM _sqlx_migrations")
@@ -158,4 +177,87 @@ async fn migrations_apply_to_a_fresh_database_copy_and_rerun_is_a_noop() {
     };
     let result = migration_case(&admin_url).await;
     assert!(result.is_ok(), "migration case failed: {result:?}");
+}
+
+async fn failed_migration_rolls_back_case(admin_url: &str) -> Result<(), Box<dyn Error>> {
+    let suffix = SystemTime::now().duration_since(UNIX_EPOCH)?.as_nanos();
+    let scratch = format!("sargoshi_rollback_{}_{}", std::process::id(), suffix);
+    let admin_pool = sqlx::postgres::PgPoolOptions::new()
+        .max_connections(1)
+        .connect(admin_url)
+        .await?;
+    let create = format!("CREATE DATABASE \"{scratch}\"");
+    sqlx::query(sqlx::AssertSqlSafe(create))
+        .execute(&admin_pool)
+        .await?;
+    let migrations_dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../migrations");
+    let source_dir = std::env::temp_dir().join(format!(
+        "sargoshi_mig_src_{}_{}",
+        std::process::id(),
+        suffix
+    ));
+    let outcome = async {
+        std::fs::create_dir_all(&source_dir)?;
+        for entry in std::fs::read_dir(&migrations_dir)? {
+            let entry = entry?;
+            let path = entry.path();
+            if path.extension().and_then(|ext| ext.to_str()) == Some("sql") {
+                let Some(name) = path.file_name() else {
+                    continue;
+                };
+                std::fs::copy(&path, source_dir.join(name))?;
+            }
+        }
+        std::fs::write(
+            source_dir.join("9999_broken_rollback_probe.sql"),
+            "-- @summary Deliberately failing migration for the rollback test.\nCREATE TABLE rollback_probe (id integer PRIMARY KEY);\nINSERT INTO rollback_probe (id) VALUES (1);\nSELECT * FROM table_that_does_not_exist;\n",
+        )?;
+        let Some(scratch_url) = replace_database(admin_url, &scratch) else {
+            return Ok::<(), Box<dyn Error>>(());
+        };
+        let store = PgStore::connect(&scratch_url, 2).await?;
+        let migrator = sqlx::migrate::Migrator::new(source_dir.as_path()).await?;
+        let result = migrator.run(store.pool()).await;
+        assert!(result.is_err(), "the broken migration must fail");
+        let probe_exists: bool = sqlx::query_scalar(
+            "SELECT to_regclass('public.rollback_probe') IS NOT NULL",
+        )
+        .fetch_one(store.pool())
+        .await?;
+        assert!(
+            !probe_exists,
+            "objects created by a failed migration must roll back"
+        );
+        let applied: i64 = sqlx::query_scalar("SELECT count(*)::bigint FROM _sqlx_migrations")
+            .fetch_one(store.pool())
+            .await?;
+        assert_eq!(applied, 2, "the two good migrations must stay applied");
+        let all_success: bool =
+            sqlx::query_scalar("SELECT bool_and(success) FROM _sqlx_migrations")
+                .fetch_one(store.pool())
+                .await?;
+        assert!(all_success, "recorded migrations must be successful");
+        drop(store);
+        Ok(())
+    }
+    .await;
+    let drop = format!("DROP DATABASE IF EXISTS \"{scratch}\" WITH (FORCE)");
+    let _ = sqlx::query(sqlx::AssertSqlSafe(drop))
+        .execute(&admin_pool)
+        .await;
+    let _ = std::fs::remove_dir_all(&source_dir);
+    outcome
+}
+
+#[tokio::test]
+async fn failed_migration_rolls_back_without_partial_schema() {
+    let Some(admin_url) = std::env::var("SG_TEST_DATABASE_URL")
+        .ok()
+        .filter(|value| !value.trim().is_empty())
+    else {
+        eprintln!("migration rollback test skipped: SG_TEST_DATABASE_URL is not set");
+        return;
+    };
+    let result = failed_migration_rolls_back_case(&admin_url).await;
+    assert!(result.is_ok(), "migration rollback case failed: {result:?}");
 }

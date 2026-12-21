@@ -13,11 +13,13 @@ services:
     volumes:
       - postgres-data:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U \"$$POSTGRES_USER\" -d \"$$POSTGRES_DB\""]
+      # TCP readiness avoids the temporary initdb server on the Unix socket
+      # reporting healthy before the final database is ready.
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -p 5432 -U \"$$POSTGRES_USER\" -d \"$$POSTGRES_DB\""]
       interval: 3s
       timeout: 3s
       retries: 20
-      start_period: 5s
+      start_period: 10s
 
   redis:
     image: redis:7.4.12-alpine3.22@sha256:7f7d30b7fdd09467bac58198a1f166dd69789d348d4fe859cccb20e0cf287fbe
@@ -27,11 +29,12 @@ services:
     ports:
       - "127.0.0.1:6379:6379"
     healthcheck:
-      test: ["CMD-SHELL", "redis-cli -a \"$$REDIS_PASSWORD\" --no-auth-warning ping | grep -q PONG"]
+      # REDISCLI_AUTH keeps the password out of redis-cli process arguments.
+      test: ["CMD-SHELL", "REDISCLI_AUTH=\"$$REDIS_PASSWORD\" redis-cli ping | grep -q PONG"]
       interval: 3s
       timeout: 3s
       retries: 20
-      start_period: 3s
+      start_period: 5s
 
   minio:
     # Official MinIO community images/binaries were removed in 2026; pgsty/silo is
@@ -47,11 +50,13 @@ services:
     volumes:
       - minio-data:/data
     healthcheck:
-      test: ["CMD", "curl", "-f", "http://127.0.0.1:9000/minio/health/live"]
+      # ready waits for the object API, not only the process; the bucket
+      # initialiser depends on this check.
+      test: ["CMD-SHELL", "curl -fsS http://127.0.0.1:9000/minio/health/ready >/dev/null || curl -fsS http://127.0.0.1:9000/minio/health/live >/dev/null"]
       interval: 3s
       timeout: 3s
       retries: 20
-      start_period: 5s
+      start_period: 10s
 
   minio-init:
     image: amazon/aws-cli:2.43.3@sha256:60216609894490414bd7b7e59738bd5fccbc885d131dd2d862c704766307c25d
@@ -80,7 +85,7 @@ services:
       interval: 3s
       timeout: 3s
       retries: 20
-      start_period: 3s
+      start_period: 5s
 
 volumes:
   postgres-data:

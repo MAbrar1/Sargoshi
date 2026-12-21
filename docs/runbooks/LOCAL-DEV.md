@@ -215,7 +215,29 @@ cargo test --workspace --locked
 
 Without `SG_TEST_*` the integration tests print a skip message and pass; with it they run against real Postgres, Redis and object storage. The ignored benchmark runs with `cargo test --release -p sg-gateway --test health_bench_test -- --ignored --nocapture`. The gateway binary uses `SG_GATEWAY_ADDR` (default `127.0.0.1:8080`) and serves `GET /health`; `StoreConfig::from_env` reads `DATABASE_URL`, `REDIS_URL` and `S3_*` variables.
 
-This VM has no Docker daemon, so the compose stack was not started here. Local evidence used native PostgreSQL 16.15, Redis 7.0.15, MinIO RELEASE.2025-09-07 and Mailpit binaries under `/tmp/sg-tools`; the compose startup is checked in GitHub Actions (`Start local services` and `Rust tests against real compose services` steps).
+This VM has no Docker daemon, so the compose stack was not started here. Local evidence for P03-S01 and P03-S02 used extracted native PostgreSQL 16.16 and Redis 7.0.15 binaries under `/tmp/sg-tools` (and S3/Mailpit are exercised by CI); the compose startup is checked in GitHub Actions (`Start local services` and `Rust tests against real compose services` steps).
+
+### P03-S01 review: healthchecks, migrations and CI credentials
+
+- Healthchecks: PostgreSQL waits on TCP `pg_isready -h 127.0.0.1` so the temporary `initdb` server cannot report healthy; Redis uses `REDISCLI_AUTH` so its password stays out of the healthcheck process arguments; object storage checks `/minio/health/ready` first and falls back to `/minio/health/live`; `minio-init` waits for the healthy object store before creating the bucket. Start periods are 5 to 10 seconds.
+- Forward-only migrations: files in `server/migrations/` are numbered SQL applied once by sqlx inside a transaction. There are no down scripts and no rollback command. Do not add `-- no-transaction` or drop existing tables or columns. The migration test proves a failing migration rolls back its partial schema while earlier migrations stay recorded and successful. To recover on a developer machine, fix the SQL forward or reset local data with `docker compose ... down -v` (this deletes local volumes). In production, restore from backup/PITR or ship a new forward migration.
+- CI credentials: the CI workflow generates random per-run local service passwords and the auth HMAC secret in `$GITHUB_ENV`; no password is written in the workflow file. Later steps build `SG_TEST_*` URLs from those variables. Local values stay in the git-ignored `infra/compose/.env`.
+
+## Gateway authentication (P03-S02)
+
+Routes: `POST /v1/auth/otp` (`{identifier}`), `POST /v1/auth/verify` (`{identifier, code, device_name}`), `POST /v1/accounts` (`{registration_token, username, display_name}`) and `POST /v1/auth/refresh` (`{refresh_token}`). Identifiers are email addresses or E.164 phone numbers (`+` and 8 to 15 digits). Codes are 6 digits, valid for 5 minutes, allow 5 attempts, and are limited to 5 requests per identifier per hour and 10 per IP address per hour. Access tokens last 15 minutes; refresh tokens last 30 days; reuse of a rotated refresh token revokes the device.
+
+Environment for the gateway (only environment variables, all required at startup):
+
+```bash
+export SG_AUTH_HMAC_SECRET=<at least 32 random bytes, for example openssl rand -hex 32>
+export SG_SMTP_HOST=127.0.0.1 SG_SMTP_PORT=1025 SG_SMTP_FROM=no-reply@sargoshi.local SG_SMTP_TLS=none
+export SG_SMS_URL=https://sms-provider.example/send SG_SMS_API_KEY=<provider key> SG_SMS_FROM=Sargoshi
+```
+
+`SG_SMTP_TLS` is one of `starttls` (default), `tls` or `none` for local Mailpit only. Optional `SG_SMTP_USERNAME` and `SG_SMTP_PASSWORD` must be set together. `SG_SMS_ALLOW_HTTP=true` is only for local tests; production SMS URLs must use HTTPS. The SMS adapter posts JSON `{"from","to","text"}` with `Authorization: Bearer <key>`. Local Mailpit accepts SMTP on 127.0.0.1:1025 and shows mail on 127.0.0.1:8025; there is no local SMS provider, so integration tests use a local HTTP capture server. Real provider accounts are listed in `BLOCKERS.md`.
+
+Tests: `SG_TEST_DATABASE_URL` runs the domain flow, limits and reuse tests in `sg-auth`; adding `SG_TEST_REDIS_URL` runs the HTTP flow in `sg-gateway` with real SMTP and HTTP SMS capture servers. `cargo test --workspace --locked` in CI also runs the store, health and S3 tests against the compose stack.
 
 ## The gate
 - `node tools/gate.mjs` project checks (tree, reality, registry, generators)

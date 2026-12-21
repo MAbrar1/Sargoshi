@@ -8,6 +8,7 @@ members = [
   "core/crates/sg-testvec",
   "core/crates/sg-ffi",
   "server/crates/sg-store",
+  "server/crates/sg-auth",
   "server/crates/sg-gateway",
 ]
 

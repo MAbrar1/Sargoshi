@@ -4,12 +4,26 @@
 use std::sync::Arc;
 
 use axum::Router;
-use axum::routing::get;
+use axum::routing::{get, post};
+use sg_auth::{AuthConfig, AuthError, AuthService};
 use sg_store::{BlobStore, MinioBlobStore, PgStore, RedisQueues, StoreConfig, StoreError};
+
+mod auth;
 
 pub mod health;
 
 pub use health::{HealthResponse, HealthServices, health};
+
+/// Errors returned while starting the gateway from environment configuration.
+#[derive(Debug, thiserror::Error)]
+pub enum GatewayError {
+    /// A store connection or migration failed.
+    #[error("store startup failed")]
+    Store(#[from] StoreError),
+    /// Authentication configuration or the OTP adapters failed.
+    #[error("auth startup failed")]
+    Auth(#[from] AuthError),
+}
 
 /// Shared gateway state backed by real PostgreSQL, Redis and object storage.
 #[derive(Clone)]
@@ -17,29 +31,40 @@ pub struct GatewayState {
     postgres: PgStore,
     redis: RedisQueues,
     blobs: Arc<dyn BlobStore>,
+    auth: AuthService,
 }
 
 impl GatewayState {
-    /// Connects all stores and applies forward-only migrations.
-    pub async fn connect(config: &StoreConfig) -> Result<Self, StoreError> {
+    /// Connects all stores, applies forward-only migrations and builds the
+    /// real authentication senders from environment configuration.
+    pub async fn connect(config: &StoreConfig) -> Result<Self, GatewayError> {
         let postgres = PgStore::connect(config.database_url(), 10).await?;
         postgres.migrate().await?;
         let redis = RedisQueues::connect(config.redis_url()).await?;
         let blobs = Arc::new(MinioBlobStore::new(config.s3())?);
+        let auth_config = Arc::new(AuthConfig::from_env()?);
+        let auth = AuthService::connect(postgres.pool().clone(), auth_config)?;
         Ok(Self {
             postgres,
             redis,
             blobs,
+            auth,
         })
     }
 
-    /// Builds gateway state from already connected stores, used by tests and services.
+    /// Builds gateway state from already connected stores and auth service.
     #[must_use]
-    pub fn from_parts(postgres: PgStore, redis: RedisQueues, blobs: Arc<dyn BlobStore>) -> Self {
+    pub fn from_parts(
+        postgres: PgStore,
+        redis: RedisQueues,
+        blobs: Arc<dyn BlobStore>,
+        auth: AuthService,
+    ) -> Self {
         Self {
             postgres,
             redis,
             blobs,
+            auth,
         }
     }
 
@@ -60,12 +85,22 @@ impl GatewayState {
     pub fn blobs(&self) -> &Arc<dyn BlobStore> {
         &self.blobs
     }
+
+    /// Returns the authentication service.
+    #[must_use]
+    pub fn auth(&self) -> &AuthService {
+        &self.auth
+    }
 }
 
 /// Builds the gateway router.
 pub fn build_router(state: GatewayState) -> Router {
     Router::new()
         .route("/health", get(health::health))
+        .route("/v1/auth/otp", post(auth::request_otp))
+        .route("/v1/auth/verify", post(auth::verify_otp))
+        .route("/v1/accounts", post(auth::create_account))
+        .route("/v1/auth/refresh", post(auth::refresh_tokens))
         .with_state(state)
 }
 
