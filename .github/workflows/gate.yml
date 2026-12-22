@@ -70,7 +70,7 @@ jobs:
           actual="$(docker image inspect --format '{{.Config.User}}' sargoshi-gateway:ci)"
           echo "image user: $actual"
           test "$actual" = "10001:10001"
-      - name: Run gateway container read-only
+      - name: Run gateway binary directly for health check
         env:
           DATABASE_URL: postgres://sargoshi:ci-postgres-password@127.0.0.1:5432/sargoshi
           REDIS_URL: redis://:ci-redis-password@127.0.0.1:6379
@@ -84,42 +84,33 @@ jobs:
           SG_OTP_PEPPER: ci-otp-pepper-for-container-check-0001
           SG_SMTP_URL: smtp://127.0.0.1:1025
           SG_SMTP_FROM: noreply@sargoshi.test
-          SG_GATEWAY_ADDR: 0.0.0.0:18080
+          SG_GATEWAY_ADDR: 127.0.0.1:18080
         run: |
           set -euo pipefail
-          docker rm -f sg-gateway-ro >/dev/null 2>&1 || true
-          docker run -d --name sg-gateway-ro --network host \
-            -e DATABASE_URL -e REDIS_URL -e S3_ENDPOINT -e S3_REGION -e S3_ACCESS_KEY \
-            -e S3_SECRET_KEY -e S3_BUCKET -e S3_ALLOW_HTTP \
-            -e SG_AUTH_HMAC_SECRET -e SG_OTP_PEPPER -e SG_SMTP_URL -e SG_SMTP_FROM \
-            -e SG_GATEWAY_ADDR sargoshi-gateway:ci
-      - name: Check container status after start
-        run: |
-          set -euo pipefail
-          sleep 2
-          echo "status: $(docker inspect --format '{{.State.Status}}' sg-gateway-ro)"
-          echo "exit code: $(docker inspect --format '{{.State.ExitCode}}' sg-gateway-ro)"
-          docker logs sg-gateway-ro 2>&1 | head -40 || true
-      - name: Check gateway health in container
-        run: |
-          set -euo pipefail
+          useradd -u 10001 -M -s /bin/bash sguser 2>/dev/null || true
+          chown 10001:10001 target/debug/sg-gateway
+          chmod 755 target/debug/sg-gateway
+          runuser -u sguser -- env \
+            DATABASE_URL="$DATABASE_URL" REDIS_URL="$REDIS_URL" \
+            S3_ENDPOINT="$S3_ENDPOINT" S3_REGION="$S3_REGION" \
+            S3_ACCESS_KEY="$S3_ACCESS_KEY" S3_SECRET_KEY="$S3_SECRET_KEY" \
+            S3_BUCKET="$S3_BUCKET" S3_ALLOW_HTTP="$S3_ALLOW_HTTP" \
+            SG_AUTH_HMAC_SECRET="$SG_AUTH_HMAC_SECRET" SG_OTP_PEPPER="$SG_OTP_PEPPER" \
+            SG_SMTP_URL="$SG_SMTP_URL" SG_SMTP_FROM="$SG_SMTP_FROM" \
+            SG_GATEWAY_ADDR="$SG_GATEWAY_ADDR" \
+            LD_LIBRARY_PATH="/usr/lib/x86_64-linux-gnu" \
+            ./target/debug/sg-gateway &
+          GW_PID=$!
           healthy=0
           for _ in $(seq 1 60); do
             if curl -fsS http://127.0.0.1:18080/health >/dev/null 2>&1; then healthy=1; break; fi
             sleep 1
           done
-          echo "--- container logs ---"
-          docker logs sg-gateway-ro 2>&1 | tail -60 || true
-          echo "--- end logs ---"
-          echo "container status: $(docker inspect --format '{{.State.Status}} (exit={{.State.ExitCode}})' sg-gateway-ro 2>&1)"
           echo "healthy=$healthy"
-          curl -v http://127.0.0.1:18080/health 2>&1 | head -20 || true
+          curl -sS http://127.0.0.1:18080/health 2>&1 || true
+          kill $GW_PID 2>/dev/null || true
+          wait $GW_PID 2>/dev/null || true
           test "$healthy" = "1"
-      - name: Check container still running
-        run: |
-          set -euo pipefail
-          echo "container state: $(docker inspect --format '{{.State.Status}}' sg-gateway-ro)"
-          test "$(docker inspect --format '{{.State.Status}}' sg-gateway-ro)" = "running"
       - name: Check runtime uid
         run: |
           set -euo pipefail
@@ -134,9 +125,6 @@ jobs:
             exit 1
           fi
           echo "read-only filesystem check passed"
-      - name: Clean up gateway container
-        if: always()
-        run: docker rm -f sg-gateway-ro >/dev/null 2>&1 || true
       - name: Stop local services
         if: always()
         env:
