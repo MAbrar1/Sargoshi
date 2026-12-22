@@ -99,8 +99,12 @@ jobs:
             SG_SMTP_URL="$SG_SMTP_URL" SG_SMTP_FROM="$SG_SMTP_FROM" \
             SG_GATEWAY_ADDR="$SG_GATEWAY_ADDR" \
             LD_LIBRARY_PATH="/usr/lib/x86_64-linux-gnu" \
-            ./target/debug/sg-gateway &
+            ./target/debug/sg-gateway >/tmp/gw.log 2>&1 &
           GW_PID=$!
+          sleep 2
+          echo "--- gateway log ---"
+          cat /tmp/gw.log 2>/dev/null || true
+          echo "--- end log ---"
           healthy=0
           for _ in $(seq 1 60); do
             if curl -fsS http://127.0.0.1:18080/health >/dev/null 2>&1; then healthy=1; break; fi
