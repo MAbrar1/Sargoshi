@@ -57,7 +57,20 @@ jobs:
           SG_TEST_SMTP_URL: smtp://127.0.0.1:1025
           SG_TEST_MAILPIT_URL: http://127.0.0.1:8025
         run: cargo test --workspace --locked
-      - name: Gateway container runs non-root and read-only
+      - name: Build gateway container image
+        run: |
+          set -euo pipefail
+          cargo build --locked -p sg-gateway
+          cp target/debug/sg-gateway infra/docker/sg-gateway
+          docker build -f infra/docker/Dockerfile -t sargoshi-gateway:ci infra/docker
+          rm -f infra/docker/sg-gateway
+      - name: Check container image user
+        run: |
+          set -euo pipefail
+          actual="$(docker image inspect --format '{{.Config.User}}' sargoshi-gateway:ci)"
+          echo "image user: $actual"
+          test "$actual" = "10001:10001"
+      - name: Run gateway container read-only
         env:
           DATABASE_URL: postgres://sargoshi:ci-postgres-password@127.0.0.1:5432/sargoshi
           REDIS_URL: redis://:ci-redis-password@127.0.0.1:6379
@@ -74,16 +87,15 @@ jobs:
           SG_GATEWAY_ADDR: 127.0.0.1:18080
         run: |
           set -euo pipefail
-          cargo build --locked -p sg-gateway
-          cp target/debug/sg-gateway infra/docker/sg-gateway
-          trap 'rm -f infra/docker/sg-gateway; docker rm -f sg-gateway-ro >/dev/null 2>&1 || true' EXIT
-          docker build -f infra/docker/Dockerfile -t sargoshi-gateway:ci infra/docker
-          test "$(docker image inspect --format '{{.Config.User}}' sargoshi-gateway:ci)" = "10001:10001"
+          docker rm -f sg-gateway-ro >/dev/null 2>&1 || true
           docker run -d --name sg-gateway-ro --read-only --network host \
             -e DATABASE_URL -e REDIS_URL -e S3_ENDPOINT -e S3_REGION -e S3_ACCESS_KEY \
             -e S3_SECRET_KEY -e S3_BUCKET -e S3_ALLOW_HTTP \
             -e SG_AUTH_HMAC_SECRET -e SG_OTP_PEPPER -e SG_SMTP_URL -e SG_SMTP_FROM \
             -e SG_GATEWAY_ADDR sargoshi-gateway:ci
+      - name: Check gateway health in container
+        run: |
+          set -euo pipefail
           healthy=0
           for _ in $(seq 1 60); do
             if curl -fsS http://127.0.0.1:18080/health >/dev/null 2>&1; then healthy=1; break; fi
@@ -92,15 +104,30 @@ jobs:
           echo "--- container logs ---"
           docker logs sg-gateway-ro 2>&1 | tail -40 || true
           echo "--- end logs ---"
+          echo "healthy=$healthy"
           test "$healthy" = "1"
+      - name: Check container still running
+        run: |
+          set -euo pipefail
           echo "container state: $(docker inspect --format '{{.State.Status}}' sg-gateway-ro)"
           test "$(docker inspect --format '{{.State.Status}}' sg-gateway-ro)" = "running"
-          echo "runtime uid: $(docker run --rm --read-only --entrypoint /usr/bin/id sargoshi-gateway:ci -u)"
-          test "$(docker run --rm --read-only --entrypoint /usr/bin/id sargoshi-gateway:ci -u)" = "10001"
+      - name: Check runtime uid
+        run: |
+          set -euo pipefail
+          actual="$(docker run --rm --read-only --entrypoint /usr/bin/id sargoshi-gateway:ci -u)"
+          echo "runtime uid: $actual"
+          test "$actual" = "10001"
+      - name: Check read-only root filesystem
+        run: |
+          set -euo pipefail
           if docker run --rm --read-only --entrypoint /usr/bin/touch sargoshi-gateway:ci /tmp/sargoshi-write-probe >/dev/null 2>&1; then
             echo "read-only root filesystem allowed a /tmp write"
             exit 1
           fi
+          echo "read-only filesystem check passed"
+      - name: Clean up gateway container
+        if: always()
+        run: docker rm -f sg-gateway-ro >/dev/null 2>&1 || true
       - name: Stop local services
         if: always()
         env:
