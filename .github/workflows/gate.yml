@@ -40,6 +40,8 @@ jobs:
           S3_ROOT_USER: sargoshi
           S3_ROOT_PASSWORD: ci-s3-password
           S3_BUCKET: sargoshi-test
+          SG_AUTH_HMAC_SECRET: ci-hmac-secret-for-container-check-0001
+          SG_OTP_PEPPER: ci-otp-pepper-for-container-check-0001
         run: |
           docker compose -f infra/compose/docker-compose.yml up -d --wait postgres redis minio mailpit
           docker compose -f infra/compose/docker-compose.yml run --rm minio-init
@@ -100,6 +102,8 @@ jobs:
           S3_ROOT_USER: sargoshi
           S3_ROOT_PASSWORD: ci-s3-password
           S3_BUCKET: sargoshi-test
+          SG_AUTH_HMAC_SECRET: ci-hmac-secret-for-container-check-0001
+          SG_OTP_PEPPER: ci-otp-pepper-for-container-check-0001
         run: docker compose -f infra/compose/docker-compose.yml down -v
       - name: Set up JDK 17
         uses: actions/setup-java@v6
