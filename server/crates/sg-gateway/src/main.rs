@@ -8,7 +8,7 @@ use std::sync::Arc;
 use sg_gateway::logging::RedactingWriter;
 use sg_gateway::{
     AuthConfig, ConfiguredOtpSender, GatewayState, HardeningConfig, OtpConfig, OtpSender,
-    bind_addr_from_env, build_router,
+    bind_addr_from_env, build_router, spawn_media_retention,
 };
 use sg_store::StoreConfig;
 use tokio::net::TcpListener;
@@ -32,6 +32,7 @@ async fn main() -> Result<(), Box<dyn Error>> {
     let state = GatewayState::connect(&config, auth, otp_sender)
         .await?
         .with_hardening(hardening);
+    let _retention = spawn_media_retention(state.clone());
     let listener = TcpListener::bind(&address).await?;
     tracing::info!(listen = %listener.local_addr()?, "gateway listening");
     axum::serve(

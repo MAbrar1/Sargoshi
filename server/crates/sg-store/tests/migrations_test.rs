@@ -125,7 +125,28 @@ async fn migration_case(admin_url: &str) -> Result<(), Box<dyn Error>> {
             sqlx::query_scalar("SELECT count(*)::bigint FROM _sqlx_migrations")
                 .fetch_one(store.pool())
                 .await?;
-        assert_eq!(applied_before, 2, "two migration rows expected");
+        assert_eq!(applied_before, 3, "three migration rows expected");
+        let media_chunks: i64 = sqlx::query_scalar(
+            "SELECT count(*)::bigint FROM information_schema.tables \
+             WHERE table_schema = 'public' AND table_name = 'media_chunks'",
+        )
+        .fetch_one(store.pool())
+        .await?;
+        assert_eq!(media_chunks, 1, "media_chunks table must exist");
+        let expected_size = sqlx::query(
+            "INSERT INTO media_blobs (id, owner_account, size, sha256) \
+             SELECT 'probe', id, 0, decode(repeat('00', 32), 'hex') FROM accounts LIMIT 1",
+        )
+        .execute(store.pool())
+        .await;
+        assert!(expected_size.is_ok(), "media blob insert must succeed");
+        let too_large = sqlx::query(
+            "INSERT INTO media_blobs (id, owner_account, size, sha256) \
+             SELECT 'too-large', id, 2147483649, decode(repeat('00', 32), 'hex') FROM accounts LIMIT 1",
+        )
+        .execute(store.pool())
+        .await;
+        assert!(too_large.is_err(), "media blob 2 GB cap must reject larger size");
         store.migrate().await?;
         let applied_after: i64 =
             sqlx::query_scalar("SELECT count(*)::bigint FROM _sqlx_migrations")

@@ -1,4 +1,4 @@
-//! @summary Axum gateway router, shared state, auth/account/key endpoints, message relay, WebSocket and hardening layers (SG:ENG-17, SG:ENG-18, SG:ENG-19, SG:ENG-20, SG:ENG-21).
+//! @summary Axum gateway router, shared state, auth/account/key endpoints, message relay, WebSocket, encrypted media and hardening layers (SG:ENG-17, SG:ENG-18, SG:ENG-19, SG:ENG-20, SG:ENG-21, SG:ENG-22).
 #![forbid(unsafe_code)]
 
 use std::sync::Arc;
@@ -15,6 +15,7 @@ pub mod framing;
 pub mod hardening;
 pub mod health;
 pub mod logging;
+pub mod media;
 pub mod otp;
 pub mod relay;
 pub mod security;
@@ -23,6 +24,7 @@ pub use error::ApiError;
 pub use hardening::{HardeningConfig, TokenBucketConfig};
 pub use health::{HealthResponse, HealthServices, health};
 pub use logging::{REDACTED, REDACTED_EMAIL, RedactingWriter, scrub_secrets};
+pub use media::{MAX_MEDIA_BYTES, MEDIA_CHUNK_BYTES, purge_expired_media, spawn_media_retention};
 pub use otp::{ConfiguredOtpSender, Identifier, OtpConfig, OtpSender};
 pub use security::{AuthConfig, SecretString};
 
@@ -156,6 +158,18 @@ pub fn build_router(state: GatewayState) -> Router {
         .route("/v1/messages/{username}", post(relay::send_messages))
         .route("/ws", get(relay::websocket_route))
         .layer(DefaultBodyLimit::max(hardening.relay_body_limit()));
+    let media_init_routes = Router::new()
+        .route("/v1/media", post(media::init_media))
+        .layer(DefaultBodyLimit::max(hardening.small_body_limit()));
+    let media_chunk_routes = Router::new()
+        .route("/v1/media/{id}/chunks/{index}", put(media::upload_chunk))
+        .layer(DefaultBodyLimit::max(MEDIA_CHUNK_BYTES));
+    let media_routes = Router::new()
+        .route("/v1/media/{id}/complete", post(media::complete_media))
+        .route("/v1/media/{id}/status", get(media::media_status))
+        .route("/v1/media/{id}/reference", post(media::reference_media))
+        .route("/v1/media/{id}", get(media::download_media))
+        .layer(DefaultBodyLimit::max(hardening.small_body_limit()));
 
     Router::new()
         .route("/health", get(health::health))
@@ -164,6 +178,9 @@ pub fn build_router(state: GatewayState) -> Router {
         .merge(small_routes)
         .merge(key_routes)
         .merge(relay_routes)
+        .merge(media_init_routes)
+        .merge(media_chunk_routes)
+        .merge(media_routes)
         .layer(middleware::from_fn_with_state(
             state.clone(),
             security::ip_token_bucket,

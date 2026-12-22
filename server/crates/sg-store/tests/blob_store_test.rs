@@ -17,6 +17,8 @@ async fn blob_case(config: &S3Config) -> Result<(), Box<dyn Error>> {
     assert_eq!(meta.size, payload.len() as u64);
     let downloaded = store.get(&key).await?;
     assert_eq!(downloaded, payload);
+    let partial = store.get_range(&key, 7, 17).await?;
+    assert_eq!(partial.as_ref(), b"ciphertext");
     let listed = store.list_prefix("tests/").await?;
     assert!(listed.iter().any(|item| item.key == key));
     store.delete(&key).await?;

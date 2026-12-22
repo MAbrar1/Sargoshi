@@ -1,4 +1,4 @@
-//! @summary S3-compatible object store trait and MinIO/Silo implementation for encrypted blobs (SG:ENG-17).
+//! @summary S3-compatible object store trait and MinIO/Silo implementation for encrypted blobs with byte-range reads (SG:ENG-17, SG:ENG-22).
 use std::fmt;
 use std::pin::Pin;
 
@@ -36,6 +36,14 @@ pub trait BlobStore: Send + Sync {
     fn get<'a>(
         &'a self,
         key: &'a str,
+    ) -> Pin<Box<dyn Future<Output = Result<Bytes, StoreError>> + Send + 'a>>;
+
+    /// Reads a byte range `[start, end)` of an object without downloading the rest.
+    fn get_range<'a>(
+        &'a self,
+        key: &'a str,
+        start: u64,
+        end: u64,
     ) -> Pin<Box<dyn Future<Output = Result<Bytes, StoreError>> + Send + 'a>>;
 
     /// Reads object metadata without downloading the body.
@@ -121,6 +129,24 @@ impl BlobStore for MinioBlobStore {
             let path = Self::parse_key(key)?;
             let result = self.store.get(&path).await.map_err(map_object_error)?;
             result.bytes().await.map_err(map_object_error)
+        })
+    }
+
+    fn get_range<'a>(
+        &'a self,
+        key: &'a str,
+        start: u64,
+        end: u64,
+    ) -> Pin<Box<dyn Future<Output = Result<Bytes, StoreError>> + Send + 'a>> {
+        Box::pin(async move {
+            if start >= end {
+                return Err(StoreError::InvalidData("invalid byte range"));
+            }
+            let path = Self::parse_key(key)?;
+            self.store
+                .get_range(&path, start..end)
+                .await
+                .map_err(map_object_error)
         })
     }
 

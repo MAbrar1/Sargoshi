@@ -21,6 +21,8 @@ pub enum ApiError {
     Conflict(&'static str),
     /// The caller exceeded a rate limit.
     RateLimited(u64),
+    /// The requested byte range is not satisfiable for an object of this size.
+    RangeNotSatisfiable(u64),
     /// A dependency failed; details stay in logs and never in the response.
     Internal,
     /// An OTP delivery adapter failed.
@@ -39,6 +41,11 @@ impl ApiError {
             Self::RateLimited(retry) => {
                 (StatusCode::TOO_MANY_REQUESTS, "rate_limited", Some(*retry))
             }
+            Self::RangeNotSatisfiable(_) => (
+                StatusCode::RANGE_NOT_SATISFIABLE,
+                "range_not_satisfiable",
+                None,
+            ),
             Self::Internal => (StatusCode::INTERNAL_SERVER_ERROR, "internal_error", None),
             Self::DeliveryFailed => (StatusCode::BAD_GATEWAY, "delivery_failed", None),
         }
@@ -55,7 +62,13 @@ impl IntoResponse for ApiError {
             }
             return response;
         }
-        (status, Json(json!({ "error": code }))).into_response()
+        let mut response = (status, Json(json!({ "error": code }))).into_response();
+        if let Self::RangeNotSatisfiable(total) = self
+            && let Ok(value) = HeaderValue::from_str(&format!("bytes */{total}"))
+        {
+            response.headers_mut().insert(header::CONTENT_RANGE, value);
+        }
+        response
     }
 }
 
