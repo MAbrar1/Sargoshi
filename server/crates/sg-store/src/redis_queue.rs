@@ -1,7 +1,7 @@
-//! @summary Redis Streams per-device queue for opaque encrypted envelopes (SG:ENG-17).
+//! @summary Redis Streams per-device queue, blocking reader and atomic rate limit counters (SG:ENG-17, SG:ENG-18, SG:ENG-20).
 use std::fmt;
 
-use redis::aio::ConnectionManager;
+use redis::aio::{ConnectionManager, MultiplexedConnection};
 use redis::streams::{StreamRangeReply, StreamReadOptions, StreamReadReply};
 
 use crate::error::StoreError;
@@ -25,10 +25,35 @@ impl fmt::Debug for QueuedEnvelope {
     }
 }
 
+/// Result of one fixed-window rate limit hit.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct RateLimitHit {
+    /// True when the caller is inside the limit.
+    pub allowed: bool,
+    /// Number of requests counted in the current window.
+    pub count: u64,
+    /// Seconds until the current window expires.
+    pub retry_after_secs: u64,
+}
+
 /// Redis Streams client for per-device queues named `q:{device_id}`.
 #[derive(Clone)]
 pub struct RedisQueues {
+    client: redis::Client,
     connection: ConnectionManager,
+}
+
+/// Result of one blocking stream read.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ReadBatch {
+    /// Entries returned in stream order; may be empty on timeout.
+    pub entries: Vec<QueuedEnvelope>,
+}
+
+/// Dedicated connection for blocking `XREAD` calls so one live socket never
+/// blocks the shared command connection.
+pub struct RedisStreamReader {
+    connection: MultiplexedConnection,
 }
 
 impl RedisQueues {
@@ -36,7 +61,7 @@ impl RedisQueues {
     pub async fn connect(redis_url: &str) -> Result<Self, StoreError> {
         let client = redis::Client::open(redis_url)?;
         let connection = client.get_connection_manager().await?;
-        Ok(Self { connection })
+        Ok(Self { client, connection })
     }
 
     /// Runs a Redis `PING` readiness check.
@@ -59,6 +84,38 @@ impl RedisQueues {
             .arg("*")
             .arg("e")
             .arg(envelope)
+            .query_async(&mut connection)
+            .await?;
+        Ok(entry_id)
+    }
+
+    /// Appends one opaque envelope and trims entries older than `min_id_ms`
+    /// (milliseconds since the Unix epoch). It returns the new stream entry id.
+    pub async fn append_trimmed(
+        &self,
+        device_id: &str,
+        envelope: &[u8],
+        min_id_ms: u64,
+    ) -> Result<String, StoreError> {
+        validate_device_id(device_id)?;
+        if min_id_ms == 0 {
+            return Err(StoreError::InvalidData("invalid stream trim threshold"));
+        }
+        let mut connection = self.connection.clone();
+        let (entry_id, _trimmed): (String, i64) = redis::pipe()
+            .cmd("XADD")
+            .arg(stream_key(device_id))
+            .arg("MINID")
+            .arg("~")
+            .arg(min_id_ms)
+            .arg("*")
+            .arg("e")
+            .arg(envelope)
+            .cmd("XTRIM")
+            .arg(stream_key(device_id))
+            .arg("MINID")
+            .arg("=")
+            .arg(min_id_ms)
             .query_async(&mut connection)
             .await?;
         Ok(entry_id)
@@ -151,12 +208,110 @@ impl RedisQueues {
         }
         Ok(output)
     }
+
+    /// Opens a dedicated connection for blocking stream reads.
+    pub async fn open_stream_reader(&self) -> Result<RedisStreamReader, StoreError> {
+        let connection = self.client.get_multiplexed_async_connection().await?;
+        Ok(RedisStreamReader { connection })
+    }
+
+    /// Counts one hit in a fixed window and returns whether it is allowed.
+    ///
+    /// The counter and its expiry are set atomically in Redis so parallel
+    /// requests cannot bypass the limit.
+    pub async fn check_rate_limit(
+        &self,
+        key: &str,
+        limit: u64,
+        window_secs: u64,
+    ) -> Result<RateLimitHit, StoreError> {
+        validate_rate_key(key)?;
+        if limit == 0 || window_secs == 0 || window_secs > 86_400 {
+            return Err(StoreError::InvalidData("invalid rate limit parameters"));
+        }
+        static SCRIPT: &str = "local n = redis.call('INCR', KEYS[1]) \
+            if n == 1 then redis.call('EXPIRE', KEYS[1], ARGV[1]) end \
+            local ttl = redis.call('TTL', KEYS[1]) \
+            if ttl < 0 then redis.call('EXPIRE', KEYS[1], ARGV[1]); ttl = tonumber(ARGV[1]) end \
+            return {n, ttl}";
+        let mut connection = self.connection.clone();
+        let (count, ttl): (u64, i64) = redis::Script::new(SCRIPT)
+            .key(key)
+            .arg(window_secs)
+            .invoke_async(&mut connection)
+            .await?;
+        let retry_after_secs = u64::try_from(ttl.max(0)).unwrap_or(0);
+        Ok(RateLimitHit {
+            allowed: count <= limit,
+            count,
+            retry_after_secs,
+        })
+    }
+}
+
+impl RedisStreamReader {
+    /// Reads new entries, waiting up to `block_ms` milliseconds. A timeout
+    /// returns an empty batch.
+    pub async fn read_block(
+        &mut self,
+        device_id: &str,
+        last_id: &str,
+        count: usize,
+        block_ms: u64,
+    ) -> Result<ReadBatch, StoreError> {
+        validate_device_id(device_id)?;
+        validate_entry_id(last_id)?;
+        if count == 0 || count > 1_000 || block_ms > 60_000 {
+            return Err(StoreError::InvalidData("invalid blocking read parameters"));
+        }
+        let block_usize = usize::try_from(block_ms)
+            .map_err(|_| StoreError::InvalidData("invalid blocking read parameters"))?;
+        let options = StreamReadOptions::default().count(count).block(block_usize);
+        let reply: Option<StreamReadReply> = redis::cmd("XREAD")
+            .arg(options)
+            .arg("STREAMS")
+            .arg(stream_key(device_id))
+            .arg(last_id)
+            .query_async(&mut self.connection)
+            .await?;
+        let mut entries = Vec::new();
+        if let Some(reply) = reply {
+            for stream in reply.keys {
+                for entry in stream.ids {
+                    let mut envelope = None;
+                    for (field, value) in entry.map {
+                        if field == "e" {
+                            envelope = Some(redis_string_bytes(value)?);
+                        }
+                    }
+                    let Some(envelope) = envelope else {
+                        return Err(StoreError::InvalidData(
+                            "queued entry without envelope field",
+                        ));
+                    };
+                    entries.push(QueuedEnvelope {
+                        entry_id: entry.id,
+                        envelope,
+                    });
+                }
+            }
+        }
+        Ok(ReadBatch { entries })
+    }
 }
 
 impl fmt::Debug for RedisQueues {
     fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
         formatter
             .debug_struct("RedisQueues")
+            .finish_non_exhaustive()
+    }
+}
+
+impl fmt::Debug for RedisStreamReader {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        formatter
+            .debug_struct("RedisStreamReader")
             .finish_non_exhaustive()
     }
 }
@@ -185,6 +340,18 @@ fn validate_entry_id(entry_id: &str) -> Result<(), StoreError> {
             .all(|byte| byte.is_ascii_digit() || byte == b'-')
     {
         return Err(StoreError::InvalidData("invalid stream entry id"));
+    }
+    Ok(())
+}
+
+fn validate_rate_key(key: &str) -> Result<(), StoreError> {
+    if key.is_empty()
+        || key.len() > 200
+        || !key.bytes().all(|byte| {
+            byte.is_ascii_alphanumeric() || byte == b':' || byte == b'-' || byte == b'_'
+        })
+    {
+        return Err(StoreError::InvalidData("invalid rate limit key"));
     }
     Ok(())
 }

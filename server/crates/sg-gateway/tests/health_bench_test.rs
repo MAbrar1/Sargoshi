@@ -4,8 +4,9 @@ use std::time::Instant;
 use axum::body::Body;
 use axum::http::{Request, StatusCode};
 use http_body_util::BodyExt;
-use sg_gateway::{GatewayState, build_router};
+use sg_gateway::{AuthConfig, ConfiguredOtpSender, GatewayState, OtpConfig, build_router};
 use sg_store::{S3Config, StoreConfig};
+use std::sync::Arc;
 use tower::ServiceExt;
 
 fn test_config() -> Option<StoreConfig> {
@@ -27,7 +28,13 @@ async fn gateway_health_p95_benchmark() {
         eprintln!("gateway health benchmark skipped: SG_TEST_* is not set");
         return;
     };
-    let state = match GatewayState::connect(&config).await {
+    let auth = AuthConfig::new([7_u8; 32], [9_u8; 32]);
+    let otp_config = OtpConfig::new("smtp://127.0.0.1:1025", "noreply@sargoshi.test", None, None);
+    let Ok(sender) = ConfiguredOtpSender::new(&otp_config) else {
+        eprintln!("gateway health benchmark skipped: otp sender config failed");
+        return;
+    };
+    let state = match GatewayState::connect(&config, auth, Arc::new(sender)).await {
         Ok(state) => state,
         Err(error) => {
             eprintln!("gateway health benchmark skipped: {error}");

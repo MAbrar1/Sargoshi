@@ -297,6 +297,44 @@ Rust):
   final-chunk flag in AD. `mls_*` wrappers are not part of P02; they arrive
   with the MLS slice.
 
+## 12. Gateway HTTP and WebSocket transport (P03-S02 to P03-S04)
+
+The gateway stores and relays opaque envelopes. It does not decrypt message
+content or inspect message metadata beyond delivery fields.
+
+- Opaque account tokens: random 32 bytes from `getrandom`, base64url without
+  padding, prefixes `at_` (access, 15 minute TTL), `rf_` (refresh, 30 day TTL,
+  rotated on use) and `rt_` (registration, short TTL). Only SHA-256 hashes are
+  stored. Refresh reuse revokes the device and all its tokens.
+- One-time codes: 6 digits derived by HMAC-SHA256 with a separate
+  `SG_OTP_PEPPER`, 5 minute expiry, 5 attempts, 5 sends per hour per identifier
+  and 10 sends per hour per IP. A consumed code cannot be replayed.
+- Key bundles: `PUT /v1/keys/{device_id}` decodes the published bundle and
+  verifies it with `sg_crypto::identity::verify_bundle` before any database
+  write, including the required post-quantum prekey. `GET /v1/keys/{username}`
+  returns active device bundles and atomically consumes one one-time prekey per
+  returned bundle; lookup is limited to 30 per minute per account.
+- Lookup handle: `POST /v1/accounts/lookup-handle` rotates the lowercase
+  lookup handle for the authenticated account; the old handle stops resolving.
+  Registration lock is stored as an Argon2id PHC hash and checked before code
+  consumption.
+- Message relay: `POST /v1/messages/{username}` accepts up to 500 envelopes of
+  at most 64 KiB each with class `message` or `call`, optional `ttl_s` of 1 to
+  30 days, and an optional `Idempotency-Key` (8 to 128 characters). Replays
+  with the same key and body return the stored response; a different body is a
+  409 conflict. Envelopes are appended to Redis Streams `q:{device_id}` with a
+  30 day `MINID` trim. Unknown device ids return in `missing_devices`; revoked
+  devices of the target account return in `stale_devices`. Sends are limited
+  to 120 per minute per account and 240 per minute per device.
+- WebSocket: `GET /ws` requires bearer auth, replays pending stream entries in
+  order as `{"id","device_id","ts","bytes"}` and accepts `{"ack":"<id>"}` to
+  delete delivered entries. Each connection uses a dedicated blocking reader.
+- Binary framing hook (PRF-11): 8-byte header magic `SGF1`, version 1, kind,
+  compression, flags, big-endian u16 count and u32 payload length, followed by
+  the payload (max 64 KiB). Compression algorithm 0 is none; Zstd is reserved
+  and currently rejected with `CompressionUnavailable`. The JSON WebSocket
+  form remains the active v1 transport.
+
 Dart bindings live in `apps/mobile/lib/platform/sg_crypto_bridge.dart`. Every
 call runs inside `dart:isolate` `Isolate.run`, never on the UI isolate, and
 converts a non-zero numeric code to `SgAppError(kind: SgErrorKind.ffi,

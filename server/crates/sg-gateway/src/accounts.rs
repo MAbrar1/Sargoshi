@@ -1,0 +1,981 @@
+//! @summary Auth, account, token, lookup-handle and verified key bundle endpoints (SG:ENG-18, SG:ENG-19).
+use std::collections::BTreeSet;
+
+use axum::Json;
+use axum::extract::{Path, State};
+use axum::http::StatusCode;
+use axum::http::request::Parts;
+use base64::Engine;
+use base64::engine::general_purpose::STANDARD;
+use serde::{Deserialize, Serialize};
+use sqlx::{Postgres, Row, Transaction};
+
+use sg_crypto::identity::verify_bundle;
+use sg_proto::bundle::{
+    BUNDLE_DH_KEY_LEN, BUNDLE_PQ_KEY_LEN, BUNDLE_SIGNATURE_LEN, IdentityPublicBundle,
+    OneTimePreKeyPublic, PqSignedPreKeyPublic, SignedPreKeyPublic, bundle_decode, bundle_encode,
+};
+
+use crate::GatewayState;
+use crate::error::ApiError;
+use crate::security::{
+    ACCESS_TOKEN_TTL_SECS, AuthConfig, ClientIp, OTP_TTL_MINUTES, REFRESH_TOKEN_TTL_DAYS,
+    REGISTRATION_TOKEN_TTL_MINUTES, authenticate, enforce_rate_limit, hex_encode, is_uuid,
+};
+
+const RESERVED_USERNAMES: &[&str] = &[
+    "admin",
+    "api",
+    "bot",
+    "channel",
+    "everyone",
+    "help",
+    "here",
+    "null",
+    "official",
+    "root",
+    "sargoshi",
+    "security",
+    "staff",
+    "support",
+    "system",
+    "undefined",
+    "www",
+];
+
+/// Request body for `POST /v1/auth/otp`.
+#[derive(Debug, Deserialize)]
+pub struct SendOtpRequest {
+    /// Email address or E.164 phone number.
+    pub identifier: String,
+}
+
+/// Request body for `POST /v1/auth/verify`.
+#[derive(Debug, Deserialize)]
+pub struct VerifyOtpRequest {
+    /// Email address or E.164 phone number.
+    pub identifier: String,
+    /// Six-digit code from the message.
+    pub code: String,
+    /// Optional device name carried by clients; validated but not stored here.
+    pub device_name: Option<String>,
+    /// Registration lock secret when the identifier is locked.
+    pub registration_lock_secret: Option<String>,
+}
+
+/// Response for `POST /v1/auth/verify`.
+#[derive(Debug, Serialize)]
+pub struct VerifyOtpResponse {
+    /// Short-lived token for `POST /v1/accounts`.
+    pub registration_token: String,
+    /// Lifetime in seconds.
+    pub expires_in: u64,
+}
+
+/// One-time prekey uploaded with a bundle.
+#[derive(Debug, Clone, Deserialize)]
+pub struct OneTimePreKeyUpload {
+    /// Client-chosen prekey id.
+    pub id: u32,
+    /// Base64 X25519 public key (32 bytes).
+    pub public_key: String,
+}
+
+/// Device object in `POST /v1/accounts`.
+#[derive(Debug, Deserialize)]
+pub struct DeviceUpload {
+    /// Human-readable device name.
+    pub name: String,
+    /// Base64 v1 `SGKB` bundle containing identity, signed and PQ prekeys.
+    pub upload_bundle: String,
+    /// Additional one-time prekeys beyond the optional one inside the bundle.
+    #[serde(default)]
+    pub one_time_prekeys: Vec<OneTimePreKeyUpload>,
+}
+
+/// Request body for `POST /v1/accounts`.
+#[derive(Debug, Deserialize)]
+pub struct RegisterRequest {
+    /// Token returned by `POST /v1/auth/verify`.
+    pub registration_token: String,
+    /// Unique lowercase lookup handle.
+    pub username: String,
+    /// Display name.
+    pub display_name: String,
+    /// First device with its key bundle.
+    pub device: DeviceUpload,
+}
+
+/// Device-bound tokens returned by registration, refresh or login.
+#[derive(Debug, Serialize)]
+pub struct TokenResponse {
+    /// Account UUID when returned at registration.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub account_id: Option<String>,
+    /// Device UUID when returned at registration.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub device_id: Option<String>,
+    /// Bearer token for API calls, valid for `access_expires_in` seconds.
+    pub access_token: String,
+    /// Rotating refresh token, valid for `refresh_expires_in` seconds.
+    pub refresh_token: String,
+    /// Access token lifetime in seconds.
+    pub access_expires_in: u64,
+    /// Refresh token lifetime in seconds.
+    pub refresh_expires_in: u64,
+}
+
+/// Request body for `POST /v1/auth/refresh`.
+#[derive(Debug, Deserialize)]
+pub struct RefreshRequest {
+    /// Current refresh token.
+    pub refresh_token: String,
+}
+
+/// Request body for rotating the account lookup handle.
+#[derive(Debug, Deserialize)]
+pub struct RotateHandleRequest {
+    /// New lowercase lookup handle.
+    pub lookup_handle: String,
+}
+
+/// Response with the current account lookup handle.
+#[derive(Debug, Serialize)]
+pub struct HandleResponse {
+    /// Current lookup handle.
+    pub lookup_handle: String,
+}
+
+/// Request body for setting a registration lock.
+#[derive(Debug, Deserialize)]
+pub struct RegistrationLockRequest {
+    /// Client registration lock secret (at least 6 characters).
+    pub secret: String,
+}
+
+/// Request body for `PUT /v1/keys/{device_id}`.
+#[derive(Debug, Deserialize)]
+pub struct KeyUploadRequest {
+    /// Base64 v1 `SGKB` bundle.
+    pub upload_bundle: String,
+    /// Additional one-time prekeys.
+    #[serde(default)]
+    pub one_time_prekeys: Vec<OneTimePreKeyUpload>,
+}
+
+/// Response for key upload.
+#[derive(Debug, Serialize)]
+pub struct KeyUploadResponse {
+    /// True when the verified bundle was stored.
+    pub stored: bool,
+    /// Remaining unconsumed one-time prekeys for the device.
+    pub one_time_prekeys: u64,
+}
+
+/// One device bundle returned by `GET /v1/keys/{username}`.
+#[derive(Debug, Serialize)]
+pub struct BundleEntry {
+    /// Device UUID.
+    pub device_id: String,
+    /// Base64 v1 `SGKB` bundle with at most one consumed OPK included.
+    pub upload_bundle: String,
+}
+
+/// Response for `GET /v1/keys/{username}`.
+#[derive(Debug, Serialize)]
+pub struct KeysResponse {
+    /// One verified bundle per active device.
+    pub bundles: Vec<BundleEntry>,
+}
+
+/// Response for `GET /v1/keys/count`.
+#[derive(Debug, Serialize)]
+pub struct CountResponse {
+    /// Unconsumed one-time prekey count.
+    pub one_time_prekeys: i64,
+}
+
+struct ParsedUpload {
+    bundle: IdentityPublicBundle,
+    one_time_prekeys: Vec<OneTimePreKeyPublic>,
+}
+
+/// `POST /v1/auth/otp`: sends a 6-digit code within identifier and IP limits.
+pub async fn send_otp(
+    State(state): State<GatewayState>,
+    ClientIp(ip): ClientIp,
+    Json(request): Json<SendOtpRequest>,
+) -> Result<(StatusCode, Json<serde_json::Value>), ApiError> {
+    let identifier = crate::otp::Identifier::parse(&request.identifier)?;
+    let id_hmac = state
+        .auth()
+        .otp_mac(b"otp-identifier-v1", identifier.as_str().as_bytes());
+    let id_key = format!("rl:otp:id:{}", hex_encode(&id_hmac));
+    enforce_rate_limit(&state, &id_key, 5, 3_600).await?;
+    let ip_text = ip.map_or_else(|| "unknown".to_owned(), |addr| addr.to_string());
+    let ip_hmac = state.auth().otp_mac(b"otp-ip-v1", ip_text.as_bytes());
+    let ip_key = format!("rl:otp:ip:{}", hex_encode(&ip_hmac));
+    enforce_rate_limit(&state, &ip_key, 10, 3_600).await?;
+
+    let code = generate_six_digit_code()?;
+    let mut code_input = Vec::with_capacity(32 + code.len());
+    code_input.extend_from_slice(&id_hmac);
+    code_input.extend_from_slice(code.as_bytes());
+    let code_hmac = state.auth().otp_mac(b"otp-code-v1", &code_input);
+
+    let challenge_id: String = sqlx::query_scalar(
+        "INSERT INTO otp_challenges (identifier_hmac, code_hmac, expires_at) \
+         VALUES ($1, $2, now() + make_interval(mins => $3)) RETURNING id::text",
+    )
+    .bind(id_hmac.as_slice())
+    .bind(code_hmac.as_slice())
+    .bind(OTP_TTL_MINUTES as i32)
+    .fetch_one(state.postgres().pool())
+    .await?;
+
+    if let Err(error) = state.otp_sender().send_code(&identifier, &code).await {
+        let _ = sqlx::query("DELETE FROM otp_challenges WHERE id = $1::uuid")
+            .bind(&challenge_id)
+            .execute(state.postgres().pool())
+            .await;
+        return Err(error.into());
+    }
+    Ok((
+        StatusCode::ACCEPTED,
+        Json(serde_json::json!({ "status": "accepted" })),
+    ))
+}
+
+/// `POST /v1/auth/verify`: consumes a code once and returns a registration token.
+pub async fn verify_otp(
+    State(state): State<GatewayState>,
+    Json(request): Json<VerifyOtpRequest>,
+) -> Result<Json<VerifyOtpResponse>, ApiError> {
+    let identifier = crate::otp::Identifier::parse(&request.identifier)?;
+    let id_hmac = state
+        .auth()
+        .otp_mac(b"otp-identifier-v1", identifier.as_str().as_bytes());
+    let id_key = format!("rl:otp:verify:{}", hex_encode(&id_hmac));
+    enforce_rate_limit(&state, &id_key, 20, 3_600).await?;
+    if let Some(name) = &request.device_name {
+        validate_display_name(name)?;
+    }
+    if request.code.len() != 6 || !request.code.bytes().all(|b| b.is_ascii_digit()) {
+        return Err(ApiError::Unauthorized);
+    }
+
+    let challenge = sqlx::query(
+        "SELECT id::text, code_hmac, attempts FROM otp_challenges \
+         WHERE identifier_hmac = $1 AND consumed_at IS NULL AND expires_at > now() \
+         ORDER BY created_at DESC LIMIT 1",
+    )
+    .bind(id_hmac.as_slice())
+    .fetch_optional(state.postgres().pool())
+    .await?;
+    let Some(challenge) = challenge else {
+        return Err(ApiError::Unauthorized);
+    };
+    let challenge_id: String = challenge.try_get("id")?;
+    let stored_code_hmac: Vec<u8> = challenge.try_get("code_hmac")?;
+    let attempts: i32 = challenge.try_get("attempts")?;
+    if attempts >= 5 {
+        return Err(ApiError::Unauthorized);
+    }
+
+    let mut code_input = Vec::with_capacity(32 + request.code.len());
+    code_input.extend_from_slice(&id_hmac);
+    code_input.extend_from_slice(request.code.as_bytes());
+    let expected = state.auth().otp_mac(b"otp-code-v1", &code_input);
+    let matched = AuthConfig::constant_time_eq(expected.as_slice(), stored_code_hmac.as_slice());
+
+    if !matched {
+        sqlx::query(
+            "UPDATE otp_challenges SET attempts = attempts + 1 \
+             WHERE id = $1::uuid AND attempts < 5 AND consumed_at IS NULL",
+        )
+        .bind(&challenge_id)
+        .execute(state.postgres().pool())
+        .await?;
+        return Err(ApiError::Unauthorized);
+    }
+
+    let lock_row = sqlx::query(
+        "SELECT a.registration_lock_hash FROM account_identifiers i \
+         JOIN accounts a ON a.id = i.account_id \
+         WHERE i.identifier_hmac = $1 AND a.deleted_at IS NULL",
+    )
+    .bind(id_hmac.as_slice())
+    .fetch_optional(state.postgres().pool())
+    .await?;
+    if let Some(row) = lock_row {
+        let lock_hash: Option<String> = row.try_get("registration_lock_hash")?;
+        if let Some(lock_hash) = lock_hash {
+            let provided = request
+                .registration_lock_secret
+                .as_deref()
+                .ok_or(ApiError::Unauthorized)?;
+            let lock_key = format!("rl:reglock:{}", hex_encode(&id_hmac));
+            enforce_rate_limit(&state, &lock_key, 5, 900).await?;
+            if !AuthConfig::verify_registration_lock(provided, &lock_hash) {
+                return Err(ApiError::Unauthorized);
+            }
+        }
+    }
+
+    let updated = sqlx::query(
+        "UPDATE otp_challenges SET attempts = attempts + 1, consumed_at = now() \
+         WHERE id = $1::uuid AND attempts < 5 AND consumed_at IS NULL AND expires_at > now()",
+    )
+    .bind(&challenge_id)
+    .execute(state.postgres().pool())
+    .await?;
+    if updated.rows_affected() != 1 {
+        return Err(ApiError::Unauthorized);
+    }
+
+    let token = AuthConfig::new_token("rt")?;
+    let token_hash = AuthConfig::hash_token(&token);
+    sqlx::query(
+        "INSERT INTO registration_tokens (token_hash, identifier_hmac, expires_at) \
+         VALUES ($1, $2, now() + make_interval(mins => $3))",
+    )
+    .bind(token_hash.as_slice())
+    .bind(id_hmac.as_slice())
+    .bind(REGISTRATION_TOKEN_TTL_MINUTES as i32)
+    .execute(state.postgres().pool())
+    .await?;
+
+    Ok(Json(VerifyOtpResponse {
+        registration_token: token,
+        expires_in: REGISTRATION_TOKEN_TTL_MINUTES * 60,
+    }))
+}
+
+/// `POST /v1/accounts`: creates an account, verifies and stores its first key
+/// bundle, and returns device-bound tokens.
+pub async fn register_account(
+    State(state): State<GatewayState>,
+    Json(request): Json<RegisterRequest>,
+) -> Result<(StatusCode, Json<TokenResponse>), ApiError> {
+    let username = validate_username(&request.username)?;
+    validate_display_name(&request.display_name)?;
+    validate_display_name(&request.device.name)?;
+    let upload = parse_upload(
+        &request.device.upload_bundle,
+        &request.device.one_time_prekeys,
+    )?;
+    let registration_hash = AuthConfig::hash_token(&request.registration_token);
+
+    let mut tx = state.postgres().pool().begin().await?;
+    let registration_row = sqlx::query(
+        "UPDATE registration_tokens SET consumed_at = now() \
+         WHERE token_hash = $1 AND consumed_at IS NULL AND expires_at > now() \
+         RETURNING identifier_hmac",
+    )
+    .bind(registration_hash.as_slice())
+    .fetch_optional(&mut *tx)
+    .await?;
+    let Some(registration_row) = registration_row else {
+        return Err(ApiError::Unauthorized);
+    };
+    let identifier_hmac: Vec<u8> = registration_row.try_get("identifier_hmac")?;
+
+    let account_result = sqlx::query_scalar::<_, String>(
+        "INSERT INTO accounts (username, display_name) VALUES (CAST($1 AS citext), $2) RETURNING id::text",
+    )
+    .bind(&username)
+    .bind(request.display_name.trim())
+    .fetch_one(&mut *tx)
+    .await;
+    let account_id = match account_result {
+        Ok(id) => id,
+        Err(error) if is_unique_violation(&error) => {
+            return Err(ApiError::Conflict("username_taken"));
+        }
+        Err(error) => return Err(error.into()),
+    };
+
+    let identifier_result = sqlx::query(
+        "INSERT INTO account_identifiers (account_id, identifier_hmac) VALUES ($1::uuid, $2)",
+    )
+    .bind(&account_id)
+    .bind(identifier_hmac.as_slice())
+    .execute(&mut *tx)
+    .await;
+    match identifier_result {
+        Ok(_) => {}
+        Err(error) if is_unique_violation(&error) => {
+            return Err(ApiError::Conflict("identifier_in_use"));
+        }
+        Err(error) => return Err(error.into()),
+    }
+
+    let device_id: String = sqlx::query_scalar(
+        "INSERT INTO devices (account_id, name) VALUES ($1::uuid, $2) RETURNING id::text",
+    )
+    .bind(&account_id)
+    .bind(request.device.name.trim())
+    .fetch_one(&mut *tx)
+    .await?;
+
+    store_verified_bundle(&mut tx, &device_id, &upload).await?;
+    let (access_token, refresh_token) = issue_tokens(&mut tx, &device_id).await?;
+    tx.commit().await?;
+
+    Ok((
+        StatusCode::CREATED,
+        Json(TokenResponse {
+            account_id: Some(account_id),
+            device_id: Some(device_id),
+            access_token,
+            refresh_token,
+            access_expires_in: ACCESS_TOKEN_TTL_SECS,
+            refresh_expires_in: REFRESH_TOKEN_TTL_DAYS * 86_400,
+        }),
+    ))
+}
+
+/// `POST /v1/auth/refresh`: rotates a refresh token; reuse revokes the device.
+pub async fn refresh_token(
+    State(state): State<GatewayState>,
+    Json(request): Json<RefreshRequest>,
+) -> Result<Json<TokenResponse>, ApiError> {
+    if request.refresh_token.len() > 256 || request.refresh_token.len() < 16 {
+        return Err(ApiError::Unauthorized);
+    }
+    let hash = AuthConfig::hash_token(&request.refresh_token);
+    let mut tx = state.postgres().pool().begin().await?;
+    let row = sqlx::query(
+        "SELECT rt.device_id::text, rt.rotated_at IS NOT NULL AS rotated, \
+                rt.revoked_at IS NOT NULL AS revoked, rt.expires_at <= now() AS expired, \
+                d.revoked_at IS NOT NULL AS device_revoked \
+         FROM refresh_tokens rt JOIN devices d ON d.id = rt.device_id \
+         WHERE rt.hash = $1 FOR UPDATE OF rt",
+    )
+    .bind(hash.as_slice())
+    .fetch_optional(&mut *tx)
+    .await?;
+    let Some(row) = row else {
+        return Err(ApiError::Unauthorized);
+    };
+    let device_id: String = row.try_get("device_id")?;
+    let rotated: bool = row.try_get("rotated")?;
+    let revoked: bool = row.try_get("revoked")?;
+    let expired: bool = row.try_get("expired")?;
+    let device_revoked: bool = row.try_get("device_revoked")?;
+    if revoked || expired || device_revoked {
+        return Err(ApiError::Unauthorized);
+    }
+    if rotated {
+        sqlx::query(
+            "UPDATE devices SET revoked_at = now() WHERE id = $1::uuid AND revoked_at IS NULL",
+        )
+        .bind(&device_id)
+        .execute(&mut *tx)
+        .await?;
+        sqlx::query(
+            "UPDATE refresh_tokens SET revoked_at = now() WHERE device_id = $1::uuid AND revoked_at IS NULL",
+        )
+        .bind(&device_id)
+        .execute(&mut *tx)
+        .await?;
+        sqlx::query(
+            "UPDATE access_tokens SET revoked_at = now() WHERE device_id = $1::uuid AND revoked_at IS NULL",
+        )
+        .bind(&device_id)
+        .execute(&mut *tx)
+        .await?;
+        let _ = state
+            .redis()
+            .append(&device_id, br#"{"type":"device_revoked"}"#)
+            .await;
+        tx.commit().await?;
+        return Err(ApiError::Unauthorized);
+    }
+
+    sqlx::query("UPDATE refresh_tokens SET rotated_at = now() WHERE hash = $1")
+        .bind(hash.as_slice())
+        .execute(&mut *tx)
+        .await?;
+    let (access_token, refresh_token) = issue_tokens(&mut tx, &device_id).await?;
+    tx.commit().await?;
+    Ok(Json(TokenResponse {
+        account_id: None,
+        device_id: None,
+        access_token,
+        refresh_token,
+        access_expires_in: ACCESS_TOKEN_TTL_SECS,
+        refresh_expires_in: REFRESH_TOKEN_TTL_DAYS * 86_400,
+    }))
+}
+
+/// `POST /v1/accounts/lookup-handle`: rotates the authenticated account's
+/// lookup handle. The old handle stops resolving immediately.
+pub async fn rotate_lookup_handle(
+    State(state): State<GatewayState>,
+    parts: Parts,
+    Json(request): Json<RotateHandleRequest>,
+) -> Result<Json<HandleResponse>, ApiError> {
+    let auth = authenticate(&state, &parts).await?;
+    let handle = validate_username(&request.lookup_handle)?;
+    enforce_rate_limit(
+        &state,
+        &format!(
+            "rl:handle:{}",
+            hex_encode(&AuthConfig::hash_token(&auth.account_id))
+        ),
+        10,
+        3_600,
+    )
+    .await?;
+    let result =
+        sqlx::query("UPDATE accounts SET username = CAST($1 AS citext) WHERE id = $2::uuid")
+            .bind(&handle)
+            .bind(&auth.account_id)
+            .execute(state.postgres().pool())
+            .await;
+    match result {
+        Ok(done) if done.rows_affected() == 1 => Ok(Json(HandleResponse {
+            lookup_handle: handle,
+        })),
+        Ok(_) => Err(ApiError::Unauthorized),
+        Err(error) if is_unique_violation(&error) => Err(ApiError::Conflict("handle_taken")),
+        Err(error) => Err(error.into()),
+    }
+}
+
+/// `PUT /v1/accounts/registration-lock`: sets an Argon2id registration lock.
+pub async fn set_registration_lock(
+    State(state): State<GatewayState>,
+    parts: Parts,
+    Json(request): Json<RegistrationLockRequest>,
+) -> Result<StatusCode, ApiError> {
+    let auth = authenticate(&state, &parts).await?;
+    enforce_rate_limit(
+        &state,
+        &format!(
+            "rl:reglock:set:{}",
+            hex_encode(&AuthConfig::hash_token(&auth.account_id))
+        ),
+        5,
+        3_600,
+    )
+    .await?;
+    let hash = AuthConfig::hash_registration_lock(&request.secret)?;
+    sqlx::query("UPDATE accounts SET registration_lock_hash = $1 WHERE id = $2::uuid")
+        .bind(&hash)
+        .bind(&auth.account_id)
+        .execute(state.postgres().pool())
+        .await?;
+    Ok(StatusCode::NO_CONTENT)
+}
+
+/// `DELETE /v1/accounts/registration-lock`: removes the account lock.
+pub async fn delete_registration_lock(
+    State(state): State<GatewayState>,
+    parts: Parts,
+) -> Result<StatusCode, ApiError> {
+    let auth = authenticate(&state, &parts).await?;
+    enforce_rate_limit(
+        &state,
+        &format!(
+            "rl:reglock:del:{}",
+            hex_encode(&AuthConfig::hash_token(&auth.account_id))
+        ),
+        5,
+        3_600,
+    )
+    .await?;
+    sqlx::query("UPDATE accounts SET registration_lock_hash = NULL WHERE id = $1::uuid")
+        .bind(&auth.account_id)
+        .execute(state.postgres().pool())
+        .await?;
+    Ok(StatusCode::NO_CONTENT)
+}
+
+/// `PUT /v1/keys/{device_id}`: verifies a key bundle with `sg-crypto` before
+/// storing it for an authenticated device.
+pub async fn upload_keys(
+    State(state): State<GatewayState>,
+    parts: Parts,
+    Path(device_id): Path<String>,
+    Json(request): Json<KeyUploadRequest>,
+) -> Result<Json<KeyUploadResponse>, ApiError> {
+    let auth = authenticate(&state, &parts).await?;
+    if !is_uuid(&device_id) || device_id != auth.device_id {
+        return Err(ApiError::Forbidden);
+    }
+    enforce_rate_limit(
+        &state,
+        &format!(
+            "rl:keys:put:{}",
+            hex_encode(&AuthConfig::hash_token(&device_id))
+        ),
+        30,
+        60,
+    )
+    .await?;
+    let upload = parse_upload(&request.upload_bundle, &request.one_time_prekeys)?;
+    let mut tx = state.postgres().pool().begin().await?;
+    let remaining = store_verified_bundle(&mut tx, &device_id, &upload).await?;
+    tx.commit().await?;
+    Ok(Json(KeyUploadResponse {
+        stored: true,
+        one_time_prekeys: remaining,
+    }))
+}
+
+/// `GET /v1/keys/:username`: returns one bundle per active device and consumes
+/// one one-time prekey per device.
+pub async fn fetch_keys(
+    State(state): State<GatewayState>,
+    parts: Parts,
+    Path(username): Path<String>,
+) -> Result<Json<KeysResponse>, ApiError> {
+    let auth = authenticate(&state, &parts).await?;
+    enforce_rate_limit(
+        &state,
+        &format!(
+            "rl:keys:get:{}",
+            hex_encode(&AuthConfig::hash_token(&auth.account_id))
+        ),
+        30,
+        60,
+    )
+    .await?;
+    let username = validate_username(&username)?;
+    let target = sqlx::query_scalar::<_, String>(
+        "SELECT id::text FROM accounts WHERE username = CAST($1 AS citext) AND deleted_at IS NULL",
+    )
+    .bind(&username)
+    .fetch_optional(state.postgres().pool())
+    .await?;
+    let Some(target_id) = target else {
+        return Err(ApiError::NotFound);
+    };
+    let devices: Vec<String> = sqlx::query_scalar(
+        "SELECT id::text FROM devices WHERE account_id = $1::uuid AND revoked_at IS NULL ORDER BY created_at, id",
+    )
+    .bind(&target_id)
+    .fetch_all(state.postgres().pool())
+    .await?;
+    if devices.is_empty() {
+        return Err(ApiError::NotFound);
+    }
+
+    let mut tx = state.postgres().pool().begin().await?;
+    let mut bundles = Vec::with_capacity(devices.len());
+    for device_id in devices {
+        let bundle = build_device_bundle(&mut tx, &device_id).await?;
+        verify_bundle(&bundle)?;
+        bundles.push(BundleEntry {
+            device_id,
+            upload_bundle: STANDARD.encode(bundle_encode(&bundle)),
+        });
+    }
+    tx.commit().await?;
+    Ok(Json(KeysResponse { bundles }))
+}
+
+/// `GET /v1/keys/count`: returns the authenticated device's remaining OPKs.
+pub async fn count_keys(
+    State(state): State<GatewayState>,
+    parts: Parts,
+) -> Result<Json<CountResponse>, ApiError> {
+    let auth = authenticate(&state, &parts).await?;
+    let count: i64 = sqlx::query_scalar(
+        "SELECT count(*)::bigint FROM one_time_prekeys WHERE device_id = $1::uuid AND consumed_at IS NULL",
+    )
+    .bind(&auth.device_id)
+    .fetch_one(state.postgres().pool())
+    .await?;
+    Ok(Json(CountResponse {
+        one_time_prekeys: count,
+    }))
+}
+
+fn parse_upload(
+    bundle_text: &str,
+    extra: &[OneTimePreKeyUpload],
+) -> Result<ParsedUpload, ApiError> {
+    if bundle_text.len() > 8_192 || extra.len() > 100 {
+        return Err(ApiError::BadRequest("bundle_too_large"));
+    }
+    let raw = STANDARD
+        .decode(bundle_text.trim())
+        .map_err(|_| ApiError::BadRequest("malformed_bundle"))?;
+    if raw.len() > 4_096 {
+        return Err(ApiError::BadRequest("bundle_too_large"));
+    }
+    let bundle = bundle_decode(&raw).map_err(ApiError::from)?;
+    let verified = verify_bundle(&bundle).map_err(ApiError::from)?;
+    if verified.pq_signed_prekey.is_none() {
+        return Err(ApiError::BadRequest("bundle_missing_pq_prekey"));
+    }
+    let mut one_time_prekeys = Vec::new();
+    let mut seen = BTreeSet::new();
+    if let Some(opk) = bundle.one_time_prekey {
+        if !seen.insert(opk.id) {
+            return Err(ApiError::BadRequest("duplicate_prekey_id"));
+        }
+        one_time_prekeys.push(opk);
+    }
+    for item in extra {
+        if !seen.insert(item.id) {
+            return Err(ApiError::BadRequest("duplicate_prekey_id"));
+        }
+        let decoded = STANDARD
+            .decode(item.public_key.trim())
+            .map_err(|_| ApiError::BadRequest("invalid_prekey"))?;
+        let key: [u8; BUNDLE_DH_KEY_LEN] = decoded
+            .try_into()
+            .map_err(|_| ApiError::BadRequest("invalid_prekey"))?;
+        one_time_prekeys.push(OneTimePreKeyPublic {
+            id: item.id,
+            public_key: key,
+        });
+    }
+    if one_time_prekeys.len() > 100 {
+        return Err(ApiError::BadRequest("too_many_prekeys"));
+    }
+    Ok(ParsedUpload {
+        bundle,
+        one_time_prekeys,
+    })
+}
+
+async fn store_verified_bundle(
+    tx: &mut Transaction<'_, Postgres>,
+    device_id: &str,
+    upload: &ParsedUpload,
+) -> Result<u64, ApiError> {
+    let bundle = &upload.bundle;
+    let signed = bundle.signed_prekey;
+    sqlx::query(
+        "INSERT INTO identity_keys (device_id, signing_pub, dh_pub, dh_sig) VALUES ($1::uuid, $2, $3, $4) \
+         ON CONFLICT (device_id) DO UPDATE SET signing_pub = EXCLUDED.signing_pub, \
+         dh_pub = EXCLUDED.dh_pub, dh_sig = EXCLUDED.dh_sig",
+    )
+    .bind(device_id)
+    .bind(bundle.signing_key.as_slice())
+    .bind(bundle.dh_key.as_slice())
+    .bind(bundle.dh_signature.as_slice())
+    .execute(&mut **tx)
+    .await?;
+
+    sqlx::query("DELETE FROM signed_prekeys WHERE device_id = $1::uuid")
+        .bind(device_id)
+        .execute(&mut **tx)
+        .await?;
+    sqlx::query(
+        "INSERT INTO signed_prekeys (device_id, id, pub, sig, created_at) \
+         VALUES ($1::uuid, $2, $3, $4, to_timestamp($5::double precision))",
+    )
+    .bind(device_id)
+    .bind(i32::try_from(signed.id).map_err(|_| ApiError::BadRequest("invalid_prekey_id"))?)
+    .bind(signed.public_key.as_slice())
+    .bind(signed.signature.as_slice())
+    .bind(signed.created_at as f64)
+    .execute(&mut **tx)
+    .await?;
+
+    sqlx::query("DELETE FROM pq_prekeys WHERE device_id = $1::uuid")
+        .bind(device_id)
+        .execute(&mut **tx)
+        .await?;
+    if let Some(pq) = &bundle.pq_signed_prekey {
+        sqlx::query(
+            "INSERT INTO pq_prekeys (device_id, id, ek, sig, last_resort) VALUES ($1::uuid, $2, $3, $4, false)",
+        )
+        .bind(device_id)
+        .bind(i32::try_from(pq.id).map_err(|_| ApiError::BadRequest("invalid_prekey_id"))?)
+        .bind(pq.encapsulation_key.as_slice())
+        .bind(pq.signature.as_slice())
+        .execute(&mut **tx)
+        .await?;
+    }
+
+    for opk in &upload.one_time_prekeys {
+        sqlx::query(
+            "INSERT INTO one_time_prekeys (device_id, id, pub) VALUES ($1::uuid, $2, $3) \
+             ON CONFLICT (device_id, id) DO NOTHING",
+        )
+        .bind(device_id)
+        .bind(i32::try_from(opk.id).map_err(|_| ApiError::BadRequest("invalid_prekey_id"))?)
+        .bind(opk.public_key.as_slice())
+        .execute(&mut **tx)
+        .await?;
+    }
+
+    let remaining: i64 = sqlx::query_scalar(
+        "SELECT count(*)::bigint FROM one_time_prekeys WHERE device_id = $1::uuid AND consumed_at IS NULL",
+    )
+    .bind(device_id)
+    .fetch_one(&mut **tx)
+    .await?;
+    Ok(u64::try_from(remaining).unwrap_or(0))
+}
+
+async fn issue_tokens(
+    tx: &mut Transaction<'_, Postgres>,
+    device_id: &str,
+) -> Result<(String, String), ApiError> {
+    let access_token = AuthConfig::new_token("at")?;
+    let access_hash = AuthConfig::hash_token(&access_token);
+    sqlx::query(
+        "INSERT INTO access_tokens (device_id, hash, expires_at) \
+         VALUES ($1::uuid, $2, now() + make_interval(secs => $3))",
+    )
+    .bind(device_id)
+    .bind(access_hash.as_slice())
+    .bind(ACCESS_TOKEN_TTL_SECS as i32)
+    .execute(&mut **tx)
+    .await?;
+    let refresh_token = AuthConfig::new_token("rf")?;
+    let refresh_hash = AuthConfig::hash_token(&refresh_token);
+    sqlx::query(
+        "INSERT INTO refresh_tokens (device_id, hash, expires_at) \
+         VALUES ($1::uuid, $2, now() + make_interval(days => $3))",
+    )
+    .bind(device_id)
+    .bind(refresh_hash.as_slice())
+    .bind(REFRESH_TOKEN_TTL_DAYS as i32)
+    .execute(&mut **tx)
+    .await?;
+    Ok((access_token, refresh_token))
+}
+
+async fn build_device_bundle(
+    tx: &mut Transaction<'_, Postgres>,
+    device_id: &str,
+) -> Result<IdentityPublicBundle, ApiError> {
+    let identity = sqlx::query(
+        "SELECT signing_pub, dh_pub, dh_sig FROM identity_keys WHERE device_id = $1::uuid",
+    )
+    .bind(device_id)
+    .fetch_optional(&mut **tx)
+    .await?
+    .ok_or(ApiError::NotFound)?;
+    let signing_key: [u8; 32] = bytes_to_array(identity.try_get("signing_pub")?)?;
+    let dh_key: [u8; 32] = bytes_to_array(identity.try_get("dh_pub")?)?;
+    let dh_signature: [u8; BUNDLE_SIGNATURE_LEN] = bytes_to_array(identity.try_get("dh_sig")?)?;
+
+    let spk = sqlx::query(
+        "SELECT id, pub, sig, EXTRACT(EPOCH FROM created_at)::bigint AS created FROM signed_prekeys \
+         WHERE device_id = $1::uuid ORDER BY id DESC LIMIT 1",
+    )
+    .bind(device_id)
+    .fetch_optional(&mut **tx)
+    .await?
+    .ok_or(ApiError::NotFound)?;
+    let spk_id = u32::try_from(spk.try_get::<i32, _>("id")?)
+        .map_err(|_| ApiError::BadRequest("invalid_prekey_id"))?;
+    let spk_pub: [u8; 32] = bytes_to_array(spk.try_get("pub")?)?;
+    let spk_sig: [u8; BUNDLE_SIGNATURE_LEN] = bytes_to_array(spk.try_get("sig")?)?;
+    let spk_created = u64::try_from(spk.try_get::<i64, _>("created")?).unwrap_or(0);
+
+    let pq = sqlx::query(
+        "SELECT id, ek, sig FROM pq_prekeys WHERE device_id = $1::uuid ORDER BY id DESC LIMIT 1",
+    )
+    .bind(device_id)
+    .fetch_optional(&mut **tx)
+    .await?
+    .ok_or(ApiError::NotFound)?;
+    let pq_id = u32::try_from(pq.try_get::<i32, _>("id")?)
+        .map_err(|_| ApiError::BadRequest("invalid_prekey_id"))?;
+    let pq_ek: [u8; BUNDLE_PQ_KEY_LEN] = bytes_to_array(pq.try_get("ek")?)?;
+    let pq_sig: [u8; BUNDLE_SIGNATURE_LEN] = bytes_to_array(pq.try_get("sig")?)?;
+
+    let opk = sqlx::query(
+        "SELECT id, pub FROM one_time_prekeys WHERE device_id = $1::uuid AND consumed_at IS NULL \
+         ORDER BY id LIMIT 1 FOR UPDATE",
+    )
+    .bind(device_id)
+    .fetch_optional(&mut **tx)
+    .await?;
+    let one_time_prekey = if let Some(opk) = opk {
+        let opk_id = u32::try_from(opk.try_get::<i32, _>("id")?)
+            .map_err(|_| ApiError::BadRequest("invalid_prekey_id"))?;
+        let opk_pub: [u8; 32] = bytes_to_array(opk.try_get("pub")?)?;
+        sqlx::query(
+            "UPDATE one_time_prekeys SET consumed_at = now() WHERE device_id = $1::uuid AND id = $2",
+        )
+        .bind(device_id)
+        .bind(i32::try_from(opk_id).unwrap_or(0))
+        .execute(&mut **tx)
+        .await?;
+        Some(OneTimePreKeyPublic {
+            id: opk_id,
+            public_key: opk_pub,
+        })
+    } else {
+        None
+    };
+
+    Ok(IdentityPublicBundle {
+        signing_key,
+        dh_key,
+        dh_signature,
+        signed_prekey: SignedPreKeyPublic {
+            id: spk_id,
+            public_key: spk_pub,
+            created_at: spk_created,
+            signature: spk_sig,
+        },
+        pq_signed_prekey: Some(PqSignedPreKeyPublic {
+            id: pq_id,
+            encapsulation_key: pq_ek,
+            signature: pq_sig,
+        }),
+        one_time_prekey,
+    })
+}
+
+fn bytes_to_array<const N: usize>(bytes: Vec<u8>) -> Result<[u8; N], ApiError> {
+    bytes
+        .try_into()
+        .map_err(|_| ApiError::BadRequest("malformed_stored_key"))
+}
+
+fn validate_username(raw: &str) -> Result<String, ApiError> {
+    let username = raw.trim();
+    if !(3..=32).contains(&username.len()) {
+        return Err(ApiError::BadRequest("invalid_lookup_handle"));
+    }
+    let mut bytes = username.bytes();
+    let Some(first) = bytes.next() else {
+        return Err(ApiError::BadRequest("invalid_lookup_handle"));
+    };
+    if !first.is_ascii_lowercase()
+        || !username
+            .bytes()
+            .all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'_')
+    {
+        return Err(ApiError::BadRequest("invalid_lookup_handle"));
+    }
+    if RESERVED_USERNAMES.contains(&username) {
+        return Err(ApiError::BadRequest("reserved_lookup_handle"));
+    }
+    Ok(username.to_owned())
+}
+
+fn validate_display_name(raw: &str) -> Result<(), ApiError> {
+    let trimmed = raw.trim();
+    if trimmed.is_empty() || trimmed.len() > 80 || trimmed.chars().any(|ch| ch.is_control()) {
+        return Err(ApiError::BadRequest("invalid_display_name"));
+    }
+    Ok(())
+}
+
+fn generate_six_digit_code() -> Result<String, ApiError> {
+    let mut bytes = [0_u8; 4];
+    getrandom::fill(&mut bytes).map_err(|_| ApiError::Internal)?;
+    let value = u32::from_be_bytes(bytes) % 1_000_000;
+    Ok(format!("{value:06}"))
+}
+
+fn is_unique_violation(error: &sqlx::Error) -> bool {
+    error
+        .as_database_error()
+        .is_some_and(|db| db.is_unique_violation())
+}

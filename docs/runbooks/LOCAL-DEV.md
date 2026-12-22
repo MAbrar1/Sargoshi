@@ -210,12 +210,18 @@ export SG_TEST_S3_ACCESS_KEY=sargoshi
 export SG_TEST_S3_SECRET_KEY=<s3-password>
 export SG_TEST_S3_REGION=us-east-1
 export SG_TEST_S3_BUCKET=sargoshi-test
+export SG_TEST_SMTP_URL=smtp://127.0.0.1:1025
+export SG_TEST_MAILPIT_URL=http://127.0.0.1:8025
 cargo test --workspace --locked
 ```
 
-Without `SG_TEST_*` the integration tests print a skip message and pass; with it they run against real Postgres, Redis and object storage. The ignored benchmark runs with `cargo test --release -p sg-gateway --test health_bench_test -- --ignored --nocapture`. The gateway binary uses `SG_GATEWAY_ADDR` (default `127.0.0.1:8080`) and serves `GET /health`; `StoreConfig::from_env` reads `DATABASE_URL`, `REDIS_URL` and `S3_*` variables.
+Without `SG_TEST_*` the integration tests print a skip message and pass; with it they run against real Postgres, Redis, object storage and Mailpit. The ignored release benchmarks run with `cargo test --release -p sg-gateway --test health_bench_test -- --ignored --nocapture` and `cargo test --release -p sg-gateway --test gateway_read_bench_test -- --ignored --nocapture`.
 
-This VM has no Docker daemon, so the compose stack was not started here. Local evidence used native PostgreSQL 16.15, Redis 7.0.15, MinIO RELEASE.2025-09-07 and Mailpit binaries under `/tmp/sg-tools`; the compose startup is checked in GitHub Actions (`Start local services` and `Rust tests against real compose services` steps).
+The gateway binary uses `SG_GATEWAY_ADDR` (default `127.0.0.1:8080`), reads `DATABASE_URL`, `REDIS_URL` and `S3_*` through `StoreConfig::from_env`, and requires `SG_AUTH_HMAC_SECRET` and `SG_OTP_PEPPER` (each at least 32 characters). OTP delivery uses `SG_SMTP_URL` (`smtp://host:port` for plain SMTP such as local Mailpit, or `smtps://host:port` for implicit TLS), `SG_SMTP_FROM`, optional `SG_SMTP_USERNAME`/`SG_SMTP_PASSWORD`, and the generic HTTP SMS adapter `SG_SMS_URL`/`SG_SMS_TOKEN` (D-57). Never log these values or commit them. Real SMTP/SMS provider credentials are owner blockers in `BLOCKERS.md`.
+
+Routes in P03-S02 to P03-S04: `POST /v1/auth/otp`, `POST /v1/auth/verify`, `POST /v1/auth/refresh`, `POST /v1/accounts`, `POST /v1/accounts/lookup-handle`, `PUT`/`DELETE /v1/accounts/registration-lock`, `GET /v1/keys/count`, `GET`/`PUT /v1/keys/{target}` (`GET` takes a username, `PUT` takes a device id), `POST /v1/messages/{username}` and `GET /ws` (bearer auth; JSON frames with `ack`). The protocol summary and PRF-11 binary framing hook are in `docs/architecture/PROTOCOL.md` section 12.
+
+This VM has no Docker daemon, so the compose stack was not started here. Local evidence used native PostgreSQL 16.15, Redis 7.0.15, MinIO RELEASE.2025-09-07 and Mailpit v1.34.1 binaries under `/tmp/sg-tools`; the compose startup and Mailpit test service are checked in GitHub Actions (`Start local services`, `Rust tests against real compose services` steps).
 
 ## The gate
 - `node tools/gate.mjs` project checks (tree, reality, registry, generators)

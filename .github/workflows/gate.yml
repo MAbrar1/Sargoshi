@@ -52,6 +52,8 @@ jobs:
           SG_TEST_S3_SECRET_KEY: ci-s3-password
           SG_TEST_S3_REGION: us-east-1
           SG_TEST_S3_BUCKET: sargoshi-test
+          SG_TEST_SMTP_URL: smtp://127.0.0.1:1025
+          SG_TEST_MAILPIT_URL: http://127.0.0.1:8025
         run: cargo test --workspace --locked
       - name: Stop local services
         if: always()

@@ -125,7 +125,7 @@ async fn migration_case(admin_url: &str) -> Result<(), Box<dyn Error>> {
             sqlx::query_scalar("SELECT count(*)::bigint FROM _sqlx_migrations")
                 .fetch_one(store.pool())
                 .await?;
-        assert_eq!(applied_before, 1, "one migration row expected");
+        assert_eq!(applied_before, 2, "two migration rows expected");
         store.migrate().await?;
         let applied_after: i64 =
             sqlx::query_scalar("SELECT count(*)::bigint FROM _sqlx_migrations")

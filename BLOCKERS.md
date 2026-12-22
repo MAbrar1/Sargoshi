@@ -7,7 +7,8 @@ Every row marked DONE_NEEDS_CREDENTIALS or EXTERNAL_BLOCKED must have its id on 
 | Cryptographer review before launch of docs/architecture/PROTOCOL.md, THREAT_MODEL.md, PQ-RATCHET.md and AUDIT-PREP.md (include: bundle SPK/PQSPK ids and created_at are not signed, OPKs are unsigned; ml-kem 0.3.4 has no independent audit; header-encryption extension; safety-number account id; Vault wrap/index labels; P02-S07 C ABI/state blobs and Dart heap copies) | Owner / external expert | public launch (R-01) | open |
 | Native Urdu reviewer for all Urdu copy, Roman Urdu converter, scam packs | Owner | public launch | open |
 | Firebase project and FCM server credentials | Owner | push delivery in production | open |
-| SMS provider account for one-time codes | Owner | production sign-up | open |
+| SMS provider account and credentials for one-time codes (`SG_SMS_URL`, `SG_SMS_TOKEN`; generic HTTP adapter is built and tested only against test doubles) | Owner | production sign-up | open |
+| Production SMTP relay credentials and sender domain for one-time code email (`SG_SMTP_URL`, `SG_SMTP_FROM`, optional `SG_SMTP_USERNAME`/`SG_SMTP_PASSWORD`; local tests use Mailpit) | Owner | production sign-up | open |
 | Google Play developer account, signing keys, Data safety form, CSAE standards page | Owner | release | open |
 | Offline release key for the direct APK channel | Owner | release | open |
 | LiveKit / TURN deployment and TLS domain | Owner | calls in production | open |

@@ -4,8 +4,12 @@ use std::error::Error;
 use axum::body::Body;
 use axum::http::{Request, StatusCode};
 use http_body_util::BodyExt;
-use sg_gateway::{GatewayState, HealthResponse, HealthServices, build_router};
+use sg_gateway::{
+    AuthConfig, ConfiguredOtpSender, GatewayState, HealthResponse, HealthServices, OtpConfig,
+    build_router,
+};
 use sg_store::{S3Config, StoreConfig};
+use std::sync::Arc;
 use tower::ServiceExt;
 
 #[test]
@@ -41,7 +45,10 @@ fn test_config() -> Option<StoreConfig> {
 }
 
 async fn health_case(config: &StoreConfig) -> Result<(), Box<dyn Error>> {
-    let state = GatewayState::connect(config).await?;
+    let auth = AuthConfig::new([7_u8; 32], [9_u8; 32]);
+    let otp_config = OtpConfig::new("smtp://127.0.0.1:1025", "noreply@sargoshi.test", None, None);
+    let sender = ConfiguredOtpSender::new(&otp_config).map_err(|_| "otp sender config failed")?;
+    let state = GatewayState::connect(config, auth, Arc::new(sender)).await?;
     let router = build_router(state);
     let response = router
         .clone()
