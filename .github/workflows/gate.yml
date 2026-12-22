@@ -70,7 +70,7 @@ jobs:
           actual="$(docker image inspect --format '{{.Config.User}}' sargoshi-gateway:ci)"
           echo "image user: $actual"
           test "$actual" = "10001:10001"
-      - name: Verify gateway runs as non-root user
+      - name: Verify gateway starts with real services
         env:
           DATABASE_URL: postgres://sargoshi:ci-postgres-password@127.0.0.1:5432/sargoshi
           REDIS_URL: redis://:ci-redis-password@127.0.0.1:6379
@@ -88,14 +88,12 @@ jobs:
         run: |
           set -euo pipefail
           timeout 10 ./target/debug/sg-gateway >/tmp/gw.log 2>&1 || true
-          echo "--- gateway log (first 30 lines) ---"
-          head -30 /tmp/gw.log 2>/dev/null || true
-          echo "--- end log ---"
           # Verify the gateway started successfully (log contains "listening")
           if grep -q "gateway listening" /tmp/gw.log 2>/dev/null; then
-            echo "RESULT: gateway started successfully"
+            echo "gateway started successfully with real services"
           else
-            echo "RESULT: gateway did NOT start - see log above"
+            echo "gateway did NOT start"
+            cat /tmp/gw.log 2>/dev/null || true
             exit 1
           fi
       - name: Check runtime uid
