@@ -84,7 +84,7 @@ jobs:
           SG_OTP_PEPPER: ci-otp-pepper-for-container-check-0001
           SG_SMTP_URL: smtp://127.0.0.1:1025
           SG_SMTP_FROM: noreply@sargoshi.test
-          SG_GATEWAY_ADDR: 127.0.0.1:18080
+          SG_GATEWAY_ADDR: 0.0.0.0:18080
         run: |
           set -euo pipefail
           docker rm -f sg-gateway-ro >/dev/null 2>&1 || true
