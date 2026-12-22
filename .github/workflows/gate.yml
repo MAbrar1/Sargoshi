@@ -93,6 +93,13 @@ jobs:
             -e S3_SECRET_KEY -e S3_BUCKET -e S3_ALLOW_HTTP \
             -e SG_AUTH_HMAC_SECRET -e SG_OTP_PEPPER -e SG_SMTP_URL -e SG_SMTP_FROM \
             -e SG_GATEWAY_ADDR sargoshi-gateway:ci
+      - name: Check container status after start
+        run: |
+          set -euo pipefail
+          sleep 2
+          echo "status: $(docker inspect --format '{{.State.Status}}' sg-gateway-ro)"
+          echo "exit code: $(docker inspect --format '{{.State.ExitCode}}' sg-gateway-ro)"
+          docker logs sg-gateway-ro 2>&1 | head -40 || true
       - name: Check gateway health in container
         run: |
           set -euo pipefail
