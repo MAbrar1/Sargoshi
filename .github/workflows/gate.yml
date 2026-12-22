@@ -89,6 +89,9 @@ jobs:
             if curl -fsS http://127.0.0.1:18080/health >/dev/null 2>&1; then healthy=1; break; fi
             sleep 1
           done
+          echo "--- container logs ---"
+          docker logs sg-gateway-ro 2>&1 | tail -40 || true
+          echo "--- end logs ---"
           test "$healthy" = "1"
           echo "container state: $(docker inspect --format '{{.State.Status}}' sg-gateway-ro)"
           test "$(docker inspect --format '{{.State.Status}}' sg-gateway-ro)" = "running"
