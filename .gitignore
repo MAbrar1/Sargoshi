@@ -6,6 +6,7 @@ build/
 perf/traces/
 test/**/failures/
 target/
+infra/docker/sg-gateway
 node_modules/
 *.apk
 *.aab

@@ -1,4 +1,4 @@
-//! @summary Auth, account, token, lookup-handle and verified key bundle endpoints (SG:ENG-18, SG:ENG-19).
+//! @summary Auth, account, token, lookup-handle and verified key bundle endpoints with redacted DTOs and rate limits (SG:ENG-18, SG:ENG-19, SG:ENG-21).
 use std::collections::BTreeSet;
 
 use axum::Json;
@@ -20,7 +20,8 @@ use crate::GatewayState;
 use crate::error::ApiError;
 use crate::security::{
     ACCESS_TOKEN_TTL_SECS, AuthConfig, ClientIp, OTP_TTL_MINUTES, REFRESH_TOKEN_TTL_DAYS,
-    REGISTRATION_TOKEN_TTL_MINUTES, authenticate, enforce_rate_limit, hex_encode, is_uuid,
+    REGISTRATION_TOKEN_TTL_MINUTES, SecretString, authenticate, enforce_rate_limit, hex_encode,
+    is_uuid,
 };
 
 const RESERVED_USERNAMES: &[&str] = &[
@@ -44,36 +45,36 @@ const RESERVED_USERNAMES: &[&str] = &[
 ];
 
 /// Request body for `POST /v1/auth/otp`.
-#[derive(Debug, Deserialize)]
+#[derive(Deserialize)]
 pub struct SendOtpRequest {
     /// Email address or E.164 phone number.
     pub identifier: String,
 }
 
 /// Request body for `POST /v1/auth/verify`.
-#[derive(Debug, Deserialize)]
+#[derive(Deserialize)]
 pub struct VerifyOtpRequest {
     /// Email address or E.164 phone number.
     pub identifier: String,
     /// Six-digit code from the message.
-    pub code: String,
+    pub code: SecretString,
     /// Optional device name carried by clients; validated but not stored here.
     pub device_name: Option<String>,
     /// Registration lock secret when the identifier is locked.
-    pub registration_lock_secret: Option<String>,
+    pub registration_lock_secret: Option<SecretString>,
 }
 
 /// Response for `POST /v1/auth/verify`.
-#[derive(Debug, Serialize)]
+#[derive(Serialize)]
 pub struct VerifyOtpResponse {
     /// Short-lived token for `POST /v1/accounts`.
-    pub registration_token: String,
+    pub registration_token: SecretString,
     /// Lifetime in seconds.
     pub expires_in: u64,
 }
 
 /// One-time prekey uploaded with a bundle.
-#[derive(Debug, Clone, Deserialize)]
+#[derive(Clone, Deserialize)]
 pub struct OneTimePreKeyUpload {
     /// Client-chosen prekey id.
     pub id: u32,
@@ -82,7 +83,7 @@ pub struct OneTimePreKeyUpload {
 }
 
 /// Device object in `POST /v1/accounts`.
-#[derive(Debug, Deserialize)]
+#[derive(Deserialize)]
 pub struct DeviceUpload {
     /// Human-readable device name.
     pub name: String,
@@ -94,10 +95,10 @@ pub struct DeviceUpload {
 }
 
 /// Request body for `POST /v1/accounts`.
-#[derive(Debug, Deserialize)]
+#[derive(Deserialize)]
 pub struct RegisterRequest {
     /// Token returned by `POST /v1/auth/verify`.
-    pub registration_token: String,
+    pub registration_token: SecretString,
     /// Unique lowercase lookup handle.
     pub username: String,
     /// Display name.
@@ -107,7 +108,7 @@ pub struct RegisterRequest {
 }
 
 /// Device-bound tokens returned by registration, refresh or login.
-#[derive(Debug, Serialize)]
+#[derive(Serialize)]
 pub struct TokenResponse {
     /// Account UUID when returned at registration.
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -116,9 +117,9 @@ pub struct TokenResponse {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub device_id: Option<String>,
     /// Bearer token for API calls, valid for `access_expires_in` seconds.
-    pub access_token: String,
+    pub access_token: SecretString,
     /// Rotating refresh token, valid for `refresh_expires_in` seconds.
-    pub refresh_token: String,
+    pub refresh_token: SecretString,
     /// Access token lifetime in seconds.
     pub access_expires_in: u64,
     /// Refresh token lifetime in seconds.
@@ -126,35 +127,35 @@ pub struct TokenResponse {
 }
 
 /// Request body for `POST /v1/auth/refresh`.
-#[derive(Debug, Deserialize)]
+#[derive(Deserialize)]
 pub struct RefreshRequest {
     /// Current refresh token.
-    pub refresh_token: String,
+    pub refresh_token: SecretString,
 }
 
 /// Request body for rotating the account lookup handle.
-#[derive(Debug, Deserialize)]
+#[derive(Deserialize)]
 pub struct RotateHandleRequest {
     /// New lowercase lookup handle.
     pub lookup_handle: String,
 }
 
 /// Response with the current account lookup handle.
-#[derive(Debug, Serialize)]
+#[derive(Serialize)]
 pub struct HandleResponse {
     /// Current lookup handle.
     pub lookup_handle: String,
 }
 
 /// Request body for setting a registration lock.
-#[derive(Debug, Deserialize)]
+#[derive(Deserialize)]
 pub struct RegistrationLockRequest {
     /// Client registration lock secret (at least 6 characters).
-    pub secret: String,
+    pub secret: SecretString,
 }
 
 /// Request body for `PUT /v1/keys/{device_id}`.
-#[derive(Debug, Deserialize)]
+#[derive(Deserialize)]
 pub struct KeyUploadRequest {
     /// Base64 v1 `SGKB` bundle.
     pub upload_bundle: String,
@@ -164,7 +165,7 @@ pub struct KeyUploadRequest {
 }
 
 /// Response for key upload.
-#[derive(Debug, Serialize)]
+#[derive(Serialize)]
 pub struct KeyUploadResponse {
     /// True when the verified bundle was stored.
     pub stored: bool,
@@ -173,7 +174,7 @@ pub struct KeyUploadResponse {
 }
 
 /// One device bundle returned by `GET /v1/keys/{username}`.
-#[derive(Debug, Serialize)]
+#[derive(Serialize)]
 pub struct BundleEntry {
     /// Device UUID.
     pub device_id: String,
@@ -182,14 +183,14 @@ pub struct BundleEntry {
 }
 
 /// Response for `GET /v1/keys/{username}`.
-#[derive(Debug, Serialize)]
+#[derive(Serialize)]
 pub struct KeysResponse {
     /// One verified bundle per active device.
     pub bundles: Vec<BundleEntry>,
 }
 
 /// Response for `GET /v1/keys/count`.
-#[derive(Debug, Serialize)]
+#[derive(Serialize)]
 pub struct CountResponse {
     /// Unconsumed one-time prekey count.
     pub one_time_prekeys: i64,
@@ -260,7 +261,8 @@ pub async fn verify_otp(
     if let Some(name) = &request.device_name {
         validate_display_name(name)?;
     }
-    if request.code.len() != 6 || !request.code.bytes().all(|b| b.is_ascii_digit()) {
+    let code = request.code.expose();
+    if code.len() != 6 || !code.bytes().all(|b| b.is_ascii_digit()) {
         return Err(ApiError::Unauthorized);
     }
 
@@ -282,9 +284,9 @@ pub async fn verify_otp(
         return Err(ApiError::Unauthorized);
     }
 
-    let mut code_input = Vec::with_capacity(32 + request.code.len());
+    let mut code_input = Vec::with_capacity(32 + code.len());
     code_input.extend_from_slice(&id_hmac);
-    code_input.extend_from_slice(request.code.as_bytes());
+    code_input.extend_from_slice(code.as_bytes());
     let expected = state.auth().otp_mac(b"otp-code-v1", &code_input);
     let matched = AuthConfig::constant_time_eq(expected.as_slice(), stored_code_hmac.as_slice());
 
@@ -312,7 +314,8 @@ pub async fn verify_otp(
         if let Some(lock_hash) = lock_hash {
             let provided = request
                 .registration_lock_secret
-                .as_deref()
+                .as_ref()
+                .map(SecretString::expose)
                 .ok_or(ApiError::Unauthorized)?;
             let lock_key = format!("rl:reglock:{}", hex_encode(&id_hmac));
             enforce_rate_limit(&state, &lock_key, 5, 900).await?;
@@ -346,7 +349,7 @@ pub async fn verify_otp(
     .await?;
 
     Ok(Json(VerifyOtpResponse {
-        registration_token: token,
+        registration_token: SecretString::new(token),
         expires_in: REGISTRATION_TOKEN_TTL_MINUTES * 60,
     }))
 }
@@ -357,6 +360,17 @@ pub async fn register_account(
     State(state): State<GatewayState>,
     Json(request): Json<RegisterRequest>,
 ) -> Result<(StatusCode, Json<TokenResponse>), ApiError> {
+    let registration_token = request.registration_token.expose();
+    enforce_rate_limit(
+        &state,
+        &format!(
+            "rl:register:{}",
+            hex_encode(&AuthConfig::hash_token(registration_token))
+        ),
+        30,
+        60,
+    )
+    .await?;
     let username = validate_username(&request.username)?;
     validate_display_name(&request.display_name)?;
     validate_display_name(&request.device.name)?;
@@ -364,7 +378,7 @@ pub async fn register_account(
         &request.device.upload_bundle,
         &request.device.one_time_prekeys,
     )?;
-    let registration_hash = AuthConfig::hash_token(&request.registration_token);
+    let registration_hash = AuthConfig::hash_token(registration_token);
 
     let mut tx = state.postgres().pool().begin().await?;
     let registration_row = sqlx::query(
@@ -427,8 +441,8 @@ pub async fn register_account(
         Json(TokenResponse {
             account_id: Some(account_id),
             device_id: Some(device_id),
-            access_token,
-            refresh_token,
+            access_token: SecretString::new(access_token),
+            refresh_token: SecretString::new(refresh_token),
             access_expires_in: ACCESS_TOKEN_TTL_SECS,
             refresh_expires_in: REFRESH_TOKEN_TTL_DAYS * 86_400,
         }),
@@ -440,10 +454,12 @@ pub async fn refresh_token(
     State(state): State<GatewayState>,
     Json(request): Json<RefreshRequest>,
 ) -> Result<Json<TokenResponse>, ApiError> {
-    if request.refresh_token.len() > 256 || request.refresh_token.len() < 16 {
+    let refresh_token = request.refresh_token.expose();
+    if refresh_token.len() > 256 || refresh_token.len() < 16 {
         return Err(ApiError::Unauthorized);
     }
-    let hash = AuthConfig::hash_token(&request.refresh_token);
+    let hash = AuthConfig::hash_token(refresh_token);
+    enforce_rate_limit(&state, &format!("rl:refresh:{}", hex_encode(&hash)), 60, 60).await?;
     let mut tx = state.postgres().pool().begin().await?;
     let row = sqlx::query(
         "SELECT rt.device_id::text, rt.rotated_at IS NOT NULL AS rotated, \
@@ -502,8 +518,8 @@ pub async fn refresh_token(
     Ok(Json(TokenResponse {
         account_id: None,
         device_id: None,
-        access_token,
-        refresh_token,
+        access_token: SecretString::new(access_token),
+        refresh_token: SecretString::new(refresh_token),
         access_expires_in: ACCESS_TOKEN_TTL_SECS,
         refresh_expires_in: REFRESH_TOKEN_TTL_DAYS * 86_400,
     }))
@@ -561,7 +577,7 @@ pub async fn set_registration_lock(
         3_600,
     )
     .await?;
-    let hash = AuthConfig::hash_registration_lock(&request.secret)?;
+    let hash = AuthConfig::hash_registration_lock(request.secret.expose())?;
     sqlx::query("UPDATE accounts SET registration_lock_hash = $1 WHERE id = $2::uuid")
         .bind(&hash)
         .bind(&auth.account_id)

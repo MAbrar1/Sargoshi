@@ -1,4 +1,4 @@
-//! @summary Redis Streams per-device queue, blocking reader and atomic rate limit counters (SG:ENG-17, SG:ENG-18, SG:ENG-20).
+//! @summary Redis Streams per-device queue, blocking reader and atomic rate limit counters plus token buckets (SG:ENG-17, SG:ENG-18, SG:ENG-20, SG:ENG-21).
 use std::fmt;
 
 use redis::aio::{ConnectionManager, MultiplexedConnection};
@@ -33,6 +33,17 @@ pub struct RateLimitHit {
     /// Number of requests counted in the current window.
     pub count: u64,
     /// Seconds until the current window expires.
+    pub retry_after_secs: u64,
+}
+
+/// Result of one token-bucket request.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct TokenBucketHit {
+    /// True when a token was available and consumed.
+    pub allowed: bool,
+    /// Whole tokens left after the request.
+    pub remaining: u64,
+    /// Seconds until the next token is expected when rejected.
     pub retry_after_secs: u64,
 }
 
@@ -244,6 +255,68 @@ impl RedisQueues {
         Ok(RateLimitHit {
             allowed: count <= limit,
             count,
+            retry_after_secs,
+        })
+    }
+
+    /// Consumes one token from a token bucket stored in Redis and returns
+    /// whether the request is allowed. Refill and consumption happen in one
+    /// Lua script using the Redis server clock.
+    pub async fn check_token_bucket(
+        &self,
+        key: &str,
+        capacity: f64,
+        refill_per_sec: f64,
+    ) -> Result<TokenBucketHit, StoreError> {
+        validate_rate_key(key)?;
+        if !capacity.is_finite()
+            || !refill_per_sec.is_finite()
+            || capacity < 1.0
+            || capacity > 1_000_000.0
+            || refill_per_sec <= 0.0
+            || refill_per_sec > 1_000_000.0
+        {
+            return Err(StoreError::InvalidData("invalid token bucket parameters"));
+        }
+        let ttl_ms = ((capacity / refill_per_sec) * 1_000.0)
+            .ceil()
+            .clamp(1_000.0, 86_400_000.0) as u64;
+        static SCRIPT: &str = "local now = redis.call('TIME') \
+            local now_ms = now[1] * 1000 + math.floor(now[2] / 1000) \
+            local data = redis.call('HMGET', KEYS[1], 'tokens', 'ts') \
+            local capacity = tonumber(ARGV[1]) \
+            local refill = tonumber(ARGV[2]) \
+            local cost = tonumber(ARGV[3]) \
+            local tokens = tonumber(data[1]) \
+            local ts = tonumber(data[2]) \
+            if tokens == nil or ts == nil then tokens = capacity; ts = now_ms end \
+            local elapsed = now_ms - ts \
+            if elapsed < 0 then elapsed = 0 end \
+            tokens = math.min(capacity, tokens + (elapsed / 1000.0) * refill) \
+            local allowed = 0 \
+            if tokens >= cost then tokens = tokens - cost; allowed = 1 end \
+            redis.call('HSET', KEYS[1], 'tokens', tostring(tokens), 'ts', now_ms) \
+            redis.call('PEXPIRE', KEYS[1], ARGV[4]) \
+            local retry_ms = 0 \
+            if allowed == 0 then retry_ms = math.ceil((cost - tokens) / refill * 1000) end \
+            return {allowed, math.floor(tokens), retry_ms}";
+        let mut connection = self.connection.clone();
+        let (allowed, remaining, retry_ms): (i64, i64, i64) = redis::Script::new(SCRIPT)
+            .key(key)
+            .arg(capacity)
+            .arg(refill_per_sec)
+            .arg(1)
+            .arg(ttl_ms)
+            .invoke_async(&mut connection)
+            .await?;
+        let retry_after_secs = if allowed == 1 {
+            0
+        } else {
+            u64::try_from((retry_ms.max(0) + 999) / 1000).unwrap_or(1)
+        };
+        Ok(TokenBucketHit {
+            allowed: allowed == 1,
+            remaining: u64::try_from(remaining.max(0)).unwrap_or(0),
             retry_after_secs,
         })
     }

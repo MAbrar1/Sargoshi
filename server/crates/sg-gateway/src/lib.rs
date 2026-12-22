@@ -1,28 +1,33 @@
-//! @summary Axum gateway router, shared state, auth/account/key endpoints, message relay and WebSocket (SG:ENG-17, SG:ENG-18, SG:ENG-19, SG:ENG-20).
+//! @summary Axum gateway router, shared state, auth/account/key endpoints, message relay, WebSocket and hardening layers (SG:ENG-17, SG:ENG-18, SG:ENG-19, SG:ENG-20, SG:ENG-21).
 #![forbid(unsafe_code)]
 
 use std::sync::Arc;
 
 use axum::Router;
 use axum::extract::DefaultBodyLimit;
+use axum::middleware;
 use axum::routing::{get, post, put};
 use sg_store::{BlobStore, MinioBlobStore, PgStore, RedisQueues, StoreConfig, StoreError};
 
 pub mod accounts;
 pub mod error;
 pub mod framing;
+pub mod hardening;
 pub mod health;
+pub mod logging;
 pub mod otp;
 pub mod relay;
 pub mod security;
 
 pub use error::ApiError;
+pub use hardening::{HardeningConfig, TokenBucketConfig};
 pub use health::{HealthResponse, HealthServices, health};
+pub use logging::{REDACTED, REDACTED_EMAIL, RedactingWriter, scrub_secrets};
 pub use otp::{ConfiguredOtpSender, Identifier, OtpConfig, OtpSender};
-pub use security::AuthConfig;
+pub use security::{AuthConfig, SecretString};
 
 /// Shared gateway state backed by real PostgreSQL, Redis, object storage,
-/// auth secrets and an OTP delivery adapter.
+/// auth secrets, OTP delivery and hardening limits.
 #[derive(Clone)]
 pub struct GatewayState {
     postgres: PgStore,
@@ -30,11 +35,12 @@ pub struct GatewayState {
     blobs: Arc<dyn BlobStore>,
     auth: AuthConfig,
     otp_sender: Arc<dyn OtpSender>,
+    hardening: HardeningConfig,
 }
 
 impl GatewayState {
     /// Connects all stores, applies forward-only migrations and keeps the
-    /// supplied auth config and OTP sender.
+    /// supplied auth config and OTP sender with default hardening limits.
     pub async fn connect(
         config: &StoreConfig,
         auth: AuthConfig,
@@ -50,6 +56,7 @@ impl GatewayState {
             blobs,
             auth,
             otp_sender,
+            hardening: HardeningConfig::default(),
         })
     }
 
@@ -68,7 +75,15 @@ impl GatewayState {
             blobs,
             auth,
             otp_sender,
+            hardening: HardeningConfig::default(),
         }
+    }
+
+    /// Replaces the hardening limits read from the environment at startup.
+    #[must_use]
+    pub fn with_hardening(mut self, hardening: HardeningConfig) -> Self {
+        self.hardening = hardening;
+        self
     }
 
     /// Returns the PostgreSQL store.
@@ -100,16 +115,27 @@ impl GatewayState {
     pub fn otp_sender(&self) -> &Arc<dyn OtpSender> {
         &self.otp_sender
     }
+
+    /// Returns the effective hardening limits.
+    #[must_use]
+    pub fn hardening(&self) -> &HardeningConfig {
+        &self.hardening
+    }
 }
 
-/// Builds the gateway router with all P03 REST and WebSocket routes.
+/// Builds the gateway router with all P03 REST and WebSocket routes, per-route
+/// request body limits, IP/account/device token buckets and redacted request logs.
 pub fn build_router(state: GatewayState) -> Router {
-    Router::new()
-        .route("/health", get(health::health))
+    let hardening = state.hardening().clone();
+    let auth_routes = Router::new()
         .route("/v1/auth/otp", post(accounts::send_otp))
         .route("/v1/auth/verify", post(accounts::verify_otp))
         .route("/v1/auth/refresh", post(accounts::refresh_token))
+        .layer(DefaultBodyLimit::max(hardening.auth_body_limit()));
+    let account_routes = Router::new()
         .route("/v1/accounts", post(accounts::register_account))
+        .layer(DefaultBodyLimit::max(hardening.account_body_limit()));
+    let small_routes = Router::new()
         .route(
             "/v1/accounts/lookup-handle",
             post(accounts::rotate_lookup_handle),
@@ -118,14 +144,31 @@ pub fn build_router(state: GatewayState) -> Router {
             "/v1/accounts/registration-lock",
             put(accounts::set_registration_lock).delete(accounts::delete_registration_lock),
         )
+        .layer(DefaultBodyLimit::max(hardening.small_body_limit()));
+    let key_routes = Router::new()
         .route("/v1/keys/count", get(accounts::count_keys))
         .route(
             "/v1/keys/{target}",
             get(accounts::fetch_keys).put(accounts::upload_keys),
         )
+        .layer(DefaultBodyLimit::max(hardening.account_body_limit()));
+    let relay_routes = Router::new()
         .route("/v1/messages/{username}", post(relay::send_messages))
         .route("/ws", get(relay::websocket_route))
-        .layer(DefaultBodyLimit::max(2 * 1024 * 1024))
+        .layer(DefaultBodyLimit::max(hardening.relay_body_limit()));
+
+    Router::new()
+        .route("/health", get(health::health))
+        .merge(auth_routes)
+        .merge(account_routes)
+        .merge(small_routes)
+        .merge(key_routes)
+        .merge(relay_routes)
+        .layer(middleware::from_fn_with_state(
+            state.clone(),
+            security::ip_token_bucket,
+        ))
+        .layer(middleware::from_fn(logging::request_log))
         .with_state(state)
 }
 

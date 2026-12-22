@@ -1,22 +1,26 @@
-//! @summary Gateway authentication config, opaque token helpers, Argon2id lock hashing and bearer auth context (SG:ENG-18, SG:ENG-19).
+//! @summary Gateway authentication config, opaque token helpers, Argon2id lock hashing, redacted secret values and token-bucket limits by IP, account and device (SG:ENG-18, SG:ENG-19, SG:ENG-21).
 use std::fmt;
 use std::net::{IpAddr, SocketAddr};
-use std::sync::Arc;
 
 use argon2::Argon2;
 use argon2::password_hash::phc::PasswordHash;
 use argon2::password_hash::{PasswordHasher, PasswordVerifier};
-use axum::extract::{ConnectInfo, FromRequestParts};
+use axum::extract::{ConnectInfo, FromRequestParts, Request, State};
 use axum::http::header::AUTHORIZATION;
 use axum::http::request::Parts;
+use axum::middleware::Next;
+use axum::response::{IntoResponse, Response};
 use base64::Engine;
 use base64::engine::general_purpose::URL_SAFE_NO_PAD;
 use hmac::{Hmac, KeyInit, Mac};
+use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 use subtle::ConstantTimeEq;
+use zeroize::{Zeroize, Zeroizing};
 
 use crate::GatewayState;
 use crate::error::ApiError;
+use crate::hardening::TokenBucketConfig;
 
 type HmacSha256 = Hmac<Sha256>;
 
@@ -29,11 +33,18 @@ pub const OTP_TTL_MINUTES: u64 = 5;
 /// Lifetime of a registration token in minutes.
 pub const REGISTRATION_TOKEN_TTL_MINUTES: u64 = 15;
 
-/// Server secret and token settings. The HMAC key never appears in `Debug`.
+/// Server secret and token settings. The HMAC key never appears in `Debug`,
+/// is zeroized on drop and implements no `Display`.
+///
+/// ```compile_fail
+/// use sg_gateway::security::AuthConfig;
+/// let config = AuthConfig::new([1_u8; 32], [2_u8; 32]);
+/// let _ = format!("{config}");
+/// ```
 #[derive(Clone)]
 pub struct AuthConfig {
-    hmac_key: Arc<[u8; 32]>,
-    otp_pepper: Arc<[u8; 32]>,
+    hmac_key: Zeroizing<[u8; 32]>,
+    otp_pepper: Zeroizing<[u8; 32]>,
 }
 
 impl AuthConfig {
@@ -41,8 +52,8 @@ impl AuthConfig {
     #[must_use]
     pub fn new(hmac_key: [u8; 32], otp_pepper: [u8; 32]) -> Self {
         Self {
-            hmac_key: Arc::new(hmac_key),
-            otp_pepper: Arc::new(otp_pepper),
+            hmac_key: Zeroizing::new(hmac_key),
+            otp_pepper: Zeroizing::new(otp_pepper),
         }
     }
 
@@ -60,13 +71,13 @@ impl AuthConfig {
     /// Computes HMAC-SHA256 with the auth key over `context || 0x00 || data`.
     #[must_use]
     pub fn mac(&self, context: &[u8], data: &[u8]) -> [u8; 32] {
-        mac_with_key(self.hmac_key.as_ref(), context, data)
+        mac_with_key(&self.hmac_key, context, data)
     }
 
     /// Computes the OTP HMAC with the separate OTP pepper.
     #[must_use]
     pub fn otp_mac(&self, context: &[u8], data: &[u8]) -> [u8; 32] {
-        mac_with_key(self.otp_pepper.as_ref(), context, data)
+        mac_with_key(&self.otp_pepper, context, data)
     }
 
     /// Hashes an opaque high-entropy token with SHA-256 for storage.
@@ -124,6 +135,56 @@ impl fmt::Debug for AuthConfig {
     }
 }
 
+/// Secret text value such as a bearer token, one-time code or lock secret.
+///
+/// Its `Debug` output is redacted, it zeroizes its memory on drop and it has
+/// no `Display` implementation. Serialization is transparent for JSON API
+/// payloads and never used for logs.
+///
+/// ```
+/// use sg_gateway::security::SecretString;
+/// let secret = SecretString::new("at_example-token-value-0001");
+/// assert_eq!(format!("{secret:?}"), "<redacted>");
+/// assert_eq!(secret.expose(), "at_example-token-value-0001");
+/// ```
+///
+/// Formatting with `Display` does not compile:
+///
+/// ```compile_fail
+/// use sg_gateway::security::SecretString;
+/// let secret = SecretString::new("at_example-token-value-0001");
+/// let _ = format!("{secret}");
+/// ```
+#[derive(Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(transparent)]
+pub struct SecretString(String);
+
+impl SecretString {
+    /// Wraps a secret value.
+    #[must_use]
+    pub fn new(value: impl Into<String>) -> Self {
+        Self(value.into())
+    }
+
+    /// Borrows the secret value for validation, hashing or sending.
+    #[must_use]
+    pub fn expose(&self) -> &str {
+        &self.0
+    }
+}
+
+impl fmt::Debug for SecretString {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        formatter.write_str("<redacted>")
+    }
+}
+
+impl Drop for SecretString {
+    fn drop(&mut self) {
+        self.0.zeroize();
+    }
+}
+
 /// Authenticated caller context bound to one account and device.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct AuthContext {
@@ -176,10 +237,58 @@ pub async fn authenticate(state: &GatewayState, parts: &Parts) -> Result<AuthCon
     let Some((device_id, account_id)) = row else {
         return Err(ApiError::Unauthorized);
     };
+    let hardening = state.hardening();
+    let account_key = format!(
+        "tb:acct:{}",
+        hex_encode(&AuthConfig::hash_token(&account_id))
+    );
+    enforce_token_bucket(state, &account_key, hardening.account_bucket()).await?;
+    let device_key = format!("tb:dev:{}", hex_encode(&AuthConfig::hash_token(&device_id)));
+    enforce_token_bucket(state, &device_key, hardening.device_bucket()).await?;
     Ok(AuthContext {
         account_id,
         device_id,
     })
+}
+
+/// Consumes one token from a named bucket and maps rejection to HTTP 429.
+pub async fn enforce_token_bucket(
+    state: &GatewayState,
+    key: &str,
+    bucket: TokenBucketConfig,
+) -> Result<(), ApiError> {
+    let hit = state
+        .redis()
+        .check_token_bucket(key, bucket.capacity, bucket.refill_per_sec)
+        .await?;
+    if hit.allowed {
+        Ok(())
+    } else {
+        Err(ApiError::RateLimited(hit.retry_after_secs.max(1)))
+    }
+}
+
+/// Token-bucket middleware keyed by the connecting IP address. The health
+/// probe is exempt so orchestrators can always check readiness.
+pub async fn ip_token_bucket(
+    State(state): State<GatewayState>,
+    request: Request,
+    next: Next,
+) -> Response {
+    if request.uri().path() == "/health" {
+        return next.run(request).await;
+    }
+    let ip = request
+        .extensions()
+        .get::<ConnectInfo<SocketAddr>>()
+        .map(|connect| connect.0.ip());
+    let ip_text = ip.map_or_else(|| "unknown".to_owned(), |addr| addr.to_string());
+    let digest = state.auth().mac(b"rate-ip-v1", ip_text.as_bytes());
+    let key = format!("tb:ip:{}", hex_encode(&digest));
+    match enforce_token_bucket(&state, &key, state.hardening().ip_bucket()).await {
+        Ok(()) => next.run(request).await,
+        Err(error) => error.into_response(),
+    }
 }
 
 /// Enforces a fixed-window rate limit in Redis.

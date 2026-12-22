@@ -334,6 +334,16 @@ content or inspect message metadata beyond delivery fields.
   the payload (max 64 KiB). Compression algorithm 0 is none; Zstd is reserved
   and currently rejected with `CompressionUnavailable`. The JSON WebSocket
   form remains the active v1 transport.
+- Hardening (P03-S05): all gateway limits and secrets are read from
+  environment variables only. Request bodies are capped per route (8 KiB auth,
+  64 KiB account and keys, 1 KiB account settings, `SG_MAX_BODY_BYTES` default
+  2 MiB for relay). Token buckets keyed by IP, account and device reject with
+  429 and `Retry-After`; fixed-window limits stay on the write endpoints.
+  Logs pass through a redacting writer and request logging keeps only method,
+  path, status and duration. Secret values use `SecretString` (redacted
+  `Debug`, zeroized on drop, no `Display`); tokens, codes and lock secrets never
+  appear in `Debug` output. The gateway container runs as user 10001 with a
+  read-only root filesystem.
 
 Dart bindings live in `apps/mobile/lib/platform/sg_crypto_bridge.dart`. Every
 call runs inside `dart:isolate` `Isolate.run`, never on the UI isolate, and

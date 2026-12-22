@@ -82,9 +82,22 @@ pub async fn test_env() -> Option<TestEnv> {
     })
 }
 
-/// Makes one JSON request through the router with a chosen client IP.
+/// Makes one JSON request through the test environment router.
 pub async fn request(
     env: &TestEnv,
+    method: Method,
+    uri: &str,
+    token: Option<&str>,
+    ip: Ipv4Addr,
+    body: Option<Value>,
+    idempotency_key: Option<&str>,
+) -> (StatusCode, Value) {
+    request_on(&env.router, method, uri, token, ip, body, idempotency_key).await
+}
+
+/// Makes one JSON request through a specific router with a chosen client IP.
+pub async fn request_on(
+    router: &Router,
     method: Method,
     uri: &str,
     token: Option<&str>,
@@ -113,7 +126,7 @@ pub async fn request(
     request
         .extensions_mut()
         .insert(ConnectInfo(SocketAddr::new(IpAddr::V4(ip), 40_000)));
-    let response = match env.router.clone().oneshot(request).await {
+    let response = match router.clone().oneshot(request).await {
         Ok(response) => response,
         Err(never) => match never {},
     };
@@ -397,6 +410,11 @@ pub struct GatewayProcess {
 impl GatewayProcess {
     /// Starts the gateway binary on an ephemeral local port.
     pub fn start(env: &TestEnv) -> Result<Self, String> {
+        Self::start_with_env(env, &[])
+    }
+
+    /// Starts the gateway binary with extra environment overrides.
+    pub fn start_with_env(env: &TestEnv, overrides: &[(&str, &str)]) -> Result<Self, String> {
         let listener =
             std::net::TcpListener::bind("127.0.0.1:0").map_err(|error| error.to_string())?;
         let port = listener
@@ -404,7 +422,7 @@ impl GatewayProcess {
             .map_err(|error| error.to_string())?
             .port();
         drop(listener);
-        let child = spawn_gateway(env, port)?;
+        let child = spawn_gateway(env, port, overrides)?;
         Ok(Self { child, port })
     }
 
@@ -431,7 +449,7 @@ impl Drop for GatewayProcess {
     }
 }
 
-fn spawn_gateway(env: &TestEnv, port: u16) -> Result<Child, String> {
+fn spawn_gateway(env: &TestEnv, port: u16, overrides: &[(&str, &str)]) -> Result<Child, String> {
     let mut command = Command::new(env!("CARGO_BIN_EXE_sg-gateway"));
     command
         .env("DATABASE_URL", env.store_config.database_url())
@@ -449,9 +467,11 @@ fn spawn_gateway(env: &TestEnv, port: u16) -> Result<Child, String> {
         .env("SG_OTP_PEPPER", "test-otp-pepper-for-gateway-process-0001")
         .env("SG_SMTP_URL", &env.smtp_url)
         .env("SG_SMTP_FROM", "noreply@sargoshi.test")
-        .env("SG_GATEWAY_ADDR", format!("127.0.0.1:{port}"))
-        .stdout(Stdio::null())
-        .stderr(Stdio::null());
+        .env("SG_GATEWAY_ADDR", format!("127.0.0.1:{port}"));
+    for (key, value) in overrides {
+        command.env(key, value);
+    }
+    command.stdout(Stdio::null()).stderr(Stdio::null());
     command.spawn().map_err(|error| error.to_string())
 }
 

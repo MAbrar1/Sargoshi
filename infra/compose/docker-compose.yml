@@ -1,4 +1,4 @@
-# @summary Local development compose stack: PostgreSQL, Redis, S3 object storage (MinIO-compatible Silo fork) and Mailpit with healthchecks (SG:ENG-17).
+# @summary Local development compose stack: PostgreSQL, Redis, S3 object storage (MinIO-compatible Silo fork), Mailpit and hardened gateway service with healthchecks (SG:ENG-17, SG:ENG-21).
 name: sargoshi
 
 services:
@@ -86,6 +86,43 @@ services:
       timeout: 3s
       retries: 20
       start_period: 5s
+
+  gateway:
+    # Stage the release binary as infra/docker/sg-gateway before building; see infra/docker/README.md.
+    build:
+      context: ../docker
+    image: sargoshi-gateway:local
+    read_only: true
+    user: "10001:10001"
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      SG_GATEWAY_ADDR: 0.0.0.0:8080
+      DATABASE_URL: postgres://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}
+      REDIS_URL: redis://:${REDIS_PASSWORD}@redis:6379
+      S3_ENDPOINT: http://minio:9000
+      S3_REGION: us-east-1
+      S3_ACCESS_KEY: ${S3_ROOT_USER:?set S3_ROOT_USER}
+      S3_SECRET_KEY: ${S3_ROOT_PASSWORD:?set S3_ROOT_PASSWORD}
+      S3_BUCKET: ${S3_BUCKET:?set S3_BUCKET}
+      S3_ALLOW_HTTP: "true"
+      SG_AUTH_HMAC_SECRET: ${SG_AUTH_HMAC_SECRET:?set SG_AUTH_HMAC_SECRET}
+      SG_OTP_PEPPER: ${SG_OTP_PEPPER:?set SG_OTP_PEPPER}
+      SG_SMTP_URL: ${SG_SMTP_URL:-smtp://mailpit:1025}
+      SG_SMTP_FROM: ${SG_SMTP_FROM:-noreply@sargoshi.test}
+    ports:
+      - "127.0.0.1:8080:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      minio:
+        condition: service_healthy
+      mailpit:
+        condition: service_healthy
 
 volumes:
   postgres-data:

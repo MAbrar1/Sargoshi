@@ -1,4 +1,4 @@
-//! @summary Message relay endpoint, per-device durable Redis queues and authenticated WebSocket replay/ack (SG:ENG-20).
+//! @summary Message relay endpoint, per-device durable Redis queues and authenticated WebSocket replay/ack with redacted DTOs (SG:ENG-20, SG:ENG-21).
 use std::collections::HashMap;
 use std::time::{SystemTime, UNIX_EPOCH};
 
@@ -25,7 +25,7 @@ const STREAM_TTL_MS: u64 = 30 * 24 * 60 * 60 * 1000;
 const MAX_IDEMPOTENCY_KEY_LEN: usize = 128;
 
 /// One encrypted envelope addressed to a device.
-#[derive(Debug, Serialize, Deserialize)]
+#[derive(Serialize, Deserialize)]
 pub struct EnvelopeUpload {
     /// Target device UUID of the recipient account.
     pub device_id: String,
@@ -38,14 +38,14 @@ pub struct EnvelopeUpload {
 }
 
 /// Request body for `POST /v1/messages/{username}`.
-#[derive(Debug, Serialize, Deserialize)]
+#[derive(Serialize, Deserialize)]
 pub struct SendMessagesRequest {
     /// Envelopes to deliver, up to 500 per request.
     pub envelopes: Vec<EnvelopeUpload>,
 }
 
 /// Write result for `POST /v1/messages/{username}`.
-#[derive(Debug, Serialize, Deserialize, PartialEq, Eq)]
+#[derive(Serialize, Deserialize, PartialEq, Eq)]
 pub struct SendMessagesResponse {
     /// Device ids that accepted at least one envelope.
     pub accepted: Vec<String>,

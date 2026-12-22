@@ -1,4 +1,4 @@
-# @summary Package manifest for sg-gateway: axum REST and WebSocket gateway over real stores (SG:ENG-17, SG:ENG-18, SG:ENG-19, SG:ENG-20).
+# @summary Package manifest for sg-gateway: axum REST and WebSocket gateway over real stores with hardening limits (SG:ENG-17, SG:ENG-18, SG:ENG-19, SG:ENG-20, SG:ENG-21).
 [package]
 name = "sg-gateway"
 description = "Sargoshi gateway HTTP server backed by PostgreSQL, Redis Streams and S3-compatible storage."
@@ -31,6 +31,7 @@ tokio-rustls = "=0.26.6"
 tracing = "=0.1.44"
 tracing-subscriber = "=0.3.23"
 webpki-roots = "=1.0.12"
+zeroize = "=1.9.2"
 
 [dev-dependencies]
 futures-util = "=0.3.34"

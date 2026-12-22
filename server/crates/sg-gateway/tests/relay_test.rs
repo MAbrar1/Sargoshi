@@ -1,4 +1,4 @@
-//! @summary Integration tests for message relay idempotency, limits and WebSocket replay with gateway kill/restart (SG:ENG-20).
+//! @summary Integration tests for message relay idempotency, limits and WebSocket replay with gateway kill/restart (SG:ENG-20, SG:ENG-21).
 use std::collections::BTreeSet;
 use std::net::Ipv4Addr;
 use std::time::{Duration, Instant};

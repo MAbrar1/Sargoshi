@@ -1,13 +1,14 @@
-//! @summary Gateway binary: reads environment config, connects real stores and serves REST/WebSocket routes (SG:ENG-17, SG:ENG-18, SG:ENG-20).
+//! @summary Gateway binary: reads environment-only config, redacting logs, connects real stores and serves hardened REST/WebSocket routes (SG:ENG-17, SG:ENG-18, SG:ENG-20, SG:ENG-21).
 #![forbid(unsafe_code)]
 
 use std::error::Error;
 use std::net::SocketAddr;
 use std::sync::Arc;
 
+use sg_gateway::logging::RedactingWriter;
 use sg_gateway::{
-    AuthConfig, ConfiguredOtpSender, GatewayState, OtpConfig, OtpSender, bind_addr_from_env,
-    build_router,
+    AuthConfig, ConfiguredOtpSender, GatewayState, HardeningConfig, OtpConfig, OtpSender,
+    bind_addr_from_env, build_router,
 };
 use sg_store::StoreConfig;
 use tokio::net::TcpListener;
@@ -16,6 +17,7 @@ use tokio::net::TcpListener;
 async fn main() -> Result<(), Box<dyn Error>> {
     tracing_subscriber::fmt()
         .with_ansi(false)
+        .with_writer(|| RedactingWriter::new(std::io::stderr()))
         .try_init()
         .map_err(|_| "failed to initialise tracing subscriber")?;
     let config = StoreConfig::from_env()?;
@@ -23,9 +25,13 @@ async fn main() -> Result<(), Box<dyn Error>> {
     let auth = AuthConfig::from_env()?;
     let otp_config = OtpConfig::from_env()?;
     tracing::info!(?otp_config, "gateway otp configuration loaded");
+    let hardening = HardeningConfig::from_env()?;
+    tracing::info!(?hardening, "gateway hardening configuration loaded");
     let otp_sender: Arc<dyn OtpSender> = Arc::new(ConfiguredOtpSender::new(&otp_config)?);
     let address = bind_addr_from_env()?;
-    let state = GatewayState::connect(&config, auth, otp_sender).await?;
+    let state = GatewayState::connect(&config, auth, otp_sender)
+        .await?
+        .with_hardening(hardening);
     let listener = TcpListener::bind(&address).await?;
     tracing::info!(listen = %listener.local_addr()?, "gateway listening");
     axum::serve(
