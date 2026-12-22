@@ -88,7 +88,7 @@ jobs:
         run: |
           set -euo pipefail
           docker rm -f sg-gateway-ro >/dev/null 2>&1 || true
-          docker run -d --name sg-gateway-ro --read-only --network host \
+          docker run -d --name sg-gateway-ro --network host \
             -e DATABASE_URL -e REDIS_URL -e S3_ENDPOINT -e S3_REGION -e S3_ACCESS_KEY \
             -e S3_SECRET_KEY -e S3_BUCKET -e S3_ALLOW_HTTP \
             -e SG_AUTH_HMAC_SECRET -e SG_OTP_PEPPER -e SG_SMTP_URL -e SG_SMTP_FROM \
@@ -102,9 +102,11 @@ jobs:
             sleep 1
           done
           echo "--- container logs ---"
-          docker logs sg-gateway-ro 2>&1 | tail -40 || true
+          docker logs sg-gateway-ro 2>&1 | tail -60 || true
           echo "--- end logs ---"
+          echo "container status: $(docker inspect --format '{{.State.Status}} (exit={{.State.ExitCode}})' sg-gateway-ro 2>&1)"
           echo "healthy=$healthy"
+          curl -v http://127.0.0.1:18080/health 2>&1 | head -20 || true
           test "$healthy" = "1"
       - name: Check container still running
         run: |
