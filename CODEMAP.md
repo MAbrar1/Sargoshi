@@ -266,8 +266,8 @@ Files: 199. Without @summary: 0.
 - `README.md` (6 lines) Infrastructure configuration root; the compose stack arrives in P03 and operator scripts live under scripts/. -->
 
 ### `infra/compose/`
-- `README.md` (13 lines) Local compose stack notes for PostgreSQL, Redis, MinIO-compatible object storage and Mailpit (SG:ENG-17). -->
-- `docker-compose.yml` (88 lines) Local development compose stack: PostgreSQL, Redis, S3 object storage (MinIO-compatible Silo fork) and Mailpit with healthchecks (SG:ENG-17).
+- `README.md` (15 lines) Local compose stack notes for PostgreSQL, Redis, MinIO-compatible object storage and Mailpit (SG:ENG-17). -->
+- `docker-compose.yml` (93 lines) Local development compose stack: PostgreSQL, Redis, S3 object storage (MinIO-compatible Silo fork) and Mailpit with healthchecks (SG:ENG-17).
 
 ### `infra/scripts/`
 - `README.md` (6 lines) Operator scripts under infra/scripts, including the developer handover pack viewer. -->
