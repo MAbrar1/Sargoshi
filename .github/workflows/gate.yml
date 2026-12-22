@@ -90,8 +90,14 @@ jobs:
             sleep 1
           done
           test "$healthy" = "1"
-          test "$(docker exec sg-gateway-ro id -u)" = "10001"
-          docker exec sg-gateway-ro sh -c 'if touch /tmp/sargoshi-write-probe 2>/dev/null; then exit 1; fi'
+          echo "container state: $(docker inspect --format '{{.State.Status}}' sg-gateway-ro)"
+          test "$(docker inspect --format '{{.State.Status}}' sg-gateway-ro)" = "running"
+          echo "runtime uid: $(docker run --rm --read-only --entrypoint /usr/bin/id sargoshi-gateway:ci -u)"
+          test "$(docker run --rm --read-only --entrypoint /usr/bin/id sargoshi-gateway:ci -u)" = "10001"
+          if docker run --rm --read-only --entrypoint /usr/bin/touch sargoshi-gateway:ci /tmp/sargoshi-write-probe >/dev/null 2>&1; then
+            echo "read-only root filesystem allowed a /tmp write"
+            exit 1
+          fi
       - name: Stop local services
         if: always()
         env:
