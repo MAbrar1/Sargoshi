@@ -28,6 +28,12 @@ use crate::security::{
 pub const APPROVAL_TTL_SECS: u64 = 24 * 60 * 60;
 /// Signature context for a signed approval decision.
 pub const APPROVAL_SIGN_CONTEXT: &[u8] = b"Sargoshi/DeviceApproval/v1";
+/// Signature context for a remote wipe command signed by the requesting device.
+pub const WIPE_SIGN_CONTEXT: &[u8] = b"Sargoshi/RemoteWipe/v1";
+/// Subject for the content-free 24-hour approval fallback email.
+pub const FALLBACK_EMAIL_SUBJECT: &str = "Sargoshi security alert";
+/// Content-free body for the 24-hour approval fallback email.
+pub const FALLBACK_EMAIL_BODY: &str = "A new device is waiting for approval on your Sargoshi account after 24 hours. Open Sargoshi to approve or deny it. If this was not you, deny the request and review your account security.";
 /// Window in seconds during which a remote wipe sign-out can be undone.
 pub const WIPE_UNDO_SECS: u64 = 600;
 /// How often the gateway binary checks pending approvals for the 24-hour fallback.
@@ -71,6 +77,8 @@ pub struct ApprovalFallbackReport {
     pub requests_alerted: usize,
     /// Existing devices that received a fallback alert.
     pub devices_alerted: usize,
+    /// Security email alerts delivered for expired requests.
+    pub emails_sent: usize,
 }
 
 /// Request body for `POST /v1/devices/link-requests`.
@@ -143,6 +151,10 @@ pub struct CreateBurnerRequest {
 pub struct RemoteWipeRequest {
     /// Must be true; confirms the person saw the wipe warning.
     pub confirm: bool,
+    /// Client-generated UUID that identifies this wipe command.
+    pub wipe_id: String,
+    /// Base64 Ed25519 signature from the requesting device's identity key.
+    pub signature: String,
 }
 
 /// Request body for `POST /v1/devices/wipe/{id}/ack`.
@@ -305,7 +317,7 @@ pub async fn create_link_request(
         return Err(ApiError::Unauthorized);
     }
     let consumed_rows = sqlx::query(
-        "UPDATE registration_tokens SET consumed_at = now() \
+        "UPDATE registration_tokens SET consumed_at = now(), alert_email = NULL \
          WHERE token_hash = $1 AND consumed_at IS NULL AND expires_at > now()",
     )
     .bind(registration_hash.as_slice())
@@ -592,7 +604,7 @@ pub async fn fallback_link_request(
         return Err(ApiError::Unauthorized);
     }
     let consumed_rows = sqlx::query(
-        "UPDATE registration_tokens SET consumed_at = now() \
+        "UPDATE registration_tokens SET consumed_at = now(), alert_email = NULL \
          WHERE token_hash = $1 AND consumed_at IS NULL AND expires_at > now()",
     )
     .bind(token_hash.as_slice())
@@ -629,6 +641,7 @@ pub async fn fallback_link_request(
     if let Ok(alerted) = queue_alert(&state, &account_id, Some(&device_id), &alert).await {
         crate::relay::schedule_wake_ups(&state, alerted);
     }
+    send_fallback_email(&state, &account_id).await;
     Ok(Json(json!({ "approval_id": id, "status": "approved" })))
 }
 
@@ -811,11 +824,22 @@ pub async fn run_approval_fallback_job(
     .await?;
     let mut requests_alerted = 0_usize;
     let mut devices_alerted = 0_usize;
+    let mut email_accounts = Vec::new();
     let mut wake = BTreeSet::new();
     for row in rows {
         let approval_id: String = row.try_get("id")?;
         let account_id: String = row.try_get("account_id")?;
         let device_id: String = row.try_get("device_id")?;
+        let alert_email: Option<String> = sqlx::query_scalar(
+            "SELECT alert_email FROM accounts WHERE id = $1::uuid AND deleted_at IS NULL",
+        )
+        .bind(&account_id)
+        .fetch_optional(&mut *tx)
+        .await?
+        .flatten();
+        if alert_email.is_some() {
+            email_accounts.push(account_id.clone());
+        }
         let devices: Vec<String> = sqlx::query_scalar(
             "SELECT id::text FROM devices \
              WHERE account_id = $1::uuid AND approved_at IS NOT NULL AND revoked_at IS NULL \
@@ -847,10 +871,42 @@ pub async fn run_approval_fallback_job(
     }
     tx.commit().await?;
     crate::relay::schedule_wake_ups(state, wake.into_iter().collect());
+    let mut emails_sent = 0_usize;
+    for account_id in email_accounts {
+        if send_fallback_email(state, &account_id).await {
+            emails_sent += 1;
+        }
+    }
     Ok(ApprovalFallbackReport {
         requests_alerted,
         devices_alerted,
+        emails_sent,
     })
+}
+
+async fn send_fallback_email(state: &GatewayState, account_id: &str) -> bool {
+    let address: Option<String> = sqlx::query_scalar(
+        "SELECT alert_email FROM accounts WHERE id = $1::uuid AND deleted_at IS NULL",
+    )
+    .bind(account_id)
+    .fetch_optional(state.postgres().pool())
+    .await
+    .ok()
+    .flatten();
+    let Some(address) = address else {
+        return false;
+    };
+    match state
+        .otp_sender()
+        .send_security_email(&address, FALLBACK_EMAIL_SUBJECT, FALLBACK_EMAIL_BODY)
+        .await
+    {
+        Ok(()) => true,
+        Err(error) => {
+            tracing::warn!(error = ?error, "approval fallback email failed");
+            false
+        }
+    }
 }
 
 /// Spawns the periodic 24-hour approval fallback task used by the gateway binary.
@@ -1349,6 +1405,24 @@ pub async fn request_remote_wipe(
     if id == auth.device_id {
         return Err(ApiError::BadRequest("cannot_wipe_self"));
     }
+    if !is_uuid(&request.wipe_id) {
+        return Err(ApiError::BadRequest("invalid_wipe_id"));
+    }
+    let signer_pub: Option<Vec<u8>> =
+        sqlx::query_scalar("SELECT signing_pub FROM identity_keys WHERE device_id = $1::uuid")
+            .bind(&auth.device_id)
+            .fetch_optional(state.postgres().pool())
+            .await?;
+    let Some(signer_pub) = signer_pub else {
+        return Err(ApiError::Unauthorized);
+    };
+    verify_wipe_command(
+        &signer_pub,
+        &request.wipe_id,
+        &id,
+        &auth.device_id,
+        &request.signature,
+    )?;
     let now = now_i64(&state);
     let undo_until =
         now.saturating_add(i64::try_from(WIPE_UNDO_SECS).map_err(|_| ApiError::Internal)?);
@@ -1384,26 +1458,29 @@ pub async fn request_remote_wipe(
     if let Some(row) = existing {
         let wipe_id: String = row.try_get("id")?;
         let existing_undo: i64 = row.try_get("undo_until")?;
-        let signature = wipe_command_signature(state.auth(), &wipe_id, &id, existing_undo);
+        if wipe_id != request.wipe_id {
+            return Err(ApiError::Conflict("wipe_already_pending"));
+        }
         tx.commit().await?;
         return Ok((
             StatusCode::ACCEPTED,
             Json(json!({
                 "wipe_id": wipe_id,
                 "device_id": id,
+                "requested_by": auth.device_id,
                 "undo_until": existing_undo,
                 "queued": false,
                 "already_pending": true,
-                "signature": signature,
+                "signature": request.signature,
             })),
         ));
     }
-    let wipe_id = random_uuid()?;
+    let wipe_id = request.wipe_id;
     sqlx::query(
         "INSERT INTO device_wipes \
-         (id, device_id, account_id, requested_by, requested_at, undo_until) \
+         (id, device_id, account_id, requested_by, requested_at, undo_until, command_signature) \
          VALUES ($1::uuid, $2::uuid, $3::uuid, $4::uuid, \
-                 to_timestamp($5::double precision), to_timestamp($6::double precision))",
+                 to_timestamp($5::double precision), to_timestamp($6::double precision), $7)",
     )
     .bind(&wipe_id)
     .bind(&id)
@@ -1411,16 +1488,17 @@ pub async fn request_remote_wipe(
     .bind(&auth.device_id)
     .bind(now as f64)
     .bind(undo_until as f64)
+    .bind(&request.signature)
     .execute(&mut *tx)
     .await?;
     tx.commit().await?;
-    let signature = wipe_command_signature(state.auth(), &wipe_id, &id, undo_until);
     let command = json!({
         "type": "remote_wipe",
         "wipe_id": wipe_id,
         "device_id": id,
+        "requested_by": auth.device_id,
         "undo_until": undo_until,
-        "signature": signature,
+        "signature": request.signature,
     });
     let bytes = serde_json::to_vec(&command).map_err(|_| ApiError::Internal)?;
     state.redis().append(&id, &bytes).await?;
@@ -1430,9 +1508,10 @@ pub async fn request_remote_wipe(
         Json(json!({
             "wipe_id": wipe_id,
             "device_id": id,
+            "requested_by": auth.device_id,
             "undo_until": undo_until,
             "queued": true,
-            "signature": signature,
+            "signature": request.signature,
         })),
     ))
 }
@@ -1454,10 +1533,12 @@ pub async fn get_my_wipe(
     )
     .await?;
     let row = sqlx::query(
-        "SELECT id::text, EXTRACT(EPOCH FROM requested_at)::bigint AS requested_at, \
+        "SELECT id::text, requested_by::text AS requested_by, command_signature, \
+                EXTRACT(EPOCH FROM requested_at)::bigint AS requested_at, \
                 EXTRACT(EPOCH FROM undo_until)::bigint AS undo_until \
          FROM device_wipes WHERE device_id = $1::uuid \
-           AND cancelled_at IS NULL AND acknowledged_at IS NULL",
+           AND cancelled_at IS NULL AND acknowledged_at IS NULL \
+           AND command_signature IS NOT NULL",
     )
     .bind(&auth.device_id)
     .fetch_optional(state.postgres().pool())
@@ -1466,14 +1547,16 @@ pub async fn get_my_wipe(
         return Ok(Json(json!({ "pending": false })));
     };
     let wipe_id: String = row.try_get("id")?;
+    let requested_by: String = row.try_get("requested_by")?;
+    let signature: String = row.try_get("command_signature")?;
     let requested_at: i64 = row.try_get("requested_at")?;
     let undo_until: i64 = row.try_get("undo_until")?;
-    let signature = wipe_command_signature(state.auth(), &wipe_id, &auth.device_id, undo_until);
     let now = now_i64(&state);
     Ok(Json(json!({
         "pending": true,
         "wipe": {
             "wipe_id": wipe_id,
+            "requested_by": requested_by,
             "requested_at": requested_at,
             "undo_until": undo_until,
             "undo_expired": now > undo_until,
@@ -1641,16 +1724,47 @@ pub async fn undo_remote_wipe(
     Ok(Json(json!({ "cancelled": true })))
 }
 
-/// Builds the canonical signed wipe command value used by the gateway.
+/// Builds the canonical bytes that the requesting device signs for a remote
+/// wipe. The target device verifies the same bytes with the requester's
+/// Ed25519 identity signing key, which it can fetch from the account key
+/// bundles, so a server alone cannot forge a wipe command.
 #[must_use]
-pub fn wipe_command_signature(
-    auth: &AuthConfig,
+pub fn wipe_command_message(wipe_id: &str, device_id: &str, requested_by: &str) -> Vec<u8> {
+    let mut message = Vec::with_capacity(
+        WIPE_SIGN_CONTEXT.len() + wipe_id.len() + device_id.len() + requested_by.len() + 2,
+    );
+    message.extend_from_slice(WIPE_SIGN_CONTEXT);
+    message.extend_from_slice(wipe_id.as_bytes());
+    message.push(b':');
+    message.extend_from_slice(device_id.as_bytes());
+    message.push(b':');
+    message.extend_from_slice(requested_by.as_bytes());
+    message
+}
+
+/// Verifies a remote wipe command against the requesting device's Ed25519
+/// identity public key. The target device runs this check before it wipes any
+/// local data, and the gateway runs it before queuing the command.
+pub fn verify_wipe_command(
+    signing_pub: &[u8],
     wipe_id: &str,
     device_id: &str,
-    undo_until: i64,
-) -> String {
-    let data = format!("{wipe_id}:{device_id}:{undo_until}");
-    hex_encode(&auth.mac(b"remote-wipe-command-v1", data.as_bytes()))
+    requested_by: &str,
+    signature: &str,
+) -> Result<(), ApiError> {
+    if signature.len() > 128 {
+        return Err(ApiError::BadRequest("invalid_signature"));
+    }
+    let key = Ed25519VerifyingKey::from_slice(signing_pub)
+        .map_err(|_| ApiError::BadRequest("invalid_signing_key"))?;
+    let signature_bytes = STANDARD
+        .decode(signature.trim())
+        .map_err(|_| ApiError::BadRequest("invalid_signature"))?;
+    let signature = Ed25519Signature::from_slice(&signature_bytes)
+        .map_err(|_| ApiError::BadRequest("invalid_signature"))?;
+    let message = wipe_command_message(wipe_id, device_id, requested_by);
+    key.verify_strict(&message, &signature)
+        .map_err(|_| ApiError::BadRequest("invalid_signature"))
 }
 
 fn required_idempotency_key(parts: &Parts) -> Result<String, ApiError> {

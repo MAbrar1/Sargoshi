@@ -8,7 +8,7 @@ Every row marked DONE_NEEDS_CREDENTIALS or EXTERNAL_BLOCKED must have its id on 
 | Native Urdu reviewer for all Urdu copy, Roman Urdu converter, scam packs | Owner | public launch | open |
 | Firebase project (FCM) service-account JSON for HTTP v1 saved outside the repo at `SG_FCM_SERVICE_ACCOUNT_PATH`, plus a staging Android FCM registration token in `SG_FCM_STAGING_DEVICE_TOKEN` | Owner | push wake delivery in production (P04-S02) and the live FCM staging check `fcm_live_staging_wake`; configuration and local mock tests pass, but the live check was not run because neither value is present in this environment | open |
 | SMS provider account and credentials for one-time codes (`SG_SMS_URL`, `SG_SMS_TOKEN`; generic HTTP adapter is built and tested only against test doubles) | Owner | production sign-up | open |
-| Production SMTP relay credentials and sender domain for one-time code email (`SG_SMTP_URL`, `SG_SMTP_FROM`, optional `SG_SMTP_USERNAME`/`SG_SMTP_PASSWORD`; local tests use Mailpit) | Owner | production sign-up | open |
+| Production SMTP relay credentials and sender domain for one-time code and 24-hour fallback security email (`SG_SMTP_URL`, `SG_SMTP_FROM`, optional `SG_SMTP_USERNAME`/`SG_SMTP_PASSWORD`; local tests use Mailpit) | Owner | production sign-up | open |
 | Google Play developer account, signing keys, Data safety form, CSAE standards page | Owner | release | open |
 | Offline release key for the direct APK channel | Owner | release | open |
 | LiveKit / TURN deployment and TLS domain | Owner | calls in production | open |

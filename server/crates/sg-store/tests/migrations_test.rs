@@ -125,7 +125,7 @@ async fn migration_case(admin_url: &str) -> Result<(), Box<dyn Error>> {
             sqlx::query_scalar("SELECT count(*)::bigint FROM _sqlx_migrations")
                 .fetch_one(store.pool())
                 .await?;
-        assert_eq!(applied_before, 5, "five migration rows expected");
+        assert_eq!(applied_before, 6, "six migration rows expected");
         let media_chunks: i64 = sqlx::query_scalar(
             "SELECT count(*)::bigint FROM information_schema.tables \
              WHERE table_schema = 'public' AND table_name = 'media_chunks'",
@@ -145,6 +145,7 @@ async fn migration_case(admin_url: &str) -> Result<(), Box<dyn Error>> {
             "contact_links",
             "burner_usernames",
             "device_wipes",
+            "backup_blobs",
         ] {
             let exists: i64 = sqlx::query_scalar(
                 "SELECT count(*)::bigint FROM information_schema.tables \
@@ -163,6 +164,24 @@ async fn migration_case(admin_url: &str) -> Result<(), Box<dyn Error>> {
         .fetch_one(store.pool())
         .await?;
         assert_eq!(approved_column, 1, "devices.approved_at must exist");
+        for (table, column) in [
+            ("accounts", "alert_email"),
+            ("accounts", "age_band"),
+            ("accounts", "age_band_set_at"),
+            ("accounts", "backup_tier"),
+            ("device_wipes", "command_signature"),
+            ("registration_tokens", "alert_email"),
+        ] {
+            let exists: i64 = sqlx::query_scalar(
+                "SELECT count(*)::bigint FROM information_schema.columns \
+                 WHERE table_schema = 'public' AND table_name = $1 AND column_name = $2",
+            )
+            .bind(table)
+            .bind(column)
+            .fetch_one(store.pool())
+            .await?;
+            assert_eq!(exists, 1, "{table}.{column} must exist");
+        }
         let expected_size = sqlx::query(
             "INSERT INTO media_blobs (id, owner_account, size, sha256) \
              SELECT 'probe', id, 0, decode(repeat('00', 32), 'hex') FROM accounts LIMIT 1",

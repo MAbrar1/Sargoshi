@@ -1,4 +1,4 @@
-//! @summary Axum gateway router, shared state, auth/account/key endpoints, message relay, WebSocket, encrypted media, content-free push, device lifecycle and hardening layers (SG:ENG-17, SG:ENG-18, SG:ENG-19, SG:ENG-20, SG:ENG-21, SG:ENG-22, SG:ENG-23, SG:ENG-24).
+//! @summary Axum gateway router, shared state, auth/account/key endpoints, message relay, WebSocket, encrypted media, content-free push, device lifecycle, safety endpoints and hardening layers (SG:ENG-17, SG:ENG-18, SG:ENG-19, SG:ENG-20, SG:ENG-21, SG:ENG-22, SG:ENG-23, SG:ENG-24, SG:ENG-25).
 #![forbid(unsafe_code)]
 
 use std::sync::Arc;
@@ -20,6 +20,7 @@ pub mod media;
 pub mod otp;
 pub mod push;
 pub mod relay;
+pub mod safety;
 pub mod security;
 
 pub use error::ApiError;
@@ -27,7 +28,7 @@ pub use hardening::{HardeningConfig, TokenBucketConfig};
 pub use health::{HealthResponse, HealthServices, health};
 pub use lifecycle::{
     ApprovalFallbackReport, GatewayClock, SystemClock, run_approval_fallback_job,
-    spawn_approval_fallback_job,
+    spawn_approval_fallback_job, verify_wipe_command, wipe_command_message,
 };
 pub use logging::{REDACTED, REDACTED_EMAIL, RedactingWriter, scrub_secrets};
 pub use media::{MAX_MEDIA_BYTES, MEDIA_CHUNK_BYTES, purge_expired_media, spawn_media_retention};
@@ -36,6 +37,7 @@ pub use push::{
     ApnsNotConfigured, ApnsSender, FcmSender, FcmServiceAccount, PushConfig, PushService,
     WAKE_PAYLOAD,
 };
+pub use safety::{BackupConfig, DEFAULT_BACKUP_FREE_QUOTA_BYTES, DEFAULT_BACKUP_PAID_QUOTA_BYTES};
 pub use security::{AuthConfig, SecretString};
 
 /// Shared gateway state backed by real PostgreSQL, Redis, object storage,
@@ -50,6 +52,7 @@ pub struct GatewayState {
     hardening: HardeningConfig,
     push: Arc<PushService>,
     clock: Arc<dyn GatewayClock>,
+    backup: BackupConfig,
 }
 
 impl GatewayState {
@@ -86,6 +89,7 @@ impl GatewayState {
             hardening: HardeningConfig::default(),
             push,
             clock: Arc::new(SystemClock),
+            backup: BackupConfig::default(),
         })
     }
 
@@ -112,7 +116,21 @@ impl GatewayState {
             hardening: HardeningConfig::default(),
             push,
             clock: Arc::new(SystemClock),
+            backup: BackupConfig::default(),
         }
+    }
+
+    /// Replaces the backup quota configuration used for account blob storage.
+    #[must_use]
+    pub fn with_backup_config(mut self, backup: BackupConfig) -> Self {
+        self.backup = backup;
+        self
+    }
+
+    /// Returns the backup quota configuration.
+    #[must_use]
+    pub fn backup_config(&self) -> &BackupConfig {
+        &self.backup
     }
 
     /// Replaces the clock used for approval, contact-link and wipe timing.
@@ -195,13 +213,17 @@ pub fn build_router(state: GatewayState) -> Router {
         .route("/v1/auth/refresh", post(accounts::refresh_token))
         .layer(DefaultBodyLimit::max(hardening.auth_body_limit()));
     let account_routes = Router::new()
-        .route("/v1/accounts", post(accounts::register_account))
+        .route(
+            "/v1/accounts",
+            post(accounts::register_account).delete(safety::delete_account),
+        )
         .layer(DefaultBodyLimit::max(hardening.account_body_limit()));
     let small_routes = Router::new()
         .route(
             "/v1/accounts/lookup-handle",
             post(accounts::rotate_lookup_handle),
         )
+        .route("/v1/accounts/age-band", put(safety::set_age_band))
         .route(
             "/v1/accounts/registration-lock",
             put(accounts::set_registration_lock).delete(accounts::delete_registration_lock),
@@ -236,6 +258,22 @@ pub fn build_router(state: GatewayState) -> Router {
     let push_routes = Router::new()
         .route("/v1/push/token", post(push::register_push_token))
         .layer(DefaultBodyLimit::max(hardening.small_body_limit()));
+    let safety_routes = Router::new()
+        .route("/v1/reports", post(safety::create_report))
+        .route("/v1/appeals", post(safety::create_appeal))
+        .layer(DefaultBodyLimit::max(hardening.relay_body_limit()));
+    let backup_list_routes = Router::new()
+        .route("/v1/backup/blobs", get(safety::list_backup_blobs))
+        .layer(DefaultBodyLimit::max(hardening.small_body_limit()));
+    let backup_blob_routes = Router::new()
+        .route(
+            "/v1/backup/blobs/{id}",
+            put(safety::put_backup_blob)
+                .get(safety::get_backup_blob)
+                .head(safety::head_backup_blob)
+                .delete(safety::delete_backup_blob),
+        )
+        .layer(DefaultBodyLimit::max(hardening.relay_body_limit()));
     let lifecycle_bundle_routes = Router::new()
         .route(
             "/v1/devices/link-requests",
@@ -300,6 +338,9 @@ pub fn build_router(state: GatewayState) -> Router {
         .merge(media_chunk_routes)
         .merge(media_routes)
         .merge(push_routes)
+        .merge(safety_routes)
+        .merge(backup_list_routes)
+        .merge(backup_blob_routes)
         .merge(lifecycle_bundle_routes)
         .merge(lifecycle_routes)
         .layer(middleware::from_fn_with_state(

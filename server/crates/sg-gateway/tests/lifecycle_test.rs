@@ -15,8 +15,12 @@ use serde_json::{Value, json};
 use sg_crypto::asymmetric::{Ed25519SigningKey, X25519SecretKey};
 use sg_crypto::identity::IdentityKeys;
 use sg_crypto::prekeys::PreKeyRotation;
-use sg_gateway::lifecycle::wipe_command_signature;
-use sg_gateway::{GatewayClock, build_router, run_approval_fallback_job};
+use sg_gateway::lifecycle::{FALLBACK_EMAIL_BODY, FALLBACK_EMAIL_SUBJECT};
+use sg_gateway::{
+    GatewayClock, build_router, run_approval_fallback_job, verify_wipe_command,
+    wipe_command_message,
+};
+use sg_proto::bundle::bundle_decode;
 
 use common::{
     Registered, TestEnv, make_bundle, register_account, request_on, send_otp_and_read_code,
@@ -121,6 +125,34 @@ async fn verify_registration(
         return Err(format!("verify returned {status}: {body}"));
     }
     text_field(&body, "registration_token")
+}
+
+fn new_uuid() -> Result<String, String> {
+    let mut bytes = [0_u8; 16];
+    getrandom::fill(&mut bytes).map_err(|error| error.to_string())?;
+    bytes[6] = (bytes[6] & 0x0f) | 0x40;
+    bytes[8] = (bytes[8] & 0x3f) | 0x80;
+    let hex: String = bytes.iter().map(|byte| format!("{byte:02x}")).collect();
+    Ok(format!(
+        "{}-{}-{}-{}-{}",
+        &hex[0..8],
+        &hex[8..12],
+        &hex[12..16],
+        &hex[16..20],
+        &hex[20..32]
+    ))
+}
+
+fn sign_wipe(
+    seed: &[u8; 32],
+    wipe_id: &str,
+    device_id: &str,
+    requested_by: &str,
+) -> Result<String, String> {
+    let key = Ed25519SigningKey::from_slice(seed).map_err(|error| format!("{error:?}"))?;
+    let message = wipe_command_message(wipe_id, device_id, requested_by);
+    let signature = key.sign(&message).map_err(|error| format!("{error:?}"))?;
+    Ok(STANDARD.encode(signature.as_bytes()))
 }
 
 fn sign_decision(seed: &[u8; 32], approval_id: &str, decision: &str) -> Result<String, String> {
@@ -567,6 +599,40 @@ async fn approval_clock_case(env: &TestEnv) -> Result<(), String> {
         report.devices_alerted >= 2,
         "all existing approved devices must get alerts: {report:?}"
     );
+    assert!(
+        report.emails_sent >= 1,
+        "the verified email must get the 24-hour alert: {report:?}"
+    );
+    let email_text =
+        common::wait_for_email(env, &account.identifier, FALLBACK_EMAIL_SUBJECT).await?;
+    assert_eq!(email_text.trim(), FALLBACK_EMAIL_BODY.trim());
+    assert!(
+        !email_text.contains(&account.username) && !email_text.contains("Test User"),
+        "fallback email must stay content-free: {email_text}"
+    );
+    let alert_email: Option<String> =
+        sqlx::query_scalar("SELECT alert_email FROM accounts WHERE id = $1::uuid")
+            .bind(&account.account_id)
+            .fetch_one(state.postgres().pool())
+            .await
+            .map_err(|error| error.to_string())?;
+    assert_eq!(
+        alert_email.as_deref(),
+        Some(account.identifier.as_str()),
+        "only the verified email address is stored for the fallback alert"
+    );
+    let token_email: Option<String> = sqlx::query_scalar(
+        "SELECT alert_email FROM registration_tokens WHERE identifier_hmac = \
+         (SELECT identifier_hmac FROM account_identifiers WHERE account_id = $1::uuid)",
+    )
+    .bind(&account.account_id)
+    .fetch_one(state.postgres().pool())
+    .await
+    .map_err(|error| error.to_string())?;
+    assert!(
+        token_email.is_none(),
+        "registration token must not keep the email after account creation"
+    );
     let alerted_at: Option<i64> = sqlx::query_scalar(
         "SELECT EXTRACT(EPOCH FROM fallback_alerted_at)::bigint \
          FROM device_link_requests WHERE id = $1::uuid",
@@ -582,6 +648,10 @@ async fn approval_clock_case(env: &TestEnv) -> Result<(), String> {
     assert_eq!(
         second_report.requests_alerted, 0,
         "fallback alerts must not repeat"
+    );
+    assert_eq!(
+        second_report.emails_sent, 0,
+        "fallback email alerts must not repeat"
     );
 
     // Second verification after the 24-hour expiry completes the request.
@@ -958,13 +1028,29 @@ async fn lifecycle_features_case(env: &TestEnv) -> Result<(), String> {
     .await;
     assert_eq!(status, StatusCode::OK, "initial wipe flag: {personal}");
     assert_eq!(personal.get("pending"), Some(&json!(false)));
+    let wipe_id = new_uuid()?;
+    let expected_signature = sign_wipe(
+        &account.signing_seed,
+        &wipe_id,
+        &target.device_id,
+        &account.device_id,
+    )?;
+    let valid_wipe_body = json!({
+        "confirm": true,
+        "wipe_id": wipe_id,
+        "signature": expected_signature,
+    });
     let (status, unconfirmed) = request_on(
         &router,
         Method::POST,
         &format!("/v1/devices/{}/wipe", target.device_id),
         Some(&account.access_token),
         ip,
-        Some(json!({ "confirm": false })),
+        Some(json!({
+            "confirm": false,
+            "wipe_id": wipe_id,
+            "signature": expected_signature,
+        })),
         None,
     )
     .await;
@@ -974,22 +1060,48 @@ async fn lifecycle_features_case(env: &TestEnv) -> Result<(), String> {
         "unconfirmed wipe: {unconfirmed}"
     );
     assert_eq!(text_field(&unconfirmed, "error")?, "confirmation_required");
+    let forged_wipe_id = new_uuid()?;
+    let wrong_signature = sign_wipe(
+        &[9_u8; 32],
+        &forged_wipe_id,
+        &target.device_id,
+        &account.device_id,
+    )?;
+    let (status, forged) = request_on(
+        &router,
+        Method::POST,
+        &format!("/v1/devices/{}/wipe", target.device_id),
+        Some(&account.access_token),
+        ip,
+        Some(json!({
+            "confirm": true,
+            "wipe_id": forged_wipe_id,
+            "signature": wrong_signature,
+        })),
+        None,
+    )
+    .await;
+    assert_eq!(
+        status,
+        StatusCode::BAD_REQUEST,
+        "mismatched wipe signature must fail: {forged}"
+    );
+    assert_eq!(text_field(&forged, "error")?, "invalid_signature");
     let (status, wipe_one) = request_on(
         &router,
         Method::POST,
         &format!("/v1/devices/{}/wipe", target.device_id),
         Some(&account.access_token),
         ip,
-        Some(json!({ "confirm": true })),
+        Some(valid_wipe_body.clone()),
         None,
     )
     .await;
     assert_eq!(status, StatusCode::ACCEPTED, "wipe request: {wipe_one}");
-    let wipe_id = text_field(&wipe_one, "wipe_id")?;
+    assert_eq!(text_field(&wipe_one, "wipe_id")?, wipe_id);
     let undo_until = int_field(&wipe_one, "undo_until")?;
     assert_eq!(undo_until, (base + 600) as i64);
-    let expected_signature =
-        wipe_command_signature(state.auth(), &wipe_id, &target.device_id, undo_until);
+    assert_eq!(text_field(&wipe_one, "requested_by")?, account.device_id);
     assert_eq!(text_field(&wipe_one, "signature")?, expected_signature);
     let (status, wipe_again) = request_on(
         &router,
@@ -997,7 +1109,7 @@ async fn lifecycle_features_case(env: &TestEnv) -> Result<(), String> {
         &format!("/v1/devices/{}/wipe", target.device_id),
         Some(&account.access_token),
         ip,
-        Some(json!({ "confirm": true })),
+        Some(valid_wipe_body),
         None,
     )
     .await;
@@ -1018,9 +1130,87 @@ async fn lifecycle_features_case(env: &TestEnv) -> Result<(), String> {
     assert_eq!(flag.get("pending"), Some(&json!(true)));
     assert_eq!(
         flag.get("wipe")
+            .and_then(|wipe| wipe.get("requested_by"))
+            .and_then(Value::as_str),
+        Some(account.device_id.as_str())
+    );
+    assert_eq!(
+        flag.get("wipe")
             .and_then(|wipe| wipe.get("signature"))
             .and_then(Value::as_str),
         Some(expected_signature.as_str())
+    );
+    // Target-side verification: fetch the requesting device bundle with the
+    // target's own token and verify the command with the Ed25519 key it holds.
+    let (status, keys) = request_on(
+        &router,
+        Method::GET,
+        &format!("/v1/keys/{}", account.username),
+        Some(&target.access_token),
+        unique_ip("life-target-keys"),
+        None,
+        None,
+    )
+    .await;
+    assert_eq!(status, StatusCode::OK, "target key fetch: {keys}");
+    let bundle_text = keys
+        .get("bundles")
+        .and_then(Value::as_array)
+        .and_then(|bundles| {
+            bundles.iter().find(|entry| {
+                entry.get("device_id").and_then(Value::as_str) == Some(account.device_id.as_str())
+            })
+        })
+        .and_then(|entry| entry.get("upload_bundle"))
+        .and_then(Value::as_str)
+        .ok_or_else(|| format!("missing requesting device bundle: {keys}"))?;
+    let bundle_bytes = STANDARD
+        .decode(bundle_text)
+        .map_err(|error| error.to_string())?;
+    let bundle = bundle_decode(&bundle_bytes).map_err(|error| format!("{error:?}"))?;
+    let flag_wipe = flag.get("wipe").cloned().unwrap_or(Value::Null);
+    let flag_signature = text_field(&flag_wipe, "signature")?;
+    let flag_requested_by = text_field(&flag_wipe, "requested_by")?;
+    verify_wipe_command(
+        &bundle.signing_key,
+        &wipe_id,
+        &target.device_id,
+        &flag_requested_by,
+        &flag_signature,
+    )
+    .map_err(|error| format!("target could not verify wipe command: {error:?}"))?;
+    assert!(
+        verify_wipe_command(
+            &bundle.signing_key,
+            &new_uuid()?,
+            &target.device_id,
+            &flag_requested_by,
+            &flag_signature,
+        )
+        .is_err(),
+        "tampered wipe id must fail target verification"
+    );
+    assert!(
+        verify_wipe_command(
+            &bundle.signing_key,
+            &wipe_id,
+            &new_uuid()?,
+            &flag_requested_by,
+            &flag_signature,
+        )
+        .is_err(),
+        "tampered target device must fail target verification"
+    );
+    assert!(
+        verify_wipe_command(
+            &bundle.signing_key,
+            &wipe_id,
+            &target.device_id,
+            &flag_requested_by,
+            &STANDARD.encode([0_u8; 64]),
+        )
+        .is_err(),
+        "forged signature must fail target verification"
     );
     let (status, undone) = request_on(
         &router,
@@ -1047,18 +1237,29 @@ async fn lifecycle_features_case(env: &TestEnv) -> Result<(), String> {
     assert_eq!(status, StatusCode::OK);
     assert_eq!(flag.get("pending"), Some(&json!(false)));
 
+    let wipe_two_id = new_uuid()?;
+    let wipe_two_signature = sign_wipe(
+        &account.signing_seed,
+        &wipe_two_id,
+        &target.device_id,
+        &account.device_id,
+    )?;
     let (status, wipe_two) = request_on(
         &router,
         Method::POST,
         &format!("/v1/devices/{}/wipe", target.device_id),
         Some(&account.access_token),
         other_ip,
-        Some(json!({ "confirm": true })),
+        Some(json!({
+            "confirm": true,
+            "wipe_id": wipe_two_id,
+            "signature": wipe_two_signature,
+        })),
         None,
     )
     .await;
     assert_eq!(status, StatusCode::ACCEPTED, "second wipe: {wipe_two}");
-    let wipe_two_id = text_field(&wipe_two, "wipe_id")?;
+    assert_eq!(text_field(&wipe_two, "wipe_id")?, wipe_two_id);
     clock.advance(601);
     let (status, expired_undo) = request_on(
         &router,

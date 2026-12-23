@@ -86,3 +86,10 @@ compromised operating system.
 Group/MLS messaging, backup storage and restore flows, Vault file formats,
 calls, AI features, notification content, account recovery approval and
 registration lock. Their threat models arrive with their phases.
+
+## 7. Gateway services (P04)
+
+- Reports are stored as sent by the reporter and labelled `unverified`; message franking is a later upgrade (SAF-10), so moderators cannot prove a reported message was really sent. Reports about a deleted account remain as moderation records with the account references cleared; reports written by a deleted account are removed.
+- Backup blobs are opaque ciphertext: the server never parses them. The account row keeps only a verified email address for the 24-hour new-device approval fallback email; phone identifiers remain HMAC-only. The short-lived registration-token copy of the email is cleared on use.
+- Remote wipe commands are signed by the requesting device's Ed25519 identity key and verified by the target device with the requesting device's public key from the account bundles; the gateway cannot forge a wipe command without that device key. A device that never reconnects keeps its local data until it does.
+- Push payloads carry no sender, text or count (D-63). APNs is the trait default until P21B.

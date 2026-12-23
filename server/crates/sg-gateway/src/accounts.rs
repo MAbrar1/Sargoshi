@@ -303,14 +303,14 @@ pub async fn verify_otp(
     }
 
     let lock_row = sqlx::query(
-        "SELECT a.registration_lock_hash FROM account_identifiers i \
+        "SELECT a.id::text AS account_id, a.registration_lock_hash FROM account_identifiers i \
          JOIN accounts a ON a.id = i.account_id \
          WHERE i.identifier_hmac = $1 AND a.deleted_at IS NULL",
     )
     .bind(id_hmac.as_slice())
     .fetch_optional(state.postgres().pool())
     .await?;
-    if let Some(row) = lock_row {
+    if let Some(row) = &lock_row {
         let lock_hash: Option<String> = row.try_get("registration_lock_hash")?;
         if let Some(lock_hash) = lock_hash {
             let provided = request
@@ -337,17 +337,44 @@ pub async fn verify_otp(
         return Err(ApiError::Unauthorized);
     }
 
+    // Keep only the minimal verified email address for the 24-hour fallback
+    // security alert; phone identifiers stay hashed only.
+    let verified_email = match &identifier {
+        crate::otp::Identifier::Email(address) => Some(address.as_str()),
+        crate::otp::Identifier::Phone(_) => None,
+    };
+    if let (Some(email), Some(existing)) = (verified_email, lock_row.as_ref()) {
+        let account_id: String = existing.try_get("account_id")?;
+        sqlx::query("UPDATE accounts SET alert_email = $1 WHERE id = $2::uuid")
+            .bind(email)
+            .bind(&account_id)
+            .execute(state.postgres().pool())
+            .await?;
+    }
+
     let token = AuthConfig::new_token("rt")?;
     let token_hash = AuthConfig::hash_token(&token);
     let now = state.clock().now_unix();
     let now = i64::try_from(now).unwrap_or(i64::MAX);
+    // Drop address copies on spent or expired tokens before storing a new one.
     sqlx::query(
-        "INSERT INTO registration_tokens (token_hash, identifier_hmac, expires_at, created_at) \
-         VALUES ($1, $2, to_timestamp($3::double precision) + make_interval(mins => $4), \
-                 to_timestamp($3::double precision))",
+        "UPDATE registration_tokens SET alert_email = NULL \
+         WHERE identifier_hmac = $1 AND alert_email IS NOT NULL \
+           AND (consumed_at IS NOT NULL OR expires_at <= to_timestamp($2::double precision))",
+    )
+    .bind(id_hmac.as_slice())
+    .bind(now as f64)
+    .execute(state.postgres().pool())
+    .await?;
+    sqlx::query(
+        "INSERT INTO registration_tokens \
+         (token_hash, identifier_hmac, alert_email, expires_at, created_at) \
+         VALUES ($1, $2, $3, to_timestamp($4::double precision) + make_interval(mins => $5), \
+                 to_timestamp($4::double precision))",
     )
     .bind(token_hash.as_slice())
     .bind(id_hmac.as_slice())
+    .bind(verified_email)
     .bind(now as f64)
     .bind(REGISTRATION_TOKEN_TTL_MINUTES as i32)
     .execute(state.postgres().pool())
@@ -390,7 +417,7 @@ pub async fn register_account(
     let registration_row = sqlx::query(
         "UPDATE registration_tokens SET consumed_at = now() \
          WHERE token_hash = $1 AND consumed_at IS NULL AND expires_at > now() \
-         RETURNING identifier_hmac",
+         RETURNING identifier_hmac, alert_email",
     )
     .bind(registration_hash.as_slice())
     .fetch_optional(&mut *tx)
@@ -399,12 +426,15 @@ pub async fn register_account(
         return Err(ApiError::Unauthorized);
     };
     let identifier_hmac: Vec<u8> = registration_row.try_get("identifier_hmac")?;
+    let alert_email: Option<String> = registration_row.try_get("alert_email")?;
 
     let account_result = sqlx::query_scalar::<_, String>(
-        "INSERT INTO accounts (username, display_name) VALUES (CAST($1 AS citext), $2) RETURNING id::text",
+        "INSERT INTO accounts (username, display_name, alert_email) \
+         VALUES (CAST($1 AS citext), $2, $3) RETURNING id::text",
     )
     .bind(&username)
     .bind(request.display_name.trim())
+    .bind(alert_email.as_deref())
     .fetch_one(&mut *tx)
     .await;
     let account_id = match account_result {
@@ -440,6 +470,11 @@ pub async fn register_account(
 
     store_verified_bundle(&mut tx, &device_id, &upload).await?;
     let (access_token, refresh_token) = issue_tokens(&mut tx, &device_id).await?;
+    // The address now lives only on the account row; clear the short-lived copy.
+    sqlx::query("UPDATE registration_tokens SET alert_email = NULL WHERE token_hash = $1")
+        .bind(registration_hash.as_slice())
+        .execute(&mut *tx)
+        .await?;
     tx.commit().await?;
 
     Ok((
