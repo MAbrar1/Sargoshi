@@ -12,7 +12,7 @@ use common::{GatewayProcess, register_account, request, test_env, unique_ip, wai
 
 const RANGE_BUDGET_US: u128 = 80_000;
 const RANGE_LOAD_REQUESTS: usize = 80;
-const RANGE_LOAD_CONCURRENCY: usize = 1;
+const RANGE_SEQUENTIAL_CONCURRENCY: usize = 1;
 
 struct RawResponse {
     status: u16,
@@ -404,10 +404,11 @@ async fn media_flow_case(env: &common::TestEnv) -> Result<(), String> {
     let unknown_status = get_status(&client, &base, &owner.access_token, &unknown_id).await?;
     assert_eq!(unknown_status.status, 404);
 
-    // Range download p95 load check against the read-endpoint budget.
+    // Sequential range download result is kept as a note; the concurrent
+    // concurrency-8 budget assertion lives in gateway_load_test.
     let range_p95 = run_range_load(&client, &base, &recipient.access_token, &id, total).await?;
     println!(
-        "media_range_load requests={RANGE_LOAD_REQUESTS} concurrency={RANGE_LOAD_CONCURRENCY} p95_us={range_p95} budget_us={RANGE_BUDGET_US}"
+        "media_range_sequential_note requests={RANGE_LOAD_REQUESTS} concurrency={RANGE_SEQUENTIAL_CONCURRENCY} p95_us={range_p95} budget_us={RANGE_BUDGET_US}"
     );
 
     // Referencing refreshes last_ref_at; it is natural-idempotent.
@@ -526,11 +527,178 @@ async fn media_flow_case(env: &common::TestEnv) -> Result<(), String> {
         objects.is_empty(),
         "account deletion must delete stored chunks"
     );
-    drop(second_gateway);
+
+    // Owner-only DELETE removes the blob and stored chunks immediately and is
+    // idempotent; other accounts and unauthenticated callers cannot delete it.
+    let deleter = register_account(env, "mediadel").await?;
+    let (status, del_init) = http_json(
+        &client,
+        Method::POST,
+        &format!("{base}/v1/media"),
+        Some(&deleter.access_token),
+        Some(json!({ "size": 128 })),
+        Some("media-del-00000001"),
+    )
+    .await?;
+    assert_eq!(status, 201, "delete init body: {del_init}");
+    let del_id = del_init
+        .get("id")
+        .and_then(Value::as_str)
+        .ok_or_else(|| "missing delete media id".to_owned())?
+        .to_owned();
+    let (status, body) = put_chunk(
+        &client,
+        &base,
+        &deleter.access_token,
+        &del_id,
+        0,
+        &[3_u8; 128],
+    )
+    .await?;
+    assert_eq!(status, 200, "delete chunk body: {body}");
+    let (status, body) = http_json(
+        &client,
+        Method::POST,
+        &format!("{base}/v1/media/{del_id}/complete"),
+        Some(&deleter.access_token),
+        None,
+        None,
+    )
+    .await?;
+    assert_eq!(status, 200, "delete complete body: {body}");
+    let (status, _) = http_json(
+        &client,
+        Method::DELETE,
+        &format!("{base}/v1/media/{del_id}"),
+        None,
+        None,
+        None,
+    )
+    .await?;
+    assert_eq!(status, 401, "unauthenticated delete must fail");
+    let (status, body) = http_json(
+        &client,
+        Method::DELETE,
+        &format!("{base}/v1/media/{del_id}"),
+        Some(&recipient.access_token),
+        None,
+        None,
+    )
+    .await?;
+    assert_eq!(status, 404, "non-owner delete body: {body}");
+    let remaining: i64 =
+        sqlx::query_scalar("SELECT count(*)::bigint FROM media_blobs WHERE id = $1")
+            .bind(&del_id)
+            .fetch_one(env.state.postgres().pool())
+            .await
+            .map_err(|error| error.to_string())?;
+    assert_eq!(remaining, 1, "non-owner delete must keep the blob");
+    let (status, body) = http_json(
+        &client,
+        Method::DELETE,
+        &format!("{base}/v1/media/{del_id}"),
+        Some(&deleter.access_token),
+        None,
+        None,
+    )
+    .await?;
+    assert_eq!(status, 204, "owner delete body: {body}");
+    let remaining: i64 =
+        sqlx::query_scalar("SELECT count(*)::bigint FROM media_blobs WHERE id = $1")
+            .bind(&del_id)
+            .fetch_one(env.state.postgres().pool())
+            .await
+            .map_err(|error| error.to_string())?;
+    assert_eq!(remaining, 0, "owner delete must remove media metadata");
+    let objects = env
+        .state
+        .blobs()
+        .list_prefix(&format!("media/{del_id}/"))
+        .await
+        .map_err(|error| format!("{error:?}"))?;
+    assert!(objects.is_empty(), "owner delete must remove stored chunks");
+    let (status, _) = http_json(
+        &client,
+        Method::DELETE,
+        &format!("{base}/v1/media/{del_id}"),
+        Some(&deleter.access_token),
+        None,
+        None,
+    )
+    .await?;
+    assert_eq!(status, 204, "repeating owner delete must succeed");
+
+    // A hard account-row delete cascades media_blobs away, so the delete
+    // trigger must leave a cleanup queue row that still removes S3 chunks.
+    let hard = register_account(env, "mediahard").await?;
+    let (status, hard_init) = http_json(
+        &client,
+        Method::POST,
+        &format!("{base}/v1/media"),
+        Some(&hard.access_token),
+        Some(json!({ "size": 64 })),
+        Some("media-hard-0000001"),
+    )
+    .await?;
+    assert_eq!(status, 201, "hard init body: {hard_init}");
+    let hard_id = hard_init
+        .get("id")
+        .and_then(Value::as_str)
+        .ok_or_else(|| "missing hard media id".to_owned())?
+        .to_owned();
+    let (status, body) =
+        put_chunk(&client, &base, &hard.access_token, &hard_id, 0, &[9_u8; 64]).await?;
+    assert_eq!(status, 200, "hard chunk body: {body}");
+    let (status, body) = http_json(
+        &client,
+        Method::POST,
+        &format!("{base}/v1/media/{hard_id}/complete"),
+        Some(&hard.access_token),
+        None,
+        None,
+    )
+    .await?;
+    assert_eq!(status, 200, "hard complete body: {body}");
+    sqlx::query("DELETE FROM accounts WHERE id = $1::uuid")
+        .bind(&hard.account_id)
+        .execute(env.state.postgres().pool())
+        .await
+        .map_err(|error| error.to_string())?;
+    let remaining: i64 =
+        sqlx::query_scalar("SELECT count(*)::bigint FROM media_blobs WHERE id = $1")
+            .bind(&hard_id)
+            .fetch_one(env.state.postgres().pool())
+            .await
+            .map_err(|error| error.to_string())?;
+    assert_eq!(remaining, 0, "hard account delete must cascade media rows");
+    let queued: i64 =
+        sqlx::query_scalar("SELECT count(*)::bigint FROM media_delete_queue WHERE media_id = $1")
+            .bind(&hard_id)
+            .fetch_one(env.state.postgres().pool())
+            .await
+            .map_err(|error| error.to_string())?;
+    assert_eq!(queued, 1, "hard delete must queue media cleanup");
+    purge_expired_media(&env.state)
+        .await
+        .map_err(|error| format!("{error:?}"))?;
+    let queued: i64 =
+        sqlx::query_scalar("SELECT count(*)::bigint FROM media_delete_queue WHERE media_id = $1")
+            .bind(&hard_id)
+            .fetch_one(env.state.postgres().pool())
+            .await
+            .map_err(|error| error.to_string())?;
+    assert_eq!(queued, 0, "purge must clear the cleanup queue row");
+    let objects = env
+        .state
+        .blobs()
+        .list_prefix(&format!("media/{hard_id}/"))
+        .await
+        .map_err(|error| format!("{error:?}"))?;
     assert!(
-        range_p95 <= RANGE_BUDGET_US,
-        "GET /v1/media/{{id}} range p95 {range_p95} us exceeds {RANGE_BUDGET_US} us budget"
+        objects.is_empty(),
+        "hard account deletion must still delete stored chunks"
     );
+    drop(second_gateway);
     Ok(())
 }
 
@@ -590,6 +758,41 @@ async fn media_rate_limit_case(env: &common::TestEnv) -> Result<(), String> {
     )
     .await;
     assert_eq!(status, StatusCode::TOO_MANY_REQUESTS, "limit body: {body}");
+
+    // Owner delete is rate limited too (30 per minute per account).
+    let delete_uri = format!("/v1/media/m_{}", "B".repeat(43));
+    for index in 0..30 {
+        let (status, body) = request(
+            env,
+            Method::DELETE,
+            &delete_uri,
+            Some(&account.access_token),
+            ip,
+            None,
+            None,
+        )
+        .await;
+        assert_eq!(
+            status,
+            StatusCode::NO_CONTENT,
+            "delete {index} body: {body}"
+        );
+    }
+    let (status, body) = request(
+        env,
+        Method::DELETE,
+        &delete_uri,
+        Some(&account.access_token),
+        ip,
+        None,
+        None,
+    )
+    .await;
+    assert_eq!(
+        status,
+        StatusCode::TOO_MANY_REQUESTS,
+        "delete limit body: {body}"
+    );
     Ok(())
 }
 
@@ -603,9 +806,9 @@ async fn run_range_load(
     let url = format!("{base}/v1/media/{id}");
     let end = 65_535_u64.min(total - 1);
     let range = format!("bytes=0-{end}");
-    let per_worker = RANGE_LOAD_REQUESTS.div_ceil(RANGE_LOAD_CONCURRENCY);
+    let per_worker = RANGE_LOAD_REQUESTS.div_ceil(RANGE_SEQUENTIAL_CONCURRENCY);
     let mut set = tokio::task::JoinSet::new();
-    for worker in 0..RANGE_LOAD_CONCURRENCY {
+    for worker in 0..RANGE_SEQUENTIAL_CONCURRENCY {
         let start_index = worker.saturating_mul(per_worker);
         if start_index >= RANGE_LOAD_REQUESTS {
             break;

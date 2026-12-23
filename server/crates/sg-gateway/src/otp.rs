@@ -105,13 +105,21 @@ impl From<OtpError> for ApiError {
     }
 }
 
-/// Delivery interface for one-time codes.
+/// Delivery interface for one-time codes and content-free security email.
 pub trait OtpSender: Send + Sync {
     /// Sends `code` to `identifier`.
     fn send_code<'a>(
         &'a self,
         identifier: &'a Identifier,
         code: &'a str,
+    ) -> Pin<Box<dyn Future<Output = Result<(), OtpError>> + Send + 'a>>;
+
+    /// Sends a fixed, content-free security email to a verified address.
+    fn send_security_email<'a>(
+        &'a self,
+        address: &'a str,
+        subject: &'a str,
+        text: &'a str,
     ) -> Pin<Box<dyn Future<Output = Result<(), OtpError>> + Send + 'a>>;
 }
 
@@ -243,8 +251,11 @@ impl ConfiguredOtpSender {
         })
     }
 
-    async fn send_email(&self, to: &str, text: &str) -> Result<(), OtpError> {
+    async fn send_email(&self, to: &str, subject: &str, text: &str) -> Result<(), OtpError> {
         validate_mailbox(to).map_err(|_| OtpError::InvalidConfig("identifier"))?;
+        if subject.is_empty() || subject.len() > 120 || subject.chars().any(char::is_control) {
+            return Err(OtpError::InvalidConfig("subject"));
+        }
         let tcp = tokio::time::timeout(
             SMTP_TIMEOUT,
             TcpStream::connect((self.smtp.host.as_str(), self.smtp.port)),
@@ -276,6 +287,7 @@ impl ConfiguredOtpSender {
                 &mut stream,
                 &self.from,
                 to,
+                subject,
                 text,
                 self.smtp.username.as_deref(),
                 self.smtp.password.as_deref(),
@@ -298,7 +310,8 @@ impl OtpSender for ConfiguredOtpSender {
                     let text = format!(
                         "Your Sargoshi code is {code}. It expires in 5 minutes. Do not share it."
                     );
-                    self.send_email(address, &text).await
+                    self.send_email(address, "Sargoshi verification code", &text)
+                        .await
                 }
                 Identifier::Phone(number) => {
                     let url = self
@@ -320,6 +333,15 @@ impl OtpSender for ConfiguredOtpSender {
                 }
             }
         })
+    }
+
+    fn send_security_email<'a>(
+        &'a self,
+        address: &'a str,
+        subject: &'a str,
+        text: &'a str,
+    ) -> Pin<Box<dyn Future<Output = Result<(), OtpError>> + Send + 'a>> {
+        Box::pin(async move { self.send_email(address, subject, text).await })
     }
 }
 
@@ -372,6 +394,7 @@ async fn smtp_conversation<S: AsyncRead + AsyncWrite + Unpin>(
     stream: &mut S,
     from: &str,
     to: &str,
+    subject: &str,
     text: &str,
     username: Option<&str>,
     password: Option<&str>,
@@ -391,7 +414,7 @@ async fn smtp_conversation<S: AsyncRead + AsyncWrite + Unpin>(
     write_line(stream, "DATA").await?;
     expect_reply(stream, &[354]).await?;
     let raw = format!(
-        "From: <{from}>\r\nTo: <{to}>\r\nSubject: Sargoshi verification code\r\nMIME-Version: 1.0\r\nContent-Type: text/plain; charset=utf-8\r\n\r\n{text}\r\n"
+        "From: <{from}>\r\nTo: <{to}>\r\nSubject: {subject}\r\nMIME-Version: 1.0\r\nContent-Type: text/plain; charset=utf-8\r\n\r\n{text}\r\n"
     );
     let mut data = String::new();
     for line in raw.split("\r\n") {

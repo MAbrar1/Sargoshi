@@ -1,4 +1,4 @@
--- @summary Forward-only migration for scheduled sealed envelopes, check-in timers, account-scoped backup blobs and signed update rollback state (SG:ENG-26, SG:ENG-25).
+-- @summary Forward-only migration for scheduled sealed envelopes, check-in timers and signed update rollback state (SG:ENG-26).
 CREATE TABLE scheduled_envelopes (
     id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
     account_id uuid NOT NULL REFERENCES accounts(id) ON DELETE CASCADE,
@@ -35,17 +35,6 @@ CREATE TABLE checkins (
 );
 CREATE INDEX checkins_due_idx ON checkins (deadline) WHERE canceled_at IS NULL AND released_at IS NULL;
 CREATE INDEX checkins_account_idx ON checkins (account_id);
-
-CREATE TABLE backup_blobs (
-    account_id uuid NOT NULL REFERENCES accounts(id) ON DELETE CASCADE,
-    id text NOT NULL CHECK (char_length(id) BETWEEN 8 AND 128),
-    size bigint NOT NULL CHECK (size >= 0 AND size <= 16777216),
-    sha256 bytea NOT NULL CHECK (octet_length(sha256) = 32),
-    created_at timestamptz NOT NULL DEFAULT now(),
-    last_ref_at timestamptz NOT NULL DEFAULT now(),
-    PRIMARY KEY (account_id, id)
-);
-CREATE INDEX backup_blobs_account_idx ON backup_blobs (account_id, id);
 
 CREATE TABLE update_manifest_state (
     id smallint PRIMARY KEY CHECK (id = 1),

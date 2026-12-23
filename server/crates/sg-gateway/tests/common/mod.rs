@@ -13,6 +13,7 @@ use base64::Engine;
 use base64::engine::general_purpose::STANDARD;
 use http_body_util::BodyExt;
 use serde_json::{Value, json};
+use sg_crypto::asymmetric::{Ed25519SigningKey, X25519SecretKey};
 use sg_crypto::identity::{IdentityKeys, PqSignedPreKey};
 use sg_crypto::prekeys::PreKeyRotation;
 use sg_gateway::{AuthConfig, ConfiguredOtpSender, GatewayState, OtpConfig, build_router};
@@ -45,6 +46,7 @@ pub struct Registered {
     pub refresh_token: String,
     pub upload_bundle: String,
     pub one_time_prekeys: Vec<Value>,
+    pub signing_seed: [u8; 32],
 }
 
 /// Builds env from `SG_TEST_*`; returns `None` with a printed skip message when
@@ -144,6 +146,110 @@ pub async fn request_on(
     }
     let parsed = serde_json::from_slice(&bytes).unwrap_or(Value::Null);
     (status, parsed)
+}
+
+/// Makes one raw-body request through a router and returns status, headers
+/// and body bytes. Used for binary media and backup endpoints.
+pub async fn request_raw_on(
+    router: &Router,
+    method: Method,
+    uri: &str,
+    token: Option<&str>,
+    ip: Ipv4Addr,
+    body: Option<&[u8]>,
+) -> (StatusCode, Vec<(String, String)>, Vec<u8>) {
+    let mut builder = Request::builder().method(method).uri(uri);
+    if let Some(token) = token {
+        builder = builder.header("authorization", format!("Bearer {token}"));
+    }
+    let body = match body {
+        Some(bytes) => {
+            builder = builder.header("content-type", "application/octet-stream");
+            Body::from(bytes.to_vec())
+        }
+        None => Body::empty(),
+    };
+    let Ok(request) = builder.body(body) else {
+        return (StatusCode::INTERNAL_SERVER_ERROR, Vec::new(), Vec::new());
+    };
+    let mut request = request;
+    request
+        .extensions_mut()
+        .insert(ConnectInfo(SocketAddr::new(IpAddr::V4(ip), 40_000)));
+    let response = match router.clone().oneshot(request).await {
+        Ok(response) => response,
+        Err(never) => match never {},
+    };
+    let status = response.status();
+    let headers: Vec<(String, String)> = response
+        .headers()
+        .iter()
+        .map(|(name, value)| {
+            (
+                name.as_str().to_owned(),
+                value.to_str().unwrap_or_default().to_owned(),
+            )
+        })
+        .collect();
+    let Ok(bytes) = response
+        .into_body()
+        .collect()
+        .await
+        .map(|data| data.to_bytes())
+    else {
+        return (status, headers, Vec::new());
+    };
+    (status, headers, bytes.to_vec())
+}
+
+/// Waits for a Mailpit email to `email` with the exact subject and returns its text.
+pub async fn wait_for_email(env: &TestEnv, email: &str, subject: &str) -> Result<String, String> {
+    for _ in 0..100 {
+        let response = env
+            .http
+            .get(format!("{}/api/v1/messages", env.mailpit_url))
+            .send()
+            .await
+            .map_err(|error| error.to_string())?;
+        if response.status().is_success()
+            && let Ok(list) = response.json::<Value>().await
+            && let Some(messages) = list.get("messages").and_then(Value::as_array)
+        {
+            for message in messages {
+                let to_matches = message
+                    .get("To")
+                    .and_then(Value::as_array)
+                    .is_some_and(|to| {
+                        to.iter()
+                            .any(|item| item.get("Address").and_then(Value::as_str) == Some(email))
+                    });
+                let subject_matches =
+                    message.get("Subject").and_then(Value::as_str) == Some(subject);
+                if !to_matches || !subject_matches {
+                    continue;
+                }
+                let Some(id) = message.get("ID").and_then(Value::as_str) else {
+                    continue;
+                };
+                let detail = env
+                    .http
+                    .get(format!("{}/api/v1/message/{id}", env.mailpit_url))
+                    .send()
+                    .await
+                    .map_err(|error| error.to_string())?;
+                let detail_json: Value = detail.json().await.map_err(|error| error.to_string())?;
+                return Ok(detail_json
+                    .get("Text")
+                    .and_then(Value::as_str)
+                    .unwrap_or_default()
+                    .to_owned());
+            }
+        }
+        tokio::time::sleep(Duration::from_millis(50)).await;
+    }
+    Err(format!(
+        "email '{subject}' for {email} did not arrive in Mailpit"
+    ))
 }
 
 /// Generates a valid signed bundle with one current SPK, PQSPK and extra OPKs.
@@ -315,7 +421,14 @@ pub async fn register_account(env: &TestEnv, prefix: &str) -> Result<Registered,
         .and_then(Value::as_str)
         .ok_or_else(|| "missing registration_token".to_owned())?
         .to_owned();
-    let identity = IdentityKeys::generate().map_err(|error| format!("{error:?}"))?;
+    let mut signing_seed = [0_u8; 32];
+    let mut dh_seed = [0_u8; 32];
+    getrandom::fill(&mut signing_seed).map_err(|error| error.to_string())?;
+    getrandom::fill(&mut dh_seed).map_err(|error| error.to_string())?;
+    let signing_key = Ed25519SigningKey::from_bytes(signing_seed);
+    let dh_key = X25519SecretKey::from_bytes(dh_seed);
+    let identity =
+        IdentityKeys::from_keys(signing_key, dh_key).map_err(|error| format!("{error:?}"))?;
     let now = SystemTime::now()
         .duration_since(UNIX_EPOCH)
         .map(|duration| duration.as_secs())
@@ -375,6 +488,7 @@ pub async fn register_account(env: &TestEnv, prefix: &str) -> Result<Registered,
         refresh_token,
         upload_bundle,
         one_time_prekeys,
+        signing_seed,
     })
 }
 

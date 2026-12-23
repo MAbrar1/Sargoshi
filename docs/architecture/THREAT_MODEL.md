@@ -87,83 +87,27 @@ Group/MLS messaging, backup storage and restore flows, Vault file formats,
 calls, AI features, notification content, account recovery approval and
 registration lock. Their threat models arrive with their phases.
 
-## 7. Gateway time features, signed updates and backup blobs (P04-S05)
+## 7. Gateway services (P04)
 
-Status: P04-S05 server additions. P04-S02 to P04-S04 (push, linking,
-reports, full account deletion) are still open, so their threat-model text
-arrives with those slices. The server still cannot read encrypted message,
-backup, media or update payload content.
+- Reports are stored as sent by the reporter and labelled `unverified`; message franking is a later upgrade (SAF-10), so moderators cannot prove a reported message was really sent. Reports about a deleted account remain as moderation records with the account references cleared; reports written by a deleted account are removed.
+- Backup blobs are opaque ciphertext: the server never parses them. The account row keeps only a verified email address for the 24-hour new-device approval fallback email; phone identifiers remain HMAC-only. The short-lived registration-token copy of the email is cleared on use.
+- Remote wipe commands are signed by the requesting device's Ed25519 identity key and verified by the target device with the requesting device's public key from the account bundles; the gateway cannot forge a wipe command without that device key. A device that never reconnects keeps its local data until it does.
+- Push payloads carry no sender, text or count (D-63). APNs is the trait default until P21B.
 
 ### 7.1 Scheduled and repeating sealed envelopes
 
-- The server learns the sender account and device, the recipient username and
-  account, target device UUIDs listed in the sealed envelope wrappers, each
-  envelope's byte length, the release time, optional repeat interval/end time,
-  every release time and which device queues received an envelope. It does not
-  learn plaintext, chat content or message keys; envelope bytes stay opaque.
-- The sealed batch is stored in object storage under a random server key and
-  deleted after its final release or cancellation. The database keeps sender,
-  recipient, schedule timestamps and a release count after completion.
-- **Limit:** repeating schedules release the same stored sealed envelopes at
-  each interval because the server has no keys to re-seal them. A client that
-  needs fresh ratchet keys must upload freshly sealed envelopes for a repeat
-  or replace the schedule. The server can refuse, delay or drop releases; it
-  only promises a best-effort queue append, and a crash between the queue
-  append and the database update can duplicate a release. Clients must reject
-  replayed ciphertext at the protocol layer.
+- The server learns the sender account and device, the recipient username and account, target device UUIDs listed in the sealed envelope wrappers, each envelope's byte length, the release time, optional repeat interval/end time, every release time and which device queues received an envelope. It does not learn plaintext, chat content or message keys; envelope bytes stay opaque.
+- The sealed batch is stored in object storage under a random server key and deleted after its final release or cancellation. The database keeps sender, recipient, schedule timestamps and a release count after completion.
+- **Limit:** repeating schedules release the same stored sealed envelopes at each interval because the server has no keys to re-seal them. A client that needs fresh ratchet keys must upload freshly sealed envelopes for a repeat or replace the schedule. The server can refuse, delay or drop releases; it only promises a best-effort queue append, and a crash between the queue append and the database update can duplicate a release. Clients must reject replayed ciphertext at the protocol layer.
 
 ### 7.2 Safety check-in timers
 
-- The server learns the owner account, deadline, heartbeat times, timer
-  interval, target device UUIDs in the pre-sealed envelopes, envelope byte
-  lengths and, at expiry, the trusted contacts' queue activity. It does not
-  learn plaintext or live location; the pre-sealed envelopes are opaque.
-- The payload object is deleted after release or cancellation. A heartbeat
-  only updates the deadline and heartbeat timestamp; optional `extend_s` adds
-  at most 30 days and is idempotent through the request key. All writes are
-  rate-limited.
-- **Limit:** the check-in timer is best effort and depends on the phone,
-  network, battery, server availability and database clock. The 5-second
-  release worker can be late, the server can fail to release, and anyone who
-  can modify the database can change a deadline. It is not a guarantee of
-  delivery or a substitute for emergency services. The server learns the
-  timing and recipient queue activity; it does not learn the message content.
+- The server learns the owner account, deadline, heartbeat times, timer interval, target device UUIDs in the pre-sealed envelopes, envelope byte lengths and, at expiry, the trusted contacts' queue activity. It does not learn plaintext or live location; the pre-sealed envelopes are opaque.
+- The payload object is deleted after release or cancellation. A heartbeat only updates the deadline and heartbeat timestamp; optional `extend_s` adds at most 30 days and is idempotent through the request key. All writes are rate-limited.
+- **Limit:** the check-in timer is best effort and depends on the phone, network, battery, server availability and database clock. The 5-second release worker can be late, the server can fail to release, and anyone who can modify the database can change a deadline. It is not a guarantee of delivery or a substitute for emergency services. The server learns the timing and recipient queue activity; it does not learn the message content.
 
 ### 7.3 Signed update manifest and bridge list
 
-- Ed25519 private keys stay offline; the gateway reads only signed JSON files
-  and public verifying keys from environment-configured paths. The manifest
-  signature covers version, APK URL, APK SHA-256, signing certificate
-  fingerprint, release notes and minimum version. The bridge signature covers
-  version, update time and every address/fingerprint pair. Both are verified
-  at startup with strict Ed25519 checks and invalid files stop startup.
-- `GET /v1/updates/manifest` rejects a lower version than the stored highest
-  served version and a lower version than the caller's `current_version` with
-  409 `manifest_rollback`; the server records the highest served version in
-  `update_manifest_state`.
-- **Limit:** a compromised server can withhold updates or serve an older
-  manifest only until the persisted maximum blocks it; the client must still
-  verify the offline signature, monotonic version, APK hash and signing
-  certificate fingerprint and show the fingerprint to the person. The server
-  does not verify APK downloads. A compromised bridge-list server can withhold
-  or replay the list; clients must verify the offline signature and display
-  the bridge fingerprint. The endpoints are public and reveal client IP,
-  request time and version query to the gateway.
-
-### 7.4 Encrypted backup blobs
-
-- The server learns the account, the client-chosen opaque blob id (a random
-  token, not a file name), blob size, the SHA-256 of the ciphertext (computed
-  for idempotency), creation and last-reference timestamps and request timing.
-  It never parses blob content. Object keys include the account UUID so one
-  account cannot address another account's object.
-- Quotas are enforced per account in a serialized database transaction; a
-  quota-rejected PUT removes its newly stored object. PUT is idempotent for
-  identical bytes and conflicts on different bytes; DELETE is idempotent;
-  GET/HEAD refresh `last_ref_at`. Writes are rate-limited.
-- **Limit:** opaque ids longer than 128 characters or outside the safe
-  character set are rejected; a blob above 16 MiB or above the account quota
-  is rejected. Account self-deletion and its object-store cleanup remain
-  P04-S04; until that slice lands, deletion of an account does not remove its
-  backup objects. Backup content is opaque, so integrity and confidentiality
-  depend on the client's encryption and key management.
+- Ed25519 private keys stay offline; the gateway reads only signed JSON files and public verifying keys from environment-configured paths. The manifest signature covers version, APK URL, APK SHA-256, signing certificate fingerprint, release notes and minimum version. The bridge signature covers version, update time and every address/fingerprint pair. Both are verified at startup with strict Ed25519 checks and invalid files stop startup.
+- `GET /v1/updates/manifest` rejects a lower version than the stored highest served version and a lower version than the caller's `current_version` with 409 `manifest_rollback`; the server records the highest served version in `update_manifest_state`.
+- **Limit:** a compromised server can withhold updates or serve an older manifest only until the persisted maximum blocks it; the client must still verify the offline signature, monotonic version, APK hash and signing certificate fingerprint and show the fingerprint to the person. The server does not verify APK downloads. A compromised bridge-list server can withhold or replay the list; clients must verify the offline signature and display the bridge fingerprint. The endpoints are public and reveal client IP, request time and version query to the gateway.

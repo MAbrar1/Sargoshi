@@ -259,6 +259,85 @@ impl RedisQueues {
         })
     }
 
+    /// Sets a string key with a millisecond expiry only when it does not exist;
+    /// returns true when the key was set. Used for push coalescing windows.
+    pub async fn set_if_absent(
+        &self,
+        key: &str,
+        ttl_ms: u64,
+        value: &str,
+    ) -> Result<bool, StoreError> {
+        validate_rate_key(key)?;
+        if ttl_ms == 0 || ttl_ms > 86_400_000 {
+            return Err(StoreError::InvalidData("invalid set expiry"));
+        }
+        let mut connection = self.connection.clone();
+        let reply: Option<String> = redis::cmd("SET")
+            .arg(key)
+            .arg(value)
+            .arg("NX")
+            .arg("PX")
+            .arg(ttl_ms)
+            .query_async(&mut connection)
+            .await?;
+        Ok(reply.is_some())
+    }
+
+    /// Sets a string key with a second expiry, replacing any earlier value.
+    pub async fn set_with_expiry(
+        &self,
+        key: &str,
+        ttl_secs: u64,
+        value: &str,
+    ) -> Result<(), StoreError> {
+        validate_rate_key(key)?;
+        if ttl_secs == 0 || ttl_secs > 86_400 {
+            return Err(StoreError::InvalidData("invalid set expiry"));
+        }
+        let mut connection = self.connection.clone();
+        let _: () = redis::cmd("SET")
+            .arg(key)
+            .arg(value)
+            .arg("EX")
+            .arg(ttl_secs)
+            .query_async(&mut connection)
+            .await?;
+        Ok(())
+    }
+
+    /// Returns true when a key exists.
+    pub async fn exists(&self, key: &str) -> Result<bool, StoreError> {
+        validate_rate_key(key)?;
+        let mut connection = self.connection.clone();
+        let count: i64 = redis::cmd("EXISTS")
+            .arg(key)
+            .query_async(&mut connection)
+            .await?;
+        Ok(count > 0)
+    }
+
+    /// Reads a string key; returns `None` when the key is missing.
+    pub async fn get(&self, key: &str) -> Result<Option<String>, StoreError> {
+        validate_rate_key(key)?;
+        let mut connection = self.connection.clone();
+        let value: Option<String> = redis::cmd("GET")
+            .arg(key)
+            .query_async(&mut connection)
+            .await?;
+        Ok(value)
+    }
+
+    /// Deletes a key; deleting a missing key succeeds.
+    pub async fn delete_key(&self, key: &str) -> Result<(), StoreError> {
+        validate_rate_key(key)?;
+        let mut connection = self.connection.clone();
+        let _: i64 = redis::cmd("DEL")
+            .arg(key)
+            .query_async(&mut connection)
+            .await?;
+        Ok(())
+    }
+
     /// Consumes one token from a token bucket stored in Redis and returns
     /// whether the request is allowed. Refill and consumption happen in one
     /// Lua script using the Redis server clock.

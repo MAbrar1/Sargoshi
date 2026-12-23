@@ -1,4 +1,4 @@
-//! @summary Encrypted resumable media storage: random ids, chunked upload, 2 GB cap, range download and 30-day retention deletion (SG:ENG-22).
+//! @summary Encrypted resumable media storage: random ids, chunked upload, 2 GB cap, range download, owner delete and 30-day or hard-delete retention cleanup (SG:ENG-22).
 use std::time::Duration;
 
 use axum::Json;
@@ -523,6 +523,20 @@ pub async fn download_media(
     let first_offset = usize::try_from(start % chunk_size_u64).map_err(|_| ApiError::Internal)?;
     let last_end = usize::try_from(end % chunk_size_u64).map_err(|_| ApiError::Internal)? + 1;
     let blobs = state.blobs().clone();
+    if first_chunk == last_chunk {
+        let index = u32::try_from(first_chunk).map_err(|_| ApiError::Internal)?;
+        let bytes = blobs
+            .get_range(
+                &chunk_key(&id, index),
+                u64::try_from(first_offset).map_err(|_| ApiError::Internal)?,
+                u64::try_from(last_end).map_err(|_| ApiError::Internal)?,
+            )
+            .await?;
+        if usize::try_from(end - start + 1).map_err(|_| ApiError::Internal)? != bytes.len() {
+            return Err(ApiError::Internal);
+        }
+        return media_response(Body::from(bytes), start, end, size, partial);
+    }
     let media_id = id.clone();
     let stream_state = (
         blobs,
@@ -569,8 +583,18 @@ pub async fn download_media(
             ))
         },
     );
+    media_response(Body::from_stream(body_stream), start, end, size, partial)
+}
+
+fn media_response(
+    body: Body,
+    start: u64,
+    end: u64,
+    size: u64,
+    partial: bool,
+) -> Result<Response, ApiError> {
     let length = end - start + 1;
-    let mut response = Response::new(Body::from_stream(body_stream));
+    let mut response = Response::new(body);
     *response.status_mut() = if partial {
         StatusCode::PARTIAL_CONTENT
     } else {
@@ -595,6 +619,49 @@ pub async fn download_media(
         );
     }
     Ok(response)
+}
+
+/// `DELETE /v1/media/{id}`: the owner removes the metadata and every stored
+/// chunk immediately. Repeating the delete on an absent media id succeeds.
+pub async fn delete_media(
+    State(state): State<GatewayState>,
+    parts: Parts,
+    Path(id): Path<String>,
+) -> Result<StatusCode, ApiError> {
+    let auth = authenticate(&state, &parts).await?;
+    enforce_rate_limit(
+        &state,
+        &format!(
+            "rl:media:del:acct:{}",
+            hex_encode(&AuthConfig::hash_token(&auth.account_id))
+        ),
+        30,
+        60,
+    )
+    .await?;
+    validate_media_id(&id)?;
+    let owner = sqlx::query_scalar::<_, String>(
+        "SELECT owner_account::text FROM media_blobs WHERE id = $1",
+    )
+    .bind(&id)
+    .fetch_optional(state.postgres().pool())
+    .await?;
+    match owner {
+        Some(owner) if owner != auth.account_id => return Err(ApiError::NotFound),
+        Some(_) => {
+            delete_stored_chunks(&state, &id).await?;
+            sqlx::query("DELETE FROM media_blobs WHERE id = $1")
+                .bind(&id)
+                .execute(state.postgres().pool())
+                .await?;
+            sqlx::query("DELETE FROM media_delete_queue WHERE media_id = $1")
+                .bind(&id)
+                .execute(state.postgres().pool())
+                .await?;
+        }
+        None => {}
+    }
+    Ok(StatusCode::NO_CONTENT)
 }
 
 /// `POST /v1/media/{id}/reference`: refreshes the last-reference time so the
@@ -630,10 +697,23 @@ pub async fn reference_media(
     Ok(StatusCode::NO_CONTENT)
 }
 
-/// Deletes media objects whose owner account is deleted or whose last
-/// reference is older than 30 days. Objects and chunk rows are removed before
-/// the metadata row so a failed delete can be retried safely.
+/// Deletes media objects queued for cleanup, whose owner account is soft
+/// deleted, or whose last reference is older than 30 days. A delete trigger
+/// queues media ids removed by hard account deletion (cascades) so object
+/// storage chunks are still cleaned. Objects are removed before metadata rows
+/// so a failed delete can be retried safely.
 pub async fn purge_expired_media(state: &GatewayState) -> Result<u64, ApiError> {
+    let queued: Vec<String> =
+        sqlx::query_scalar("SELECT media_id FROM media_delete_queue ORDER BY queued_at, media_id")
+            .fetch_all(state.postgres().pool())
+            .await?;
+    for id in queued {
+        delete_stored_chunks(state, &id).await?;
+        sqlx::query("DELETE FROM media_delete_queue WHERE media_id = $1")
+            .bind(&id)
+            .execute(state.postgres().pool())
+            .await?;
+    }
     let ids: Vec<String> = sqlx::query_scalar(
         "SELECT m.id FROM media_blobs m JOIN accounts a ON a.id = m.owner_account \
          WHERE a.deleted_at IS NOT NULL \
@@ -645,18 +725,27 @@ pub async fn purge_expired_media(state: &GatewayState) -> Result<u64, ApiError> 
     .await?;
     let mut removed = 0_u64;
     for id in ids {
-        let prefix = media_prefix(&id);
-        let objects = state.blobs().list_prefix(&prefix).await?;
-        for object in objects {
-            state.blobs().delete(&object.key).await?;
-        }
+        delete_stored_chunks(state, &id).await?;
         let deleted = sqlx::query("DELETE FROM media_blobs WHERE id = $1")
+            .bind(&id)
+            .execute(state.postgres().pool())
+            .await?;
+        sqlx::query("DELETE FROM media_delete_queue WHERE media_id = $1")
             .bind(&id)
             .execute(state.postgres().pool())
             .await?;
         removed = removed.saturating_add(deleted.rows_affected());
     }
     Ok(removed)
+}
+
+async fn delete_stored_chunks(state: &GatewayState, id: &str) -> Result<(), ApiError> {
+    let prefix = media_prefix(id);
+    let objects = state.blobs().list_prefix(&prefix).await?;
+    for object in objects {
+        state.blobs().delete(&object.key).await?;
+    }
+    Ok(())
 }
 
 /// Starts the periodic retention sweep task used by the gateway binary.

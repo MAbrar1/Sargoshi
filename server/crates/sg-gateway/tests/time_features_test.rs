@@ -1,15 +1,10 @@
-//! @summary Integration tests for scheduled envelopes, check-in timers, signed update manifest rollback, signed bridges and backup blob quotas with a concurrency-8 PUT measurement (SG:ENG-26, SG:ENG-25).
-use std::net::{IpAddr, Ipv4Addr, SocketAddr};
+//! @summary Integration tests for scheduled envelopes, check-in timers, signed update manifest rollback, signed bridges and a concurrency-8 backup blob PUT measurement (SG:ENG-26, SG:ENG-25).
 use std::path::PathBuf;
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
-use axum::Router;
-use axum::body::Body;
-use axum::extract::ConnectInfo;
-use axum::http::{HeaderMap, Method, Request, StatusCode};
+use axum::http::{Method, StatusCode};
 use base64::Engine;
 use base64::engine::general_purpose::STANDARD;
-use http_body_util::BodyExt;
 use serde_json::{Value, json};
 use sg_crypto::asymmetric::Ed25519SigningKey;
 use sg_gateway::updates::{
@@ -18,7 +13,6 @@ use sg_gateway::updates::{
 };
 use sg_gateway::{build_router, release_due_checkins, release_due_scheduled};
 use sha2::{Digest, Sha256};
-use tower::ServiceExt;
 
 mod common;
 
@@ -49,16 +43,6 @@ async fn signed_manifest_rejects_rollback_and_bridges_verify() {
     };
     let result = signed_updates_case(&env).await;
     assert!(result.is_ok(), "signed updates case failed: {result:?}");
-}
-
-#[tokio::test]
-async fn backup_blob_quota_idempotency_and_isolation() {
-    let Some(env) = test_env().await else {
-        eprintln!("backup blob test skipped: SG_TEST_* and mailpit are not set");
-        return;
-    };
-    let result = backup_blob_case(&env).await;
-    assert!(result.is_ok(), "backup blob case failed: {result:?}");
 }
 
 #[tokio::test]
@@ -573,215 +557,6 @@ async fn signed_updates_case(env: &common::TestEnv) -> Result<(), String> {
     result
 }
 
-async fn backup_blob_case(env: &common::TestEnv) -> Result<(), String> {
-    let owner = register_account(env, "backupown").await?;
-    let other = register_account(env, "backupother").await?;
-    let quota = 64 * 1024_u64;
-    let router = build_router(env.state.clone().with_backup_quota_bytes(quota));
-    let ip = unique_ip("backup");
-    let id_one = "backup-blob-0001";
-    let id_two = "backup-blob-0002";
-    let first = vec![0x41_u8; 40 * 1024];
-    let second = vec![0x42_u8; 40 * 1024];
-
-    let (status, headers, body) = raw_request(
-        &router,
-        Method::PUT,
-        &format!("/v1/backup/blobs/{id_one}"),
-        Some(&owner.access_token),
-        ip,
-        Some("application/octet-stream"),
-        first.clone(),
-    )
-    .await?;
-    if status != StatusCode::CREATED {
-        return Err(format!(
-            "first backup PUT returned {status}: {}",
-            text(&body)
-        ));
-    }
-    let _ = headers;
-    let (status, _, replay) = raw_request(
-        &router,
-        Method::PUT,
-        &format!("/v1/backup/blobs/{id_one}"),
-        Some(&owner.access_token),
-        ip,
-        Some("application/octet-stream"),
-        first.clone(),
-    )
-    .await?;
-    if status != StatusCode::OK || replay != body {
-        return Err(format!("backup idempotent replay returned {status}"));
-    }
-    let (status, _, conflict) = raw_request(
-        &router,
-        Method::PUT,
-        &format!("/v1/backup/blobs/{id_one}"),
-        Some(&owner.access_token),
-        ip,
-        Some("application/octet-stream"),
-        second.clone(),
-    )
-    .await?;
-    if status != StatusCode::CONFLICT
-        || parse_json(&conflict).get("error").and_then(Value::as_str) != Some("backup_blob_exists")
-    {
-        return Err(format!(
-            "backup conflict returned {status}: {}",
-            text(&conflict)
-        ));
-    }
-    let (status, _, quota_body) = raw_request(
-        &router,
-        Method::PUT,
-        &format!("/v1/backup/blobs/{id_two}"),
-        Some(&owner.access_token),
-        ip,
-        Some("application/octet-stream"),
-        second.clone(),
-    )
-    .await?;
-    if status != StatusCode::PAYLOAD_TOO_LARGE
-        || parse_json(&quota_body).get("error").and_then(Value::as_str) != Some("quota_exceeded")
-    {
-        return Err(format!(
-            "backup quota returned {status}: {}",
-            text(&quota_body)
-        ));
-    }
-    let keys_after_quota = env
-        .state
-        .blobs()
-        .list_prefix(&format!("backup/{}/", owner.account_id))
-        .await
-        .map_err(|error| format!("{error:?}"))?;
-    if keys_after_quota
-        .iter()
-        .any(|meta| meta.key.ends_with(id_two))
-    {
-        return Err("quota-rejected backup object was not removed from storage".to_owned());
-    }
-
-    let (status, headers, fetched) = raw_request(
-        &router,
-        Method::GET,
-        &format!("/v1/backup/blobs/{id_one}"),
-        Some(&owner.access_token),
-        ip,
-        None,
-        Vec::new(),
-    )
-    .await?;
-    if status != StatusCode::OK || fetched != first {
-        return Err(format!(
-            "backup GET returned {status} with {} bytes",
-            fetched.len()
-        ));
-    }
-    if headers
-        .get("content-length")
-        .and_then(|value| value.to_str().ok())
-        != Some("40960")
-    {
-        return Err("backup GET content-length mismatch".to_owned());
-    }
-    let (status, headers, head_body) = raw_request(
-        &router,
-        Method::HEAD,
-        &format!("/v1/backup/blobs/{id_one}"),
-        Some(&owner.access_token),
-        ip,
-        None,
-        Vec::new(),
-    )
-    .await?;
-    if status != StatusCode::OK
-        || !head_body.is_empty()
-        || headers
-            .get("content-length")
-            .and_then(|value| value.to_str().ok())
-            != Some("40960")
-    {
-        return Err(format!("backup HEAD returned {status}"));
-    }
-    let (status, list) = request_on(
-        &router,
-        Method::GET,
-        "/v1/backup/blobs?prefix=backup-blob",
-        Some(&owner.access_token),
-        ip,
-        None,
-        None,
-    )
-    .await;
-    if status != StatusCode::OK {
-        return Err(format!("backup LIST returned {status}: {list}"));
-    }
-    let listed = list
-        .get("blobs")
-        .and_then(Value::as_array)
-        .map_or(0, Vec::len);
-    if listed != 1 {
-        return Err(format!("expected one listed backup blob, got {listed}"));
-    }
-    let (status, _, _) = raw_request(
-        &router,
-        Method::GET,
-        &format!("/v1/backup/blobs/{id_one}"),
-        Some(&other.access_token),
-        unique_ip("backup"),
-        None,
-        Vec::new(),
-    )
-    .await?;
-    if status != StatusCode::NOT_FOUND {
-        return Err(format!("another account read backup blob: {status}"));
-    }
-    for _ in 0..2 {
-        let (status, _, _) = raw_request(
-            &router,
-            Method::DELETE,
-            &format!("/v1/backup/blobs/{id_one}"),
-            Some(&owner.access_token),
-            ip,
-            None,
-            Vec::new(),
-        )
-        .await?;
-        if status != StatusCode::NO_CONTENT {
-            return Err(format!("backup DELETE returned {status}"));
-        }
-    }
-    let (status, _, _) = raw_request(
-        &router,
-        Method::PUT,
-        &format!("/v1/backup/blobs/{id_two}"),
-        Some(&owner.access_token),
-        ip,
-        Some("application/octet-stream"),
-        second.clone(),
-    )
-    .await?;
-    if status != StatusCode::CREATED {
-        return Err(format!("backup PUT after delete returned {status}"));
-    }
-    let (status, _, _) = raw_request(
-        &router,
-        Method::DELETE,
-        &format!("/v1/backup/blobs/{id_two}"),
-        Some(&owner.access_token),
-        ip,
-        None,
-        Vec::new(),
-    )
-    .await?;
-    if status != StatusCode::NO_CONTENT {
-        return Err(format!("backup DELETE second blob returned {status}"));
-    }
-    Ok(())
-}
-
 async fn backup_put_load_case(env: &common::TestEnv) -> Result<(), String> {
     let owner = register_account(env, "backuploa").await?;
     let gateway = GatewayProcess::start(env)?;
@@ -822,7 +597,7 @@ async fn backup_put_load_case(env: &common::TestEnv) -> Result<(), String> {
                     .map_err(|error| error.to_string())?;
                 let status = response.status().as_u16();
                 let _ = response.bytes().await.map_err(|error| error.to_string())?;
-                if status != 201 {
+                if status != 200 {
                     return Err(format!("backup PUT {id} returned {status}"));
                 }
                 timings.push(started.elapsed().as_micros());
@@ -849,18 +624,17 @@ async fn backup_put_load_case(env: &common::TestEnv) -> Result<(), String> {
     );
     for index in 0..BACKUP_PUT_WRITES {
         let id = format!("{prefix}{index:04}");
-        let response = client
-            .delete(format!("{base}/v1/backup/blobs/{id}"))
-            .bearer_auth(&owner.access_token)
-            .send()
+        env.state
+            .blobs()
+            .delete(&format!("backup/{}/{id}", owner.account_id))
             .await
-            .map_err(|error| error.to_string())?;
-        if response.status().as_u16() != 204 {
-            return Err(format!(
-                "backup cleanup DELETE {id} returned {}",
-                response.status()
-            ));
-        }
+            .map_err(|error| format!("{error:?}"))?;
+        sqlx::query("DELETE FROM backup_blobs WHERE account_id = $1::uuid AND id = $2")
+            .bind(&owner.account_id)
+            .bind(&id)
+            .execute(env.state.postgres().pool())
+            .await
+            .map_err(|error| format!("{error:?}"))?;
     }
     if p95 > BACKUP_PUT_BUDGET_US {
         return Err(format!(
@@ -915,53 +689,6 @@ fn sign_bridges(
         .map_err(|error| format!("{error:?}"))?;
     list.signature = hex_encode(signature.as_bytes());
     Ok(list)
-}
-
-async fn raw_request(
-    router: &Router,
-    method: Method,
-    uri: &str,
-    token: Option<&str>,
-    ip: Ipv4Addr,
-    content_type: Option<&str>,
-    body: Vec<u8>,
-) -> Result<(StatusCode, HeaderMap, Vec<u8>), String> {
-    let mut builder = Request::builder().method(method).uri(uri);
-    if let Some(token) = token {
-        builder = builder.header("authorization", format!("Bearer {token}"));
-    }
-    if let Some(content_type) = content_type {
-        builder = builder.header("content-type", content_type);
-    }
-    let request = builder
-        .body(Body::from(body))
-        .map_err(|error| error.to_string())?;
-    let mut request = request;
-    request
-        .extensions_mut()
-        .insert(ConnectInfo(SocketAddr::new(IpAddr::V4(ip), 40_001)));
-    let response = match router.clone().oneshot(request).await {
-        Ok(response) => response,
-        Err(never) => match never {},
-    };
-    let status = response.status();
-    let headers = response.headers().clone();
-    let bytes = response
-        .into_body()
-        .collect()
-        .await
-        .map_err(|error| error.to_string())?
-        .to_bytes()
-        .to_vec();
-    Ok((status, headers, bytes))
-}
-
-fn parse_json(bytes: &[u8]) -> Value {
-    serde_json::from_slice(bytes).unwrap_or(Value::Null)
-}
-
-fn text(bytes: &[u8]) -> String {
-    String::from_utf8_lossy(bytes).into_owned()
 }
 
 fn write_json<T: serde::Serialize>(path: &PathBuf, value: &T) -> Result<(), String> {
