@@ -1,0 +1,290 @@
+// @summary Encrypted Drift database for local chats, messages, atomic outbox entries, security alerts and check state (schema v2).
+// SG:ENG-27 — SQLCipher key setup, WAL, forward-only migrations and integrity queries live in this database layer.
+// SG:PRF-05 — outgoing messages and outbox rows are written in one transaction; acknowledgements remove both atomically.
+import 'dart:io';
+
+import 'package:drift/drift.dart';
+import 'package:drift/native.dart';
+import 'package:sqlite3/sqlite3.dart' as sqlite;
+
+import 'sg_database_key.dart';
+import 'sg_database_migrations.dart';
+import 'sg_database_tables.dart';
+
+part 'sg_database.g.dart';
+
+/// File name of the encrypted local database inside the app support directory.
+const String sgDatabaseFileName = 'sargoshi.db';
+
+/// Directory name that holds verified local snapshots used by the repair path.
+const String sgSnapshotDirectoryName = 'backups';
+
+/// SQLCipher key pragma for a raw 256-bit key. The value is a hex literal, so
+/// no user input is interpolated into SQL.
+String sgSqlCipherKeyPragma(SgDatabaseKey key) =>
+    'PRAGMA key = "x\'${key.toSqlCipherKeyHex()}\'"';
+
+/// Opens a SQLCipher connection with the device key and configures WAL and
+/// strong durability before Drift touches the schema.
+QueryExecutor sgOpenEncryptedExecutor(File file, SgDatabaseKey key) {
+  final keyPragma = sgSqlCipherKeyPragma(key);
+  return NativeDatabase.createInBackground(
+    file,
+    setup: (raw) {
+      raw.execute(keyPragma);
+      final cipher = raw.select('PRAGMA cipher_version');
+      if (cipher.isEmpty ||
+          (cipher.first.values.first as String? ?? '').isEmpty) {
+        throw StateError('SQLCipher is not available in this build');
+      }
+      raw.execute('PRAGMA cipher_memory_security = ON');
+      raw.execute('PRAGMA journal_mode = WAL');
+      raw.execute('PRAGMA synchronous = FULL');
+      raw.execute('PRAGMA foreign_keys = ON');
+    },
+  );
+}
+
+/// Encrypted local database.
+@DriftDatabase(
+  tables: <Type>[
+    Chats,
+    Messages,
+    OutboxEntries,
+    SecurityAlerts,
+    DatabaseCheckStates,
+  ],
+)
+class SgDatabase extends _$SgDatabase {
+  SgDatabase(super.e);
+
+  @override
+  int get schemaVersion => sgDatabaseSchemaVersion;
+
+  @override
+  MigrationStrategy get migration => MigrationStrategy(
+    onCreate: (migrator) async {
+      await migrator.createAll();
+    },
+    onUpgrade: (migrator, from, to) async {
+      checkSupportedMigration(from, to);
+      if (from < 2) {
+        for (final statement in sgMigrationV1ToV2Statements) {
+          await customStatement(statement);
+        }
+      }
+    },
+    beforeOpen: (details) async {
+      await customStatement('PRAGMA foreign_keys = ON');
+    },
+  );
+
+  /// Writes one outgoing message and its outbox entry in a single transaction.
+  /// A crash either keeps both rows or neither row.
+  Future<void> writeOutgoingMessage({
+    required String id,
+    required String chatId,
+    required Uint8List payload,
+    required int nowMs,
+  }) async {
+    await transaction(() async {
+      await into(chats).insert(
+        ChatsCompanion.insert(
+          id: chatId,
+          createdAt: nowMs,
+          updatedAt: nowMs,
+        ),
+        mode: InsertMode.insertOrIgnore,
+      );
+      await into(messages).insert(
+        MessagesCompanion.insert(
+          id: id,
+          chatId: chatId,
+          payload: payload,
+          state: 'pending',
+          createdAt: nowMs,
+        ),
+      );
+      await into(outboxEntries).insert(
+        OutboxEntriesCompanion.insert(
+          messageId: id,
+          chatId: chatId,
+          payload: payload,
+          nextAttemptAt: nowMs,
+          createdAt: nowMs,
+        ),
+      );
+      await (update(chats)..where((t) => t.id.equals(chatId))).write(
+        ChatsCompanion(updatedAt: Value(nowMs)),
+      );
+    });
+  }
+
+  /// Marks a message sent and removes its outbox entry in one transaction.
+  Future<void> acknowledgeOutgoingMessage(
+    String messageId, {
+    required int nowMs,
+  }) async {
+    await transaction(() async {
+      final entry = await (select(
+        outboxEntries,
+      )..where((t) => t.messageId.equals(messageId))).getSingleOrNull();
+      await (update(messages)..where((t) => t.id.equals(messageId))).write(
+        const MessagesCompanion(state: Value('sent')),
+      );
+      await (delete(outboxEntries)..where((t) => t.messageId.equals(messageId))).go();
+      if (entry != null) {
+        await (update(chats)..where((t) => t.id.equals(entry.chatId))).write(
+          ChatsCompanion(updatedAt: Value(nowMs)),
+        );
+      }
+    });
+  }
+
+  /// Outbox entries that are due for a send attempt, oldest first.
+  Future<List<OutboxEntry>> dueOutbox(int nowMs, {int limit = 100}) {
+    return (select(outboxEntries)
+          ..where((t) => t.nextAttemptAt.isSmallerOrEqualValue(nowMs))
+          ..orderBy([(t) => OrderingTerm.asc(t.createdAt)])
+          ..limit(limit))
+        .get();
+  }
+
+  /// Records a failed send attempt and the next attempt time.
+  Future<void> deferOutboxEntry(
+    String messageId, {
+    required int attempts,
+    required int nextAttemptAt,
+  }) {
+    return (update(outboxEntries)..where((t) => t.messageId.equals(messageId)))
+        .write(OutboxEntriesCompanion(attempts: Value(attempts), nextAttemptAt: Value(nextAttemptAt)));
+  }
+
+  /// Adds a security alert record (ALR-25 uses alert id `ALR-25`).
+  Future<int> insertSecurityAlert({
+    required String alertId,
+    required String severity,
+    required String titleKey,
+    required String bodyKey,
+    String? detailJson,
+    required int createdAtMs,
+  }) {
+    return into(securityAlerts).insert(
+      SecurityAlertsCompanion.insert(
+        alertId: alertId,
+        severity: severity,
+        titleKey: titleKey,
+        bodyKey: bodyKey,
+        detailJson: Value(detailJson),
+        createdAt: createdAtMs,
+      ),
+    );
+  }
+
+  /// Unacknowledged alerts, newest first.
+  Future<List<SecurityAlert>> pendingSecurityAlerts() {
+    return (select(securityAlerts)
+          ..where((t) => t.acknowledgedAt.isNull())
+          ..orderBy([(t) => OrderingTerm.desc(t.createdAt)]))
+        .get();
+  }
+
+  /// Acknowledges an alert so it no longer shows on open.
+  Future<void> acknowledgeSecurityAlert(int id, {required int nowMs}) {
+    return (update(securityAlerts)..where((t) => t.id.equals(id))).write(
+      SecurityAlertsCompanion(acknowledgedAt: Value(nowMs)),
+    );
+  }
+
+  /// Reads the single check-state row, or null before the first check.
+  Future<DatabaseCheckState?> checkState() {
+    return (select(databaseCheckStates)..where((t) => t.id.equals(1)))
+        .getSingleOrNull();
+  }
+
+  /// Writes the single check-state row.
+  Future<void> saveCheckState(DatabaseCheckStatesCompanion state) async {
+    await into(databaseCheckStates).insertOnConflictUpdate(state);
+  }
+
+  /// Rows returned by `PRAGMA integrity_check`; `ok` is a single row with value `ok`.
+  Future<bool> integrityCheckOk() async {
+    final rows = await customSelect('PRAGMA integrity_check').get();
+    if (rows.length != 1) return false;
+    final values = rows.single.data.values;
+    return values.length == 1 && values.first == 'ok';
+  }
+
+  /// Cipher build string from SQLCipher, used to prove encryption is active.
+  Future<String> cipherVersion() async {
+    final rows = await customSelect('PRAGMA cipher_version').get();
+    if (rows.isEmpty) return '';
+    return rows.first.data.values.first?.toString() ?? '';
+  }
+
+  /// Counts for the repair "what changed" summary.
+  Future<SgDatabaseCounts> rowCounts() async {
+    final chatRows = await customSelect('SELECT COUNT(*) AS c FROM chats').get();
+    final messageRows = await customSelect(
+      'SELECT COUNT(*) AS c FROM messages',
+    ).get();
+    final outboxRows = await customSelect(
+      'SELECT COUNT(*) AS c FROM outbox_entries',
+    ).get();
+    return SgDatabaseCounts(
+      chats: _countOf(chatRows),
+      messages: _countOf(messageRows),
+      outbox: _countOf(outboxRows),
+    );
+  }
+
+  /// Table and column names currently present in the SQLite schema.
+  Future<Map<String, Set<String>>> schemaColumns() async {
+    final tables = await customSelect(
+      "SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%'",
+    ).get();
+    final result = <String, Set<String>>{};
+    for (final table in tables) {
+      final name = table.data.values.first.toString();
+      final escaped = name.replaceAll('"', '""');
+      final columns = await customSelect('PRAGMA table_info("$escaped")').get();
+      result[name] = columns
+          .map((row) => row.data['name'].toString())
+          .toSet();
+    }
+    return result;
+  }
+}
+
+int _countOf(List<QueryRow> rows) {
+  if (rows.isEmpty) return 0;
+  final value = rows.first.data.values.first;
+  return value is int ? value : int.tryParse(value.toString()) ?? 0;
+}
+
+/// Row counts reported in repair details.
+class SgDatabaseCounts {
+  const SgDatabaseCounts({
+    required this.chats,
+    required this.messages,
+    required this.outbox,
+  });
+
+  final int chats;
+  final int messages;
+  final int outbox;
+
+  Map<String, Object> toJson() => <String, Object>{
+    'chats': chats,
+    'messages': messages,
+    'outbox': outbox,
+  };
+}
+
+/// Raw encrypted connection helper for integrity checks and snapshots. The
+/// caller must dispose the returned handle.
+sqlite.Database sgOpenRawEncrypted(File file, SgDatabaseKey key) {
+  final db = sqlite.sqlite3.open(file.path);
+  db.execute(sgSqlCipherKeyPragma(key));
+  return db;
+}

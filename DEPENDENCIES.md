@@ -33,6 +33,12 @@ Checked on the build machine (Ubuntu 24.04.5 LTS x86_64) on 2026-12-18. Installe
 | pub.dev | intl | 0.20.3 | BSD-3-Clause | Number formatting and locale data for `SgNumbers` (was already a transitive package in `pubspec.lock`) | 2026-12-19 on pub.dev (requires Dart ^3.9.0) |
 | pub.dev | flutter_riverpod | 3.5.0 | MIT | Single provider scope for device tier, tier override and Lite UI mode (D-31); brings riverpod 3.5.0, state_notifier 1.0.0, uuid 4.7.0, fixnum 1.1.1 and crypto 3.0.8, all pinned in `pubspec.lock` | 2026-12-19 on pub.dev (requires Dart ^3.12.0, Flutter >=3.0.0) |
 | pub.dev | ffi | 2.2.0 | BSD-3-Clause | Direct dependency of `apps/mobile/pubspec.yaml` for `calloc` C memory allocation in `sg_crypto_bridge.dart`; was already pinned transitively through `flutter_svg` 2.6.0, version unchanged | 2026-12-21 with `flutter pub get`; `pubspec.lock` keeps 2.2.0 and `flutter analyze` passes |
+| pub.dev | drift | 2.36.0 | MIT | Reactive SQLite/ORM layer for the encrypted local database (`SgDatabase`, schema v2, migrations, transaction outbox writes); brings `drift` transitive packages pinned in `pubspec.lock` | 2026-12-23 with `flutter pub get` and `dart run build_runner build`; `flutter analyze` passes |
+| pub.dev | sqlite3 | 3.9.3 | MIT | Dart FFI binding and native-asset build hook for SQLite; `hooks.user_defines.sqlite3.source: sqlcipher` builds/loads SQLCipher 4.21.0 community (BSD-style licence) on the host and Android; `PRAGMA cipher_version` verified on host | 2026-12-23 with `flutter test` (`cipherVersion` -> `4.21.0 community`); hook cache under `.dart_tool/hooks_runner` |
+| pub.dev | path_provider | 2.1.7 | BSD-3-Clause | Application support directory for the database, key file fallback and snapshot folder | 2026-12-23 with `flutter pub get`; `flutter analyze` passes |
+| pub.dev | drift_dev (dev) | 2.36.0 | MIT | Code generator for `lib/data/sg_database.g.dart` | 2026-12-23 with `dart run build_runner build --force-jit --build-filter="lib/data/sg_database.g.dart"` |
+| pub.dev | build_runner (dev) | 2.17.2 | BSD-3-Clause | Runs `drift_dev` code generation | 2026-12-23 with `flutter pub get`; generated file committed |
+
 
 ## Rust supply-chain tooling
 

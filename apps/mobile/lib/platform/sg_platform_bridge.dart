@@ -11,6 +11,7 @@ class SgSettingKeys {
   static const String tierOverride = 'tier_override';
   static const String appLanguage = 'app_language';
   static const String numberStyle = 'number_style';
+  static const String databaseCheckMode = 'database_check_mode';
 }
 
 /// Android PowerManager thermal status values 0..6.
@@ -103,12 +104,14 @@ class SgInitialSettings {
     this.tierOverride = '',
     this.appLanguage = 'system',
     this.numberStyle = 'western',
+    this.databaseCheckMode = 'daily',
   });
 
   final String liteUiMode;
   final String tierOverride;
   final String appLanguage;
   final String numberStyle;
+  final String databaseCheckMode;
 }
 
 final sgInitialSettingsProvider = Provider<SgInitialSettings>(

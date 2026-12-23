@@ -88,4 +88,110 @@ class SgLocalizationsUr extends SgLocalizations {
   @override
   String get errorBoundaryMessage =>
       'یہ حصہ لوڈ نہیں ہو سکا۔ آپ کا باقی ڈیٹا محفوظ ہے۔ دوبارہ کوشش کریں یا مسئلہ رپورٹ کریں۔';
+
+  @override
+  String get groupAdvancedAndAbout => 'ایڈوانسڈ اور بارے میں';
+
+  @override
+  String get databaseCheckSettingLabel => 'ڈیٹا بیس کی جانچ';
+
+  @override
+  String get databaseCheckOptionRunNow => 'ابھی چلائیں';
+
+  @override
+  String get databaseCheckOptionDaily => 'روزانہ';
+
+  @override
+  String get repairScreenTitle => 'ڈیٹا بیس کی مرمت';
+
+  @override
+  String get repairIdle => 'کوئی ڈیٹا بیس جانچ نہیں چل رہی';
+
+  @override
+  String get repairChecking => 'ڈیٹا بیس کی جانچ ہو رہی ہے';
+
+  @override
+  String get repairHealthy => 'ڈیٹا بیس صحیح ہے';
+
+  @override
+  String get repairFailed => 'ڈیٹا بیس کھولا نہیں جا سکا';
+
+  @override
+  String get repairStepDetect => 'ڈیٹا بیس کی جانچ ہو رہی ہے';
+
+  @override
+  String get repairStepFindBackup => 'تازہ ترین بیک اپ تلاش کیا جا رہا ہے';
+
+  @override
+  String get repairStepVerifyBackup => 'بیک اپ کی تصدیق کی جا رہی ہے';
+
+  @override
+  String get repairStepRestoreBackup => 'بیک اپ سے بحالی ہو رہی ہے';
+
+  @override
+  String get repairStepRebuild => 'ڈیٹا بیس دوبارہ بنایا جا رہا ہے';
+
+  @override
+  String get repairStepVerify => 'بحال شدہ ڈیٹا بیس کی تصدیق';
+
+  @override
+  String get repairStepRecord => 'مرمت کی رپورٹ محفوظ کی جا رہی ہے';
+
+  @override
+  String get repairStepDone => 'مرمت مکمل ہو گئی';
+
+  @override
+  String repairPercent(int percent) {
+    return '$percent% مکمل';
+  }
+
+  @override
+  String get repairDoneButton => 'ہو گیا';
+
+  @override
+  String get repairRetryButton => 'دوبارہ کوشش کریں';
+
+  @override
+  String get repairRepairedFromBackup => 'تازہ ترین بیک اپ سے بحال کیا گیا';
+
+  @override
+  String get repairRebuiltEmpty =>
+      'کوئی قابل استعمال بیک اپ نہیں ملا۔ نیا خالی ڈیٹا بیس بنایا گیا۔';
+
+  @override
+  String repairDetailCounts(int chats, int messages, int outbox) {
+    return '$chats چیٹس، $messages پیغامات اور $outbox قطار میں پیغامات بحال ہوئے۔';
+  }
+
+  @override
+  String repairDetailSnapshot(String time) {
+    return 'بیک اپ $time پر محفوظ ہوا';
+  }
+
+  @override
+  String repairDetailQuarantine(String name) {
+    return 'خراب فائل $name کے طور پر رکھی گئی';
+  }
+
+  @override
+  String get alr25Title => 'ڈیٹا بیس کی مرمت ہوئی یا جانچ ناکام';
+
+  @override
+  String get alr25Body =>
+      'سرگوشی نے مقامی ڈیٹا بیس کی مرمت کی۔ آپ کا دیگر ڈیٹا محفوظ ہے۔ دیکھیں کیا بدلا اور بیک اپ جانچیں۔';
+
+  @override
+  String get alr25SeeWhatChanged => 'دیکھیں کیا بدلا';
+
+  @override
+  String get alr25RunBackupCheck => 'بیک اپ جانچ چلائیں';
+
+  @override
+  String get alr25Dismiss => 'بند کریں';
+
+  @override
+  String get alr25BackupCheckOk => 'بیک اپ جانچ کامیاب رہی۔';
+
+  @override
+  String get alr25BackupCheckFailed => 'کوئی قابل استعمال بیک اپ نہیں ملا۔';
 }

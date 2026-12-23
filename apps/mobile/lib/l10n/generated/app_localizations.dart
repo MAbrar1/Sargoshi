@@ -220,6 +220,198 @@ abstract class SgLocalizations {
   /// In en, this message translates to:
   /// **'This part could not load. Your other data is safe. Try again or report the problem.'**
   String get errorBoundaryMessage;
+
+  /// No description provided for @groupAdvancedAndAbout.
+  ///
+  /// In en, this message translates to:
+  /// **'Advanced and About'**
+  String get groupAdvancedAndAbout;
+
+  /// No description provided for @databaseCheckSettingLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Database check'**
+  String get databaseCheckSettingLabel;
+
+  /// No description provided for @databaseCheckOptionRunNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Run now'**
+  String get databaseCheckOptionRunNow;
+
+  /// No description provided for @databaseCheckOptionDaily.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily'**
+  String get databaseCheckOptionDaily;
+
+  /// No description provided for @repairScreenTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Database repair'**
+  String get repairScreenTitle;
+
+  /// No description provided for @repairIdle.
+  ///
+  /// In en, this message translates to:
+  /// **'No database check is running'**
+  String get repairIdle;
+
+  /// No description provided for @repairChecking.
+  ///
+  /// In en, this message translates to:
+  /// **'Checking the database'**
+  String get repairChecking;
+
+  /// No description provided for @repairHealthy.
+  ///
+  /// In en, this message translates to:
+  /// **'The database is healthy'**
+  String get repairHealthy;
+
+  /// No description provided for @repairFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The database could not be opened'**
+  String get repairFailed;
+
+  /// No description provided for @repairStepDetect.
+  ///
+  /// In en, this message translates to:
+  /// **'Checking the database'**
+  String get repairStepDetect;
+
+  /// No description provided for @repairStepFindBackup.
+  ///
+  /// In en, this message translates to:
+  /// **'Looking for the latest backup'**
+  String get repairStepFindBackup;
+
+  /// No description provided for @repairStepVerifyBackup.
+  ///
+  /// In en, this message translates to:
+  /// **'Verifying the backup'**
+  String get repairStepVerifyBackup;
+
+  /// No description provided for @repairStepRestoreBackup.
+  ///
+  /// In en, this message translates to:
+  /// **'Restoring from backup'**
+  String get repairStepRestoreBackup;
+
+  /// No description provided for @repairStepRebuild.
+  ///
+  /// In en, this message translates to:
+  /// **'Rebuilding the database'**
+  String get repairStepRebuild;
+
+  /// No description provided for @repairStepVerify.
+  ///
+  /// In en, this message translates to:
+  /// **'Verifying the restored database'**
+  String get repairStepVerify;
+
+  /// No description provided for @repairStepRecord.
+  ///
+  /// In en, this message translates to:
+  /// **'Saving the repair report'**
+  String get repairStepRecord;
+
+  /// No description provided for @repairStepDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Repair finished'**
+  String get repairStepDone;
+
+  /// No description provided for @repairPercent.
+  ///
+  /// In en, this message translates to:
+  /// **'{percent}% complete'**
+  String repairPercent(int percent);
+
+  /// No description provided for @repairDoneButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get repairDoneButton;
+
+  /// No description provided for @repairRetryButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get repairRetryButton;
+
+  /// No description provided for @repairRepairedFromBackup.
+  ///
+  /// In en, this message translates to:
+  /// **'Restored from the latest backup'**
+  String get repairRepairedFromBackup;
+
+  /// No description provided for @repairRebuiltEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No usable backup was found. A new empty database was created.'**
+  String get repairRebuiltEmpty;
+
+  /// No description provided for @repairDetailCounts.
+  ///
+  /// In en, this message translates to:
+  /// **'{chats} chats, {messages} messages and {outbox} queued messages were restored.'**
+  String repairDetailCounts(int chats, int messages, int outbox);
+
+  /// No description provided for @repairDetailSnapshot.
+  ///
+  /// In en, this message translates to:
+  /// **'Backup saved {time}'**
+  String repairDetailSnapshot(String time);
+
+  /// No description provided for @repairDetailQuarantine.
+  ///
+  /// In en, this message translates to:
+  /// **'The damaged file was kept as {name}'**
+  String repairDetailQuarantine(String name);
+
+  /// No description provided for @alr25Title.
+  ///
+  /// In en, this message translates to:
+  /// **'Database repaired or check failed'**
+  String get alr25Title;
+
+  /// No description provided for @alr25Body.
+  ///
+  /// In en, this message translates to:
+  /// **'Sargoshi repaired the local database. Your other data is safe. Review what changed and check the backup.'**
+  String get alr25Body;
+
+  /// No description provided for @alr25SeeWhatChanged.
+  ///
+  /// In en, this message translates to:
+  /// **'See what changed'**
+  String get alr25SeeWhatChanged;
+
+  /// No description provided for @alr25RunBackupCheck.
+  ///
+  /// In en, this message translates to:
+  /// **'Run backup check'**
+  String get alr25RunBackupCheck;
+
+  /// No description provided for @alr25Dismiss.
+  ///
+  /// In en, this message translates to:
+  /// **'Dismiss'**
+  String get alr25Dismiss;
+
+  /// No description provided for @alr25BackupCheckOk.
+  ///
+  /// In en, this message translates to:
+  /// **'Backup check passed.'**
+  String get alr25BackupCheckOk;
+
+  /// No description provided for @alr25BackupCheckFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'No usable backup was found.'**
+  String get alr25BackupCheckFailed;
 }
 
 class _SgLocalizationsDelegate extends LocalizationsDelegate<SgLocalizations> {

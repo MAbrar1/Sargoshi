@@ -2,12 +2,24 @@
 // SG:ENG-06 — supplies RAM, low-RAM flag, SoC strings, SDK level and thermal status; all reads happen on the platform thread.
 // SG:STG-06 — stores Lite UI mode and tier override in private SharedPreferences.
 // SG:STL-01 — stores app language and number style in private SharedPreferences.
+// SG:ENG-27 — creates and wraps the SQLCipher database key with an Android Keystore AES-GCM key; only wrapped bytes are stored.
+// SG:STN-15 — stores the Database check mode in private SharedPreferences.
 package app.sargoshi
+
+import android.security.keystore.KeyGenParameterSpec
+import android.security.keystore.KeyProperties
+import android.util.Base64
 
 import android.app.ActivityManager
 import android.content.Context
 import android.os.Build
 import android.os.PowerManager
+import java.security.KeyStore
+import java.security.SecureRandom
+import javax.crypto.Cipher
+import javax.crypto.KeyGenerator
+import javax.crypto.SecretKey
+import javax.crypto.spec.GCMParameterSpec
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
@@ -15,11 +27,14 @@ import io.flutter.plugin.common.MethodChannel
 class MainActivity : FlutterActivity() {
     private val channelName = "app.sargoshi/platform"
     private val prefsName = "sargoshi_settings"
-    private val allowedKeys = setOf("lite_ui_mode", "tier_override", "app_language", "number_style")
+    private val allowedKeys = setOf("lite_ui_mode", "tier_override", "app_language", "number_style", "database_check_mode")
     private val allowedLiteModes = setOf("auto", "on", "off")
     private val allowedTiers = setOf("", "t1", "t2", "t3")
     private val allowedLanguages = setOf("system", "en", "ur")
     private val allowedNumberStyles = setOf("western", "easternArabic")
+    private val allowedCheckModes = setOf("run_now", "daily")
+    private val keyPrefsName = "sargoshi_db_key"
+    private val keyAlias = "sargoshi_database_key_v1"
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
@@ -27,6 +42,7 @@ class MainActivity : FlutterActivity() {
             try {
                 when (call.method) {
                     "readDeviceFacts" -> result.success(readDeviceFacts())
+                    "loadOrCreateDatabaseKey" -> result.success(loadOrCreateDatabaseKey())
                     "readSetting" -> {
                         val key = call.argument<String>("key")
                         if (key == null || key !in allowedKeys) {
@@ -63,6 +79,7 @@ class MainActivity : FlutterActivity() {
         "tier_override" -> value in allowedTiers
         "app_language" -> value in allowedLanguages
         "number_style" -> value in allowedNumberStyles
+        "database_check_mode" -> value in allowedCheckModes
         else -> false
     }
 
@@ -94,5 +111,56 @@ class MainActivity : FlutterActivity() {
             "androidSdkInt" to Build.VERSION.SDK_INT,
             "thermalStatus" to thermalStatus,
         )
+    }
+
+    private fun loadOrCreateDatabaseKey(): ByteArray {
+        val keyStore = KeyStore.getInstance("AndroidKeyStore").apply { load(null) }
+        val secretKey = (keyStore.getEntry(keyAlias, null) as? KeyStore.SecretKeyEntry)?.secretKey
+            ?: createDatabaseKey()
+        val prefs = getSharedPreferences(keyPrefsName, Context.MODE_PRIVATE)
+        val storedIv = prefs.getString("iv", null)
+        val wrapped = prefs.getString("wrapped_key", null)
+        if (storedIv != null && wrapped != null) {
+            val cipher = Cipher.getInstance("AES/GCM/NoPadding")
+            cipher.init(
+                Cipher.DECRYPT_MODE,
+                secretKey,
+                GCMParameterSpec(128, Base64.decode(storedIv, Base64.NO_WRAP)),
+            )
+            val plain = cipher.doFinal(Base64.decode(wrapped, Base64.NO_WRAP))
+            if (plain.size != 32) {
+                throw IllegalStateException("Stored database key has an invalid length")
+            }
+            return plain
+        }
+        val keyBytes = ByteArray(32)
+        SecureRandom().nextBytes(keyBytes)
+        val cipher = Cipher.getInstance("AES/GCM/NoPadding")
+        cipher.init(Cipher.ENCRYPT_MODE, secretKey)
+        val encrypted = cipher.doFinal(keyBytes)
+        val saved = prefs.edit()
+            .putString("iv", Base64.encodeToString(cipher.iv, Base64.NO_WRAP))
+            .putString("wrapped_key", Base64.encodeToString(encrypted, Base64.NO_WRAP))
+            .commit()
+        if (!saved) {
+            keyBytes.fill(0)
+            throw IllegalStateException("Could not store the wrapped database key")
+        }
+        return keyBytes
+    }
+
+    private fun createDatabaseKey(): SecretKey {
+        val generator = KeyGenerator.getInstance(KeyProperties.KEY_ALGORITHM_AES, "AndroidKeyStore")
+        val spec = KeyGenParameterSpec.Builder(
+            keyAlias,
+            KeyProperties.PURPOSE_ENCRYPT or KeyProperties.PURPOSE_DECRYPT,
+        )
+            .setBlockModes(KeyProperties.BLOCK_MODE_GCM)
+            .setEncryptionPaddings(KeyProperties.ENCRYPTION_PADDING_NONE)
+            .setKeySize(256)
+            .setRandomizedEncryptionRequired(true)
+            .build()
+        generator.init(spec)
+        return generator.generateKey()
     }
 }

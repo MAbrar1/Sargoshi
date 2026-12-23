@@ -56,5 +56,71 @@
   "actionRetry": "Retry",
   "actionReport": "Report",
   "errorBoundaryTitle": "Something went wrong",
-  "errorBoundaryMessage": "This part could not load. Your other data is safe. Try again or report the problem."
+  "errorBoundaryMessage": "This part could not load. Your other data is safe. Try again or report the problem.",
+  "groupAdvancedAndAbout": "Advanced and About",
+  "databaseCheckSettingLabel": "Database check",
+  "databaseCheckOptionRunNow": "Run now",
+  "databaseCheckOptionDaily": "Daily",
+  "repairScreenTitle": "Database repair",
+  "repairIdle": "No database check is running",
+  "repairChecking": "Checking the database",
+  "repairHealthy": "The database is healthy",
+  "repairFailed": "The database could not be opened",
+  "repairStepDetect": "Checking the database",
+  "repairStepFindBackup": "Looking for the latest backup",
+  "repairStepVerifyBackup": "Verifying the backup",
+  "repairStepRestoreBackup": "Restoring from backup",
+  "repairStepRebuild": "Rebuilding the database",
+  "repairStepVerify": "Verifying the restored database",
+  "repairStepRecord": "Saving the repair report",
+  "repairStepDone": "Repair finished",
+  "repairPercent": "{percent}% complete",
+  "@repairPercent": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "repairDoneButton": "Done",
+  "repairRetryButton": "Try again",
+  "repairRepairedFromBackup": "Restored from the latest backup",
+  "repairRebuiltEmpty": "No usable backup was found. A new empty database was created.",
+  "repairDetailCounts": "{chats} chats, {messages} messages and {outbox} queued messages were restored.",
+  "@repairDetailCounts": {
+    "placeholders": {
+      "chats": {
+        "type": "int"
+      },
+      "messages": {
+        "type": "int"
+      },
+      "outbox": {
+        "type": "int"
+      }
+    }
+  },
+  "repairDetailSnapshot": "Backup saved {time}",
+  "@repairDetailSnapshot": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "repairDetailQuarantine": "The damaged file was kept as {name}",
+  "@repairDetailQuarantine": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "alr25Title": "Database repaired or check failed",
+  "alr25Body": "Sargoshi repaired the local database. Your other data is safe. Review what changed and check the backup.",
+  "alr25SeeWhatChanged": "See what changed",
+  "alr25RunBackupCheck": "Run backup check",
+  "alr25Dismiss": "Dismiss",
+  "alr25BackupCheckOk": "Backup check passed.",
+  "alr25BackupCheckFailed": "No usable backup was found."
 }

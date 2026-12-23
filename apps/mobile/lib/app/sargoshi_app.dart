@@ -6,6 +6,12 @@
 // SG:LOC-01 — the selected locale sets text direction for the whole app, including RTL Urdu.
 // SG:STL-01 — app language choice is read from the persisted provider.
 // SG:PRF-08 — every route page sits in an error boundary with retry and report actions.
+// SG:ENG-27 — starts the encrypted database runtime after the first frame and routes to /repair while a repair runs.
+// SG:SCR-185 — /repair route opens the database repair progress screen.
+// SG:ALR-25 — shows the pending database warning sheet on open.
+// SG:STN-15 — propagates the persisted Database check setting to the runtime.
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -13,6 +19,10 @@ import '../core/adaptive/sg_lite_ui.dart';
 import '../core/l10n/sg_language.dart';
 import '../core/theme/generated/sargoshi_tokens.g.dart';
 import '../core/theme/sg_theme.dart';
+import '../data/sg_database_check_setting.dart';
+import '../data/sg_database_runtime.dart';
+import '../features/repair/database_alert_sheet.dart';
+import '../features/repair/repair_screen.dart';
 import '../l10n/generated/app_localizations.dart';
 import '../shared/sg_error_boundary.dart';
 import 'sg_shell.dart';
@@ -23,11 +33,13 @@ class SargoshiApp extends ConsumerStatefulWidget {
     this.themeId = 'dusk',
     this.accentId = 'dawn',
     this.controller,
+    this.databaseRuntime,
   });
 
   final String themeId;
   final String accentId;
   final SgThemeController? controller;
+  final SgDatabaseRuntime? databaseRuntime;
 
   @override
   ConsumerState<SargoshiApp> createState() => _SargoshiAppState();
@@ -37,6 +49,9 @@ class _SargoshiAppState extends ConsumerState<SargoshiApp>
     with WidgetsBindingObserver {
   late final SgThemeController _controller;
   late final bool _ownsController;
+  final GlobalKey<NavigatorState> _navigatorKey = GlobalKey<NavigatorState>();
+  bool _repairRouteOpen = false;
+  bool _alertSheetOpen = false;
 
   @override
   void initState() {
@@ -46,6 +61,58 @@ class _SargoshiAppState extends ConsumerState<SargoshiApp>
     _controller =
         widget.controller ??
         SgThemeController(themeId: widget.themeId, accentId: widget.accentId);
+    final runtime = widget.databaseRuntime;
+    if (runtime != null) {
+      runtime.repairState.addListener(_onRepairState);
+      runtime.pendingAlert.addListener(_onPendingAlert);
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        unawaited(_startDatabase(runtime));
+      });
+    }
+  }
+
+  Future<void> _startDatabase(SgDatabaseRuntime runtime) async {
+    try {
+      await runtime.start();
+    } on Object {
+      // The failure state is exposed through the repair state and the runtime.
+    }
+    _onPendingAlert();
+  }
+
+  void _onRepairState() {
+    final state = widget.databaseRuntime?.repairState.value;
+    if (state == null || !state.isRepairing || _repairRouteOpen) return;
+    _repairRouteOpen = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      final navigator = _navigatorKey.currentState;
+      if (navigator == null) {
+        _repairRouteOpen = false;
+        return;
+      }
+      await navigator.pushNamed('/repair');
+      _repairRouteOpen = false;
+      if (mounted) _onPendingAlert();
+    });
+  }
+
+  void _onPendingAlert() {
+    if (_alertSheetOpen || _repairRouteOpen || !mounted) return;
+    final alert = widget.databaseRuntime?.pendingAlert.value;
+    if (alert == null) return;
+    _alertSheetOpen = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      final context = _navigatorKey.currentContext;
+      if (context == null || !mounted) {
+        _alertSheetOpen = false;
+        return;
+      }
+      try {
+        await showSgDatabaseAlertSheet(context, alert);
+      } finally {
+        _alertSheetOpen = false;
+      }
+    });
   }
 
   @override
@@ -66,6 +133,8 @@ class _SargoshiAppState extends ConsumerState<SargoshiApp>
 
   @override
   void dispose() {
+    widget.databaseRuntime?.repairState.removeListener(_onRepairState);
+    widget.databaseRuntime?.pendingAlert.removeListener(_onPendingAlert);
     WidgetsBinding.instance.removeObserver(this);
     if (_ownsController) _controller.dispose();
     super.dispose();
@@ -74,6 +143,12 @@ class _SargoshiAppState extends ConsumerState<SargoshiApp>
   @override
   Widget build(BuildContext context) {
     final locale = ref.watch(sgResolvedLocaleProvider);
+    ref.listen<SgDatabaseCheckMode>(sgDatabaseCheckModeProvider, (
+      previous,
+      next,
+    ) {
+      widget.databaseRuntime?.setCheckMode(next);
+    });
     return SgThemeScope(
       controller: _controller,
       child: MaterialApp(
@@ -82,6 +157,13 @@ class _SargoshiAppState extends ConsumerState<SargoshiApp>
         supportedLocales: SgLocalizations.supportedLocales,
         localizationsDelegates: SgLocalizations.localizationsDelegates,
         onGenerateTitle: (context) => SgLocalizations.of(context).appTitle,
+        navigatorKey: _navigatorKey,
+        routes: <String, WidgetBuilder>{
+          '/repair': (_) => const SgRouteErrorBoundary(
+            logEvent: 'repair',
+            child: SgRepairScreen(),
+          ),
+        },
         theme: SgThemeData.resolve(
           themeId: _controller.themeId,
           accentId: _controller.accentId,
