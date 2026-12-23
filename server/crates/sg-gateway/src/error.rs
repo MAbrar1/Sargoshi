@@ -23,6 +23,10 @@ pub enum ApiError {
     RateLimited(u64),
     /// The requested byte range is not satisfiable for an object of this size.
     RangeNotSatisfiable(u64),
+    /// The account backup quota would be exceeded.
+    QuotaExceeded,
+    /// The optional feature is not configured on this server.
+    NotConfigured,
     /// A dependency failed; details stay in logs and never in the response.
     Internal,
     /// An OTP delivery adapter failed.
@@ -46,6 +50,8 @@ impl ApiError {
                 "range_not_satisfiable",
                 None,
             ),
+            Self::QuotaExceeded => (StatusCode::PAYLOAD_TOO_LARGE, "quota_exceeded", None),
+            Self::NotConfigured => (StatusCode::SERVICE_UNAVAILABLE, "not_configured", None),
             Self::Internal => (StatusCode::INTERNAL_SERVER_ERROR, "internal_error", None),
             Self::DeliveryFailed => (StatusCode::BAD_GATEWAY, "delivery_failed", None),
         }

@@ -125,7 +125,7 @@ async fn migration_case(admin_url: &str) -> Result<(), Box<dyn Error>> {
             sqlx::query_scalar("SELECT count(*)::bigint FROM _sqlx_migrations")
                 .fetch_one(store.pool())
                 .await?;
-        assert_eq!(applied_before, 3, "three migration rows expected");
+        assert_eq!(applied_before, 4, "four migration rows expected");
         let media_chunks: i64 = sqlx::query_scalar(
             "SELECT count(*)::bigint FROM information_schema.tables \
              WHERE table_schema = 'public' AND table_name = 'media_chunks'",
@@ -133,6 +133,14 @@ async fn migration_case(admin_url: &str) -> Result<(), Box<dyn Error>> {
         .fetch_one(store.pool())
         .await?;
         assert_eq!(media_chunks, 1, "media_chunks table must exist");
+        let time_tables: i64 = sqlx::query_scalar(
+            "SELECT count(*)::bigint FROM information_schema.tables \
+             WHERE table_schema = 'public' AND table_name IN \
+             ('scheduled_envelopes', 'checkins', 'backup_blobs', 'update_manifest_state')",
+        )
+        .fetch_one(store.pool())
+        .await?;
+        assert_eq!(time_tables, 4, "time feature tables must exist");
         let expected_size = sqlx::query(
             "INSERT INTO media_blobs (id, owner_account, size, sha256) \
              SELECT 'probe', id, 0, decode(repeat('00', 32), 'hex') FROM accounts LIMIT 1",

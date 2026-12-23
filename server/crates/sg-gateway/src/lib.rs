@@ -1,4 +1,4 @@
-//! @summary Axum gateway router, shared state, auth/account/key endpoints, message relay, WebSocket, encrypted media and hardening layers (SG:ENG-17, SG:ENG-18, SG:ENG-19, SG:ENG-20, SG:ENG-21, SG:ENG-22).
+//! @summary Axum gateway router, shared state, auth/account/key endpoints, message relay, WebSocket, encrypted media, scheduled envelopes, check-ins, signed updates, backup blobs and hardening layers (SG:ENG-17, SG:ENG-18, SG:ENG-19, SG:ENG-20, SG:ENG-21, SG:ENG-22, SG:ENG-25, SG:ENG-26).
 #![forbid(unsafe_code)]
 
 use std::sync::Arc;
@@ -10,6 +10,7 @@ use axum::routing::{get, post, put};
 use sg_store::{BlobStore, MinioBlobStore, PgStore, RedisQueues, StoreConfig, StoreError};
 
 pub mod accounts;
+pub mod backup;
 pub mod error;
 pub mod framing;
 pub mod hardening;
@@ -18,15 +19,20 @@ pub mod logging;
 pub mod media;
 pub mod otp;
 pub mod relay;
+pub mod scheduled;
 pub mod security;
+pub mod updates;
 
+pub use backup::{DEFAULT_BACKUP_QUOTA_BYTES, quota_from_env};
 pub use error::ApiError;
 pub use hardening::{HardeningConfig, TokenBucketConfig};
 pub use health::{HealthResponse, HealthServices, health};
 pub use logging::{REDACTED, REDACTED_EMAIL, RedactingWriter, scrub_secrets};
 pub use media::{MAX_MEDIA_BYTES, MEDIA_CHUNK_BYTES, purge_expired_media, spawn_media_retention};
 pub use otp::{ConfiguredOtpSender, Identifier, OtpConfig, OtpSender};
+pub use scheduled::{release_due_checkins, release_due_scheduled, spawn_release_worker};
 pub use security::{AuthConfig, SecretString};
+pub use updates::SignedUpdates;
 
 /// Shared gateway state backed by real PostgreSQL, Redis, object storage,
 /// auth secrets, OTP delivery and hardening limits.
@@ -38,6 +44,8 @@ pub struct GatewayState {
     auth: AuthConfig,
     otp_sender: Arc<dyn OtpSender>,
     hardening: HardeningConfig,
+    updates: Option<SignedUpdates>,
+    backup_quota_bytes: u64,
 }
 
 impl GatewayState {
@@ -59,6 +67,8 @@ impl GatewayState {
             auth,
             otp_sender,
             hardening: HardeningConfig::default(),
+            updates: None,
+            backup_quota_bytes: DEFAULT_BACKUP_QUOTA_BYTES,
         })
     }
 
@@ -78,6 +88,8 @@ impl GatewayState {
             auth,
             otp_sender,
             hardening: HardeningConfig::default(),
+            updates: None,
+            backup_quota_bytes: DEFAULT_BACKUP_QUOTA_BYTES,
         }
     }
 
@@ -86,6 +98,32 @@ impl GatewayState {
     pub fn with_hardening(mut self, hardening: HardeningConfig) -> Self {
         self.hardening = hardening;
         self
+    }
+
+    /// Installs verified signed update and bridge documents (optional).
+    #[must_use]
+    pub fn with_updates(mut self, updates: Option<SignedUpdates>) -> Self {
+        self.updates = updates;
+        self
+    }
+
+    /// Replaces the per-account backup blob quota.
+    #[must_use]
+    pub fn with_backup_quota_bytes(mut self, backup_quota_bytes: u64) -> Self {
+        self.backup_quota_bytes = backup_quota_bytes;
+        self
+    }
+
+    /// Returns verified signed update and bridge documents when configured.
+    #[must_use]
+    pub fn updates(&self) -> Option<&SignedUpdates> {
+        self.updates.as_ref()
+    }
+
+    /// Returns the effective per-account backup quota in bytes.
+    #[must_use]
+    pub fn backup_quota_bytes(&self) -> u64 {
+        self.backup_quota_bytes
     }
 
     /// Returns the PostgreSQL store.
@@ -146,6 +184,18 @@ pub fn build_router(state: GatewayState) -> Router {
             "/v1/accounts/registration-lock",
             put(accounts::set_registration_lock).delete(accounts::delete_registration_lock),
         )
+        .route(
+            "/v1/scheduled/{id}",
+            axum::routing::delete(scheduled::cancel_schedule),
+        )
+        .route(
+            "/v1/checkins/{id}/heartbeat",
+            post(scheduled::heartbeat_checkin),
+        )
+        .route(
+            "/v1/checkins/{id}",
+            axum::routing::delete(scheduled::cancel_checkin),
+        )
         .layer(DefaultBodyLimit::max(hardening.small_body_limit()));
     let key_routes = Router::new()
         .route("/v1/keys/count", get(accounts::count_keys))
@@ -170,6 +220,26 @@ pub fn build_router(state: GatewayState) -> Router {
         .route("/v1/media/{id}/reference", post(media::reference_media))
         .route("/v1/media/{id}", get(media::download_media))
         .layer(DefaultBodyLimit::max(hardening.small_body_limit()));
+    let time_routes = Router::new()
+        .route(
+            "/v1/messages/{username}/scheduled",
+            post(scheduled::create_schedule),
+        )
+        .route("/v1/checkins", post(scheduled::create_checkin))
+        .layer(DefaultBodyLimit::max(hardening.relay_body_limit()));
+    let backup_routes = Router::new()
+        .route("/v1/backup/blobs", get(backup::list_blobs))
+        .route(
+            "/v1/backup/blobs/{id}",
+            get(backup::get_blob)
+                .head(backup::head_blob)
+                .put(backup::put_blob)
+                .delete(backup::delete_blob),
+        )
+        .layer(DefaultBodyLimit::max(hardening.relay_body_limit()));
+    let update_routes = Router::new()
+        .route("/v1/updates/manifest", get(updates::get_manifest))
+        .route("/v1/bridges", get(updates::get_bridges));
 
     Router::new()
         .route("/health", get(health::health))
@@ -181,6 +251,9 @@ pub fn build_router(state: GatewayState) -> Router {
         .merge(media_init_routes)
         .merge(media_chunk_routes)
         .merge(media_routes)
+        .merge(time_routes)
+        .merge(backup_routes)
+        .merge(update_routes)
         .layer(middleware::from_fn_with_state(
             state.clone(),
             security::ip_token_bucket,

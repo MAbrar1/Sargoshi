@@ -345,7 +345,7 @@ async fn send_entry(
     socket.send(Message::Text(payload.to_string().into())).await
 }
 
-fn validate_envelopes(envelopes: &[EnvelopeUpload]) -> Result<(), ApiError> {
+pub(crate) fn validate_envelopes(envelopes: &[EnvelopeUpload]) -> Result<(), ApiError> {
     if envelopes.is_empty() || envelopes.len() > MAX_ENVELOPES_PER_REQUEST {
         return Err(ApiError::BadRequest("invalid_envelope_count"));
     }
