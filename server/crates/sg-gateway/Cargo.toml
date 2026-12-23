@@ -19,6 +19,7 @@ futures-util = "=0.3.34"
 getrandom = "=0.4.3"
 hmac = "=0.13.0"
 reqwest = { version = "=0.13.5", default-features = false, features = ["rustls", "json"] }
+ring = "=0.17.14"
 serde = { version = "=1.0.228", features = ["derive"] }
 serde_json = "=1.0.157"
 sg-crypto = { path = "../../../core/crates/sg-crypto", version = "0.1.0" }

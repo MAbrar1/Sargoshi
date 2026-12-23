@@ -1,4 +1,4 @@
-//! @summary Axum gateway router, shared state, auth/account/key endpoints, message relay, WebSocket, encrypted media and hardening layers (SG:ENG-17, SG:ENG-18, SG:ENG-19, SG:ENG-20, SG:ENG-21, SG:ENG-22).
+//! @summary Axum gateway router, shared state, auth/account/key endpoints, message relay, WebSocket, encrypted media, content-free push and hardening layers (SG:ENG-17, SG:ENG-18, SG:ENG-19, SG:ENG-20, SG:ENG-21, SG:ENG-22, SG:ENG-23).
 #![forbid(unsafe_code)]
 
 use std::sync::Arc;
@@ -17,6 +17,7 @@ pub mod health;
 pub mod logging;
 pub mod media;
 pub mod otp;
+pub mod push;
 pub mod relay;
 pub mod security;
 
@@ -26,6 +27,10 @@ pub use health::{HealthResponse, HealthServices, health};
 pub use logging::{REDACTED, REDACTED_EMAIL, RedactingWriter, scrub_secrets};
 pub use media::{MAX_MEDIA_BYTES, MEDIA_CHUNK_BYTES, purge_expired_media, spawn_media_retention};
 pub use otp::{ConfiguredOtpSender, Identifier, OtpConfig, OtpSender};
+pub use push::{
+    ApnsNotConfigured, ApnsSender, FcmSender, FcmServiceAccount, PushConfig, PushService,
+    WAKE_PAYLOAD,
+};
 pub use security::{AuthConfig, SecretString};
 
 /// Shared gateway state backed by real PostgreSQL, Redis, object storage,
@@ -38,6 +43,7 @@ pub struct GatewayState {
     auth: AuthConfig,
     otp_sender: Arc<dyn OtpSender>,
     hardening: HardeningConfig,
+    push: Arc<PushService>,
 }
 
 impl GatewayState {
@@ -48,10 +54,23 @@ impl GatewayState {
         auth: AuthConfig,
         otp_sender: Arc<dyn OtpSender>,
     ) -> Result<Self, StoreError> {
+        let push_config = PushConfig::from_env()?;
+        Self::connect_with_push(config, auth, otp_sender, &push_config).await
+    }
+
+    /// Connects all stores, applies forward-only migrations and builds the
+    /// push service from the supplied push config.
+    pub async fn connect_with_push(
+        config: &StoreConfig,
+        auth: AuthConfig,
+        otp_sender: Arc<dyn OtpSender>,
+        push_config: &PushConfig,
+    ) -> Result<Self, StoreError> {
         let postgres = PgStore::connect(config.database_url(), 10).await?;
         postgres.migrate().await?;
         let redis = RedisQueues::connect(config.redis_url()).await?;
         let blobs = Arc::new(MinioBlobStore::new(config.s3())?);
+        let push = Arc::new(PushService::from_config(push_config, redis.clone())?);
         Ok(Self {
             postgres,
             redis,
@@ -59,6 +78,7 @@ impl GatewayState {
             auth,
             otp_sender,
             hardening: HardeningConfig::default(),
+            push,
         })
     }
 
@@ -71,6 +91,11 @@ impl GatewayState {
         auth: AuthConfig,
         otp_sender: Arc<dyn OtpSender>,
     ) -> Self {
+        let push = Arc::new(PushService::new(
+            redis.clone(),
+            None,
+            Arc::new(ApnsNotConfigured),
+        ));
         Self {
             postgres,
             redis,
@@ -78,7 +103,21 @@ impl GatewayState {
             auth,
             otp_sender,
             hardening: HardeningConfig::default(),
+            push,
         }
+    }
+
+    /// Replaces the push service, used by tests with local HTTP doubles.
+    #[must_use]
+    pub fn with_push(mut self, push: Arc<PushService>) -> Self {
+        self.push = push;
+        self
+    }
+
+    /// Returns the push wake-up service.
+    #[must_use]
+    pub fn push(&self) -> &Arc<PushService> {
+        &self.push
     }
 
     /// Replaces the hardening limits read from the environment at startup.
@@ -168,7 +207,13 @@ pub fn build_router(state: GatewayState) -> Router {
         .route("/v1/media/{id}/complete", post(media::complete_media))
         .route("/v1/media/{id}/status", get(media::media_status))
         .route("/v1/media/{id}/reference", post(media::reference_media))
-        .route("/v1/media/{id}", get(media::download_media))
+        .route(
+            "/v1/media/{id}",
+            get(media::download_media).delete(media::delete_media),
+        )
+        .layer(DefaultBodyLimit::max(hardening.small_body_limit()));
+    let push_routes = Router::new()
+        .route("/v1/push/token", post(push::register_push_token))
         .layer(DefaultBodyLimit::max(hardening.small_body_limit()));
 
     Router::new()
@@ -181,6 +226,7 @@ pub fn build_router(state: GatewayState) -> Router {
         .merge(media_init_routes)
         .merge(media_chunk_routes)
         .merge(media_routes)
+        .merge(push_routes)
         .layer(middleware::from_fn_with_state(
             state.clone(),
             security::ip_token_bucket,

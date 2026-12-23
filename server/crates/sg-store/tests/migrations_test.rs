@@ -125,7 +125,7 @@ async fn migration_case(admin_url: &str) -> Result<(), Box<dyn Error>> {
             sqlx::query_scalar("SELECT count(*)::bigint FROM _sqlx_migrations")
                 .fetch_one(store.pool())
                 .await?;
-        assert_eq!(applied_before, 3, "three migration rows expected");
+        assert_eq!(applied_before, 4, "four migration rows expected");
         let media_chunks: i64 = sqlx::query_scalar(
             "SELECT count(*)::bigint FROM information_schema.tables \
              WHERE table_schema = 'public' AND table_name = 'media_chunks'",
@@ -133,6 +133,13 @@ async fn migration_case(admin_url: &str) -> Result<(), Box<dyn Error>> {
         .fetch_one(store.pool())
         .await?;
         assert_eq!(media_chunks, 1, "media_chunks table must exist");
+        let cleanup_queue: i64 = sqlx::query_scalar(
+            "SELECT count(*)::bigint FROM information_schema.tables \
+             WHERE table_schema = 'public' AND table_name = 'media_delete_queue'",
+        )
+        .fetch_one(store.pool())
+        .await?;
+        assert_eq!(cleanup_queue, 1, "media_delete_queue table must exist");
         let expected_size = sqlx::query(
             "INSERT INTO media_blobs (id, owner_account, size, sha256) \
              SELECT 'probe', id, 0, decode(repeat('00', 32), 'hex') FROM accounts LIMIT 1",
@@ -147,6 +154,19 @@ async fn migration_case(admin_url: &str) -> Result<(), Box<dyn Error>> {
         .execute(store.pool())
         .await;
         assert!(too_large.is_err(), "media blob 2 GB cap must reject larger size");
+        // A media row removed by an account cascade must leave a cleanup queue row.
+        sqlx::query(
+            "DELETE FROM media_blobs WHERE id = 'probe' AND owner_account = \
+             (SELECT id FROM accounts WHERE username = 'Alice')",
+        )
+        .execute(store.pool())
+        .await?;
+        let queued: i64 = sqlx::query_scalar(
+            "SELECT count(*)::bigint FROM media_delete_queue WHERE media_id = 'probe'",
+        )
+        .fetch_one(store.pool())
+        .await?;
+        assert_eq!(queued, 1, "media delete trigger must queue removed blobs");
         store.migrate().await?;
         let applied_after: i64 =
             sqlx::query_scalar("SELECT count(*)::bigint FROM _sqlx_migrations")

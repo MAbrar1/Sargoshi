@@ -1,6 +1,6 @@
-//! @summary Message relay endpoint, per-device durable Redis queues and authenticated WebSocket replay/ack with redacted DTOs (SG:ENG-20, SG:ENG-21).
+//! @summary Message relay endpoint, per-device durable Redis queues, authenticated WebSocket replay/ack and content-free wake-ups for offline devices (SG:ENG-20, SG:ENG-21, SG:ENG-23).
 use std::collections::HashMap;
-use std::time::{SystemTime, UNIX_EPOCH};
+use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
 use axum::Json;
 use axum::extract::ws::{Message, WebSocket, WebSocketUpgrade};
@@ -23,6 +23,8 @@ const MAX_ENVELOPE_BYTES: usize = 64 * 1024;
 const MAX_TTL_SECS: u64 = 30 * 24 * 60 * 60;
 const STREAM_TTL_MS: u64 = 30 * 24 * 60 * 60 * 1000;
 const MAX_IDEMPOTENCY_KEY_LEN: usize = 128;
+const WS_PRESENCE_TTL_SECS: u64 = 45;
+const WS_PRESENCE_REFRESH_SECS: u64 = 15;
 
 /// One encrypted envelope addressed to a device.
 #[derive(Serialize, Deserialize)]
@@ -171,6 +173,7 @@ pub async fn send_messages(
         stale_devices: Vec::new(),
         missing_devices: Vec::new(),
     };
+    let mut wake_devices: Vec<String> = Vec::new();
     for envelope in &request.envelopes {
         match devices.get(&envelope.device_id) {
             None => response.missing_devices.push(envelope.device_id.clone()),
@@ -187,6 +190,9 @@ pub async fn send_messages(
                     .append_trimmed(&envelope.device_id, &bytes, trim_before)
                     .await?;
                 response.accepted.push(envelope.device_id.clone());
+                if !wake_devices.contains(&envelope.device_id) {
+                    wake_devices.push(envelope.device_id.clone());
+                }
             }
         }
     }
@@ -211,7 +217,53 @@ pub async fn send_messages(
         .await?;
     }
     tx.commit().await?;
+    schedule_wake_ups(&state, wake_devices);
     Ok(Json(response_json))
+}
+
+fn schedule_wake_ups(state: &GatewayState, device_ids: Vec<String>) {
+    if !state.push().is_enabled() {
+        return;
+    }
+    for device_id in device_ids {
+        let push = state.push().clone();
+        let redis = state.redis().clone();
+        let postgres = state.postgres().clone();
+        tokio::spawn(async move {
+            match redis.exists(&ws_presence_key(&device_id)).await {
+                Ok(true) => return,
+                Ok(false) => {}
+                Err(error) => {
+                    tracing::warn!(error = ?error, "push presence check failed");
+                    return;
+                }
+            }
+            let rows =
+                sqlx::query("SELECT platform, token FROM push_tokens WHERE device_id = $1::uuid")
+                    .bind(&device_id)
+                    .fetch_all(postgres.pool())
+                    .await;
+            let Ok(rows) = rows else {
+                tracing::warn!("push token lookup failed");
+                return;
+            };
+            for row in rows {
+                let Ok(platform) = row.try_get::<String, _>("platform") else {
+                    continue;
+                };
+                let Ok(token) = row.try_get::<String, _>("token") else {
+                    continue;
+                };
+                if let Err(error) = push.send_wake(&device_id, &platform, &token).await {
+                    tracing::warn!(error = ?error, platform = %platform, "push wake failed");
+                }
+            }
+        });
+    }
+}
+
+fn ws_presence_key(device_id: &str) -> String {
+    format!("ws:live:{device_id}")
 }
 
 /// `GET /ws`: authenticated WebSocket that replays queued entries in order and
@@ -246,9 +298,18 @@ async fn ws_session(
     mut socket: WebSocket,
     reader: sg_store::RedisStreamReader,
 ) {
+    let presence_key = ws_presence_key(&device_id);
+    if let Err(error) = state
+        .redis()
+        .set_with_expiry(&presence_key, WS_PRESENCE_TTL_SECS, "1")
+        .await
+    {
+        tracing::warn!(error = ?error, "websocket presence marker failed");
+    }
     let pending = match state.redis().pending(&device_id).await {
         Ok(entries) => entries,
         Err(error) => {
+            let _ = state.redis().delete_key(&presence_key).await;
             tracing::warn!(error = ?error, "websocket replay failed");
             return;
         }
@@ -284,8 +345,16 @@ async fn ws_session(
         }
     });
 
+    let mut presence = tokio::time::interval(Duration::from_secs(WS_PRESENCE_REFRESH_SECS));
+    presence.set_missed_tick_behavior(tokio::time::MissedTickBehavior::Delay);
     loop {
         tokio::select! {
+            _ = presence.tick() => {
+                let _ = state
+                    .redis()
+                    .set_with_expiry(&presence_key, WS_PRESENCE_TTL_SECS, "1")
+                    .await;
+            }
             maybe_entry = rx.recv() => {
                 let Some(entry) = maybe_entry else { break; };
                 if send_entry(&mut socket, &device_id, &entry).await.is_err() {
@@ -305,6 +374,7 @@ async fn ws_session(
         }
     }
     reader_task.abort();
+    let _ = state.redis().delete_key(&presence_key).await;
 }
 
 async fn handle_ack(state: &GatewayState, device_id: &str, text: &str) {

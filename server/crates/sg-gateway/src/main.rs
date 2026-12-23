@@ -8,7 +8,7 @@ use std::sync::Arc;
 use sg_gateway::logging::RedactingWriter;
 use sg_gateway::{
     AuthConfig, ConfiguredOtpSender, GatewayState, HardeningConfig, OtpConfig, OtpSender,
-    bind_addr_from_env, build_router, spawn_media_retention,
+    PushConfig, bind_addr_from_env, build_router, spawn_media_retention,
 };
 use sg_store::StoreConfig;
 use tokio::net::TcpListener;
@@ -27,9 +27,11 @@ async fn main() -> Result<(), Box<dyn Error>> {
     tracing::info!(?otp_config, "gateway otp configuration loaded");
     let hardening = HardeningConfig::from_env()?;
     tracing::info!(?hardening, "gateway hardening configuration loaded");
+    let push_config = PushConfig::from_env()?;
+    tracing::info!(?push_config, "gateway push configuration loaded");
     let otp_sender: Arc<dyn OtpSender> = Arc::new(ConfiguredOtpSender::new(&otp_config)?);
     let address = bind_addr_from_env()?;
-    let state = GatewayState::connect(&config, auth, otp_sender)
+    let state = GatewayState::connect_with_push(&config, auth, otp_sender, &push_config)
         .await?
         .with_hardening(hardening);
     let _retention = spawn_media_retention(state.clone());

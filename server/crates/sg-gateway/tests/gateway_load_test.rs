@@ -1,4 +1,4 @@
-//! @summary Gateway load test that verifies PERFORMANCE.md p95 budgets for read endpoints and online relay delivery against a real gateway process (SG:ENG-21).
+//! @summary Gateway load test that verifies PERFORMANCE.md p95 budgets for read endpoints, concurrent media range download and online relay delivery against a real gateway process (SG:ENG-21, SG:ENG-22).
 use std::collections::{HashMap, VecDeque};
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
@@ -17,6 +17,8 @@ const READ_BUDGET_US: u128 = 80_000;
 const RELAY_BUDGET_US: u128 = 400_000;
 const HEALTH_REQUESTS: usize = 120;
 const KEYS_COUNT_REQUESTS: usize = 120;
+const MEDIA_RANGE_REQUESTS: usize = 120;
+const MEDIA_SIZE: u64 = 128 * 1024;
 const READ_CONCURRENCY: usize = 8;
 const SENDER_ACCOUNTS: usize = 4;
 const MESSAGES_PER_SENDER: usize = 30;
@@ -34,6 +36,7 @@ async fn gateway_load_test_meets_performance_p95_budgets() {
 
 async fn load_case(env: &common::TestEnv) -> Result<(), String> {
     let receiver = register_account(env, "loadrecv").await?;
+    let media_owner = register_account(env, "loadmedia").await?;
     let mut senders = Vec::with_capacity(SENDER_ACCOUNTS);
     for index in 0..SENDER_ACCOUNTS {
         senders.push(register_account(env, &format!("loadsend{index}")).await?);
@@ -47,12 +50,14 @@ async fn load_case(env: &common::TestEnv) -> Result<(), String> {
         .build()
         .map_err(|error| error.to_string())?;
 
+    let media_id = prepare_media(&client, &base_url, &media_owner.access_token).await?;
     let messages = senders.len() * MESSAGES_PER_SENDER;
     let relay_p95 = run_relay_load(&client, &gateway, &senders, &receiver, messages).await?;
     let health_timings = run_read_load(
         &client,
         &base_url,
         "/health",
+        None,
         None,
         HEALTH_REQUESTS,
         READ_CONCURRENCY,
@@ -63,18 +68,34 @@ async fn load_case(env: &common::TestEnv) -> Result<(), String> {
         &base_url,
         "/v1/keys/count",
         senders.first().map(|sender| sender.access_token.as_str()),
+        None,
         KEYS_COUNT_REQUESTS,
+        READ_CONCURRENCY,
+    )
+    .await?;
+    let media_path = format!("/v1/media/{media_id}");
+    let media_timings = run_read_load(
+        &client,
+        &base_url,
+        &media_path,
+        Some(&media_owner.access_token),
+        Some("bytes=0-65535"),
+        MEDIA_RANGE_REQUESTS,
         READ_CONCURRENCY,
     )
     .await?;
     let health_p95 = p95_us(&health_timings);
     let keys_p95 = p95_us(&keys_timings);
+    let media_p95 = p95_us(&media_timings);
 
     println!(
         "gateway_load_read_health requests={HEALTH_REQUESTS} concurrency={READ_CONCURRENCY} p95_us={health_p95} budget_us={READ_BUDGET_US}"
     );
     println!(
         "gateway_load_read_keys_count requests={KEYS_COUNT_REQUESTS} concurrency={READ_CONCURRENCY} p95_us={keys_p95} budget_us={READ_BUDGET_US}"
+    );
+    println!(
+        "gateway_load_read_media_range requests={MEDIA_RANGE_REQUESTS} concurrency={READ_CONCURRENCY} p95_us={media_p95} budget_us={READ_BUDGET_US}"
     );
     println!(
         "gateway_load_relay_delivery messages={messages} concurrency={RELAY_CONCURRENCY} p95_us={relay_p95} budget_us={RELAY_BUDGET_US}"
@@ -89,6 +110,10 @@ async fn load_case(env: &common::TestEnv) -> Result<(), String> {
         "GET /v1/keys/count p95 {keys_p95} us exceeds {READ_BUDGET_US} us budget"
     );
     assert!(
+        media_p95 <= READ_BUDGET_US,
+        "GET /v1/media/{{id}} range p95 {media_p95} us exceeds {READ_BUDGET_US} us budget"
+    );
+    assert!(
         relay_p95 <= RELAY_BUDGET_US,
         "relay delivery p95 {relay_p95} us exceeds {RELAY_BUDGET_US} us budget"
     );
@@ -96,16 +121,68 @@ async fn load_case(env: &common::TestEnv) -> Result<(), String> {
     Ok(())
 }
 
+async fn prepare_media(
+    client: &reqwest::Client,
+    base_url: &str,
+    token: &str,
+) -> Result<String, String> {
+    let init = client
+        .post(format!("{base_url}/v1/media"))
+        .bearer_auth(token)
+        .header("idempotency-key", "load-media-init-0001")
+        .json(&json!({ "size": MEDIA_SIZE }))
+        .send()
+        .await
+        .map_err(|error| error.to_string())?;
+    let status = init.status().as_u16();
+    let body: Value = init.json().await.map_err(|error| error.to_string())?;
+    if status != 201 {
+        return Err(format!("media init returned {status}: {body}"));
+    }
+    let id = body
+        .get("id")
+        .and_then(Value::as_str)
+        .ok_or_else(|| "missing media id".to_owned())?
+        .to_owned();
+    let chunk = vec![0x5a_u8; usize::try_from(MEDIA_SIZE).map_err(|error| error.to_string())?];
+    let put = client
+        .put(format!("{base_url}/v1/media/{id}/chunks/0"))
+        .bearer_auth(token)
+        .header("content-type", "application/octet-stream")
+        .body(chunk)
+        .send()
+        .await
+        .map_err(|error| error.to_string())?;
+    let status = put.status().as_u16();
+    if status != 200 {
+        return Err(format!("media chunk returned {status}"));
+    }
+    let complete = client
+        .post(format!("{base_url}/v1/media/{id}/complete"))
+        .bearer_auth(token)
+        .send()
+        .await
+        .map_err(|error| error.to_string())?;
+    let status = complete.status().as_u16();
+    if status != 200 {
+        return Err(format!("media complete returned {status}"));
+    }
+    Ok(id)
+}
+
 async fn run_read_load(
     client: &reqwest::Client,
     base_url: &str,
     path: &str,
     token: Option<&str>,
+    range: Option<&str>,
     requests: usize,
     concurrency: usize,
 ) -> Result<Vec<u128>, String> {
     let url = format!("{base_url}{path}");
     let token = token.map(str::to_owned);
+    let range = range.map(str::to_owned);
+    let expected_status = if range.is_some() { 206 } else { 200 };
     let per_worker = requests.div_ceil(concurrency);
     let mut set = tokio::task::JoinSet::new();
     for worker in 0..concurrency {
@@ -117,6 +194,7 @@ async fn run_read_load(
         let client = client.clone();
         let url = url.clone();
         let token = token.clone();
+        let range = range.clone();
         set.spawn(async move {
             let mut timings = Vec::with_capacity(count);
             for _ in 0..count {
@@ -125,11 +203,20 @@ async fn run_read_load(
                 if let Some(token) = &token {
                     request = request.bearer_auth(token);
                 }
+                if let Some(range) = &range {
+                    request = request.header("range", range);
+                }
                 let response = request.send().await.map_err(|error| error.to_string())?;
                 let status = response.status().as_u16();
-                let _ = response.bytes().await.map_err(|error| error.to_string())?;
-                if status != 200 {
+                let bytes = response.bytes().await.map_err(|error| error.to_string())?;
+                if status != expected_status {
                     return Err(format!("GET {url} returned {status}"));
+                }
+                if range.is_some() && bytes.len() != 65_536 {
+                    return Err(format!(
+                        "range GET returned {} bytes instead of 65536",
+                        bytes.len()
+                    ));
                 }
                 timings.push(started.elapsed().as_micros());
             }
