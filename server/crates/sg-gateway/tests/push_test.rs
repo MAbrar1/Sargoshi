@@ -565,6 +565,38 @@ async fn relay_push_case(env: &common::TestEnv) -> Result<(), String> {
     Ok(())
 }
 
+/// Live staging check against real FCM HTTP v1. Run with a real service-account
+/// file and a real staging Android device registration token:
+/// `SG_FCM_SERVICE_ACCOUNT_PATH=/secure/firebase-sa.json SG_FCM_STAGING_DEVICE_TOKEN=<token> \
+///  cargo test -p sg-gateway --test push_test fcm_live_staging_wake -- --ignored --nocapture`
+#[tokio::test]
+#[ignore = "live staging check: needs SG_FCM_SERVICE_ACCOUNT_PATH and SG_FCM_STAGING_DEVICE_TOKEN"]
+async fn fcm_live_staging_wake() -> Result<(), String> {
+    // SG:ENG-23 live staging check uses the production FCM sender.
+    let path = std::env::var("SG_FCM_SERVICE_ACCOUNT_PATH").map_err(|_| {
+        "SG_FCM_SERVICE_ACCOUNT_PATH must point to the Firebase service-account JSON file"
+            .to_owned()
+    })?;
+    let token = std::env::var("SG_FCM_STAGING_DEVICE_TOKEN").map_err(|_| {
+        "SG_FCM_STAGING_DEVICE_TOKEN must be a staging Android FCM registration token".to_owned()
+    })?;
+    let token = token.trim();
+    if token.is_empty() {
+        return Err("SG_FCM_STAGING_DEVICE_TOKEN is empty".to_owned());
+    }
+    let account = FcmServiceAccount::from_file(&path)
+        .map_err(|error| format!("service account rejected: {error}"))?;
+    let project = account.project_id().to_owned();
+    let sender =
+        FcmSender::new(account).map_err(|error| format!("fcm sender setup failed: {error}"))?;
+    sender
+        .send_wake(token)
+        .await
+        .map_err(|error| format!("FCM wake delivery failed: {error}"))?;
+    println!("fcm_staging_wake project={project} payload={WAKE_PAYLOAD} status=accepted");
+    Ok(())
+}
+
 async fn wait_for_sends(mock: &MockFcm, expected: usize) -> Result<(), String> {
     let deadline = Instant::now() + Duration::from_secs(5);
     loop {

@@ -112,19 +112,17 @@ pub async fn send_messages(
     let request_body = serde_json::to_vec(&request).map_err(|_| ApiError::Internal)?;
     let request_hash: [u8; 32] = Sha256::digest(&request_body).into();
 
-    let target = sqlx::query_scalar::<_, String>(
-        "SELECT id::text FROM accounts WHERE username = CAST($1 AS citext) AND deleted_at IS NULL",
-    )
-    .bind(&username)
-    .fetch_optional(state.postgres().pool())
-    .await?;
+    let target = crate::lifecycle::resolve_account_id(&state, &username).await?;
     let Some(target_id) = target else {
         return Err(ApiError::NotFound);
     };
-    let device_rows = sqlx::query("SELECT id::text, revoked_at IS NOT NULL AS revoked FROM devices WHERE account_id = $1::uuid")
-        .bind(&target_id)
-        .fetch_all(state.postgres().pool())
-        .await?;
+    let device_rows = sqlx::query(
+        "SELECT id::text, revoked_at IS NOT NULL AS revoked FROM devices \
+         WHERE account_id = $1::uuid AND approved_at IS NOT NULL",
+    )
+    .bind(&target_id)
+    .fetch_all(state.postgres().pool())
+    .await?;
     let mut devices: HashMap<String, bool> = HashMap::new();
     for row in device_rows {
         let id: String = row.try_get("id")?;
@@ -221,7 +219,7 @@ pub async fn send_messages(
     Ok(Json(response_json))
 }
 
-fn schedule_wake_ups(state: &GatewayState, device_ids: Vec<String>) {
+pub(crate) fn schedule_wake_ups(state: &GatewayState, device_ids: Vec<String>) {
     if !state.push().is_enabled() {
         return;
     }

@@ -316,6 +316,17 @@ impl RedisQueues {
         Ok(count > 0)
     }
 
+    /// Reads a string key; returns `None` when the key is missing.
+    pub async fn get(&self, key: &str) -> Result<Option<String>, StoreError> {
+        validate_rate_key(key)?;
+        let mut connection = self.connection.clone();
+        let value: Option<String> = redis::cmd("GET")
+            .arg(key)
+            .query_async(&mut connection)
+            .await?;
+        Ok(value)
+    }
+
     /// Deletes a key; deleting a missing key succeeds.
     pub async fn delete_key(&self, key: &str) -> Result<(), StoreError> {
         validate_rate_key(key)?;

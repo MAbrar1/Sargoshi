@@ -1,4 +1,4 @@
-//! @summary Axum gateway router, shared state, auth/account/key endpoints, message relay, WebSocket, encrypted media, content-free push and hardening layers (SG:ENG-17, SG:ENG-18, SG:ENG-19, SG:ENG-20, SG:ENG-21, SG:ENG-22, SG:ENG-23).
+//! @summary Axum gateway router, shared state, auth/account/key endpoints, message relay, WebSocket, encrypted media, content-free push, device lifecycle and hardening layers (SG:ENG-17, SG:ENG-18, SG:ENG-19, SG:ENG-20, SG:ENG-21, SG:ENG-22, SG:ENG-23, SG:ENG-24).
 #![forbid(unsafe_code)]
 
 use std::sync::Arc;
@@ -6,7 +6,7 @@ use std::sync::Arc;
 use axum::Router;
 use axum::extract::DefaultBodyLimit;
 use axum::middleware;
-use axum::routing::{get, post, put};
+use axum::routing::{delete, get, post, put};
 use sg_store::{BlobStore, MinioBlobStore, PgStore, RedisQueues, StoreConfig, StoreError};
 
 pub mod accounts;
@@ -14,6 +14,7 @@ pub mod error;
 pub mod framing;
 pub mod hardening;
 pub mod health;
+pub mod lifecycle;
 pub mod logging;
 pub mod media;
 pub mod otp;
@@ -24,6 +25,10 @@ pub mod security;
 pub use error::ApiError;
 pub use hardening::{HardeningConfig, TokenBucketConfig};
 pub use health::{HealthResponse, HealthServices, health};
+pub use lifecycle::{
+    ApprovalFallbackReport, GatewayClock, SystemClock, run_approval_fallback_job,
+    spawn_approval_fallback_job,
+};
 pub use logging::{REDACTED, REDACTED_EMAIL, RedactingWriter, scrub_secrets};
 pub use media::{MAX_MEDIA_BYTES, MEDIA_CHUNK_BYTES, purge_expired_media, spawn_media_retention};
 pub use otp::{ConfiguredOtpSender, Identifier, OtpConfig, OtpSender};
@@ -44,6 +49,7 @@ pub struct GatewayState {
     otp_sender: Arc<dyn OtpSender>,
     hardening: HardeningConfig,
     push: Arc<PushService>,
+    clock: Arc<dyn GatewayClock>,
 }
 
 impl GatewayState {
@@ -79,6 +85,7 @@ impl GatewayState {
             otp_sender,
             hardening: HardeningConfig::default(),
             push,
+            clock: Arc::new(SystemClock),
         })
     }
 
@@ -104,7 +111,21 @@ impl GatewayState {
             otp_sender,
             hardening: HardeningConfig::default(),
             push,
+            clock: Arc::new(SystemClock),
         }
+    }
+
+    /// Replaces the clock used for approval, contact-link and wipe timing.
+    #[must_use]
+    pub fn with_clock(mut self, clock: Arc<dyn GatewayClock>) -> Self {
+        self.clock = clock;
+        self
+    }
+
+    /// Returns the clock used for lifecycle timing.
+    #[must_use]
+    pub fn clock(&self) -> &Arc<dyn GatewayClock> {
+        &self.clock
     }
 
     /// Replaces the push service, used by tests with local HTTP doubles.
@@ -215,6 +236,58 @@ pub fn build_router(state: GatewayState) -> Router {
     let push_routes = Router::new()
         .route("/v1/push/token", post(push::register_push_token))
         .layer(DefaultBodyLimit::max(hardening.small_body_limit()));
+    let lifecycle_bundle_routes = Router::new()
+        .route(
+            "/v1/devices/link-requests",
+            post(lifecycle::create_link_request),
+        )
+        .route(
+            "/v1/devices/link-requests/{id}/fallback",
+            post(lifecycle::fallback_link_request),
+        )
+        .layer(DefaultBodyLimit::max(hardening.account_body_limit()));
+    let lifecycle_routes = Router::new()
+        .route(
+            "/v1/devices/link-requests/{id}/poll",
+            post(lifecycle::poll_link_request),
+        )
+        .route(
+            "/v1/devices/approvals",
+            get(lifecycle::list_pending_approvals),
+        )
+        .route(
+            "/v1/devices/approvals/{id}/decision",
+            post(lifecycle::decide_approval),
+        )
+        .route(
+            "/v1/accounts/contact-link",
+            get(lifecycle::get_contact_link)
+                .post(lifecycle::rotate_contact_link)
+                .delete(lifecycle::revoke_contact_link),
+        )
+        .route("/v1/contacts/{token}", get(lifecycle::resolve_contact_link))
+        .route(
+            "/v1/accounts/burners",
+            get(lifecycle::list_burner_usernames).post(lifecycle::create_burner_username),
+        )
+        .route(
+            "/v1/accounts/burners/{username}",
+            delete(lifecycle::revoke_burner_username),
+        )
+        .route(
+            "/v1/devices/{id}/wipe",
+            post(lifecycle::request_remote_wipe),
+        )
+        .route("/v1/devices/me/wipe", get(lifecycle::get_my_wipe))
+        .route(
+            "/v1/devices/wipe/{id}/ack",
+            post(lifecycle::acknowledge_wipe),
+        )
+        .route(
+            "/v1/devices/wipe/{id}/undo",
+            post(lifecycle::undo_remote_wipe),
+        )
+        .layer(DefaultBodyLimit::max(hardening.small_body_limit()));
 
     Router::new()
         .route("/health", get(health::health))
@@ -227,6 +300,8 @@ pub fn build_router(state: GatewayState) -> Router {
         .merge(media_chunk_routes)
         .merge(media_routes)
         .merge(push_routes)
+        .merge(lifecycle_bundle_routes)
+        .merge(lifecycle_routes)
         .layer(middleware::from_fn_with_state(
             state.clone(),
             security::ip_token_bucket,

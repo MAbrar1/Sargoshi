@@ -74,7 +74,7 @@ pub struct VerifyOtpResponse {
 }
 
 /// One-time prekey uploaded with a bundle.
-#[derive(Clone, Deserialize)]
+#[derive(Clone, Deserialize, Serialize)]
 pub struct OneTimePreKeyUpload {
     /// Client-chosen prekey id.
     pub id: u32,
@@ -83,7 +83,7 @@ pub struct OneTimePreKeyUpload {
 }
 
 /// Device object in `POST /v1/accounts`.
-#[derive(Deserialize)]
+#[derive(Deserialize, Serialize)]
 pub struct DeviceUpload {
     /// Human-readable device name.
     pub name: String,
@@ -196,7 +196,7 @@ pub struct CountResponse {
     pub one_time_prekeys: i64,
 }
 
-struct ParsedUpload {
+pub(crate) struct ParsedUpload {
     bundle: IdentityPublicBundle,
     one_time_prekeys: Vec<OneTimePreKeyPublic>,
 }
@@ -250,6 +250,7 @@ pub async fn send_otp(
 /// `POST /v1/auth/verify`: consumes a code once and returns a registration token.
 pub async fn verify_otp(
     State(state): State<GatewayState>,
+    ClientIp(ip): ClientIp,
     Json(request): Json<VerifyOtpRequest>,
 ) -> Result<Json<VerifyOtpResponse>, ApiError> {
     let identifier = crate::otp::Identifier::parse(&request.identifier)?;
@@ -338,15 +339,20 @@ pub async fn verify_otp(
 
     let token = AuthConfig::new_token("rt")?;
     let token_hash = AuthConfig::hash_token(&token);
+    let now = state.clock().now_unix();
+    let now = i64::try_from(now).unwrap_or(i64::MAX);
     sqlx::query(
-        "INSERT INTO registration_tokens (token_hash, identifier_hmac, expires_at) \
-         VALUES ($1, $2, now() + make_interval(mins => $3))",
+        "INSERT INTO registration_tokens (token_hash, identifier_hmac, expires_at, created_at) \
+         VALUES ($1, $2, to_timestamp($3::double precision) + make_interval(mins => $4), \
+                 to_timestamp($3::double precision))",
     )
     .bind(token_hash.as_slice())
     .bind(id_hmac.as_slice())
+    .bind(now as f64)
     .bind(REGISTRATION_TOKEN_TTL_MINUTES as i32)
     .execute(state.postgres().pool())
     .await?;
+    crate::lifecycle::remember_network_context(&state, &id_hmac, ip).await?;
 
     Ok(Json(VerifyOtpResponse {
         registration_token: SecretString::new(token),
@@ -544,6 +550,15 @@ pub async fn rotate_lookup_handle(
         3_600,
     )
     .await?;
+    let burner_exists: bool = sqlx::query_scalar(
+        "SELECT EXISTS(SELECT 1 FROM burner_usernames WHERE username = CAST($1 AS citext))",
+    )
+    .bind(&handle)
+    .fetch_one(state.postgres().pool())
+    .await?;
+    if burner_exists {
+        return Err(ApiError::Conflict("handle_taken"));
+    }
     let result =
         sqlx::query("UPDATE accounts SET username = CAST($1 AS citext) WHERE id = $2::uuid")
             .bind(&handle)
@@ -660,17 +675,13 @@ pub async fn fetch_keys(
     )
     .await?;
     let username = validate_username(&username)?;
-    let target = sqlx::query_scalar::<_, String>(
-        "SELECT id::text FROM accounts WHERE username = CAST($1 AS citext) AND deleted_at IS NULL",
-    )
-    .bind(&username)
-    .fetch_optional(state.postgres().pool())
-    .await?;
+    let target = crate::lifecycle::resolve_account_id(&state, &username).await?;
     let Some(target_id) = target else {
         return Err(ApiError::NotFound);
     };
     let devices: Vec<String> = sqlx::query_scalar(
-        "SELECT id::text FROM devices WHERE account_id = $1::uuid AND revoked_at IS NULL ORDER BY created_at, id",
+        "SELECT id::text FROM devices WHERE account_id = $1::uuid \
+         AND approved_at IS NOT NULL AND revoked_at IS NULL ORDER BY created_at, id",
     )
     .bind(&target_id)
     .fetch_all(state.postgres().pool())
@@ -710,7 +721,7 @@ pub async fn count_keys(
     }))
 }
 
-fn parse_upload(
+pub(crate) fn parse_upload(
     bundle_text: &str,
     extra: &[OneTimePreKeyUpload],
 ) -> Result<ParsedUpload, ApiError> {
@@ -760,7 +771,7 @@ fn parse_upload(
     })
 }
 
-async fn store_verified_bundle(
+pub(crate) async fn store_verified_bundle(
     tx: &mut Transaction<'_, Postgres>,
     device_id: &str,
     upload: &ParsedUpload,
@@ -832,7 +843,7 @@ async fn store_verified_bundle(
     Ok(u64::try_from(remaining).unwrap_or(0))
 }
 
-async fn issue_tokens(
+pub(crate) async fn issue_tokens(
     tx: &mut Transaction<'_, Postgres>,
     device_id: &str,
 ) -> Result<(String, String), ApiError> {
@@ -953,7 +964,7 @@ fn bytes_to_array<const N: usize>(bytes: Vec<u8>) -> Result<[u8; N], ApiError> {
         .map_err(|_| ApiError::BadRequest("malformed_stored_key"))
 }
 
-fn validate_username(raw: &str) -> Result<String, ApiError> {
+pub(crate) fn validate_username(raw: &str) -> Result<String, ApiError> {
     let username = raw.trim();
     if !(3..=32).contains(&username.len()) {
         return Err(ApiError::BadRequest("invalid_lookup_handle"));
@@ -975,7 +986,7 @@ fn validate_username(raw: &str) -> Result<String, ApiError> {
     Ok(username.to_owned())
 }
 
-fn validate_display_name(raw: &str) -> Result<(), ApiError> {
+pub(crate) fn validate_display_name(raw: &str) -> Result<(), ApiError> {
     let trimmed = raw.trim();
     if trimmed.is_empty() || trimmed.len() > 80 || trimmed.chars().any(|ch| ch.is_control()) {
         return Err(ApiError::BadRequest("invalid_display_name"));
@@ -990,7 +1001,7 @@ fn generate_six_digit_code() -> Result<String, ApiError> {
     Ok(format!("{value:06}"))
 }
 
-fn is_unique_violation(error: &sqlx::Error) -> bool {
+pub(crate) fn is_unique_violation(error: &sqlx::Error) -> bool {
     error
         .as_database_error()
         .is_some_and(|db| db.is_unique_violation())

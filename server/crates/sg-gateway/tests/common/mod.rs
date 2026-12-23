@@ -13,6 +13,7 @@ use base64::Engine;
 use base64::engine::general_purpose::STANDARD;
 use http_body_util::BodyExt;
 use serde_json::{Value, json};
+use sg_crypto::asymmetric::{Ed25519SigningKey, X25519SecretKey};
 use sg_crypto::identity::{IdentityKeys, PqSignedPreKey};
 use sg_crypto::prekeys::PreKeyRotation;
 use sg_gateway::{AuthConfig, ConfiguredOtpSender, GatewayState, OtpConfig, build_router};
@@ -45,6 +46,7 @@ pub struct Registered {
     pub refresh_token: String,
     pub upload_bundle: String,
     pub one_time_prekeys: Vec<Value>,
+    pub signing_seed: [u8; 32],
 }
 
 /// Builds env from `SG_TEST_*`; returns `None` with a printed skip message when
@@ -315,7 +317,14 @@ pub async fn register_account(env: &TestEnv, prefix: &str) -> Result<Registered,
         .and_then(Value::as_str)
         .ok_or_else(|| "missing registration_token".to_owned())?
         .to_owned();
-    let identity = IdentityKeys::generate().map_err(|error| format!("{error:?}"))?;
+    let mut signing_seed = [0_u8; 32];
+    let mut dh_seed = [0_u8; 32];
+    getrandom::fill(&mut signing_seed).map_err(|error| error.to_string())?;
+    getrandom::fill(&mut dh_seed).map_err(|error| error.to_string())?;
+    let signing_key = Ed25519SigningKey::from_bytes(signing_seed);
+    let dh_key = X25519SecretKey::from_bytes(dh_seed);
+    let identity =
+        IdentityKeys::from_keys(signing_key, dh_key).map_err(|error| format!("{error:?}"))?;
     let now = SystemTime::now()
         .duration_since(UNIX_EPOCH)
         .map(|duration| duration.as_secs())
@@ -375,6 +384,7 @@ pub async fn register_account(env: &TestEnv, prefix: &str) -> Result<Registered,
         refresh_token,
         upload_bundle,
         one_time_prekeys,
+        signing_seed,
     })
 }
 

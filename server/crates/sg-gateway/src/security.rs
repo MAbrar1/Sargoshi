@@ -229,7 +229,7 @@ pub async fn authenticate(state: &GatewayState, parts: &Parts) -> Result<AuthCon
          JOIN devices d ON d.id = t.device_id \
          JOIN accounts a ON a.id = d.account_id \
          WHERE t.hash = $1 AND t.revoked_at IS NULL AND t.expires_at > now() \
-           AND d.revoked_at IS NULL AND a.deleted_at IS NULL",
+           AND d.revoked_at IS NULL AND d.approved_at IS NOT NULL AND a.deleted_at IS NULL",
     )
     .bind(hash.as_slice())
     .fetch_optional(state.postgres().pool())

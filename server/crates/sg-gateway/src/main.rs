@@ -8,7 +8,8 @@ use std::sync::Arc;
 use sg_gateway::logging::RedactingWriter;
 use sg_gateway::{
     AuthConfig, ConfiguredOtpSender, GatewayState, HardeningConfig, OtpConfig, OtpSender,
-    PushConfig, bind_addr_from_env, build_router, spawn_media_retention,
+    PushConfig, bind_addr_from_env, build_router, spawn_approval_fallback_job,
+    spawn_media_retention,
 };
 use sg_store::StoreConfig;
 use tokio::net::TcpListener;
@@ -35,6 +36,7 @@ async fn main() -> Result<(), Box<dyn Error>> {
         .await?
         .with_hardening(hardening);
     let _retention = spawn_media_retention(state.clone());
+    let _approval_fallback = spawn_approval_fallback_job(state.clone());
     let listener = TcpListener::bind(&address).await?;
     tracing::info!(listen = %listener.local_addr()?, "gateway listening");
     axum::serve(
