@@ -100,5 +100,7 @@
     }
   },
   "safeModeDiagnosticsFailed": "تشخیص ایکسپورٹ نہیں ہو سکی۔",
-  "safeModeRestartDone": "کریش ہسٹری صاف ہو گئی۔ سرگوشی اگلی بار عام طور پر شروع ہوگی۔"
+  "safeModeRestartDone": "کریش ہسٹری صاف ہو گئی۔ سرگوشی اگلی بار عام طور پر شروع ہوگی۔",
+    "stn14Label": "سیف موڈ",
+  "stn14RestartInSafeMode": "سیف موڈ میں دوبارہ شروع کریں"
 }

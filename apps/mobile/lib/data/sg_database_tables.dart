@@ -1,6 +1,7 @@
 // @summary Drift tables for the encrypted local store: chats, messages, outbox, security alerts and database check state.
 // SG:ENG-27 — the local schema is versioned and migrated forward only.
 // SG:PRF-05 — outbox rows share a transaction with their message rows for atomic writes.
+// SG:PRF-06 — composer journal rows keep unsent text, reply target and attachments inside the encrypted database.
 import 'package:drift/drift.dart';
 
 /// Chats known on this device. Only opaque identifiers and local timestamps are stored.
@@ -64,4 +65,18 @@ class DatabaseCheckStates extends Table {
 
   @override
   Set<Column<Object>> get primaryKey => {id};
+}
+
+
+/// Composer journal rows: unsent text, reply target and attachment ids per chat.
+/// SG:PRF-06
+class ComposerJournals extends Table {
+  TextColumn get chatId => text()();
+  TextColumn get body => text()();
+  TextColumn get replyToId => text().nullable()();
+  TextColumn get attachmentsJson => text()();
+  IntColumn get updatedAt => integer()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {chatId};
 }

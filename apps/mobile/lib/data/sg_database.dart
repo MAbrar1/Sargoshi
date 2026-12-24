@@ -1,6 +1,7 @@
-// @summary Encrypted Drift database for local chats, messages, atomic outbox entries, security alerts and check state (schema v2).
+// @summary Encrypted Drift database for local chats, messages, atomic outbox entries, security alerts, check state and composer journal (schema v3).
 // SG:ENG-27 — SQLCipher key setup, WAL, forward-only migrations and integrity queries live in this database layer.
 // SG:PRF-05 — outgoing messages and outbox rows are written in one transaction; acknowledgements remove both atomically.
+// SG:PRF-06 — composer draft rows persist unsent text, reply target and attachment ids in the encrypted store.
 import 'dart:io';
 
 import 'package:drift/drift.dart';
@@ -53,6 +54,7 @@ QueryExecutor sgOpenEncryptedExecutor(File file, SgDatabaseKey key) {
     OutboxEntries,
     SecurityAlerts,
     DatabaseCheckStates,
+    ComposerJournals,
   ],
 )
 class SgDatabase extends _$SgDatabase {
@@ -70,6 +72,11 @@ class SgDatabase extends _$SgDatabase {
       checkSupportedMigration(from, to);
       if (from < 2) {
         for (final statement in sgMigrationV1ToV2Statements) {
+          await customStatement(statement);
+        }
+      }
+      if (from < 3) {
+        for (final statement in sgMigrationV2ToV3Statements) {
           await customStatement(statement);
         }
       }
@@ -245,6 +252,39 @@ class SgDatabase extends _$SgDatabase {
   /// Writes the single check-state row.
   Future<void> saveCheckState(DatabaseCheckStatesCompanion state) async {
     await into(databaseCheckStates).insertOnConflictUpdate(state);
+  }
+
+  /// Writes or replaces the composer journal row for one chat.
+  /// SG:PRF-06
+  Future<void> saveComposerDraft({
+    required String chatId,
+    required String text,
+    required String? replyToId,
+    required String attachmentsJson,
+    required int nowMs,
+  }) async {
+    await into(composerJournals).insertOnConflictUpdate(
+      ComposerJournalsCompanion.insert(
+        chatId: chatId,
+        body: text,
+        replyToId: Value(replyToId),
+        attachmentsJson: attachmentsJson,
+        updatedAt: nowMs,
+      ),
+    );
+  }
+
+  /// Reads the saved composer draft for a chat, or null when none exists.
+  /// SG:PRF-06
+  Future<ComposerJournal?> composerDraft(String chatId) {
+    return (select(composerJournals)..where((t) => t.chatId.equals(chatId)))
+        .getSingleOrNull();
+  }
+
+  /// Removes the saved draft after it is sent or discarded.
+  /// SG:PRF-06
+  Future<void> clearComposerDraft(String chatId) async {
+    await (delete(composerJournals)..where((t) => t.chatId.equals(chatId))).go();
   }
 
   /// Rows returned by `PRAGMA integrity_check`; `ok` is a single row with value `ok`.

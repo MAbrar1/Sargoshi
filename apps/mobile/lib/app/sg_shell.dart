@@ -5,12 +5,15 @@
 // SG:SCR-155 — Security centre entry opens the alert list at /security.
 // SG:ALR-24 — Safe mode card in the chat list with Export diagnostics and Restart normally actions.
 // SG:PRF-07 — extras (the Upgrade button) are hidden while Safe mode is active.
+// SG:STN-14 — the overflow menu carries the Advanced and About "Restart in Safe mode" action.
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../core/theme/generated/sargoshi_tokens.g.dart';
 import '../core/theme/sg_theme.dart';
 import '../data/sg_safe_mode.dart';
+import '../data/sg_safe_mode_setting.dart';
+import '../data/sg_database_providers.dart';
 import '../l10n/generated/app_localizations.dart';
 import '../platform/sg_platform_bridge.dart';
 import '../shared/sg_buttons.dart';
@@ -52,6 +55,30 @@ class SgShell extends ConsumerWidget {
                 semanticLabel: l10n.securityCentreTitle,
               ),
               onPressed: () => Navigator.of(context).pushNamed('/security'),
+            ),
+          if (l10n != null)
+            PopupMenuButton<String>(
+              key: const Key('sg-shell-overflow'),
+              tooltip: l10n.groupAdvancedAndAbout,
+              icon: SgIcon(
+                'gear',
+                semanticLabel: l10n.groupAdvancedAndAbout,
+              ),
+              onSelected: (value) async {
+                if (value == 'restart-safe-mode') {
+                  await sgRestartInSafeMode(
+                    runtime: ref.read(sgDatabaseRuntimeProvider),
+                    notifier: safeMode,
+                  );
+                }
+              },
+              itemBuilder: (context) => <PopupMenuEntry<String>>[
+                PopupMenuItem<String>(
+                  key: const Key('sg-stn14-restart-safe-mode'),
+                  value: 'restart-safe-mode',
+                  child: Text(l10n.stn14RestartInSafeMode),
+                ),
+              ],
             ),
         ],
       ),

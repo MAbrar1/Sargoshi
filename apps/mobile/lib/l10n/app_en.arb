@@ -169,5 +169,7 @@
     }
   },
   "safeModeDiagnosticsFailed": "Diagnostics could not be exported.",
-  "safeModeRestartDone": "Crash history cleared. Sargoshi will start normally next time."
+  "safeModeRestartDone": "Crash history cleared. Sargoshi will start normally next time.",
+    "stn14Label": "Safe mode",
+  "stn14RestartInSafeMode": "Restart in Safe mode"
 }

@@ -526,6 +526,18 @@ abstract class SgLocalizations {
   /// In en, this message translates to:
   /// **'Crash history cleared. Sargoshi will start normally next time.'**
   String get safeModeRestartDone;
+
+  /// No description provided for @stn14Label.
+  ///
+  /// In en, this message translates to:
+  /// **'Safe mode'**
+  String get stn14Label;
+
+  /// No description provided for @stn14RestartInSafeMode.
+  ///
+  /// In en, this message translates to:
+  /// **'Restart in Safe mode'**
+  String get stn14RestartInSafeMode;
 }
 
 class _SgLocalizationsDelegate extends LocalizationsDelegate<SgLocalizations> {

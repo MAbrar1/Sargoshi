@@ -2,6 +2,7 @@
 // SG:CMP-16 — chat bubble: incoming, outgoing, whisper and system variants, radius 18, 14 by 10 padding, time inside bottom right.
 // SG:CMP-18 — reaction bar: quick bar 44 high inside 48 targets and full picker; double-tap chooses the quick emoji.
 // SG:CMP-19 — composer: text, voice, edit and reply variants, minimum 56 high, six-line growth and reorderable quick actions (SET-07).
+// SG:PRF-06 — the composer reports every text edit through onChanged so the composer journal can save it within 300 ms.
 // SG:CMP-20 — top app bar: standard, large, Vault and search variants, 64 or 112 high, collapses on scroll.
 // SG:CMP-21 — bottom navigation: four destinations, 80 high, labels always shown.
 // SG:CMP-22 — navigation rail: four to six destinations, 72 wide, labels shown when expanded.
@@ -378,6 +379,7 @@ class SgComposer extends StatefulWidget {
     this.onQuickActionsReordered,
     this.maxLines = 6,
     this.autofocus = false,
+    this.onChanged,
   }) : assert(
          maxLines >= 1 && maxLines <= 6,
          'The composer grows to six lines',
@@ -407,6 +409,7 @@ class SgComposer extends StatefulWidget {
   final ValueChanged<List<SgComposerQuickAction>>? onQuickActionsReordered;
   final int maxLines;
   final bool autofocus;
+  final ValueChanged<String>? onChanged;
 
   @override
   State<SgComposer> createState() => _SgComposerState();
@@ -619,6 +622,7 @@ class _SgComposerState extends State<SgComposer> {
       minLines: 1,
       maxLines: widget.maxLines,
       keyboardType: TextInputType.multiline,
+      onChanged: widget.onChanged,
       style: textStyle,
       cursorColor: theme.accentFill,
       decoration: InputDecoration(

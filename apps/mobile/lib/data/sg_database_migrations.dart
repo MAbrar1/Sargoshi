@@ -1,9 +1,10 @@
-// @summary Forward-only schema migrations (v1 to v2) and frozen SQL for every database version used by golden migration tests.
+// @summary Forward-only schema migrations (v1 to v3) and frozen SQL for every database version used by golden migration tests.
 // SG:ENG-27 — frozen golden databases and a migration test per schema version prove old installs upgrade without data loss.
 // SG:PRF-05 — migration SQL runs forward only; frozen v1 statements are never edited.
+// SG:PRF-06 — schema v3 adds the composer_journals table for unsent drafts.
 
 /// Current schema version. Bump this and add a migration plus a new golden DB.
-const int sgDatabaseSchemaVersion = 2;
+const int sgDatabaseSchemaVersion = 3;
 
 /// Schema versions that have a frozen golden database under test/data/golden.
 const List<int> sgGoldenSchemaVersions = <int>[1, 2];
@@ -20,6 +21,11 @@ const List<String> sgSchemaV1Statements = <String>[
 const List<String> sgMigrationV1ToV2Statements = <String>[
   'CREATE TABLE "security_alerts" ("id" INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT, "alert_id" TEXT NOT NULL, "severity" TEXT NOT NULL, "title_key" TEXT NOT NULL, "body_key" TEXT NOT NULL, "detail_json" TEXT NULL, "created_at" INTEGER NOT NULL, "acknowledged_at" INTEGER NULL)',
   'CREATE TABLE "database_check_states" ("id" INTEGER NOT NULL, "mode" TEXT NOT NULL, "last_check_at" INTEGER NULL, "last_result" TEXT NULL, "last_repair_at" INTEGER NULL, "last_repair_source" TEXT NULL, "last_repair_summary" TEXT NULL, "last_snapshot_at" INTEGER NULL, PRIMARY KEY ("id"))',
+];
+
+/// Forward migration from schema version 2 to version 3.
+const List<String> sgMigrationV2ToV3Statements = <String>[
+  'CREATE TABLE "composer_journals" ("chat_id" TEXT NOT NULL, "body" TEXT NOT NULL, "reply_to_id" TEXT NULL, "attachments_json" TEXT NOT NULL, "updated_at" INTEGER NOT NULL, PRIMARY KEY ("chat_id"))',
 ];
 
 /// Fails loudly when a migration step is missing instead of opening a broken schema.
@@ -54,6 +60,13 @@ const Map<String, Set<String>> sgExpectedSchemaColumns = <String, Set<String>>{
     'detail_json',
     'created_at',
     'acknowledged_at',
+  },
+  'composer_journals': <String>{
+    'chat_id',
+    'body',
+    'reply_to_id',
+    'attachments_json',
+    'updated_at',
   },
   'database_check_states': <String>{
     'id',

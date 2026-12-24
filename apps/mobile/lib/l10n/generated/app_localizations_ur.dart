@@ -263,4 +263,10 @@ class SgLocalizationsUr extends SgLocalizations {
   @override
   String get safeModeRestartDone =>
       'کریش ہسٹری صاف ہو گئی۔ سرگوشی اگلی بار عام طور پر شروع ہوگی۔';
+
+  @override
+  String get stn14Label => 'سیف موڈ';
+
+  @override
+  String get stn14RestartInSafeMode => 'سیف موڈ میں دوبارہ شروع کریں';
 }

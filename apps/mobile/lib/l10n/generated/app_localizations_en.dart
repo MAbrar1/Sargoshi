@@ -263,4 +263,10 @@ class SgLocalizationsEn extends SgLocalizations {
   @override
   String get safeModeRestartDone =>
       'Crash history cleared. Sargoshi will start normally next time.';
+
+  @override
+  String get stn14Label => 'Safe mode';
+
+  @override
+  String get stn14RestartInSafeMode => 'Restart in Safe mode';
 }

@@ -1,3 +1,4 @@
+// @summary Drift-generated database accessors for chats, messages, outbox entries, security alerts, check state and composer journal.
 // GENERATED CODE - DO NOT MODIFY BY HAND
 
 part of 'sg_database.dart';
@@ -2148,6 +2149,376 @@ class DatabaseCheckStatesCompanion extends UpdateCompanion<DatabaseCheckState> {
   }
 }
 
+class $ComposerJournalsTable extends ComposerJournals
+    with TableInfo<$ComposerJournalsTable, ComposerJournal> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $ComposerJournalsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _chatIdMeta = const VerificationMeta('chatId');
+  @override
+  late final GeneratedColumn<String> chatId = GeneratedColumn<String>(
+    'chat_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _bodyMeta = const VerificationMeta('body');
+  @override
+  late final GeneratedColumn<String> body = GeneratedColumn<String>(
+    'body',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _replyToIdMeta = const VerificationMeta(
+    'replyToId',
+  );
+  @override
+  late final GeneratedColumn<String> replyToId = GeneratedColumn<String>(
+    'reply_to_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _attachmentsJsonMeta = const VerificationMeta(
+    'attachmentsJson',
+  );
+  @override
+  late final GeneratedColumn<String> attachmentsJson = GeneratedColumn<String>(
+    'attachments_json',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<int> updatedAt = GeneratedColumn<int>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    chatId,
+    body,
+    replyToId,
+    attachmentsJson,
+    updatedAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'composer_journals';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<ComposerJournal> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('chat_id')) {
+      context.handle(
+        _chatIdMeta,
+        chatId.isAcceptableOrUnknown(data['chat_id']!, _chatIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_chatIdMeta);
+    }
+    if (data.containsKey('body')) {
+      context.handle(
+        _bodyMeta,
+        body.isAcceptableOrUnknown(data['body']!, _bodyMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_bodyMeta);
+    }
+    if (data.containsKey('reply_to_id')) {
+      context.handle(
+        _replyToIdMeta,
+        replyToId.isAcceptableOrUnknown(data['reply_to_id']!, _replyToIdMeta),
+      );
+    }
+    if (data.containsKey('attachments_json')) {
+      context.handle(
+        _attachmentsJsonMeta,
+        attachmentsJson.isAcceptableOrUnknown(
+          data['attachments_json']!,
+          _attachmentsJsonMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_attachmentsJsonMeta);
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_updatedAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {chatId};
+  @override
+  ComposerJournal map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return ComposerJournal(
+      chatId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}chat_id'],
+      )!,
+      body: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}body'],
+      )!,
+      replyToId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}reply_to_id'],
+      ),
+      attachmentsJson: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}attachments_json'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}updated_at'],
+      )!,
+    );
+  }
+
+  @override
+  $ComposerJournalsTable createAlias(String alias) {
+    return $ComposerJournalsTable(attachedDatabase, alias);
+  }
+}
+
+class ComposerJournal extends DataClass implements Insertable<ComposerJournal> {
+  final String chatId;
+  final String body;
+  final String? replyToId;
+  final String attachmentsJson;
+  final int updatedAt;
+  const ComposerJournal({
+    required this.chatId,
+    required this.body,
+    this.replyToId,
+    required this.attachmentsJson,
+    required this.updatedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['chat_id'] = Variable<String>(chatId);
+    map['body'] = Variable<String>(body);
+    if (!nullToAbsent || replyToId != null) {
+      map['reply_to_id'] = Variable<String>(replyToId);
+    }
+    map['attachments_json'] = Variable<String>(attachmentsJson);
+    map['updated_at'] = Variable<int>(updatedAt);
+    return map;
+  }
+
+  ComposerJournalsCompanion toCompanion(bool nullToAbsent) {
+    return ComposerJournalsCompanion(
+      chatId: Value(chatId),
+      body: Value(body),
+      replyToId: replyToId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(replyToId),
+      attachmentsJson: Value(attachmentsJson),
+      updatedAt: Value(updatedAt),
+    );
+  }
+
+  factory ComposerJournal.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return ComposerJournal(
+      chatId: serializer.fromJson<String>(json['chatId']),
+      body: serializer.fromJson<String>(json['body']),
+      replyToId: serializer.fromJson<String?>(json['replyToId']),
+      attachmentsJson: serializer.fromJson<String>(json['attachmentsJson']),
+      updatedAt: serializer.fromJson<int>(json['updatedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'chatId': serializer.toJson<String>(chatId),
+      'body': serializer.toJson<String>(body),
+      'replyToId': serializer.toJson<String?>(replyToId),
+      'attachmentsJson': serializer.toJson<String>(attachmentsJson),
+      'updatedAt': serializer.toJson<int>(updatedAt),
+    };
+  }
+
+  ComposerJournal copyWith({
+    String? chatId,
+    String? body,
+    Value<String?> replyToId = const Value.absent(),
+    String? attachmentsJson,
+    int? updatedAt,
+  }) => ComposerJournal(
+    chatId: chatId ?? this.chatId,
+    body: body ?? this.body,
+    replyToId: replyToId.present ? replyToId.value : this.replyToId,
+    attachmentsJson: attachmentsJson ?? this.attachmentsJson,
+    updatedAt: updatedAt ?? this.updatedAt,
+  );
+  ComposerJournal copyWithCompanion(ComposerJournalsCompanion data) {
+    return ComposerJournal(
+      chatId: data.chatId.present ? data.chatId.value : this.chatId,
+      body: data.body.present ? data.body.value : this.body,
+      replyToId: data.replyToId.present ? data.replyToId.value : this.replyToId,
+      attachmentsJson: data.attachmentsJson.present
+          ? data.attachmentsJson.value
+          : this.attachmentsJson,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ComposerJournal(')
+          ..write('chatId: $chatId, ')
+          ..write('body: $body, ')
+          ..write('replyToId: $replyToId, ')
+          ..write('attachmentsJson: $attachmentsJson, ')
+          ..write('updatedAt: $updatedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode =>
+      Object.hash(chatId, body, replyToId, attachmentsJson, updatedAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is ComposerJournal &&
+          other.chatId == this.chatId &&
+          other.body == this.body &&
+          other.replyToId == this.replyToId &&
+          other.attachmentsJson == this.attachmentsJson &&
+          other.updatedAt == this.updatedAt);
+}
+
+class ComposerJournalsCompanion extends UpdateCompanion<ComposerJournal> {
+  final Value<String> chatId;
+  final Value<String> body;
+  final Value<String?> replyToId;
+  final Value<String> attachmentsJson;
+  final Value<int> updatedAt;
+  final Value<int> rowid;
+  const ComposerJournalsCompanion({
+    this.chatId = const Value.absent(),
+    this.body = const Value.absent(),
+    this.replyToId = const Value.absent(),
+    this.attachmentsJson = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  ComposerJournalsCompanion.insert({
+    required String chatId,
+    required String body,
+    this.replyToId = const Value.absent(),
+    required String attachmentsJson,
+    required int updatedAt,
+    this.rowid = const Value.absent(),
+  }) : chatId = Value(chatId),
+       body = Value(body),
+       attachmentsJson = Value(attachmentsJson),
+       updatedAt = Value(updatedAt);
+  static Insertable<ComposerJournal> custom({
+    Expression<String>? chatId,
+    Expression<String>? body,
+    Expression<String>? replyToId,
+    Expression<String>? attachmentsJson,
+    Expression<int>? updatedAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (chatId != null) 'chat_id': chatId,
+      if (body != null) 'body': body,
+      if (replyToId != null) 'reply_to_id': replyToId,
+      if (attachmentsJson != null) 'attachments_json': attachmentsJson,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  ComposerJournalsCompanion copyWith({
+    Value<String>? chatId,
+    Value<String>? body,
+    Value<String?>? replyToId,
+    Value<String>? attachmentsJson,
+    Value<int>? updatedAt,
+    Value<int>? rowid,
+  }) {
+    return ComposerJournalsCompanion(
+      chatId: chatId ?? this.chatId,
+      body: body ?? this.body,
+      replyToId: replyToId ?? this.replyToId,
+      attachmentsJson: attachmentsJson ?? this.attachmentsJson,
+      updatedAt: updatedAt ?? this.updatedAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (chatId.present) {
+      map['chat_id'] = Variable<String>(chatId.value);
+    }
+    if (body.present) {
+      map['body'] = Variable<String>(body.value);
+    }
+    if (replyToId.present) {
+      map['reply_to_id'] = Variable<String>(replyToId.value);
+    }
+    if (attachmentsJson.present) {
+      map['attachments_json'] = Variable<String>(attachmentsJson.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<int>(updatedAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ComposerJournalsCompanion(')
+          ..write('chatId: $chatId, ')
+          ..write('body: $body, ')
+          ..write('replyToId: $replyToId, ')
+          ..write('attachmentsJson: $attachmentsJson, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$SgDatabase extends GeneratedDatabase {
   _$SgDatabase(QueryExecutor e) : super(e);
   $SgDatabaseManager get managers => $SgDatabaseManager(this);
@@ -2157,6 +2528,9 @@ abstract class _$SgDatabase extends GeneratedDatabase {
   late final $SecurityAlertsTable securityAlerts = $SecurityAlertsTable(this);
   late final $DatabaseCheckStatesTable databaseCheckStates =
       $DatabaseCheckStatesTable(this);
+  late final $ComposerJournalsTable composerJournals = $ComposerJournalsTable(
+    this,
+  );
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -2167,6 +2541,7 @@ abstract class _$SgDatabase extends GeneratedDatabase {
     outboxEntries,
     securityAlerts,
     databaseCheckStates,
+    composerJournals,
   ];
   @override
   StreamQueryUpdateRules get streamUpdateRules => const StreamQueryUpdateRules([
@@ -3761,6 +4136,223 @@ typedef $$DatabaseCheckStatesTableProcessedTableManager =
       DatabaseCheckState,
       PrefetchHooks Function()
     >;
+typedef $$ComposerJournalsTableCreateCompanionBuilder =
+    ComposerJournalsCompanion Function({
+      required String chatId,
+      required String body,
+      Value<String?> replyToId,
+      required String attachmentsJson,
+      required int updatedAt,
+      Value<int> rowid,
+    });
+typedef $$ComposerJournalsTableUpdateCompanionBuilder =
+    ComposerJournalsCompanion Function({
+      Value<String> chatId,
+      Value<String> body,
+      Value<String?> replyToId,
+      Value<String> attachmentsJson,
+      Value<int> updatedAt,
+      Value<int> rowid,
+    });
+
+class $$ComposerJournalsTableFilterComposer
+    extends Composer<_$SgDatabase, $ComposerJournalsTable> {
+  $$ComposerJournalsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get chatId => $composableBuilder(
+    column: $table.chatId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get body => $composableBuilder(
+    column: $table.body,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get replyToId => $composableBuilder(
+    column: $table.replyToId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get attachmentsJson => $composableBuilder(
+    column: $table.attachmentsJson,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$ComposerJournalsTableOrderingComposer
+    extends Composer<_$SgDatabase, $ComposerJournalsTable> {
+  $$ComposerJournalsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get chatId => $composableBuilder(
+    column: $table.chatId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get body => $composableBuilder(
+    column: $table.body,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get replyToId => $composableBuilder(
+    column: $table.replyToId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get attachmentsJson => $composableBuilder(
+    column: $table.attachmentsJson,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$ComposerJournalsTableAnnotationComposer
+    extends Composer<_$SgDatabase, $ComposerJournalsTable> {
+  $$ComposerJournalsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get chatId =>
+      $composableBuilder(column: $table.chatId, builder: (column) => column);
+
+  GeneratedColumn<String> get body =>
+      $composableBuilder(column: $table.body, builder: (column) => column);
+
+  GeneratedColumn<String> get replyToId =>
+      $composableBuilder(column: $table.replyToId, builder: (column) => column);
+
+  GeneratedColumn<String> get attachmentsJson => $composableBuilder(
+    column: $table.attachmentsJson,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+}
+
+class $$ComposerJournalsTableTableManager
+    extends
+        RootTableManager<
+          _$SgDatabase,
+          $ComposerJournalsTable,
+          ComposerJournal,
+          $$ComposerJournalsTableFilterComposer,
+          $$ComposerJournalsTableOrderingComposer,
+          $$ComposerJournalsTableAnnotationComposer,
+          $$ComposerJournalsTableCreateCompanionBuilder,
+          $$ComposerJournalsTableUpdateCompanionBuilder,
+          (
+            ComposerJournal,
+            BaseReferences<
+              _$SgDatabase,
+              $ComposerJournalsTable,
+              ComposerJournal
+            >,
+          ),
+          ComposerJournal,
+          PrefetchHooks Function()
+        > {
+  $$ComposerJournalsTableTableManager(
+    _$SgDatabase db,
+    $ComposerJournalsTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$ComposerJournalsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$ComposerJournalsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$ComposerJournalsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> chatId = const Value.absent(),
+                Value<String> body = const Value.absent(),
+                Value<String?> replyToId = const Value.absent(),
+                Value<String> attachmentsJson = const Value.absent(),
+                Value<int> updatedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => ComposerJournalsCompanion(
+                chatId: chatId,
+                body: body,
+                replyToId: replyToId,
+                attachmentsJson: attachmentsJson,
+                updatedAt: updatedAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String chatId,
+                required String body,
+                Value<String?> replyToId = const Value.absent(),
+                required String attachmentsJson,
+                required int updatedAt,
+                Value<int> rowid = const Value.absent(),
+              }) => ComposerJournalsCompanion.insert(
+                chatId: chatId,
+                body: body,
+                replyToId: replyToId,
+                attachmentsJson: attachmentsJson,
+                updatedAt: updatedAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$ComposerJournalsTable, ComposerJournal>(table),
+                  BaseReferences<
+                    _$SgDatabase,
+                    $ComposerJournalsTable,
+                    ComposerJournal
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$ComposerJournalsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$SgDatabase,
+      $ComposerJournalsTable,
+      ComposerJournal,
+      $$ComposerJournalsTableFilterComposer,
+      $$ComposerJournalsTableOrderingComposer,
+      $$ComposerJournalsTableAnnotationComposer,
+      $$ComposerJournalsTableCreateCompanionBuilder,
+      $$ComposerJournalsTableUpdateCompanionBuilder,
+      (
+        ComposerJournal,
+        BaseReferences<_$SgDatabase, $ComposerJournalsTable, ComposerJournal>,
+      ),
+      ComposerJournal,
+      PrefetchHooks Function()
+    >;
 
 class $SgDatabaseManager {
   final _$SgDatabase _db;
@@ -3775,4 +4367,6 @@ class $SgDatabaseManager {
       $$SecurityAlertsTableTableManager(_db, _db.securityAlerts);
   $$DatabaseCheckStatesTableTableManager get databaseCheckStates =>
       $$DatabaseCheckStatesTableTableManager(_db, _db.databaseCheckStates);
+  $$ComposerJournalsTableTableManager get composerJournals =>
+      $$ComposerJournalsTableTableManager(_db, _db.composerJournals);
 }
