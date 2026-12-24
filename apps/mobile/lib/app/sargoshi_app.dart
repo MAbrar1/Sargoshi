@@ -23,6 +23,7 @@ import '../core/theme/generated/sargoshi_tokens.g.dart';
 import '../core/theme/sg_theme.dart';
 import '../data/sg_database_check_setting.dart';
 import '../data/sg_database_runtime.dart';
+import '../data/sg_safe_mode.dart';
 import '../features/repair/database_alert_sheet.dart';
 import '../features/repair/repair_screen.dart';
 import '../features/safe_mode/safe_mode_screen.dart';
@@ -38,12 +39,21 @@ class SargoshiApp extends ConsumerStatefulWidget {
     this.accentId = 'dawn',
     this.controller,
     this.databaseRuntime,
+    this.initialSafeMode = const SgSafeModeSnapshot.normal(),
+    this.deferDatabaseStart = false,
   });
 
   final String themeId;
   final String accentId;
   final SgThemeController? controller;
   final SgDatabaseRuntime? databaseRuntime;
+
+  /// Safe mode state from the cached shell snapshot for the first frame.
+  final SgSafeModeSnapshot initialSafeMode;
+
+  /// When true the boot host starts the runtime after first paint through
+  /// instant-start hydration instead of from the app's first post-frame callback.
+  final bool deferDatabaseStart;
 
   @override
   ConsumerState<SargoshiApp> createState() => _SargoshiAppState();
@@ -69,9 +79,11 @@ class _SargoshiAppState extends ConsumerState<SargoshiApp>
     if (runtime != null) {
       runtime.repairState.addListener(_onRepairState);
       runtime.pendingAlert.addListener(_onPendingAlert);
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        unawaited(_startDatabase(runtime));
-      });
+      if (!widget.deferDatabaseStart) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          unawaited(_startDatabase(runtime));
+        });
+      }
     }
   }
 
@@ -185,7 +197,10 @@ class _SargoshiAppState extends ConsumerState<SargoshiApp>
           controller: _controller,
           child: SgLiteProfileBinder(child: child ?? const SizedBox.shrink()),
         ),
-        home: const SgRouteErrorBoundary(logEvent: 'home', child: SgShell()),
+        home: SgRouteErrorBoundary(
+          logEvent: 'home',
+          child: SgShell(initialSafeMode: widget.initialSafeMode),
+        ),
       ),
     );
   }

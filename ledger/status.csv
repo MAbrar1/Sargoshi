@@ -351,7 +351,7 @@ BIZ-04,REG,P21,NOT_STARTED,,
 BIZ-05,REG,P21,NOT_STARTED,,
 PRF-01,REG,P01,DONE,,2026-12-18
 PRF-02,REG,P05,DONE,,2026-12-24
-PRF-03,REG,P05,NOT_STARTED,,
+PRF-03,REG,P05,DONE,"Host debug cached-shell first-frame trace recorded in PERFORMANCE.md; T2 phone release cold-start trace not measured (no phone/KVM in VM), baseline profiles via Android release build.",2026-12-24
 PRF-04,REG,P07A,NOT_STARTED,,
 PRF-05,REG,P05,DONE,,2026-12-23
 PRF-06,REG,P05,DONE,,2026-12-24

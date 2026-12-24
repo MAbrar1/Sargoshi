@@ -23,13 +23,23 @@ import '../shared/sg_logo.dart';
 import '../superwall_setup.dart';
 
 class SgShell extends ConsumerWidget {
-  const SgShell({super.key});
+  const SgShell({
+    super.key,
+    this.initialSafeMode = const SgSafeModeSnapshot.normal(),
+  });
+
+  final SgSafeModeSnapshot initialSafeMode;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final sg = SgTheme.of(context);
     final l10n = Localizations.of<SgLocalizations>(context, SgLocalizations);
     final safeMode = ref.watch(sgSafeModeProvider);
+    // The cached snapshot marks Safe mode on the very first frame; hydration
+    // later replaces the shared notifier value.
+    if (initialSafeMode.active && !safeMode.value.active) {
+      safeMode.value = initialSafeMode;
+    }
     final markSize = SgTokens.space[7];
     final accentSize = SgTokens.space[2];
     final gap = SgTokens.space[3];

@@ -43,6 +43,17 @@ class SgDeviceFacts {
   final int androidSdkInt;
   final SgThermalStatus thermalStatus;
 
+  /// Serializes device facts for the cached shell startup file. Contains no
+  /// identifiers, only RAM, low-RAM flag, SoC names, SDK level and thermal status.
+  Map<String, Object> toMap() => <String, Object>{
+    'totalRamBytes': totalRamBytes,
+    'isLowRamDevice': isLowRamDevice,
+    'socManufacturer': socManufacturer,
+    'socModel': socModel,
+    'androidSdkInt': androidSdkInt,
+    'thermalStatus': thermalStatus.index,
+  };
+
   factory SgDeviceFacts.fromMap(Map<Object?, Object?> map) {
     int readInt(String key) {
       final value = map[key];

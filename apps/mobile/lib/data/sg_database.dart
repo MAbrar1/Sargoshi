@@ -254,6 +254,15 @@ class SgDatabase extends _$SgDatabase {
     await into(databaseCheckStates).insertOnConflictUpdate(state);
   }
 
+  /// One page of chats newest first for progressive chat-list hydration.
+  /// SG:PRF-03
+  Future<List<Chat>> chatsPage({required int limit, required int offset}) {
+    return (select(chats)
+          ..orderBy([(t) => OrderingTerm.desc(t.updatedAt)])
+          ..limit(limit, offset: offset))
+        .get();
+  }
+
   /// Writes or replaces the composer journal row for one chat.
   /// SG:PRF-06
   Future<void> saveComposerDraft({

@@ -134,3 +134,20 @@ registration lock. Their threat models arrive with their phases.
 - Composer drafts (unsent text, reply target and attachment ids) live only in `composer_journals` inside the SQLCipher database (schema v3). They are written through the same key, WAL and integrity checks as messages; no draft text, attachment id or reply id is logged. `SgComposerJournal` keeps only the latest pending values in memory and writes them within 300 ms; a write failure stores the error type for diagnostics, not the draft. Drafts are removed when sent or discarded; they stay in snapshots until the snapshot rotates out.
 - The generated settings catalogue is engine data from the repository CSV; it stores no user values. Overrides live in memory until the settings persistence slice (P18) stores them; scope validation rejects an override whose scope the setting does not support.
 - Manual "Restart in Safe mode" (STN-14) records ALR-24 with `manual: true` and turns Safe mode on in the current session. It does not add crash candidates, so a manual Safe mode start alone does not count toward the crash-loop breaker; Restart normally clears crash history as before.
+
+## 11. Instant start cache (P05-S05)
+
+- `startup_cache.json` in the app support directory holds only the five
+  startup settings values, non-identifying device facts (RAM size, low-RAM
+  flag, SoC vendor/model, SDK level and thermal status) and Safe mode flags
+  (active, recent crash count, database failed). It never stores message
+  content, attachments, tokens, account identifiers, keys or recovery data.
+- Reads validate the version, shape and database check-mode value; any I/O
+  error, invalid JSON, truncation or type mismatch is treated as a cache miss
+  and the app reads fresh values from the platform bridge. Writes use a
+  temporary file and rename. A corrupt cache can only delay fresh settings
+  until hydration finishes, not bypass Safe mode or the database integrity
+  gate: `SgStartupGate` still runs after the first frame before the runtime is
+  marked healthy.
+- The cache file stays inside the app's private support directory, which is
+  protected by the same OS sandbox as the encrypted database key file.
