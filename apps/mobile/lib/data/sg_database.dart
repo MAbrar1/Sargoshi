@@ -150,6 +150,39 @@ class SgDatabase extends _$SgDatabase {
         .get();
   }
 
+  /// All pending outbox entries ordered by chat and creation time for FIFO
+  /// delivery.
+  Future<List<OutboxEntry>> pendingOutbox() {
+    return (select(outboxEntries)..orderBy([
+          (t) => OrderingTerm.asc(t.chatId),
+          (t) => OrderingTerm.asc(t.createdAt),
+          (t) => OrderingTerm.asc(t.messageId),
+        ]))
+        .get();
+  }
+
+  /// Marks a message undelivered (permanent failure or 30-day expiry) and
+  /// removes its outbox entry in one transaction.
+  Future<void> failOutgoingMessage(
+    String messageId, {
+    required int nowMs,
+  }) async {
+    await transaction(() async {
+      final entry = await (select(
+        outboxEntries,
+      )..where((t) => t.messageId.equals(messageId))).getSingleOrNull();
+      await (update(messages)..where((t) => t.id.equals(messageId))).write(
+        const MessagesCompanion(state: Value('failed')),
+      );
+      await (delete(outboxEntries)..where((t) => t.messageId.equals(messageId))).go();
+      if (entry != null) {
+        await (update(chats)..where((t) => t.id.equals(entry.chatId))).write(
+          ChatsCompanion(updatedAt: Value(nowMs)),
+        );
+      }
+    });
+  }
+
   /// Records a failed send attempt and the next attempt time.
   Future<void> deferOutboxEntry(
     String messageId, {
@@ -185,6 +218,13 @@ class SgDatabase extends _$SgDatabase {
   Future<List<SecurityAlert>> pendingSecurityAlerts() {
     return (select(securityAlerts)
           ..where((t) => t.acknowledgedAt.isNull())
+          ..orderBy([(t) => OrderingTerm.desc(t.createdAt)]))
+        .get();
+  }
+
+  /// All persisted alerts newest first for the Security centre.
+  Future<List<SecurityAlert>> allSecurityAlerts() {
+    return (select(securityAlerts)
           ..orderBy([(t) => OrderingTerm.desc(t.createdAt)]))
         .get();
   }

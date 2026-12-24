@@ -118,11 +118,22 @@ final sgInitialSettingsProvider = Provider<SgInitialSettings>(
   (ref) => const SgInitialSettings(),
 );
 
+/// Crash-loop state returned by the native crash counter at startup.
+class SgStartupState {
+  const SgStartupState({required this.recentCrashes, required this.safeMode});
+
+  final int recentCrashes;
+  final bool safeMode;
+}
+
 /// Typed boundary to the Android host so tests can supply their own implementation only in test code.
 abstract interface class SgPlatformBridge {
   Future<SgDeviceFacts> readDeviceFacts();
   Future<String?> readSetting(String key);
   Future<void> writeSetting(String key, String value);
+  Future<SgStartupState> beginStartup();
+  Future<void> markStartupHealthy();
+  Future<void> clearCrashHistory();
 }
 
 /// Real MethodChannel bridge. The native side does all disk and system reads, not the Dart UI isolate.
@@ -155,6 +166,29 @@ class MethodChannelSgPlatformBridge implements SgPlatformBridge {
       'key': key,
       'value': value,
     });
+  }
+
+  @override
+  Future<SgStartupState> beginStartup() async {
+    final raw = await _channel.invokeMapMethod<Object?, Object?>(
+      'beginStartup',
+    );
+    final crashes = raw?['recentCrashes'];
+    final safeMode = raw?['safeMode'];
+    if (crashes is! int || safeMode is! bool) {
+      throw StateError('Android host returned an invalid startup state');
+    }
+    return SgStartupState(recentCrashes: crashes, safeMode: safeMode);
+  }
+
+  @override
+  Future<void> markStartupHealthy() async {
+    await _channel.invokeMethod<void>('markStartupHealthy');
+  }
+
+  @override
+  Future<void> clearCrashHistory() async {
+    await _channel.invokeMethod<void>('clearCrashHistory');
   }
 }
 

@@ -1,5 +1,6 @@
 // @summary Pure-Dart database key bytes: fixed 256-bit length, transient SQLCipher hex output and zeroize on release.
 // SG:ENG-27 — raw database key type shared by the platform key stores, runtime and isolated writer tooling without Flutter imports.
+import 'dart:math';
 import 'dart:typed_data';
 
 /// Length of the raw SQLCipher key in bytes.
@@ -11,6 +12,28 @@ class SgDatabaseKey {
     if (bytes.length != sgDatabaseKeyLength) {
       throw ArgumentError('Database key must be $sgDatabaseKeyLength bytes');
     }
+  }
+
+  /// Creates a fresh random database key from the platform CSPRNG.
+  factory SgDatabaseKey.generate([Random? random]) {
+    final source = random ?? Random.secure();
+    final bytes = Uint8List(sgDatabaseKeyLength);
+    for (var index = 0; index < bytes.length; index++) {
+      bytes[index] = source.nextInt(256);
+    }
+    return SgDatabaseKey(bytes);
+  }
+
+  /// Parses 64 lowercase or uppercase hex characters into a key.
+  factory SgDatabaseKey.fromHex(String hex) {
+    if (!RegExp(r'^[0-9a-fA-F]{64}$').hasMatch(hex)) {
+      throw const FormatException('Database key hex must be 64 hex characters');
+    }
+    final bytes = Uint8List(sgDatabaseKeyLength);
+    for (var index = 0; index < bytes.length; index++) {
+      bytes[index] = int.parse(hex.substring(index * 2, index * 2 + 2), radix: 16);
+    }
+    return SgDatabaseKey(bytes);
   }
 
   final Uint8List _bytes;

@@ -4,6 +4,7 @@
 // SG:STL-01 — stores app language and number style in private SharedPreferences.
 // SG:ENG-27 — creates and wraps the SQLCipher database key with an Android Keystore AES-GCM key; only wrapped bytes are stored.
 // SG:STN-15 — stores the Database check mode in private SharedPreferences.
+// SG:ENG-27 — saveDatabaseKey replaces the wrapped SQLCipher key after rotation or recovery handoff.
 package app.sargoshi
 
 import android.security.keystore.KeyGenParameterSpec
@@ -35,6 +36,9 @@ class MainActivity : FlutterActivity() {
     private val allowedCheckModes = setOf("run_now", "daily")
     private val keyPrefsName = "sargoshi_db_key"
     private val keyAlias = "sargoshi_database_key_v1"
+    private val crashPrefsName = "sargoshi_crash"
+    private val crashWindowMs = 5 * 60 * 1000L
+    private val crashThreshold = 3
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
@@ -43,6 +47,24 @@ class MainActivity : FlutterActivity() {
                 when (call.method) {
                     "readDeviceFacts" -> result.success(readDeviceFacts())
                     "loadOrCreateDatabaseKey" -> result.success(loadOrCreateDatabaseKey())
+                    "saveDatabaseKey" -> {
+                        val raw = call.arguments as? ByteArray
+                        if (raw == null || raw.size != 32) {
+                            result.error("bad_key", "Database key must be 32 bytes", null)
+                        } else {
+                            saveDatabaseKey(raw)
+                            result.success(null)
+                        }
+                    }
+                    "beginStartup" -> result.success(beginStartup())
+                    "markStartupHealthy" -> {
+                        markStartupHealthy()
+                        result.success(null)
+                    }
+                    "clearCrashHistory" -> {
+                        crashPrefs().edit().clear().commit()
+                        result.success(null)
+                    }
                     "readSetting" -> {
                         val key = call.argument<String>("key")
                         if (key == null || key !in allowedKeys) {
@@ -147,6 +169,60 @@ class MainActivity : FlutterActivity() {
             throw IllegalStateException("Could not store the wrapped database key")
         }
         return keyBytes
+    }
+
+    private fun crashPrefs() = getSharedPreferences(crashPrefsName, Context.MODE_PRIVATE)
+
+    private fun readCrashCandidates(prefs: android.content.SharedPreferences): MutableList<Long> {
+        val raw = prefs.getString("candidates", "") ?: ""
+        if (raw.isEmpty()) return mutableListOf()
+        return raw.split(",").mapNotNull { it.toLongOrNull() }.toMutableList()
+    }
+
+    private fun beginStartup(): Map<String, Any> {
+        val now = System.currentTimeMillis()
+        val prefs = crashPrefs()
+        val recent = readCrashCandidates(prefs)
+            .filter { now - it >= 0 && now - it < crashWindowMs }
+            .toMutableList()
+        recent.add(now)
+        val saved = prefs.edit()
+            .putString("candidates", recent.joinToString(","))
+            .putLong("active_start", now)
+            .commit()
+        if (!saved) throw IllegalStateException("Could not record startup")
+        return mapOf(
+            "recentCrashes" to recent.size,
+            "safeMode" to (recent.size >= crashThreshold),
+        )
+    }
+
+    private fun markStartupHealthy() {
+        val prefs = crashPrefs()
+        val active = prefs.getLong("active_start", -1L)
+        val remaining = readCrashCandidates(prefs).filter { it != active }
+        val saved = prefs.edit()
+            .putString("candidates", remaining.joinToString(","))
+            .remove("active_start")
+            .commit()
+        if (!saved) throw IllegalStateException("Could not record healthy startup")
+    }
+
+    private fun saveDatabaseKey(keyBytes: ByteArray) {
+        val keyStore = KeyStore.getInstance("AndroidKeyStore").apply { load(null) }
+        val secretKey = (keyStore.getEntry(keyAlias, null) as? KeyStore.SecretKeyEntry)?.secretKey
+            ?: createDatabaseKey()
+        val cipher = Cipher.getInstance("AES/GCM/NoPadding")
+        cipher.init(Cipher.ENCRYPT_MODE, secretKey)
+        val encrypted = cipher.doFinal(keyBytes)
+        val prefs = getSharedPreferences(keyPrefsName, Context.MODE_PRIVATE)
+        val saved = prefs.edit()
+            .putString("iv", Base64.encodeToString(cipher.iv, Base64.NO_WRAP))
+            .putString("wrapped_key", Base64.encodeToString(encrypted, Base64.NO_WRAP))
+            .commit()
+        if (!saved) {
+            throw IllegalStateException("Could not store the wrapped database key")
+        }
     }
 
     private fun createDatabaseKey(): SecretKey {

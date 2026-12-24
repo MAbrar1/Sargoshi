@@ -10,6 +10,8 @@
 // SG:SCR-185 — /repair route opens the database repair progress screen.
 // SG:ALR-25 — shows the pending database warning sheet on open.
 // SG:STN-15 — propagates the persisted Database check setting to the runtime.
+// SG:SCR-155 — /security route opens the Security centre alert list.
+// SG:SCR-184 — /safe-mode route opens the Safe mode screen.
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -23,6 +25,8 @@ import '../data/sg_database_check_setting.dart';
 import '../data/sg_database_runtime.dart';
 import '../features/repair/database_alert_sheet.dart';
 import '../features/repair/repair_screen.dart';
+import '../features/safe_mode/safe_mode_screen.dart';
+import '../features/security/security_centre_screen.dart';
 import '../l10n/generated/app_localizations.dart';
 import '../shared/sg_error_boundary.dart';
 import 'sg_shell.dart';
@@ -162,6 +166,14 @@ class _SargoshiAppState extends ConsumerState<SargoshiApp>
           '/repair': (_) => const SgRouteErrorBoundary(
             logEvent: 'repair',
             child: SgRepairScreen(),
+          ),
+          '/security': (_) => const SgRouteErrorBoundary(
+            logEvent: 'security',
+            child: SgSecurityCentreScreen(),
+          ),
+          '/safe-mode': (_) => const SgRouteErrorBoundary(
+            logEvent: 'safe_mode',
+            child: SgSafeModeScreen(),
           ),
         },
         theme: SgThemeData.resolve(

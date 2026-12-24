@@ -18,6 +18,7 @@ const steps = [
   ['verification log', 'node', ['tools/verify.mjs', 'check'], '.'],
   ['registry', 'node', ['tools/check-registry.mjs', ...(arg('phase') ? ['--phase', arg('phase')] : [])], '.'],
   ['fuzz targets', 'node', ['tools/check-fuzz.mjs'], '.'],
+  ['ui isolate lint', 'node', ['tools/check-ui-isolate.mjs'], '.'],
 ];
 for (const g of fs.existsSync(path.join(ROOT, 'tools')) ? fs.readdirSync(path.join(ROOT, 'tools')).filter((n) => /^gen-.*\.mjs$/.test(n)) : []) steps.push([`${g} --check (generated files up to date)`, 'node', [`tools/${g}`, '--check'], '.']);
 if (flag('full') || arg('phase')) {

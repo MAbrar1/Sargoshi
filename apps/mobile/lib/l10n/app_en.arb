@@ -122,5 +122,52 @@
   "alr25RunBackupCheck": "Run backup check",
   "alr25Dismiss": "Dismiss",
   "alr25BackupCheckOk": "Backup check passed.",
-  "alr25BackupCheckFailed": "No usable backup was found."
+  "alr25BackupCheckFailed": "No usable backup was found.",
+  "securityCentreTitle": "Security centre",
+  "securityCentreEmpty": "No security alerts",
+  "securityCentreLoading": "Loading security alerts",
+  "securityCentreLoadFailed": "Security alerts could not be loaded.",
+  "securityCentreGenericAlertTitle": "{alertId} alert",
+  "@securityCentreGenericAlertTitle": {
+    "placeholders": {
+      "alertId": {
+        "type": "String"
+      }
+    }
+  },
+  "securityCentreGenericAlertBody": "Sargoshi recorded a security event for this device.",
+  "securityAlertTime": "Recorded {time}",
+  "@securityAlertTime": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "alr24Title": "Safe mode started after repeated crashes",
+  "alr24Body": "Sargoshi started in Safe mode with extras off. Your messages are still readable. Export diagnostics or restart normally.",
+  "alr24ExportDiagnostics": "Export diagnostics",
+  "alr24RestartNormally": "Restart normally",
+  "safeModeScreenTitle": "Safe mode",
+  "safeModeDescription": "Sargoshi detected repeated crashes. Extras stay off so your chats remain readable.",
+  "safeModeCrashes": "Recent crashes: {count}",
+  "@safeModeCrashes": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "safeModeDatabaseOk": "Database check: healthy",
+  "safeModeDatabaseFailed": "Database check: failed",
+  "safeModeDiagnosticsReady": "Diagnostics bundle ready ({bytes} bytes).",
+  "@safeModeDiagnosticsReady": {
+    "placeholders": {
+      "bytes": {
+        "type": "int"
+      }
+    }
+  },
+  "safeModeDiagnosticsFailed": "Diagnostics could not be exported.",
+  "safeModeRestartDone": "Crash history cleared. Sargoshi will start normally next time."
 }

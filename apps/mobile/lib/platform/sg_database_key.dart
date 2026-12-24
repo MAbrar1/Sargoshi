@@ -10,6 +10,9 @@ export '../data/sg_database_key.dart';
 /// Loads the device database key or creates it on first use.
 abstract interface class SgDatabaseKeyStore {
   Future<SgDatabaseKey> loadOrCreateKey();
+
+  /// Replaces the stored key after a rotation or recovery handoff.
+  Future<void> saveKey(SgDatabaseKey key);
 }
 
 /// Android Keystore backed store. The host wraps the raw key with an AES-GCM
@@ -28,5 +31,15 @@ class MethodChannelSgDatabaseKeyStore implements SgDatabaseKeyStore {
       throw StateError('Android host returned an invalid database key');
     }
     return SgDatabaseKey(raw);
+  }
+
+  @override
+  Future<void> saveKey(SgDatabaseKey key) async {
+    final copy = key.copyBytes();
+    try {
+      await _channel.invokeMethod<void>('saveDatabaseKey', copy);
+    } finally {
+      copy.fillRange(0, copy.length, 0);
+    }
   }
 }

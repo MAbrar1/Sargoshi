@@ -53,5 +53,52 @@
   "alr25RunBackupCheck": "بیک اپ جانچ چلائیں",
   "alr25Dismiss": "بند کریں",
   "alr25BackupCheckOk": "بیک اپ جانچ کامیاب رہی۔",
-  "alr25BackupCheckFailed": "کوئی قابل استعمال بیک اپ نہیں ملا۔"
+  "alr25BackupCheckFailed": "کوئی قابل استعمال بیک اپ نہیں ملا۔",
+  "securityCentreTitle": "سیکیورٹی سینٹر",
+  "securityCentreEmpty": "کوئی سیکیورٹی الرٹ نہیں",
+  "securityCentreLoading": "سیکیورٹی الرٹس لوڈ ہو رہے ہیں",
+  "securityCentreLoadFailed": "سیکیورٹی الرٹس لوڈ نہیں ہو سکے۔",
+  "securityCentreGenericAlertTitle": "{alertId} الرٹ",
+  "@securityCentreGenericAlertTitle": {
+    "placeholders": {
+      "alertId": {
+        "type": "String"
+      }
+    }
+  },
+  "securityCentreGenericAlertBody": "سرگوشی نے اس ڈیوائس کے لیے ایک سیکیورٹی واقعہ درج کیا۔",
+  "securityAlertTime": "{time} پر درج ہوا",
+  "@securityAlertTime": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "alr24Title": "بار بار کریش کے بعد سیف موڈ شروع ہوا",
+  "alr24Body": "سرگوشی اضافی فیچرز بند کر کے سیف موڈ میں شروع ہوئی۔ آپ کے پیغامات اب بھی پڑھنے کے قابل ہیں۔ تشخیص ایکسپورٹ کریں یا عام طور پر دوبارہ شروع کریں۔",
+  "alr24ExportDiagnostics": "تشخیص ایکسپورٹ کریں",
+  "alr24RestartNormally": "عام طور پر دوبارہ شروع کریں",
+  "safeModeScreenTitle": "سیف موڈ",
+  "safeModeDescription": "سرگوشی نے بار بار کریش محسوس کیے۔ آپ کی چیٹس پڑھنے کے قابل رہنے کے لیے اضافی فیچرز بند ہیں۔",
+  "safeModeCrashes": "حالیہ کریش: {count}",
+  "@safeModeCrashes": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "safeModeDatabaseOk": "ڈیٹا بیس جانچ: صحیح",
+  "safeModeDatabaseFailed": "ڈیٹا بیس جانچ: ناکام",
+  "safeModeDiagnosticsReady": "تشخیصی بنڈل تیار ہے ({bytes} بائٹس)۔",
+  "@safeModeDiagnosticsReady": {
+    "placeholders": {
+      "bytes": {
+        "type": "int"
+      }
+    }
+  },
+  "safeModeDiagnosticsFailed": "تشخیص ایکسپورٹ نہیں ہو سکی۔",
+  "safeModeRestartDone": "کریش ہسٹری صاف ہو گئی۔ سرگوشی اگلی بار عام طور پر شروع ہوگی۔"
 }

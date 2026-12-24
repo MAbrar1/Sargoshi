@@ -194,4 +194,73 @@ class SgLocalizationsUr extends SgLocalizations {
 
   @override
   String get alr25BackupCheckFailed => 'کوئی قابل استعمال بیک اپ نہیں ملا۔';
+
+  @override
+  String get securityCentreTitle => 'سیکیورٹی سینٹر';
+
+  @override
+  String get securityCentreEmpty => 'کوئی سیکیورٹی الرٹ نہیں';
+
+  @override
+  String get securityCentreLoading => 'سیکیورٹی الرٹس لوڈ ہو رہے ہیں';
+
+  @override
+  String get securityCentreLoadFailed => 'سیکیورٹی الرٹس لوڈ نہیں ہو سکے۔';
+
+  @override
+  String securityCentreGenericAlertTitle(String alertId) {
+    return '$alertId الرٹ';
+  }
+
+  @override
+  String get securityCentreGenericAlertBody =>
+      'سرگوشی نے اس ڈیوائس کے لیے ایک سیکیورٹی واقعہ درج کیا۔';
+
+  @override
+  String securityAlertTime(String time) {
+    return '$time پر درج ہوا';
+  }
+
+  @override
+  String get alr24Title => 'بار بار کریش کے بعد سیف موڈ شروع ہوا';
+
+  @override
+  String get alr24Body =>
+      'سرگوشی اضافی فیچرز بند کر کے سیف موڈ میں شروع ہوئی۔ آپ کے پیغامات اب بھی پڑھنے کے قابل ہیں۔ تشخیص ایکسپورٹ کریں یا عام طور پر دوبارہ شروع کریں۔';
+
+  @override
+  String get alr24ExportDiagnostics => 'تشخیص ایکسپورٹ کریں';
+
+  @override
+  String get alr24RestartNormally => 'عام طور پر دوبارہ شروع کریں';
+
+  @override
+  String get safeModeScreenTitle => 'سیف موڈ';
+
+  @override
+  String get safeModeDescription =>
+      'سرگوشی نے بار بار کریش محسوس کیے۔ آپ کی چیٹس پڑھنے کے قابل رہنے کے لیے اضافی فیچرز بند ہیں۔';
+
+  @override
+  String safeModeCrashes(int count) {
+    return 'حالیہ کریش: $count';
+  }
+
+  @override
+  String get safeModeDatabaseOk => 'ڈیٹا بیس جانچ: صحیح';
+
+  @override
+  String get safeModeDatabaseFailed => 'ڈیٹا بیس جانچ: ناکام';
+
+  @override
+  String safeModeDiagnosticsReady(int bytes) {
+    return 'تشخیصی بنڈل تیار ہے ($bytes بائٹس)۔';
+  }
+
+  @override
+  String get safeModeDiagnosticsFailed => 'تشخیص ایکسپورٹ نہیں ہو سکی۔';
+
+  @override
+  String get safeModeRestartDone =>
+      'کریش ہسٹری صاف ہو گئی۔ سرگوشی اگلی بار عام طور پر شروع ہوگی۔';
 }

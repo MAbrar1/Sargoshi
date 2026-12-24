@@ -685,6 +685,19 @@ List<Object?> _backupChunkRaw(
 
 /// Typed bindings to the Sargoshi Rust core. Every method runs the FFI call on
 /// a worker isolate so the UI isolate never does crypto or large parsing.
+/// Synchronous safety number call used inside worker isolates. Callers on the
+/// UI isolate must use [SgCryptoBridge.safetyNumber] instead, which isolates
+/// the native call itself.
+String sgSafetyNumberSync(String localQrPayload, String remoteQrPayload) {
+  final raw = _safetyNumberRaw(
+    Uint8List.fromList(localQrPayload.codeUnits),
+    Uint8List.fromList(remoteQrPayload.codeUnits),
+  );
+  final status = raw.first;
+  if (status is int && status != 0) throw _ffiError(status);
+  return raw[1] as String;
+}
+
 class SgCryptoBridge {
   const SgCryptoBridge();
 

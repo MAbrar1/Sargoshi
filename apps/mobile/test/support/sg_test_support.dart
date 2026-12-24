@@ -38,11 +38,28 @@ class RecordingPlatformBridge implements SgPlatformBridge {
   RecordingPlatformBridge({
     Map<String, String?>? settings,
     this.failWrites = false,
+    this.startupState = const SgStartupState(recentCrashes: 0, safeMode: false),
   }) : settings = {...?settings};
 
   final Map<String, String?> settings;
   final bool failWrites;
+  final SgStartupState startupState;
   final Map<String, String> writes = <String, String>{};
+  int healthyMarks = 0;
+  int crashHistoryClears = 0;
+
+  @override
+  Future<SgStartupState> beginStartup() async => startupState;
+
+  @override
+  Future<void> markStartupHealthy() async {
+    healthyMarks++;
+  }
+
+  @override
+  Future<void> clearCrashHistory() async {
+    crashHistoryClears++;
+  }
 
   @override
   Future<SgDeviceFacts> readDeviceFacts() async => testT2Facts;

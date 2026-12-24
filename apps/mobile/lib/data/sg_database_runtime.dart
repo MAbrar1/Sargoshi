@@ -12,6 +12,7 @@ import '../platform/sg_database_key.dart';
 import 'sg_database.dart';
 import 'sg_database_check_setting.dart';
 import 'sg_database_health.dart';
+import 'sg_database_key_rotation.dart';
 
 /// Phase of the database health runtime for the `/repair` screen.
 enum SgRepairPhase { idle, checking, healthy, repairing, repaired, failed }
@@ -306,6 +307,69 @@ class SgDatabaseRuntime {
     if (db != null && health != null && !_disposed) {
       await _syncMode(db, health);
     }
+  }
+
+  /// Rotates the SQLCipher key for the open database and every verified
+  /// snapshot, then switches this runtime to the new key.
+  Future<SgKeyRotationResult> rotateKey() async {
+    await start();
+    final db = _db;
+    final key = _key;
+    if (db == null || key == null || _disposed) {
+      throw StateError('Database is not open');
+    }
+    final result = await sgRotateDatabaseKey(
+      db: db,
+      databaseFile: databaseFile,
+      snapshotDirectory: snapshotDirectory,
+      keyStore: keyStore,
+      oldKey: key,
+      generation: clockMs(),
+    );
+    final nextKey = await keyStore.loadOrCreateKey();
+    key.zeroize();
+    _key = nextKey;
+    _health = SgDatabaseHealthService(
+      databaseFile: databaseFile,
+      snapshotDirectory: snapshotDirectory,
+      key: nextKey,
+      clockMs: clockMs,
+    );
+    return result;
+  }
+
+  /// Recovers the database key from a recovery-phrase handoff, stores it,
+  /// repairs a corrupt database from rekeyed snapshots and restarts the runtime.
+  Future<SgKeyRecoveryResult> recoverFromHandoff({
+    required String recoveryPhrase,
+    required String envelope,
+  }) async {
+    if (_disposed) throw StateError('Database runtime is disposed');
+    final db = _db;
+    _db = null;
+    _startFuture = null;
+    _health = null;
+    if (db != null) await db.close();
+    _key?.zeroize();
+    _key = null;
+    final handoff = SgDatabaseKeyHandoff();
+    final result = await handoff.recoverDatabase(
+      recoveryPhrase: recoveryPhrase,
+      envelope: envelope,
+      keyStore: keyStore,
+      databaseFile: databaseFile,
+      snapshotDirectory: snapshotDirectory,
+      clockMs: clockMs,
+    );
+    await start();
+    return result;
+  }
+
+  /// All persisted alert records for the Security centre; newest first.
+  Future<List<SgDatabaseAlert>> allAlerts() async {
+    final db = await database();
+    final rows = await db.allSecurityAlerts();
+    return rows.map(SgDatabaseAlert.fromRow).toList(growable: false);
   }
 
   /// Pending alert records for the Security centre; newest first.

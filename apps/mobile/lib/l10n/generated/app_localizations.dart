@@ -412,6 +412,120 @@ abstract class SgLocalizations {
   /// In en, this message translates to:
   /// **'No usable backup was found.'**
   String get alr25BackupCheckFailed;
+
+  /// No description provided for @securityCentreTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Security centre'**
+  String get securityCentreTitle;
+
+  /// No description provided for @securityCentreEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No security alerts'**
+  String get securityCentreEmpty;
+
+  /// No description provided for @securityCentreLoading.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading security alerts'**
+  String get securityCentreLoading;
+
+  /// No description provided for @securityCentreLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Security alerts could not be loaded.'**
+  String get securityCentreLoadFailed;
+
+  /// No description provided for @securityCentreGenericAlertTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{alertId} alert'**
+  String securityCentreGenericAlertTitle(String alertId);
+
+  /// No description provided for @securityCentreGenericAlertBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Sargoshi recorded a security event for this device.'**
+  String get securityCentreGenericAlertBody;
+
+  /// No description provided for @securityAlertTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Recorded {time}'**
+  String securityAlertTime(String time);
+
+  /// No description provided for @alr24Title.
+  ///
+  /// In en, this message translates to:
+  /// **'Safe mode started after repeated crashes'**
+  String get alr24Title;
+
+  /// No description provided for @alr24Body.
+  ///
+  /// In en, this message translates to:
+  /// **'Sargoshi started in Safe mode with extras off. Your messages are still readable. Export diagnostics or restart normally.'**
+  String get alr24Body;
+
+  /// No description provided for @alr24ExportDiagnostics.
+  ///
+  /// In en, this message translates to:
+  /// **'Export diagnostics'**
+  String get alr24ExportDiagnostics;
+
+  /// No description provided for @alr24RestartNormally.
+  ///
+  /// In en, this message translates to:
+  /// **'Restart normally'**
+  String get alr24RestartNormally;
+
+  /// No description provided for @safeModeScreenTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Safe mode'**
+  String get safeModeScreenTitle;
+
+  /// No description provided for @safeModeDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Sargoshi detected repeated crashes. Extras stay off so your chats remain readable.'**
+  String get safeModeDescription;
+
+  /// No description provided for @safeModeCrashes.
+  ///
+  /// In en, this message translates to:
+  /// **'Recent crashes: {count}'**
+  String safeModeCrashes(int count);
+
+  /// No description provided for @safeModeDatabaseOk.
+  ///
+  /// In en, this message translates to:
+  /// **'Database check: healthy'**
+  String get safeModeDatabaseOk;
+
+  /// No description provided for @safeModeDatabaseFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Database check: failed'**
+  String get safeModeDatabaseFailed;
+
+  /// No description provided for @safeModeDiagnosticsReady.
+  ///
+  /// In en, this message translates to:
+  /// **'Diagnostics bundle ready ({bytes} bytes).'**
+  String safeModeDiagnosticsReady(int bytes);
+
+  /// No description provided for @safeModeDiagnosticsFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Diagnostics could not be exported.'**
+  String get safeModeDiagnosticsFailed;
+
+  /// No description provided for @safeModeRestartDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Crash history cleared. Sargoshi will start normally next time.'**
+  String get safeModeRestartDone;
 }
 
 class _SgLocalizationsDelegate extends LocalizationsDelegate<SgLocalizations> {

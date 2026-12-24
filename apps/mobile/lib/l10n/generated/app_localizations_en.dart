@@ -194,4 +194,73 @@ class SgLocalizationsEn extends SgLocalizations {
 
   @override
   String get alr25BackupCheckFailed => 'No usable backup was found.';
+
+  @override
+  String get securityCentreTitle => 'Security centre';
+
+  @override
+  String get securityCentreEmpty => 'No security alerts';
+
+  @override
+  String get securityCentreLoading => 'Loading security alerts';
+
+  @override
+  String get securityCentreLoadFailed => 'Security alerts could not be loaded.';
+
+  @override
+  String securityCentreGenericAlertTitle(String alertId) {
+    return '$alertId alert';
+  }
+
+  @override
+  String get securityCentreGenericAlertBody =>
+      'Sargoshi recorded a security event for this device.';
+
+  @override
+  String securityAlertTime(String time) {
+    return 'Recorded $time';
+  }
+
+  @override
+  String get alr24Title => 'Safe mode started after repeated crashes';
+
+  @override
+  String get alr24Body =>
+      'Sargoshi started in Safe mode with extras off. Your messages are still readable. Export diagnostics or restart normally.';
+
+  @override
+  String get alr24ExportDiagnostics => 'Export diagnostics';
+
+  @override
+  String get alr24RestartNormally => 'Restart normally';
+
+  @override
+  String get safeModeScreenTitle => 'Safe mode';
+
+  @override
+  String get safeModeDescription =>
+      'Sargoshi detected repeated crashes. Extras stay off so your chats remain readable.';
+
+  @override
+  String safeModeCrashes(int count) {
+    return 'Recent crashes: $count';
+  }
+
+  @override
+  String get safeModeDatabaseOk => 'Database check: healthy';
+
+  @override
+  String get safeModeDatabaseFailed => 'Database check: failed';
+
+  @override
+  String safeModeDiagnosticsReady(int bytes) {
+    return 'Diagnostics bundle ready ($bytes bytes).';
+  }
+
+  @override
+  String get safeModeDiagnosticsFailed => 'Diagnostics could not be exported.';
+
+  @override
+  String get safeModeRestartDone =>
+      'Crash history cleared. Sargoshi will start normally next time.';
 }

@@ -283,10 +283,16 @@ class SgDatabaseHealthService {
     final check = checkFile(databaseFile);
     if (!check.ok) return null;
     await snapshotDirectory.create(recursive: true);
-    final now = clockMs();
-    final target = File(
+    var now = clockMs();
+    var target = File(
       '${snapshotDirectory.path}${Platform.pathSeparator}snapshot_$now.db',
     );
+    while (target.existsSync()) {
+      now++;
+      target = File(
+        '${snapshotDirectory.path}${Platform.pathSeparator}snapshot_$now.db',
+      );
+    }
     final escaped = target.path.replaceAll("'", "''");
     sqlite.Database? db;
     try {
