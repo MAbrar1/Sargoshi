@@ -143,9 +143,16 @@ jobs:
       - name: Flutter pub get, analyze and tests
         working-directory: apps/mobile
         run: |
+          set -o pipefail
           flutter pub get
           flutter analyze --fatal-infos
-          flutter test
+          flutter test | tee /tmp/flutter-test.log
+          P95=$(grep -o 'worker_parse_p95_us=[0-9]*' /tmp/flutter-test.log | tail -1 | cut -d= -f2)
+          if [ -z "$P95" ]; then
+            echo "worker_parse_p95_us missing from flutter test output" >&2
+            exit 1
+          fi
+          echo "worker_parse_p95_us=$P95" | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Android debug build
         working-directory: apps/mobile
         run: flutter build apk --debug
