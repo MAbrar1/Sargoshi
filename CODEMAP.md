@@ -456,7 +456,7 @@ Files: 330. Without @summary: 0.
 - `hardening_test.rs` (353 lines) Hardening tests: log redaction, sensitive type redaction, per-route body limits and token buckets by IP, account and device (SG:ENG-21).
 - `health_bench_test.rs` (72 lines) Ignored release-mode benchmark for the gateway /health read endpoint against real stores (SG:ENG-17).
 - `health_test.rs` (83 lines) Gateway health endpoint tests: response contract and real-store readiness over the router (SG:ENG-17).
-- `keys_handle_test.rs` (685 lines) Integration tests for verified key bundle upload, prekey fetch/consumption and authenticated lookup-handle rotation (SG:ENG-19).
+- `keys_handle_test.rs` (686 lines) Integration tests for verified key bundle upload, prekey fetch/consumption and authenticated lookup-handle rotation (SG:ENG-19).
 - `lifecycle_test.rs` (1365 lines) Device lifecycle integration tests: signed approvals with a controllable clock, 24-hour fallback alerts, contact links, burner usernames, remote wipe flags and read latency (SG:ENG-24).
 - `media_test.rs` (1015 lines) Integration tests for resumable encrypted media upload, range download, rate limits and retention deletion against real PostgreSQL, Redis and MinIO (SG:ENG-22).
 - `onboarding_test.rs` (481 lines) Two-device sign-up integration test against the compose gateway: one-time code, unique username, age band lock and channel validation (SG:ACC-01, SG:ACC-21).
