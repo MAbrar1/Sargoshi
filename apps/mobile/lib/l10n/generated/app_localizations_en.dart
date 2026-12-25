@@ -1248,4 +1248,315 @@ class SgLocalizationsEn extends SgLocalizations {
 
   @override
   String get securityReglockEntry => 'Registration lock PIN';
+
+  @override
+  String get reglockCurrentPinLabel => 'Current PIN';
+
+  @override
+  String get reglockCurrentPinHint => 'Enter the PIN you use now';
+
+  @override
+  String get reglockCurrentPinLengthError => 'Enter your current 6-digit PIN.';
+
+  @override
+  String get reglockCurrentPinWrong => 'The current PIN is wrong.';
+
+  @override
+  String get reglockNewPinLabel => 'New PIN';
+
+  @override
+  String get securityPasskeysEntry => 'Passkeys and security keys';
+
+  @override
+  String get securityRecoveryEntry => 'Recovery key';
+
+  @override
+  String get recoveryTitle => 'Recovery key';
+
+  @override
+  String get recoveryEmptyTitle => 'No account yet';
+
+  @override
+  String get recoveryEmptyBody =>
+      'Create an account first to make your Recovery Kit.';
+
+  @override
+  String get recoveryWarningTitle => 'Write these words on paper';
+
+  @override
+  String get recoveryWarningBody =>
+      'These 24 words unlock your account without a code. Sargoshi support will never ask for them.';
+
+  @override
+  String get recoveryKitTitle => 'Recovery Kit';
+
+  @override
+  String get recoveryKitNote =>
+      'Keep this paper in a safe place. Anyone with these words can sign in.';
+
+  @override
+  String get recoverySaveKit => 'Save kit';
+
+  @override
+  String get recoveryPrintKit => 'Print kit';
+
+  @override
+  String get recoveryKitSaved => 'Recovery Kit saved.';
+
+  @override
+  String get recoveryKitPrinted => 'Recovery Kit sent to print.';
+
+  @override
+  String get recoveryOffline =>
+      'You are offline. Connect to register your recovery key.';
+
+  @override
+  String get recoveryPermissionDenied =>
+      'Your session cannot save a recovery key. Sign in again.';
+
+  @override
+  String get recoveryError => 'Could not save the Recovery Kit. Try again.';
+
+  @override
+  String get recoveryQuizTitle => 'Recovery Kit quiz';
+
+  @override
+  String get recoveryQuizBody =>
+      'Enter three words from your kit to prove you wrote them down.';
+
+  @override
+  String get recoveryQuizStart => 'Start quiz';
+
+  @override
+  String get recoveryQuizDone => 'Quiz passed.';
+
+  @override
+  String recoveryQuizPrompt(String number) {
+    return 'Word $number';
+  }
+
+  @override
+  String get recoveryQuizWrong =>
+      'That word does not match. Check your paper and try again.';
+
+  @override
+  String get recoveryQuizSubmit => 'Check answers';
+
+  @override
+  String get recoveryQuizPassed => 'Quiz passed. Keep your kit safe.';
+
+  @override
+  String get recoverySignInSetting => 'Sign in with recovery key';
+
+  @override
+  String get recoverySignInSettingBody =>
+      'Allow this device to sign in with the recovery key instead of a code.';
+
+  @override
+  String get recoverySignInAllow => 'Allow';
+
+  @override
+  String get recoverySignInDisallow => 'Disallow';
+
+  @override
+  String get recoverySignInAction => 'Sign in with recovery key';
+
+  @override
+  String get recoverySigninTitle => 'Sign in with recovery key';
+
+  @override
+  String get recoverySigninChecksumWrong =>
+      'Checksum looks wrong. Check the words.';
+
+  @override
+  String recoverySigninWordUnknown(String number) {
+    return 'Word $number is not in the word list.';
+  }
+
+  @override
+  String get recoverySigninChecksumOk => 'Checksum looks right.';
+
+  @override
+  String get recoverySigninQrInvalid =>
+      'That QR code is not a Sargoshi Recovery Kit.';
+
+  @override
+  String get recoverySigninIdentifierError =>
+      'Enter your email or phone number.';
+
+  @override
+  String get recoverySigninInvalidPhrase => 'The recovery key is not valid.';
+
+  @override
+  String get recoverySigninSuccessTitle => 'Recovery key accepted';
+
+  @override
+  String get recoverySigninSuccessBody =>
+      'You can now continue to approve this device on a trusted device.';
+
+  @override
+  String get recoverySigninFallbackTitle => 'Use a code instead';
+
+  @override
+  String get recoverySigninFallbackBody =>
+      'You can always sign in with a one-time code if you do not have your recovery key.';
+
+  @override
+  String get recoverySigninIdentifierLabel => 'Email or phone number';
+
+  @override
+  String get recoverySigninIdentifierHint =>
+      'The number or email of your account';
+
+  @override
+  String get recoverySigninPhraseLabel => 'Recovery key';
+
+  @override
+  String get recoverySigninPhraseHint =>
+      'Type all 24 words or scan your Recovery Kit QR';
+
+  @override
+  String get recoverySigninSuggestions => 'Word suggestions';
+
+  @override
+  String get recoverySigninUnknownWords =>
+      'Some words are not in the word list.';
+
+  @override
+  String get recoverySigninScan => 'Scan Recovery Kit QR';
+
+  @override
+  String get recoverySigninBlockedTitle => 'Recovery-key sign-in is off';
+
+  @override
+  String get recoverySigninBlockedBody =>
+      'Turn on “Sign in with recovery key” in Recovery key settings first.';
+
+  @override
+  String get recoverySigninPermissionDenied =>
+      'Scanner permission is needed to use this sign-in.';
+
+  @override
+  String get recoverySigninSubmit => 'Sign in';
+
+  @override
+  String get recoverySigninUseCode => 'Use a one-time code';
+
+  @override
+  String get passkeysTitle => 'Passkeys and security keys';
+
+  @override
+  String get passkeysEmptyTitle => 'No account yet';
+
+  @override
+  String get passkeysEmptyBody => 'Create an account first to add a passkey.';
+
+  @override
+  String get passkeysWhatIsTitle => 'What is a passkey?';
+
+  @override
+  String get passkeysWhatIsBody =>
+      'A passkey lets you sign in with your fingerprint, face or screen lock. It replaces a code and works across your devices.';
+
+  @override
+  String get securityKeysWhatIsBody =>
+      'A security key is a small USB-C or NFC key. Tap it to sign in. Keep your recovery key in case you lose it.';
+
+  @override
+  String get passkeysWhatIsOk => 'Continue';
+
+  @override
+  String get passkeysAdded => 'Added.';
+
+  @override
+  String get passkeysTested => 'Key test passed.';
+
+  @override
+  String get passkeysSignInAccepted => 'Passkey sign-in accepted.';
+
+  @override
+  String get passkeysRemoveTitle => 'Remove this key?';
+
+  @override
+  String get passkeysRemoveBody =>
+      'You will not be able to use this key to sign in again until you add it again.';
+
+  @override
+  String get passkeysRemoveConfirm => 'Remove';
+
+  @override
+  String get passkeysRemoved => 'Key removed.';
+
+  @override
+  String get passkeysRecoveryPathTitle => 'You can always get back in';
+
+  @override
+  String get passkeysRecoveryPathBody =>
+      'If you lose a passkey or security key, use your recovery key or a one-time code. Support cannot recover your key.';
+
+  @override
+  String get passkeysSignInAction => 'Sign in with passkey';
+
+  @override
+  String get passkeysUseRecoveryKey => 'Use recovery key';
+
+  @override
+  String get passkeysUseCode => 'Use a one-time code';
+
+  @override
+  String get passkeysUnavailableTitle => 'Passkeys are not available';
+
+  @override
+  String get passkeysUnavailableBody =>
+      'This device has no passkey provider. Use your recovery key or a one-time code.';
+
+  @override
+  String get passkeysPermissionDenied =>
+      'Credential permission is needed to use passkeys.';
+
+  @override
+  String get passkeysError => 'The passkey action failed. Try again.';
+
+  @override
+  String get passkeysListTitle => 'Your passkeys and security keys';
+
+  @override
+  String get passkeysNone => 'No passkeys or security keys yet.';
+
+  @override
+  String get passkeysKindPasskey => 'Passkey';
+
+  @override
+  String get passkeysKindSecurityKey => 'Security key';
+
+  @override
+  String get passkeysLastUseNever => 'Never used';
+
+  @override
+  String passkeysLastUse(String date) {
+    return 'Last used $date';
+  }
+
+  @override
+  String passkeysTestedAt(String date) {
+    return 'Tested $date';
+  }
+
+  @override
+  String get passkeysTestAction => 'Test key';
+
+  @override
+  String get passkeysAddTitle => 'Add a passkey or security key';
+
+  @override
+  String get passkeysNameHint => 'Name this key';
+
+  @override
+  String get passkeysNameError => 'Enter a name for this key.';
+
+  @override
+  String get passkeysAddAction => 'Add key';
+
+  @override
+  String get passkeysWhatIsButton => 'What is this?';
 }

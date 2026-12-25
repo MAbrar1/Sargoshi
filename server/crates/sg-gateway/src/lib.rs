@@ -230,6 +230,7 @@ pub fn build_router(state: GatewayState) -> Router {
     let auth_routes = Router::new()
         .route("/v1/auth/otp", post(accounts::send_otp))
         .route("/v1/auth/verify", post(accounts::verify_otp))
+        .route("/v1/auth/recovery", post(accounts::recovery_sign_in))
         .route("/v1/auth/refresh", post(accounts::refresh_token))
         .layer(DefaultBodyLimit::max(hardening.auth_body_limit()));
     let account_routes = Router::new()
@@ -250,8 +251,11 @@ pub fn build_router(state: GatewayState) -> Router {
         )
         .route(
             "/v1/accounts/registration-lock",
-            put(accounts::set_registration_lock).delete(accounts::delete_registration_lock),
+            get(accounts::get_registration_lock)
+                .put(accounts::set_registration_lock)
+                .delete(accounts::delete_registration_lock),
         )
+        .route("/v1/accounts/recovery-key", put(accounts::set_recovery_key))
         .route("/v1/scheduled/{id}", delete(scheduled::cancel_schedule))
         .route(
             "/v1/checkins/{id}/heartbeat",

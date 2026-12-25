@@ -19,6 +19,10 @@ class SgSettingKeys {
   static const String appLockNextAttemptMs = 'app_lock_next_attempt_ms';
   static const String regLockEnabled = 'reg_lock_enabled';
   static const String regLockLastConfirmedMs = 'reg_lock_last_confirmed_ms';
+  static const String recoveryKitSavedAtMs = 'recovery_kit_saved_at_ms';
+  static const String recoveryQuizPassedAtMs = 'recovery_quiz_passed_at_ms';
+  static const String recoverySignInAllowed = 'recovery_signin_allowed';
+  static const String passkeyRecords = 'passkey_credentials';
 }
 
 /// Android PowerManager thermal status values 0..6.

@@ -359,6 +359,29 @@ pub unsafe extern "C" fn sg_backup_phrase_generate(
     })
 }
 
+/// Returns the English BIP-39 word list as space-separated UTF-8 bytes.
+///
+/// # Safety
+/// Output pointers must be valid writable pointers. Returned buffers must be
+/// freed with [`sg_free`].
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn sg_backup_wordlist(
+    out_words: *mut *mut u8,
+    out_words_len: *mut u64,
+) -> u32 {
+    // SAFETY: output pointers are validated before any write.
+    let ready = unsafe { prepare_out(out_words, out_words_len) };
+    if let Err(error) = ready {
+        return error.code();
+    }
+    panic_safe(|| {
+        let words = state::recovery_wordlist();
+        // SAFETY: the output was prepared and is non-null.
+        unsafe { write_out(out_words, out_words_len, words.as_bytes()) };
+        Ok(())
+    })
+}
+
 /// Derives the 32-byte backup key from a UTF-8 recovery phrase.
 ///
 /// # Safety

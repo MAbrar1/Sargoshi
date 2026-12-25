@@ -402,5 +402,126 @@
   "reglockOfflineTitle": "آپ آف لائن ہیں",
   "reglockPermissionTitle": "اجازت نہیں",
   "securityAppLockEntry": "ایپ لاک",
-  "securityReglockEntry": "رجسٹریشن لاک پن"
+  "securityReglockEntry": "رجسٹریشن لاک پن",
+  "reglockCurrentPinLabel": "موجودہ پن",
+  "reglockCurrentPinHint": "وہ پن لکھیں جو آپ ابھی استعمال کرتے ہیں",
+  "reglockCurrentPinLengthError": "اپنا موجودہ 6 ہندسوں کا پن لکھیں۔",
+  "reglockCurrentPinWrong": "موجودہ پن غلط ہے۔",
+  "reglockNewPinLabel": "نیا پن",
+  "securityPasskeysEntry": "پاس کی اور سیکیورٹی کی",
+  "securityRecoveryEntry": "ریکوری کی",
+  "recoveryTitle": "ریکوری کی",
+  "recoveryEmptyTitle": "ابھی کوئی اکاؤنٹ نہیں",
+  "recoveryEmptyBody": "ریکوری کٹ بنانے کے لیے پہلے اکاؤنٹ بنائیں۔",
+  "recoveryWarningTitle": "یہ الفاظ کاغذ پر لکھیں",
+  "recoveryWarningBody": "یہ 24 الفاظ بغیر کوڈ کے آپ کا اکاؤنٹ کھولتے ہیں۔ سرگوشی سپورٹ انہیں کبھی نہیں مانگے گی۔",
+  "recoveryKitTitle": "ریکوری کٹ",
+  "recoveryKitNote": "یہ کاغذ محفوظ جگہ رکھیں۔ ان الفاظ والا کوئی بھی شخص سائن ان کر سکتا ہے۔",
+  "recoverySaveKit": "کٹ محفوظ کریں",
+  "recoveryPrintKit": "کٹ پرنٹ کریں",
+  "recoveryKitSaved": "ریکوری کٹ محفوظ ہو گئی۔",
+  "recoveryKitPrinted": "ریکوری کٹ پرنٹ کے لیے بھیج دی گئی۔",
+  "recoveryOffline": "آپ آف لائن ہیں۔ ریکوری کی رجسٹر کرنے کے لیے کنیکٹ کریں۔",
+  "recoveryPermissionDenied": "آپ کا سیشن ریکوری کی محفوظ نہیں کر سکتا۔ دوبارہ سائن ان کریں۔",
+  "recoveryError": "ریکوری کٹ محفوظ نہیں ہو سکی۔ دوبارہ کوشش کریں۔",
+  "recoveryQuizTitle": "ریکوری کٹ کوئز",
+  "recoveryQuizBody": "اپنی کٹ سے تین الفاظ لکھیں تاکہ ثابت ہو کہ آپ نے انہیں لکھ لیا ہے۔",
+  "recoveryQuizStart": "کوئز شروع کریں",
+  "recoveryQuizDone": "کوئز پاس ہو گیا۔",
+  "recoveryQuizPrompt": "لفظ {number}",
+  "@recoveryQuizPrompt": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "recoveryQuizWrong": "یہ لفظ میل نہیں کھاتا۔ کاغذ دیکھ کر دوبارہ کوشش کریں۔",
+  "recoveryQuizSubmit": "جواب چیک کریں",
+  "recoveryQuizPassed": "کوئز پاس ہو گیا۔ اپنی کٹ محفوظ رکھیں۔",
+  "recoverySignInSetting": "ریکوری کی سے سائن ان",
+  "recoverySignInSettingBody": "اس ڈیوائس کو کوڈ کے بجائے ریکوری کی سے سائن ان کرنے دیں۔",
+  "recoverySignInAllow": "اجازت دیں",
+  "recoverySignInDisallow": "منع کریں",
+  "recoverySignInAction": "ریکوری کی سے سائن ان کریں",
+  "recoverySigninTitle": "ریکوری کی سے سائن ان",
+  "recoverySigninChecksumWrong": "چیک سم غلط لگ رہا ہے۔ الفاظ دیکھیں۔",
+  "recoverySigninWordUnknown": "لفظ {number} فہرست میں نہیں ہے۔",
+  "@recoverySigninWordUnknown": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "recoverySigninChecksumOk": "چیک سم درست لگ رہا ہے۔",
+  "recoverySigninQrInvalid": "یہ کیو آر کوڈ سرگوشی ریکوری کٹ کا نہیں ہے۔",
+  "recoverySigninIdentifierError": "اپنا ای میل یا فون نمبر لکھیں۔",
+  "recoverySigninInvalidPhrase": "ریکوری کی درست نہیں ہے۔",
+  "recoverySigninSuccessTitle": "ریکوری کی قبول ہو گئی",
+  "recoverySigninSuccessBody": "اب آپ بھروسے والی ڈیوائس سے اس ڈیوائس کی منظوری جاری رکھ سکتے ہیں۔",
+  "recoverySigninFallbackTitle": "اس کے بجائے کوڈ استعمال کریں",
+  "recoverySigninFallbackBody": "ریکوری کی نہ ہو تو آپ ہمیشہ ایک بار کے کوڈ سے سائن ان کر سکتے ہیں۔",
+  "recoverySigninIdentifierLabel": "ای میل یا فون نمبر",
+  "recoverySigninIdentifierHint": "آپ کے اکاؤنٹ کا نمبر یا ای میل",
+  "recoverySigninPhraseLabel": "ریکوری کی",
+  "recoverySigninPhraseHint": "24 الفاظ لکھیں یا ریکوری کٹ کا کیو آر اسکین کریں",
+  "recoverySigninSuggestions": "لفظ کے مشورے",
+  "recoverySigninUnknownWords": "کچھ الفاظ فہرست میں نہیں ہیں۔",
+  "recoverySigninScan": "ریکوری کٹ کیو آر اسکین کریں",
+  "recoverySigninBlockedTitle": "ریکوری کی سے سائن ان بند ہے",
+  "recoverySigninBlockedBody": "پہلے ریکوری کی سیٹنگ میں “ریکوری کی سے سائن ان” آن کریں۔",
+  "recoverySigninPermissionDenied": "اسکینر کی اجازت چاہیے۔",
+  "recoverySigninSubmit": "سائن ان کریں",
+  "recoverySigninUseCode": "ایک بار کا کوڈ استعمال کریں",
+  "passkeysTitle": "پاس کی اور سیکیورٹی کی",
+  "passkeysEmptyTitle": "ابھی کوئی اکاؤنٹ نہیں",
+  "passkeysEmptyBody": "پاس کی شامل کرنے کے لیے پہلے اکاؤنٹ بنائیں۔",
+  "passkeysWhatIsTitle": "پاس کی کیا ہے؟",
+  "passkeysWhatIsBody": "پاس کی آپ کو فنگر پرنٹ، چہرے یا اسکرین لاک سے سائن ان کرنے دیتی ہے۔ یہ کوڈ کی جگہ لیتی ہے۔",
+  "securityKeysWhatIsBody": "سیکیورٹی کی ایک چھوٹی USB-C یا NFC کی ہے۔ سائن ان کے لیے اسے ٹچ کریں۔ کھو جائے تو ریکوری کی سنبھال کر رکھیں۔",
+  "passkeysWhatIsOk": "جاری رکھیں",
+  "passkeysAdded": "شامل ہو گئی۔",
+  "passkeysTested": "کی ٹیسٹ پاس ہو گئی۔",
+  "passkeysSignInAccepted": "پاس کی سائن ان قبول ہو گئی۔",
+  "passkeysRemoveTitle": "یہ کی ہٹائیں؟",
+  "passkeysRemoveBody": "دوبارہ شامل کرنے تک آپ اس کی سے سائن ان نہیں کر سکیں گے۔",
+  "passkeysRemoveConfirm": "ہٹائیں",
+  "passkeysRemoved": "کی ہٹا دی گئی۔",
+  "passkeysRecoveryPathTitle": "آپ ہمیشہ واپس آ سکتے ہیں",
+  "passkeysRecoveryPathBody": "پاس کی یا سیکیورٹی کی کھو جائے تو ریکوری کی یا ایک بار کا کوڈ استعمال کریں۔ سپورٹ آپ کی بحال نہیں کر سکتی۔",
+  "passkeysSignInAction": "پاس کی سے سائن ان کریں",
+  "passkeysUseRecoveryKey": "ریکوری کی استعمال کریں",
+  "passkeysUseCode": "ایک بار کا کوڈ استعمال کریں",
+  "passkeysUnavailableTitle": "پاس کی دستیاب نہیں",
+  "passkeysUnavailableBody": "اس ڈیوائس میں پاس کی پرووائیڈر نہیں ہے۔ ریکوری کی یا کوڈ استعمال کریں۔",
+  "passkeysPermissionDenied": "پاس کی استعمال کرنے کے لیے کریڈینشل کی اجازت چاہیے۔",
+  "passkeysError": "پاس کی کا عمل ناکام ہو گیا۔ دوبارہ کوشش کریں۔",
+  "passkeysListTitle": "آپ کی پاس کی اور سیکیورٹی کی",
+  "passkeysNone": "ابھی کوئی پاس کی یا سیکیورٹی کی نہیں۔",
+  "passkeysKindPasskey": "پاس کی",
+  "passkeysKindSecurityKey": "سیکیورٹی کی",
+  "passkeysLastUseNever": "کبھی استعمال نہیں ہوئی",
+  "passkeysLastUse": "آخری استعمال {date}",
+  "@passkeysLastUse": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "passkeysTestedAt": "ٹیسٹ {date}",
+  "@passkeysTestedAt": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "passkeysTestAction": "کی ٹیسٹ کریں",
+  "passkeysAddTitle": "پاس کی یا سیکیورٹی کی شامل کریں",
+  "passkeysNameHint": "اس کی کا نام لکھیں",
+  "passkeysNameError": "اس کی کا نام لکھیں۔",
+  "passkeysAddAction": "کی شامل کریں",
+  "passkeysWhatIsButton": "یہ کیا ہے؟"
 }

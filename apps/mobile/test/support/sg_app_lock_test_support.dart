@@ -59,8 +59,13 @@ class FakeAppLockPlatform implements SgAppLockPlatform {
 
 class FakeRegistrationLockApi implements SgRegistrationLockApi {
   final List<String> setPins = <String>[];
+  final List<String?> setCurrentPins = <String?>[];
   final List<String> setTokens = <String>[];
   final List<String> removedTokens = <String>[];
+  final List<String> removeCurrentPins = <String>[];
+  final List<String> statusTokens = <String>[];
+  bool status = false;
+  Object? statusError;
   Object? setError;
   Object? removeError;
   Completer<void>? setGate;
@@ -68,25 +73,43 @@ class FakeRegistrationLockApi implements SgRegistrationLockApi {
   bool closed = false;
 
   @override
+  Future<bool> getStatus({required String accessToken}) async {
+    statusTokens.add(accessToken);
+    final gate = setGate;
+    if (gate != null) await gate.future;
+    final error = statusError;
+    if (error != null) throw error;
+    return status;
+  }
+
+  @override
   Future<void> setPin({
     required String accessToken,
     required String pin,
+    String? currentPin,
   }) async {
     setPins.add(pin);
+    setCurrentPins.add(currentPin);
     setTokens.add(accessToken);
     final gate = setGate;
     if (gate != null) await gate.future;
     final error = setError;
     if (error != null) throw error;
+    status = true;
   }
 
   @override
-  Future<void> removePin({required String accessToken}) async {
+  Future<void> removePin({
+    required String accessToken,
+    required String currentPin,
+  }) async {
     removedTokens.add(accessToken);
+    removeCurrentPins.add(currentPin);
     final gate = removeGate;
     if (gate != null) await gate.future;
     final error = removeError;
     if (error != null) throw error;
+    status = false;
   }
 
   @override
@@ -96,9 +119,7 @@ class FakeRegistrationLockApi implements SgRegistrationLockApi {
 }
 
 class FakeRegistrationLockStore implements SgRegistrationLockStore {
-  FakeRegistrationLockStore({
-    this.state = const SgRegistrationLockState.off(),
-  });
+  FakeRegistrationLockStore({this.state = const SgRegistrationLockState.off()});
 
   SgRegistrationLockState state;
   Object? loadError;
@@ -219,9 +240,7 @@ Widget sgLockTestApp({
         localizationsDelegates: SgLocalizations.localizationsDelegates,
         theme: resolved.themeData,
         builder: (context, child) => MediaQuery(
-          data: MediaQuery.of(
-            context,
-          ).copyWith(textScaler: textScaler),
+          data: MediaQuery.of(context).copyWith(textScaler: textScaler),
           child: child ?? const SizedBox.shrink(),
         ),
         routes: routes ?? const <String, WidgetBuilder>{},
@@ -229,9 +248,8 @@ Widget sgLockTestApp({
           pushedRoutes?.add(settings);
           return MaterialPageRoute<void>(
             settings: settings,
-            builder: (_) => Scaffold(
-              body: Center(child: Text('route:${settings.name}')),
-            ),
+            builder: (_) =>
+                Scaffold(body: Center(child: Text('route:${settings.name}'))),
           );
         },
         home: KeyedSubtree(key: UniqueKey(), child: home),

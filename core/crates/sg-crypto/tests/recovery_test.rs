@@ -2,6 +2,7 @@
 #![forbid(unsafe_code)]
 
 use proptest::prelude::*;
+use sg_crypto::recovery::backup_wordlist;
 use sg_crypto::recovery::{
     BACKUP_KEY_INFO, backup_entropy_from_phrase, backup_key_from_entropy, backup_key_from_phrase,
     backup_phrase_from_entropy, backup_phrase_generate,
@@ -54,6 +55,15 @@ fn zero_entropy_matches_the_bip39_vector_and_backup_key() {
         assert_eq!(direct.expose_secret(), &decode_hex::<32>(ZERO_BACKUP_KEY));
     }
     assert_eq!(BACKUP_KEY_INFO, b"Sargoshi/Backup/v1");
+}
+
+#[test]
+fn wordlist_has_2048_sorted_english_words() {
+    let list = backup_wordlist();
+    assert_eq!(list.len(), 2048);
+    assert_eq!(list[0], "abandon");
+    assert_eq!(list[2047], "zoo");
+    assert!(list.windows(2).all(|pair| pair[0] < pair[1]));
 }
 
 #[test]

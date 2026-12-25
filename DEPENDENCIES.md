@@ -178,3 +178,5 @@ Official MinIO community images and binaries were removed in 2026 (Docker Hub 40
 | axllent/mailpit | v1.34.1 | sha256:1c0beb8db617aa61841cfcbb166529a6c246f606059038e3b0bf08d609fbfb3d | 2026-11-30 | Local email capture for development |
 | ubuntu | noble-20261120.1 | sha256:168a88cc61bdd95c8f871e3903d4e0a525e340c2b28a70dadd6d1503ecc7c391 | 2026-12-03 (19 days on 2026-12-22) | Runtime base for the gateway container (`infra/docker/Dockerfile`); base includes libc6 and libgcc-s1, checked in the image layer on 2026-12-22; the current `24.04` tag was only 2 days old and failed the 14-day rule |
 
+
+- Android SDK additions (P06-S04, verified on Maven): `androidx.credentials:credentials:1.6.0`, `androidx.credentials:credentials-play-services-auth:1.6.0` (passkeys and cross-platform security keys), `com.google.android.gms:play-services-code-scanner:16.1.0` (Recovery Kit QR scanning without camera permission).

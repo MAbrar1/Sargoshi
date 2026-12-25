@@ -15,6 +15,11 @@ pub const RECOVERY_ENTROPY_LEN: usize = 32;
 /// Number of words in a backup recovery phrase.
 pub const RECOVERY_WORD_COUNT: usize = 24;
 
+/// Returns the 2048 English BIP-39 words in index order for word autocomplete.
+pub fn backup_wordlist() -> Vec<&'static str> {
+    Language::English.word_list().to_vec()
+}
+
 /// Turns 32 bytes of entropy into a 24-word English BIP-39 recovery phrase.
 ///
 /// # Errors

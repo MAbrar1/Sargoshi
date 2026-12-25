@@ -609,5 +609,126 @@
   "reglockOfflineTitle": "You are offline",
   "reglockPermissionTitle": "Permission denied",
   "securityAppLockEntry": "App lock",
-  "securityReglockEntry": "Registration lock PIN"
+  "securityReglockEntry": "Registration lock PIN",
+  "reglockCurrentPinLabel": "Current PIN",
+  "reglockCurrentPinHint": "Enter the PIN you use now",
+  "reglockCurrentPinLengthError": "Enter your current 6-digit PIN.",
+  "reglockCurrentPinWrong": "The current PIN is wrong.",
+  "reglockNewPinLabel": "New PIN",
+  "securityPasskeysEntry": "Passkeys and security keys",
+  "securityRecoveryEntry": "Recovery key",
+  "recoveryTitle": "Recovery key",
+  "recoveryEmptyTitle": "No account yet",
+  "recoveryEmptyBody": "Create an account first to make your Recovery Kit.",
+  "recoveryWarningTitle": "Write these words on paper",
+  "recoveryWarningBody": "These 24 words unlock your account without a code. Sargoshi support will never ask for them.",
+  "recoveryKitTitle": "Recovery Kit",
+  "recoveryKitNote": "Keep this paper in a safe place. Anyone with these words can sign in.",
+  "recoverySaveKit": "Save kit",
+  "recoveryPrintKit": "Print kit",
+  "recoveryKitSaved": "Recovery Kit saved.",
+  "recoveryKitPrinted": "Recovery Kit sent to print.",
+  "recoveryOffline": "You are offline. Connect to register your recovery key.",
+  "recoveryPermissionDenied": "Your session cannot save a recovery key. Sign in again.",
+  "recoveryError": "Could not save the Recovery Kit. Try again.",
+  "recoveryQuizTitle": "Recovery Kit quiz",
+  "recoveryQuizBody": "Enter three words from your kit to prove you wrote them down.",
+  "recoveryQuizStart": "Start quiz",
+  "recoveryQuizDone": "Quiz passed.",
+  "recoveryQuizPrompt": "Word {number}",
+  "@recoveryQuizPrompt": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "recoveryQuizWrong": "That word does not match. Check your paper and try again.",
+  "recoveryQuizSubmit": "Check answers",
+  "recoveryQuizPassed": "Quiz passed. Keep your kit safe.",
+  "recoverySignInSetting": "Sign in with recovery key",
+  "recoverySignInSettingBody": "Allow this device to sign in with the recovery key instead of a code.",
+  "recoverySignInAllow": "Allow",
+  "recoverySignInDisallow": "Disallow",
+  "recoverySignInAction": "Sign in with recovery key",
+  "recoverySigninTitle": "Sign in with recovery key",
+  "recoverySigninChecksumWrong": "Checksum looks wrong. Check the words.",
+  "recoverySigninWordUnknown": "Word {number} is not in the word list.",
+  "@recoverySigninWordUnknown": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "recoverySigninChecksumOk": "Checksum looks right.",
+  "recoverySigninQrInvalid": "That QR code is not a Sargoshi Recovery Kit.",
+  "recoverySigninIdentifierError": "Enter your email or phone number.",
+  "recoverySigninInvalidPhrase": "The recovery key is not valid.",
+  "recoverySigninSuccessTitle": "Recovery key accepted",
+  "recoverySigninSuccessBody": "You can now continue to approve this device on a trusted device.",
+  "recoverySigninFallbackTitle": "Use a code instead",
+  "recoverySigninFallbackBody": "You can always sign in with a one-time code if you do not have your recovery key.",
+  "recoverySigninIdentifierLabel": "Email or phone number",
+  "recoverySigninIdentifierHint": "The number or email of your account",
+  "recoverySigninPhraseLabel": "Recovery key",
+  "recoverySigninPhraseHint": "Type all 24 words or scan your Recovery Kit QR",
+  "recoverySigninSuggestions": "Word suggestions",
+  "recoverySigninUnknownWords": "Some words are not in the word list.",
+  "recoverySigninScan": "Scan Recovery Kit QR",
+  "recoverySigninBlockedTitle": "Recovery-key sign-in is off",
+  "recoverySigninBlockedBody": "Turn on “Sign in with recovery key” in Recovery key settings first.",
+  "recoverySigninPermissionDenied": "Scanner permission is needed to use this sign-in.",
+  "recoverySigninSubmit": "Sign in",
+  "recoverySigninUseCode": "Use a one-time code",
+  "passkeysTitle": "Passkeys and security keys",
+  "passkeysEmptyTitle": "No account yet",
+  "passkeysEmptyBody": "Create an account first to add a passkey.",
+  "passkeysWhatIsTitle": "What is a passkey?",
+  "passkeysWhatIsBody": "A passkey lets you sign in with your fingerprint, face or screen lock. It replaces a code and works across your devices.",
+  "securityKeysWhatIsBody": "A security key is a small USB-C or NFC key. Tap it to sign in. Keep your recovery key in case you lose it.",
+  "passkeysWhatIsOk": "Continue",
+  "passkeysAdded": "Added.",
+  "passkeysTested": "Key test passed.",
+  "passkeysSignInAccepted": "Passkey sign-in accepted.",
+  "passkeysRemoveTitle": "Remove this key?",
+  "passkeysRemoveBody": "You will not be able to use this key to sign in again until you add it again.",
+  "passkeysRemoveConfirm": "Remove",
+  "passkeysRemoved": "Key removed.",
+  "passkeysRecoveryPathTitle": "You can always get back in",
+  "passkeysRecoveryPathBody": "If you lose a passkey or security key, use your recovery key or a one-time code. Support cannot recover your key.",
+  "passkeysSignInAction": "Sign in with passkey",
+  "passkeysUseRecoveryKey": "Use recovery key",
+  "passkeysUseCode": "Use a one-time code",
+  "passkeysUnavailableTitle": "Passkeys are not available",
+  "passkeysUnavailableBody": "This device has no passkey provider. Use your recovery key or a one-time code.",
+  "passkeysPermissionDenied": "Credential permission is needed to use passkeys.",
+  "passkeysError": "The passkey action failed. Try again.",
+  "passkeysListTitle": "Your passkeys and security keys",
+  "passkeysNone": "No passkeys or security keys yet.",
+  "passkeysKindPasskey": "Passkey",
+  "passkeysKindSecurityKey": "Security key",
+  "passkeysLastUseNever": "Never used",
+  "passkeysLastUse": "Last used {date}",
+  "@passkeysLastUse": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "passkeysTestedAt": "Tested {date}",
+  "@passkeysTestedAt": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "passkeysTestAction": "Test key",
+  "passkeysAddTitle": "Add a passkey or security key",
+  "passkeysNameHint": "Name this key",
+  "passkeysNameError": "Enter a name for this key.",
+  "passkeysAddAction": "Add key",
+  "passkeysWhatIsButton": "What is this?"
 }

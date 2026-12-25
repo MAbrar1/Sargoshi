@@ -14,3 +14,10 @@ Run `flutter pub get`, `flutter analyze --fatal-infos`, and `flutter test` from 
 - Whole-app lock (`PRV-14`, `/lock`): mode `Off`, `PIN` or `Biometrics` with a 6-digit PIN (Argon2id verifier through the Rust core on a worker isolate), lock-after presets `Immediately`, `1 min`, `5 min`, `30 min`, persisted wrong-PIN delays and a gate that covers the shell from process start. Biometrics use Android `BiometricPrompt` (API 28+, PIN fallback). Settings keys in `MainActivity.kt`: `app_lock_mode`, `lock_after`, `app_lock_credential`, `app_lock_failed_attempts`, `app_lock_next_attempt_ms`.
 - Registration lock (`ACC-09`, `/security/reglock`): set, change, re-enter and remove the PIN through `PUT`/`DELETE /v1/accounts/registration-lock`; hint-free copy and a 14-day re-enter reminder. Local status keys: `reg_lock_enabled`, `reg_lock_last_confirmed_ms`.
 - Tests: `test/data/app_lock_test.dart`, `test/app/lock_screen_test.dart`, `test/app/lock_golden_test.dart`.
+
+## Account security (P06-S04)
+
+- `/you/recovery` (SCR-008): 24-word Recovery Kit, QR, save/print, three-word quiz, STC-05 Allow/Disallow. Words rotate each visit; only timestamps are stored.
+- `/signin/recovery` (ACC-13): word autocomplete, per-word checksum feedback, QR scan, gateway `POST /v1/auth/recovery`; stops at the accepted state until P06-S06 device linking.
+- `/security/passkeys` (SCR-018): named passkeys and security keys, test, last use, remove, recovery/code fallback; Android uses Credential Manager. Server-side assertion verification is not built yet.
+- `GET /v1/accounts/registration-lock` and current-PIN checks on `PUT`/`DELETE` are covered in `test/data/app_lock_test.dart` and `test/app/lock_screen_test.dart`.

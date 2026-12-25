@@ -360,6 +360,119 @@ async fn rotate_handle_case(env: &common::TestEnv) -> Result<(), String> {
 }
 
 #[tokio::test]
+async fn recovery_key_registers_and_signs_in() {
+    let Some(env) = test_env().await else {
+        eprintln!("recovery key test skipped: SG_TEST_* and mailpit are not set");
+        return;
+    };
+    let result = recovery_key_case(&env).await;
+    assert!(result.is_ok(), "recovery key case failed: {result:?}");
+}
+
+async fn recovery_key_case(env: &common::TestEnv) -> Result<(), String> {
+    // SG:ACC-13 — recovery-key sign-in instead of a code.
+    let account = register_account(env, "recovery").await?;
+    let ip = Ipv4Addr::new(198, 51, 100, 31);
+
+    let (unauth, _) = request(
+        env,
+        Method::PUT,
+        "/v1/accounts/recovery-key",
+        None,
+        ip,
+        Some(json!({ "verifier": "verifier-1" })),
+        None,
+    )
+    .await;
+    assert_eq!(unauth, StatusCode::UNAUTHORIZED);
+
+    let (weak, weak_body) = request(
+        env,
+        Method::PUT,
+        "/v1/accounts/recovery-key",
+        Some(&account.access_token),
+        ip,
+        Some(json!({ "verifier": "x" })),
+        None,
+    )
+    .await;
+    assert_eq!(weak, StatusCode::BAD_REQUEST, "weak body: {weak_body}");
+
+    let (set_status, set_body) = request(
+        env,
+        Method::PUT,
+        "/v1/accounts/recovery-key",
+        Some(&account.access_token),
+        ip,
+        Some(json!({ "verifier": "a".repeat(64) })),
+        None,
+    )
+    .await;
+    assert_eq!(set_status, StatusCode::NO_CONTENT, "set body: {set_body}");
+
+    let (no_key, no_key_body) = request(
+        env,
+        Method::POST,
+        "/v1/auth/recovery",
+        None,
+        ip,
+        Some(json!({ "identifier": account.identifier, "verifier": "b".repeat(64) })),
+        None,
+    )
+    .await;
+    assert_eq!(
+        no_key,
+        StatusCode::UNAUTHORIZED,
+        "no key body: {no_key_body}"
+    );
+
+    let (missing, _) = request(
+        env,
+        Method::POST,
+        "/v1/auth/recovery",
+        None,
+        ip,
+        Some(json!({ "identifier": account.identifier })),
+        None,
+    )
+    .await;
+    assert_eq!(missing, StatusCode::BAD_REQUEST);
+
+    let (unknown, _) = request(
+        env,
+        Method::POST,
+        "/v1/auth/recovery",
+        None,
+        ip,
+        Some(json!({ "identifier": "missing@example.com", "verifier": "a".repeat(64) })),
+        None,
+    )
+    .await;
+    assert_eq!(unknown, StatusCode::UNAUTHORIZED);
+
+    let (ok, ok_body) = request(
+        env,
+        Method::POST,
+        "/v1/auth/recovery",
+        None,
+        ip,
+        Some(json!({ "identifier": account.identifier, "verifier": "a".repeat(64) })),
+        None,
+    )
+    .await;
+    assert_eq!(ok, StatusCode::OK, "ok body: {ok_body}");
+    assert!(
+        ok_body
+            .get("registration_token")
+            .and_then(Value::as_str)
+            .is_some_and(|token| token.starts_with("rt_")),
+        "ok body: {ok_body}"
+    );
+    assert!(ok_body.get("expires_in").and_then(Value::as_i64).is_some());
+    Ok(())
+}
+
+#[tokio::test]
 async fn registration_lock_blocks_verification_without_secret() {
     let Some(env) = test_env().await else {
         eprintln!("registration lock test skipped: SG_TEST_* and mailpit are not set");
@@ -371,19 +484,118 @@ async fn registration_lock_blocks_verification_without_secret() {
 
 async fn registration_lock_case(env: &common::TestEnv) -> Result<(), String> {
     let account = register_account(env, "reglock").await?;
+    let ip = Ipv4Addr::new(198, 51, 100, 30);
+    let (initial_status, initial_body) = request(
+        env,
+        Method::GET,
+        "/v1/accounts/registration-lock",
+        Some(&account.access_token),
+        ip,
+        None,
+        None,
+    )
+    .await;
+    assert_eq!(
+        initial_status,
+        StatusCode::OK,
+        "status body: {initial_body}"
+    );
+    assert_eq!(
+        initial_body.get("enabled").and_then(Value::as_bool),
+        Some(false)
+    );
+
     let (set_status, _) = request(
         env,
         Method::PUT,
         "/v1/accounts/registration-lock",
         Some(&account.access_token),
-        Ipv4Addr::new(198, 51, 100, 30),
+        ip,
         Some(json!({ "secret": "12345678" })),
         None,
     )
     .await;
     assert_eq!(set_status, StatusCode::NO_CONTENT);
+    let (enabled_status, enabled_body) = request(
+        env,
+        Method::GET,
+        "/v1/accounts/registration-lock",
+        Some(&account.access_token),
+        ip,
+        None,
+        None,
+    )
+    .await;
+    assert_eq!(
+        enabled_status,
+        StatusCode::OK,
+        "enabled body: {enabled_body}"
+    );
+    assert_eq!(
+        enabled_body.get("enabled").and_then(Value::as_bool),
+        Some(true)
+    );
 
+    // Changing an existing lock requires the current PIN.
+    let (change_missing, missing_body) = request(
+        env,
+        Method::PUT,
+        "/v1/accounts/registration-lock",
+        Some(&account.access_token),
+        ip,
+        Some(json!({ "secret": "87654321" })),
+        None,
+    )
+    .await;
+    assert_eq!(change_missing, StatusCode::BAD_REQUEST);
+    assert_eq!(
+        missing_body.get("error").and_then(Value::as_str),
+        Some("registration_lock_current_required")
+    );
+    let (change_wrong, wrong_body) = request(
+        env,
+        Method::PUT,
+        "/v1/accounts/registration-lock",
+        Some(&account.access_token),
+        ip,
+        Some(json!({ "secret": "87654321", "current_secret": "00000000" })),
+        None,
+    )
+    .await;
+    assert_eq!(change_wrong, StatusCode::BAD_REQUEST);
+    assert_eq!(
+        wrong_body.get("error").and_then(Value::as_str),
+        Some("invalid_registration_lock_current")
+    );
+    let (change_ok, _) = request(
+        env,
+        Method::PUT,
+        "/v1/accounts/registration-lock",
+        Some(&account.access_token),
+        ip,
+        Some(json!({ "secret": "87654321", "current_secret": "12345678" })),
+        None,
+    )
+    .await;
+    assert_eq!(change_ok, StatusCode::NO_CONTENT);
+
+    // The old PIN no longer verifies; the new PIN does.
     let code = send_otp_and_read_code(env, &account.identifier).await?;
+    let (old_secret, _) = request(
+        env,
+        Method::POST,
+        "/v1/auth/verify",
+        None,
+        ip,
+        Some(json!({
+            "identifier": account.identifier,
+            "code": code,
+            "registration_lock_secret": "12345678",
+        })),
+        None,
+    )
+    .await;
+    assert_eq!(old_secret, StatusCode::UNAUTHORIZED);
     let (no_secret, _) = request(
         env,
         Method::POST,
@@ -395,47 +607,78 @@ async fn registration_lock_case(env: &common::TestEnv) -> Result<(), String> {
     )
     .await;
     assert_eq!(no_secret, StatusCode::UNAUTHORIZED);
-    let (wrong_secret, _) = request(
-        env,
-        Method::POST,
-        "/v1/auth/verify",
-        None,
-        Ipv4Addr::new(198, 51, 100, 30),
-        Some(json!({
-            "identifier": account.identifier,
-            "code": code,
-            "registration_lock_secret": "wrong-secret",
-        })),
-        None,
-    )
-    .await;
-    assert_eq!(wrong_secret, StatusCode::UNAUTHORIZED);
     let (right_secret, body) = request(
         env,
         Method::POST,
         "/v1/auth/verify",
         None,
-        Ipv4Addr::new(198, 51, 100, 30),
+        ip,
         Some(json!({
             "identifier": account.identifier,
             "code": code,
-            "registration_lock_secret": "12345678",
+            "registration_lock_secret": "87654321",
         })),
         None,
     )
     .await;
     assert_eq!(right_secret, StatusCode::OK, "locked verify body: {body}");
 
+    // Removing an existing lock requires the current PIN.
+    let (clear_missing, clear_missing_body) = request(
+        env,
+        Method::DELETE,
+        "/v1/accounts/registration-lock",
+        Some(&account.access_token),
+        ip,
+        Some(json!({})),
+        None,
+    )
+    .await;
+    assert_eq!(clear_missing, StatusCode::BAD_REQUEST);
+    assert_eq!(
+        clear_missing_body.get("error").and_then(Value::as_str),
+        Some("registration_lock_current_required")
+    );
+    let (clear_wrong, clear_wrong_body) = request(
+        env,
+        Method::DELETE,
+        "/v1/accounts/registration-lock",
+        Some(&account.access_token),
+        ip,
+        Some(json!({ "current_secret": "12345678" })),
+        None,
+    )
+    .await;
+    assert_eq!(clear_wrong, StatusCode::BAD_REQUEST);
+    assert_eq!(
+        clear_wrong_body.get("error").and_then(Value::as_str),
+        Some("invalid_registration_lock_current")
+    );
     let (clear_status, _) = request(
         env,
         Method::DELETE,
         "/v1/accounts/registration-lock",
         Some(&account.access_token),
-        Ipv4Addr::new(198, 51, 100, 30),
-        None,
+        ip,
+        Some(json!({ "current_secret": "87654321" })),
         None,
     )
     .await;
     assert_eq!(clear_status, StatusCode::NO_CONTENT);
+    let (after_status, after_body) = request(
+        env,
+        Method::GET,
+        "/v1/accounts/registration-lock",
+        Some(&account.access_token),
+        ip,
+        None,
+        None,
+    )
+    .await;
+    assert_eq!(after_status, StatusCode::OK, "after body: {after_body}");
+    assert_eq!(
+        after_body.get("enabled").and_then(Value::as_bool),
+        Some(false)
+    );
     Ok(())
 }

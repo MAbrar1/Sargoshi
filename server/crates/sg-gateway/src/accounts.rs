@@ -154,11 +154,45 @@ pub struct HandleResponse {
     pub lookup_handle: String,
 }
 
-/// Request body for setting a registration lock.
+/// Request body for setting or changing a registration lock.
 #[derive(Deserialize)]
 pub struct RegistrationLockRequest {
-    /// Client registration lock secret (at least 6 characters).
+    /// New client registration lock secret (at least 6 characters).
     pub secret: SecretString,
+    /// Current registration lock secret; required when a lock already exists.
+    #[serde(default)]
+    pub current_secret: Option<SecretString>,
+}
+
+/// Request body for removing a registration lock.
+#[derive(Deserialize)]
+pub struct RegistrationLockRemoveRequest {
+    /// Current registration lock secret; required when a lock exists.
+    #[serde(default)]
+    pub current_secret: Option<SecretString>,
+}
+
+/// Request body for `PUT /v1/accounts/recovery-key`.
+#[derive(Deserialize)]
+pub struct RecoveryKeyRequest {
+    /// Hex verifier derived from the recovery phrase; never the phrase itself.
+    pub verifier: SecretString,
+}
+
+/// Request body for `POST /v1/auth/recovery`.
+#[derive(Deserialize)]
+pub struct RecoverySignInRequest {
+    /// Email address or E.164 phone number of the account.
+    pub identifier: String,
+    /// Hex verifier derived from the recovery phrase on this device.
+    pub verifier: SecretString,
+}
+
+/// Response for `GET /v1/accounts/registration-lock`.
+#[derive(Serialize)]
+pub struct RegistrationLockStatus {
+    /// Whether the account currently has a registration lock PIN.
+    pub enabled: bool,
 }
 
 /// Request body for `PUT /v1/keys/{device_id}`.
@@ -629,7 +663,34 @@ pub async fn rotate_lookup_handle(
     }
 }
 
-/// `PUT /v1/accounts/registration-lock`: sets an Argon2id registration lock.
+/// `GET /v1/accounts/registration-lock`: reports whether a registration lock is set.
+pub async fn get_registration_lock(
+    State(state): State<GatewayState>,
+    parts: Parts,
+) -> Result<Json<RegistrationLockStatus>, ApiError> {
+    let auth = authenticate(&state, &parts).await?;
+    enforce_rate_limit(
+        &state,
+        &format!(
+            "rl:reglock:get:{}",
+            hex_encode(&AuthConfig::hash_token(&auth.account_id))
+        ),
+        60,
+        60,
+    )
+    .await?;
+    let existing: Option<String> =
+        sqlx::query_scalar("SELECT registration_lock_hash FROM accounts WHERE id = $1::uuid")
+            .bind(&auth.account_id)
+            .fetch_one(state.postgres().pool())
+            .await?;
+    Ok(Json(RegistrationLockStatus {
+        enabled: existing.is_some(),
+    }))
+}
+
+/// `PUT /v1/accounts/registration-lock`: sets or changes the registration lock.
+/// Changing an existing lock requires the current PIN.
 pub async fn set_registration_lock(
     State(state): State<GatewayState>,
     parts: Parts,
@@ -646,6 +707,20 @@ pub async fn set_registration_lock(
         3_600,
     )
     .await?;
+    let existing: Option<String> =
+        sqlx::query_scalar("SELECT registration_lock_hash FROM accounts WHERE id = $1::uuid")
+            .bind(&auth.account_id)
+            .fetch_one(state.postgres().pool())
+            .await?;
+    if let Some(stored) = existing.as_deref() {
+        let current = request
+            .current_secret
+            .as_ref()
+            .ok_or(ApiError::BadRequest("registration_lock_current_required"))?;
+        if !AuthConfig::verify_registration_lock(current.expose(), stored) {
+            return Err(ApiError::BadRequest("invalid_registration_lock_current"));
+        }
+    }
     let hash = AuthConfig::hash_registration_lock(request.secret.expose())?;
     sqlx::query("UPDATE accounts SET registration_lock_hash = $1 WHERE id = $2::uuid")
         .bind(&hash)
@@ -656,9 +731,11 @@ pub async fn set_registration_lock(
 }
 
 /// `DELETE /v1/accounts/registration-lock`: removes the account lock.
+/// Removing an existing lock requires the current PIN.
 pub async fn delete_registration_lock(
     State(state): State<GatewayState>,
     parts: Parts,
+    Json(request): Json<RegistrationLockRemoveRequest>,
 ) -> Result<StatusCode, ApiError> {
     let auth = authenticate(&state, &parts).await?;
     enforce_rate_limit(
@@ -671,11 +748,104 @@ pub async fn delete_registration_lock(
         3_600,
     )
     .await?;
+    let existing: Option<String> =
+        sqlx::query_scalar("SELECT registration_lock_hash FROM accounts WHERE id = $1::uuid")
+            .bind(&auth.account_id)
+            .fetch_one(state.postgres().pool())
+            .await?;
+    if let Some(stored) = existing.as_deref() {
+        let current = request
+            .current_secret
+            .as_ref()
+            .ok_or(ApiError::BadRequest("registration_lock_current_required"))?;
+        if !AuthConfig::verify_registration_lock(current.expose(), stored) {
+            return Err(ApiError::BadRequest("invalid_registration_lock_current"));
+        }
+    }
     sqlx::query("UPDATE accounts SET registration_lock_hash = NULL WHERE id = $1::uuid")
         .bind(&auth.account_id)
         .execute(state.postgres().pool())
         .await?;
     Ok(StatusCode::NO_CONTENT)
+}
+
+/// `PUT /v1/accounts/recovery-key`: stores an Argon2id hash of the phrase verifier.
+pub async fn set_recovery_key(
+    State(state): State<GatewayState>,
+    parts: Parts,
+    Json(request): Json<RecoveryKeyRequest>,
+) -> Result<StatusCode, ApiError> {
+    let auth = authenticate(&state, &parts).await?;
+    enforce_rate_limit(
+        &state,
+        &format!(
+            "rl:reckey:set:{}",
+            hex_encode(&AuthConfig::hash_token(&auth.account_id))
+        ),
+        5,
+        3_600,
+    )
+    .await?;
+    let hash = AuthConfig::hash_registration_lock(request.verifier.expose())?;
+    sqlx::query("UPDATE accounts SET recovery_key_hash = $1 WHERE id = $2::uuid")
+        .bind(&hash)
+        .bind(&auth.account_id)
+        .execute(state.postgres().pool())
+        .await?;
+    Ok(StatusCode::NO_CONTENT)
+}
+
+/// `POST /v1/auth/recovery`: signs in with the recovery-key verifier instead
+/// of a one-time code and returns a registration token for device linking.
+pub async fn recovery_sign_in(
+    State(state): State<GatewayState>,
+    ClientIp(ip): ClientIp,
+    Json(request): Json<RecoverySignInRequest>,
+) -> Result<Json<VerifyOtpResponse>, ApiError> {
+    let identifier = crate::otp::Identifier::parse(&request.identifier)?;
+    let id_hmac = state
+        .auth()
+        .otp_mac(b"otp-identifier-v1", identifier.as_str().as_bytes());
+    let key = format!("rl:recovery:signin:{}", hex_encode(&id_hmac));
+    enforce_rate_limit(&state, &key, 10, 900).await?;
+    let row = sqlx::query(
+        "SELECT a.id::text AS account_id, a.recovery_key_hash FROM account_identifiers i \
+         JOIN accounts a ON a.id = i.account_id \
+         WHERE i.identifier_hmac = $1 AND a.deleted_at IS NULL",
+    )
+    .bind(id_hmac.as_slice())
+    .fetch_optional(state.postgres().pool())
+    .await?;
+    let Some(row) = row else {
+        return Err(ApiError::Unauthorized);
+    };
+    let stored: Option<String> = row.try_get("recovery_key_hash")?;
+    let Some(stored) = stored else {
+        return Err(ApiError::Unauthorized);
+    };
+    if !AuthConfig::verify_registration_lock(request.verifier.expose(), &stored) {
+        return Err(ApiError::Unauthorized);
+    }
+    let token = AuthConfig::new_token("rt")?;
+    let token_hash = AuthConfig::hash_token(&token);
+    let now = i64::try_from(state.clock().now_unix()).unwrap_or(i64::MAX);
+    sqlx::query(
+        "INSERT INTO registration_tokens \
+         (token_hash, identifier_hmac, alert_email, expires_at, created_at) \
+         VALUES ($1, $2, NULL, to_timestamp($3::double precision) + make_interval(mins => $4), \
+                 to_timestamp($3::double precision))",
+    )
+    .bind(token_hash.as_slice())
+    .bind(id_hmac.as_slice())
+    .bind(now as f64)
+    .bind(REGISTRATION_TOKEN_TTL_MINUTES as i32)
+    .execute(state.postgres().pool())
+    .await?;
+    crate::lifecycle::remember_network_context(&state, &id_hmac, ip).await?;
+    Ok(Json(VerifyOtpResponse {
+        registration_token: SecretString::new(token),
+        expires_in: REGISTRATION_TOKEN_TTL_MINUTES * 60,
+    }))
 }
 
 /// `PUT /v1/keys/{device_id}`: verifies a key bundle with `sg-crypto` before

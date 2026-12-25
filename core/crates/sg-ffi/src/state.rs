@@ -6,7 +6,7 @@ use sg_crypto::identity::{IdentityKeys, OneTimePreKey, PqSignedPreKey, SignedPre
 use sg_crypto::mlkem::MlKem768DecapsulationKey;
 use sg_crypto::prekeys::{OPK_TARGET_COUNT, PreKeyRotation};
 use sg_crypto::ratchet::RatchetState;
-use sg_crypto::recovery::{backup_key_from_phrase, backup_phrase_generate};
+use sg_crypto::recovery::{backup_key_from_phrase, backup_phrase_generate, backup_wordlist};
 use sg_crypto::safety::{safety_number, safety_party_from_qr};
 use sg_crypto::secret::SecretKey;
 use sg_crypto::vault::vault_pin_key;
@@ -413,6 +413,11 @@ pub fn safety_number_from_qr(local_party: &[u8], remote_party: &[u8]) -> SgResul
 /// Returns [`SgError::RandomnessUnavailable`] or [`SgError::InvalidParameters`].
 pub fn recovery_phrase_generate() -> SgResult<Zeroizing<String>> {
     backup_phrase_generate()
+}
+
+/// Returns the English BIP-39 word list as space-separated words.
+pub fn recovery_wordlist() -> String {
+    backup_wordlist().join(" ")
 }
 
 /// Derives the 32-byte backup key from a UTF-8 recovery phrase.

@@ -48,4 +48,9 @@ tasks.named("preBuild") {
 dependencies {
     // Android SMS Retriever API for one-time-code auto-fill without SMS permission (SG:ACC-01).
     implementation("com.google.android.gms:play-services-auth-api-phone:18.3.1")
+    // Credential Manager for passkeys and cross-platform security keys (SG:ACC-07, SG:ACC-20).
+    implementation("androidx.credentials:credentials:1.6.0")
+    implementation("androidx.credentials:credentials-play-services-auth:1.6.0")
+    // Google Code Scanner for Recovery Kit QR scanning without camera permission (SG:ACC-13).
+    implementation("com.google.android.gms:play-services-code-scanner:16.1.0")
 }

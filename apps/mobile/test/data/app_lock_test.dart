@@ -43,9 +43,9 @@ List<String> _csvRow(String line) {
 }
 
 List<String> _settingsRow(String id) {
-  final line = File(
-    '../../docs/spec-data/settings.csv',
-  ).readAsLinesSync().firstWhere((line) => line.startsWith('$id,'));
+  final line = File('../../docs/spec-data/settings.csv')
+      .readAsLinesSync()
+      .firstWhere((line) => line.startsWith('$id,'));
   return _csvRow(line);
 }
 
@@ -85,14 +85,8 @@ void main() {
     expect(SgAppLockModeWire.fromWire(null), SgAppLockMode.off);
     expect(SgAppLockModeWire.fromWire(''), SgAppLockMode.off);
     expect(SgAppLockModeWire.fromWire('pin'), SgAppLockMode.pin);
-    expect(
-      SgAppLockModeWire.fromWire('biometrics'),
-      SgAppLockMode.biometrics,
-    );
-    expect(
-      () => SgAppLockModeWire.fromWire('voice'),
-      throwsFormatException,
-    );
+    expect(SgAppLockModeWire.fromWire('biometrics'), SgAppLockMode.biometrics);
+    expect(() => SgAppLockModeWire.fromWire('voice'), throwsFormatException);
     expect(SgLockAfterWire.fromWire(null), SgLockAfter.oneMinute);
     expect(SgLockAfterWire.fromWire('immediately'), SgLockAfter.immediately);
     expect(SgLockAfterWire.fromWire('30m'), SgLockAfter.thirtyMinutes);
@@ -103,39 +97,59 @@ void main() {
     expect(sgIsValidAppLockPin('48291a'), isFalse);
   });
 
-  test('attempt delays start at the fifth wrong PIN and cap at five minutes', () {
-    expect(sgAppLockDelaySeconds(0), 0);
-    expect(sgAppLockDelaySeconds(4), 0);
-    expect(sgAppLockDelaySeconds(5), 30);
-    expect(sgAppLockDelaySeconds(6), 60);
-    expect(sgAppLockDelaySeconds(7), 120);
-    expect(sgAppLockDelaySeconds(8), 240);
-    expect(sgAppLockDelaySeconds(9), 300);
-    expect(sgAppLockDelaySeconds(20), 300);
-  });
+  test(
+    'attempt delays start at the fifth wrong PIN and cap at five minutes',
+    () {
+      expect(sgAppLockDelaySeconds(0), 0);
+      expect(sgAppLockDelaySeconds(4), 0);
+      expect(sgAppLockDelaySeconds(5), 30);
+      expect(sgAppLockDelaySeconds(6), 60);
+      expect(sgAppLockDelaySeconds(7), 120);
+      expect(sgAppLockDelaySeconds(8), 240);
+      expect(sgAppLockDelaySeconds(9), 300);
+      expect(sgAppLockDelaySeconds(20), 300);
+    },
+  );
 
-  test('Argon2id PIN verifier runs through the Rust core and binds PIN and salt', () async {
-    final salt = Uint8List.fromList(List<int>.generate(16, (i) => i + 1));
-    final otherSalt = Uint8List.fromList(List<int>.generate(16, (i) => i + 2));
-    final pin = Uint8List.fromList(utf8.encode('482913'));
-    final otherPin = Uint8List.fromList(utf8.encode('482914'));
-    final first = await sgDefaultAppLockPinDeriver(pin, sgAppLockKdfBlob(salt));
-    final again = await sgDefaultAppLockPinDeriver(pin, sgAppLockKdfBlob(salt));
-    final wrongPin = await sgDefaultAppLockPinDeriver(
-      otherPin,
-      sgAppLockKdfBlob(salt),
-    );
-    final wrongSalt = await sgDefaultAppLockPinDeriver(
-      pin,
-      sgAppLockKdfBlob(otherSalt),
-    );
-    expect(first.length, 32);
-    expect(again, equals(first));
-    expect(wrongPin, isNot(equals(first)));
-    expect(wrongSalt, isNot(equals(first)));
-    expect(sgAppLockKdfBlob(salt).length, 37);
-    expect(sgAppLockKdfBlob(salt).sublist(0, 5), <int>[0x53, 0x47, 0x56, 0x4b, 1]);
-  });
+  test(
+    'Argon2id PIN verifier runs through the Rust core and binds PIN and salt',
+    () async {
+      final salt = Uint8List.fromList(List<int>.generate(16, (i) => i + 1));
+      final otherSalt = Uint8List.fromList(
+        List<int>.generate(16, (i) => i + 2),
+      );
+      final pin = Uint8List.fromList(utf8.encode('482913'));
+      final otherPin = Uint8List.fromList(utf8.encode('482914'));
+      final first = await sgDefaultAppLockPinDeriver(
+        pin,
+        sgAppLockKdfBlob(salt),
+      );
+      final again = await sgDefaultAppLockPinDeriver(
+        pin,
+        sgAppLockKdfBlob(salt),
+      );
+      final wrongPin = await sgDefaultAppLockPinDeriver(
+        otherPin,
+        sgAppLockKdfBlob(salt),
+      );
+      final wrongSalt = await sgDefaultAppLockPinDeriver(
+        pin,
+        sgAppLockKdfBlob(otherSalt),
+      );
+      expect(first.length, 32);
+      expect(again, equals(first));
+      expect(wrongPin, isNot(equals(first)));
+      expect(wrongSalt, isNot(equals(first)));
+      expect(sgAppLockKdfBlob(salt).length, 37);
+      expect(sgAppLockKdfBlob(salt).sublist(0, 5), <int>[
+        0x53,
+        0x47,
+        0x56,
+        0x4b,
+        1,
+      ]);
+    },
+  );
 
   test(
     'lock survives process death and wrong PINs add a persisted delay',
@@ -191,7 +205,10 @@ void main() {
       expect(await revived.unlockWithPin('000000'), isFalse);
       expect(revived.failedAttempts, 5);
       expect(revived.delayRemainingSeconds(), 30);
-      expect(bridge.writes[SgSettingKeys.appLockNextAttemptMs], '${now + 30000}');
+      expect(
+        bridge.writes[SgSettingKeys.appLockNextAttemptMs],
+        '${now + 30000}',
+      );
 
       // During the delay even the correct PIN is refused without derivation.
       final before = derivations;
@@ -305,226 +322,292 @@ void main() {
     expect(platform.lastFallbackLabel, 'Use PIN');
   });
 
-  test('lock-after presets lock on lifecycle and settings hydrate the gate', () async {
-    var now = 5000000;
-    final bridge = RecordingPlatformBridge();
-    await prepareAppLock(
-      bridge,
-      mode: SgAppLockMode.pin,
-      lockAfter: SgLockAfter.immediately,
-    );
-    final immediate = testAppLockController(
-      bridge: bridge,
-      platform: FakeAppLockPlatform(),
-      initialMode: SgAppLockMode.pin,
-      initialLockAfter: SgLockAfter.immediately,
-      clockMs: () => now,
-    );
-    await immediate.start();
-    expect(await immediate.unlockWithPin('482913'), isTrue);
-    immediate.handleLifecycle(AppLifecycleState.paused);
-    expect(immediate.locked, isTrue);
+  test(
+    'lock-after presets lock on lifecycle and settings hydrate the gate',
+    () async {
+      var now = 5000000;
+      final bridge = RecordingPlatformBridge();
+      await prepareAppLock(
+        bridge,
+        mode: SgAppLockMode.pin,
+        lockAfter: SgLockAfter.immediately,
+      );
+      final immediate = testAppLockController(
+        bridge: bridge,
+        platform: FakeAppLockPlatform(),
+        initialMode: SgAppLockMode.pin,
+        initialLockAfter: SgLockAfter.immediately,
+        clockMs: () => now,
+      );
+      await immediate.start();
+      expect(await immediate.unlockWithPin('482913'), isTrue);
+      immediate.handleLifecycle(AppLifecycleState.paused);
+      expect(immediate.locked, isTrue);
 
-    final minuteBridge = RecordingPlatformBridge();
-    await prepareAppLock(
-      minuteBridge,
-      mode: SgAppLockMode.pin,
-      lockAfter: SgLockAfter.oneMinute,
-    );
-    final minute = testAppLockController(
-      bridge: minuteBridge,
-      platform: FakeAppLockPlatform(),
-      initialMode: SgAppLockMode.pin,
-      initialLockAfter: SgLockAfter.oneMinute,
-      clockMs: () => now,
-    );
-    await minute.start();
-    expect(await minute.unlockWithPin('482913'), isTrue);
-    minute.handleLifecycle(AppLifecycleState.paused);
-    now += 59000;
-    minute.handleLifecycle(AppLifecycleState.resumed);
-    expect(minute.locked, isFalse);
-    minute.handleLifecycle(AppLifecycleState.paused);
-    now += 60000;
-    minute.handleLifecycle(AppLifecycleState.resumed);
-    expect(minute.locked, isTrue);
+      final minuteBridge = RecordingPlatformBridge();
+      await prepareAppLock(
+        minuteBridge,
+        mode: SgAppLockMode.pin,
+        lockAfter: SgLockAfter.oneMinute,
+      );
+      final minute = testAppLockController(
+        bridge: minuteBridge,
+        platform: FakeAppLockPlatform(),
+        initialMode: SgAppLockMode.pin,
+        initialLockAfter: SgLockAfter.oneMinute,
+        clockMs: () => now,
+      );
+      await minute.start();
+      expect(await minute.unlockWithPin('482913'), isTrue);
+      minute.handleLifecycle(AppLifecycleState.paused);
+      now += 59000;
+      minute.handleLifecycle(AppLifecycleState.resumed);
+      expect(minute.locked, isFalse);
+      minute.handleLifecycle(AppLifecycleState.paused);
+      now += 60000;
+      minute.handleLifecycle(AppLifecycleState.resumed);
+      expect(minute.locked, isTrue);
 
-    final late = testAppLockController(
-      bridge: minuteBridge,
-      platform: FakeAppLockPlatform(),
-      initialMode: SgAppLockMode.off,
-      clockMs: () => now,
-    );
-    expect(late.locked, isFalse);
-    late.syncSettings(
-      mode: SgAppLockMode.pin,
-      lockAfter: SgLockAfter.oneMinute,
-    );
-    expect(late.locked, isTrue);
-    await late.ready;
-    expect(await late.unlockWithPin('482913'), isTrue);
-    late.syncSettings(mode: SgAppLockMode.off, lockAfter: SgLockAfter.oneMinute);
-    expect(late.locked, isFalse);
-  });
+      final late = testAppLockController(
+        bridge: minuteBridge,
+        platform: FakeAppLockPlatform(),
+        initialMode: SgAppLockMode.off,
+        clockMs: () => now,
+      );
+      expect(late.locked, isFalse);
+      late.syncSettings(
+        mode: SgAppLockMode.pin,
+        lockAfter: SgLockAfter.oneMinute,
+      );
+      expect(late.locked, isTrue);
+      await late.ready;
+      expect(await late.unlockWithPin('482913'), isTrue);
+      late.syncSettings(
+        mode: SgAppLockMode.off,
+        lockAfter: SgLockAfter.oneMinute,
+      );
+      expect(late.locked, isFalse);
+    },
+  );
 
-  test('STC-03 metadata, reminder and local store match the specification', () async {
-    final stc03 = _settingsRow('STC-03');
-    expect(stc03[0], SgRegistrationLockSetting.id);
-    expect(stc03[1], SgRegistrationLockSetting.groupLetter);
-    expect(stc03[3], SgRegistrationLockSetting.settingText);
-    expect(stc03[4], SgRegistrationLockSetting.optionsText);
-    expect(stc03[5], SgRegistrationLockSetting.defaultValueText);
-    expect(stc03[6], SgRegistrationLockSetting.scope);
-    expect(stc03[7], SgRegistrationLockSetting.featureId);
+  test(
+    'STC-03 metadata, reminder and local store match the specification',
+    () async {
+      final stc03 = _settingsRow('STC-03');
+      expect(stc03[0], SgRegistrationLockSetting.id);
+      expect(stc03[1], SgRegistrationLockSetting.groupLetter);
+      expect(stc03[3], SgRegistrationLockSetting.settingText);
+      expect(stc03[4], SgRegistrationLockSetting.optionsText);
+      expect(stc03[5], SgRegistrationLockSetting.defaultValueText);
+      expect(stc03[6], SgRegistrationLockSetting.scope);
+      expect(stc03[7], SgRegistrationLockSetting.featureId);
 
-    expect(sgIsValidRegistrationLockPin('482913'), isTrue);
-    expect(sgIsValidRegistrationLockPin('4829'), isFalse);
-    const day = 24 * 60 * 60 * 1000;
-    const now = 100 * day;
-    expect(
-      sgRegistrationLockReminderDue(
-        enabled: false,
-        lastConfirmedAtMs: null,
-        nowMs: now,
-      ),
-      isFalse,
-    );
-    expect(
-      sgRegistrationLockReminderDue(
-        enabled: true,
-        lastConfirmedAtMs: null,
-        nowMs: now,
-      ),
-      isTrue,
-    );
-    expect(
-      sgRegistrationLockReminderDue(
-        enabled: true,
-        lastConfirmedAtMs: now - 13 * day,
-        nowMs: now,
-      ),
-      isFalse,
-    );
-    expect(
-      sgRegistrationLockReminderDue(
-        enabled: true,
-        lastConfirmedAtMs: now - 14 * day,
-        nowMs: now,
-      ),
-      isTrue,
-    );
-
-    final bridge = RecordingPlatformBridge();
-    final store = BridgeSgRegistrationLockStore(bridge);
-    expect((await store.load()).enabled, isFalse);
-    await store.save(
-      const SgRegistrationLockState(enabled: true, lastConfirmedAtMs: 777),
-    );
-    final loaded = await store.load();
-    expect(loaded.enabled, isTrue);
-    expect(loaded.lastConfirmedAtMs, 777);
-    expect(bridge.writes[SgSettingKeys.regLockEnabled], 'true');
-    expect(bridge.writes[SgSettingKeys.regLockLastConfirmedMs], '777');
-    await store.save(const SgRegistrationLockState.off());
-    expect((await store.load()).enabled, isFalse);
-    expect((await store.load()).lastConfirmedAtMs, isNull);
-  });
-
-  test('registration lock client calls the real gateway paths and maps errors', () async {
-    final methods = <String>[];
-    final paths = <String>[];
-    final auths = <String?>[];
-    final bodies = <String>[];
-    var page = 'normal';
-    final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
-    addTearDown(server.close);
-    unawaited(
-      server.forEach((request) async {
-        methods.add(request.method);
-        paths.add(request.uri.path);
-        auths.add(request.headers.value(HttpHeaders.authorizationHeader));
-        final body = await utf8.decoder.bind(request).join();
-        bodies.add(body);
-        final response = request.response;
-        if (page == 'normal') {
-          response.statusCode = HttpStatus.noContent;
-        } else if (page == 'rate_limited') {
-          response.statusCode = HttpStatus.tooManyRequests;
-          response.headers.set(HttpHeaders.retryAfterHeader, '60');
-          response.write(jsonEncode(<String, String>{'error': 'rate_limited'}));
-        } else if (page == 'weak') {
-          response.statusCode = HttpStatus.badRequest;
-          response.write(
-            jsonEncode(<String, String>{'error': 'weak_registration_lock'}),
-          );
-        } else {
-          response.statusCode = HttpStatus.unauthorized;
-          response.write(jsonEncode(<String, String>{'error': 'unauthorized'}));
-        }
-        await response.close();
-      }),
-    );
-    final api = SgGatewayRegistrationLockApi(
-      baseUri: Uri.parse('http://127.0.0.1:${server.port}'),
-    );
-    addTearDown(api.close);
-
-    await api.setPin(accessToken: 'at_token', pin: '482913');
-    await api.removePin(accessToken: 'at_token');
-    expect(methods, <String>['PUT', 'DELETE']);
-    expect(paths, <String>[
-      '/v1/accounts/registration-lock',
-      '/v1/accounts/registration-lock',
-    ]);
-    expect(auths, <String?>['Bearer at_token', 'Bearer at_token']);
-    expect(jsonDecode(bodies.first), <String, Object?>{'secret': '482913'});
-    expect(bodies.last, isEmpty);
-
-    page = 'rate_limited';
-    await expectLater(
-      api.setPin(accessToken: 'at_token', pin: '482913'),
-      throwsA(
-        isA<SgRegistrationLockException>()
-            .having(
-              (error) => error.kind,
-              'kind',
-              SgRegistrationLockErrorKind.rateLimited,
-            )
-            .having((error) => error.retryAfterSeconds, 'retry', 60),
-      ),
-    );
-    page = 'weak';
-    await expectLater(
-      api.setPin(accessToken: 'at_token', pin: '123456'),
-      throwsA(
-        isA<SgRegistrationLockException>().having(
-          (error) => error.kind,
-          'kind',
-          SgRegistrationLockErrorKind.invalidPin,
+      expect(sgIsValidRegistrationLockPin('482913'), isTrue);
+      expect(sgIsValidRegistrationLockPin('4829'), isFalse);
+      const day = 24 * 60 * 60 * 1000;
+      const now = 100 * day;
+      expect(
+        sgRegistrationLockReminderDue(
+          enabled: false,
+          lastConfirmedAtMs: null,
+          nowMs: now,
         ),
-      ),
-    );
-    page = 'unauthorized';
-    await expectLater(
-      api.removePin(accessToken: 'at_bad'),
-      throwsA(
-        isA<SgRegistrationLockException>().having(
-          (error) => error.kind,
-          'kind',
-          SgRegistrationLockErrorKind.permissionDenied,
+        isFalse,
+      );
+      expect(
+        sgRegistrationLockReminderDue(
+          enabled: true,
+          lastConfirmedAtMs: null,
+          nowMs: now,
         ),
-      ),
-    );
-    await server.close(force: true);
-    await expectLater(
-      api.setPin(accessToken: 'at_token', pin: '482913'),
-      throwsA(
-        isA<SgRegistrationLockException>().having(
-          (error) => error.kind,
-          'kind',
-          SgRegistrationLockErrorKind.offline,
+        isTrue,
+      );
+      expect(
+        sgRegistrationLockReminderDue(
+          enabled: true,
+          lastConfirmedAtMs: now - 13 * day,
+          nowMs: now,
         ),
-      ),
-    );
-  });
+        isFalse,
+      );
+      expect(
+        sgRegistrationLockReminderDue(
+          enabled: true,
+          lastConfirmedAtMs: now - 14 * day,
+          nowMs: now,
+        ),
+        isTrue,
+      );
+
+      final bridge = RecordingPlatformBridge();
+      final store = BridgeSgRegistrationLockStore(bridge);
+      expect((await store.load()).enabled, isFalse);
+      await store.save(
+        const SgRegistrationLockState(enabled: true, lastConfirmedAtMs: 777),
+      );
+      final loaded = await store.load();
+      expect(loaded.enabled, isTrue);
+      expect(loaded.lastConfirmedAtMs, 777);
+      expect(bridge.writes[SgSettingKeys.regLockEnabled], 'true');
+      expect(bridge.writes[SgSettingKeys.regLockLastConfirmedMs], '777');
+      await store.save(const SgRegistrationLockState.off());
+      expect((await store.load()).enabled, isFalse);
+      expect((await store.load()).lastConfirmedAtMs, isNull);
+    },
+  );
+
+  test(
+    'registration lock client calls the real gateway paths and maps errors',
+    () async {
+      final methods = <String>[];
+      final paths = <String>[];
+      final auths = <String?>[];
+      final bodies = <String>[];
+      var page = 'normal';
+      final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+      addTearDown(server.close);
+      unawaited(
+        server.forEach((request) async {
+          methods.add(request.method);
+          paths.add(request.uri.path);
+          auths.add(request.headers.value(HttpHeaders.authorizationHeader));
+          final body = await utf8.decoder.bind(request).join();
+          bodies.add(body);
+          final response = request.response;
+          if (page == 'normal' && request.method == 'GET') {
+            response.statusCode = HttpStatus.ok;
+            response.write(jsonEncode(<String, bool>{'enabled': true}));
+          } else if (page == 'normal') {
+            response.statusCode = HttpStatus.noContent;
+          } else if (page == 'rate_limited') {
+            response.statusCode = HttpStatus.tooManyRequests;
+            response.headers.set(HttpHeaders.retryAfterHeader, '60');
+            response.write(
+              jsonEncode(<String, String>{'error': 'rate_limited'}),
+            );
+          } else if (page == 'weak') {
+            response.statusCode = HttpStatus.badRequest;
+            response.write(
+              jsonEncode(<String, String>{'error': 'weak_registration_lock'}),
+            );
+          } else if (page == 'current_required') {
+            response.statusCode = HttpStatus.badRequest;
+            response.write(
+              jsonEncode(<String, String>{
+                'error': 'registration_lock_current_required',
+              }),
+            );
+          } else if (page == 'invalid_current') {
+            response.statusCode = HttpStatus.badRequest;
+            response.write(
+              jsonEncode(<String, String>{
+                'error': 'invalid_registration_lock_current',
+              }),
+            );
+          } else {
+            response.statusCode = HttpStatus.unauthorized;
+            response.write(
+              jsonEncode(<String, String>{'error': 'unauthorized'}),
+            );
+          }
+          await response.close();
+        }),
+      );
+      final api = SgGatewayRegistrationLockApi(
+        baseUri: Uri.parse('http://127.0.0.1:${server.port}'),
+      );
+      addTearDown(api.close);
+
+      expect(await api.getStatus(accessToken: 'at_token'), isTrue);
+      await api.setPin(
+        accessToken: 'at_token',
+        pin: '482913',
+        currentPin: '111111',
+      );
+      await api.removePin(accessToken: 'at_token', currentPin: '482913');
+      expect(methods, <String>['GET', 'PUT', 'DELETE']);
+      expect(paths, everyElement('/v1/accounts/registration-lock'));
+      expect(auths, <String?>[
+        'Bearer at_token',
+        'Bearer at_token',
+        'Bearer at_token',
+      ]);
+      expect(jsonDecode(bodies[1]), <String, Object?>{
+        'secret': '482913',
+        'current_secret': '111111',
+      });
+      expect(jsonDecode(bodies.last), <String, Object?>{
+        'current_secret': '482913',
+      });
+
+      page = 'rate_limited';
+      await expectLater(
+        api.setPin(accessToken: 'at_token', pin: '482913'),
+        throwsA(
+          isA<SgRegistrationLockException>()
+              .having(
+                (error) => error.kind,
+                'kind',
+                SgRegistrationLockErrorKind.rateLimited,
+              )
+              .having((error) => error.retryAfterSeconds, 'retry', 60),
+        ),
+      );
+      page = 'weak';
+      await expectLater(
+        api.setPin(accessToken: 'at_token', pin: '123456'),
+        throwsA(
+          isA<SgRegistrationLockException>().having(
+            (error) => error.kind,
+            'kind',
+            SgRegistrationLockErrorKind.invalidPin,
+          ),
+        ),
+      );
+      page = 'current_required';
+      await expectLater(
+        api.setPin(accessToken: 'at_token', pin: '482913'),
+        throwsA(
+          isA<SgRegistrationLockException>().having(
+            (error) => error.kind,
+            'kind',
+            SgRegistrationLockErrorKind.currentPinRequired,
+          ),
+        ),
+      );
+      page = 'invalid_current';
+      await expectLater(
+        api.removePin(accessToken: 'at_token', currentPin: '000000'),
+        throwsA(
+          isA<SgRegistrationLockException>().having(
+            (error) => error.kind,
+            'kind',
+            SgRegistrationLockErrorKind.invalidCurrentPin,
+          ),
+        ),
+      );
+      page = 'unauthorized';
+      await expectLater(
+        api.removePin(accessToken: 'at_bad', currentPin: '482913'),
+        throwsA(
+          isA<SgRegistrationLockException>().having(
+            (error) => error.kind,
+            'kind',
+            SgRegistrationLockErrorKind.permissionDenied,
+          ),
+        ),
+      );
+      await server.close(force: true);
+      await expectLater(
+        api.setPin(accessToken: 'at_token', pin: '482913'),
+        throwsA(
+          isA<SgRegistrationLockException>().having(
+            (error) => error.kind,
+            'kind',
+            SgRegistrationLockErrorKind.offline,
+          ),
+        ),
+      );
+    },
+  );
 }

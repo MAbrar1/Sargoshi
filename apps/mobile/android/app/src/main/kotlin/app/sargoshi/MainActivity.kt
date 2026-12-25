@@ -12,6 +12,9 @@
 // SG:STC-01 — stores the App lock mode in private SharedPreferences.
 // SG:STC-02 — stores the Lock after preset in private SharedPreferences.
 // SG:ACC-09 — stores registration lock status metadata in private SharedPreferences.
+// SG:ACC-13 — Recovery Kit QR scan and recovery metadata keys.
+// SG:ACC-07 — passkeys and security keys through Credential Manager.
+// SG:ACC-20 — cross-platform security keys and passkey metadata keys.
 package app.sargoshi
 
 import android.Manifest
@@ -63,6 +66,23 @@ import com.google.android.gms.auth.api.phone.SmsRetriever
 import com.google.android.gms.auth.api.phone.SmsRetrieverClient
 import com.google.android.gms.common.api.CommonStatusCodes
 import com.google.android.gms.common.api.Status
+import androidx.credentials.CreateCredentialResponse
+import androidx.credentials.CreatePublicKeyCredentialRequest
+import androidx.credentials.CreatePublicKeyCredentialResponse
+import androidx.credentials.CredentialManager
+import androidx.credentials.CredentialManagerCallback
+import androidx.credentials.GetCredentialRequest
+import androidx.credentials.GetCredentialResponse
+import androidx.credentials.GetPublicKeyCredentialOption
+import androidx.credentials.PublicKeyCredential
+import androidx.credentials.exceptions.CreateCredentialException
+import androidx.credentials.exceptions.GetCredentialException
+import com.google.mlkit.vision.barcode.common.Barcode
+import com.google.mlkit.vision.codescanner.GmsBarcodeScannerOptions
+import com.google.mlkit.vision.codescanner.GmsBarcodeScanning
+import org.json.JSONArray
+import org.json.JSONObject
+import java.util.concurrent.Executor
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
@@ -77,6 +97,8 @@ class MainActivity : FlutterActivity() {
         "lite_ui_mode", "tier_override", "app_language", "number_style", "database_check_mode",
         "app_lock_mode", "lock_after", "app_lock_credential", "app_lock_failed_attempts",
         "app_lock_next_attempt_ms", "reg_lock_enabled", "reg_lock_last_confirmed_ms",
+        "recovery_kit_saved_at_ms", "recovery_quiz_passed_at_ms", "recovery_signin_allowed",
+        "passkey_credentials",
     )
     private val allowedLiteModes = setOf("auto", "on", "off")
     private val allowedTiers = setOf("", "t1", "t2", "t3")
@@ -178,6 +200,19 @@ class MainActivity : FlutterActivity() {
                         call.argument<String>("title"),
                         result,
                     )
+                    "isPasskeyAvailable" -> result.success(Build.VERSION.SDK_INT >= Build.VERSION_CODES.O)
+                    "createPasskey" -> createPasskey(
+                        call.argument<String>("name") ?: "Passkey",
+                        call.argument<Boolean>("securityKey") ?: false,
+                        call.argument<String>("userId") ?: "local",
+                        result,
+                    )
+                    "getPasskeyAssertion" -> getPasskeyAssertion(
+                        call.argument<String>("credentialId") ?: "",
+                        call.argument<Boolean>("securityKey") ?: false,
+                        result,
+                    )
+                    "scanRecoveryQr" -> scanRecoveryQr(result)
                     "isBiometricAvailable" -> result.success(isBiometricAvailable())
                     "authenticateBiometric" -> authenticateBiometric(
                         call.argument<String>("reason") ?: "Unlock Sargoshi",
@@ -615,6 +650,10 @@ class MainActivity : FlutterActivity() {
         "app_lock_next_attempt_ms" -> timestampPattern.matches(value)
         "reg_lock_enabled" -> value == "true" || value == "false"
         "reg_lock_last_confirmed_ms" -> timestampPattern.matches(value)
+        "recovery_kit_saved_at_ms" -> timestampPattern.matches(value)
+        "recovery_quiz_passed_at_ms" -> timestampPattern.matches(value)
+        "recovery_signin_allowed" -> value == "allow" || value == "disallow"
+        "passkey_credentials" -> value.length <= 65536
         else -> false
     }
 
@@ -670,6 +709,125 @@ class MainActivity : FlutterActivity() {
         val pending = biometricResult
         biometricResult = null
         pending?.success(ok)
+    }
+
+    private fun base64Url(bytes: ByteArray): String =
+        Base64.encodeToString(bytes, Base64.URL_SAFE or Base64.NO_WRAP or Base64.NO_PADDING)
+
+    private fun createPasskey(
+        name: String,
+        securityKey: Boolean,
+        userId: String,
+        result: MethodChannel.Result,
+    ) {
+        try {
+            val challenge = ByteArray(32).also { SecureRandom().nextBytes(it) }
+            val requestJson = JSONObject().apply {
+                put("challenge", base64Url(challenge))
+                put("rp", JSONObject().apply {
+                    put("name", "Sargoshi")
+                    put("id", "sargoshi.app")
+                })
+                put("user", JSONObject().apply {
+                    put("id", base64Url(userId.toByteArray()))
+                    put("name", name)
+                    put("displayName", name)
+                })
+                put("pubKeyCredParams", JSONArray().put(JSONObject().apply {
+                    put("type", "public-key")
+                    put("alg", -7)
+                }))
+                put("timeout", 60000)
+                put("attestation", "none")
+                if (securityKey) {
+                    put("authenticatorSelection", JSONObject().apply {
+                        put("authenticatorAttachment", "cross-platform")
+                        put("residentKey", "discouraged")
+                        put("userVerification", "discouraged")
+                    })
+                }
+            }.toString()
+            val manager = CredentialManager.create(this)
+            val request = CreatePublicKeyCredentialRequest(requestJson)
+            manager.createCredentialAsync(
+                this,
+                request,
+                null,
+                Executor { it.run() },
+                object : CredentialManagerCallback<CreateCredentialResponse, CreateCredentialException> {
+                    override fun onResult(response: CreateCredentialResponse) {
+                        val json = (response as? CreatePublicKeyCredentialResponse)?.registrationResponseJson
+                        val id = if (json != null) JSONObject(json).optString("id") else ""
+                        runOnUiThread { result.success(id.ifEmpty { null }) }
+                    }
+
+                    override fun onError(error: CreateCredentialException) {
+                        runOnUiThread { result.error("passkey_failed", error.message ?: "Passkey creation failed", null) }
+                    }
+                },
+            )
+        } catch (error: Exception) {
+            result.error("passkey_failed", error.message ?: "Passkey creation failed", null)
+        }
+    }
+
+    private fun getPasskeyAssertion(
+        credentialId: String,
+        securityKey: Boolean,
+        result: MethodChannel.Result,
+    ) {
+        try {
+            val challenge = ByteArray(32).also { SecureRandom().nextBytes(it) }
+            val requestJson = JSONObject().apply {
+                put("challenge", base64Url(challenge))
+                put("rpId", "sargoshi.app")
+                put("timeout", 60000)
+                put("userVerification", if (securityKey) "discouraged" else "preferred")
+                if (credentialId.isNotEmpty()) {
+                    put("allowCredentials", JSONArray().put(JSONObject().apply {
+                        put("type", "public-key")
+                        put("id", credentialId)
+                    }))
+                }
+            }.toString()
+            val manager = CredentialManager.create(this)
+            val request = GetCredentialRequest(listOf(GetPublicKeyCredentialOption(requestJson)))
+            manager.getCredentialAsync(
+                this,
+                request,
+                null,
+                Executor { it.run() },
+                object : CredentialManagerCallback<GetCredentialResponse, GetCredentialException> {
+                    override fun onResult(response: GetCredentialResponse) {
+                        val json = (response.credential as? PublicKeyCredential)?.authenticationResponseJson
+                        runOnUiThread { result.success(json?.ifEmpty { null }) }
+                    }
+
+                    override fun onError(error: GetCredentialException) {
+                        runOnUiThread { result.error("passkey_failed", error.message ?: "Passkey assertion failed", null) }
+                    }
+                },
+            )
+        } catch (error: Exception) {
+            result.error("passkey_failed", error.message ?: "Passkey assertion failed", null)
+        }
+    }
+
+    private fun scanRecoveryQr(result: MethodChannel.Result) {
+        try {
+            val options = GmsBarcodeScannerOptions.Builder()
+                .setBarcodeFormats(Barcode.FORMAT_QR_CODE)
+                .enableAutoZoom()
+                .build()
+            GmsBarcodeScanning.getClient(this, options).startScan()
+                .addOnSuccessListener { barcode -> result.success(barcode.rawValue) }
+                .addOnCanceledListener { result.success(null) }
+                .addOnFailureListener { error ->
+                    result.error("scan_failed", error.message ?: "QR scan failed", null)
+                }
+        } catch (error: Exception) {
+            result.error("scan_failed", error.message ?: "QR scan failed", null)
+        }
     }
 
     private fun readDeviceFacts(): Map<String, Any> {

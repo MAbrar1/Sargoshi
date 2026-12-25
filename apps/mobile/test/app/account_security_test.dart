@@ -1,0 +1,583 @@
+// @summary Widget tests for the P06-S04 account security screens: recovery key kit and quiz, recovery-key sign-in, passkeys and security keys, RTL and text scaling.
+// SG:ACC-13 SG:ACC-20 SG:ACC-07 SG:STC-04 SG:STC-05 SG:STC-14 SG:SCR-008 SG:SCR-018
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:sargoshi/data/sg_account_security.dart';
+import 'package:sargoshi/features/security/presentation/passkey_screen.dart';
+import 'package:sargoshi/features/security/presentation/recovery_key_screen.dart';
+import 'package:sargoshi/features/security/presentation/recovery_signin_screen.dart';
+
+import '../support/sg_account_security_test_support.dart';
+import '../support/sg_profile_test_support.dart';
+
+Finder _field(String key) => find.descendant(
+  of: find.byKey(Key(key)),
+  matching: find.byType(EditableText),
+);
+
+String _fieldText(WidgetTester tester, String key) =>
+    tester.widget<EditableText>(_field(key)).controller.text;
+
+Future<void> _enter(WidgetTester tester, String key, String text) async {
+  await tester.tap(_field(key));
+  await tester.pump();
+  tester.testTextInput.enterText(text);
+  await tester.pump();
+}
+
+void _bigView(WidgetTester tester) {
+  tester.view.physicalSize = const Size(800, 3200);
+  tester.view.devicePixelRatio = 1.0;
+  addTearDown(tester.view.reset);
+}
+
+Future<void> _settle(WidgetTester tester) async {
+  await tester.pump();
+  await tester.pump(const Duration(milliseconds: 50));
+  await tester.pumpAndSettle();
+}
+
+void main() {
+  testWidgets('SCR-008 recovery kit shows 24 words, QR, saves and prints', (
+    tester,
+  ) async {
+    _bigView(tester);
+    final store = FakeAccountSecurityStore();
+    final api = FakeRecoverySignInApi();
+    final platform = FakeIdentityPlatform();
+    final service = FakeRecoveryKeyService();
+    await tester.pumpWidget(
+      sgSecurityTestApp(
+        home: SgRecoveryKeyScreen(
+          nowMs: () => 1700000000000,
+          captureKit: (_) async => Uint8List.fromList(<int>[1, 2, 3]),
+        ),
+        overrides: sgSecurityOverrides(
+          store: store,
+          service: service,
+          api: api,
+          identityPlatform: platform,
+        ),
+      ),
+    );
+    await _settle(tester);
+    expect(find.byKey(const Key('sg-recovery-warning')), findsOneWidget);
+    expect(find.byKey(const Key('sg-recovery-qr')), findsOneWidget);
+    expect(find.byKey(const Key('sg-recovery-word-23')), findsOneWidget);
+    expect(find.textContaining('abandon'), findsWidgets);
+
+    await tester.tap(find.byKey(const Key('sg-recovery-save')));
+    await tester.pump();
+    await _settle(tester);
+    expect(api.registeredTokens, <String>[testIdentity().accessToken]);
+    expect(api.registeredVerifiers, <String>[
+      'verifier-${testKitWords.join(' ').length}',
+    ]);
+    expect(platform.savedFilenames, <String>['sargoshi-recovery-kit.png']);
+    expect(store.recovery.kitSavedAtMs, 1700000000000);
+    expect(find.byKey(const Key('sg-recovery-notice')), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('sg-recovery-print')));
+    await _settle(tester);
+    expect(platform.printedTitles, <String>['Recovery Kit']);
+  });
+
+  testWidgets('SCR-008 recovery quiz rejects wrong words and records pass', (
+    tester,
+  ) async {
+    _bigView(tester);
+    final store = FakeAccountSecurityStore();
+    await tester.pumpWidget(
+      sgSecurityTestApp(
+        home: SgRecoveryKeyScreen(
+          nowMs: () => 1700000000001,
+          quizIndices: const <int>[0, 1, 23],
+        ),
+        overrides: sgSecurityOverrides(store: store),
+      ),
+    );
+    await _settle(tester);
+    await tester.tap(find.byKey(const Key('sg-recovery-quiz-start')));
+    await _settle(tester);
+    await _enter(tester, 'sg-recovery-quiz-0', 'zoo');
+    await _enter(tester, 'sg-recovery-quiz-1', 'abandon');
+    await _enter(tester, 'sg-recovery-quiz-2', 'art');
+    await tester.tap(find.byKey(const Key('sg-recovery-quiz-submit')));
+    await _settle(tester);
+    expect(find.byKey(const Key('sg-recovery-quiz-error')), findsOneWidget);
+    expect(store.recovery.quizPassedAtMs, isNull);
+
+    await _enter(tester, 'sg-recovery-quiz-0', 'abandon');
+    await _settle(tester);
+    // ignore: avoid_print
+    print(
+      'DBGQ q0=${_fieldText(tester, 'sg-recovery-quiz-0')} q1=${_fieldText(tester, 'sg-recovery-quiz-1')} q2=${_fieldText(tester, 'sg-recovery-quiz-2')}',
+    );
+    await tester.tap(find.byKey(const Key('sg-recovery-quiz-submit')));
+    await _settle(tester);
+    expect(store.recovery.quizPassedAtMs, 1700000000001);
+    expect(find.byKey(const Key('sg-recovery-quiz-done')), findsOneWidget);
+  });
+
+  testWidgets('STC-05 recovery sign-in allow/disallow persists', (
+    tester,
+  ) async {
+    _bigView(tester);
+    final store = FakeAccountSecurityStore(
+      recovery: const SgRecoveryState(kitSavedAtMs: 1, quizPassedAtMs: 2),
+    );
+    await tester.pumpWidget(
+      sgSecurityTestApp(
+        home: const SgRecoveryKeyScreen(),
+        overrides: sgSecurityOverrides(store: store),
+      ),
+    );
+    await _settle(tester);
+    expect(find.byKey(const Key('sg-recovery-signin-open')), findsOneWidget);
+    await tester.tap(find.byKey(const Key('sg-recovery-signin-disallow')));
+    await _settle(tester);
+    expect(store.recovery.signInAllowed, isFalse);
+    await tester.tap(find.byKey(const Key('sg-recovery-signin-allow')));
+    await _settle(tester);
+    expect(store.recovery.signInAllowed, isTrue);
+
+    // Tap feedback must show within 100 ms (slice test requirement).
+    await tester.pump();
+    final watch = Stopwatch()..start();
+    await tester.tap(find.byKey(const Key('sg-recovery-signin-disallow')));
+    await tester.pump();
+    watch.stop();
+    // ignore: avoid_print
+    print('SG_TAP_RESPONSE_MS recovery-disallow ${watch.elapsedMilliseconds}');
+    expect(watch.elapsedMilliseconds, lessThan(100));
+  });
+
+  testWidgets('SCR-008 recovery shows offline, permission and error states', (
+    tester,
+  ) async {
+    _bigView(tester);
+    final store = FakeAccountSecurityStore();
+    final api = FakeRecoverySignInApi();
+    await tester.pumpWidget(
+      sgSecurityTestApp(
+        home: SgRecoveryKeyScreen(
+          captureKit: (_) async => Uint8List.fromList(<int>[1]),
+        ),
+        overrides: sgSecurityOverrides(store: store, api: api),
+      ),
+    );
+    await _settle(tester);
+    api.registerError = const SgRecoveryAuthException(
+      SgRecoveryAuthErrorKind.offline,
+    );
+    await tester.tap(find.byKey(const Key('sg-recovery-save')));
+    await _settle(tester);
+    expect(find.byKey(const Key('sg-recovery-offline')), findsOneWidget);
+    api.registerError = const SgRecoveryAuthException(
+      SgRecoveryAuthErrorKind.permissionDenied,
+    );
+    await tester.tap(find.byKey(const Key('sg-recovery-save')));
+    await _settle(tester);
+    expect(find.byKey(const Key('sg-recovery-permission')), findsOneWidget);
+    api.registerError = StateError('boom');
+    await tester.tap(find.byKey(const Key('sg-recovery-save')));
+    await _settle(tester);
+    expect(find.byKey(const Key('sg-recovery-error')), findsOneWidget);
+  });
+
+  testWidgets('SCR-008 recovery empty account and load error states', (
+    tester,
+  ) async {
+    _bigView(tester);
+    await tester.pumpWidget(
+      sgSecurityTestApp(
+        home: const SgRecoveryKeyScreen(),
+        overrides: sgSecurityOverrides(accountLoader: () async => null),
+      ),
+    );
+    await _settle(tester);
+    expect(find.byKey(const Key('sg-recovery-state-empty')), findsOneWidget);
+    await tester.pumpWidget(
+      sgSecurityTestApp(
+        home: const SgRecoveryKeyScreen(),
+        overrides: sgSecurityOverrides(
+          store: FakeAccountSecurityStore(loadError: Exception('nope')),
+        ),
+      ),
+    );
+    await _settle(tester);
+    expect(find.byKey(const Key('sg-recovery-state-error')), findsOneWidget);
+  });
+
+  testWidgets(
+    'ACC-13 recovery sign-in validates words, checksum and scans QR',
+    (tester) async {
+      _bigView(tester);
+      final store = FakeAccountSecurityStore();
+      final platform = FakePasskeyPlatform();
+      final api = FakeRecoverySignInApi();
+      final service = FakeRecoveryKeyService();
+      await tester.pumpWidget(
+        sgSecurityTestApp(
+          home: const SgRecoverySignInScreen(),
+          overrides: sgSecurityOverrides(
+            store: store,
+            passkeyPlatform: platform,
+            api: api,
+            service: service,
+          ),
+        ),
+      );
+      await _settle(tester);
+      await _enter(tester, 'sg-rsignin-identifier', 'ali@example.com');
+      await _enter(tester, 'sg-rsignin-phrase', 'ab');
+      await tester.pump();
+      expect(find.byKey(const Key('sg-rsignin-suggestions')), findsOneWidget);
+      await tester.tap(find.byKey(const Key('sg-rsignin-suggestion-0')));
+      await _settle(tester);
+      expect(_fieldText(tester, 'sg-rsignin-phrase'), 'abandon ');
+
+      await _enter(
+        tester,
+        'sg-rsignin-phrase',
+        'notaword ${testKitWords.skip(1).join(' ')}',
+      );
+      await tester.tap(find.byKey(const Key('sg-rsignin-submit')));
+      await _settle(tester);
+      expect(find.byKey(const Key('sg-rsignin-unknown-words')), findsOneWidget);
+      expect(api.identifiers, isEmpty);
+
+      await _enter(
+        tester,
+        'sg-rsignin-phrase',
+        '${testKitWords.take(23).join(' ')} zoo',
+      );
+      await tester.tap(find.byKey(const Key('sg-rsignin-submit')));
+      await _settle(tester);
+      expect(
+        find.text('Checksum looks wrong. Check the words.'),
+        findsOneWidget,
+      );
+      expect(api.identifiers, isEmpty);
+
+      platform.scanResult = 'not-a-kit';
+      await tester.tap(find.byKey(const Key('sg-rsignin-scan')));
+      await _settle(tester);
+      expect(
+        find.text('That QR code is not a Sargoshi Recovery Kit.'),
+        findsOneWidget,
+      );
+
+      platform.scanResult = service.kitQrPayload(testKitWords);
+      await tester.tap(find.byKey(const Key('sg-rsignin-scan')));
+      await _settle(tester);
+      expect(_fieldText(tester, 'sg-rsignin-phrase'), testKitWords.join(' '));
+      expect(platform.scans, 2);
+      await _settle(tester);
+      expect(find.byKey(const Key('sg-rsignin-checksum-ok')), findsOneWidget);
+      await tester.tap(find.byKey(const Key('sg-rsignin-submit')));
+      await _settle(tester);
+      expect(api.identifiers, <String>['ali@example.com']);
+      expect(api.signedVerifiers, hasLength(1));
+      expect(find.byKey(const Key('sg-rsignin-success')), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'ACC-13 recovery sign-in blocked, offline, permission and fallback routes',
+    (tester) async {
+      _bigView(tester);
+      final pushed = <RouteSettings>[];
+      final platform = FakePasskeyPlatform();
+      final api = FakeRecoverySignInApi();
+      final store = FakeAccountSecurityStore(
+        recovery: const SgRecoveryState(signInAllowed: false),
+      );
+      await tester.pumpWidget(
+        sgSecurityTestApp(
+          home: const SgRecoverySignInScreen(),
+          overrides: sgSecurityOverrides(
+            store: store,
+            passkeyPlatform: platform,
+            api: api,
+          ),
+          pushedRoutes: pushed,
+        ),
+      );
+      await _settle(tester);
+      await tester.tap(find.byKey(const Key('sg-rsignin-submit')));
+      await _settle(tester);
+      expect(find.byKey(const Key('sg-rsignin-blocked')), findsOneWidget);
+
+      store.recovery = const SgRecoveryState();
+      await tester.pumpWidget(
+        sgSecurityTestApp(
+          home: const SgRecoverySignInScreen(),
+          overrides: sgSecurityOverrides(
+            store: store,
+            passkeyPlatform: platform,
+            api: api,
+          ),
+          pushedRoutes: pushed,
+        ),
+      );
+      await _settle(tester);
+      await _enter(tester, 'sg-rsignin-identifier', 'a@b.c');
+      await _enter(tester, 'sg-rsignin-phrase', testKitWords.join(' '));
+      await _settle(tester);
+      api.signInError = const SgRecoveryAuthException(
+        SgRecoveryAuthErrorKind.offline,
+      );
+      await tester.tap(find.byKey(const Key('sg-rsignin-submit')));
+      await _settle(tester);
+      expect(find.byKey(const Key('sg-rsignin-offline')), findsOneWidget);
+
+      api.signInError = const SgRecoveryAuthException(
+        SgRecoveryAuthErrorKind.rateLimited,
+        retryAfterSeconds: 30,
+      );
+      await tester.tap(find.byKey(const Key('sg-rsignin-submit')));
+      await _settle(tester);
+      expect(find.textContaining('30'), findsWidgets);
+
+      platform.scanError = PlatformException(code: 'permission_denied');
+      await tester.tap(find.byKey(const Key('sg-rsignin-scan')));
+      await _settle(tester);
+      expect(find.byKey(const Key('sg-rsignin-permission')), findsOneWidget);
+
+      await tester.tap(find.byKey(const Key('sg-rsignin-code-fallback')));
+      await _settle(tester);
+      expect(pushed.last.name, '/signup');
+    },
+  );
+
+  testWidgets(
+    'SCR-018 passkeys empty, add passkey and security key with sheet',
+    (tester) async {
+      _bigView(tester);
+      final store = FakeAccountSecurityStore();
+      final platform = FakePasskeyPlatform();
+      await tester.pumpWidget(
+        sgSecurityTestApp(
+          home: SgPasskeyScreen(nowMs: () => 1700000000100),
+          overrides: sgSecurityOverrides(
+            store: store,
+            passkeyPlatform: platform,
+          ),
+        ),
+      );
+      await _settle(tester);
+      expect(find.text('No passkeys or security keys yet.'), findsOneWidget);
+      expect(
+        find.byKey(const Key('sg-passkeys-recovery-path')),
+        findsOneWidget,
+      );
+
+      await tester.tap(find.byKey(const Key('sg-passkeys-confirm-add')));
+      await _settle(tester);
+      expect(find.text('Enter a name for this key.'), findsOneWidget);
+
+      await _enter(tester, 'sg-passkeys-name', 'Pixel phone');
+      platform.createQueue.addAll(<String?>['pk-phone', 'sk-key']);
+      await tester.tap(find.byKey(const Key('sg-passkeys-confirm-add')));
+      await _settle(tester);
+      expect(find.text('What is a passkey?'), findsOneWidget);
+      expect(find.textContaining('fingerprint'), findsWidgets);
+      await tester.tap(find.text('Continue'));
+      await _settle(tester);
+      expect(platform.createdNames, <String>['Pixel phone']);
+      expect(platform.createdSecurityKey, <bool>[false]);
+      expect(store.records.single.name, 'Pixel phone');
+      expect(find.text('Added.'), findsOneWidget);
+
+      await _enter(tester, 'sg-passkeys-name', 'USB key');
+      await tester.tap(find.byKey(const Key('sg-passkeys-kind-key')));
+      await tester.pump();
+      await tester.tap(find.byKey(const Key('sg-passkeys-confirm-add')));
+      await _settle(tester);
+      expect(find.textContaining('USB-C'), findsWidgets);
+      await tester.tap(find.text('Continue'));
+      await _settle(tester);
+      expect(platform.createdSecurityKey, <bool>[false, true]);
+      expect(store.records, hasLength(2));
+      expect(store.records.last.kind, SgPasskeyKind.securityKey);
+    },
+  );
+
+  testWidgets('SCR-018 passkeys test, sign in, remove and fallback routes', (
+    tester,
+  ) async {
+    _bigView(tester);
+    final pushed = <RouteSettings>[];
+    final store = FakeAccountSecurityStore(
+      records: const <SgPasskeyRecord>[
+        SgPasskeyRecord(
+          id: 'pk-1',
+          name: 'Phone',
+          kind: SgPasskeyKind.passkey,
+          createdAtMs: 10,
+        ),
+        SgPasskeyRecord(
+          id: 'sk-1',
+          name: 'Key',
+          kind: SgPasskeyKind.securityKey,
+          createdAtMs: 20,
+        ),
+      ],
+    );
+    final platform = FakePasskeyPlatform();
+    await tester.pumpWidget(
+      sgSecurityTestApp(
+        home: SgPasskeyScreen(nowMs: () => 1700000000200),
+        overrides: sgSecurityOverrides(store: store, passkeyPlatform: platform),
+        pushedRoutes: pushed,
+      ),
+    );
+    await _settle(tester);
+    expect(find.text('Never used'), findsNWidgets(2));
+
+    await tester.tap(find.byKey(const Key('sg-passkey-test-sk-1')));
+    await _settle(tester);
+    expect(platform.assertedIds, <String>['sk-1']);
+    expect(platform.assertedSecurityKey, <bool>[true]);
+    expect(find.text('Key test passed.'), findsOneWidget);
+    expect(store.records[1].testedAtMs, 1700000000200);
+
+    await tester.tap(find.byKey(const Key('sg-passkeys-signin')));
+    await _settle(tester);
+    expect(platform.assertedIds.last, '');
+    expect(find.text('Passkey sign-in accepted.'), findsOneWidget);
+    expect(store.records[0].lastUsedAtMs, 1700000000200);
+
+    await tester.tap(find.byKey(const Key('sg-passkey-remove-pk-1')));
+    await _settle(tester);
+    expect(find.text('Remove this key?'), findsOneWidget);
+    await tester.tap(find.text('Remove').last);
+    await _settle(tester);
+    expect(store.records.map((r) => r.id), <String>['sk-1']);
+    expect(find.text('Key removed.'), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('sg-passkeys-code-action')));
+    await _settle(tester);
+    expect(pushed.last.name, '/signup');
+    Navigator.of(
+      tester.element(find.byType(SgPasskeyScreen, skipOffstage: false)),
+    ).pop();
+    await _settle(tester);
+    await tester.tap(find.byKey(const Key('sg-passkeys-recovery-action')));
+    await _settle(tester);
+    expect(pushed.last.name, '/signin/recovery');
+  });
+
+  testWidgets('SCR-018 passkeys unavailable and error states', (tester) async {
+    _bigView(tester);
+    final platform = FakePasskeyPlatform()..available = false;
+    await tester.pumpWidget(
+      sgSecurityTestApp(
+        home: const SgPasskeyScreen(),
+        overrides: sgSecurityOverrides(passkeyPlatform: platform),
+      ),
+    );
+    await _settle(tester);
+    expect(find.byKey(const Key('sg-passkeys-unavailable')), findsOneWidget);
+
+    await tester.pumpWidget(
+      sgSecurityTestApp(
+        home: const SgPasskeyScreen(),
+        overrides: sgSecurityOverrides(accountLoader: () async => null),
+      ),
+    );
+    await _settle(tester);
+    expect(find.byKey(const Key('sg-passkeys-state-empty')), findsOneWidget);
+
+    final working = FakePasskeyPlatform();
+    await tester.pumpWidget(
+      sgSecurityTestApp(
+        home: const SgPasskeyScreen(),
+        overrides: sgSecurityOverrides(passkeyPlatform: working),
+      ),
+    );
+    await _settle(tester);
+    await _enter(tester, 'sg-passkeys-name', 'Key');
+    working.createError = PlatformException(code: 'passkey_permission_denied');
+    await tester.tap(find.byKey(const Key('sg-passkeys-confirm-add')));
+    await _settle(tester);
+    await tester.tap(find.text('Continue'));
+    await _settle(tester);
+    expect(find.byKey(const Key('sg-passkeys-permission')), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('sg-passkeys-whatis')));
+    await _settle(tester);
+    expect(find.text('What is a passkey?'), findsOneWidget);
+    await tester.tap(find.text('Cancel'));
+    await _settle(tester);
+
+    await tester.pumpWidget(
+      sgSecurityTestApp(
+        home: const SgPasskeyScreen(),
+        overrides: sgSecurityOverrides(
+          store: FakeAccountSecurityStore(loadError: Exception('x')),
+        ),
+      ),
+    );
+    await _settle(tester);
+    expect(find.byKey(const Key('sg-passkeys-state-error')), findsOneWidget);
+  });
+
+  testWidgets('P06-S04 screens render in Urdu RTL at 200% with four themes', (
+    tester,
+  ) async {
+    _bigView(tester);
+    for (final themeId in <String>['dusk', 'amoled', 'hc-dark', 'hc-light']) {
+      for (final entry in <String, Widget>{
+        'recovery': SgRecoveryKeyScreen(
+          captureKit: (_) async => Uint8List.fromList(<int>[1]),
+        ),
+        'signin': const SgRecoverySignInScreen(),
+        'passkeys': SgPasskeyScreen(nowMs: () => 1700000000300),
+      }.entries) {
+        final semantics = tester.ensureSemantics();
+        await tester.pumpWidget(
+          sgSecurityTestApp(
+            home: entry.value,
+            locale: const Locale('ur'),
+            textScaler: const TextScaler.linear(2),
+            themeId: themeId,
+            overrides: sgSecurityOverrides(
+              store: FakeAccountSecurityStore(
+                recovery: const SgRecoveryState(
+                  kitSavedAtMs: 1,
+                  quizPassedAtMs: 2,
+                ),
+                records: const <SgPasskeyRecord>[
+                  SgPasskeyRecord(
+                    id: 'pk-1',
+                    name: 'فون',
+                    kind: SgPasskeyKind.passkey,
+                    createdAtMs: 1,
+                    testedAtMs: 2,
+                  ),
+                ],
+              ),
+            ),
+          ),
+        );
+        await _settle(tester);
+        expect(tester.takeException(), isNull, reason: '${entry.key} $themeId');
+        expect(
+          find.byType(SgRecoveryKeyScreen).evaluate().length +
+              find.byType(SgRecoverySignInScreen).evaluate().length +
+              find.byType(SgPasskeyScreen).evaluate().length,
+          1,
+        );
+        expect(find.bySemanticsLabel(RegExp(r'\S')), findsWidgets);
+        expect(
+          Directionality.of(tester.element(find.byType(Scaffold).first)),
+          TextDirection.rtl,
+        );
+        semantics.dispose();
+      }
+    }
+  });
+}

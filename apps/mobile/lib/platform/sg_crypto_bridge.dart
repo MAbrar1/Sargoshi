@@ -8,236 +8,217 @@ import 'package:ffi/ffi.dart';
 
 import '../core/errors/sg_error.dart';
 
-typedef _IdentityCreateNative =
-    Uint32 Function(
-      Pointer<Pointer<Uint8>>,
-      Pointer<Uint64>,
-      Pointer<Pointer<Uint8>>,
-      Pointer<Uint64>,
-    );
-typedef _IdentityCreateDart =
-    int Function(
-      Pointer<Pointer<Uint8>>,
-      Pointer<Uint64>,
-      Pointer<Pointer<Uint8>>,
-      Pointer<Uint64>,
-    );
+typedef _IdentityCreateNative = Uint32 Function(
+  Pointer<Pointer<Uint8>>,
+  Pointer<Uint64>,
+  Pointer<Pointer<Uint8>>,
+  Pointer<Uint64>,
+);
+typedef _IdentityCreateDart = int Function(
+  Pointer<Pointer<Uint8>>,
+  Pointer<Uint64>,
+  Pointer<Pointer<Uint8>>,
+  Pointer<Uint64>,
+);
 
-typedef _PrekeysGenerateNative =
-    Uint32 Function(
-      Pointer<Uint8>,
-      Uint64,
-      Uint32,
-      Uint32,
-      Uint32,
-      Pointer<Pointer<Uint8>>,
-      Pointer<Uint64>,
-      Pointer<Pointer<Uint8>>,
-      Pointer<Uint64>,
-    );
-typedef _PrekeysGenerateDart =
-    int Function(
-      Pointer<Uint8>,
-      int,
-      int,
-      int,
-      int,
-      Pointer<Pointer<Uint8>>,
-      Pointer<Uint64>,
-      Pointer<Pointer<Uint8>>,
-      Pointer<Uint64>,
-    );
+typedef _PrekeysGenerateNative = Uint32 Function(
+  Pointer<Uint8>,
+  Uint64,
+  Uint32,
+  Uint32,
+  Uint32,
+  Pointer<Pointer<Uint8>>,
+  Pointer<Uint64>,
+  Pointer<Pointer<Uint8>>,
+  Pointer<Uint64>,
+);
+typedef _PrekeysGenerateDart = int Function(
+  Pointer<Uint8>,
+  int,
+  int,
+  int,
+  int,
+  Pointer<Pointer<Uint8>>,
+  Pointer<Uint64>,
+  Pointer<Pointer<Uint8>>,
+  Pointer<Uint64>,
+);
 
-typedef _SessionStartNative =
-    Uint32 Function(
-      Pointer<Uint8>,
-      Uint64,
-      Pointer<Uint8>,
-      Uint64,
-      Pointer<Pointer<Uint8>>,
-      Pointer<Uint64>,
-      Pointer<Pointer<Uint8>>,
-      Pointer<Uint64>,
-    );
-typedef _SessionStartDart =
-    int Function(
-      Pointer<Uint8>,
-      int,
-      Pointer<Uint8>,
-      int,
-      Pointer<Pointer<Uint8>>,
-      Pointer<Uint64>,
-      Pointer<Pointer<Uint8>>,
-      Pointer<Uint64>,
-    );
+typedef _SessionStartNative = Uint32 Function(
+  Pointer<Uint8>,
+  Uint64,
+  Pointer<Uint8>,
+  Uint64,
+  Pointer<Pointer<Uint8>>,
+  Pointer<Uint64>,
+  Pointer<Pointer<Uint8>>,
+  Pointer<Uint64>,
+);
+typedef _SessionStartDart = int Function(
+  Pointer<Uint8>,
+  int,
+  Pointer<Uint8>,
+  int,
+  Pointer<Pointer<Uint8>>,
+  Pointer<Uint64>,
+  Pointer<Pointer<Uint8>>,
+  Pointer<Uint64>,
+);
 
-typedef _SessionAcceptNative =
-    Uint32 Function(
-      Pointer<Uint8>,
-      Uint64,
-      Pointer<Uint8>,
-      Uint64,
-      Pointer<Uint8>,
-      Uint64,
-      Pointer<Pointer<Uint8>>,
-      Pointer<Uint64>,
-      Pointer<Pointer<Uint8>>,
-      Pointer<Uint64>,
-    );
-typedef _SessionAcceptDart =
-    int Function(
-      Pointer<Uint8>,
-      int,
-      Pointer<Uint8>,
-      int,
-      Pointer<Uint8>,
-      int,
-      Pointer<Pointer<Uint8>>,
-      Pointer<Uint64>,
-      Pointer<Pointer<Uint8>>,
-      Pointer<Uint64>,
-    );
+typedef _SessionAcceptNative = Uint32 Function(
+  Pointer<Uint8>,
+  Uint64,
+  Pointer<Uint8>,
+  Uint64,
+  Pointer<Uint8>,
+  Uint64,
+  Pointer<Pointer<Uint8>>,
+  Pointer<Uint64>,
+  Pointer<Pointer<Uint8>>,
+  Pointer<Uint64>,
+);
+typedef _SessionAcceptDart = int Function(
+  Pointer<Uint8>,
+  int,
+  Pointer<Uint8>,
+  int,
+  Pointer<Uint8>,
+  int,
+  Pointer<Pointer<Uint8>>,
+  Pointer<Uint64>,
+  Pointer<Pointer<Uint8>>,
+  Pointer<Uint64>,
+);
 
-typedef _SessionEncryptNative =
-    Uint32 Function(
-      Pointer<Uint8>,
-      Uint64,
-      Pointer<Uint8>,
-      Uint64,
-      Pointer<Pointer<Uint8>>,
-      Pointer<Uint64>,
-      Pointer<Pointer<Uint8>>,
-      Pointer<Uint64>,
-    );
-typedef _SessionEncryptDart =
-    int Function(
-      Pointer<Uint8>,
-      int,
-      Pointer<Uint8>,
-      int,
-      Pointer<Pointer<Uint8>>,
-      Pointer<Uint64>,
-      Pointer<Pointer<Uint8>>,
-      Pointer<Uint64>,
-    );
+typedef _SessionEncryptNative = Uint32 Function(
+  Pointer<Uint8>,
+  Uint64,
+  Pointer<Uint8>,
+  Uint64,
+  Pointer<Pointer<Uint8>>,
+  Pointer<Uint64>,
+  Pointer<Pointer<Uint8>>,
+  Pointer<Uint64>,
+);
+typedef _SessionEncryptDart = int Function(
+  Pointer<Uint8>,
+  int,
+  Pointer<Uint8>,
+  int,
+  Pointer<Pointer<Uint8>>,
+  Pointer<Uint64>,
+  Pointer<Pointer<Uint8>>,
+  Pointer<Uint64>,
+);
 
-typedef _SessionDecryptNative =
-    Uint32 Function(
-      Pointer<Uint8>,
-      Uint64,
-      Pointer<Uint8>,
-      Uint64,
-      Pointer<Pointer<Uint8>>,
-      Pointer<Uint64>,
-      Pointer<Pointer<Uint8>>,
-      Pointer<Uint64>,
-    );
-typedef _SessionDecryptDart =
-    int Function(
-      Pointer<Uint8>,
-      int,
-      Pointer<Uint8>,
-      int,
-      Pointer<Pointer<Uint8>>,
-      Pointer<Uint64>,
-      Pointer<Pointer<Uint8>>,
-      Pointer<Uint64>,
-    );
+typedef _SessionDecryptNative = Uint32 Function(
+  Pointer<Uint8>,
+  Uint64,
+  Pointer<Uint8>,
+  Uint64,
+  Pointer<Pointer<Uint8>>,
+  Pointer<Uint64>,
+  Pointer<Pointer<Uint8>>,
+  Pointer<Uint64>,
+);
+typedef _SessionDecryptDart = int Function(
+  Pointer<Uint8>,
+  int,
+  Pointer<Uint8>,
+  int,
+  Pointer<Pointer<Uint8>>,
+  Pointer<Uint64>,
+  Pointer<Pointer<Uint8>>,
+  Pointer<Uint64>,
+);
 
-typedef _SingleOutputNative =
-    Uint32 Function(
-      Pointer<Uint8>,
-      Uint64,
-      Pointer<Pointer<Uint8>>,
-      Pointer<Uint64>,
-    );
-typedef _SingleOutputDart =
-    int Function(
-      Pointer<Uint8>,
-      int,
-      Pointer<Pointer<Uint8>>,
-      Pointer<Uint64>,
-    );
+typedef _SingleOutputNative = Uint32 Function(
+  Pointer<Uint8>,
+  Uint64,
+  Pointer<Pointer<Uint8>>,
+  Pointer<Uint64>,
+);
+typedef _SingleOutputDart = int Function(
+  Pointer<Uint8>,
+  int,
+  Pointer<Pointer<Uint8>>,
+  Pointer<Uint64>,
+);
 
-typedef _SafetyNumberNative =
-    Uint32 Function(
-      Pointer<Uint8>,
-      Uint64,
-      Pointer<Uint8>,
-      Uint64,
-      Pointer<Pointer<Uint8>>,
-      Pointer<Uint64>,
-    );
-typedef _SafetyNumberDart =
-    int Function(
-      Pointer<Uint8>,
-      int,
-      Pointer<Uint8>,
-      int,
-      Pointer<Pointer<Uint8>>,
-      Pointer<Uint64>,
-    );
+typedef _SafetyNumberNative = Uint32 Function(
+  Pointer<Uint8>,
+  Uint64,
+  Pointer<Uint8>,
+  Uint64,
+  Pointer<Pointer<Uint8>>,
+  Pointer<Uint64>,
+);
+typedef _SafetyNumberDart = int Function(
+  Pointer<Uint8>,
+  int,
+  Pointer<Uint8>,
+  int,
+  Pointer<Pointer<Uint8>>,
+  Pointer<Uint64>,
+);
 
-typedef _NoInputSingleOutputNative =
-    Uint32 Function(Pointer<Pointer<Uint8>>, Pointer<Uint64>);
-typedef _NoInputSingleOutputDart =
-    int Function(Pointer<Pointer<Uint8>>, Pointer<Uint64>);
+typedef _NoInputSingleOutputNative = Uint32 Function(
+  Pointer<Pointer<Uint8>>,
+  Pointer<Uint64>,
+);
+typedef _NoInputSingleOutputDart = int Function(
+  Pointer<Pointer<Uint8>>,
+  Pointer<Uint64>,
+);
 
-typedef _TwoInputSingleOutputNative =
-    Uint32 Function(
-      Pointer<Uint8>,
-      Uint64,
-      Pointer<Uint8>,
-      Uint64,
-      Pointer<Pointer<Uint8>>,
-      Pointer<Uint64>,
-    );
-typedef _TwoInputSingleOutputDart =
-    int Function(
-      Pointer<Uint8>,
-      int,
-      Pointer<Uint8>,
-      int,
-      Pointer<Pointer<Uint8>>,
-      Pointer<Uint64>,
-    );
+typedef _TwoInputSingleOutputNative = Uint32 Function(
+  Pointer<Uint8>,
+  Uint64,
+  Pointer<Uint8>,
+  Uint64,
+  Pointer<Pointer<Uint8>>,
+  Pointer<Uint64>,
+);
+typedef _TwoInputSingleOutputDart = int Function(
+  Pointer<Uint8>,
+  int,
+  Pointer<Uint8>,
+  int,
+  Pointer<Pointer<Uint8>>,
+  Pointer<Uint64>,
+);
 
-typedef _ChunkNative =
-    Uint32 Function(
-      Pointer<Uint8>,
-      Uint64,
-      Pointer<Uint8>,
-      Uint64,
-      Pointer<Uint8>,
-      Uint64,
-      Pointer<Uint8>,
-      Uint64,
-      Pointer<Pointer<Uint8>>,
-      Pointer<Uint64>,
-    );
-typedef _ChunkDart =
-    int Function(
-      Pointer<Uint8>,
-      int,
-      Pointer<Uint8>,
-      int,
-      Pointer<Uint8>,
-      int,
-      Pointer<Uint8>,
-      int,
-      Pointer<Pointer<Uint8>>,
-      Pointer<Uint64>,
-    );
+typedef _ChunkNative = Uint32 Function(
+  Pointer<Uint8>,
+  Uint64,
+  Pointer<Uint8>,
+  Uint64,
+  Pointer<Uint8>,
+  Uint64,
+  Pointer<Uint8>,
+  Uint64,
+  Pointer<Pointer<Uint8>>,
+  Pointer<Uint64>,
+);
+typedef _ChunkDart = int Function(
+  Pointer<Uint8>,
+  int,
+  Pointer<Uint8>,
+  int,
+  Pointer<Uint8>,
+  int,
+  Pointer<Uint8>,
+  int,
+  Pointer<Pointer<Uint8>>,
+  Pointer<Uint64>,
+);
 
 typedef _FreeNative = Void Function(Pointer<Uint8>, Uint64);
 typedef _FreeDart = void Function(Pointer<Uint8>, int);
 
 /// A new identity: keep the secret blob in encrypted storage and publish the public blob.
 class SgCryptoIdentity {
-  const SgCryptoIdentity({
-    required this.secretBlob,
-    required this.publicBlob,
-  });
+  const SgCryptoIdentity({required this.secretBlob, required this.publicBlob});
 
   final Uint8List secretBlob;
   final Uint8List publicBlob;
@@ -286,10 +267,7 @@ class SgCryptoEncrypted {
 
 /// One decrypted plaintext and the next serialized session state.
 class SgCryptoDecrypted {
-  const SgCryptoDecrypted({
-    required this.sessionBlob,
-    required this.plaintext,
-  });
+  const SgCryptoDecrypted({required this.sessionBlob, required this.plaintext});
 
   final Uint8List sessionBlob;
   final Uint8List plaintext;
@@ -315,7 +293,8 @@ class _InputBuffer {
     : length = bytes.length,
       pointer = bytes.isEmpty
           ? nullptr
-          : (calloc.allocate<Uint8>(bytes.length)..asTypedList(bytes.length).setAll(0, bytes));
+          : (calloc.allocate<Uint8>(bytes.length)
+              ..asTypedList(bytes.length).setAll(0, bytes));
 
   final Pointer<Uint8> pointer;
   final int length;
@@ -325,7 +304,11 @@ class _InputBuffer {
   }
 }
 
-Uint8List _takeBytes(DynamicLibrary library, Pointer<Uint8> pointer, int length) {
+Uint8List _takeBytes(
+  DynamicLibrary library,
+  Pointer<Uint8> pointer,
+  int length,
+) {
   final freeFn = library.lookupFunction<_FreeNative, _FreeDart>('sg_free');
   final bytes = pointer == nullptr || length == 0
       ? Uint8List(0)
@@ -335,10 +318,10 @@ Uint8List _takeBytes(DynamicLibrary library, Pointer<Uint8> pointer, int length)
 }
 
 class _OutPointer {
-  final Pointer<Pointer<Uint8>> pointer = calloc
-      .allocate<Pointer<Uint8>>(sizeOf<Pointer<Uint8>>());
-  final Pointer<Uint64> length =
-      calloc.allocate<Uint64>(sizeOf<Uint64>());
+  final Pointer<Pointer<Uint8>> pointer = calloc.allocate<Pointer<Uint8>>(
+    sizeOf<Pointer<Uint8>>(),
+  );
+  final Pointer<Uint64> length = calloc.allocate<Uint64>(sizeOf<Uint64>());
 
   void dispose() {
     calloc.free(pointer);
@@ -367,7 +350,12 @@ List<Object?> _identityCreateRaw() {
   final secret = _OutPointer();
   final public = _OutPointer();
   try {
-    final status = fn(secret.pointer, secret.length, public.pointer, public.length);
+    final status = fn(
+      secret.pointer,
+      secret.length,
+      public.pointer,
+      public.length,
+    );
     if (status != 0) return <Object?>[status];
     final secretBytes = _readOut(library, secret);
     final publicBytes = _readOut(library, public);
@@ -490,10 +478,9 @@ List<Object?> _sessionAcceptRaw(
 
 List<Object?> _sessionEncryptRaw(Uint8List sessionBlob, Uint8List plaintext) {
   final library = _openLibrary();
-  final fn = library
-      .lookupFunction<_SessionEncryptNative, _SessionEncryptDart>(
-        'sg_session_encrypt',
-      );
+  final fn = library.lookupFunction<_SessionEncryptNative, _SessionEncryptDart>(
+    'sg_session_encrypt',
+  );
   final session = _InputBuffer(sessionBlob);
   final plain = _InputBuffer(plaintext);
   final nextSession = _OutPointer();
@@ -525,10 +512,9 @@ List<Object?> _sessionEncryptRaw(Uint8List sessionBlob, Uint8List plaintext) {
 
 List<Object?> _sessionDecryptRaw(Uint8List sessionBlob, Uint8List envelope) {
   final library = _openLibrary();
-  final fn = library
-      .lookupFunction<_SessionDecryptNative, _SessionDecryptDart>(
-        'sg_session_decrypt',
-      );
+  final fn = library.lookupFunction<_SessionDecryptNative, _SessionDecryptDart>(
+    'sg_session_decrypt',
+  );
   final session = _InputBuffer(sessionBlob);
   final envelopeInput = _InputBuffer(envelope);
   final nextSession = _OutPointer();
@@ -600,12 +586,27 @@ List<Object?> _backupPhraseGenerateRaw() {
   }
 }
 
-List<Object?> _backupKeyFromPhraseRaw(Uint8List phrase) {
+List<Object?> _backupWordListRaw() {
   final library = _openLibrary();
   final fn = library
-      .lookupFunction<_SingleOutputNative, _SingleOutputDart>(
-        'sg_backup_key_from_phrase',
+      .lookupFunction<_NoInputSingleOutputNative, _NoInputSingleOutputDart>(
+        'sg_backup_wordlist',
       );
+  final out = _OutPointer();
+  try {
+    final status = fn(out.pointer, out.length);
+    if (status != 0) return <Object?>[status];
+    return <Object?>[0, String.fromCharCodes(_readOut(library, out))];
+  } finally {
+    out.dispose();
+  }
+}
+
+List<Object?> _backupKeyFromPhraseRaw(Uint8List phrase) {
+  final library = _openLibrary();
+  final fn = library.lookupFunction<_SingleOutputNative, _SingleOutputDart>(
+    'sg_backup_key_from_phrase',
+  );
   final input = _InputBuffer(phrase);
   final out = _OutPointer();
   try {
@@ -808,6 +809,17 @@ class SgCryptoBridge {
     final raw = await Isolate.run(_backupPhraseGenerateRaw);
     _throwIfFailed(raw);
     return raw[1] as String;
+  }
+
+  Future<List<String>> backupWordList() async {
+    final raw = await Isolate.run(_backupWordListRaw);
+    _throwIfFailed(raw);
+    final text = raw[1] as String;
+    final words = text.split(' ');
+    if (words.length != 2048) {
+      throw StateError('Recovery word list is incomplete');
+    }
+    return words;
   }
 
   Future<Uint8List> backupKeyFromPhrase(String phrase) async {

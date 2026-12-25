@@ -4,6 +4,8 @@
 // SG:ALR-24 — shows the persisted Safe mode notice beside other stored alerts.
 // SG:SCR-007 — entry opens app lock setup at /lock.
 // SG:SCR-017 — entry opens the registration lock PIN screen at /security/reglock.
+// SG:SCR-008 — entry opens the recovery key screen at /you/recovery.
+// SG:SCR-018 — entry opens passkeys and security keys at /security/passkeys.
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -124,99 +126,111 @@ class _SgSecurityCentreScreenState
                     onPressed: () =>
                         Navigator.of(context).pushNamed('/security/reglock'),
                   ),
+                  SgTonalButton(
+                    key: const Key('sg-security-passkeys-entry'),
+                    label: l10n.securityPasskeysEntry,
+                    icon: 'key',
+                    onPressed: () =>
+                        Navigator.of(context).pushNamed('/security/passkeys'),
+                  ),
+                  SgTonalButton(
+                    key: const Key('sg-security-recovery-entry'),
+                    label: l10n.securityRecoveryEntry,
+                    icon: 'seal-check',
+                    onPressed: () =>
+                        Navigator.of(context).pushNamed('/you/recovery'),
+                  ),
                 ],
               ),
             ),
             Expanded(
               child: FutureBuilder<List<SgDatabaseAlert>>(
-          future: _future,
-          builder: (context, snapshot) {
-            if (snapshot.connectionState != ConnectionState.done) {
-              return Center(
-                key: const Key('sg-security-loading'),
-                child: Semantics(
-                  label: l10n.securityCentreTitle,
-                  child: SgBidiText(
-                    l10n.securityCentreLoading,
-                    style: Theme.of(
-                      context,
-                    ).textTheme.bodyMedium?.copyWith(color: sg.text2),
-                  ),
-                ),
-              );
-            }
-            if (snapshot.hasError) {
-              return Center(
-                key: const Key('sg-security-error'),
-                child: Padding(
-                  padding: EdgeInsets.all(SgTokens.space[5]),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      SgBidiText(
-                        l10n.securityCentreLoadFailed,
-                        style: Theme.of(
-                          context,
-                        ).textTheme.bodyMedium?.copyWith(color: sg.text),
+                future: _future,
+                builder: (context, snapshot) {
+                  if (snapshot.connectionState != ConnectionState.done) {
+                    return Center(
+                      key: const Key('sg-security-loading'),
+                      child: Semantics(
+                        label: l10n.securityCentreTitle,
+                        child: SgBidiText(
+                          l10n.securityCentreLoading,
+                          style: Theme.of(context).textTheme.bodyMedium
+                              ?.copyWith(color: sg.text2),
+                        ),
                       ),
-                      SizedBox(height: SgTokens.space[3]),
-                      SgTonalButton(
-                        label: l10n.actionRetry,
-                        icon: 'clock-counter-clockwise',
-                        onPressed: _retry,
+                    );
+                  }
+                  if (snapshot.hasError) {
+                    return Center(
+                      key: const Key('sg-security-error'),
+                      child: Padding(
+                        padding: EdgeInsets.all(SgTokens.space[5]),
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            SgBidiText(
+                              l10n.securityCentreLoadFailed,
+                              style: Theme.of(context).textTheme.bodyMedium
+                                  ?.copyWith(color: sg.text),
+                            ),
+                            SizedBox(height: SgTokens.space[3]),
+                            SgTonalButton(
+                              label: l10n.actionRetry,
+                              icon: 'clock-counter-clockwise',
+                              onPressed: _retry,
+                            ),
+                          ],
+                        ),
                       ),
-                    ],
-                  ),
-                ),
-              );
-            }
-            final alerts = snapshot.data ?? const <SgDatabaseAlert>[];
-            if (alerts.isEmpty) {
-              return Center(
-                key: const Key('sg-security-empty'),
-                child: Padding(
-                  padding: EdgeInsets.all(SgTokens.space[5]),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      SgIcon(
-                        'shield-check',
-                        color: sg.accentInk,
-                        semanticLabel: l10n.securityCentreTitle,
+                    );
+                  }
+                  final alerts = snapshot.data ?? const <SgDatabaseAlert>[];
+                  if (alerts.isEmpty) {
+                    return Center(
+                      key: const Key('sg-security-empty'),
+                      child: Padding(
+                        padding: EdgeInsets.all(SgTokens.space[5]),
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            SgIcon(
+                              'shield-check',
+                              color: sg.accentInk,
+                              semanticLabel: l10n.securityCentreTitle,
+                            ),
+                            SizedBox(height: SgTokens.space[3]),
+                            SgBidiText(
+                              l10n.securityCentreEmpty,
+                              style: Theme.of(context).textTheme.bodyMedium
+                                  ?.copyWith(color: sg.text2),
+                            ),
+                          ],
+                        ),
                       ),
-                      SizedBox(height: SgTokens.space[3]),
-                      SgBidiText(
-                        l10n.securityCentreEmpty,
-                        style: Theme.of(
-                          context,
-                        ).textTheme.bodyMedium?.copyWith(color: sg.text2),
-                      ),
-                    ],
-                  ),
-                ),
-              );
-            }
-            return ListView.separated(
-              key: const Key('sg-security-list'),
-              padding: EdgeInsets.all(SgTokens.space[4]),
-              itemCount: alerts.length,
-              separatorBuilder: (_, _) => SizedBox(height: SgTokens.space[3]),
-              itemBuilder: (context, index) => _AlertTile(
-                alert: alerts[index],
-                expanded: _expanded.contains(alerts[index].id),
-                backupResult: _backupResults[alerts[index].id],
-                checking: _checking,
-                onToggleChanged: () {
-                  setState(() {
-                    final id = alerts[index].id;
-                    if (!_expanded.add(id)) _expanded.remove(id);
-                  });
+                    );
+                  }
+                  return ListView.separated(
+                    key: const Key('sg-security-list'),
+                    padding: EdgeInsets.all(SgTokens.space[4]),
+                    itemCount: alerts.length,
+                    separatorBuilder: (_, _) =>
+                        SizedBox(height: SgTokens.space[3]),
+                    itemBuilder: (context, index) => _AlertTile(
+                      alert: alerts[index],
+                      expanded: _expanded.contains(alerts[index].id),
+                      backupResult: _backupResults[alerts[index].id],
+                      checking: _checking,
+                      onToggleChanged: () {
+                        setState(() {
+                          final id = alerts[index].id;
+                          if (!_expanded.add(id)) _expanded.remove(id);
+                        });
+                      },
+                      onRunBackupCheck: () => _runBackupCheck(alerts[index].id),
+                    ),
+                  );
                 },
-                onRunBackupCheck: () => _runBackupCheck(alerts[index].id),
               ),
-            );
-          },
-        ),
             ),
           ],
         ),
@@ -263,9 +277,9 @@ class _AlertTile extends StatelessWidget {
       _ => SgAlertLevel.info,
     };
     final detail = alert.detail;
-    final time = DateTime.fromMillisecondsSinceEpoch(
-      alert.createdAtMs,
-    ).toLocal().toIso8601String();
+    final time = DateTime.fromMillisecondsSinceEpoch(alert.createdAtMs)
+        .toLocal()
+        .toIso8601String();
     return Container(
       key: Key('sg-security-alert-${alert.alertId}'),
       padding: EdgeInsets.all(SgTokens.space[3]),
@@ -286,9 +300,8 @@ class _AlertTile extends StatelessWidget {
           SizedBox(height: SgTokens.space[2]),
           SgBidiText(
             l10n.securityAlertTime(time),
-            style: Theme.of(
-              context,
-            ).textTheme.bodySmall?.copyWith(color: sg.text2),
+            style: Theme.of(context).textTheme.bodySmall
+                ?.copyWith(color: sg.text2),
           ),
           if (alert.alertId == 'ALR-25') ...[
             SizedBox(height: SgTokens.space[2]),
@@ -305,9 +318,8 @@ class _AlertTile extends StatelessWidget {
               SizedBox(height: SgTokens.space[2]),
               SgBidiText(
                 l10n.alr25Body,
-                style: Theme.of(
-                  context,
-                ).textTheme.bodyMedium?.copyWith(color: sg.text2),
+                style: Theme.of(context).textTheme.bodyMedium
+                    ?.copyWith(color: sg.text2),
               ),
             ],
             SizedBox(height: SgTokens.space[2]),
@@ -324,9 +336,8 @@ class _AlertTile extends StatelessWidget {
                 child: SgBidiText(
                   backupResult!,
                   key: const Key('sg-security-backup-result'),
-                  style: Theme.of(
-                    context,
-                  ).textTheme.bodyMedium?.copyWith(color: sg.text),
+                  style: Theme.of(context).textTheme.bodyMedium
+                      ?.copyWith(color: sg.text),
                 ),
               ),
             ],

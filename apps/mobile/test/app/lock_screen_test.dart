@@ -30,10 +30,8 @@ import '../support/sg_test_support.dart';
 const int _now = 1700000000000;
 const int _day = 24 * 60 * 60 * 1000;
 
-Finder _field(Key key) => find.descendant(
-  of: find.byKey(key),
-  matching: find.byType(TextField),
-);
+Finder _field(Key key) =>
+    find.descendant(of: find.byKey(key), matching: find.byType(TextField));
 
 Future<void> _enterGatePin(WidgetTester tester, String pin) async {
   for (final digit in pin.split('')) {
@@ -67,9 +65,7 @@ void main() {
         platform: platform,
       );
       await tester.pumpWidget(
-        sgLockTestApp(
-          home: SgLockScreen(controller: controller, setup: true),
-        ),
+        sgLockTestApp(home: SgLockScreen(controller: controller, setup: true)),
       );
       await tester.pumpAndSettle();
       expect(find.byKey(const Key('sg-lock-setup-scaffold')), findsOneWidget);
@@ -113,9 +109,7 @@ void main() {
         platform: FakeAppLockPlatform(),
       );
       await tester.pumpWidget(
-        sgLockTestApp(
-          home: SgLockScreen(controller: controller, setup: true),
-        ),
+        sgLockTestApp(home: SgLockScreen(controller: controller, setup: true)),
       );
       await tester.pumpAndSettle();
       await _tap(tester, find.text('PIN'));
@@ -127,7 +121,10 @@ void main() {
       expect(bridge.writes, isEmpty);
 
       await tester.enterText(_field(const Key('sg-lock-pin')), '482913');
-      await tester.enterText(_field(const Key('sg-lock-pin-confirm')), '482914');
+      await tester.enterText(
+        _field(const Key('sg-lock-pin-confirm')),
+        '482914',
+      );
       await _tap(tester, find.byKey(const Key('sg-lock-save')));
       await tester.pumpAndSettle();
       expect(sgLockText('The two PINs do not match.'), findsWidgets);
@@ -144,9 +141,7 @@ void main() {
         platform: platform,
       );
       await tester.pumpWidget(
-        sgLockTestApp(
-          home: SgLockScreen(controller: controller, setup: true),
-        ),
+        sgLockTestApp(home: SgLockScreen(controller: controller, setup: true)),
       );
       await tester.pumpAndSettle();
       await _tap(tester, find.text('Biometrics'));
@@ -174,46 +169,47 @@ void main() {
       expect(find.byKey(const Key('sg-lock-saved')), findsOneWidget);
     });
 
-    testWidgets('shows loading skeleton and the save tap responds under 100 ms', (
-      tester,
-    ) async {
-      final bridge = RecordingPlatformBridge();
-      final gate = Completer<void>();
-      Future<Uint8List> slowDeriver(Uint8List pin, Uint8List blob) async {
-        await gate.future;
-        return testAppLockPinDeriver(pin, blob);
-      }
+    testWidgets(
+      'shows loading skeleton and the save tap responds under 100 ms',
+      (tester) async {
+        final bridge = RecordingPlatformBridge();
+        final gate = Completer<void>();
+        Future<Uint8List> slowDeriver(Uint8List pin, Uint8List blob) async {
+          await gate.future;
+          return testAppLockPinDeriver(pin, blob);
+        }
 
-      final controller = testAppLockController(
-        bridge: bridge,
-        platform: FakeAppLockPlatform(),
-        deriver: slowDeriver,
-      );
-      await tester.pumpWidget(
-        sgLockTestApp(
-          home: SgLockScreen(controller: controller, setup: true),
-        ),
-      );
-      await tester.pumpAndSettle();
-      await _tap(tester, find.text('PIN'));
-      await tester.pumpAndSettle();
-      await tester.enterText(_field(const Key('sg-lock-pin')), '482913');
-      await tester.enterText(
-        _field(const Key('sg-lock-pin-confirm')),
-        '482913',
-      );
-      final watch = Stopwatch()..start();
-      await _tap(tester, find.byKey(const Key('sg-lock-save')));
-      await tester.pump();
-      watch.stop();
-      debugPrint('SG_TAP_RESPONSE_MS=${watch.elapsedMilliseconds}');
-      expect(watch.elapsedMilliseconds, lessThan(100));
-      expect(find.byKey(const Key('sg-lock-loading')), findsOneWidget);
+        final controller = testAppLockController(
+          bridge: bridge,
+          platform: FakeAppLockPlatform(),
+          deriver: slowDeriver,
+        );
+        await tester.pumpWidget(
+          sgLockTestApp(
+            home: SgLockScreen(controller: controller, setup: true),
+          ),
+        );
+        await tester.pumpAndSettle();
+        await _tap(tester, find.text('PIN'));
+        await tester.pumpAndSettle();
+        await tester.enterText(_field(const Key('sg-lock-pin')), '482913');
+        await tester.enterText(
+          _field(const Key('sg-lock-pin-confirm')),
+          '482913',
+        );
+        final watch = Stopwatch()..start();
+        await _tap(tester, find.byKey(const Key('sg-lock-save')));
+        await tester.pump();
+        watch.stop();
+        debugPrint('SG_TAP_RESPONSE_MS=${watch.elapsedMilliseconds}');
+        expect(watch.elapsedMilliseconds, lessThan(100));
+        expect(find.byKey(const Key('sg-lock-loading')), findsOneWidget);
 
-      gate.complete();
-      await tester.pumpAndSettle();
-      expect(find.byKey(const Key('sg-lock-saved')), findsOneWidget);
-    });
+        gate.complete();
+        await tester.pumpAndSettle();
+        expect(find.byKey(const Key('sg-lock-saved')), findsOneWidget);
+      },
+    );
 
     testWidgets('storage failure shows error state with retry', (tester) async {
       final bridge = RecordingPlatformBridge(failWrites: true);
@@ -222,9 +218,7 @@ void main() {
         platform: FakeAppLockPlatform(),
       );
       await tester.pumpWidget(
-        sgLockTestApp(
-          home: SgLockScreen(controller: controller, setup: true),
-        ),
+        sgLockTestApp(home: SgLockScreen(controller: controller, setup: true)),
       );
       await tester.pumpAndSettle();
       await _tap(tester, find.text('PIN'));
@@ -412,7 +406,10 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(platform.authenticateCalls, 1);
-      expect(sgLockText('Biometrics did not work. Use your PIN.'), findsOneWidget);
+      expect(
+        sgLockText('Biometrics did not work. Use your PIN.'),
+        findsOneWidget,
+      );
       expect(find.byKey(const Key('sg-pin-biometric')), findsOneWidget);
       expect(controller.locked, isTrue);
 
@@ -471,7 +468,9 @@ void main() {
   });
 
   group('SCR-017 registration lock', () {
-    testWidgets('sets the PIN and stores the confirmation time', (tester) async {
+    testWidgets('sets the PIN and stores the confirmation time', (
+      tester,
+    ) async {
       final api = FakeRegistrationLockApi();
       final store = FakeRegistrationLockStore();
       final account = testIdentity();
@@ -493,10 +492,7 @@ void main() {
       expect(find.byKey(const Key('sg-reglock-reminder')), findsNothing);
 
       await tester.enterText(_field(const Key('sg-reglock-pin')), '482913');
-      await tester.enterText(
-        _field(const Key('sg-reglock-confirm')),
-        '482913',
-      );
+      await tester.enterText(_field(const Key('sg-reglock-confirm')), '482913');
       await _tap(tester, find.byKey(const Key('sg-reglock-submit')));
       await tester.pumpAndSettle();
 
@@ -542,7 +538,7 @@ void main() {
     testWidgets('14-day reminder asks to re-enter the PIN and resets it', (
       tester,
     ) async {
-      final api = FakeRegistrationLockApi();
+      final api = FakeRegistrationLockApi()..status = true;
       final store = FakeRegistrationLockStore(
         state: SgRegistrationLockState(
           enabled: true,
@@ -564,14 +560,13 @@ void main() {
       expect(sgLockText('Re-enter your PIN'), findsWidgets);
       expect(sgLockText('It has been 14 days.'), findsOneWidget);
 
+      await tester.enterText(_field(const Key('sg-reglock-current')), '482913');
       await tester.enterText(_field(const Key('sg-reglock-pin')), '482913');
-      await tester.enterText(
-        _field(const Key('sg-reglock-confirm')),
-        '482913',
-      );
+      await tester.enterText(_field(const Key('sg-reglock-confirm')), '482913');
       await _tap(tester, find.byKey(const Key('sg-reglock-submit')));
       await tester.pumpAndSettle();
       expect(api.setPins, <String>['482913']);
+      expect(api.setCurrentPins, <String?>['482913']);
       expect(store.state.lastConfirmedAtMs, _now);
       expect(find.byKey(const Key('sg-reglock-reminder')), findsNothing);
       expect(sgLockText('Registration lock PIN confirmed.'), findsOneWidget);
@@ -580,7 +575,7 @@ void main() {
     testWidgets('changes the PIN and removes the lock after confirmation', (
       tester,
     ) async {
-      final api = FakeRegistrationLockApi();
+      final api = FakeRegistrationLockApi()..status = true;
       final store = FakeRegistrationLockStore(
         state: const SgRegistrationLockState(
           enabled: true,
@@ -599,37 +594,50 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(sgLockText('Change PIN'), findsOneWidget);
+      expect(find.byKey(const Key('sg-reglock-current')), findsOneWidget);
+      await tester.enterText(_field(const Key('sg-reglock-current')), '482913');
       await tester.enterText(_field(const Key('sg-reglock-pin')), '654321');
-      await tester.enterText(
-        _field(const Key('sg-reglock-confirm')),
-        '654321',
-      );
+      await tester.enterText(_field(const Key('sg-reglock-confirm')), '654321');
       await _tap(tester, find.byKey(const Key('sg-reglock-submit')));
       await tester.pumpAndSettle();
       expect(api.setPins, <String>['654321']);
+      expect(api.setCurrentPins, <String?>['482913']);
       expect(store.state.enabled, isTrue);
       expect(sgLockText('Last confirmed'), findsOneWidget);
 
+      // Removal needs the current PIN again.
+      await _tap(tester, find.byKey(const Key('sg-reglock-remove')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('sg-dialog')), findsNothing);
+      expect(sgLockText('Enter your current 6-digit PIN.'), findsOneWidget);
+      await tester.enterText(_field(const Key('sg-reglock-current')), '654321');
       await _tap(tester, find.byKey(const Key('sg-reglock-remove')));
       await tester.pumpAndSettle();
       expect(find.byKey(const ValueKey('sg-dialog')), findsOneWidget);
       await tester.tap(find.byKey(const ValueKey('sg-dialog-confirm')));
       await tester.pumpAndSettle();
       expect(api.removedTokens, <String>['at_secret_token']);
+      expect(api.removeCurrentPins, <String>['654321']);
       expect(store.state.enabled, isFalse);
       expect(sgLockText('Registration lock removed.'), findsOneWidget);
       expect(find.byKey(const Key('sg-reglock-intro')), findsOneWidget);
       expect(sgLockText('Set PIN'), findsOneWidget);
     });
 
-    testWidgets('offline, permission, rate limit and server errors keep copy and retry', (
+    testWidgets('wrong current PIN stops change and removal inline', (
       tester,
     ) async {
       final api = FakeRegistrationLockApi()
+        ..status = true
         ..setError = const SgRegistrationLockException(
-          SgRegistrationLockErrorKind.offline,
+          SgRegistrationLockErrorKind.invalidCurrentPin,
         );
-      final store = FakeRegistrationLockStore();
+      final store = FakeRegistrationLockStore(
+        state: const SgRegistrationLockState(
+          enabled: true,
+          lastConfirmedAtMs: _now - _day,
+        ),
+      );
       await tester.pumpWidget(
         sgLockTestApp(
           home: SgRegistrationLockScreen(nowMs: () => _now),
@@ -641,50 +649,95 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      await tester.enterText(_field(const Key('sg-reglock-pin')), '482913');
-      await tester.enterText(
-        _field(const Key('sg-reglock-confirm')),
-        '482913',
-      );
+      await tester.enterText(_field(const Key('sg-reglock-current')), '000000');
+      await tester.enterText(_field(const Key('sg-reglock-pin')), '654321');
+      await tester.enterText(_field(const Key('sg-reglock-confirm')), '654321');
       await _tap(tester, find.byKey(const Key('sg-reglock-submit')));
       await tester.pumpAndSettle();
-      expect(find.byKey(const Key('sg-reglock-save-offline')), findsOneWidget);
-      expect(sgLockText('You are offline. Connect to change'), findsOneWidget);
-
-      api.setError = const SgRegistrationLockException(
-        SgRegistrationLockErrorKind.permissionDenied,
-      );
-      await _tap(tester, _alertAction(const Key('sg-reglock-save-offline')));
-      await tester.pumpAndSettle();
-      expect(
-        find.byKey(const Key('sg-reglock-save-permission')),
-        findsOneWidget,
-      );
-      expect(sgLockText('Your session cannot change'), findsOneWidget);
-
-      api.setError = const SgRegistrationLockException(
-        SgRegistrationLockErrorKind.rateLimited,
-        retryAfterSeconds: 42,
-      );
-      await _tap(tester, _alertAction(const Key('sg-reglock-save-permission')));
-      await tester.pumpAndSettle();
-      expect(sgLockText('Too many attempts. Try again in 42 s.'), findsOneWidget);
-      expect(store.state.enabled, isFalse);
-
-      api.setError = const SgRegistrationLockException(
-        SgRegistrationLockErrorKind.server,
-      );
-      await _tap(tester, find.byKey(const Key('sg-reglock-submit')));
-      await tester.pumpAndSettle();
-      expect(find.byKey(const Key('sg-reglock-save-error')), findsOneWidget);
-      expect(sgLockText('Could not save the registration lock PIN.'), findsOneWidget);
-
-      api.setError = null;
-      await _tap(tester, _alertAction(const Key('sg-reglock-save-error')));
-      await tester.pumpAndSettle();
+      expect(sgLockText('The current PIN is wrong.'), findsOneWidget);
       expect(store.state.enabled, isTrue);
-      expect(find.byKey(const Key('sg-reglock-notice')), findsOneWidget);
+      expect(api.setCurrentPins, <String?>['000000']);
     });
+
+    testWidgets(
+      'offline, permission, rate limit and server errors keep copy and retry',
+      (tester) async {
+        final api = FakeRegistrationLockApi()
+          ..setError = const SgRegistrationLockException(
+            SgRegistrationLockErrorKind.offline,
+          );
+        final store = FakeRegistrationLockStore();
+        await tester.pumpWidget(
+          sgLockTestApp(
+            home: SgRegistrationLockScreen(nowMs: () => _now),
+            overrides: sgReglockOverrides(
+              api: api,
+              store: store,
+              accountLoader: () async => testIdentity(),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+        await tester.enterText(_field(const Key('sg-reglock-pin')), '482913');
+        await tester.enterText(
+          _field(const Key('sg-reglock-confirm')),
+          '482913',
+        );
+        await _tap(tester, find.byKey(const Key('sg-reglock-submit')));
+        await tester.pumpAndSettle();
+        expect(
+          find.byKey(const Key('sg-reglock-save-offline')),
+          findsOneWidget,
+        );
+        expect(
+          sgLockText('You are offline. Connect to change'),
+          findsOneWidget,
+        );
+
+        api.setError = const SgRegistrationLockException(
+          SgRegistrationLockErrorKind.permissionDenied,
+        );
+        await _tap(tester, _alertAction(const Key('sg-reglock-save-offline')));
+        await tester.pumpAndSettle();
+        expect(
+          find.byKey(const Key('sg-reglock-save-permission')),
+          findsOneWidget,
+        );
+        expect(sgLockText('Your session cannot change'), findsOneWidget);
+
+        api.setError = const SgRegistrationLockException(
+          SgRegistrationLockErrorKind.rateLimited,
+          retryAfterSeconds: 42,
+        );
+        await _tap(
+          tester,
+          _alertAction(const Key('sg-reglock-save-permission')),
+        );
+        await tester.pumpAndSettle();
+        expect(
+          sgLockText('Too many attempts. Try again in 42 s.'),
+          findsOneWidget,
+        );
+        expect(store.state.enabled, isFalse);
+
+        api.setError = const SgRegistrationLockException(
+          SgRegistrationLockErrorKind.server,
+        );
+        await _tap(tester, find.byKey(const Key('sg-reglock-submit')));
+        await tester.pumpAndSettle();
+        expect(find.byKey(const Key('sg-reglock-save-error')), findsOneWidget);
+        expect(
+          sgLockText('Could not save the registration lock PIN.'),
+          findsOneWidget,
+        );
+
+        api.setError = null;
+        await _tap(tester, _alertAction(const Key('sg-reglock-save-error')));
+        await tester.pumpAndSettle();
+        expect(store.state.enabled, isTrue);
+        expect(find.byKey(const Key('sg-reglock-notice')), findsOneWidget);
+      },
+    );
 
     testWidgets('loading, empty and load error states with retry', (
       tester,
@@ -788,78 +841,86 @@ void main() {
   });
 
   group('routes and whole-app gate', () {
-    testWidgets('SargoshiApp locks at start, unlocks and locks again after restart', (
-      tester,
-    ) async {
-      final bridge = RecordingPlatformBridge();
-      await prepareAppLock(bridge, mode: SgAppLockMode.pin);
-      Widget app() => ProviderScope(
-        key: UniqueKey(),
-        overrides: <Override>[
-          ...sgLockOverrides(bridge: bridge, deriver: testAppLockPinDeriver),
-          sgDeviceFactsProvider.overrideWithValue(testT2Facts),
-          sgInitialSettingsProvider.overrideWithValue(
-            const SgInitialSettings(appLockMode: 'pin', lockAfter: '1m'),
-          ),
-        ],
-        child: const SargoshiApp(),
-      );
-
-      await tester.pumpWidget(app());
-      await tester.pumpAndSettle();
-      expect(find.byType(SgLockScreen), findsOneWidget);
-      expect(find.byType(SgShell), findsNothing);
-      await _enterGatePin(tester, '482913');
-      await tester.pumpAndSettle();
-      expect(find.byType(SgShell), findsOneWidget);
-      expect(find.byType(SgLockScreen), findsNothing);
-
-      // A fresh process start locks again.
-      await tester.pumpWidget(app());
-      await tester.pumpAndSettle();
-      expect(find.byType(SgLockScreen), findsOneWidget);
-      expect(find.byType(SgShell), findsNothing);
-    });
-
-    testWidgets('SargoshiApp registers /lock and /security/reglock and the Security centre entries open them', (
-      tester,
-    ) async {
-      final api = FakeRegistrationLockApi();
-      await tester.pumpWidget(
-        ProviderScope(
+    testWidgets(
+      'SargoshiApp locks at start, unlocks and locks again after restart',
+      (tester) async {
+        final bridge = RecordingPlatformBridge();
+        await prepareAppLock(bridge, mode: SgAppLockMode.pin);
+        Widget app() => ProviderScope(
+          key: UniqueKey(),
           overrides: <Override>[
-            ...sgLockOverrides(),
+            ...sgLockOverrides(bridge: bridge, deriver: testAppLockPinDeriver),
             sgDeviceFactsProvider.overrideWithValue(testT2Facts),
             sgInitialSettingsProvider.overrideWithValue(
-              const SgInitialSettings(),
+              const SgInitialSettings(appLockMode: 'pin', lockAfter: '1m'),
             ),
-            ...sgReglockOverrides(api: api, accountLoader: () async => null),
           ],
           child: const SargoshiApp(),
-        ),
-      );
-      await tester.pumpAndSettle();
-      expect(find.byType(SgShell), findsOneWidget);
-      final navigator = tester.state<NavigatorState>(
-        find.byType(Navigator).first,
-      );
+        );
 
-      unawaited(navigator.pushNamed('/security'));
-      await tester.pumpAndSettle();
-      expect(find.byKey(const Key('sg-security-app-lock-entry')), findsOneWidget);
-      expect(find.byKey(const Key('sg-security-reglock-entry')), findsOneWidget);
+        await tester.pumpWidget(app());
+        await tester.pumpAndSettle();
+        expect(find.byType(SgLockScreen), findsOneWidget);
+        expect(find.byType(SgShell), findsNothing);
+        await _enterGatePin(tester, '482913');
+        await tester.pumpAndSettle();
+        expect(find.byType(SgShell), findsOneWidget);
+        expect(find.byType(SgLockScreen), findsNothing);
 
-      await _tap(tester, find.byKey(const Key('sg-security-app-lock-entry')));
-      await tester.pumpAndSettle();
-      expect(find.byType(SgLockScreen), findsOneWidget);
-      expect(find.byKey(const Key('sg-lock-setup-scaffold')), findsOneWidget);
+        // A fresh process start locks again.
+        await tester.pumpWidget(app());
+        await tester.pumpAndSettle();
+        expect(find.byType(SgLockScreen), findsOneWidget);
+        expect(find.byType(SgShell), findsNothing);
+      },
+    );
 
-      navigator.pop();
-      await tester.pumpAndSettle();
-      await _tap(tester, find.byKey(const Key('sg-security-reglock-entry')));
-      await tester.pumpAndSettle();
-      expect(find.byType(SgRegistrationLockScreen), findsOneWidget);
-      expect(find.byKey(const Key('sg-reglock-scaffold')), findsOneWidget);
-    });
+    testWidgets(
+      'SargoshiApp registers /lock and /security/reglock and the Security centre entries open them',
+      (tester) async {
+        final api = FakeRegistrationLockApi();
+        await tester.pumpWidget(
+          ProviderScope(
+            overrides: <Override>[
+              ...sgLockOverrides(),
+              sgDeviceFactsProvider.overrideWithValue(testT2Facts),
+              sgInitialSettingsProvider.overrideWithValue(
+                const SgInitialSettings(),
+              ),
+              ...sgReglockOverrides(api: api, accountLoader: () async => null),
+            ],
+            child: const SargoshiApp(),
+          ),
+        );
+        await tester.pumpAndSettle();
+        expect(find.byType(SgShell), findsOneWidget);
+        final navigator = tester.state<NavigatorState>(
+          find.byType(Navigator).first,
+        );
+
+        unawaited(navigator.pushNamed('/security'));
+        await tester.pumpAndSettle();
+        expect(
+          find.byKey(const Key('sg-security-app-lock-entry')),
+          findsOneWidget,
+        );
+        expect(
+          find.byKey(const Key('sg-security-reglock-entry')),
+          findsOneWidget,
+        );
+
+        await _tap(tester, find.byKey(const Key('sg-security-app-lock-entry')));
+        await tester.pumpAndSettle();
+        expect(find.byType(SgLockScreen), findsOneWidget);
+        expect(find.byKey(const Key('sg-lock-setup-scaffold')), findsOneWidget);
+
+        navigator.pop();
+        await tester.pumpAndSettle();
+        await _tap(tester, find.byKey(const Key('sg-security-reglock-entry')));
+        await tester.pumpAndSettle();
+        expect(find.byType(SgRegistrationLockScreen), findsOneWidget);
+        expect(find.byKey(const Key('sg-reglock-scaffold')), findsOneWidget);
+      },
+    );
   });
 }

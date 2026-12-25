@@ -22,6 +22,9 @@
 // SG:PRV-14 — the app lock gate covers the whole app and locks after the chosen preset.
 // SG:SCR-007 — /lock route opens app lock setup and the gate.
 // SG:SCR-017 — /security/reglock route opens the registration lock PIN screen.
+// SG:SCR-008 — /you/recovery route opens the recovery key screen.
+// SG:SCR-018 — /security/passkeys route opens the passkeys and security keys screen.
+// SG:ACC-13 — /signin/recovery route opens recovery-key sign-in.
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -41,6 +44,9 @@ import '../features/profile/presentation/username_screen.dart';
 import '../features/repair/database_alert_sheet.dart';
 import '../features/lock/presentation/lock_screen.dart';
 import '../features/repair/repair_screen.dart';
+import '../features/security/presentation/passkey_screen.dart';
+import '../features/security/presentation/recovery_key_screen.dart';
+import '../features/security/presentation/recovery_signin_screen.dart';
 import '../features/security/presentation/registration_lock_screen.dart';
 import '../features/signup/presentation/age_gate_screen.dart';
 import '../features/signup/presentation/signup_screen.dart';
@@ -228,6 +234,18 @@ class _SargoshiAppState extends ConsumerState<SargoshiApp>
           '/security/reglock': (_) => const SgRouteErrorBoundary(
             logEvent: 'reglock',
             child: SgRegistrationLockScreen(),
+          ),
+          '/you/recovery': (_) => const SgRouteErrorBoundary(
+            logEvent: 'recovery',
+            child: SgRecoveryKeyScreen(),
+          ),
+          '/signin/recovery': (_) => const SgRouteErrorBoundary(
+            logEvent: 'recovery_signin',
+            child: SgRecoverySignInScreen(),
+          ),
+          '/security/passkeys': (_) => const SgRouteErrorBoundary(
+            logEvent: 'passkeys',
+            child: SgPasskeyScreen(),
           ),
           '/security': (_) => const SgRouteErrorBoundary(
             logEvent: 'security',

@@ -1246,4 +1246,311 @@ class SgLocalizationsUr extends SgLocalizations {
 
   @override
   String get securityReglockEntry => 'رجسٹریشن لاک پن';
+
+  @override
+  String get reglockCurrentPinLabel => 'موجودہ پن';
+
+  @override
+  String get reglockCurrentPinHint => 'وہ پن لکھیں جو آپ ابھی استعمال کرتے ہیں';
+
+  @override
+  String get reglockCurrentPinLengthError =>
+      'اپنا موجودہ 6 ہندسوں کا پن لکھیں۔';
+
+  @override
+  String get reglockCurrentPinWrong => 'موجودہ پن غلط ہے۔';
+
+  @override
+  String get reglockNewPinLabel => 'نیا پن';
+
+  @override
+  String get securityPasskeysEntry => 'پاس کی اور سیکیورٹی کی';
+
+  @override
+  String get securityRecoveryEntry => 'ریکوری کی';
+
+  @override
+  String get recoveryTitle => 'ریکوری کی';
+
+  @override
+  String get recoveryEmptyTitle => 'ابھی کوئی اکاؤنٹ نہیں';
+
+  @override
+  String get recoveryEmptyBody => 'ریکوری کٹ بنانے کے لیے پہلے اکاؤنٹ بنائیں۔';
+
+  @override
+  String get recoveryWarningTitle => 'یہ الفاظ کاغذ پر لکھیں';
+
+  @override
+  String get recoveryWarningBody =>
+      'یہ 24 الفاظ بغیر کوڈ کے آپ کا اکاؤنٹ کھولتے ہیں۔ سرگوشی سپورٹ انہیں کبھی نہیں مانگے گی۔';
+
+  @override
+  String get recoveryKitTitle => 'ریکوری کٹ';
+
+  @override
+  String get recoveryKitNote =>
+      'یہ کاغذ محفوظ جگہ رکھیں۔ ان الفاظ والا کوئی بھی شخص سائن ان کر سکتا ہے۔';
+
+  @override
+  String get recoverySaveKit => 'کٹ محفوظ کریں';
+
+  @override
+  String get recoveryPrintKit => 'کٹ پرنٹ کریں';
+
+  @override
+  String get recoveryKitSaved => 'ریکوری کٹ محفوظ ہو گئی۔';
+
+  @override
+  String get recoveryKitPrinted => 'ریکوری کٹ پرنٹ کے لیے بھیج دی گئی۔';
+
+  @override
+  String get recoveryOffline =>
+      'آپ آف لائن ہیں۔ ریکوری کی رجسٹر کرنے کے لیے کنیکٹ کریں۔';
+
+  @override
+  String get recoveryPermissionDenied =>
+      'آپ کا سیشن ریکوری کی محفوظ نہیں کر سکتا۔ دوبارہ سائن ان کریں۔';
+
+  @override
+  String get recoveryError => 'ریکوری کٹ محفوظ نہیں ہو سکی۔ دوبارہ کوشش کریں۔';
+
+  @override
+  String get recoveryQuizTitle => 'ریکوری کٹ کوئز';
+
+  @override
+  String get recoveryQuizBody =>
+      'اپنی کٹ سے تین الفاظ لکھیں تاکہ ثابت ہو کہ آپ نے انہیں لکھ لیا ہے۔';
+
+  @override
+  String get recoveryQuizStart => 'کوئز شروع کریں';
+
+  @override
+  String get recoveryQuizDone => 'کوئز پاس ہو گیا۔';
+
+  @override
+  String recoveryQuizPrompt(String number) {
+    return 'لفظ $number';
+  }
+
+  @override
+  String get recoveryQuizWrong =>
+      'یہ لفظ میل نہیں کھاتا۔ کاغذ دیکھ کر دوبارہ کوشش کریں۔';
+
+  @override
+  String get recoveryQuizSubmit => 'جواب چیک کریں';
+
+  @override
+  String get recoveryQuizPassed => 'کوئز پاس ہو گیا۔ اپنی کٹ محفوظ رکھیں۔';
+
+  @override
+  String get recoverySignInSetting => 'ریکوری کی سے سائن ان';
+
+  @override
+  String get recoverySignInSettingBody =>
+      'اس ڈیوائس کو کوڈ کے بجائے ریکوری کی سے سائن ان کرنے دیں۔';
+
+  @override
+  String get recoverySignInAllow => 'اجازت دیں';
+
+  @override
+  String get recoverySignInDisallow => 'منع کریں';
+
+  @override
+  String get recoverySignInAction => 'ریکوری کی سے سائن ان کریں';
+
+  @override
+  String get recoverySigninTitle => 'ریکوری کی سے سائن ان';
+
+  @override
+  String get recoverySigninChecksumWrong =>
+      'چیک سم غلط لگ رہا ہے۔ الفاظ دیکھیں۔';
+
+  @override
+  String recoverySigninWordUnknown(String number) {
+    return 'لفظ $number فہرست میں نہیں ہے۔';
+  }
+
+  @override
+  String get recoverySigninChecksumOk => 'چیک سم درست لگ رہا ہے۔';
+
+  @override
+  String get recoverySigninQrInvalid =>
+      'یہ کیو آر کوڈ سرگوشی ریکوری کٹ کا نہیں ہے۔';
+
+  @override
+  String get recoverySigninIdentifierError => 'اپنا ای میل یا فون نمبر لکھیں۔';
+
+  @override
+  String get recoverySigninInvalidPhrase => 'ریکوری کی درست نہیں ہے۔';
+
+  @override
+  String get recoverySigninSuccessTitle => 'ریکوری کی قبول ہو گئی';
+
+  @override
+  String get recoverySigninSuccessBody =>
+      'اب آپ بھروسے والی ڈیوائس سے اس ڈیوائس کی منظوری جاری رکھ سکتے ہیں۔';
+
+  @override
+  String get recoverySigninFallbackTitle => 'اس کے بجائے کوڈ استعمال کریں';
+
+  @override
+  String get recoverySigninFallbackBody =>
+      'ریکوری کی نہ ہو تو آپ ہمیشہ ایک بار کے کوڈ سے سائن ان کر سکتے ہیں۔';
+
+  @override
+  String get recoverySigninIdentifierLabel => 'ای میل یا فون نمبر';
+
+  @override
+  String get recoverySigninIdentifierHint => 'آپ کے اکاؤنٹ کا نمبر یا ای میل';
+
+  @override
+  String get recoverySigninPhraseLabel => 'ریکوری کی';
+
+  @override
+  String get recoverySigninPhraseHint =>
+      '24 الفاظ لکھیں یا ریکوری کٹ کا کیو آر اسکین کریں';
+
+  @override
+  String get recoverySigninSuggestions => 'لفظ کے مشورے';
+
+  @override
+  String get recoverySigninUnknownWords => 'کچھ الفاظ فہرست میں نہیں ہیں۔';
+
+  @override
+  String get recoverySigninScan => 'ریکوری کٹ کیو آر اسکین کریں';
+
+  @override
+  String get recoverySigninBlockedTitle => 'ریکوری کی سے سائن ان بند ہے';
+
+  @override
+  String get recoverySigninBlockedBody =>
+      'پہلے ریکوری کی سیٹنگ میں “ریکوری کی سے سائن ان” آن کریں۔';
+
+  @override
+  String get recoverySigninPermissionDenied => 'اسکینر کی اجازت چاہیے۔';
+
+  @override
+  String get recoverySigninSubmit => 'سائن ان کریں';
+
+  @override
+  String get recoverySigninUseCode => 'ایک بار کا کوڈ استعمال کریں';
+
+  @override
+  String get passkeysTitle => 'پاس کی اور سیکیورٹی کی';
+
+  @override
+  String get passkeysEmptyTitle => 'ابھی کوئی اکاؤنٹ نہیں';
+
+  @override
+  String get passkeysEmptyBody => 'پاس کی شامل کرنے کے لیے پہلے اکاؤنٹ بنائیں۔';
+
+  @override
+  String get passkeysWhatIsTitle => 'پاس کی کیا ہے؟';
+
+  @override
+  String get passkeysWhatIsBody =>
+      'پاس کی آپ کو فنگر پرنٹ، چہرے یا اسکرین لاک سے سائن ان کرنے دیتی ہے۔ یہ کوڈ کی جگہ لیتی ہے۔';
+
+  @override
+  String get securityKeysWhatIsBody =>
+      'سیکیورٹی کی ایک چھوٹی USB-C یا NFC کی ہے۔ سائن ان کے لیے اسے ٹچ کریں۔ کھو جائے تو ریکوری کی سنبھال کر رکھیں۔';
+
+  @override
+  String get passkeysWhatIsOk => 'جاری رکھیں';
+
+  @override
+  String get passkeysAdded => 'شامل ہو گئی۔';
+
+  @override
+  String get passkeysTested => 'کی ٹیسٹ پاس ہو گئی۔';
+
+  @override
+  String get passkeysSignInAccepted => 'پاس کی سائن ان قبول ہو گئی۔';
+
+  @override
+  String get passkeysRemoveTitle => 'یہ کی ہٹائیں؟';
+
+  @override
+  String get passkeysRemoveBody =>
+      'دوبارہ شامل کرنے تک آپ اس کی سے سائن ان نہیں کر سکیں گے۔';
+
+  @override
+  String get passkeysRemoveConfirm => 'ہٹائیں';
+
+  @override
+  String get passkeysRemoved => 'کی ہٹا دی گئی۔';
+
+  @override
+  String get passkeysRecoveryPathTitle => 'آپ ہمیشہ واپس آ سکتے ہیں';
+
+  @override
+  String get passkeysRecoveryPathBody =>
+      'پاس کی یا سیکیورٹی کی کھو جائے تو ریکوری کی یا ایک بار کا کوڈ استعمال کریں۔ سپورٹ آپ کی بحال نہیں کر سکتی۔';
+
+  @override
+  String get passkeysSignInAction => 'پاس کی سے سائن ان کریں';
+
+  @override
+  String get passkeysUseRecoveryKey => 'ریکوری کی استعمال کریں';
+
+  @override
+  String get passkeysUseCode => 'ایک بار کا کوڈ استعمال کریں';
+
+  @override
+  String get passkeysUnavailableTitle => 'پاس کی دستیاب نہیں';
+
+  @override
+  String get passkeysUnavailableBody =>
+      'اس ڈیوائس میں پاس کی پرووائیڈر نہیں ہے۔ ریکوری کی یا کوڈ استعمال کریں۔';
+
+  @override
+  String get passkeysPermissionDenied =>
+      'پاس کی استعمال کرنے کے لیے کریڈینشل کی اجازت چاہیے۔';
+
+  @override
+  String get passkeysError => 'پاس کی کا عمل ناکام ہو گیا۔ دوبارہ کوشش کریں۔';
+
+  @override
+  String get passkeysListTitle => 'آپ کی پاس کی اور سیکیورٹی کی';
+
+  @override
+  String get passkeysNone => 'ابھی کوئی پاس کی یا سیکیورٹی کی نہیں۔';
+
+  @override
+  String get passkeysKindPasskey => 'پاس کی';
+
+  @override
+  String get passkeysKindSecurityKey => 'سیکیورٹی کی';
+
+  @override
+  String get passkeysLastUseNever => 'کبھی استعمال نہیں ہوئی';
+
+  @override
+  String passkeysLastUse(String date) {
+    return 'آخری استعمال $date';
+  }
+
+  @override
+  String passkeysTestedAt(String date) {
+    return 'ٹیسٹ $date';
+  }
+
+  @override
+  String get passkeysTestAction => 'کی ٹیسٹ کریں';
+
+  @override
+  String get passkeysAddTitle => 'پاس کی یا سیکیورٹی کی شامل کریں';
+
+  @override
+  String get passkeysNameHint => 'اس کی کا نام لکھیں';
+
+  @override
+  String get passkeysNameError => 'اس کی کا نام لکھیں۔';
+
+  @override
+  String get passkeysAddAction => 'کی شامل کریں';
+
+  @override
+  String get passkeysWhatIsButton => 'یہ کیا ہے؟';
 }

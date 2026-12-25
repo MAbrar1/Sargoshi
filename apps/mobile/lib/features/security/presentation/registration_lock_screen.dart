@@ -32,11 +32,13 @@ class SgRegistrationLockScreen extends ConsumerStatefulWidget {
 
 class _SgRegistrationLockScreenState
     extends ConsumerState<SgRegistrationLockScreen> {
+  final TextEditingController _currentPin = TextEditingController();
   final TextEditingController _pin = TextEditingController();
   final TextEditingController _confirm = TextEditingController();
   SgProfileViewStatus _status = SgProfileViewStatus.loading;
   SgLocalIdentity? _account;
   SgRegistrationLockState _lock = const SgRegistrationLockState.off();
+  String? _currentError;
   String? _pinError;
   String? _confirmError;
   String? _notice;
@@ -53,6 +55,7 @@ class _SgRegistrationLockScreenState
 
   @override
   void dispose() {
+    _currentPin.dispose();
     _pin.dispose();
     _confirm.dispose();
     super.dispose();
@@ -81,11 +84,39 @@ class _SgRegistrationLockScreenState
       }
       final stored = await ref.read(sgRegistrationLockStoreProvider).load();
       if (!mounted) return;
-      setState(() {
-        _account = account;
-        _lock = stored;
-        _status = SgProfileViewStatus.ready;
-      });
+      try {
+        final remoteEnabled = await ref
+            .read(sgRegistrationLockApiProvider)
+            .getStatus(accessToken: account.accessToken);
+        final synced = SgRegistrationLockState(
+          enabled: remoteEnabled,
+          lastConfirmedAtMs: remoteEnabled && stored.enabled
+              ? stored.lastConfirmedAtMs
+              : null,
+        );
+        await ref.read(sgRegistrationLockStoreProvider).save(synced);
+        if (!mounted) return;
+        setState(() {
+          _account = account;
+          _lock = synced;
+          _status = SgProfileViewStatus.ready;
+        });
+      } on SgRegistrationLockException catch (error) {
+        if (!mounted) return;
+        setState(() {
+          _account = account;
+          _lock = stored;
+          _status = switch (error.kind) {
+            SgRegistrationLockErrorKind.offline => SgProfileViewStatus.offline,
+            SgRegistrationLockErrorKind.permissionDenied ||
+            SgRegistrationLockErrorKind.currentPinRequired ||
+            SgRegistrationLockErrorKind.invalidCurrentPin ||
+            SgRegistrationLockErrorKind.invalidPin =>
+              SgProfileViewStatus.permissionDenied,
+            _ => SgProfileViewStatus.error,
+          };
+        });
+      }
     } on Object catch (error) {
       if (!mounted) return;
       setState(() {
@@ -95,6 +126,7 @@ class _SgRegistrationLockScreenState
   }
 
   void _clearFeedback() {
+    _currentError = null;
     _pinError = null;
     _confirmError = null;
     _notice = null;
@@ -105,6 +137,15 @@ class _SgRegistrationLockScreenState
 
   Future<void> _submitPin() async {
     final l10n = SgLocalizations.of(context);
+    final wasEnabled = _lock.enabled;
+    final currentPin = _currentPin.text;
+    if (wasEnabled && !sgIsValidRegistrationLockPin(currentPin)) {
+      setState(() {
+        _clearFeedback();
+        _currentError = l10n.reglockCurrentPinLengthError;
+      });
+      return;
+    }
     final pin = _pin.text;
     if (!sgIsValidRegistrationLockPin(pin)) {
       setState(() {
@@ -122,7 +163,6 @@ class _SgRegistrationLockScreenState
     }
     final account = _account;
     if (account == null || _busy) return;
-    final wasEnabled = _lock.enabled;
     final reminderDue = _lock.reminderDueAt(_now());
     setState(() {
       _busy = true;
@@ -131,7 +171,11 @@ class _SgRegistrationLockScreenState
     try {
       await ref
           .read(sgRegistrationLockApiProvider)
-          .setPin(accessToken: account.accessToken, pin: pin);
+          .setPin(
+            accessToken: account.accessToken,
+            pin: pin,
+            currentPin: wasEnabled ? currentPin : null,
+          );
       final now = _now();
       final next = SgRegistrationLockState(
         enabled: true,
@@ -147,6 +191,7 @@ class _SgRegistrationLockScreenState
             : reminderDue
             ? l10n.reglockReentered
             : l10n.reglockSaved;
+        _currentPin.clear();
         _pin.clear();
         _confirm.clear();
       });
@@ -165,8 +210,11 @@ class _SgRegistrationLockScreenState
                 : l10n.reglockRateLimited('${error.retryAfterSeconds}');
           case SgRegistrationLockErrorKind.invalidPin:
             _pinError = l10n.reglockPinLengthError;
+          case SgRegistrationLockErrorKind.currentPinRequired ||
+              SgRegistrationLockErrorKind.invalidCurrentPin:
+            _currentError = l10n.reglockCurrentPinWrong;
           case SgRegistrationLockErrorKind.server ||
-                SgRegistrationLockErrorKind.invalidResponse:
+              SgRegistrationLockErrorKind.invalidResponse:
             _failed = true;
         }
       });
@@ -183,6 +231,14 @@ class _SgRegistrationLockScreenState
     final l10n = SgLocalizations.of(context);
     final account = _account;
     if (account == null || _busy) return;
+    final currentPin = _currentPin.text;
+    if (!sgIsValidRegistrationLockPin(currentPin)) {
+      setState(() {
+        _clearFeedback();
+        _currentError = l10n.reglockCurrentPinLengthError;
+      });
+      return;
+    }
     final confirmed = await showSgDialog(
       context,
       title: l10n.reglockRemoveTitle,
@@ -198,7 +254,7 @@ class _SgRegistrationLockScreenState
     try {
       await ref
           .read(sgRegistrationLockApiProvider)
-          .removePin(accessToken: account.accessToken);
+          .removePin(accessToken: account.accessToken, currentPin: currentPin);
       const next = SgRegistrationLockState.off();
       await ref.read(sgRegistrationLockStoreProvider).save(next);
       if (!mounted) return;
@@ -206,6 +262,7 @@ class _SgRegistrationLockScreenState
         _lock = next;
         _busy = false;
         _notice = l10n.reglockRemoved;
+        _currentPin.clear();
         _pin.clear();
         _confirm.clear();
       });
@@ -224,8 +281,11 @@ class _SgRegistrationLockScreenState
                 : l10n.reglockRateLimited('${error.retryAfterSeconds}');
           case SgRegistrationLockErrorKind.invalidPin:
             _failed = true;
+          case SgRegistrationLockErrorKind.currentPinRequired ||
+              SgRegistrationLockErrorKind.invalidCurrentPin:
+            _currentError = l10n.reglockCurrentPinWrong;
           case SgRegistrationLockErrorKind.server ||
-                SgRegistrationLockErrorKind.invalidResponse:
+              SgRegistrationLockErrorKind.invalidResponse:
             _failed = true;
         }
       });
@@ -381,18 +441,38 @@ class _SgRegistrationLockScreenState
           ),
         ],
         SizedBox(height: SgTokens.space[4]),
+        if (enabled) ...<Widget>[
+          SgTextField(
+            key: const Key('sg-reglock-current'),
+            variant: SgTextFieldVariant.pin,
+            controller: _currentPin,
+            hintText: l10n.reglockCurrentPinLabel,
+            helperText: l10n.reglockCurrentPinHint,
+            errorText: _currentError,
+            obscureText: true,
+            maxLength: sgRegistrationLockPinLength,
+            keyboardType: TextInputType.number,
+            textInputAction: TextInputAction.next,
+            semanticLabel: l10n.reglockCurrentPinLabel,
+            enabled: !_busy,
+            onChanged: (_) => setState(() => _currentError = null),
+          ),
+          SizedBox(height: SgTokens.space[2]),
+        ],
         SgTextField(
           key: const Key('sg-reglock-pin'),
           variant: SgTextFieldVariant.pin,
           controller: _pin,
-          hintText: l10n.reglockPinLabel,
+          hintText: enabled ? l10n.reglockNewPinLabel : l10n.reglockPinLabel,
           helperText: l10n.reglockPinHint,
           errorText: _pinError,
           obscureText: true,
           maxLength: sgRegistrationLockPinLength,
           keyboardType: TextInputType.number,
           textInputAction: TextInputAction.next,
-          semanticLabel: l10n.reglockPinLabel,
+          semanticLabel: enabled
+              ? l10n.reglockNewPinLabel
+              : l10n.reglockPinLabel,
           enabled: !_busy,
           onChanged: (_) => setState(() => _pinError = null),
         ),

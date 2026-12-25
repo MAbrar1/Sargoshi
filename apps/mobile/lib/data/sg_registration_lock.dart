@@ -1,4 +1,4 @@
-// @summary Registration lock ACC-09 and setting STC-03: PIN rules, local status store and real gateway client for PUT and DELETE /v1/accounts/registration-lock.
+// @summary Registration lock ACC-09 and setting STC-03: PIN rules, local status store and real gateway client for GET, PUT and DELETE /v1/accounts/registration-lock with current-PIN re-auth.
 // SG:ACC-09 — registration lock PIN with hint-free copy, 14-day re-enter reminder and rate-limited retries.
 // SG:STC-03 — setting STC-03 Registration lock PIN options Set, change, remove; default Off; scope G.
 import 'dart:async';
@@ -47,9 +47,14 @@ bool sgRegistrationLockReminderDue({
 /// Persisted registration lock status. It is not a secret: only whether the
 /// lock is on and when the PIN was last confirmed.
 class SgRegistrationLockState {
-  const SgRegistrationLockState({required this.enabled, this.lastConfirmedAtMs});
+  const SgRegistrationLockState({
+    required this.enabled,
+    this.lastConfirmedAtMs,
+  });
 
-  const SgRegistrationLockState.off() : enabled = false, lastConfirmedAtMs = null;
+  const SgRegistrationLockState.off()
+    : enabled = false,
+      lastConfirmedAtMs = null;
 
   final bool enabled;
   final int? lastConfirmedAtMs;
@@ -105,6 +110,8 @@ enum SgRegistrationLockErrorKind {
   offline,
   rateLimited,
   invalidPin,
+  currentPinRequired,
+  invalidCurrentPin,
   permissionDenied,
   server,
   invalidResponse,
@@ -123,9 +130,18 @@ class SgRegistrationLockException implements Exception {
 /// Gateway registration lock operations. Tests use a fake only in test
 /// folders.
 abstract interface class SgRegistrationLockApi {
-  Future<void> setPin({required String accessToken, required String pin});
+  Future<bool> getStatus({required String accessToken});
 
-  Future<void> removePin({required String accessToken});
+  Future<void> setPin({
+    required String accessToken,
+    required String pin,
+    String? currentPin,
+  });
+
+  Future<void> removePin({
+    required String accessToken,
+    required String currentPin,
+  });
 
   void close();
 }
@@ -145,33 +161,50 @@ class SgGatewayRegistrationLockApi implements SgRegistrationLockApi {
   final HttpClient _client;
 
   @override
+  Future<bool> getStatus({required String accessToken}) async {
+    final response = await _request('GET', accessToken: accessToken);
+    final enabled = response?['enabled'];
+    if (enabled is! bool) {
+      throw const SgRegistrationLockException(
+        SgRegistrationLockErrorKind.invalidResponse,
+      );
+    }
+    return enabled;
+  }
+
+  @override
   Future<void> setPin({
     required String accessToken,
     required String pin,
+    String? currentPin,
   }) async {
     await _request(
       'PUT',
       accessToken: accessToken,
-      body: <String, Object?>{'secret': pin},
+      body: <String, Object?>{'secret': pin, 'current_secret': ?currentPin},
     );
   }
 
   @override
-  Future<void> removePin({required String accessToken}) async {
-    await _request('DELETE', accessToken: accessToken);
+  Future<void> removePin({
+    required String accessToken,
+    required String currentPin,
+  }) async {
+    await _request(
+      'DELETE',
+      accessToken: accessToken,
+      body: <String, Object?>{'current_secret': currentPin},
+    );
   }
 
-  Future<void> _request(
+  Future<Map<String, Object?>?> _request(
     String method, {
     required String accessToken,
     Map<String, Object?>? body,
   }) async {
     try {
       final request = await _client
-          .openUrl(
-            method,
-            _baseUri.resolve('/v1/accounts/registration-lock'),
-          )
+          .openUrl(method, _baseUri.resolve('/v1/accounts/registration-lock'))
           .timeout(timeout);
       request.headers.set(HttpHeaders.acceptHeader, 'application/json');
       request.headers.set(
@@ -184,18 +217,23 @@ class SgGatewayRegistrationLockApi implements SgRegistrationLockApi {
       }
       final response = await request.close().timeout(timeout);
       final text = await utf8.decoder.bind(response).join().timeout(timeout);
-      if (response.statusCode >= 200 && response.statusCode < 300) return;
-      String? code;
+      Map<String, Object?>? decoded;
       if (text.isNotEmpty) {
         try {
-          final decoded = jsonDecode(text);
-          if (decoded is Map && decoded['error'] is String) {
-            code = decoded['error'] as String;
+          final raw = jsonDecode(text);
+          if (raw is Map) {
+            decoded = raw.cast<String, Object?>();
           }
         } on FormatException {
-          code = null;
+          decoded = null;
         }
       }
+      if (response.statusCode >= 200 && response.statusCode < 300) {
+        return decoded;
+      }
+      final code = decoded?['error'] is String
+          ? decoded!['error'] as String
+          : null;
       throw _mapError(
         response.statusCode,
         code,
@@ -247,6 +285,16 @@ class SgGatewayRegistrationLockApi implements SgRegistrationLockApi {
     if (status == 400 && code == 'weak_registration_lock') {
       return const SgRegistrationLockException(
         SgRegistrationLockErrorKind.invalidPin,
+      );
+    }
+    if (status == 400 && code == 'registration_lock_current_required') {
+      return const SgRegistrationLockException(
+        SgRegistrationLockErrorKind.currentPinRequired,
+      );
+    }
+    if (status == 400 && code == 'invalid_registration_lock_current') {
+      return const SgRegistrationLockException(
+        SgRegistrationLockErrorKind.invalidCurrentPin,
       );
     }
     if (status == 401 || status == 403) {

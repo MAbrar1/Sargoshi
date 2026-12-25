@@ -2338,6 +2338,564 @@ abstract class SgLocalizations {
   /// In en, this message translates to:
   /// **'Registration lock PIN'**
   String get securityReglockEntry;
+
+  /// No description provided for @reglockCurrentPinLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Current PIN'**
+  String get reglockCurrentPinLabel;
+
+  /// No description provided for @reglockCurrentPinHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the PIN you use now'**
+  String get reglockCurrentPinHint;
+
+  /// No description provided for @reglockCurrentPinLengthError.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your current 6-digit PIN.'**
+  String get reglockCurrentPinLengthError;
+
+  /// No description provided for @reglockCurrentPinWrong.
+  ///
+  /// In en, this message translates to:
+  /// **'The current PIN is wrong.'**
+  String get reglockCurrentPinWrong;
+
+  /// No description provided for @reglockNewPinLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'New PIN'**
+  String get reglockNewPinLabel;
+
+  /// No description provided for @securityPasskeysEntry.
+  ///
+  /// In en, this message translates to:
+  /// **'Passkeys and security keys'**
+  String get securityPasskeysEntry;
+
+  /// No description provided for @securityRecoveryEntry.
+  ///
+  /// In en, this message translates to:
+  /// **'Recovery key'**
+  String get securityRecoveryEntry;
+
+  /// No description provided for @recoveryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Recovery key'**
+  String get recoveryTitle;
+
+  /// No description provided for @recoveryEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No account yet'**
+  String get recoveryEmptyTitle;
+
+  /// No description provided for @recoveryEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Create an account first to make your Recovery Kit.'**
+  String get recoveryEmptyBody;
+
+  /// No description provided for @recoveryWarningTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Write these words on paper'**
+  String get recoveryWarningTitle;
+
+  /// No description provided for @recoveryWarningBody.
+  ///
+  /// In en, this message translates to:
+  /// **'These 24 words unlock your account without a code. Sargoshi support will never ask for them.'**
+  String get recoveryWarningBody;
+
+  /// No description provided for @recoveryKitTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Recovery Kit'**
+  String get recoveryKitTitle;
+
+  /// No description provided for @recoveryKitNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep this paper in a safe place. Anyone with these words can sign in.'**
+  String get recoveryKitNote;
+
+  /// No description provided for @recoverySaveKit.
+  ///
+  /// In en, this message translates to:
+  /// **'Save kit'**
+  String get recoverySaveKit;
+
+  /// No description provided for @recoveryPrintKit.
+  ///
+  /// In en, this message translates to:
+  /// **'Print kit'**
+  String get recoveryPrintKit;
+
+  /// No description provided for @recoveryKitSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Recovery Kit saved.'**
+  String get recoveryKitSaved;
+
+  /// No description provided for @recoveryKitPrinted.
+  ///
+  /// In en, this message translates to:
+  /// **'Recovery Kit sent to print.'**
+  String get recoveryKitPrinted;
+
+  /// No description provided for @recoveryOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'You are offline. Connect to register your recovery key.'**
+  String get recoveryOffline;
+
+  /// No description provided for @recoveryPermissionDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'Your session cannot save a recovery key. Sign in again.'**
+  String get recoveryPermissionDenied;
+
+  /// No description provided for @recoveryError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save the Recovery Kit. Try again.'**
+  String get recoveryError;
+
+  /// No description provided for @recoveryQuizTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Recovery Kit quiz'**
+  String get recoveryQuizTitle;
+
+  /// No description provided for @recoveryQuizBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter three words from your kit to prove you wrote them down.'**
+  String get recoveryQuizBody;
+
+  /// No description provided for @recoveryQuizStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Start quiz'**
+  String get recoveryQuizStart;
+
+  /// No description provided for @recoveryQuizDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Quiz passed.'**
+  String get recoveryQuizDone;
+
+  /// No description provided for @recoveryQuizPrompt.
+  ///
+  /// In en, this message translates to:
+  /// **'Word {number}'**
+  String recoveryQuizPrompt(String number);
+
+  /// No description provided for @recoveryQuizWrong.
+  ///
+  /// In en, this message translates to:
+  /// **'That word does not match. Check your paper and try again.'**
+  String get recoveryQuizWrong;
+
+  /// No description provided for @recoveryQuizSubmit.
+  ///
+  /// In en, this message translates to:
+  /// **'Check answers'**
+  String get recoveryQuizSubmit;
+
+  /// No description provided for @recoveryQuizPassed.
+  ///
+  /// In en, this message translates to:
+  /// **'Quiz passed. Keep your kit safe.'**
+  String get recoveryQuizPassed;
+
+  /// No description provided for @recoverySignInSetting.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in with recovery key'**
+  String get recoverySignInSetting;
+
+  /// No description provided for @recoverySignInSettingBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow this device to sign in with the recovery key instead of a code.'**
+  String get recoverySignInSettingBody;
+
+  /// No description provided for @recoverySignInAllow.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow'**
+  String get recoverySignInAllow;
+
+  /// No description provided for @recoverySignInDisallow.
+  ///
+  /// In en, this message translates to:
+  /// **'Disallow'**
+  String get recoverySignInDisallow;
+
+  /// No description provided for @recoverySignInAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in with recovery key'**
+  String get recoverySignInAction;
+
+  /// No description provided for @recoverySigninTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in with recovery key'**
+  String get recoverySigninTitle;
+
+  /// No description provided for @recoverySigninChecksumWrong.
+  ///
+  /// In en, this message translates to:
+  /// **'Checksum looks wrong. Check the words.'**
+  String get recoverySigninChecksumWrong;
+
+  /// No description provided for @recoverySigninWordUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Word {number} is not in the word list.'**
+  String recoverySigninWordUnknown(String number);
+
+  /// No description provided for @recoverySigninChecksumOk.
+  ///
+  /// In en, this message translates to:
+  /// **'Checksum looks right.'**
+  String get recoverySigninChecksumOk;
+
+  /// No description provided for @recoverySigninQrInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'That QR code is not a Sargoshi Recovery Kit.'**
+  String get recoverySigninQrInvalid;
+
+  /// No description provided for @recoverySigninIdentifierError.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your email or phone number.'**
+  String get recoverySigninIdentifierError;
+
+  /// No description provided for @recoverySigninInvalidPhrase.
+  ///
+  /// In en, this message translates to:
+  /// **'The recovery key is not valid.'**
+  String get recoverySigninInvalidPhrase;
+
+  /// No description provided for @recoverySigninSuccessTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Recovery key accepted'**
+  String get recoverySigninSuccessTitle;
+
+  /// No description provided for @recoverySigninSuccessBody.
+  ///
+  /// In en, this message translates to:
+  /// **'You can now continue to approve this device on a trusted device.'**
+  String get recoverySigninSuccessBody;
+
+  /// No description provided for @recoverySigninFallbackTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Use a code instead'**
+  String get recoverySigninFallbackTitle;
+
+  /// No description provided for @recoverySigninFallbackBody.
+  ///
+  /// In en, this message translates to:
+  /// **'You can always sign in with a one-time code if you do not have your recovery key.'**
+  String get recoverySigninFallbackBody;
+
+  /// No description provided for @recoverySigninIdentifierLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Email or phone number'**
+  String get recoverySigninIdentifierLabel;
+
+  /// No description provided for @recoverySigninIdentifierHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The number or email of your account'**
+  String get recoverySigninIdentifierHint;
+
+  /// No description provided for @recoverySigninPhraseLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Recovery key'**
+  String get recoverySigninPhraseLabel;
+
+  /// No description provided for @recoverySigninPhraseHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Type all 24 words or scan your Recovery Kit QR'**
+  String get recoverySigninPhraseHint;
+
+  /// No description provided for @recoverySigninSuggestions.
+  ///
+  /// In en, this message translates to:
+  /// **'Word suggestions'**
+  String get recoverySigninSuggestions;
+
+  /// No description provided for @recoverySigninUnknownWords.
+  ///
+  /// In en, this message translates to:
+  /// **'Some words are not in the word list.'**
+  String get recoverySigninUnknownWords;
+
+  /// No description provided for @recoverySigninScan.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan Recovery Kit QR'**
+  String get recoverySigninScan;
+
+  /// No description provided for @recoverySigninBlockedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Recovery-key sign-in is off'**
+  String get recoverySigninBlockedTitle;
+
+  /// No description provided for @recoverySigninBlockedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on “Sign in with recovery key” in Recovery key settings first.'**
+  String get recoverySigninBlockedBody;
+
+  /// No description provided for @recoverySigninPermissionDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'Scanner permission is needed to use this sign-in.'**
+  String get recoverySigninPermissionDenied;
+
+  /// No description provided for @recoverySigninSubmit.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in'**
+  String get recoverySigninSubmit;
+
+  /// No description provided for @recoverySigninUseCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Use a one-time code'**
+  String get recoverySigninUseCode;
+
+  /// No description provided for @passkeysTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Passkeys and security keys'**
+  String get passkeysTitle;
+
+  /// No description provided for @passkeysEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No account yet'**
+  String get passkeysEmptyTitle;
+
+  /// No description provided for @passkeysEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Create an account first to add a passkey.'**
+  String get passkeysEmptyBody;
+
+  /// No description provided for @passkeysWhatIsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'What is a passkey?'**
+  String get passkeysWhatIsTitle;
+
+  /// No description provided for @passkeysWhatIsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'A passkey lets you sign in with your fingerprint, face or screen lock. It replaces a code and works across your devices.'**
+  String get passkeysWhatIsBody;
+
+  /// No description provided for @securityKeysWhatIsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'A security key is a small USB-C or NFC key. Tap it to sign in. Keep your recovery key in case you lose it.'**
+  String get securityKeysWhatIsBody;
+
+  /// No description provided for @passkeysWhatIsOk.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get passkeysWhatIsOk;
+
+  /// No description provided for @passkeysAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'Added.'**
+  String get passkeysAdded;
+
+  /// No description provided for @passkeysTested.
+  ///
+  /// In en, this message translates to:
+  /// **'Key test passed.'**
+  String get passkeysTested;
+
+  /// No description provided for @passkeysSignInAccepted.
+  ///
+  /// In en, this message translates to:
+  /// **'Passkey sign-in accepted.'**
+  String get passkeysSignInAccepted;
+
+  /// No description provided for @passkeysRemoveTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove this key?'**
+  String get passkeysRemoveTitle;
+
+  /// No description provided for @passkeysRemoveBody.
+  ///
+  /// In en, this message translates to:
+  /// **'You will not be able to use this key to sign in again until you add it again.'**
+  String get passkeysRemoveBody;
+
+  /// No description provided for @passkeysRemoveConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get passkeysRemoveConfirm;
+
+  /// No description provided for @passkeysRemoved.
+  ///
+  /// In en, this message translates to:
+  /// **'Key removed.'**
+  String get passkeysRemoved;
+
+  /// No description provided for @passkeysRecoveryPathTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'You can always get back in'**
+  String get passkeysRecoveryPathTitle;
+
+  /// No description provided for @passkeysRecoveryPathBody.
+  ///
+  /// In en, this message translates to:
+  /// **'If you lose a passkey or security key, use your recovery key or a one-time code. Support cannot recover your key.'**
+  String get passkeysRecoveryPathBody;
+
+  /// No description provided for @passkeysSignInAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in with passkey'**
+  String get passkeysSignInAction;
+
+  /// No description provided for @passkeysUseRecoveryKey.
+  ///
+  /// In en, this message translates to:
+  /// **'Use recovery key'**
+  String get passkeysUseRecoveryKey;
+
+  /// No description provided for @passkeysUseCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Use a one-time code'**
+  String get passkeysUseCode;
+
+  /// No description provided for @passkeysUnavailableTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Passkeys are not available'**
+  String get passkeysUnavailableTitle;
+
+  /// No description provided for @passkeysUnavailableBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This device has no passkey provider. Use your recovery key or a one-time code.'**
+  String get passkeysUnavailableBody;
+
+  /// No description provided for @passkeysPermissionDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'Credential permission is needed to use passkeys.'**
+  String get passkeysPermissionDenied;
+
+  /// No description provided for @passkeysError.
+  ///
+  /// In en, this message translates to:
+  /// **'The passkey action failed. Try again.'**
+  String get passkeysError;
+
+  /// No description provided for @passkeysListTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your passkeys and security keys'**
+  String get passkeysListTitle;
+
+  /// No description provided for @passkeysNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No passkeys or security keys yet.'**
+  String get passkeysNone;
+
+  /// No description provided for @passkeysKindPasskey.
+  ///
+  /// In en, this message translates to:
+  /// **'Passkey'**
+  String get passkeysKindPasskey;
+
+  /// No description provided for @passkeysKindSecurityKey.
+  ///
+  /// In en, this message translates to:
+  /// **'Security key'**
+  String get passkeysKindSecurityKey;
+
+  /// No description provided for @passkeysLastUseNever.
+  ///
+  /// In en, this message translates to:
+  /// **'Never used'**
+  String get passkeysLastUseNever;
+
+  /// No description provided for @passkeysLastUse.
+  ///
+  /// In en, this message translates to:
+  /// **'Last used {date}'**
+  String passkeysLastUse(String date);
+
+  /// No description provided for @passkeysTestedAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Tested {date}'**
+  String passkeysTestedAt(String date);
+
+  /// No description provided for @passkeysTestAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Test key'**
+  String get passkeysTestAction;
+
+  /// No description provided for @passkeysAddTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a passkey or security key'**
+  String get passkeysAddTitle;
+
+  /// No description provided for @passkeysNameHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Name this key'**
+  String get passkeysNameHint;
+
+  /// No description provided for @passkeysNameError.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a name for this key.'**
+  String get passkeysNameError;
+
+  /// No description provided for @passkeysAddAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Add key'**
+  String get passkeysAddAction;
+
+  /// No description provided for @passkeysWhatIsButton.
+  ///
+  /// In en, this message translates to:
+  /// **'What is this?'**
+  String get passkeysWhatIsButton;
 }
 
 class _SgLocalizationsDelegate extends LocalizationsDelegate<SgLocalizations> {
