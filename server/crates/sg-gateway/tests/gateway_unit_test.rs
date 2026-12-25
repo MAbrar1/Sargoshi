@@ -1,4 +1,5 @@
 //! @summary Unit tests for gateway auth config redaction, OTP identifiers, lock hashing and PRF-11 binary framing (SG:ENG-18, SG:ENG-19, SG:ENG-20).
+use axum::response::IntoResponse;
 use sg_gateway::framing::{
     BINARY_FRAME_MAGIC, BINARY_FRAME_VERSION, BinaryFrame, Compression, FrameCodec, FrameKind,
     FramingError, UncompressedCodec, decode_binary_frame, encode_binary_frame,
@@ -148,4 +149,39 @@ fn binary_framing_round_trip_and_compression_hook_rejection() {
         Err(FramingError::PayloadTooLarge)
     ));
     let _: &dyn FrameCodec = &codec;
+}
+
+#[test]
+fn username_cooldown_is_thirty_days_and_error_maps_to_retry_after() {
+    let now = 1_700_000_000_i64;
+    assert_eq!(
+        sg_gateway::accounts::username_cooldown_remaining(None, now),
+        None
+    );
+    assert_eq!(
+        sg_gateway::accounts::username_cooldown_remaining(Some(now), now),
+        Some(30 * 24 * 60 * 60)
+    );
+    assert_eq!(
+        sg_gateway::accounts::username_cooldown_remaining(Some(now - 10), now),
+        Some(30 * 24 * 60 * 60 - 10)
+    );
+    assert_eq!(
+        sg_gateway::accounts::username_cooldown_remaining(Some(now - 30 * 24 * 60 * 60), now),
+        None
+    );
+    assert_eq!(
+        sg_gateway::accounts::username_cooldown_remaining(Some(now - 30 * 24 * 60 * 60 - 5), now),
+        None
+    );
+    let error: axum::response::Response =
+        sg_gateway::error::ApiError::UsernameCooldown(42).into_response();
+    assert_eq!(error.status(), axum::http::StatusCode::TOO_MANY_REQUESTS);
+    assert_eq!(
+        error
+            .headers()
+            .get(axum::http::header::RETRY_AFTER)
+            .and_then(|value| value.to_str().ok()),
+        Some("42")
+    );
 }

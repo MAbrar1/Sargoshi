@@ -60,6 +60,8 @@ QueryExecutor sgOpenEncryptedExecutor(File file, SgDatabaseKey key) {
     ComposerJournals,
     LocalAccounts,
     AgeProfiles,
+    Profiles,
+    Statuses,
   ],
 )
 class SgDatabase extends _$SgDatabase {
@@ -87,6 +89,11 @@ class SgDatabase extends _$SgDatabase {
       }
       if (from < 4) {
         for (final statement in sgMigrationV3ToV4Statements) {
+          await customStatement(statement);
+        }
+      }
+      if (from < 5) {
+        for (final statement in sgMigrationV4ToV5Statements) {
           await customStatement(statement);
         }
       }
@@ -364,6 +371,108 @@ class SgDatabase extends _$SgDatabase {
   /// SG:STC-15
   Future<AgeProfile?> ageProfile() {
     return (select(ageProfiles)..where((t) => t.id.equals(1))).getSingleOrNull();
+  }
+
+  /// Writes or replaces the single profile row.
+  /// SG:ACC-06 SG:ACC-22
+  Future<void> saveProfile({
+    required String displayName,
+    required String bio,
+    required String username,
+    required Uint8List? photo,
+    required String nameVisibility,
+    required String photoVisibility,
+    required String bioVisibility,
+    required String accentId,
+    required String bannerId,
+    required String linksJson,
+    required String? audioPath,
+    required int? audioDurationMs,
+    required String audioVisibility,
+    required int updatedAtMs,
+  }) async {
+    await into(profiles).insertOnConflictUpdate(
+      ProfilesCompanion.insert(
+        id: const Value(1),
+        displayName: displayName,
+        bio: bio,
+        username: username,
+        photo: Value(photo),
+        nameVisibility: nameVisibility,
+        photoVisibility: photoVisibility,
+        bioVisibility: bioVisibility,
+        accentId: accentId,
+        bannerId: bannerId,
+        linksJson: linksJson,
+        audioPath: Value(audioPath),
+        audioDurationMs: Value(audioDurationMs),
+        audioVisibility: audioVisibility,
+        updatedAtMs: updatedAtMs,
+      ),
+    );
+  }
+
+  /// Reads the stored profile row, or null before the first save.
+  /// SG:ACC-06
+  Future<Profile?> profile() {
+    return (select(profiles)..where((t) => t.id.equals(1))).getSingleOrNull();
+  }
+
+  /// Writes or replaces the single status row.
+  /// SG:EXP-06 SG:STA-01
+  Future<void> saveStatus({
+    required String statusText,
+    required String emoji,
+    required int? endAtMs,
+    required String audience,
+    required String source,
+    required String? presetId,
+    required int setAtMs,
+    required int updatedAtMs,
+  }) async {
+    await into(statuses).insertOnConflictUpdate(
+      StatusesCompanion.insert(
+        id: const Value(1),
+        statusText: statusText,
+        emoji: emoji,
+        endAtMs: Value(endAtMs),
+        audience: audience,
+        source: source,
+        presetId: Value(presetId),
+        setAtMs: setAtMs,
+        updatedAtMs: updatedAtMs,
+      ),
+    );
+  }
+
+  /// Reads the current status row, or null when none is set.
+  /// SG:EXP-06
+  Future<Statuse?> status() {
+    return (select(statuses)..where((t) => t.id.equals(1))).getSingleOrNull();
+  }
+
+  /// Removes the current status row.
+  /// SG:EXP-06
+  Future<void> clearStatus() {
+    return (delete(statuses)..where((t) => t.id.equals(1))).go();
+  }
+
+  /// Updates the local account username, cooldown and old-name reservation.
+  /// SG:ACC-10
+  Future<void> updateLocalAccountUsername({
+    required String username,
+    required int changedAtMs,
+    required String reservedUsername,
+    required int reservedUntilMs,
+  }) async {
+    await (update(localAccounts)..where((t) => t.id.equals(1))).write(
+      LocalAccountsCompanion(
+        username: Value(username),
+        usernameChangedAtMs: Value(changedAtMs),
+        reservedUsername: Value(reservedUsername),
+        reservedUntilMs: Value(reservedUntilMs),
+      ),
+    );
   }
 
   /// Rows returned by `PRAGMA integrity_check`; `ok` is a single row with value `ok`.

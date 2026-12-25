@@ -5,6 +5,7 @@
 import 'dart:typed_data';
 
 import 'sg_database_runtime.dart';
+import 'sg_identity_revision.dart';
 import 'sg_signup_models.dart';
 
 /// Encrypted local storage used by the sign-up flow.
@@ -38,6 +39,7 @@ class RuntimeSgSignupStore implements SgSignupStore {
       refreshToken: account.refreshToken,
       nowMs: nowMs,
     );
+    sgBumpIdentityRevision();
   }
 
   @override

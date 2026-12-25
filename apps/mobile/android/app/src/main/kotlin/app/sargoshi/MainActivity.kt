@@ -5,8 +5,31 @@
 // SG:ENG-27 — creates and wraps the SQLCipher database key with an Android Keystore AES-GCM key; only wrapped bytes are stored.
 // SG:STN-15 — stores the Database check mode in private SharedPreferences.
 // SG:ENG-27 — saveDatabaseKey replaces the wrapped SQLCipher key after rotation or recovery handoff.
+// SG:ACC-06 — Android document picker returns profile photo bytes up to 2 MB.
+// SG:ACC-22 — name pronunciation recording and playback, share card save to Pictures, share sheet and print.
+// SG:EXP-07 — share card save, share and print actions.
 package app.sargoshi
 
+import android.Manifest
+import android.content.ContentValues
+import android.graphics.BitmapFactory
+import android.graphics.pdf.PdfDocument
+import android.media.MediaPlayer
+import android.media.MediaRecorder
+import android.net.Uri
+import android.os.Environment
+import android.print.PageRange
+import android.print.PrintAttributes
+import android.print.PrintDocumentAdapter
+import android.print.PrintDocumentAdapter.LayoutResultCallback
+import android.print.PrintDocumentAdapter.WriteResultCallback
+import android.print.PrintDocumentInfo
+import android.print.PrintManager
+import android.provider.MediaStore
+import androidx.core.content.FileProvider
+import java.io.ByteArrayOutputStream
+import java.io.File
+import java.io.FileOutputStream
 import android.security.keystore.KeyGenParameterSpec
 import android.security.keystore.KeyProperties
 import android.util.Base64
@@ -51,6 +74,14 @@ class MainActivity : FlutterActivity() {
     private val crashPrefsName = "sargoshi_crash"
     private val crashWindowMs = 5 * 60 * 1000L
     private val crashThreshold = 3
+    private val photoRequestCode = 4101
+    private val audioPermissionRequestCode = 4102
+    private val maxPhotoBytes = 2 * 1024 * 1024
+    private var photoPickResult: MethodChannel.Result? = null
+    private var pendingAudioPermissionResult: MethodChannel.Result? = null
+    private var mediaRecorder: MediaRecorder? = null
+    private var mediaPlayer: MediaPlayer? = null
+    private var audioStartedAtMs = 0L
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
@@ -98,6 +129,34 @@ class MainActivity : FlutterActivity() {
                             if (saved) result.success(null) else result.error("write_failed", "Could not save $key", null)
                         }
                     }
+                    "pickPhoto" -> pickPhoto(result)
+                    "startAudioRecording" -> startAudioRecording(result)
+                    "stopAudioRecording" -> stopAudioRecording(result)
+                    "playAudio" -> playAudio(call.argument<String>("path"), result)
+                    "stopAudio" -> {
+                        stopPlayback()
+                        result.success(null)
+                    }
+                    "deleteAudio" -> {
+                        call.argument<String>("path")?.let { File(it).delete() }
+                        result.success(null)
+                    }
+                    "saveShareImage" -> saveShareImage(
+                        call.argument<ByteArray>("bytes"),
+                        call.argument<String>("filename"),
+                        result,
+                    )
+                    "shareShareImage" -> shareShareImage(
+                        call.argument<ByteArray>("bytes"),
+                        call.argument<String>("filename"),
+                        call.argument<String>("text") ?: "",
+                        result,
+                    )
+                    "printShareImage" -> printShareImage(
+                        call.argument<ByteArray>("bytes"),
+                        call.argument<String>("title"),
+                        result,
+                    )
                     else -> result.notImplemented()
                 }
             } catch (error: Exception) {
@@ -126,8 +185,337 @@ class MainActivity : FlutterActivity() {
     }
 
     override fun onDestroy() {
+        stopPlayback()
+        try {
+            mediaRecorder?.release()
+        } catch (ignored: Exception) {
+            // Recorder was already stopped.
+        }
+        mediaRecorder = null
         stopSmsRetriever()
         super.onDestroy()
+    }
+
+    @Deprecated("Activity result is the platform channel photo picker contract")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        if (requestCode == photoRequestCode) {
+            val pending = photoPickResult
+            photoPickResult = null
+            if (pending == null) return
+            val uri = data?.data
+            if (resultCode != RESULT_OK || uri == null) {
+                pending.success(null)
+                return
+            }
+            try {
+                val stream = contentResolver.openInputStream(uri)
+                if (stream == null) {
+                    pending.error("photo_unreadable", "Could not open photo", null)
+                    return
+                }
+                val bytes = stream.use { input ->
+                    val out = ByteArrayOutputStream()
+                    val buffer = ByteArray(8192)
+                    while (true) {
+                        val read = input.read(buffer)
+                        if (read <= 0) break
+                        out.write(buffer, 0, read)
+                        if (out.size() > maxPhotoBytes) {
+                            pending.error("photo_too_large", "Photo is larger than 2 MB", null)
+                            return
+                        }
+                    }
+                    out.toByteArray()
+                }
+                pending.success(bytes)
+            } catch (error: Exception) {
+                pending.error("photo_error", "Could not read photo", null)
+            }
+            return
+        }
+        super.onActivityResult(requestCode, resultCode, data)
+    }
+
+    override fun onRequestPermissionsResult(
+        requestCode: Int,
+        permissions: Array<out String>,
+        grantResults: IntArray,
+    ) {
+        if (requestCode == audioPermissionRequestCode) {
+            val pending = pendingAudioPermissionResult
+            pendingAudioPermissionResult = null
+            if (pending == null) return
+            if (grantResults.isNotEmpty() && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
+                startAudioRecording(pending)
+            } else {
+                pending.success(false)
+            }
+            return
+        }
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+    }
+
+    private fun pickPhoto(result: MethodChannel.Result) {
+        if (photoPickResult != null) {
+            result.error("busy", "Photo picker is already open", null)
+            return
+        }
+        photoPickResult = result
+        try {
+            val intent = Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
+                addCategory(Intent.CATEGORY_OPENABLE)
+                type = "image/*"
+            }
+            startActivityForResult(intent, photoRequestCode)
+        } catch (error: Exception) {
+            photoPickResult = null
+            result.error("picker_unavailable", error.message, null)
+        }
+    }
+
+    // SG-ALLOW: deprecated MediaRecorder API is required for the supported min SDK and audio recording path.
+    @Suppress("DEPRECATION")
+    private fun startAudioRecording(result: MethodChannel.Result) {
+        if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
+            if (pendingAudioPermissionResult != null) {
+                result.success(false)
+                return
+            }
+            pendingAudioPermissionResult = result
+            requestPermissions(arrayOf(Manifest.permission.RECORD_AUDIO), audioPermissionRequestCode)
+            return
+        }
+        if (mediaRecorder != null) {
+            result.success(false)
+            return
+        }
+        stopPlayback()
+        try {
+            val file = File(filesDir, "name_pronunciation.m4a")
+            val recorder = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                MediaRecorder(this)
+            } else {
+                MediaRecorder()
+            }
+            recorder.setAudioSource(MediaRecorder.AudioSource.MIC)
+            recorder.setOutputFormat(MediaRecorder.OutputFormat.MPEG_4)
+            recorder.setAudioEncoder(MediaRecorder.AudioEncoder.AAC)
+            recorder.setOutputFile(file.absolutePath)
+            recorder.prepare()
+            recorder.start()
+            mediaRecorder = recorder
+            audioStartedAtMs = System.currentTimeMillis()
+            result.success(true)
+        } catch (error: Exception) {
+            try {
+                mediaRecorder?.release()
+            } catch (ignored: Exception) {
+                // Ignore release failures after a failed start.
+            }
+            mediaRecorder = null
+            result.success(false)
+        }
+    }
+
+    private fun stopAudioRecording(result: MethodChannel.Result) {
+        val recorder = mediaRecorder
+        mediaRecorder = null
+        if (recorder == null) {
+            result.success(null)
+            return
+        }
+        try {
+            recorder.stop()
+            recorder.release()
+            val file = File(filesDir, "name_pronunciation.m4a")
+            val duration = maxOf(1L, System.currentTimeMillis() - audioStartedAtMs)
+            result.success(mapOf("path" to file.absolutePath, "durationMs" to duration))
+        } catch (error: Exception) {
+            try {
+                recorder.release()
+            } catch (ignored: Exception) {
+                // Ignore release failures after a failed stop.
+            }
+            File(filesDir, "name_pronunciation.m4a").delete()
+            result.success(null)
+        }
+    }
+
+    private fun playAudio(path: String?, result: MethodChannel.Result) {
+        if (path.isNullOrEmpty()) {
+            result.error("bad_path", "Missing audio path", null)
+            return
+        }
+        stopPlayback()
+        try {
+            val player = MediaPlayer()
+            player.setDataSource(path)
+            player.setOnCompletionListener { stopPlayback() }
+            player.prepare()
+            player.start()
+            mediaPlayer = player
+            result.success(null)
+        } catch (error: Exception) {
+            stopPlayback()
+            result.error("play_failed", "Could not play audio", null)
+        }
+    }
+
+    private fun stopPlayback() {
+        val player = mediaPlayer
+        mediaPlayer = null
+        if (player != null) {
+            try {
+                if (player.isPlaying) player.stop()
+            } catch (ignored: Exception) {
+                // Ignore stop failures from an ended clip.
+            }
+            try {
+                player.release()
+            } catch (ignored: Exception) {
+                // Ignore release failures from an ended clip.
+            }
+        }
+    }
+
+    private fun sanitizedFilename(raw: String?): String {
+        val base = (raw ?: "sargoshi-card.png").substringAfterLast('/').substringAfterLast('\\')
+        val cleaned = base.filter { it.isLetterOrDigit() || it == '-' || it == '_' || it == '.' }
+        return if (cleaned.isEmpty() || !cleaned.lowercase().endsWith(".png")) {
+            "sargoshi-card.png"
+        } else {
+            cleaned.take(80)
+        }
+    }
+
+    private fun saveShareImage(bytes: ByteArray?, filename: String?, result: MethodChannel.Result) {
+        if (bytes == null || bytes.isEmpty()) {
+            result.error("bad_image", "Missing image bytes", null)
+            return
+        }
+        val name = sanitizedFilename(filename)
+        try {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                val values = ContentValues().apply {
+                    put(MediaStore.Images.Media.DISPLAY_NAME, name)
+                    put(MediaStore.Images.Media.MIME_TYPE, "image/png")
+                    put(
+                        MediaStore.Images.Media.RELATIVE_PATH,
+                        Environment.DIRECTORY_PICTURES + "/Sargoshi",
+                    )
+                }
+                val uri = contentResolver.insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, values)
+                if (uri == null) {
+                    result.error("save_failed", "Could not create image", null)
+                    return
+                }
+                val stream = contentResolver.openOutputStream(uri)
+                if (stream == null) {
+                    result.error("save_failed", "Could not open image", null)
+                    return
+                }
+                stream.use { it.write(bytes) }
+                result.success(uri.toString())
+            } else {
+                val dir = File(getExternalFilesDir(Environment.DIRECTORY_PICTURES) ?: filesDir, "Sargoshi")
+                if (!dir.exists()) dir.mkdirs()
+                val file = File(dir, name)
+                FileOutputStream(file).use { it.write(bytes) }
+                result.success(file.absolutePath)
+            }
+        } catch (error: SecurityException) {
+            result.error("permission_denied", "Storage permission denied", null)
+        } catch (error: Exception) {
+            result.error("save_failed", "Could not save image", null)
+        }
+    }
+
+    private fun shareShareImage(
+        bytes: ByteArray?,
+        filename: String?,
+        text: String,
+        result: MethodChannel.Result,
+    ) {
+        if (bytes == null || bytes.isEmpty()) {
+            result.error("bad_image", "Missing image bytes", null)
+            return
+        }
+        try {
+            val dir = File(cacheDir, "share")
+            if (!dir.exists()) dir.mkdirs()
+            val file = File(dir, sanitizedFilename(filename))
+            FileOutputStream(file).use { it.write(bytes) }
+            val uri: Uri = FileProvider.getUriForFile(this, "$packageName.fileprovider", file)
+            val intent = Intent(Intent.ACTION_SEND).apply {
+                type = "image/png"
+                putExtra(Intent.EXTRA_STREAM, uri)
+                putExtra(Intent.EXTRA_TEXT, text)
+                addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            }
+            startActivity(Intent.createChooser(intent, null))
+            result.success(true)
+        } catch (error: SecurityException) {
+            result.error("permission_denied", "Share permission denied", null)
+        } catch (error: Exception) {
+            result.error("share_failed", "Could not share image", null)
+        }
+    }
+
+    private fun printShareImage(bytes: ByteArray?, title: String?, result: MethodChannel.Result) {
+        if (bytes == null || bytes.isEmpty()) {
+            result.error("bad_image", "Missing image bytes", null)
+            return
+        }
+        try {
+            val bitmap = BitmapFactory.decodeByteArray(bytes, 0, bytes.size)
+                ?: throw IllegalStateException("Could not decode image")
+            val printManager = getSystemService(Context.PRINT_SERVICE) as PrintManager
+            val jobName = title?.takeIf { it.isNotBlank() } ?: "Sargoshi card"
+            val adapter = object : PrintDocumentAdapter() {
+                override fun onLayout(
+                    oldAttributes: PrintAttributes?,
+                    newAttributes: PrintAttributes?,
+                    cancellationSignal: android.os.CancellationSignal?,
+                    callback: LayoutResultCallback?,
+                    extras: android.os.Bundle?,
+                ) {
+                    val info = PrintDocumentInfo.Builder("$jobName.pdf")
+                        .setContentType(PrintDocumentInfo.CONTENT_TYPE_DOCUMENT)
+                        .build()
+                    callback?.onLayoutFinished(info, true)
+                }
+
+                override fun onWrite(
+                    pages: Array<out PageRange>?,
+                    destination: android.os.ParcelFileDescriptor?,
+                    cancellationSignal: android.os.CancellationSignal?,
+                    callback: WriteResultCallback?,
+                ) {
+                    try {
+                        val document = PdfDocument()
+                        val pageInfo = PdfDocument.PageInfo.Builder(bitmap.width, bitmap.height, 1).create()
+                        val page = document.startPage(pageInfo)
+                        page.canvas.drawBitmap(bitmap, 0f, 0f, null)
+                        document.finishPage(page)
+                        destination?.let { descriptor ->
+                            FileOutputStream(descriptor.fileDescriptor).use { out -> document.writeTo(out) }
+                        }
+                        document.close()
+                        callback?.onWriteFinished(arrayOf(PageRange(0, 0)))
+                    } catch (error: Exception) {
+                        callback?.onWriteFailed(error.message)
+                    }
+                }
+
+                override fun onFinish() {
+                    bitmap.recycle()
+                }
+            }
+            printManager.print(jobName, adapter, PrintAttributes.Builder().build())
+            result.success(true)
+        } catch (error: Exception) {
+            result.error("print_failed", "Could not print image", null)
+        }
     }
 
     private fun appSignatureHash(): String {

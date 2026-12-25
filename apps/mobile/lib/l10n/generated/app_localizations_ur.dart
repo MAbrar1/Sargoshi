@@ -577,4 +577,411 @@ class SgLocalizationsUr extends SgLocalizations {
 
   @override
   String get signupAgeNoId => 'ہم شناختی کارڈ یا کوئی دستاویز نہیں مانگتے۔';
+
+  @override
+  String get commonRetry => 'دوبارہ کوشش';
+
+  @override
+  String get commonCancel => 'منسوخ';
+
+  @override
+  String get commonEveryone => 'سب';
+
+  @override
+  String get commonContacts => 'رابطے';
+
+  @override
+  String get commonNobody => 'کوئی نہیں';
+
+  @override
+  String get homeWelcomeTitle => 'سرگوشی میں خوش آمدید';
+
+  @override
+  String get homeWelcomeBody =>
+      'نجی بات چیت شروع کرنے کے لیے اپنا اکاؤنٹ بنائیں۔';
+
+  @override
+  String get homeCreateAccount => 'اکاؤنٹ بنائیں';
+
+  @override
+  String get homeAccountTitle => 'آپ کا اکاؤنٹ';
+
+  @override
+  String get homeProfileEntry => 'پروفائل';
+
+  @override
+  String get homeUsernameEntry => 'صارف نام';
+
+  @override
+  String get homeCardEntry => 'پروفائل کارڈ';
+
+  @override
+  String get homeStatusSet => 'اسٹیٹس لگائیں';
+
+  @override
+  String get homeAccountError => 'آپ کا اکاؤنٹ لوڈ نہیں ہو سکا۔';
+
+  @override
+  String get profileTitle => 'پروفائل';
+
+  @override
+  String get profilePhotoPick => 'تصویر چنیں';
+
+  @override
+  String get profilePhotoRemove => 'تصویر ہٹائیں';
+
+  @override
+  String get profilePhotoTooLarge =>
+      'یہ تصویر بہت بڑی ہے۔ 2 ایم بی سے چھوٹی تصویر چنیں۔';
+
+  @override
+  String get profileDisplayName => 'ظاہری نام';
+
+  @override
+  String get profileBio => 'تعارف';
+
+  @override
+  String get profileBioHint => 'اپنے بارے میں کچھ بتائیں';
+
+  @override
+  String get profilePhotoVisibility => 'آپ کی تصویر کون دیکھ سکتا ہے';
+
+  @override
+  String get profileNameVisibility => 'آپ کا نام کون دیکھ سکتا ہے';
+
+  @override
+  String get profileBioVisibility => 'آپ کا تعارف کون دیکھ سکتا ہے';
+
+  @override
+  String get profileAudioVisibility => 'آپ کا نام کون سن سکتا ہے';
+
+  @override
+  String get profileAudioTitle => 'نام کا تلفظ';
+
+  @override
+  String get profileAudioRecord => 'تلفظ ریکارڈ کریں';
+
+  @override
+  String get profileAudioStop => 'ریکارڈنگ روکیں';
+
+  @override
+  String get profileAudioPlay => 'تلفظ سنیں';
+
+  @override
+  String get profileAudioStopPlay => 'آڈیو روکیں';
+
+  @override
+  String get profileAudioDelete => 'تلفظ حذف کریں';
+
+  @override
+  String get profileAudioRecorded => 'تلفظ اس ڈیوائس پر محفوظ ہے۔';
+
+  @override
+  String get profileAudioPermission =>
+      'نام ریکارڈ کرنے کے لیے مائیکروفون کی اجازت چاہیے۔';
+
+  @override
+  String get profilePreview => 'اس طرح دیکھیں';
+
+  @override
+  String get profilePreviewTitle => 'دوسرے کیا دیکھتے ہیں';
+
+  @override
+  String get profilePreviewHidden => 'اس سامعین کے لیے چھپا ہے';
+
+  @override
+  String get profileSave => 'پروفائل محفوظ کریں';
+
+  @override
+  String get profileSaved => 'پروفائل محفوظ ہو گیا۔';
+
+  @override
+  String get profileNameError => '64 حروف تک کا نام درج کریں۔';
+
+  @override
+  String get profileBioError => 'تعارف 160 حروف سے کم رکھیں۔';
+
+  @override
+  String get profileCardLink => 'پروفائل کارڈ اور لنکس';
+
+  @override
+  String get profileUsernameLink => 'صارف نام بدلیں';
+
+  @override
+  String get profileEmptyTitle => 'ابھی کوئی اکاؤنٹ نہیں';
+
+  @override
+  String get profileEmptyBody => 'پروفائل بدلنے کے لیے پہلے اکاؤنٹ بنائیں۔';
+
+  @override
+  String get profilePermissionDenied =>
+      'پروفائل بدلنے کے لیے اکاؤنٹ تک رسائی دیں۔';
+
+  @override
+  String get usernameTitle => 'صارف نام بدلیں';
+
+  @override
+  String get usernameCurrent => 'موجودہ صارف نام';
+
+  @override
+  String get usernameNew => 'نیا صارف نام';
+
+  @override
+  String get usernameHint => '3 سے 32 حروف، ہندسے یا انڈر اسکور';
+
+  @override
+  String get usernameCheck => 'دستیابی چیک کریں';
+
+  @override
+  String get usernameAvailable => 'یہ صارف نام دستیاب ہے۔';
+
+  @override
+  String get usernameReclaimable =>
+      'یہ آپ کا پرانا صارف نام ہے اور اب بھی آپ کے لیے مخصوص ہے۔';
+
+  @override
+  String get usernameTaken => 'یہ صارف نام لیا جا چکا ہے۔ دوسرا آزمائیں۔';
+
+  @override
+  String get usernameReserved => 'یہ صارف نام مخصوص ہے۔ دوسرا آزمائیں۔';
+
+  @override
+  String get usernameBurner =>
+      'یہ صارف نام استعمال نہیں ہو سکتا۔ دوسرا آزمائیں۔';
+
+  @override
+  String get usernameSame => 'یہ پہلے سے آپ کا صارف نام ہے۔';
+
+  @override
+  String get usernameInvalid =>
+      'حروف، ہندسوں یا انڈر اسکور کے ساتھ 3 سے 32 چھوٹے حروف استعمال کریں، پہلا حرف ہو۔ مخصوص نام منع ہیں۔';
+
+  @override
+  String usernameCooldown(String date) {
+    return 'آپ $date کو دوبارہ صارف نام بدل سکتے ہیں۔';
+  }
+
+  @override
+  String get usernameCooldownActive => 'صارف نام کی تبدیلی پر وقفہ ہے۔';
+
+  @override
+  String usernameOldReserved(String username, String date) {
+    return 'آپ کا پرانا صارف نام @$username $date تک آپ کے لیے مخصوص ہے۔';
+  }
+
+  @override
+  String get usernameChange => 'صارف نام بدلیں';
+
+  @override
+  String get usernameChanged => 'صارف نام بدل گیا۔';
+
+  @override
+  String get usernameLookalikeTitle => 'یہ دوسرے نام جیسا لگتا ہے';
+
+  @override
+  String usernameLookalikeCurrent(String username) {
+    return 'یہ آپ کے موجودہ صارف نام @$username جیسا لگتا ہے۔';
+  }
+
+  @override
+  String usernameLookalikeReserved(String username) {
+    return 'یہ آپ کے مخصوص صارف نام @$username جیسا لگتا ہے۔';
+  }
+
+  @override
+  String usernameLookalikeDisplay(String name) {
+    return 'یہ آپ کے ظاہری نام $name جیسا لگتا ہے۔';
+  }
+
+  @override
+  String usernameCooldownError(String days) {
+    return 'صارف نام کی تبدیلی $days دن کے لیے مقفل ہے۔';
+  }
+
+  @override
+  String get usernameError => 'صارف نام چیک نہیں ہو سکا۔ دوبارہ کوشش کریں۔';
+
+  @override
+  String get usernameEmptyTitle => 'ابھی کوئی اکاؤنٹ نہیں';
+
+  @override
+  String get usernameEmptyBody => 'صارف نام چننے کے لیے پہلے اکاؤنٹ بنائیں۔';
+
+  @override
+  String get statusTitle => 'اسٹیٹس';
+
+  @override
+  String get statusEmpty => 'کوئی اسٹیٹس نہیں لگا۔';
+
+  @override
+  String get statusEmoji => 'ایموجی';
+
+  @override
+  String get statusText => 'اسٹیٹس متن';
+
+  @override
+  String get statusTextError => 'پہلے مختصر اسٹیٹس لکھیں۔';
+
+  @override
+  String get statusDuration => 'کب تک';
+
+  @override
+  String get statusDuration30m => '30 منٹ';
+
+  @override
+  String get statusDuration1h => '1 گھنٹہ';
+
+  @override
+  String get statusDuration4h => '4 گھنٹے';
+
+  @override
+  String get statusDuration8h => '8 گھنٹے';
+
+  @override
+  String get statusDurationNone => 'بغیر اختتام';
+
+  @override
+  String get statusAudience => 'آپ کا اسٹیٹس کون دیکھ سکتا ہے';
+
+  @override
+  String get statusPresetWork => 'کام';
+
+  @override
+  String get statusPresetPraying => 'نماز';
+
+  @override
+  String get statusPresetDriving => 'گاڑی چلا رہے ہیں';
+
+  @override
+  String get statusPresetAway => 'دور';
+
+  @override
+  String get statusSave => 'اسٹیٹس محفوظ کریں';
+
+  @override
+  String get statusSaved => 'اسٹیٹس محفوظ ہو گیا۔';
+
+  @override
+  String get statusClear => 'اسٹیٹس ہٹائیں';
+
+  @override
+  String get statusCleared => 'اسٹیٹس ہٹا دیا گیا۔';
+
+  @override
+  String get statusError => 'اسٹیٹس محفوظ نہیں ہو سکا۔ دوبارہ کوشش کریں۔';
+
+  @override
+  String statusEndsAt(String date) {
+    return '$date کو ختم';
+  }
+
+  @override
+  String get cardTitle => 'پروفائل کارڈ';
+
+  @override
+  String get cardStyle => 'کارڈ انداز';
+
+  @override
+  String get cardStyleLight => 'روشن';
+
+  @override
+  String get cardStyleDark => 'تاریک';
+
+  @override
+  String get cardStylePrint => 'پرنٹ';
+
+  @override
+  String get cardBanner => 'بینر';
+
+  @override
+  String get cardBannerDawn => 'صبح';
+
+  @override
+  String get cardBannerVault => 'وولٹ';
+
+  @override
+  String get cardBannerSubtle => 'ہلکا';
+
+  @override
+  String get cardBannerSolid => 'ٹھوس';
+
+  @override
+  String get cardAccent => 'رنگ';
+
+  @override
+  String get cardLinksTitle => 'لنکس';
+
+  @override
+  String get cardAddLink => 'لنک شامل کریں';
+
+  @override
+  String get cardLinkLabel => 'لیبل';
+
+  @override
+  String get cardLinkUrl => 'لنک پتہ';
+
+  @override
+  String get cardRemoveLink => 'لنک ہٹائیں';
+
+  @override
+  String get cardLinksError =>
+      'ہر لنک کے لیے لیبل اور http یا https پتہ درکار ہے۔ زیادہ سے زیادہ 5 لنکس۔';
+
+  @override
+  String get cardAudience => 'اس طرح دیکھیں';
+
+  @override
+  String get cardSave => 'پروفائل کارڈ محفوظ کریں';
+
+  @override
+  String get cardSaved => 'پروفائل کارڈ محفوظ ہو گیا۔';
+
+  @override
+  String get cardSaveImage => 'تصویر محفوظ کریں';
+
+  @override
+  String get cardShare => 'شیئر کریں';
+
+  @override
+  String get cardPrint => 'پرنٹ کریں';
+
+  @override
+  String get cardImageSaved => 'شیئر کارڈ تصویر محفوظ ہو گئی۔';
+
+  @override
+  String get cardShareUnavailable => 'اس ڈیوائس پر شیئرنگ دستیاب نہیں۔';
+
+  @override
+  String get cardPrintStarted => 'پرنٹ ڈائیلاگ کھل گیا۔';
+
+  @override
+  String get cardShareError => 'کارڈ شیئر نہیں ہو سکا۔ دوبارہ کوشش کریں۔';
+
+  @override
+  String get cardPermissionDenied =>
+      'کارڈ محفوظ، شیئر یا پرنٹ کرنے کے لیے اجازت چاہیے۔';
+
+  @override
+  String get cardEmptyTitle => 'ابھی کوئی اکاؤنٹ نہیں';
+
+  @override
+  String get cardEmptyBody => 'پروفائل کارڈ بنانے کے لیے پہلے اکاؤنٹ بنائیں۔';
+
+  @override
+  String get cardSoundPronounce => 'نام کا تلفظ';
+
+  @override
+  String get cardWorking => 'کارڈ تیار ہو رہا ہے...';
+
+  @override
+  String get cardFindMe => 'مجھے سرگوشی پر تلاش کریں';
+
+  @override
+  String get cardQrLabel => 'آپ کے پروفائل کا کیو آر کوڈ';
+
+  @override
+  String get cardPhotoAlt => 'پروفائل تصویر';
+
+  @override
+  String get cardShared => 'شیئر شیٹ کھل گئی۔';
 }

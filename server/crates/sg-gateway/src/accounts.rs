@@ -2,7 +2,7 @@
 use std::collections::BTreeSet;
 
 use axum::Json;
-use axum::extract::{Path, State};
+use axum::extract::{Path, Query, State};
 use axum::http::StatusCode;
 use axum::http::request::Parts;
 use base64::Engine;
@@ -23,6 +23,9 @@ use crate::security::{
     REGISTRATION_TOKEN_TTL_MINUTES, SecretString, authenticate, enforce_rate_limit, hex_encode,
     is_uuid,
 };
+
+/// Username changes are allowed once every 30 days.
+pub const USERNAME_COOLDOWN_SECS: i64 = 30 * 24 * 60 * 60;
 
 const RESERVED_USERNAMES: &[&str] = &[
     "admin",
@@ -1056,4 +1059,301 @@ pub(crate) fn is_unique_violation(error: &sqlx::Error) -> bool {
     error
         .as_database_error()
         .is_some_and(|db| db.is_unique_violation())
+}
+
+/// Returns the seconds left in the 30-day username cooldown, or `None` when a
+/// change is allowed now. SG:ACC-10
+#[must_use]
+pub fn username_cooldown_remaining(changed_at: Option<i64>, now: i64) -> Option<u64> {
+    let changed_at = changed_at?;
+    let next_change_at = changed_at.saturating_add(USERNAME_COOLDOWN_SECS);
+    if next_change_at > now {
+        u64::try_from(next_change_at.saturating_sub(now)).ok()
+    } else {
+        None
+    }
+}
+
+/// Query for `GET /v1/accounts/username`.
+#[derive(Deserialize)]
+pub struct UsernameCheckQuery {
+    /// Username to check for availability.
+    pub username: String,
+}
+
+/// Availability answer for a candidate username.
+#[derive(Serialize)]
+pub struct UsernameCheckResponse {
+    /// Normalized candidate username.
+    pub username: String,
+    /// True when the authenticated account can take the username now.
+    pub available: bool,
+    /// Stable reason code when unavailable (`same`, `taken`, `reserved`, `burner`).
+    pub reason: Option<&'static str>,
+    /// True when the candidate is the account's own reserved old username.
+    pub reclaimable: bool,
+    /// Unix seconds until the account's own reservation expires.
+    pub reserved_until: Option<i64>,
+}
+
+/// Request body for `PUT /v1/accounts/username`.
+#[derive(Deserialize)]
+pub struct ChangeUsernameRequest {
+    /// New username to claim.
+    pub username: String,
+}
+
+/// Result of a successful username change.
+#[derive(Serialize)]
+pub struct UsernameChangeResponse {
+    /// New username.
+    pub username: String,
+    /// Unix seconds when the change landed.
+    pub changed_at: i64,
+    /// Unix seconds when the next change is allowed.
+    pub next_change_at: i64,
+    /// Previous username held only for this account.
+    pub reserved_username: String,
+    /// Unix seconds when the old username reservation ends.
+    pub reserved_until: i64,
+}
+
+/// `GET /v1/accounts/username`: instant availability with the 30-day
+/// reservation rules and the account's own reclaimable old username. SG:ACC-10
+pub async fn check_username(
+    State(state): State<GatewayState>,
+    parts: Parts,
+    Query(query): Query<UsernameCheckQuery>,
+) -> Result<Json<UsernameCheckResponse>, ApiError> {
+    let auth = authenticate(&state, &parts).await?;
+    enforce_rate_limit(
+        &state,
+        &format!(
+            "rl:uname:check:{}",
+            hex_encode(&AuthConfig::hash_token(&auth.account_id))
+        ),
+        120,
+        3_600,
+    )
+    .await?;
+    let username = validate_username(&query.username)?;
+    let now = i64::try_from(state.clock().now_unix()).unwrap_or(i64::MAX);
+    let pool = state.postgres().pool();
+    let current: String = sqlx::query_scalar(
+        "SELECT username::text FROM accounts WHERE id = $1::uuid AND deleted_at IS NULL",
+    )
+    .bind(&auth.account_id)
+    .fetch_optional(pool)
+    .await?
+    .ok_or(ApiError::Unauthorized)?;
+    if current == username {
+        return Ok(Json(UsernameCheckResponse {
+            username,
+            available: false,
+            reason: Some("same"),
+            reclaimable: false,
+            reserved_until: None,
+        }));
+    }
+    let reservation = sqlx::query(
+        "SELECT account_id::text, EXTRACT(EPOCH FROM reserved_until)::bigint AS until \
+         FROM reserved_usernames WHERE username = CAST($1 AS citext)",
+    )
+    .bind(&username)
+    .fetch_optional(pool)
+    .await?;
+    if let Some(row) = reservation {
+        let owner: String = row.try_get("account_id")?;
+        let until: i64 = row.try_get("until")?;
+        if until > now {
+            if owner == auth.account_id {
+                return Ok(Json(UsernameCheckResponse {
+                    username,
+                    available: true,
+                    reason: None,
+                    reclaimable: true,
+                    reserved_until: Some(until),
+                }));
+            }
+            return Ok(Json(UsernameCheckResponse {
+                username,
+                available: false,
+                reason: Some("reserved"),
+                reclaimable: false,
+                reserved_until: None,
+            }));
+        }
+        sqlx::query(
+            "DELETE FROM reserved_usernames \
+             WHERE username = CAST($1 AS citext) AND reserved_until <= to_timestamp($2::double precision)",
+        )
+        .bind(&username)
+        .bind(now as f64)
+        .execute(pool)
+        .await?;
+    }
+    let taken: bool = sqlx::query_scalar(
+        "SELECT EXISTS(SELECT 1 FROM accounts \
+         WHERE username = CAST($1 AS citext) AND id <> $2::uuid AND deleted_at IS NULL)",
+    )
+    .bind(&username)
+    .bind(&auth.account_id)
+    .fetch_one(pool)
+    .await?;
+    if taken {
+        return Ok(Json(UsernameCheckResponse {
+            username,
+            available: false,
+            reason: Some("taken"),
+            reclaimable: false,
+            reserved_until: None,
+        }));
+    }
+    let burner: bool = sqlx::query_scalar(
+        "SELECT EXISTS(SELECT 1 FROM burner_usernames \
+         WHERE username = CAST($1 AS citext) AND revoked_at IS NULL \
+           AND expires_at > to_timestamp($2::double precision))",
+    )
+    .bind(&username)
+    .bind(now as f64)
+    .fetch_one(pool)
+    .await?;
+    if burner {
+        return Ok(Json(UsernameCheckResponse {
+            username,
+            available: false,
+            reason: Some("burner"),
+            reclaimable: false,
+            reserved_until: None,
+        }));
+    }
+    Ok(Json(UsernameCheckResponse {
+        username,
+        available: true,
+        reason: None,
+        reclaimable: false,
+        reserved_until: None,
+    }))
+}
+
+/// `PUT /v1/accounts/username`: changes the username with a 30-day cooldown
+/// and reserves the old username for this account for 30 days. SG:ACC-10
+pub async fn change_username(
+    State(state): State<GatewayState>,
+    parts: Parts,
+    Json(request): Json<ChangeUsernameRequest>,
+) -> Result<Json<UsernameChangeResponse>, ApiError> {
+    let auth = authenticate(&state, &parts).await?;
+    enforce_rate_limit(
+        &state,
+        &format!(
+            "rl:uname:change:{}",
+            hex_encode(&AuthConfig::hash_token(&auth.account_id))
+        ),
+        5,
+        3_600,
+    )
+    .await?;
+    let username = validate_username(&request.username)?;
+    let now = i64::try_from(state.clock().now_unix()).unwrap_or(i64::MAX);
+    let mut tx = state.postgres().pool().begin().await?;
+    let row = sqlx::query(
+        "SELECT username::text, \
+         EXTRACT(EPOCH FROM username_changed_at)::bigint AS changed_at \
+         FROM accounts WHERE id = $1::uuid AND deleted_at IS NULL FOR UPDATE",
+    )
+    .bind(&auth.account_id)
+    .fetch_optional(&mut *tx)
+    .await?
+    .ok_or(ApiError::Unauthorized)?;
+    let current: String = row.try_get("username")?;
+    let changed_at: Option<i64> = row.try_get("changed_at")?;
+    if current == username {
+        return Err(ApiError::Conflict("username_same"));
+    }
+    if let Some(remaining) = username_cooldown_remaining(changed_at, now) {
+        return Err(ApiError::UsernameCooldown(remaining));
+    }
+    let reservation = sqlx::query(
+        "SELECT account_id::text, EXTRACT(EPOCH FROM reserved_until)::bigint AS until \
+         FROM reserved_usernames WHERE username = CAST($1 AS citext) FOR UPDATE",
+    )
+    .bind(&username)
+    .fetch_optional(&mut *tx)
+    .await?;
+    if let Some(row) = reservation {
+        let owner: String = row.try_get("account_id")?;
+        let until: i64 = row.try_get("until")?;
+        if until > now && owner != auth.account_id {
+            return Err(ApiError::Conflict("username_reserved"));
+        }
+    }
+    let taken: bool = sqlx::query_scalar(
+        "SELECT EXISTS(SELECT 1 FROM accounts \
+         WHERE username = CAST($1 AS citext) AND id <> $2::uuid AND deleted_at IS NULL)",
+    )
+    .bind(&username)
+    .bind(&auth.account_id)
+    .fetch_one(&mut *tx)
+    .await?;
+    if taken {
+        return Err(ApiError::Conflict("username_taken"));
+    }
+    let burner: bool = sqlx::query_scalar(
+        "SELECT EXISTS(SELECT 1 FROM burner_usernames \
+         WHERE username = CAST($1 AS citext) AND revoked_at IS NULL \
+           AND expires_at > to_timestamp($2::double precision))",
+    )
+    .bind(&username)
+    .bind(now as f64)
+    .fetch_one(&mut *tx)
+    .await?;
+    if burner {
+        return Err(ApiError::Conflict("username_taken"));
+    }
+    // Drop a stale or own reservation for the new name before claiming it.
+    sqlx::query("DELETE FROM reserved_usernames WHERE username = CAST($1 AS citext)")
+        .bind(&username)
+        .execute(&mut *tx)
+        .await?;
+    let next_change_at = now.saturating_add(USERNAME_COOLDOWN_SECS);
+    let update = sqlx::query(
+        "UPDATE accounts SET username = CAST($1 AS citext), \
+         username_changed_at = to_timestamp($2::double precision) \
+         WHERE id = $3::uuid",
+    )
+    .bind(&username)
+    .bind(now as f64)
+    .bind(&auth.account_id)
+    .execute(&mut *tx)
+    .await;
+    match update {
+        Ok(done) if done.rows_affected() == 1 => {}
+        Ok(_) => return Err(ApiError::Unauthorized),
+        Err(error) if is_unique_violation(&error) => {
+            return Err(ApiError::Conflict("username_taken"));
+        }
+        Err(error) => return Err(error.into()),
+    }
+    sqlx::query(
+        "INSERT INTO reserved_usernames (username, account_id, reserved_until, created_at) \
+         VALUES (CAST($1 AS citext), $2::uuid, to_timestamp($3::double precision), \
+                 to_timestamp($4::double precision)) \
+         ON CONFLICT (username) DO UPDATE SET account_id = EXCLUDED.account_id, \
+           reserved_until = EXCLUDED.reserved_until, created_at = EXCLUDED.created_at",
+    )
+    .bind(&current)
+    .bind(&auth.account_id)
+    .bind(next_change_at as f64)
+    .bind(now as f64)
+    .execute(&mut *tx)
+    .await?;
+    tx.commit().await?;
+    Ok(Json(UsernameChangeResponse {
+        username,
+        changed_at: now,
+        next_change_at,
+        reserved_username: current,
+        reserved_until: next_change_at,
+    }))
 }

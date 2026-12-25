@@ -322,5 +322,185 @@
   "signupAgePickerDay": "Choose the day of birth",
   "signupAgePickerMonth": "Choose the month of birth",
   "signupAgePickerYear": "Choose the year of birth",
-  "signupAgeNoId": "We do not ask for an ID or any document."
+  "signupAgeNoId": "We do not ask for an ID or any document.",
+  "commonRetry": "Try again",
+  "commonCancel": "Cancel",
+  "commonEveryone": "Everyone",
+  "commonContacts": "Contacts",
+  "commonNobody": "Nobody",
+  "homeWelcomeTitle": "Welcome to Sargoshi",
+  "homeWelcomeBody": "Create your account to start a private conversation.",
+  "homeCreateAccount": "Create account",
+  "homeAccountTitle": "Your account",
+  "homeProfileEntry": "Profile",
+  "homeUsernameEntry": "Username",
+  "homeCardEntry": "Profile card",
+  "homeStatusSet": "Set status",
+  "homeAccountError": "Could not load your account.",
+  "profileTitle": "Profile",
+  "profilePhotoPick": "Choose photo",
+  "profilePhotoRemove": "Remove photo",
+  "profilePhotoTooLarge": "That photo is too large. Choose one under 2 MB.",
+  "profileDisplayName": "Display name",
+  "profileBio": "Bio",
+  "profileBioHint": "Tell people a little about yourself",
+  "profilePhotoVisibility": "Who can see your photo",
+  "profileNameVisibility": "Who can see your name",
+  "profileBioVisibility": "Who can see your bio",
+  "profileAudioVisibility": "Who can hear your name",
+  "profileAudioTitle": "Name pronunciation",
+  "profileAudioRecord": "Record pronunciation",
+  "profileAudioStop": "Stop recording",
+  "profileAudioPlay": "Play pronunciation",
+  "profileAudioStopPlay": "Stop audio",
+  "profileAudioDelete": "Delete pronunciation",
+  "profileAudioRecorded": "Pronunciation saved on this device.",
+  "profileAudioPermission": "Microphone permission is needed to record your name.",
+  "profilePreview": "Preview as",
+  "profilePreviewTitle": "What others see",
+  "profilePreviewHidden": "Hidden for this audience",
+  "profileSave": "Save profile",
+  "profileSaved": "Profile saved.",
+  "profileNameError": "Enter a name up to 64 characters.",
+  "profileBioError": "Keep your bio under 160 characters.",
+  "profileCardLink": "Profile card and links",
+  "profileUsernameLink": "Change username",
+  "profileEmptyTitle": "No account yet",
+  "profileEmptyBody": "Create an account first to edit your profile.",
+  "profilePermissionDenied": "Allow access to your account to edit this profile.",
+  "usernameTitle": "Change username",
+  "usernameCurrent": "Current username",
+  "usernameNew": "New username",
+  "usernameHint": "3 to 32 letters, numbers or underscores",
+  "usernameCheck": "Check availability",
+  "usernameAvailable": "That username is available.",
+  "usernameReclaimable": "This was your old username and is still reserved for you.",
+  "usernameTaken": "That username is taken. Try another.",
+  "usernameReserved": "That username is reserved. Try another.",
+  "usernameBurner": "That username cannot be used. Try another.",
+  "usernameSame": "That is already your username.",
+  "usernameInvalid": "Use 3 to 32 lowercase letters, numbers or underscores, starting with a letter. Reserved names are blocked.",
+  "usernameCooldown": "You can change your username again on {date}.",
+  "@usernameCooldown": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "usernameCooldownActive": "Username change is on cooldown.",
+  "usernameOldReserved": "Your old username @{username} is reserved for you until {date}.",
+  "@usernameOldReserved": {
+    "placeholders": {
+      "username": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "usernameChange": "Change username",
+  "usernameChanged": "Username changed.",
+  "usernameLookalikeTitle": "This looks like another name",
+  "usernameLookalikeCurrent": "Looks like your current username @{username}.",
+  "@usernameLookalikeCurrent": {
+    "placeholders": {
+      "username": {
+        "type": "String"
+      }
+    }
+  },
+  "usernameLookalikeReserved": "Looks like your reserved username @{username}.",
+  "@usernameLookalikeReserved": {
+    "placeholders": {
+      "username": {
+        "type": "String"
+      }
+    }
+  },
+  "usernameLookalikeDisplay": "Looks like your display name {name}.",
+  "@usernameLookalikeDisplay": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "usernameCooldownError": "Username change is locked for {days} days.",
+  "@usernameCooldownError": {
+    "placeholders": {
+      "days": {
+        "type": "String"
+      }
+    }
+  },
+  "usernameError": "Could not check the username. Try again.",
+  "usernameEmptyTitle": "No account yet",
+  "usernameEmptyBody": "Create an account first to choose a username.",
+  "statusTitle": "Status",
+  "statusEmpty": "No status set.",
+  "statusEmoji": "Emoji",
+  "statusText": "Status text",
+  "statusTextError": "Write a short status first.",
+  "statusDuration": "Clear after",
+  "statusDuration30m": "30 minutes",
+  "statusDuration1h": "1 hour",
+  "statusDuration4h": "4 hours",
+  "statusDuration8h": "8 hours",
+  "statusDurationNone": "No end",
+  "statusAudience": "Who can see your status",
+  "statusPresetWork": "Work",
+  "statusPresetPraying": "Praying",
+  "statusPresetDriving": "Driving",
+  "statusPresetAway": "Away",
+  "statusSave": "Save status",
+  "statusSaved": "Status saved.",
+  "statusClear": "Clear status",
+  "statusCleared": "Status cleared.",
+  "statusError": "Could not save the status. Try again.",
+  "statusEndsAt": "Ends {date}",
+  "@statusEndsAt": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "cardTitle": "Profile card",
+  "cardStyle": "Card style",
+  "cardStyleLight": "Light",
+  "cardStyleDark": "Dark",
+  "cardStylePrint": "Print",
+  "cardBanner": "Banner",
+  "cardBannerDawn": "Dawn",
+  "cardBannerVault": "Vault",
+  "cardBannerSubtle": "Subtle",
+  "cardBannerSolid": "Solid",
+  "cardAccent": "Accent",
+  "cardLinksTitle": "Links",
+  "cardAddLink": "Add link",
+  "cardLinkLabel": "Label",
+  "cardLinkUrl": "Link address",
+  "cardRemoveLink": "Remove link",
+  "cardLinksError": "Each link needs a label and an http or https address. Up to 5 links.",
+  "cardAudience": "Preview as",
+  "cardSave": "Save profile card",
+  "cardSaved": "Profile card saved.",
+  "cardSaveImage": "Save image",
+  "cardShare": "Share",
+  "cardPrint": "Print",
+  "cardImageSaved": "Share card image saved.",
+  "cardShareUnavailable": "Sharing is not available on this device.",
+  "cardPrintStarted": "Print dialog opened.",
+  "cardShareError": "Could not share the card. Try again.",
+  "cardPermissionDenied": "Permission is needed to save, share or print the card.",
+  "cardEmptyTitle": "No account yet",
+  "cardEmptyBody": "Create an account first to design your profile card.",
+  "cardSoundPronounce": "Name pronunciation",
+  "cardWorking": "Preparing card...",
+  "cardFindMe": "Find me on Sargoshi",
+  "cardQrLabel": "QR code for your profile",
+  "cardPhotoAlt": "Profile photo",
+  "cardShared": "Share sheet opened."
 }

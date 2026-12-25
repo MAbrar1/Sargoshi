@@ -1,6 +1,7 @@
 // @summary Shared test support for provider scopes: a recording platform bridge, concrete device facts and a scope builder.
 // SG:ENG-06 SG:STG-06 SG:CMP-01
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:material_ui/material_ui.dart';
 import 'package:sargoshi/core/l10n/sg_language.dart';
 import 'package:sargoshi/core/theme/sg_theme.dart';
@@ -84,10 +85,12 @@ Widget sgTestScope({
   String numberStyle = 'western',
   Locale? systemLocale,
   RecordingPlatformBridge? bridge,
+  List<Override> overrides = const <Override>[],
 }) {
   final platformBridge = bridge ?? RecordingPlatformBridge();
   return ProviderScope(
     overrides: [
+      ...overrides,
       sgPlatformBridgeProvider.overrideWithValue(platformBridge),
       sgDeviceFactsProvider.overrideWithValue(facts),
       sgInitialSettingsProvider.overrideWithValue(

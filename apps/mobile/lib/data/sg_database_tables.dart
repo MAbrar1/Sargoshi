@@ -82,6 +82,51 @@ class LocalAccounts extends Table {
   TextColumn get accessToken => text()();
   TextColumn get refreshToken => text()();
   IntColumn get createdAtMs => integer()();
+  IntColumn get usernameChangedAtMs => integer().nullable()();
+  TextColumn get reservedUsername => text().nullable()();
+  IntColumn get reservedUntilMs => integer().nullable()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}
+
+/// Profile and field visibility kept encrypted on this device.
+/// SG:ACC-06 — display name, bio, photo, accent, banner and field visibility.
+/// SG:ACC-22 — profile card banner, links, audio pronunciation and share fields.
+class Profiles extends Table {
+  IntColumn get id => integer()();
+  TextColumn get displayName => text()();
+  TextColumn get bio => text()();
+  TextColumn get username => text()();
+  BlobColumn get photo => blob().nullable()();
+  TextColumn get nameVisibility => text()();
+  TextColumn get photoVisibility => text()();
+  TextColumn get bioVisibility => text()();
+  TextColumn get accentId => text()();
+  TextColumn get bannerId => text()();
+  TextColumn get linksJson => text()();
+  TextColumn get audioPath => text().nullable()();
+  IntColumn get audioDurationMs => integer().nullable()();
+  TextColumn get audioVisibility => text()();
+  IntColumn get updatedAtMs => integer()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}
+
+/// Current status with emoji, text, end time, audience and source.
+/// SG:EXP-06 — manual status with optional expiry and audience.
+/// SG:STA-01 — focus profile quick statuses share the same row.
+class Statuses extends Table {
+  IntColumn get id => integer()();
+  TextColumn get statusText => text()();
+  TextColumn get emoji => text()();
+  IntColumn get endAtMs => integer().nullable()();
+  TextColumn get audience => text()();
+  TextColumn get source => text()();
+  TextColumn get presetId => text().nullable()();
+  IntColumn get setAtMs => integer()();
+  IntColumn get updatedAtMs => integer()();
 
   @override
   Set<Column<Object>> get primaryKey => {id};

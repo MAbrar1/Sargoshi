@@ -16,6 +16,9 @@
 // SG:SCR-003 — /signup/verify route opens the one-time code screen.
 // SG:SCR-004 — /signup/username route opens the choose username screen.
 // SG:SCR-005 — /signup/age route opens the age gate wheel screen.
+// SG:SCR-015 — /you/profile route opens the profile and field visibility screen.
+// SG:SCR-020 — /you/username route opens the username change screen.
+// SG:SCR-202 — /you/card route opens the profile card and share card editor.
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -28,6 +31,9 @@ import '../core/theme/sg_theme.dart';
 import '../data/sg_database_check_setting.dart';
 import '../data/sg_database_runtime.dart';
 import '../data/sg_safe_mode.dart';
+import '../features/profile/presentation/card_screen.dart';
+import '../features/profile/presentation/profile_screen.dart';
+import '../features/profile/presentation/username_screen.dart';
 import '../features/repair/database_alert_sheet.dart';
 import '../features/repair/repair_screen.dart';
 import '../features/signup/presentation/age_gate_screen.dart';
@@ -210,6 +216,18 @@ class _SargoshiAppState extends ConsumerState<SargoshiApp>
           '/signup/age': (_) => const SgRouteErrorBoundary(
             logEvent: 'signup_age',
             child: SgAgeGateScreen(),
+          ),
+          '/you/profile': (_) => const SgRouteErrorBoundary(
+            logEvent: 'you_profile',
+            child: SgProfileScreen(),
+          ),
+          '/you/username': (_) => const SgRouteErrorBoundary(
+            logEvent: 'you_username',
+            child: SgUsernameChangeScreen(),
+          ),
+          '/you/card': (_) => const SgRouteErrorBoundary(
+            logEvent: 'you_card',
+            child: SgProfileCardScreen(),
           ),
         },
         theme: SgThemeData.resolve(

@@ -245,6 +245,10 @@ pub fn build_router(state: GatewayState) -> Router {
         )
         .route("/v1/accounts/age-band", put(safety::set_age_band))
         .route(
+            "/v1/accounts/username",
+            get(accounts::check_username).put(accounts::change_username),
+        )
+        .route(
             "/v1/accounts/registration-lock",
             put(accounts::set_registration_lock).delete(accounts::delete_registration_lock),
         )

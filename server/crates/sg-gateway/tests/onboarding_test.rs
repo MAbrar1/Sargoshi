@@ -267,6 +267,199 @@ async fn run(env: &TestEnv) -> Result<(), String> {
         "date of birth stores nothing",
     )?;
 
+    // Username check and change: instant availability, a 30-day cooldown and
+    // the old username reserved only for its previous owner. SG:ACC-10
+    let new_username = unique_username("renamed");
+    let (status, check_body) = request(
+        env,
+        Method::GET,
+        &format!("/v1/accounts/username?username={new_username}"),
+        Some(&access_a),
+        unique_ip("uname"),
+        None,
+        None,
+    )
+    .await;
+    check(status, StatusCode::OK, "username check ok")?;
+    check(
+        check_body.get("available").and_then(Value::as_bool),
+        Some(true),
+        "username candidate available",
+    )?;
+    let (status, same_body) = request(
+        env,
+        Method::GET,
+        &format!("/v1/accounts/username?username={username_a}"),
+        Some(&access_a),
+        unique_ip("uname"),
+        None,
+        None,
+    )
+    .await;
+    check(status, StatusCode::OK, "username own check ok")?;
+    check(
+        same_body.get("reason").and_then(Value::as_str),
+        Some("same"),
+        "own username reason",
+    )?;
+    let (status, taken_body) = request(
+        env,
+        Method::GET,
+        &format!("/v1/accounts/username?username={username_b}"),
+        Some(&access_a),
+        unique_ip("uname"),
+        None,
+        None,
+    )
+    .await;
+    check(status, StatusCode::OK, "username taken check ok")?;
+    check(
+        taken_body.get("reason").and_then(Value::as_str),
+        Some("taken"),
+        "taken username reason",
+    )?;
+    let (status, invalid_body) = request(
+        env,
+        Method::GET,
+        "/v1/accounts/username?username=ab",
+        Some(&access_a),
+        unique_ip("uname"),
+        None,
+        None,
+    )
+    .await;
+    check(status, StatusCode::BAD_REQUEST, "short username rejected")?;
+    check(
+        invalid_body.get("error").and_then(Value::as_str),
+        Some("invalid_username"),
+        "short username error",
+    )?;
+    let (status, unauth_body) = request(
+        env,
+        Method::GET,
+        &format!("/v1/accounts/username?username={new_username}"),
+        None,
+        unique_ip("uname"),
+        None,
+        None,
+    )
+    .await;
+    check(
+        status,
+        StatusCode::UNAUTHORIZED,
+        "username check needs auth",
+    )?;
+    check(
+        unauth_body.get("error").and_then(Value::as_str),
+        Some("unauthorized"),
+        "username check unauth error",
+    )?;
+    let (status, changed) = request(
+        env,
+        Method::PUT,
+        "/v1/accounts/username",
+        Some(&access_a),
+        unique_ip("uname"),
+        Some(json!({ "username": new_username })),
+        None,
+    )
+    .await;
+    check(status, StatusCode::OK, "username change ok")?;
+    check(
+        changed.get("username").and_then(Value::as_str),
+        Some(new_username.as_str()),
+        "new username value",
+    )?;
+    check(
+        changed.get("reserved_username").and_then(Value::as_str),
+        Some(username_a.as_str()),
+        "old username reserved",
+    )?;
+    let changed_at = changed.get("changed_at").and_then(Value::as_i64);
+    let next_change_at = changed.get("next_change_at").and_then(Value::as_i64);
+    check(
+        next_change_at.zip(changed_at).map(|(next, at)| next - at),
+        Some(30 * 24 * 60 * 60),
+        "30-day cooldown window",
+    )?;
+    let (status, second) = request(
+        env,
+        Method::PUT,
+        "/v1/accounts/username",
+        Some(&access_a),
+        unique_ip("uname"),
+        Some(json!({ "username": unique_username("second") })),
+        None,
+    )
+    .await;
+    check(
+        status,
+        StatusCode::TOO_MANY_REQUESTS,
+        "cooldown blocks second change",
+    )?;
+    check(
+        second.get("error").and_then(Value::as_str),
+        Some("username_cooldown"),
+        "cooldown error code",
+    )?;
+    let (status, other_check) = request(
+        env,
+        Method::GET,
+        &format!("/v1/accounts/username?username={username_a}"),
+        Some(&access_b),
+        unique_ip("uname"),
+        None,
+        None,
+    )
+    .await;
+    check(status, StatusCode::OK, "reserved check for other account")?;
+    check(
+        other_check.get("reason").and_then(Value::as_str),
+        Some("reserved"),
+        "old username reserved for owner",
+    )?;
+    let (status, own_old) = request(
+        env,
+        Method::GET,
+        &format!("/v1/accounts/username?username={username_a}"),
+        Some(&access_a),
+        unique_ip("uname"),
+        None,
+        None,
+    )
+    .await;
+    check(status, StatusCode::OK, "own old name check")?;
+    check(
+        own_old.get("available").and_then(Value::as_bool),
+        Some(true),
+        "own old name available",
+    )?;
+    check(
+        own_old.get("reclaimable").and_then(Value::as_bool),
+        Some(true),
+        "own old name reclaimable",
+    )?;
+    let (status, other_take) = request(
+        env,
+        Method::PUT,
+        "/v1/accounts/username",
+        Some(&access_b),
+        unique_ip("uname"),
+        Some(json!({ "username": username_a })),
+        None,
+    )
+    .await;
+    check(
+        status,
+        StatusCode::CONFLICT,
+        "reserved name blocked for others",
+    )?;
+    check(
+        other_take.get("error").and_then(Value::as_str),
+        Some("username_reserved"),
+        "reserved change error",
+    )?;
+
     // Confirm the bundle encoding stays strict base64 that decodes to SGKB.
     let raw = STANDARD.decode("U0dLQg==").unwrap_or_default();
     check(raw, b"SGKB".to_vec(), "bundle magic")

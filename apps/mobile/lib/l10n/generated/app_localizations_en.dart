@@ -579,4 +579,413 @@ class SgLocalizationsEn extends SgLocalizations {
 
   @override
   String get signupAgeNoId => 'We do not ask for an ID or any document.';
+
+  @override
+  String get commonRetry => 'Try again';
+
+  @override
+  String get commonCancel => 'Cancel';
+
+  @override
+  String get commonEveryone => 'Everyone';
+
+  @override
+  String get commonContacts => 'Contacts';
+
+  @override
+  String get commonNobody => 'Nobody';
+
+  @override
+  String get homeWelcomeTitle => 'Welcome to Sargoshi';
+
+  @override
+  String get homeWelcomeBody =>
+      'Create your account to start a private conversation.';
+
+  @override
+  String get homeCreateAccount => 'Create account';
+
+  @override
+  String get homeAccountTitle => 'Your account';
+
+  @override
+  String get homeProfileEntry => 'Profile';
+
+  @override
+  String get homeUsernameEntry => 'Username';
+
+  @override
+  String get homeCardEntry => 'Profile card';
+
+  @override
+  String get homeStatusSet => 'Set status';
+
+  @override
+  String get homeAccountError => 'Could not load your account.';
+
+  @override
+  String get profileTitle => 'Profile';
+
+  @override
+  String get profilePhotoPick => 'Choose photo';
+
+  @override
+  String get profilePhotoRemove => 'Remove photo';
+
+  @override
+  String get profilePhotoTooLarge =>
+      'That photo is too large. Choose one under 2 MB.';
+
+  @override
+  String get profileDisplayName => 'Display name';
+
+  @override
+  String get profileBio => 'Bio';
+
+  @override
+  String get profileBioHint => 'Tell people a little about yourself';
+
+  @override
+  String get profilePhotoVisibility => 'Who can see your photo';
+
+  @override
+  String get profileNameVisibility => 'Who can see your name';
+
+  @override
+  String get profileBioVisibility => 'Who can see your bio';
+
+  @override
+  String get profileAudioVisibility => 'Who can hear your name';
+
+  @override
+  String get profileAudioTitle => 'Name pronunciation';
+
+  @override
+  String get profileAudioRecord => 'Record pronunciation';
+
+  @override
+  String get profileAudioStop => 'Stop recording';
+
+  @override
+  String get profileAudioPlay => 'Play pronunciation';
+
+  @override
+  String get profileAudioStopPlay => 'Stop audio';
+
+  @override
+  String get profileAudioDelete => 'Delete pronunciation';
+
+  @override
+  String get profileAudioRecorded => 'Pronunciation saved on this device.';
+
+  @override
+  String get profileAudioPermission =>
+      'Microphone permission is needed to record your name.';
+
+  @override
+  String get profilePreview => 'Preview as';
+
+  @override
+  String get profilePreviewTitle => 'What others see';
+
+  @override
+  String get profilePreviewHidden => 'Hidden for this audience';
+
+  @override
+  String get profileSave => 'Save profile';
+
+  @override
+  String get profileSaved => 'Profile saved.';
+
+  @override
+  String get profileNameError => 'Enter a name up to 64 characters.';
+
+  @override
+  String get profileBioError => 'Keep your bio under 160 characters.';
+
+  @override
+  String get profileCardLink => 'Profile card and links';
+
+  @override
+  String get profileUsernameLink => 'Change username';
+
+  @override
+  String get profileEmptyTitle => 'No account yet';
+
+  @override
+  String get profileEmptyBody =>
+      'Create an account first to edit your profile.';
+
+  @override
+  String get profilePermissionDenied =>
+      'Allow access to your account to edit this profile.';
+
+  @override
+  String get usernameTitle => 'Change username';
+
+  @override
+  String get usernameCurrent => 'Current username';
+
+  @override
+  String get usernameNew => 'New username';
+
+  @override
+  String get usernameHint => '3 to 32 letters, numbers or underscores';
+
+  @override
+  String get usernameCheck => 'Check availability';
+
+  @override
+  String get usernameAvailable => 'That username is available.';
+
+  @override
+  String get usernameReclaimable =>
+      'This was your old username and is still reserved for you.';
+
+  @override
+  String get usernameTaken => 'That username is taken. Try another.';
+
+  @override
+  String get usernameReserved => 'That username is reserved. Try another.';
+
+  @override
+  String get usernameBurner => 'That username cannot be used. Try another.';
+
+  @override
+  String get usernameSame => 'That is already your username.';
+
+  @override
+  String get usernameInvalid =>
+      'Use 3 to 32 lowercase letters, numbers or underscores, starting with a letter. Reserved names are blocked.';
+
+  @override
+  String usernameCooldown(String date) {
+    return 'You can change your username again on $date.';
+  }
+
+  @override
+  String get usernameCooldownActive => 'Username change is on cooldown.';
+
+  @override
+  String usernameOldReserved(String username, String date) {
+    return 'Your old username @$username is reserved for you until $date.';
+  }
+
+  @override
+  String get usernameChange => 'Change username';
+
+  @override
+  String get usernameChanged => 'Username changed.';
+
+  @override
+  String get usernameLookalikeTitle => 'This looks like another name';
+
+  @override
+  String usernameLookalikeCurrent(String username) {
+    return 'Looks like your current username @$username.';
+  }
+
+  @override
+  String usernameLookalikeReserved(String username) {
+    return 'Looks like your reserved username @$username.';
+  }
+
+  @override
+  String usernameLookalikeDisplay(String name) {
+    return 'Looks like your display name $name.';
+  }
+
+  @override
+  String usernameCooldownError(String days) {
+    return 'Username change is locked for $days days.';
+  }
+
+  @override
+  String get usernameError => 'Could not check the username. Try again.';
+
+  @override
+  String get usernameEmptyTitle => 'No account yet';
+
+  @override
+  String get usernameEmptyBody =>
+      'Create an account first to choose a username.';
+
+  @override
+  String get statusTitle => 'Status';
+
+  @override
+  String get statusEmpty => 'No status set.';
+
+  @override
+  String get statusEmoji => 'Emoji';
+
+  @override
+  String get statusText => 'Status text';
+
+  @override
+  String get statusTextError => 'Write a short status first.';
+
+  @override
+  String get statusDuration => 'Clear after';
+
+  @override
+  String get statusDuration30m => '30 minutes';
+
+  @override
+  String get statusDuration1h => '1 hour';
+
+  @override
+  String get statusDuration4h => '4 hours';
+
+  @override
+  String get statusDuration8h => '8 hours';
+
+  @override
+  String get statusDurationNone => 'No end';
+
+  @override
+  String get statusAudience => 'Who can see your status';
+
+  @override
+  String get statusPresetWork => 'Work';
+
+  @override
+  String get statusPresetPraying => 'Praying';
+
+  @override
+  String get statusPresetDriving => 'Driving';
+
+  @override
+  String get statusPresetAway => 'Away';
+
+  @override
+  String get statusSave => 'Save status';
+
+  @override
+  String get statusSaved => 'Status saved.';
+
+  @override
+  String get statusClear => 'Clear status';
+
+  @override
+  String get statusCleared => 'Status cleared.';
+
+  @override
+  String get statusError => 'Could not save the status. Try again.';
+
+  @override
+  String statusEndsAt(String date) {
+    return 'Ends $date';
+  }
+
+  @override
+  String get cardTitle => 'Profile card';
+
+  @override
+  String get cardStyle => 'Card style';
+
+  @override
+  String get cardStyleLight => 'Light';
+
+  @override
+  String get cardStyleDark => 'Dark';
+
+  @override
+  String get cardStylePrint => 'Print';
+
+  @override
+  String get cardBanner => 'Banner';
+
+  @override
+  String get cardBannerDawn => 'Dawn';
+
+  @override
+  String get cardBannerVault => 'Vault';
+
+  @override
+  String get cardBannerSubtle => 'Subtle';
+
+  @override
+  String get cardBannerSolid => 'Solid';
+
+  @override
+  String get cardAccent => 'Accent';
+
+  @override
+  String get cardLinksTitle => 'Links';
+
+  @override
+  String get cardAddLink => 'Add link';
+
+  @override
+  String get cardLinkLabel => 'Label';
+
+  @override
+  String get cardLinkUrl => 'Link address';
+
+  @override
+  String get cardRemoveLink => 'Remove link';
+
+  @override
+  String get cardLinksError =>
+      'Each link needs a label and an http or https address. Up to 5 links.';
+
+  @override
+  String get cardAudience => 'Preview as';
+
+  @override
+  String get cardSave => 'Save profile card';
+
+  @override
+  String get cardSaved => 'Profile card saved.';
+
+  @override
+  String get cardSaveImage => 'Save image';
+
+  @override
+  String get cardShare => 'Share';
+
+  @override
+  String get cardPrint => 'Print';
+
+  @override
+  String get cardImageSaved => 'Share card image saved.';
+
+  @override
+  String get cardShareUnavailable => 'Sharing is not available on this device.';
+
+  @override
+  String get cardPrintStarted => 'Print dialog opened.';
+
+  @override
+  String get cardShareError => 'Could not share the card. Try again.';
+
+  @override
+  String get cardPermissionDenied =>
+      'Permission is needed to save, share or print the card.';
+
+  @override
+  String get cardEmptyTitle => 'No account yet';
+
+  @override
+  String get cardEmptyBody =>
+      'Create an account first to design your profile card.';
+
+  @override
+  String get cardSoundPronounce => 'Name pronunciation';
+
+  @override
+  String get cardWorking => 'Preparing card...';
+
+  @override
+  String get cardFindMe => 'Find me on Sargoshi';
+
+  @override
+  String get cardQrLabel => 'QR code for your profile';
+
+  @override
+  String get cardPhotoAlt => 'Profile photo';
+
+  @override
+  String get cardShared => 'Share sheet opened.';
 }

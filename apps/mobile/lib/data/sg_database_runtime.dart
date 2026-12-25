@@ -13,6 +13,7 @@ import 'sg_database.dart';
 import 'sg_database_check_setting.dart';
 import 'sg_database_health.dart';
 import 'sg_database_key_rotation.dart';
+import 'sg_identity_revision.dart';
 
 /// Phase of the database health runtime for the `/repair` screen.
 enum SgRepairPhase { idle, checking, healthy, repairing, repaired, failed }
@@ -106,7 +107,10 @@ class SgDatabaseRuntime {
   Future<void> start() {
     final existing = _startFuture;
     if (existing != null) return existing;
-    final future = _start();
+    final future = _start().then<void>(
+      (_) => sgBumpIdentityRevision(),
+      onError: (_) => sgBumpIdentityRevision(),
+    );
     _startFuture = future;
     return future;
   }

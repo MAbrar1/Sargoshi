@@ -2634,6 +2634,38 @@ class $LocalAccountsTable extends LocalAccounts
     type: DriftSqlType.int,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _usernameChangedAtMsMeta =
+      const VerificationMeta('usernameChangedAtMs');
+  @override
+  late final GeneratedColumn<int> usernameChangedAtMs = GeneratedColumn<int>(
+    'username_changed_at_ms',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _reservedUsernameMeta = const VerificationMeta(
+    'reservedUsername',
+  );
+  @override
+  late final GeneratedColumn<String> reservedUsername = GeneratedColumn<String>(
+    'reserved_username',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _reservedUntilMsMeta = const VerificationMeta(
+    'reservedUntilMs',
+  );
+  @override
+  late final GeneratedColumn<int> reservedUntilMs = GeneratedColumn<int>(
+    'reserved_until_ms',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -2646,6 +2678,9 @@ class $LocalAccountsTable extends LocalAccounts
     accessToken,
     refreshToken,
     createdAtMs,
+    usernameChangedAtMs,
+    reservedUsername,
+    reservedUntilMs,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -2752,6 +2787,33 @@ class $LocalAccountsTable extends LocalAccounts
     } else if (isInserting) {
       context.missing(_createdAtMsMeta);
     }
+    if (data.containsKey('username_changed_at_ms')) {
+      context.handle(
+        _usernameChangedAtMsMeta,
+        usernameChangedAtMs.isAcceptableOrUnknown(
+          data['username_changed_at_ms']!,
+          _usernameChangedAtMsMeta,
+        ),
+      );
+    }
+    if (data.containsKey('reserved_username')) {
+      context.handle(
+        _reservedUsernameMeta,
+        reservedUsername.isAcceptableOrUnknown(
+          data['reserved_username']!,
+          _reservedUsernameMeta,
+        ),
+      );
+    }
+    if (data.containsKey('reserved_until_ms')) {
+      context.handle(
+        _reservedUntilMsMeta,
+        reservedUntilMs.isAcceptableOrUnknown(
+          data['reserved_until_ms']!,
+          _reservedUntilMsMeta,
+        ),
+      );
+    }
     return context;
   }
 
@@ -2801,6 +2863,18 @@ class $LocalAccountsTable extends LocalAccounts
         DriftSqlType.int,
         data['${effectivePrefix}created_at_ms'],
       )!,
+      usernameChangedAtMs: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}username_changed_at_ms'],
+      ),
+      reservedUsername: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}reserved_username'],
+      ),
+      reservedUntilMs: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}reserved_until_ms'],
+      ),
     );
   }
 
@@ -2821,6 +2895,9 @@ class LocalAccount extends DataClass implements Insertable<LocalAccount> {
   final String accessToken;
   final String refreshToken;
   final int createdAtMs;
+  final int? usernameChangedAtMs;
+  final String? reservedUsername;
+  final int? reservedUntilMs;
   const LocalAccount({
     required this.id,
     required this.username,
@@ -2832,6 +2909,9 @@ class LocalAccount extends DataClass implements Insertable<LocalAccount> {
     required this.accessToken,
     required this.refreshToken,
     required this.createdAtMs,
+    this.usernameChangedAtMs,
+    this.reservedUsername,
+    this.reservedUntilMs,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -2846,6 +2926,15 @@ class LocalAccount extends DataClass implements Insertable<LocalAccount> {
     map['access_token'] = Variable<String>(accessToken);
     map['refresh_token'] = Variable<String>(refreshToken);
     map['created_at_ms'] = Variable<int>(createdAtMs);
+    if (!nullToAbsent || usernameChangedAtMs != null) {
+      map['username_changed_at_ms'] = Variable<int>(usernameChangedAtMs);
+    }
+    if (!nullToAbsent || reservedUsername != null) {
+      map['reserved_username'] = Variable<String>(reservedUsername);
+    }
+    if (!nullToAbsent || reservedUntilMs != null) {
+      map['reserved_until_ms'] = Variable<int>(reservedUntilMs);
+    }
     return map;
   }
 
@@ -2861,6 +2950,15 @@ class LocalAccount extends DataClass implements Insertable<LocalAccount> {
       accessToken: Value(accessToken),
       refreshToken: Value(refreshToken),
       createdAtMs: Value(createdAtMs),
+      usernameChangedAtMs: usernameChangedAtMs == null && nullToAbsent
+          ? const Value.absent()
+          : Value(usernameChangedAtMs),
+      reservedUsername: reservedUsername == null && nullToAbsent
+          ? const Value.absent()
+          : Value(reservedUsername),
+      reservedUntilMs: reservedUntilMs == null && nullToAbsent
+          ? const Value.absent()
+          : Value(reservedUntilMs),
     );
   }
 
@@ -2880,6 +2978,11 @@ class LocalAccount extends DataClass implements Insertable<LocalAccount> {
       accessToken: serializer.fromJson<String>(json['accessToken']),
       refreshToken: serializer.fromJson<String>(json['refreshToken']),
       createdAtMs: serializer.fromJson<int>(json['createdAtMs']),
+      usernameChangedAtMs: serializer.fromJson<int?>(
+        json['usernameChangedAtMs'],
+      ),
+      reservedUsername: serializer.fromJson<String?>(json['reservedUsername']),
+      reservedUntilMs: serializer.fromJson<int?>(json['reservedUntilMs']),
     );
   }
   @override
@@ -2896,6 +2999,9 @@ class LocalAccount extends DataClass implements Insertable<LocalAccount> {
       'accessToken': serializer.toJson<String>(accessToken),
       'refreshToken': serializer.toJson<String>(refreshToken),
       'createdAtMs': serializer.toJson<int>(createdAtMs),
+      'usernameChangedAtMs': serializer.toJson<int?>(usernameChangedAtMs),
+      'reservedUsername': serializer.toJson<String?>(reservedUsername),
+      'reservedUntilMs': serializer.toJson<int?>(reservedUntilMs),
     };
   }
 
@@ -2910,6 +3016,9 @@ class LocalAccount extends DataClass implements Insertable<LocalAccount> {
     String? accessToken,
     String? refreshToken,
     int? createdAtMs,
+    Value<int?> usernameChangedAtMs = const Value.absent(),
+    Value<String?> reservedUsername = const Value.absent(),
+    Value<int?> reservedUntilMs = const Value.absent(),
   }) => LocalAccount(
     id: id ?? this.id,
     username: username ?? this.username,
@@ -2921,6 +3030,15 @@ class LocalAccount extends DataClass implements Insertable<LocalAccount> {
     accessToken: accessToken ?? this.accessToken,
     refreshToken: refreshToken ?? this.refreshToken,
     createdAtMs: createdAtMs ?? this.createdAtMs,
+    usernameChangedAtMs: usernameChangedAtMs.present
+        ? usernameChangedAtMs.value
+        : this.usernameChangedAtMs,
+    reservedUsername: reservedUsername.present
+        ? reservedUsername.value
+        : this.reservedUsername,
+    reservedUntilMs: reservedUntilMs.present
+        ? reservedUntilMs.value
+        : this.reservedUntilMs,
   );
   LocalAccount copyWithCompanion(LocalAccountsCompanion data) {
     return LocalAccount(
@@ -2946,6 +3064,15 @@ class LocalAccount extends DataClass implements Insertable<LocalAccount> {
       createdAtMs: data.createdAtMs.present
           ? data.createdAtMs.value
           : this.createdAtMs,
+      usernameChangedAtMs: data.usernameChangedAtMs.present
+          ? data.usernameChangedAtMs.value
+          : this.usernameChangedAtMs,
+      reservedUsername: data.reservedUsername.present
+          ? data.reservedUsername.value
+          : this.reservedUsername,
+      reservedUntilMs: data.reservedUntilMs.present
+          ? data.reservedUntilMs.value
+          : this.reservedUntilMs,
     );
   }
 
@@ -2961,7 +3088,10 @@ class LocalAccount extends DataClass implements Insertable<LocalAccount> {
           ..write('prekeySecrets: $prekeySecrets, ')
           ..write('accessToken: $accessToken, ')
           ..write('refreshToken: $refreshToken, ')
-          ..write('createdAtMs: $createdAtMs')
+          ..write('createdAtMs: $createdAtMs, ')
+          ..write('usernameChangedAtMs: $usernameChangedAtMs, ')
+          ..write('reservedUsername: $reservedUsername, ')
+          ..write('reservedUntilMs: $reservedUntilMs')
           ..write(')'))
         .toString();
   }
@@ -2978,6 +3108,9 @@ class LocalAccount extends DataClass implements Insertable<LocalAccount> {
     accessToken,
     refreshToken,
     createdAtMs,
+    usernameChangedAtMs,
+    reservedUsername,
+    reservedUntilMs,
   );
   @override
   bool operator ==(Object other) =>
@@ -2995,7 +3128,10 @@ class LocalAccount extends DataClass implements Insertable<LocalAccount> {
           $driftBlobEquality.equals(other.prekeySecrets, this.prekeySecrets) &&
           other.accessToken == this.accessToken &&
           other.refreshToken == this.refreshToken &&
-          other.createdAtMs == this.createdAtMs);
+          other.createdAtMs == this.createdAtMs &&
+          other.usernameChangedAtMs == this.usernameChangedAtMs &&
+          other.reservedUsername == this.reservedUsername &&
+          other.reservedUntilMs == this.reservedUntilMs);
 }
 
 class LocalAccountsCompanion extends UpdateCompanion<LocalAccount> {
@@ -3009,6 +3145,9 @@ class LocalAccountsCompanion extends UpdateCompanion<LocalAccount> {
   final Value<String> accessToken;
   final Value<String> refreshToken;
   final Value<int> createdAtMs;
+  final Value<int?> usernameChangedAtMs;
+  final Value<String?> reservedUsername;
+  final Value<int?> reservedUntilMs;
   const LocalAccountsCompanion({
     this.id = const Value.absent(),
     this.username = const Value.absent(),
@@ -3020,6 +3159,9 @@ class LocalAccountsCompanion extends UpdateCompanion<LocalAccount> {
     this.accessToken = const Value.absent(),
     this.refreshToken = const Value.absent(),
     this.createdAtMs = const Value.absent(),
+    this.usernameChangedAtMs = const Value.absent(),
+    this.reservedUsername = const Value.absent(),
+    this.reservedUntilMs = const Value.absent(),
   });
   LocalAccountsCompanion.insert({
     this.id = const Value.absent(),
@@ -3032,6 +3174,9 @@ class LocalAccountsCompanion extends UpdateCompanion<LocalAccount> {
     required String accessToken,
     required String refreshToken,
     required int createdAtMs,
+    this.usernameChangedAtMs = const Value.absent(),
+    this.reservedUsername = const Value.absent(),
+    this.reservedUntilMs = const Value.absent(),
   }) : username = Value(username),
        displayName = Value(displayName),
        accountId = Value(accountId),
@@ -3052,6 +3197,9 @@ class LocalAccountsCompanion extends UpdateCompanion<LocalAccount> {
     Expression<String>? accessToken,
     Expression<String>? refreshToken,
     Expression<int>? createdAtMs,
+    Expression<int>? usernameChangedAtMs,
+    Expression<String>? reservedUsername,
+    Expression<int>? reservedUntilMs,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
@@ -3064,6 +3212,10 @@ class LocalAccountsCompanion extends UpdateCompanion<LocalAccount> {
       if (accessToken != null) 'access_token': accessToken,
       if (refreshToken != null) 'refresh_token': refreshToken,
       if (createdAtMs != null) 'created_at_ms': createdAtMs,
+      if (usernameChangedAtMs != null)
+        'username_changed_at_ms': usernameChangedAtMs,
+      if (reservedUsername != null) 'reserved_username': reservedUsername,
+      if (reservedUntilMs != null) 'reserved_until_ms': reservedUntilMs,
     });
   }
 
@@ -3078,6 +3230,9 @@ class LocalAccountsCompanion extends UpdateCompanion<LocalAccount> {
     Value<String>? accessToken,
     Value<String>? refreshToken,
     Value<int>? createdAtMs,
+    Value<int?>? usernameChangedAtMs,
+    Value<String?>? reservedUsername,
+    Value<int?>? reservedUntilMs,
   }) {
     return LocalAccountsCompanion(
       id: id ?? this.id,
@@ -3090,6 +3245,9 @@ class LocalAccountsCompanion extends UpdateCompanion<LocalAccount> {
       accessToken: accessToken ?? this.accessToken,
       refreshToken: refreshToken ?? this.refreshToken,
       createdAtMs: createdAtMs ?? this.createdAtMs,
+      usernameChangedAtMs: usernameChangedAtMs ?? this.usernameChangedAtMs,
+      reservedUsername: reservedUsername ?? this.reservedUsername,
+      reservedUntilMs: reservedUntilMs ?? this.reservedUntilMs,
     );
   }
 
@@ -3126,6 +3284,15 @@ class LocalAccountsCompanion extends UpdateCompanion<LocalAccount> {
     if (createdAtMs.present) {
       map['created_at_ms'] = Variable<int>(createdAtMs.value);
     }
+    if (usernameChangedAtMs.present) {
+      map['username_changed_at_ms'] = Variable<int>(usernameChangedAtMs.value);
+    }
+    if (reservedUsername.present) {
+      map['reserved_username'] = Variable<String>(reservedUsername.value);
+    }
+    if (reservedUntilMs.present) {
+      map['reserved_until_ms'] = Variable<int>(reservedUntilMs.value);
+    }
     return map;
   }
 
@@ -3141,7 +3308,10 @@ class LocalAccountsCompanion extends UpdateCompanion<LocalAccount> {
           ..write('prekeySecrets: $prekeySecrets, ')
           ..write('accessToken: $accessToken, ')
           ..write('refreshToken: $refreshToken, ')
-          ..write('createdAtMs: $createdAtMs')
+          ..write('createdAtMs: $createdAtMs, ')
+          ..write('usernameChangedAtMs: $usernameChangedAtMs, ')
+          ..write('reservedUsername: $reservedUsername, ')
+          ..write('reservedUntilMs: $reservedUntilMs')
           ..write(')'))
         .toString();
   }
@@ -3506,6 +3676,1425 @@ class AgeProfilesCompanion extends UpdateCompanion<AgeProfile> {
   }
 }
 
+class $ProfilesTable extends Profiles with TableInfo<$ProfilesTable, Profile> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $ProfilesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _displayNameMeta = const VerificationMeta(
+    'displayName',
+  );
+  @override
+  late final GeneratedColumn<String> displayName = GeneratedColumn<String>(
+    'display_name',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _bioMeta = const VerificationMeta('bio');
+  @override
+  late final GeneratedColumn<String> bio = GeneratedColumn<String>(
+    'bio',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _usernameMeta = const VerificationMeta(
+    'username',
+  );
+  @override
+  late final GeneratedColumn<String> username = GeneratedColumn<String>(
+    'username',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _photoMeta = const VerificationMeta('photo');
+  @override
+  late final GeneratedColumn<Uint8List> photo = GeneratedColumn<Uint8List>(
+    'photo',
+    aliasedName,
+    true,
+    type: DriftSqlType.blob,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _nameVisibilityMeta = const VerificationMeta(
+    'nameVisibility',
+  );
+  @override
+  late final GeneratedColumn<String> nameVisibility = GeneratedColumn<String>(
+    'name_visibility',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _photoVisibilityMeta = const VerificationMeta(
+    'photoVisibility',
+  );
+  @override
+  late final GeneratedColumn<String> photoVisibility = GeneratedColumn<String>(
+    'photo_visibility',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _bioVisibilityMeta = const VerificationMeta(
+    'bioVisibility',
+  );
+  @override
+  late final GeneratedColumn<String> bioVisibility = GeneratedColumn<String>(
+    'bio_visibility',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _accentIdMeta = const VerificationMeta(
+    'accentId',
+  );
+  @override
+  late final GeneratedColumn<String> accentId = GeneratedColumn<String>(
+    'accent_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _bannerIdMeta = const VerificationMeta(
+    'bannerId',
+  );
+  @override
+  late final GeneratedColumn<String> bannerId = GeneratedColumn<String>(
+    'banner_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _linksJsonMeta = const VerificationMeta(
+    'linksJson',
+  );
+  @override
+  late final GeneratedColumn<String> linksJson = GeneratedColumn<String>(
+    'links_json',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _audioPathMeta = const VerificationMeta(
+    'audioPath',
+  );
+  @override
+  late final GeneratedColumn<String> audioPath = GeneratedColumn<String>(
+    'audio_path',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _audioDurationMsMeta = const VerificationMeta(
+    'audioDurationMs',
+  );
+  @override
+  late final GeneratedColumn<int> audioDurationMs = GeneratedColumn<int>(
+    'audio_duration_ms',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _audioVisibilityMeta = const VerificationMeta(
+    'audioVisibility',
+  );
+  @override
+  late final GeneratedColumn<String> audioVisibility = GeneratedColumn<String>(
+    'audio_visibility',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _updatedAtMsMeta = const VerificationMeta(
+    'updatedAtMs',
+  );
+  @override
+  late final GeneratedColumn<int> updatedAtMs = GeneratedColumn<int>(
+    'updated_at_ms',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    displayName,
+    bio,
+    username,
+    photo,
+    nameVisibility,
+    photoVisibility,
+    bioVisibility,
+    accentId,
+    bannerId,
+    linksJson,
+    audioPath,
+    audioDurationMs,
+    audioVisibility,
+    updatedAtMs,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'profiles';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<Profile> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('display_name')) {
+      context.handle(
+        _displayNameMeta,
+        displayName.isAcceptableOrUnknown(
+          data['display_name']!,
+          _displayNameMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_displayNameMeta);
+    }
+    if (data.containsKey('bio')) {
+      context.handle(
+        _bioMeta,
+        bio.isAcceptableOrUnknown(data['bio']!, _bioMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_bioMeta);
+    }
+    if (data.containsKey('username')) {
+      context.handle(
+        _usernameMeta,
+        username.isAcceptableOrUnknown(data['username']!, _usernameMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_usernameMeta);
+    }
+    if (data.containsKey('photo')) {
+      context.handle(
+        _photoMeta,
+        photo.isAcceptableOrUnknown(data['photo']!, _photoMeta),
+      );
+    }
+    if (data.containsKey('name_visibility')) {
+      context.handle(
+        _nameVisibilityMeta,
+        nameVisibility.isAcceptableOrUnknown(
+          data['name_visibility']!,
+          _nameVisibilityMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_nameVisibilityMeta);
+    }
+    if (data.containsKey('photo_visibility')) {
+      context.handle(
+        _photoVisibilityMeta,
+        photoVisibility.isAcceptableOrUnknown(
+          data['photo_visibility']!,
+          _photoVisibilityMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_photoVisibilityMeta);
+    }
+    if (data.containsKey('bio_visibility')) {
+      context.handle(
+        _bioVisibilityMeta,
+        bioVisibility.isAcceptableOrUnknown(
+          data['bio_visibility']!,
+          _bioVisibilityMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_bioVisibilityMeta);
+    }
+    if (data.containsKey('accent_id')) {
+      context.handle(
+        _accentIdMeta,
+        accentId.isAcceptableOrUnknown(data['accent_id']!, _accentIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_accentIdMeta);
+    }
+    if (data.containsKey('banner_id')) {
+      context.handle(
+        _bannerIdMeta,
+        bannerId.isAcceptableOrUnknown(data['banner_id']!, _bannerIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_bannerIdMeta);
+    }
+    if (data.containsKey('links_json')) {
+      context.handle(
+        _linksJsonMeta,
+        linksJson.isAcceptableOrUnknown(data['links_json']!, _linksJsonMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_linksJsonMeta);
+    }
+    if (data.containsKey('audio_path')) {
+      context.handle(
+        _audioPathMeta,
+        audioPath.isAcceptableOrUnknown(data['audio_path']!, _audioPathMeta),
+      );
+    }
+    if (data.containsKey('audio_duration_ms')) {
+      context.handle(
+        _audioDurationMsMeta,
+        audioDurationMs.isAcceptableOrUnknown(
+          data['audio_duration_ms']!,
+          _audioDurationMsMeta,
+        ),
+      );
+    }
+    if (data.containsKey('audio_visibility')) {
+      context.handle(
+        _audioVisibilityMeta,
+        audioVisibility.isAcceptableOrUnknown(
+          data['audio_visibility']!,
+          _audioVisibilityMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_audioVisibilityMeta);
+    }
+    if (data.containsKey('updated_at_ms')) {
+      context.handle(
+        _updatedAtMsMeta,
+        updatedAtMs.isAcceptableOrUnknown(
+          data['updated_at_ms']!,
+          _updatedAtMsMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_updatedAtMsMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  Profile map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return Profile(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      displayName: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}display_name'],
+      )!,
+      bio: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}bio'],
+      )!,
+      username: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}username'],
+      )!,
+      photo: attachedDatabase.typeMapping.read(
+        DriftSqlType.blob,
+        data['${effectivePrefix}photo'],
+      ),
+      nameVisibility: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}name_visibility'],
+      )!,
+      photoVisibility: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}photo_visibility'],
+      )!,
+      bioVisibility: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}bio_visibility'],
+      )!,
+      accentId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}accent_id'],
+      )!,
+      bannerId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}banner_id'],
+      )!,
+      linksJson: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}links_json'],
+      )!,
+      audioPath: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}audio_path'],
+      ),
+      audioDurationMs: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}audio_duration_ms'],
+      ),
+      audioVisibility: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}audio_visibility'],
+      )!,
+      updatedAtMs: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}updated_at_ms'],
+      )!,
+    );
+  }
+
+  @override
+  $ProfilesTable createAlias(String alias) {
+    return $ProfilesTable(attachedDatabase, alias);
+  }
+}
+
+class Profile extends DataClass implements Insertable<Profile> {
+  final int id;
+  final String displayName;
+  final String bio;
+  final String username;
+  final Uint8List? photo;
+  final String nameVisibility;
+  final String photoVisibility;
+  final String bioVisibility;
+  final String accentId;
+  final String bannerId;
+  final String linksJson;
+  final String? audioPath;
+  final int? audioDurationMs;
+  final String audioVisibility;
+  final int updatedAtMs;
+  const Profile({
+    required this.id,
+    required this.displayName,
+    required this.bio,
+    required this.username,
+    this.photo,
+    required this.nameVisibility,
+    required this.photoVisibility,
+    required this.bioVisibility,
+    required this.accentId,
+    required this.bannerId,
+    required this.linksJson,
+    this.audioPath,
+    this.audioDurationMs,
+    required this.audioVisibility,
+    required this.updatedAtMs,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['display_name'] = Variable<String>(displayName);
+    map['bio'] = Variable<String>(bio);
+    map['username'] = Variable<String>(username);
+    if (!nullToAbsent || photo != null) {
+      map['photo'] = Variable<Uint8List>(photo);
+    }
+    map['name_visibility'] = Variable<String>(nameVisibility);
+    map['photo_visibility'] = Variable<String>(photoVisibility);
+    map['bio_visibility'] = Variable<String>(bioVisibility);
+    map['accent_id'] = Variable<String>(accentId);
+    map['banner_id'] = Variable<String>(bannerId);
+    map['links_json'] = Variable<String>(linksJson);
+    if (!nullToAbsent || audioPath != null) {
+      map['audio_path'] = Variable<String>(audioPath);
+    }
+    if (!nullToAbsent || audioDurationMs != null) {
+      map['audio_duration_ms'] = Variable<int>(audioDurationMs);
+    }
+    map['audio_visibility'] = Variable<String>(audioVisibility);
+    map['updated_at_ms'] = Variable<int>(updatedAtMs);
+    return map;
+  }
+
+  ProfilesCompanion toCompanion(bool nullToAbsent) {
+    return ProfilesCompanion(
+      id: Value(id),
+      displayName: Value(displayName),
+      bio: Value(bio),
+      username: Value(username),
+      photo: photo == null && nullToAbsent
+          ? const Value.absent()
+          : Value(photo),
+      nameVisibility: Value(nameVisibility),
+      photoVisibility: Value(photoVisibility),
+      bioVisibility: Value(bioVisibility),
+      accentId: Value(accentId),
+      bannerId: Value(bannerId),
+      linksJson: Value(linksJson),
+      audioPath: audioPath == null && nullToAbsent
+          ? const Value.absent()
+          : Value(audioPath),
+      audioDurationMs: audioDurationMs == null && nullToAbsent
+          ? const Value.absent()
+          : Value(audioDurationMs),
+      audioVisibility: Value(audioVisibility),
+      updatedAtMs: Value(updatedAtMs),
+    );
+  }
+
+  factory Profile.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return Profile(
+      id: serializer.fromJson<int>(json['id']),
+      displayName: serializer.fromJson<String>(json['displayName']),
+      bio: serializer.fromJson<String>(json['bio']),
+      username: serializer.fromJson<String>(json['username']),
+      photo: serializer.fromJson<Uint8List?>(json['photo']),
+      nameVisibility: serializer.fromJson<String>(json['nameVisibility']),
+      photoVisibility: serializer.fromJson<String>(json['photoVisibility']),
+      bioVisibility: serializer.fromJson<String>(json['bioVisibility']),
+      accentId: serializer.fromJson<String>(json['accentId']),
+      bannerId: serializer.fromJson<String>(json['bannerId']),
+      linksJson: serializer.fromJson<String>(json['linksJson']),
+      audioPath: serializer.fromJson<String?>(json['audioPath']),
+      audioDurationMs: serializer.fromJson<int?>(json['audioDurationMs']),
+      audioVisibility: serializer.fromJson<String>(json['audioVisibility']),
+      updatedAtMs: serializer.fromJson<int>(json['updatedAtMs']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'displayName': serializer.toJson<String>(displayName),
+      'bio': serializer.toJson<String>(bio),
+      'username': serializer.toJson<String>(username),
+      'photo': serializer.toJson<Uint8List?>(photo),
+      'nameVisibility': serializer.toJson<String>(nameVisibility),
+      'photoVisibility': serializer.toJson<String>(photoVisibility),
+      'bioVisibility': serializer.toJson<String>(bioVisibility),
+      'accentId': serializer.toJson<String>(accentId),
+      'bannerId': serializer.toJson<String>(bannerId),
+      'linksJson': serializer.toJson<String>(linksJson),
+      'audioPath': serializer.toJson<String?>(audioPath),
+      'audioDurationMs': serializer.toJson<int?>(audioDurationMs),
+      'audioVisibility': serializer.toJson<String>(audioVisibility),
+      'updatedAtMs': serializer.toJson<int>(updatedAtMs),
+    };
+  }
+
+  Profile copyWith({
+    int? id,
+    String? displayName,
+    String? bio,
+    String? username,
+    Value<Uint8List?> photo = const Value.absent(),
+    String? nameVisibility,
+    String? photoVisibility,
+    String? bioVisibility,
+    String? accentId,
+    String? bannerId,
+    String? linksJson,
+    Value<String?> audioPath = const Value.absent(),
+    Value<int?> audioDurationMs = const Value.absent(),
+    String? audioVisibility,
+    int? updatedAtMs,
+  }) => Profile(
+    id: id ?? this.id,
+    displayName: displayName ?? this.displayName,
+    bio: bio ?? this.bio,
+    username: username ?? this.username,
+    photo: photo.present ? photo.value : this.photo,
+    nameVisibility: nameVisibility ?? this.nameVisibility,
+    photoVisibility: photoVisibility ?? this.photoVisibility,
+    bioVisibility: bioVisibility ?? this.bioVisibility,
+    accentId: accentId ?? this.accentId,
+    bannerId: bannerId ?? this.bannerId,
+    linksJson: linksJson ?? this.linksJson,
+    audioPath: audioPath.present ? audioPath.value : this.audioPath,
+    audioDurationMs: audioDurationMs.present
+        ? audioDurationMs.value
+        : this.audioDurationMs,
+    audioVisibility: audioVisibility ?? this.audioVisibility,
+    updatedAtMs: updatedAtMs ?? this.updatedAtMs,
+  );
+  Profile copyWithCompanion(ProfilesCompanion data) {
+    return Profile(
+      id: data.id.present ? data.id.value : this.id,
+      displayName: data.displayName.present
+          ? data.displayName.value
+          : this.displayName,
+      bio: data.bio.present ? data.bio.value : this.bio,
+      username: data.username.present ? data.username.value : this.username,
+      photo: data.photo.present ? data.photo.value : this.photo,
+      nameVisibility: data.nameVisibility.present
+          ? data.nameVisibility.value
+          : this.nameVisibility,
+      photoVisibility: data.photoVisibility.present
+          ? data.photoVisibility.value
+          : this.photoVisibility,
+      bioVisibility: data.bioVisibility.present
+          ? data.bioVisibility.value
+          : this.bioVisibility,
+      accentId: data.accentId.present ? data.accentId.value : this.accentId,
+      bannerId: data.bannerId.present ? data.bannerId.value : this.bannerId,
+      linksJson: data.linksJson.present ? data.linksJson.value : this.linksJson,
+      audioPath: data.audioPath.present ? data.audioPath.value : this.audioPath,
+      audioDurationMs: data.audioDurationMs.present
+          ? data.audioDurationMs.value
+          : this.audioDurationMs,
+      audioVisibility: data.audioVisibility.present
+          ? data.audioVisibility.value
+          : this.audioVisibility,
+      updatedAtMs: data.updatedAtMs.present
+          ? data.updatedAtMs.value
+          : this.updatedAtMs,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('Profile(')
+          ..write('id: $id, ')
+          ..write('displayName: $displayName, ')
+          ..write('bio: $bio, ')
+          ..write('username: $username, ')
+          ..write('photo: $photo, ')
+          ..write('nameVisibility: $nameVisibility, ')
+          ..write('photoVisibility: $photoVisibility, ')
+          ..write('bioVisibility: $bioVisibility, ')
+          ..write('accentId: $accentId, ')
+          ..write('bannerId: $bannerId, ')
+          ..write('linksJson: $linksJson, ')
+          ..write('audioPath: $audioPath, ')
+          ..write('audioDurationMs: $audioDurationMs, ')
+          ..write('audioVisibility: $audioVisibility, ')
+          ..write('updatedAtMs: $updatedAtMs')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    displayName,
+    bio,
+    username,
+    $driftBlobEquality.hash(photo),
+    nameVisibility,
+    photoVisibility,
+    bioVisibility,
+    accentId,
+    bannerId,
+    linksJson,
+    audioPath,
+    audioDurationMs,
+    audioVisibility,
+    updatedAtMs,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is Profile &&
+          other.id == this.id &&
+          other.displayName == this.displayName &&
+          other.bio == this.bio &&
+          other.username == this.username &&
+          $driftBlobEquality.equals(other.photo, this.photo) &&
+          other.nameVisibility == this.nameVisibility &&
+          other.photoVisibility == this.photoVisibility &&
+          other.bioVisibility == this.bioVisibility &&
+          other.accentId == this.accentId &&
+          other.bannerId == this.bannerId &&
+          other.linksJson == this.linksJson &&
+          other.audioPath == this.audioPath &&
+          other.audioDurationMs == this.audioDurationMs &&
+          other.audioVisibility == this.audioVisibility &&
+          other.updatedAtMs == this.updatedAtMs);
+}
+
+class ProfilesCompanion extends UpdateCompanion<Profile> {
+  final Value<int> id;
+  final Value<String> displayName;
+  final Value<String> bio;
+  final Value<String> username;
+  final Value<Uint8List?> photo;
+  final Value<String> nameVisibility;
+  final Value<String> photoVisibility;
+  final Value<String> bioVisibility;
+  final Value<String> accentId;
+  final Value<String> bannerId;
+  final Value<String> linksJson;
+  final Value<String?> audioPath;
+  final Value<int?> audioDurationMs;
+  final Value<String> audioVisibility;
+  final Value<int> updatedAtMs;
+  const ProfilesCompanion({
+    this.id = const Value.absent(),
+    this.displayName = const Value.absent(),
+    this.bio = const Value.absent(),
+    this.username = const Value.absent(),
+    this.photo = const Value.absent(),
+    this.nameVisibility = const Value.absent(),
+    this.photoVisibility = const Value.absent(),
+    this.bioVisibility = const Value.absent(),
+    this.accentId = const Value.absent(),
+    this.bannerId = const Value.absent(),
+    this.linksJson = const Value.absent(),
+    this.audioPath = const Value.absent(),
+    this.audioDurationMs = const Value.absent(),
+    this.audioVisibility = const Value.absent(),
+    this.updatedAtMs = const Value.absent(),
+  });
+  ProfilesCompanion.insert({
+    this.id = const Value.absent(),
+    required String displayName,
+    required String bio,
+    required String username,
+    this.photo = const Value.absent(),
+    required String nameVisibility,
+    required String photoVisibility,
+    required String bioVisibility,
+    required String accentId,
+    required String bannerId,
+    required String linksJson,
+    this.audioPath = const Value.absent(),
+    this.audioDurationMs = const Value.absent(),
+    required String audioVisibility,
+    required int updatedAtMs,
+  }) : displayName = Value(displayName),
+       bio = Value(bio),
+       username = Value(username),
+       nameVisibility = Value(nameVisibility),
+       photoVisibility = Value(photoVisibility),
+       bioVisibility = Value(bioVisibility),
+       accentId = Value(accentId),
+       bannerId = Value(bannerId),
+       linksJson = Value(linksJson),
+       audioVisibility = Value(audioVisibility),
+       updatedAtMs = Value(updatedAtMs);
+  static Insertable<Profile> custom({
+    Expression<int>? id,
+    Expression<String>? displayName,
+    Expression<String>? bio,
+    Expression<String>? username,
+    Expression<Uint8List>? photo,
+    Expression<String>? nameVisibility,
+    Expression<String>? photoVisibility,
+    Expression<String>? bioVisibility,
+    Expression<String>? accentId,
+    Expression<String>? bannerId,
+    Expression<String>? linksJson,
+    Expression<String>? audioPath,
+    Expression<int>? audioDurationMs,
+    Expression<String>? audioVisibility,
+    Expression<int>? updatedAtMs,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (displayName != null) 'display_name': displayName,
+      if (bio != null) 'bio': bio,
+      if (username != null) 'username': username,
+      if (photo != null) 'photo': photo,
+      if (nameVisibility != null) 'name_visibility': nameVisibility,
+      if (photoVisibility != null) 'photo_visibility': photoVisibility,
+      if (bioVisibility != null) 'bio_visibility': bioVisibility,
+      if (accentId != null) 'accent_id': accentId,
+      if (bannerId != null) 'banner_id': bannerId,
+      if (linksJson != null) 'links_json': linksJson,
+      if (audioPath != null) 'audio_path': audioPath,
+      if (audioDurationMs != null) 'audio_duration_ms': audioDurationMs,
+      if (audioVisibility != null) 'audio_visibility': audioVisibility,
+      if (updatedAtMs != null) 'updated_at_ms': updatedAtMs,
+    });
+  }
+
+  ProfilesCompanion copyWith({
+    Value<int>? id,
+    Value<String>? displayName,
+    Value<String>? bio,
+    Value<String>? username,
+    Value<Uint8List?>? photo,
+    Value<String>? nameVisibility,
+    Value<String>? photoVisibility,
+    Value<String>? bioVisibility,
+    Value<String>? accentId,
+    Value<String>? bannerId,
+    Value<String>? linksJson,
+    Value<String?>? audioPath,
+    Value<int?>? audioDurationMs,
+    Value<String>? audioVisibility,
+    Value<int>? updatedAtMs,
+  }) {
+    return ProfilesCompanion(
+      id: id ?? this.id,
+      displayName: displayName ?? this.displayName,
+      bio: bio ?? this.bio,
+      username: username ?? this.username,
+      photo: photo ?? this.photo,
+      nameVisibility: nameVisibility ?? this.nameVisibility,
+      photoVisibility: photoVisibility ?? this.photoVisibility,
+      bioVisibility: bioVisibility ?? this.bioVisibility,
+      accentId: accentId ?? this.accentId,
+      bannerId: bannerId ?? this.bannerId,
+      linksJson: linksJson ?? this.linksJson,
+      audioPath: audioPath ?? this.audioPath,
+      audioDurationMs: audioDurationMs ?? this.audioDurationMs,
+      audioVisibility: audioVisibility ?? this.audioVisibility,
+      updatedAtMs: updatedAtMs ?? this.updatedAtMs,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (displayName.present) {
+      map['display_name'] = Variable<String>(displayName.value);
+    }
+    if (bio.present) {
+      map['bio'] = Variable<String>(bio.value);
+    }
+    if (username.present) {
+      map['username'] = Variable<String>(username.value);
+    }
+    if (photo.present) {
+      map['photo'] = Variable<Uint8List>(photo.value);
+    }
+    if (nameVisibility.present) {
+      map['name_visibility'] = Variable<String>(nameVisibility.value);
+    }
+    if (photoVisibility.present) {
+      map['photo_visibility'] = Variable<String>(photoVisibility.value);
+    }
+    if (bioVisibility.present) {
+      map['bio_visibility'] = Variable<String>(bioVisibility.value);
+    }
+    if (accentId.present) {
+      map['accent_id'] = Variable<String>(accentId.value);
+    }
+    if (bannerId.present) {
+      map['banner_id'] = Variable<String>(bannerId.value);
+    }
+    if (linksJson.present) {
+      map['links_json'] = Variable<String>(linksJson.value);
+    }
+    if (audioPath.present) {
+      map['audio_path'] = Variable<String>(audioPath.value);
+    }
+    if (audioDurationMs.present) {
+      map['audio_duration_ms'] = Variable<int>(audioDurationMs.value);
+    }
+    if (audioVisibility.present) {
+      map['audio_visibility'] = Variable<String>(audioVisibility.value);
+    }
+    if (updatedAtMs.present) {
+      map['updated_at_ms'] = Variable<int>(updatedAtMs.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ProfilesCompanion(')
+          ..write('id: $id, ')
+          ..write('displayName: $displayName, ')
+          ..write('bio: $bio, ')
+          ..write('username: $username, ')
+          ..write('photo: $photo, ')
+          ..write('nameVisibility: $nameVisibility, ')
+          ..write('photoVisibility: $photoVisibility, ')
+          ..write('bioVisibility: $bioVisibility, ')
+          ..write('accentId: $accentId, ')
+          ..write('bannerId: $bannerId, ')
+          ..write('linksJson: $linksJson, ')
+          ..write('audioPath: $audioPath, ')
+          ..write('audioDurationMs: $audioDurationMs, ')
+          ..write('audioVisibility: $audioVisibility, ')
+          ..write('updatedAtMs: $updatedAtMs')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $StatusesTable extends Statuses with TableInfo<$StatusesTable, Statuse> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $StatusesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _statusTextMeta = const VerificationMeta(
+    'statusText',
+  );
+  @override
+  late final GeneratedColumn<String> statusText = GeneratedColumn<String>(
+    'status_text',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _emojiMeta = const VerificationMeta('emoji');
+  @override
+  late final GeneratedColumn<String> emoji = GeneratedColumn<String>(
+    'emoji',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _endAtMsMeta = const VerificationMeta(
+    'endAtMs',
+  );
+  @override
+  late final GeneratedColumn<int> endAtMs = GeneratedColumn<int>(
+    'end_at_ms',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _audienceMeta = const VerificationMeta(
+    'audience',
+  );
+  @override
+  late final GeneratedColumn<String> audience = GeneratedColumn<String>(
+    'audience',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _sourceMeta = const VerificationMeta('source');
+  @override
+  late final GeneratedColumn<String> source = GeneratedColumn<String>(
+    'source',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _presetIdMeta = const VerificationMeta(
+    'presetId',
+  );
+  @override
+  late final GeneratedColumn<String> presetId = GeneratedColumn<String>(
+    'preset_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _setAtMsMeta = const VerificationMeta(
+    'setAtMs',
+  );
+  @override
+  late final GeneratedColumn<int> setAtMs = GeneratedColumn<int>(
+    'set_at_ms',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _updatedAtMsMeta = const VerificationMeta(
+    'updatedAtMs',
+  );
+  @override
+  late final GeneratedColumn<int> updatedAtMs = GeneratedColumn<int>(
+    'updated_at_ms',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    statusText,
+    emoji,
+    endAtMs,
+    audience,
+    source,
+    presetId,
+    setAtMs,
+    updatedAtMs,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'statuses';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<Statuse> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('status_text')) {
+      context.handle(
+        _statusTextMeta,
+        statusText.isAcceptableOrUnknown(data['status_text']!, _statusTextMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_statusTextMeta);
+    }
+    if (data.containsKey('emoji')) {
+      context.handle(
+        _emojiMeta,
+        emoji.isAcceptableOrUnknown(data['emoji']!, _emojiMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_emojiMeta);
+    }
+    if (data.containsKey('end_at_ms')) {
+      context.handle(
+        _endAtMsMeta,
+        endAtMs.isAcceptableOrUnknown(data['end_at_ms']!, _endAtMsMeta),
+      );
+    }
+    if (data.containsKey('audience')) {
+      context.handle(
+        _audienceMeta,
+        audience.isAcceptableOrUnknown(data['audience']!, _audienceMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_audienceMeta);
+    }
+    if (data.containsKey('source')) {
+      context.handle(
+        _sourceMeta,
+        source.isAcceptableOrUnknown(data['source']!, _sourceMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_sourceMeta);
+    }
+    if (data.containsKey('preset_id')) {
+      context.handle(
+        _presetIdMeta,
+        presetId.isAcceptableOrUnknown(data['preset_id']!, _presetIdMeta),
+      );
+    }
+    if (data.containsKey('set_at_ms')) {
+      context.handle(
+        _setAtMsMeta,
+        setAtMs.isAcceptableOrUnknown(data['set_at_ms']!, _setAtMsMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_setAtMsMeta);
+    }
+    if (data.containsKey('updated_at_ms')) {
+      context.handle(
+        _updatedAtMsMeta,
+        updatedAtMs.isAcceptableOrUnknown(
+          data['updated_at_ms']!,
+          _updatedAtMsMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_updatedAtMsMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  Statuse map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return Statuse(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      statusText: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}status_text'],
+      )!,
+      emoji: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}emoji'],
+      )!,
+      endAtMs: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}end_at_ms'],
+      ),
+      audience: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}audience'],
+      )!,
+      source: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}source'],
+      )!,
+      presetId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}preset_id'],
+      ),
+      setAtMs: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}set_at_ms'],
+      )!,
+      updatedAtMs: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}updated_at_ms'],
+      )!,
+    );
+  }
+
+  @override
+  $StatusesTable createAlias(String alias) {
+    return $StatusesTable(attachedDatabase, alias);
+  }
+}
+
+class Statuse extends DataClass implements Insertable<Statuse> {
+  final int id;
+  final String statusText;
+  final String emoji;
+  final int? endAtMs;
+  final String audience;
+  final String source;
+  final String? presetId;
+  final int setAtMs;
+  final int updatedAtMs;
+  const Statuse({
+    required this.id,
+    required this.statusText,
+    required this.emoji,
+    this.endAtMs,
+    required this.audience,
+    required this.source,
+    this.presetId,
+    required this.setAtMs,
+    required this.updatedAtMs,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['status_text'] = Variable<String>(statusText);
+    map['emoji'] = Variable<String>(emoji);
+    if (!nullToAbsent || endAtMs != null) {
+      map['end_at_ms'] = Variable<int>(endAtMs);
+    }
+    map['audience'] = Variable<String>(audience);
+    map['source'] = Variable<String>(source);
+    if (!nullToAbsent || presetId != null) {
+      map['preset_id'] = Variable<String>(presetId);
+    }
+    map['set_at_ms'] = Variable<int>(setAtMs);
+    map['updated_at_ms'] = Variable<int>(updatedAtMs);
+    return map;
+  }
+
+  StatusesCompanion toCompanion(bool nullToAbsent) {
+    return StatusesCompanion(
+      id: Value(id),
+      statusText: Value(statusText),
+      emoji: Value(emoji),
+      endAtMs: endAtMs == null && nullToAbsent
+          ? const Value.absent()
+          : Value(endAtMs),
+      audience: Value(audience),
+      source: Value(source),
+      presetId: presetId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(presetId),
+      setAtMs: Value(setAtMs),
+      updatedAtMs: Value(updatedAtMs),
+    );
+  }
+
+  factory Statuse.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return Statuse(
+      id: serializer.fromJson<int>(json['id']),
+      statusText: serializer.fromJson<String>(json['statusText']),
+      emoji: serializer.fromJson<String>(json['emoji']),
+      endAtMs: serializer.fromJson<int?>(json['endAtMs']),
+      audience: serializer.fromJson<String>(json['audience']),
+      source: serializer.fromJson<String>(json['source']),
+      presetId: serializer.fromJson<String?>(json['presetId']),
+      setAtMs: serializer.fromJson<int>(json['setAtMs']),
+      updatedAtMs: serializer.fromJson<int>(json['updatedAtMs']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'statusText': serializer.toJson<String>(statusText),
+      'emoji': serializer.toJson<String>(emoji),
+      'endAtMs': serializer.toJson<int?>(endAtMs),
+      'audience': serializer.toJson<String>(audience),
+      'source': serializer.toJson<String>(source),
+      'presetId': serializer.toJson<String?>(presetId),
+      'setAtMs': serializer.toJson<int>(setAtMs),
+      'updatedAtMs': serializer.toJson<int>(updatedAtMs),
+    };
+  }
+
+  Statuse copyWith({
+    int? id,
+    String? statusText,
+    String? emoji,
+    Value<int?> endAtMs = const Value.absent(),
+    String? audience,
+    String? source,
+    Value<String?> presetId = const Value.absent(),
+    int? setAtMs,
+    int? updatedAtMs,
+  }) => Statuse(
+    id: id ?? this.id,
+    statusText: statusText ?? this.statusText,
+    emoji: emoji ?? this.emoji,
+    endAtMs: endAtMs.present ? endAtMs.value : this.endAtMs,
+    audience: audience ?? this.audience,
+    source: source ?? this.source,
+    presetId: presetId.present ? presetId.value : this.presetId,
+    setAtMs: setAtMs ?? this.setAtMs,
+    updatedAtMs: updatedAtMs ?? this.updatedAtMs,
+  );
+  Statuse copyWithCompanion(StatusesCompanion data) {
+    return Statuse(
+      id: data.id.present ? data.id.value : this.id,
+      statusText: data.statusText.present
+          ? data.statusText.value
+          : this.statusText,
+      emoji: data.emoji.present ? data.emoji.value : this.emoji,
+      endAtMs: data.endAtMs.present ? data.endAtMs.value : this.endAtMs,
+      audience: data.audience.present ? data.audience.value : this.audience,
+      source: data.source.present ? data.source.value : this.source,
+      presetId: data.presetId.present ? data.presetId.value : this.presetId,
+      setAtMs: data.setAtMs.present ? data.setAtMs.value : this.setAtMs,
+      updatedAtMs: data.updatedAtMs.present
+          ? data.updatedAtMs.value
+          : this.updatedAtMs,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('Statuse(')
+          ..write('id: $id, ')
+          ..write('statusText: $statusText, ')
+          ..write('emoji: $emoji, ')
+          ..write('endAtMs: $endAtMs, ')
+          ..write('audience: $audience, ')
+          ..write('source: $source, ')
+          ..write('presetId: $presetId, ')
+          ..write('setAtMs: $setAtMs, ')
+          ..write('updatedAtMs: $updatedAtMs')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    statusText,
+    emoji,
+    endAtMs,
+    audience,
+    source,
+    presetId,
+    setAtMs,
+    updatedAtMs,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is Statuse &&
+          other.id == this.id &&
+          other.statusText == this.statusText &&
+          other.emoji == this.emoji &&
+          other.endAtMs == this.endAtMs &&
+          other.audience == this.audience &&
+          other.source == this.source &&
+          other.presetId == this.presetId &&
+          other.setAtMs == this.setAtMs &&
+          other.updatedAtMs == this.updatedAtMs);
+}
+
+class StatusesCompanion extends UpdateCompanion<Statuse> {
+  final Value<int> id;
+  final Value<String> statusText;
+  final Value<String> emoji;
+  final Value<int?> endAtMs;
+  final Value<String> audience;
+  final Value<String> source;
+  final Value<String?> presetId;
+  final Value<int> setAtMs;
+  final Value<int> updatedAtMs;
+  const StatusesCompanion({
+    this.id = const Value.absent(),
+    this.statusText = const Value.absent(),
+    this.emoji = const Value.absent(),
+    this.endAtMs = const Value.absent(),
+    this.audience = const Value.absent(),
+    this.source = const Value.absent(),
+    this.presetId = const Value.absent(),
+    this.setAtMs = const Value.absent(),
+    this.updatedAtMs = const Value.absent(),
+  });
+  StatusesCompanion.insert({
+    this.id = const Value.absent(),
+    required String statusText,
+    required String emoji,
+    this.endAtMs = const Value.absent(),
+    required String audience,
+    required String source,
+    this.presetId = const Value.absent(),
+    required int setAtMs,
+    required int updatedAtMs,
+  }) : statusText = Value(statusText),
+       emoji = Value(emoji),
+       audience = Value(audience),
+       source = Value(source),
+       setAtMs = Value(setAtMs),
+       updatedAtMs = Value(updatedAtMs);
+  static Insertable<Statuse> custom({
+    Expression<int>? id,
+    Expression<String>? statusText,
+    Expression<String>? emoji,
+    Expression<int>? endAtMs,
+    Expression<String>? audience,
+    Expression<String>? source,
+    Expression<String>? presetId,
+    Expression<int>? setAtMs,
+    Expression<int>? updatedAtMs,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (statusText != null) 'status_text': statusText,
+      if (emoji != null) 'emoji': emoji,
+      if (endAtMs != null) 'end_at_ms': endAtMs,
+      if (audience != null) 'audience': audience,
+      if (source != null) 'source': source,
+      if (presetId != null) 'preset_id': presetId,
+      if (setAtMs != null) 'set_at_ms': setAtMs,
+      if (updatedAtMs != null) 'updated_at_ms': updatedAtMs,
+    });
+  }
+
+  StatusesCompanion copyWith({
+    Value<int>? id,
+    Value<String>? statusText,
+    Value<String>? emoji,
+    Value<int?>? endAtMs,
+    Value<String>? audience,
+    Value<String>? source,
+    Value<String?>? presetId,
+    Value<int>? setAtMs,
+    Value<int>? updatedAtMs,
+  }) {
+    return StatusesCompanion(
+      id: id ?? this.id,
+      statusText: statusText ?? this.statusText,
+      emoji: emoji ?? this.emoji,
+      endAtMs: endAtMs ?? this.endAtMs,
+      audience: audience ?? this.audience,
+      source: source ?? this.source,
+      presetId: presetId ?? this.presetId,
+      setAtMs: setAtMs ?? this.setAtMs,
+      updatedAtMs: updatedAtMs ?? this.updatedAtMs,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (statusText.present) {
+      map['status_text'] = Variable<String>(statusText.value);
+    }
+    if (emoji.present) {
+      map['emoji'] = Variable<String>(emoji.value);
+    }
+    if (endAtMs.present) {
+      map['end_at_ms'] = Variable<int>(endAtMs.value);
+    }
+    if (audience.present) {
+      map['audience'] = Variable<String>(audience.value);
+    }
+    if (source.present) {
+      map['source'] = Variable<String>(source.value);
+    }
+    if (presetId.present) {
+      map['preset_id'] = Variable<String>(presetId.value);
+    }
+    if (setAtMs.present) {
+      map['set_at_ms'] = Variable<int>(setAtMs.value);
+    }
+    if (updatedAtMs.present) {
+      map['updated_at_ms'] = Variable<int>(updatedAtMs.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('StatusesCompanion(')
+          ..write('id: $id, ')
+          ..write('statusText: $statusText, ')
+          ..write('emoji: $emoji, ')
+          ..write('endAtMs: $endAtMs, ')
+          ..write('audience: $audience, ')
+          ..write('source: $source, ')
+          ..write('presetId: $presetId, ')
+          ..write('setAtMs: $setAtMs, ')
+          ..write('updatedAtMs: $updatedAtMs')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$SgDatabase extends GeneratedDatabase {
   _$SgDatabase(QueryExecutor e) : super(e);
   $SgDatabaseManager get managers => $SgDatabaseManager(this);
@@ -3520,6 +5109,8 @@ abstract class _$SgDatabase extends GeneratedDatabase {
   );
   late final $LocalAccountsTable localAccounts = $LocalAccountsTable(this);
   late final $AgeProfilesTable ageProfiles = $AgeProfilesTable(this);
+  late final $ProfilesTable profiles = $ProfilesTable(this);
+  late final $StatusesTable statuses = $StatusesTable(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -3533,6 +5124,8 @@ abstract class _$SgDatabase extends GeneratedDatabase {
     composerJournals,
     localAccounts,
     ageProfiles,
+    profiles,
+    statuses,
   ];
   @override
   StreamQueryUpdateRules get streamUpdateRules => const StreamQueryUpdateRules([
@@ -5356,6 +6949,9 @@ typedef $$LocalAccountsTableCreateCompanionBuilder =
       required String accessToken,
       required String refreshToken,
       required int createdAtMs,
+      Value<int?> usernameChangedAtMs,
+      Value<String?> reservedUsername,
+      Value<int?> reservedUntilMs,
     });
 typedef $$LocalAccountsTableUpdateCompanionBuilder =
     LocalAccountsCompanion Function({
@@ -5369,6 +6965,9 @@ typedef $$LocalAccountsTableUpdateCompanionBuilder =
       Value<String> accessToken,
       Value<String> refreshToken,
       Value<int> createdAtMs,
+      Value<int?> usernameChangedAtMs,
+      Value<String?> reservedUsername,
+      Value<int?> reservedUntilMs,
     });
 
 class $$LocalAccountsTableFilterComposer
@@ -5427,6 +7026,21 @@ class $$LocalAccountsTableFilterComposer
 
   ColumnFilters<int> get createdAtMs => $composableBuilder(
     column: $table.createdAtMs,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get usernameChangedAtMs => $composableBuilder(
+    column: $table.usernameChangedAtMs,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get reservedUsername => $composableBuilder(
+    column: $table.reservedUsername,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get reservedUntilMs => $composableBuilder(
+    column: $table.reservedUntilMs,
     builder: (column) => ColumnFilters(column),
   );
 }
@@ -5489,6 +7103,21 @@ class $$LocalAccountsTableOrderingComposer
     column: $table.createdAtMs,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<int> get usernameChangedAtMs => $composableBuilder(
+    column: $table.usernameChangedAtMs,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get reservedUsername => $composableBuilder(
+    column: $table.reservedUsername,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get reservedUntilMs => $composableBuilder(
+    column: $table.reservedUntilMs,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$LocalAccountsTableAnnotationComposer
@@ -5541,6 +7170,21 @@ class $$LocalAccountsTableAnnotationComposer
     column: $table.createdAtMs,
     builder: (column) => column,
   );
+
+  GeneratedColumn<int> get usernameChangedAtMs => $composableBuilder(
+    column: $table.usernameChangedAtMs,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get reservedUsername => $composableBuilder(
+    column: $table.reservedUsername,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get reservedUntilMs => $composableBuilder(
+    column: $table.reservedUntilMs,
+    builder: (column) => column,
+  );
 }
 
 class $$LocalAccountsTableTableManager
@@ -5584,6 +7228,9 @@ class $$LocalAccountsTableTableManager
                 Value<String> accessToken = const Value.absent(),
                 Value<String> refreshToken = const Value.absent(),
                 Value<int> createdAtMs = const Value.absent(),
+                Value<int?> usernameChangedAtMs = const Value.absent(),
+                Value<String?> reservedUsername = const Value.absent(),
+                Value<int?> reservedUntilMs = const Value.absent(),
               }) => LocalAccountsCompanion(
                 id: id,
                 username: username,
@@ -5595,6 +7242,9 @@ class $$LocalAccountsTableTableManager
                 accessToken: accessToken,
                 refreshToken: refreshToken,
                 createdAtMs: createdAtMs,
+                usernameChangedAtMs: usernameChangedAtMs,
+                reservedUsername: reservedUsername,
+                reservedUntilMs: reservedUntilMs,
               ),
           createCompanionCallback:
               ({
@@ -5608,6 +7258,9 @@ class $$LocalAccountsTableTableManager
                 required String accessToken,
                 required String refreshToken,
                 required int createdAtMs,
+                Value<int?> usernameChangedAtMs = const Value.absent(),
+                Value<String?> reservedUsername = const Value.absent(),
+                Value<int?> reservedUntilMs = const Value.absent(),
               }) => LocalAccountsCompanion.insert(
                 id: id,
                 username: username,
@@ -5619,6 +7272,9 @@ class $$LocalAccountsTableTableManager
                 accessToken: accessToken,
                 refreshToken: refreshToken,
                 createdAtMs: createdAtMs,
+                usernameChangedAtMs: usernameChangedAtMs,
+                reservedUsername: reservedUsername,
+                reservedUntilMs: reservedUntilMs,
               ),
           withReferenceMapper: (p0) => p0
               .map(
@@ -5858,6 +7514,680 @@ typedef $$AgeProfilesTableProcessedTableManager =
       AgeProfile,
       PrefetchHooks Function()
     >;
+typedef $$ProfilesTableCreateCompanionBuilder = ProfilesCompanion Function({
+  Value<int> id,
+  required String displayName,
+  required String bio,
+  required String username,
+  Value<Uint8List?> photo,
+  required String nameVisibility,
+  required String photoVisibility,
+  required String bioVisibility,
+  required String accentId,
+  required String bannerId,
+  required String linksJson,
+  Value<String?> audioPath,
+  Value<int?> audioDurationMs,
+  required String audioVisibility,
+  required int updatedAtMs,
+});
+typedef $$ProfilesTableUpdateCompanionBuilder = ProfilesCompanion Function({
+  Value<int> id,
+  Value<String> displayName,
+  Value<String> bio,
+  Value<String> username,
+  Value<Uint8List?> photo,
+  Value<String> nameVisibility,
+  Value<String> photoVisibility,
+  Value<String> bioVisibility,
+  Value<String> accentId,
+  Value<String> bannerId,
+  Value<String> linksJson,
+  Value<String?> audioPath,
+  Value<int?> audioDurationMs,
+  Value<String> audioVisibility,
+  Value<int> updatedAtMs,
+});
+
+class $$ProfilesTableFilterComposer
+    extends Composer<_$SgDatabase, $ProfilesTable> {
+  $$ProfilesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get displayName => $composableBuilder(
+    column: $table.displayName,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get bio => $composableBuilder(
+    column: $table.bio,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get username => $composableBuilder(
+    column: $table.username,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<Uint8List> get photo => $composableBuilder(
+    column: $table.photo,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get nameVisibility => $composableBuilder(
+    column: $table.nameVisibility,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get photoVisibility => $composableBuilder(
+    column: $table.photoVisibility,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get bioVisibility => $composableBuilder(
+    column: $table.bioVisibility,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get accentId => $composableBuilder(
+    column: $table.accentId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get bannerId => $composableBuilder(
+    column: $table.bannerId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get linksJson => $composableBuilder(
+    column: $table.linksJson,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get audioPath => $composableBuilder(
+    column: $table.audioPath,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get audioDurationMs => $composableBuilder(
+    column: $table.audioDurationMs,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get audioVisibility => $composableBuilder(
+    column: $table.audioVisibility,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get updatedAtMs => $composableBuilder(
+    column: $table.updatedAtMs,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$ProfilesTableOrderingComposer
+    extends Composer<_$SgDatabase, $ProfilesTable> {
+  $$ProfilesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get displayName => $composableBuilder(
+    column: $table.displayName,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get bio => $composableBuilder(
+    column: $table.bio,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get username => $composableBuilder(
+    column: $table.username,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<Uint8List> get photo => $composableBuilder(
+    column: $table.photo,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get nameVisibility => $composableBuilder(
+    column: $table.nameVisibility,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get photoVisibility => $composableBuilder(
+    column: $table.photoVisibility,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get bioVisibility => $composableBuilder(
+    column: $table.bioVisibility,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get accentId => $composableBuilder(
+    column: $table.accentId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get bannerId => $composableBuilder(
+    column: $table.bannerId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get linksJson => $composableBuilder(
+    column: $table.linksJson,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get audioPath => $composableBuilder(
+    column: $table.audioPath,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get audioDurationMs => $composableBuilder(
+    column: $table.audioDurationMs,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get audioVisibility => $composableBuilder(
+    column: $table.audioVisibility,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get updatedAtMs => $composableBuilder(
+    column: $table.updatedAtMs,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$ProfilesTableAnnotationComposer
+    extends Composer<_$SgDatabase, $ProfilesTable> {
+  $$ProfilesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get displayName => $composableBuilder(
+    column: $table.displayName,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get bio =>
+      $composableBuilder(column: $table.bio, builder: (column) => column);
+
+  GeneratedColumn<String> get username =>
+      $composableBuilder(column: $table.username, builder: (column) => column);
+
+  GeneratedColumn<Uint8List> get photo =>
+      $composableBuilder(column: $table.photo, builder: (column) => column);
+
+  GeneratedColumn<String> get nameVisibility => $composableBuilder(
+    column: $table.nameVisibility,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get photoVisibility => $composableBuilder(
+    column: $table.photoVisibility,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get bioVisibility => $composableBuilder(
+    column: $table.bioVisibility,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get accentId =>
+      $composableBuilder(column: $table.accentId, builder: (column) => column);
+
+  GeneratedColumn<String> get bannerId =>
+      $composableBuilder(column: $table.bannerId, builder: (column) => column);
+
+  GeneratedColumn<String> get linksJson =>
+      $composableBuilder(column: $table.linksJson, builder: (column) => column);
+
+  GeneratedColumn<String> get audioPath =>
+      $composableBuilder(column: $table.audioPath, builder: (column) => column);
+
+  GeneratedColumn<int> get audioDurationMs => $composableBuilder(
+    column: $table.audioDurationMs,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get audioVisibility => $composableBuilder(
+    column: $table.audioVisibility,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get updatedAtMs => $composableBuilder(
+    column: $table.updatedAtMs,
+    builder: (column) => column,
+  );
+}
+
+class $$ProfilesTableTableManager
+    extends
+        RootTableManager<
+          _$SgDatabase,
+          $ProfilesTable,
+          Profile,
+          $$ProfilesTableFilterComposer,
+          $$ProfilesTableOrderingComposer,
+          $$ProfilesTableAnnotationComposer,
+          $$ProfilesTableCreateCompanionBuilder,
+          $$ProfilesTableUpdateCompanionBuilder,
+          (Profile, BaseReferences<_$SgDatabase, $ProfilesTable, Profile>),
+          Profile,
+          PrefetchHooks Function()
+        > {
+  $$ProfilesTableTableManager(_$SgDatabase db, $ProfilesTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$ProfilesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$ProfilesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$ProfilesTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<String> displayName = const Value.absent(),
+                Value<String> bio = const Value.absent(),
+                Value<String> username = const Value.absent(),
+                Value<Uint8List?> photo = const Value.absent(),
+                Value<String> nameVisibility = const Value.absent(),
+                Value<String> photoVisibility = const Value.absent(),
+                Value<String> bioVisibility = const Value.absent(),
+                Value<String> accentId = const Value.absent(),
+                Value<String> bannerId = const Value.absent(),
+                Value<String> linksJson = const Value.absent(),
+                Value<String?> audioPath = const Value.absent(),
+                Value<int?> audioDurationMs = const Value.absent(),
+                Value<String> audioVisibility = const Value.absent(),
+                Value<int> updatedAtMs = const Value.absent(),
+              }) => ProfilesCompanion(
+                id: id,
+                displayName: displayName,
+                bio: bio,
+                username: username,
+                photo: photo,
+                nameVisibility: nameVisibility,
+                photoVisibility: photoVisibility,
+                bioVisibility: bioVisibility,
+                accentId: accentId,
+                bannerId: bannerId,
+                linksJson: linksJson,
+                audioPath: audioPath,
+                audioDurationMs: audioDurationMs,
+                audioVisibility: audioVisibility,
+                updatedAtMs: updatedAtMs,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required String displayName,
+                required String bio,
+                required String username,
+                Value<Uint8List?> photo = const Value.absent(),
+                required String nameVisibility,
+                required String photoVisibility,
+                required String bioVisibility,
+                required String accentId,
+                required String bannerId,
+                required String linksJson,
+                Value<String?> audioPath = const Value.absent(),
+                Value<int?> audioDurationMs = const Value.absent(),
+                required String audioVisibility,
+                required int updatedAtMs,
+              }) => ProfilesCompanion.insert(
+                id: id,
+                displayName: displayName,
+                bio: bio,
+                username: username,
+                photo: photo,
+                nameVisibility: nameVisibility,
+                photoVisibility: photoVisibility,
+                bioVisibility: bioVisibility,
+                accentId: accentId,
+                bannerId: bannerId,
+                linksJson: linksJson,
+                audioPath: audioPath,
+                audioDurationMs: audioDurationMs,
+                audioVisibility: audioVisibility,
+                updatedAtMs: updatedAtMs,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$ProfilesTable, Profile>(table),
+                  BaseReferences<_$SgDatabase, $ProfilesTable, Profile>(
+                    db,
+                    table,
+                    e,
+                  ),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$ProfilesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$SgDatabase,
+      $ProfilesTable,
+      Profile,
+      $$ProfilesTableFilterComposer,
+      $$ProfilesTableOrderingComposer,
+      $$ProfilesTableAnnotationComposer,
+      $$ProfilesTableCreateCompanionBuilder,
+      $$ProfilesTableUpdateCompanionBuilder,
+      (Profile, BaseReferences<_$SgDatabase, $ProfilesTable, Profile>),
+      Profile,
+      PrefetchHooks Function()
+    >;
+typedef $$StatusesTableCreateCompanionBuilder = StatusesCompanion Function({
+  Value<int> id,
+  required String statusText,
+  required String emoji,
+  Value<int?> endAtMs,
+  required String audience,
+  required String source,
+  Value<String?> presetId,
+  required int setAtMs,
+  required int updatedAtMs,
+});
+typedef $$StatusesTableUpdateCompanionBuilder = StatusesCompanion Function({
+  Value<int> id,
+  Value<String> statusText,
+  Value<String> emoji,
+  Value<int?> endAtMs,
+  Value<String> audience,
+  Value<String> source,
+  Value<String?> presetId,
+  Value<int> setAtMs,
+  Value<int> updatedAtMs,
+});
+
+class $$StatusesTableFilterComposer
+    extends Composer<_$SgDatabase, $StatusesTable> {
+  $$StatusesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get statusText => $composableBuilder(
+    column: $table.statusText,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get emoji => $composableBuilder(
+    column: $table.emoji,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get endAtMs => $composableBuilder(
+    column: $table.endAtMs,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get audience => $composableBuilder(
+    column: $table.audience,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get source => $composableBuilder(
+    column: $table.source,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get presetId => $composableBuilder(
+    column: $table.presetId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get setAtMs => $composableBuilder(
+    column: $table.setAtMs,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get updatedAtMs => $composableBuilder(
+    column: $table.updatedAtMs,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$StatusesTableOrderingComposer
+    extends Composer<_$SgDatabase, $StatusesTable> {
+  $$StatusesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get statusText => $composableBuilder(
+    column: $table.statusText,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get emoji => $composableBuilder(
+    column: $table.emoji,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get endAtMs => $composableBuilder(
+    column: $table.endAtMs,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get audience => $composableBuilder(
+    column: $table.audience,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get source => $composableBuilder(
+    column: $table.source,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get presetId => $composableBuilder(
+    column: $table.presetId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get setAtMs => $composableBuilder(
+    column: $table.setAtMs,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get updatedAtMs => $composableBuilder(
+    column: $table.updatedAtMs,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$StatusesTableAnnotationComposer
+    extends Composer<_$SgDatabase, $StatusesTable> {
+  $$StatusesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get statusText => $composableBuilder(
+    column: $table.statusText,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get emoji =>
+      $composableBuilder(column: $table.emoji, builder: (column) => column);
+
+  GeneratedColumn<int> get endAtMs =>
+      $composableBuilder(column: $table.endAtMs, builder: (column) => column);
+
+  GeneratedColumn<String> get audience =>
+      $composableBuilder(column: $table.audience, builder: (column) => column);
+
+  GeneratedColumn<String> get source =>
+      $composableBuilder(column: $table.source, builder: (column) => column);
+
+  GeneratedColumn<String> get presetId =>
+      $composableBuilder(column: $table.presetId, builder: (column) => column);
+
+  GeneratedColumn<int> get setAtMs =>
+      $composableBuilder(column: $table.setAtMs, builder: (column) => column);
+
+  GeneratedColumn<int> get updatedAtMs => $composableBuilder(
+    column: $table.updatedAtMs,
+    builder: (column) => column,
+  );
+}
+
+class $$StatusesTableTableManager
+    extends
+        RootTableManager<
+          _$SgDatabase,
+          $StatusesTable,
+          Statuse,
+          $$StatusesTableFilterComposer,
+          $$StatusesTableOrderingComposer,
+          $$StatusesTableAnnotationComposer,
+          $$StatusesTableCreateCompanionBuilder,
+          $$StatusesTableUpdateCompanionBuilder,
+          (Statuse, BaseReferences<_$SgDatabase, $StatusesTable, Statuse>),
+          Statuse,
+          PrefetchHooks Function()
+        > {
+  $$StatusesTableTableManager(_$SgDatabase db, $StatusesTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$StatusesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$StatusesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$StatusesTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<String> statusText = const Value.absent(),
+                Value<String> emoji = const Value.absent(),
+                Value<int?> endAtMs = const Value.absent(),
+                Value<String> audience = const Value.absent(),
+                Value<String> source = const Value.absent(),
+                Value<String?> presetId = const Value.absent(),
+                Value<int> setAtMs = const Value.absent(),
+                Value<int> updatedAtMs = const Value.absent(),
+              }) => StatusesCompanion(
+                id: id,
+                statusText: statusText,
+                emoji: emoji,
+                endAtMs: endAtMs,
+                audience: audience,
+                source: source,
+                presetId: presetId,
+                setAtMs: setAtMs,
+                updatedAtMs: updatedAtMs,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required String statusText,
+                required String emoji,
+                Value<int?> endAtMs = const Value.absent(),
+                required String audience,
+                required String source,
+                Value<String?> presetId = const Value.absent(),
+                required int setAtMs,
+                required int updatedAtMs,
+              }) => StatusesCompanion.insert(
+                id: id,
+                statusText: statusText,
+                emoji: emoji,
+                endAtMs: endAtMs,
+                audience: audience,
+                source: source,
+                presetId: presetId,
+                setAtMs: setAtMs,
+                updatedAtMs: updatedAtMs,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$StatusesTable, Statuse>(table),
+                  BaseReferences<_$SgDatabase, $StatusesTable, Statuse>(
+                    db,
+                    table,
+                    e,
+                  ),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$StatusesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$SgDatabase,
+      $StatusesTable,
+      Statuse,
+      $$StatusesTableFilterComposer,
+      $$StatusesTableOrderingComposer,
+      $$StatusesTableAnnotationComposer,
+      $$StatusesTableCreateCompanionBuilder,
+      $$StatusesTableUpdateCompanionBuilder,
+      (Statuse, BaseReferences<_$SgDatabase, $StatusesTable, Statuse>),
+      Statuse,
+      PrefetchHooks Function()
+    >;
 
 class $SgDatabaseManager {
   final _$SgDatabase _db;
@@ -5878,4 +8208,8 @@ class $SgDatabaseManager {
       $$LocalAccountsTableTableManager(_db, _db.localAccounts);
   $$AgeProfilesTableTableManager get ageProfiles =>
       $$AgeProfilesTableTableManager(_db, _db.ageProfiles);
+  $$ProfilesTableTableManager get profiles =>
+      $$ProfilesTableTableManager(_db, _db.profiles);
+  $$StatusesTableTableManager get statuses =>
+      $$StatusesTableTableManager(_db, _db.statuses);
 }

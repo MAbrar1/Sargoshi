@@ -21,6 +21,8 @@ pub enum ApiError {
     Conflict(&'static str),
     /// The caller exceeded a rate limit.
     RateLimited(u64),
+    /// The account changed its username less than 30 days ago.
+    UsernameCooldown(u64),
     /// The requested byte range is not satisfiable for an object of this size.
     RangeNotSatisfiable(u64),
     /// The account backup quota would be exceeded.
@@ -45,6 +47,11 @@ impl ApiError {
             Self::RateLimited(retry) => {
                 (StatusCode::TOO_MANY_REQUESTS, "rate_limited", Some(*retry))
             }
+            Self::UsernameCooldown(retry) => (
+                StatusCode::TOO_MANY_REQUESTS,
+                "username_cooldown",
+                Some(*retry),
+            ),
             Self::RangeNotSatisfiable(_) => (
                 StatusCode::RANGE_NOT_SATISFIABLE,
                 "range_not_satisfiable",

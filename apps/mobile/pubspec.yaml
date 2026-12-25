@@ -21,6 +21,7 @@ dependencies:
   drift: 2.36.0
   sqlite3: 3.9.3
   path_provider: 2.1.7
+  qr: 4.0.1
 
 dev_dependencies:
   flutter_test:

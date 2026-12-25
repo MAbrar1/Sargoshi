@@ -1,4 +1,4 @@
-// @summary Sargoshi shell screen: brand mark and surface card with tokens, Security centre entry and the ALR-24 Safe mode card with extras hidden.
+// @summary Sargoshi shell screen: brand mark, welcome/first-run card that opens the sign-up route, account identity entries, status chip, Security centre entry and the ALR-24 Safe mode card with extras hidden.
 // SG:ENG-03
 // SG:ENG-04 — reads inherited tokens from the theme engine instead of hard-coded colours.
 // SG:ENG-05 — brand mark draws from the bundled SVG logo kit through SgLogo.
@@ -6,20 +6,33 @@
 // SG:ALR-24 — Safe mode card in the chat list with Export diagnostics and Restart normally actions.
 // SG:PRF-07 — extras (the Upgrade button) are hidden while Safe mode is active.
 // SG:STN-14 — the overflow menu carries the Advanced and About "Restart in Safe mode" action.
+// SG:SCR-015 — /you/profile entry from the home shell account card.
+// SG:SCR-020 — /you/username entry from the home shell account card.
+// SG:SCR-202 — /you/card entry from the home shell account card.
+// SG:SCR-201 — status chip opens the status picker sheet.
+// SG:ACC-01 — welcome/first-run card opens the sign-up route when no local account exists.
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../core/theme/generated/sargoshi_tokens.g.dart';
 import '../core/theme/sg_theme.dart';
+import '../data/sg_database_providers.dart';
+import '../data/sg_identity_store.dart';
 import '../data/sg_safe_mode.dart';
 import '../data/sg_safe_mode_setting.dart';
-import '../data/sg_database_providers.dart';
+import '../features/profile/application/sg_profile_providers.dart';
+import '../features/profile/presentation/sg_profile_widgets.dart';
+import '../features/profile/presentation/status_picker_sheet.dart';
 import '../l10n/generated/app_localizations.dart';
 import '../platform/sg_platform_bridge.dart';
+import '../shared/sg_bidi_text.dart';
 import '../shared/sg_buttons.dart';
 import '../shared/sg_feedback.dart';
 import '../shared/sg_icon.dart';
+import '../shared/sg_identity.dart';
+import '../shared/sg_indicators.dart';
 import '../shared/sg_logo.dart';
+import '../shared/sg_status_chip.dart';
 import '../superwall_setup.dart';
 
 class SgShell extends ConsumerWidget {
@@ -97,33 +110,48 @@ class SgShell extends ConsumerWidget {
           children: [
             Expanded(
               child: Center(
-                child: DecoratedBox(
-                  key: const Key('sg-shell-card'),
-                  decoration: BoxDecoration(
-                    color: sg.s1,
-                    border: Border.all(color: sg.line),
-                    borderRadius: BorderRadius.all(Radius.circular(cardRadius)),
+                child: SingleChildScrollView(
+                  padding: EdgeInsets.symmetric(
+                    horizontal: SgTokens.space[4],
+                    vertical: SgTokens.space[3],
                   ),
-                  child: Padding(
-                    padding: padding,
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        KeyedSubtree(
-                          key: const Key('sg-shell-mark'),
-                          child: SgLogo(size: markSize),
-                        ),
-                        SizedBox(height: gap),
-                        DecoratedBox(
-                          key: const Key('sg-shell-accent'),
-                          decoration: BoxDecoration(
-                            color: sg.accentInk,
-                            shape: BoxShape.circle,
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      DecoratedBox(
+                        key: const Key('sg-shell-card'),
+                        decoration: BoxDecoration(
+                          color: sg.s1,
+                          border: Border.all(color: sg.line),
+                          borderRadius: BorderRadius.all(
+                            Radius.circular(cardRadius),
                           ),
-                          child: SizedBox.square(dimension: accentSize),
                         ),
-                      ],
-                    ),
+                        child: Padding(
+                          padding: padding,
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              KeyedSubtree(
+                                key: const Key('sg-shell-mark'),
+                                child: SgLogo(size: markSize),
+                              ),
+                              SizedBox(height: gap),
+                              DecoratedBox(
+                                key: const Key('sg-shell-accent'),
+                                decoration: BoxDecoration(
+                                  color: sg.accentInk,
+                                  shape: BoxShape.circle,
+                                ),
+                                child: SizedBox.square(dimension: accentSize),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                      SizedBox(height: SgTokens.space[4]),
+                      const _ShellIdentitySection(),
+                    ],
                   ),
                 ),
               ),
@@ -137,6 +165,257 @@ class SgShell extends ConsumerWidget {
               ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+class _ShellIdentitySection extends ConsumerWidget {
+  const _ShellIdentitySection();
+
+  void _refresh(WidgetRef ref) {
+    ref.invalidate(sgLocalAccountProvider);
+    ref.invalidate(sgProfileProvider);
+    ref.invalidate(sgStatusProvider);
+  }
+
+  Future<void> _openSignup(BuildContext context, WidgetRef ref) async {
+    await Navigator.of(context).pushNamed('/signup');
+    _refresh(ref);
+  }
+
+  Future<void> _openRoute(
+    BuildContext context,
+    WidgetRef ref,
+    String route,
+  ) async {
+    await Navigator.of(context).pushNamed(route);
+    _refresh(ref);
+  }
+
+  Future<void> _openStatus(BuildContext context, WidgetRef ref) async {
+    await showSgStatusPicker(context);
+    _refresh(ref);
+  }
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = Localizations.of<SgLocalizations>(context, SgLocalizations);
+    if (l10n == null) return const SizedBox.shrink();
+    final sg = SgTheme.of(context);
+    final accountAsync = ref.watch(sgLocalAccountProvider);
+    return accountAsync.when(
+      loading: () => Container(
+        key: const Key('sg-shell-account-loading'),
+        padding: EdgeInsets.all(SgTokens.space[4]),
+        decoration: BoxDecoration(
+          color: sg.s1,
+          border: Border.all(color: sg.line),
+          borderRadius: BorderRadius.circular(SgTokens.radius['card']!),
+        ),
+        child: const SgSkeleton(
+          variant: SgSkeletonVariant.card,
+          animate: false,
+        ),
+      ),
+      error: (error, stackTrace) => Container(
+        key: const Key('sg-shell-account-error'),
+        padding: EdgeInsets.all(SgTokens.space[4]),
+        decoration: BoxDecoration(
+          color: sg.s1,
+          border: Border.all(color: sg.line),
+          borderRadius: BorderRadius.circular(SgTokens.radius['card']!),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: <Widget>[
+            SgBidiText(
+              l10n.homeAccountError,
+              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                color: sg.text,
+              ),
+            ),
+            SizedBox(height: SgTokens.space[2]),
+            SgTonalButton(
+              key: const Key('sg-shell-account-retry'),
+              label: l10n.commonRetry,
+              icon: 'clock-counter-clockwise',
+              onPressed: () => _refresh(ref),
+            ),
+          ],
+        ),
+      ),
+      data: (account) {
+        if (account == null) {
+          return Container(
+            key: const Key('sg-shell-welcome'),
+            padding: EdgeInsets.all(SgTokens.space[4]),
+            decoration: BoxDecoration(
+              color: sg.s1,
+              border: Border.all(color: sg.line),
+              borderRadius: BorderRadius.circular(SgTokens.radius['card']!),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: <Widget>[
+                SgBidiText(
+                  l10n.homeWelcomeTitle,
+                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                    color: sg.text,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                SizedBox(height: SgTokens.space[1]),
+                SgBidiText(
+                  l10n.homeWelcomeBody,
+                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                    color: sg.text2,
+                  ),
+                ),
+                SizedBox(height: SgTokens.space[3]),
+                SgPrimaryButton(
+                  key: const Key('sg-shell-create-account'),
+                  label: l10n.homeCreateAccount,
+                  icon: 'user-circle',
+                  onPressed: () => _openSignup(context, ref),
+                ),
+              ],
+            ),
+          );
+        }
+        return _ShellAccountCard(
+          account: account,
+          onOpenProfile: () => _openRoute(context, ref, '/you/profile'),
+          onOpenUsername: () => _openRoute(context, ref, '/you/username'),
+          onOpenCard: () => _openRoute(context, ref, '/you/card'),
+          onOpenStatus: () => _openStatus(context, ref),
+        );
+      },
+    );
+  }
+}
+
+class _ShellAccountCard extends ConsumerWidget {
+  const _ShellAccountCard({
+    required this.account,
+    required this.onOpenProfile,
+    required this.onOpenUsername,
+    required this.onOpenCard,
+    required this.onOpenStatus,
+  });
+
+  final SgLocalIdentity account;
+  final VoidCallback onOpenProfile;
+  final VoidCallback onOpenUsername;
+  final VoidCallback onOpenCard;
+  final VoidCallback onOpenStatus;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = Localizations.of<SgLocalizations>(context, SgLocalizations);
+    if (l10n == null) return const SizedBox.shrink();
+    final sg = SgTheme.of(context);
+    final profile = ref.watch(sgProfileProvider).asData?.value;
+    final status = ref.watch(sgStatusProvider).asData?.value;
+    final displayName = profile == null || profile.displayName.trim().isEmpty
+        ? account.displayName
+        : profile.displayName.trim();
+    final photo = profile?.photo;
+    final nowMs = DateTime.now().millisecondsSinceEpoch;
+    final active = status != null && status.isActiveAt(nowMs);
+    final statusLabel = active
+        ? (status.endAtMs == null
+              ? status.text
+              : '${status.text}, ${l10n.statusEndsAt(sgFormatTimestamp(context, status.endAtMs!))}')
+        : l10n.homeStatusSet;
+    return Container(
+      key: const Key('sg-shell-account'),
+      padding: EdgeInsets.all(SgTokens.space[4]),
+      decoration: BoxDecoration(
+        color: sg.s1,
+        border: Border.all(color: sg.line),
+        borderRadius: BorderRadius.circular(SgTokens.radius['card']!),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          Row(
+            children: <Widget>[
+              SgAvatar(
+                key: const Key('sg-shell-account-avatar'),
+                name: displayName,
+                size: SgTokens.component.avatarSizes[3],
+                image: photo == null ? null : MemoryImage(photo),
+                semanticLabel: l10n.cardPhotoAlt,
+              ),
+              SizedBox(width: SgTokens.space[3]),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    SgBidiText(
+                      displayName,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                        color: sg.text,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    SgBidiText(
+                      '@${account.username}',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                        color: sg.text2,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          SizedBox(height: SgTokens.space[3]),
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: SgStatusChip(
+              key: const Key('sg-shell-status-chip'),
+              text: active ? status.text : l10n.homeStatusSet,
+              emoji: active ? status.emoji : '',
+              endAtMs: active ? status.endAtMs : null,
+              setAtMs: active ? status.setAtMs : null,
+              nowMs: nowMs,
+              variant: SgStatusChipVariant.picker,
+              semanticLabel: statusLabel,
+              onTap: onOpenStatus,
+            ),
+          ),
+          SizedBox(height: SgTokens.space[3]),
+          Wrap(
+            spacing: SgTokens.space[2],
+            runSpacing: SgTokens.space[2],
+            children: <Widget>[
+              SgTonalButton(
+                key: const Key('sg-shell-profile-entry'),
+                label: l10n.homeProfileEntry,
+                icon: 'user-circle',
+                onPressed: onOpenProfile,
+              ),
+              SgTonalButton(
+                key: const Key('sg-shell-username-entry'),
+                label: l10n.homeUsernameEntry,
+                icon: 'pencil-simple',
+                onPressed: onOpenUsername,
+              ),
+              SgTonalButton(
+                key: const Key('sg-shell-card-entry'),
+                label: l10n.homeCardEntry,
+                icon: 'qr-code',
+                onPressed: onOpenCard,
+              ),
+            ],
+          ),
+        ],
       ),
     );
   }

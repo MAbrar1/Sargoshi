@@ -1096,6 +1096,774 @@ abstract class SgLocalizations {
   /// In en, this message translates to:
   /// **'We do not ask for an ID or any document.'**
   String get signupAgeNoId;
+
+  /// No description provided for @commonRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get commonRetry;
+
+  /// No description provided for @commonCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get commonCancel;
+
+  /// No description provided for @commonEveryone.
+  ///
+  /// In en, this message translates to:
+  /// **'Everyone'**
+  String get commonEveryone;
+
+  /// No description provided for @commonContacts.
+  ///
+  /// In en, this message translates to:
+  /// **'Contacts'**
+  String get commonContacts;
+
+  /// No description provided for @commonNobody.
+  ///
+  /// In en, this message translates to:
+  /// **'Nobody'**
+  String get commonNobody;
+
+  /// No description provided for @homeWelcomeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Welcome to Sargoshi'**
+  String get homeWelcomeTitle;
+
+  /// No description provided for @homeWelcomeBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Create your account to start a private conversation.'**
+  String get homeWelcomeBody;
+
+  /// No description provided for @homeCreateAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Create account'**
+  String get homeCreateAccount;
+
+  /// No description provided for @homeAccountTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your account'**
+  String get homeAccountTitle;
+
+  /// No description provided for @homeProfileEntry.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile'**
+  String get homeProfileEntry;
+
+  /// No description provided for @homeUsernameEntry.
+  ///
+  /// In en, this message translates to:
+  /// **'Username'**
+  String get homeUsernameEntry;
+
+  /// No description provided for @homeCardEntry.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile card'**
+  String get homeCardEntry;
+
+  /// No description provided for @homeStatusSet.
+  ///
+  /// In en, this message translates to:
+  /// **'Set status'**
+  String get homeStatusSet;
+
+  /// No description provided for @homeAccountError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load your account.'**
+  String get homeAccountError;
+
+  /// No description provided for @profileTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile'**
+  String get profileTitle;
+
+  /// No description provided for @profilePhotoPick.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose photo'**
+  String get profilePhotoPick;
+
+  /// No description provided for @profilePhotoRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove photo'**
+  String get profilePhotoRemove;
+
+  /// No description provided for @profilePhotoTooLarge.
+  ///
+  /// In en, this message translates to:
+  /// **'That photo is too large. Choose one under 2 MB.'**
+  String get profilePhotoTooLarge;
+
+  /// No description provided for @profileDisplayName.
+  ///
+  /// In en, this message translates to:
+  /// **'Display name'**
+  String get profileDisplayName;
+
+  /// No description provided for @profileBio.
+  ///
+  /// In en, this message translates to:
+  /// **'Bio'**
+  String get profileBio;
+
+  /// No description provided for @profileBioHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tell people a little about yourself'**
+  String get profileBioHint;
+
+  /// No description provided for @profilePhotoVisibility.
+  ///
+  /// In en, this message translates to:
+  /// **'Who can see your photo'**
+  String get profilePhotoVisibility;
+
+  /// No description provided for @profileNameVisibility.
+  ///
+  /// In en, this message translates to:
+  /// **'Who can see your name'**
+  String get profileNameVisibility;
+
+  /// No description provided for @profileBioVisibility.
+  ///
+  /// In en, this message translates to:
+  /// **'Who can see your bio'**
+  String get profileBioVisibility;
+
+  /// No description provided for @profileAudioVisibility.
+  ///
+  /// In en, this message translates to:
+  /// **'Who can hear your name'**
+  String get profileAudioVisibility;
+
+  /// No description provided for @profileAudioTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Name pronunciation'**
+  String get profileAudioTitle;
+
+  /// No description provided for @profileAudioRecord.
+  ///
+  /// In en, this message translates to:
+  /// **'Record pronunciation'**
+  String get profileAudioRecord;
+
+  /// No description provided for @profileAudioStop.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop recording'**
+  String get profileAudioStop;
+
+  /// No description provided for @profileAudioPlay.
+  ///
+  /// In en, this message translates to:
+  /// **'Play pronunciation'**
+  String get profileAudioPlay;
+
+  /// No description provided for @profileAudioStopPlay.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop audio'**
+  String get profileAudioStopPlay;
+
+  /// No description provided for @profileAudioDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete pronunciation'**
+  String get profileAudioDelete;
+
+  /// No description provided for @profileAudioRecorded.
+  ///
+  /// In en, this message translates to:
+  /// **'Pronunciation saved on this device.'**
+  String get profileAudioRecorded;
+
+  /// No description provided for @profileAudioPermission.
+  ///
+  /// In en, this message translates to:
+  /// **'Microphone permission is needed to record your name.'**
+  String get profileAudioPermission;
+
+  /// No description provided for @profilePreview.
+  ///
+  /// In en, this message translates to:
+  /// **'Preview as'**
+  String get profilePreview;
+
+  /// No description provided for @profilePreviewTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'What others see'**
+  String get profilePreviewTitle;
+
+  /// No description provided for @profilePreviewHidden.
+  ///
+  /// In en, this message translates to:
+  /// **'Hidden for this audience'**
+  String get profilePreviewHidden;
+
+  /// No description provided for @profileSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save profile'**
+  String get profileSave;
+
+  /// No description provided for @profileSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile saved.'**
+  String get profileSaved;
+
+  /// No description provided for @profileNameError.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a name up to 64 characters.'**
+  String get profileNameError;
+
+  /// No description provided for @profileBioError.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep your bio under 160 characters.'**
+  String get profileBioError;
+
+  /// No description provided for @profileCardLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile card and links'**
+  String get profileCardLink;
+
+  /// No description provided for @profileUsernameLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Change username'**
+  String get profileUsernameLink;
+
+  /// No description provided for @profileEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No account yet'**
+  String get profileEmptyTitle;
+
+  /// No description provided for @profileEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Create an account first to edit your profile.'**
+  String get profileEmptyBody;
+
+  /// No description provided for @profilePermissionDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow access to your account to edit this profile.'**
+  String get profilePermissionDenied;
+
+  /// No description provided for @usernameTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Change username'**
+  String get usernameTitle;
+
+  /// No description provided for @usernameCurrent.
+  ///
+  /// In en, this message translates to:
+  /// **'Current username'**
+  String get usernameCurrent;
+
+  /// No description provided for @usernameNew.
+  ///
+  /// In en, this message translates to:
+  /// **'New username'**
+  String get usernameNew;
+
+  /// No description provided for @usernameHint.
+  ///
+  /// In en, this message translates to:
+  /// **'3 to 32 letters, numbers or underscores'**
+  String get usernameHint;
+
+  /// No description provided for @usernameCheck.
+  ///
+  /// In en, this message translates to:
+  /// **'Check availability'**
+  String get usernameCheck;
+
+  /// No description provided for @usernameAvailable.
+  ///
+  /// In en, this message translates to:
+  /// **'That username is available.'**
+  String get usernameAvailable;
+
+  /// No description provided for @usernameReclaimable.
+  ///
+  /// In en, this message translates to:
+  /// **'This was your old username and is still reserved for you.'**
+  String get usernameReclaimable;
+
+  /// No description provided for @usernameTaken.
+  ///
+  /// In en, this message translates to:
+  /// **'That username is taken. Try another.'**
+  String get usernameTaken;
+
+  /// No description provided for @usernameReserved.
+  ///
+  /// In en, this message translates to:
+  /// **'That username is reserved. Try another.'**
+  String get usernameReserved;
+
+  /// No description provided for @usernameBurner.
+  ///
+  /// In en, this message translates to:
+  /// **'That username cannot be used. Try another.'**
+  String get usernameBurner;
+
+  /// No description provided for @usernameSame.
+  ///
+  /// In en, this message translates to:
+  /// **'That is already your username.'**
+  String get usernameSame;
+
+  /// No description provided for @usernameInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Use 3 to 32 lowercase letters, numbers or underscores, starting with a letter. Reserved names are blocked.'**
+  String get usernameInvalid;
+
+  /// No description provided for @usernameCooldown.
+  ///
+  /// In en, this message translates to:
+  /// **'You can change your username again on {date}.'**
+  String usernameCooldown(String date);
+
+  /// No description provided for @usernameCooldownActive.
+  ///
+  /// In en, this message translates to:
+  /// **'Username change is on cooldown.'**
+  String get usernameCooldownActive;
+
+  /// No description provided for @usernameOldReserved.
+  ///
+  /// In en, this message translates to:
+  /// **'Your old username @{username} is reserved for you until {date}.'**
+  String usernameOldReserved(String username, String date);
+
+  /// No description provided for @usernameChange.
+  ///
+  /// In en, this message translates to:
+  /// **'Change username'**
+  String get usernameChange;
+
+  /// No description provided for @usernameChanged.
+  ///
+  /// In en, this message translates to:
+  /// **'Username changed.'**
+  String get usernameChanged;
+
+  /// No description provided for @usernameLookalikeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'This looks like another name'**
+  String get usernameLookalikeTitle;
+
+  /// No description provided for @usernameLookalikeCurrent.
+  ///
+  /// In en, this message translates to:
+  /// **'Looks like your current username @{username}.'**
+  String usernameLookalikeCurrent(String username);
+
+  /// No description provided for @usernameLookalikeReserved.
+  ///
+  /// In en, this message translates to:
+  /// **'Looks like your reserved username @{username}.'**
+  String usernameLookalikeReserved(String username);
+
+  /// No description provided for @usernameLookalikeDisplay.
+  ///
+  /// In en, this message translates to:
+  /// **'Looks like your display name {name}.'**
+  String usernameLookalikeDisplay(String name);
+
+  /// No description provided for @usernameCooldownError.
+  ///
+  /// In en, this message translates to:
+  /// **'Username change is locked for {days} days.'**
+  String usernameCooldownError(String days);
+
+  /// No description provided for @usernameError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not check the username. Try again.'**
+  String get usernameError;
+
+  /// No description provided for @usernameEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No account yet'**
+  String get usernameEmptyTitle;
+
+  /// No description provided for @usernameEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Create an account first to choose a username.'**
+  String get usernameEmptyBody;
+
+  /// No description provided for @statusTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Status'**
+  String get statusTitle;
+
+  /// No description provided for @statusEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No status set.'**
+  String get statusEmpty;
+
+  /// No description provided for @statusEmoji.
+  ///
+  /// In en, this message translates to:
+  /// **'Emoji'**
+  String get statusEmoji;
+
+  /// No description provided for @statusText.
+  ///
+  /// In en, this message translates to:
+  /// **'Status text'**
+  String get statusText;
+
+  /// No description provided for @statusTextError.
+  ///
+  /// In en, this message translates to:
+  /// **'Write a short status first.'**
+  String get statusTextError;
+
+  /// No description provided for @statusDuration.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear after'**
+  String get statusDuration;
+
+  /// No description provided for @statusDuration30m.
+  ///
+  /// In en, this message translates to:
+  /// **'30 minutes'**
+  String get statusDuration30m;
+
+  /// No description provided for @statusDuration1h.
+  ///
+  /// In en, this message translates to:
+  /// **'1 hour'**
+  String get statusDuration1h;
+
+  /// No description provided for @statusDuration4h.
+  ///
+  /// In en, this message translates to:
+  /// **'4 hours'**
+  String get statusDuration4h;
+
+  /// No description provided for @statusDuration8h.
+  ///
+  /// In en, this message translates to:
+  /// **'8 hours'**
+  String get statusDuration8h;
+
+  /// No description provided for @statusDurationNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No end'**
+  String get statusDurationNone;
+
+  /// No description provided for @statusAudience.
+  ///
+  /// In en, this message translates to:
+  /// **'Who can see your status'**
+  String get statusAudience;
+
+  /// No description provided for @statusPresetWork.
+  ///
+  /// In en, this message translates to:
+  /// **'Work'**
+  String get statusPresetWork;
+
+  /// No description provided for @statusPresetPraying.
+  ///
+  /// In en, this message translates to:
+  /// **'Praying'**
+  String get statusPresetPraying;
+
+  /// No description provided for @statusPresetDriving.
+  ///
+  /// In en, this message translates to:
+  /// **'Driving'**
+  String get statusPresetDriving;
+
+  /// No description provided for @statusPresetAway.
+  ///
+  /// In en, this message translates to:
+  /// **'Away'**
+  String get statusPresetAway;
+
+  /// No description provided for @statusSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save status'**
+  String get statusSave;
+
+  /// No description provided for @statusSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Status saved.'**
+  String get statusSaved;
+
+  /// No description provided for @statusClear.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear status'**
+  String get statusClear;
+
+  /// No description provided for @statusCleared.
+  ///
+  /// In en, this message translates to:
+  /// **'Status cleared.'**
+  String get statusCleared;
+
+  /// No description provided for @statusError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save the status. Try again.'**
+  String get statusError;
+
+  /// No description provided for @statusEndsAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Ends {date}'**
+  String statusEndsAt(String date);
+
+  /// No description provided for @cardTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile card'**
+  String get cardTitle;
+
+  /// No description provided for @cardStyle.
+  ///
+  /// In en, this message translates to:
+  /// **'Card style'**
+  String get cardStyle;
+
+  /// No description provided for @cardStyleLight.
+  ///
+  /// In en, this message translates to:
+  /// **'Light'**
+  String get cardStyleLight;
+
+  /// No description provided for @cardStyleDark.
+  ///
+  /// In en, this message translates to:
+  /// **'Dark'**
+  String get cardStyleDark;
+
+  /// No description provided for @cardStylePrint.
+  ///
+  /// In en, this message translates to:
+  /// **'Print'**
+  String get cardStylePrint;
+
+  /// No description provided for @cardBanner.
+  ///
+  /// In en, this message translates to:
+  /// **'Banner'**
+  String get cardBanner;
+
+  /// No description provided for @cardBannerDawn.
+  ///
+  /// In en, this message translates to:
+  /// **'Dawn'**
+  String get cardBannerDawn;
+
+  /// No description provided for @cardBannerVault.
+  ///
+  /// In en, this message translates to:
+  /// **'Vault'**
+  String get cardBannerVault;
+
+  /// No description provided for @cardBannerSubtle.
+  ///
+  /// In en, this message translates to:
+  /// **'Subtle'**
+  String get cardBannerSubtle;
+
+  /// No description provided for @cardBannerSolid.
+  ///
+  /// In en, this message translates to:
+  /// **'Solid'**
+  String get cardBannerSolid;
+
+  /// No description provided for @cardAccent.
+  ///
+  /// In en, this message translates to:
+  /// **'Accent'**
+  String get cardAccent;
+
+  /// No description provided for @cardLinksTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Links'**
+  String get cardLinksTitle;
+
+  /// No description provided for @cardAddLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Add link'**
+  String get cardAddLink;
+
+  /// No description provided for @cardLinkLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Label'**
+  String get cardLinkLabel;
+
+  /// No description provided for @cardLinkUrl.
+  ///
+  /// In en, this message translates to:
+  /// **'Link address'**
+  String get cardLinkUrl;
+
+  /// No description provided for @cardRemoveLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove link'**
+  String get cardRemoveLink;
+
+  /// No description provided for @cardLinksError.
+  ///
+  /// In en, this message translates to:
+  /// **'Each link needs a label and an http or https address. Up to 5 links.'**
+  String get cardLinksError;
+
+  /// No description provided for @cardAudience.
+  ///
+  /// In en, this message translates to:
+  /// **'Preview as'**
+  String get cardAudience;
+
+  /// No description provided for @cardSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save profile card'**
+  String get cardSave;
+
+  /// No description provided for @cardSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile card saved.'**
+  String get cardSaved;
+
+  /// No description provided for @cardSaveImage.
+  ///
+  /// In en, this message translates to:
+  /// **'Save image'**
+  String get cardSaveImage;
+
+  /// No description provided for @cardShare.
+  ///
+  /// In en, this message translates to:
+  /// **'Share'**
+  String get cardShare;
+
+  /// No description provided for @cardPrint.
+  ///
+  /// In en, this message translates to:
+  /// **'Print'**
+  String get cardPrint;
+
+  /// No description provided for @cardImageSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Share card image saved.'**
+  String get cardImageSaved;
+
+  /// No description provided for @cardShareUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Sharing is not available on this device.'**
+  String get cardShareUnavailable;
+
+  /// No description provided for @cardPrintStarted.
+  ///
+  /// In en, this message translates to:
+  /// **'Print dialog opened.'**
+  String get cardPrintStarted;
+
+  /// No description provided for @cardShareError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not share the card. Try again.'**
+  String get cardShareError;
+
+  /// No description provided for @cardPermissionDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'Permission is needed to save, share or print the card.'**
+  String get cardPermissionDenied;
+
+  /// No description provided for @cardEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No account yet'**
+  String get cardEmptyTitle;
+
+  /// No description provided for @cardEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Create an account first to design your profile card.'**
+  String get cardEmptyBody;
+
+  /// No description provided for @cardSoundPronounce.
+  ///
+  /// In en, this message translates to:
+  /// **'Name pronunciation'**
+  String get cardSoundPronounce;
+
+  /// No description provided for @cardWorking.
+  ///
+  /// In en, this message translates to:
+  /// **'Preparing card...'**
+  String get cardWorking;
+
+  /// No description provided for @cardFindMe.
+  ///
+  /// In en, this message translates to:
+  /// **'Find me on Sargoshi'**
+  String get cardFindMe;
+
+  /// No description provided for @cardQrLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'QR code for your profile'**
+  String get cardQrLabel;
+
+  /// No description provided for @cardPhotoAlt.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile photo'**
+  String get cardPhotoAlt;
+
+  /// No description provided for @cardShared.
+  ///
+  /// In en, this message translates to:
+  /// **'Share sheet opened.'**
+  String get cardShared;
 }
 
 class _SgLocalizationsDelegate extends LocalizationsDelegate<SgLocalizations> {
