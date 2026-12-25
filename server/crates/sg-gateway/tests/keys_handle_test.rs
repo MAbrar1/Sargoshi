@@ -436,7 +436,8 @@ async fn recovery_key_case(env: &common::TestEnv) -> Result<(), String> {
         None,
     )
     .await;
-    assert_eq!(missing, StatusCode::BAD_REQUEST);
+    // Axum maps a missing JSON field to 422 Unprocessable Entity.
+    assert_eq!(missing, StatusCode::UNPROCESSABLE_ENTITY);
 
     let (unknown, _) = request(
         env,
