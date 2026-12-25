@@ -269,4 +269,314 @@ class SgLocalizationsEn extends SgLocalizations {
 
   @override
   String get stn14RestartInSafeMode => 'Restart in Safe mode';
+
+  @override
+  String get signupTitle => 'Sign up';
+
+  @override
+  String get signupWelcomeTitle => 'Welcome to Sargoshi';
+
+  @override
+  String get signupWelcomeBody => 'Private chats, made for slow networks.';
+
+  @override
+  String get signupMethodPhone => 'Phone';
+
+  @override
+  String get signupMethodEmail => 'Email';
+
+  @override
+  String get signupPhoneLabel => 'Phone number';
+
+  @override
+  String get signupPhoneHint => '+923001234567';
+
+  @override
+  String get signupEmailLabel => 'Email address';
+
+  @override
+  String get signupEmailHint => 'name@example.com';
+
+  @override
+  String get signupIdentifierInvalidPhone =>
+      'Enter a phone number in international format, for example +923001234567.';
+
+  @override
+  String get signupIdentifierInvalidEmail => 'Enter a valid email address.';
+
+  @override
+  String get signupIdentifierEmptyTitle =>
+      'Enter your phone number or email to start';
+
+  @override
+  String get signupIdentifierEmptyBody => 'We will send you a 6-digit code.';
+
+  @override
+  String get signupSendCode => 'Send code';
+
+  @override
+  String get signupSendCodeEmail => 'Email me the code';
+
+  @override
+  String get signupSendCodeVoice => 'Call me with the code';
+
+  @override
+  String get signupVoiceUnavailable =>
+      'Voice calls are not available right now. Try SMS instead.';
+
+  @override
+  String get signupLoading => 'Loading';
+
+  @override
+  String get signupErrorTitle => 'Something went wrong';
+
+  @override
+  String get signupErrorSend => 'The code could not be sent.';
+
+  @override
+  String get signupErrorVerify => 'The code could not be checked.';
+
+  @override
+  String get signupErrorRegister => 'The account could not be created.';
+
+  @override
+  String get signupErrorAge => 'Your age band could not be saved.';
+
+  @override
+  String get signupRateLimited =>
+      'Too many tries. Wait a little and try again.';
+
+  @override
+  String get signupServerError => 'The server is busy. Try again.';
+
+  @override
+  String get signupOfflineTitle => 'You are offline';
+
+  @override
+  String get signupOffline => 'Check your connection and try again.';
+
+  @override
+  String get signupPermissionTitle => 'Permission denied';
+
+  @override
+  String get signupPermissionDenied =>
+      'Check network access for Sargoshi and try again.';
+
+  @override
+  String get signupRetry => 'Try again';
+
+  @override
+  String get signupContinue => 'Continue';
+
+  @override
+  String signupCodeSentSms(String contact) {
+    return 'We sent a 6-digit code by SMS to $contact.';
+  }
+
+  @override
+  String signupCodeSentEmail(String contact) {
+    return 'We sent a 6-digit code by email to $contact.';
+  }
+
+  @override
+  String signupCodeSentVoice(String contact) {
+    return 'We are calling $contact with your 6-digit code.';
+  }
+
+  @override
+  String get signupVerifyTitle => 'Enter your code';
+
+  @override
+  String get signupVerifyLabel => '6-digit code';
+
+  @override
+  String get signupVerifyHint => '123456';
+
+  @override
+  String get signupVerifyButton => 'Verify';
+
+  @override
+  String get signupCodeInvalid =>
+      'That code is not correct or has expired. Check the code and try again.';
+
+  @override
+  String signupResendIn(int seconds) {
+    return 'Resend in $seconds s';
+  }
+
+  @override
+  String get signupResendCode => 'Resend code';
+
+  @override
+  String get signupCodeAutofilled => 'Code filled from the SMS.';
+
+  @override
+  String get signupChangeIdentifier => 'Use another phone or email';
+
+  @override
+  String get signupCodeEmptyTitle => 'The code has not arrived yet';
+
+  @override
+  String get signupCodeEmptyBody =>
+      'Check your connection, then resend the code.';
+
+  @override
+  String get signupUsernameTitle => 'Choose a username';
+
+  @override
+  String get signupUsernameBody =>
+      'Usernames are lowercase, 3 to 32 characters, using letters, numbers and underscores.';
+
+  @override
+  String get signupUsernameEmptyTitle => 'Pick a username to continue';
+
+  @override
+  String get signupUsernameLabel => 'Username';
+
+  @override
+  String get signupUsernameHint => 'your_name';
+
+  @override
+  String get signupUsernameInvalid =>
+      'Use 3 to 32 lowercase letters, numbers or underscores, starting with a letter.';
+
+  @override
+  String get signupUsernameReserved =>
+      'That username is reserved. Try another.';
+
+  @override
+  String get signupUsernameTaken => 'That username is taken. Try another.';
+
+  @override
+  String get signupRegisterButton => 'Create account';
+
+  @override
+  String get signupIdentifierInUse =>
+      'This phone or email already has an account on this server.';
+
+  @override
+  String get signupAgeTitle => 'Your age';
+
+  @override
+  String get signupAgeBody =>
+      'Choose your date of birth. We do not ask for an ID and we do not upload your date of birth.';
+
+  @override
+  String get signupAgeDay => 'Day';
+
+  @override
+  String get signupAgeMonth => 'Month';
+
+  @override
+  String get signupAgeYear => 'Year';
+
+  @override
+  String get signupMonth1 => 'January';
+
+  @override
+  String get signupMonth2 => 'February';
+
+  @override
+  String get signupMonth3 => 'March';
+
+  @override
+  String get signupMonth4 => 'April';
+
+  @override
+  String get signupMonth5 => 'May';
+
+  @override
+  String get signupMonth6 => 'June';
+
+  @override
+  String get signupMonth7 => 'July';
+
+  @override
+  String get signupMonth8 => 'August';
+
+  @override
+  String get signupMonth9 => 'September';
+
+  @override
+  String get signupMonth10 => 'October';
+
+  @override
+  String get signupMonth11 => 'November';
+
+  @override
+  String get signupMonth12 => 'December';
+
+  @override
+  String get signupAgeBandUnder13 => 'Under 13';
+
+  @override
+  String get signupAgeBand13to15 => '13 to 15';
+
+  @override
+  String get signupAgeBand16over => '16 or older';
+
+  @override
+  String signupAgeSelected(int day, String month, int year) {
+    return 'Date of birth: $day $month $year';
+  }
+
+  @override
+  String signupAgeDefaultsTitle(String band) {
+    return 'Defaults for $band';
+  }
+
+  @override
+  String get signupAgeDefaultsUnder13 =>
+      'A parent manages this account. Messages from contacts only. Group invites from contacts only. The child sees these rules. Parents cannot read messages.';
+
+  @override
+  String get signupAgeDefaults13to15 =>
+      'Messages from contacts only. Group invites from contacts only. Username discovery is off.';
+
+  @override
+  String get signupAgeDefaults16over =>
+      'Standard privacy defaults. You can change them later in Settings.';
+
+  @override
+  String get signupParentRouteTitle => 'Parent-managed accounts';
+
+  @override
+  String get signupParentRouteBody =>
+      'A parent-managed account is set up with a parent\'s account. Parents control who can contact the child and which groups the child can join. The child sees these rules, there is no hidden mode, and parents cannot read messages.';
+
+  @override
+  String get signupAgeSaveButton => 'Save age band';
+
+  @override
+  String get signupAgeSaved => 'Age band saved.';
+
+  @override
+  String get signupAgeLocked =>
+      'Your age band is already saved and cannot be changed.';
+
+  @override
+  String get signupInvalidAgeBand => 'That age band is not valid.';
+
+  @override
+  String get stc15Label => 'Date of birth and age settings';
+
+  @override
+  String signupAgeProfileRow(String date, String band) {
+    return 'Date of birth: $date, age band: $band';
+  }
+
+  @override
+  String get signupAgeDone => 'Continue to Sargoshi';
+
+  @override
+  String get signupAgePickerDay => 'Choose the day of birth';
+
+  @override
+  String get signupAgePickerMonth => 'Choose the month of birth';
+
+  @override
+  String get signupAgePickerYear => 'Choose the year of birth';
+
+  @override
+  String get signupAgeNoId => 'We do not ask for an ID or any document.';
 }

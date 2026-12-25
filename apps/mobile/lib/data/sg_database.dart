@@ -1,7 +1,10 @@
-// @summary Encrypted Drift database for local chats, messages, atomic outbox entries, security alerts, check state and composer journal (schema v3).
+// @summary Encrypted Drift database for local chats, messages, atomic outbox entries, security alerts, check state, composer journal, local account and age profile (schema v4).
 // SG:ENG-27 — SQLCipher key setup, WAL, forward-only migrations and integrity queries live in this database layer.
 // SG:PRF-05 — outgoing messages and outbox rows are written in one transaction; acknowledgements remove both atomically.
 // SG:PRF-06 — composer draft rows persist unsent text, reply target and attachment ids in the encrypted store.
+// SG:ACC-01 — local account row keeps the signed-up account, device keys and tokens in SQLCipher.
+// SG:ACC-21 — age profile row keeps the date of birth and age band on the device only.
+// SG:STC-15 — date of birth and age settings are read back from the encrypted age profile row.
 import 'dart:io';
 
 import 'package:drift/drift.dart';
@@ -55,6 +58,8 @@ QueryExecutor sgOpenEncryptedExecutor(File file, SgDatabaseKey key) {
     SecurityAlerts,
     DatabaseCheckStates,
     ComposerJournals,
+    LocalAccounts,
+    AgeProfiles,
   ],
 )
 class SgDatabase extends _$SgDatabase {
@@ -77,6 +82,11 @@ class SgDatabase extends _$SgDatabase {
       }
       if (from < 3) {
         for (final statement in sgMigrationV2ToV3Statements) {
+          await customStatement(statement);
+        }
+      }
+      if (from < 4) {
+        for (final statement in sgMigrationV3ToV4Statements) {
           await customStatement(statement);
         }
       }
@@ -294,6 +304,66 @@ class SgDatabase extends _$SgDatabase {
   /// SG:PRF-06
   Future<void> clearComposerDraft(String chatId) async {
     await (delete(composerJournals)..where((t) => t.chatId.equals(chatId))).go();
+  }
+
+  /// Writes or replaces the single local account row after sign-up.
+  /// SG:ACC-01
+  Future<void> saveLocalAccount({
+    required String username,
+    required String displayName,
+    required String accountId,
+    required String deviceId,
+    required Uint8List identitySecret,
+    required Uint8List prekeySecrets,
+    required String accessToken,
+    required String refreshToken,
+    required int nowMs,
+  }) async {
+    await into(localAccounts).insertOnConflictUpdate(
+      LocalAccountsCompanion.insert(
+        id: const Value(1),
+        username: username,
+        displayName: displayName,
+        accountId: accountId,
+        deviceId: deviceId,
+        identitySecret: identitySecret,
+        prekeySecrets: prekeySecrets,
+        accessToken: accessToken,
+        refreshToken: refreshToken,
+        createdAtMs: nowMs,
+      ),
+    );
+  }
+
+  /// Reads the local account row, or null before sign-up.
+  /// SG:ACC-01
+  Future<LocalAccount?> localAccount() {
+    return (select(localAccounts)..where((t) => t.id.equals(1))).getSingleOrNull();
+  }
+
+  /// Writes or replaces the single age profile row.
+  /// SG:ACC-21 SG:STC-15
+  Future<void> saveAgeProfile({
+    required String dateOfBirth,
+    required String ageBand,
+    required String defaultsJson,
+    required int setAtMs,
+  }) async {
+    await into(ageProfiles).insertOnConflictUpdate(
+      AgeProfilesCompanion.insert(
+        id: const Value(1),
+        dateOfBirth: dateOfBirth,
+        ageBand: ageBand,
+        defaultsJson: defaultsJson,
+        setAtMs: setAtMs,
+      ),
+    );
+  }
+
+  /// Reads the stored date of birth and age band, or null before the age gate.
+  /// SG:STC-15
+  Future<AgeProfile?> ageProfile() {
+    return (select(ageProfiles)..where((t) => t.id.equals(1))).getSingleOrNull();
   }
 
   /// Rows returned by `PRAGMA integrity_check`; `ok` is a single row with value `ok`.

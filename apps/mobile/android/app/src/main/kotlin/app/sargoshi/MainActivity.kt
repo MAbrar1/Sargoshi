@@ -12,21 +12,33 @@ import android.security.keystore.KeyProperties
 import android.util.Base64
 
 import android.app.ActivityManager
+import android.content.BroadcastReceiver
 import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
+import android.content.pm.PackageManager
 import android.os.Build
 import android.os.PowerManager
 import java.security.KeyStore
+import java.security.MessageDigest
 import java.security.SecureRandom
 import javax.crypto.Cipher
 import javax.crypto.KeyGenerator
 import javax.crypto.SecretKey
 import javax.crypto.spec.GCMParameterSpec
+import com.google.android.gms.auth.api.phone.SmsRetriever
+import com.google.android.gms.auth.api.phone.SmsRetrieverClient
+import com.google.android.gms.common.api.CommonStatusCodes
+import com.google.android.gms.common.api.Status
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
 
 class MainActivity : FlutterActivity() {
     private val channelName = "app.sargoshi/platform"
+    private val smsChannelName = "app.sargoshi/sms_retriever"
+    private var smsChannel: MethodChannel? = null
+    private var smsReceiver: BroadcastReceiver? = null
     private val prefsName = "sargoshi_settings"
     private val allowedKeys = setOf("lite_ui_mode", "tier_override", "app_language", "number_style", "database_check_mode")
     private val allowedLiteModes = setOf("auto", "on", "off")
@@ -91,6 +103,84 @@ class MainActivity : FlutterActivity() {
             } catch (error: Exception) {
                 result.error("platform_error", error.message, null)
             }
+        }
+        val sms = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, smsChannelName)
+        smsChannel = sms
+        sms.setMethodCallHandler { call, result ->
+            try {
+                when (call.method) {
+                    "startSmsRetriever" -> {
+                        startSmsRetriever()
+                        result.success(appSignatureHash())
+                    }
+                    "stopSmsRetriever" -> {
+                        stopSmsRetriever()
+                        result.success(null)
+                    }
+                    else -> result.notImplemented()
+                }
+            } catch (error: Exception) {
+                result.error("platform_error", error.message, null)
+            }
+        }
+    }
+
+    override fun onDestroy() {
+        stopSmsRetriever()
+        super.onDestroy()
+    }
+
+    private fun appSignatureHash(): String {
+        val packageInfo = packageManager.getPackageInfo(packageName, PackageManager.GET_SIGNATURES)
+        val digest = MessageDigest.getInstance("SHA-256")
+        digest.update(packageName.toByteArray())
+        val signatures = packageInfo.signatures
+        if (signatures != null) {
+            for (signature in signatures) {
+                digest.update(signature.toByteArray())
+            }
+        }
+        val hash = Base64.encodeToString(
+            digest.digest(),
+            Base64.URL_SAFE or Base64.NO_WRAP or Base64.NO_PADDING,
+        )
+        return hash.take(11)
+    }
+
+    private fun startSmsRetriever() {
+        stopSmsRetriever()
+        val client: SmsRetrieverClient = SmsRetriever.getClient(applicationContext)
+        val receiver = object : BroadcastReceiver() {
+            override fun onReceive(context: Context?, intent: Intent?) {
+                if (intent?.action != SmsRetriever.SMS_RETRIEVED_ACTION) return
+                val extras = intent.extras
+                val status = extras?.get(SmsRetriever.EXTRA_STATUS) as? Status
+                if (status?.statusCode == CommonStatusCodes.SUCCESS) {
+                    val message = extras?.getString(SmsRetriever.EXTRA_SMS_MESSAGE)
+                    if (!message.isNullOrEmpty()) {
+                        smsChannel?.invokeMethod("smsCodeReceived", message)
+                    }
+                }
+                stopSmsRetriever()
+            }
+        }
+        val filter = IntentFilter(SmsRetriever.SMS_RETRIEVED_ACTION)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            registerReceiver(receiver, filter, Context.RECEIVER_EXPORTED)
+        } else {
+            registerReceiver(receiver, filter)
+        }
+        smsReceiver = receiver
+        client.startSmsRetriever()
+    }
+
+    private fun stopSmsRetriever() {
+        val receiver = smsReceiver ?: return
+        smsReceiver = null
+        try {
+            unregisterReceiver(receiver)
+        } catch (ignored: IllegalArgumentException) {
+            // The receiver was already unregistered by the system.
         }
     }
 

@@ -1,5 +1,5 @@
 id,kind,phase,status,note,updated
-ACC-01,REG,P06,NOT_STARTED,,
+ACC-01,REG,P06,DONE,P06-S01 sign-up/age gate built and tested; production SMS/SMTP/voice provider keys and phone 60 fps run are owner blockers,2026-12-25
 ACC-02,REG,P06,NOT_STARTED,,
 ACC-03,REG,P06,NOT_STARTED,,
 ACC-04,REG,P06,NOT_STARTED,,
@@ -19,7 +19,7 @@ ACC-17,REG,P06,NOT_STARTED,,
 ACC-18,REG,P06,NOT_STARTED,,
 ACC-19,REG,P21,NOT_STARTED,,
 ACC-20,REG,P06,NOT_STARTED,,
-ACC-21,REG,P06,NOT_STARTED,,
+ACC-21,REG,P06,DONE,P06-S01 sign-up/age gate built and tested; production SMS/SMTP/voice provider keys and phone 60 fps run are owner blockers,2026-12-25
 PER-01,REG,P07A,NOT_STARTED,,
 PER-02,REG,P07A,NOT_STARTED,,
 PER-03,REG,P14B,NOT_STARTED,,
@@ -634,7 +634,7 @@ STC-11,ST,P06,NOT_STARTED,,
 STC-12,ST,P06,NOT_STARTED,,
 STC-13,ST,P06,NOT_STARTED,,
 STC-14,ST,P06,NOT_STARTED,,
-STC-15,ST,P06,NOT_STARTED,,
+STC-15,ST,P06,DONE,P06-S01 sign-up/age gate built and tested; production SMS/SMTP/voice provider keys and phone 60 fps run are owner blockers,2026-12-25
 STD-01,ST,P10,NOT_STARTED,,
 STD-02,ST,P10,NOT_STARTED,,
 STD-03,ST,P10,NOT_STARTED,,
@@ -964,10 +964,10 @@ CMP-43,CMP,P01,DONE,,2026-12-19
 CMP-44,CMP,P17,NOT_STARTED,,
 CMP-45,CMP,P17,NOT_STARTED,,
 SCR-001,SCR,P06,NOT_STARTED,,
-SCR-002,SCR,P06,NOT_STARTED,,
-SCR-003,SCR,P06,NOT_STARTED,,
-SCR-004,SCR,P06,NOT_STARTED,,
-SCR-005,SCR,P06,NOT_STARTED,,
+SCR-002,SCR,P06,DONE,P06-S01 sign-up/age gate built and tested; production SMS/SMTP/voice provider keys and phone 60 fps run are owner blockers,2026-12-25
+SCR-003,SCR,P06,DONE,P06-S01 sign-up/age gate built and tested; production SMS/SMTP/voice provider keys and phone 60 fps run are owner blockers,2026-12-25
+SCR-004,SCR,P06,DONE,P06-S01 sign-up/age gate built and tested; production SMS/SMTP/voice provider keys and phone 60 fps run are owner blockers,2026-12-25
+SCR-005,SCR,P06,DONE,P06-S01 sign-up/age gate built and tested; production SMS/SMTP/voice provider keys and phone 60 fps run are owner blockers,2026-12-25
 SCR-006,SCR,P06,NOT_STARTED,,
 SCR-007,SCR,P06,NOT_STARTED,,
 SCR-008,SCR,P06,NOT_STARTED,,

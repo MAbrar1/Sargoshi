@@ -170,6 +170,157 @@
   },
   "safeModeDiagnosticsFailed": "Diagnostics could not be exported.",
   "safeModeRestartDone": "Crash history cleared. Sargoshi will start normally next time.",
-    "stn14Label": "Safe mode",
-  "stn14RestartInSafeMode": "Restart in Safe mode"
+  "stn14Label": "Safe mode",
+  "stn14RestartInSafeMode": "Restart in Safe mode",
+  "signupTitle": "Sign up",
+  "signupWelcomeTitle": "Welcome to Sargoshi",
+  "signupWelcomeBody": "Private chats, made for slow networks.",
+  "signupMethodPhone": "Phone",
+  "signupMethodEmail": "Email",
+  "signupPhoneLabel": "Phone number",
+  "signupPhoneHint": "+923001234567",
+  "signupEmailLabel": "Email address",
+  "signupEmailHint": "name@example.com",
+  "signupIdentifierInvalidPhone": "Enter a phone number in international format, for example +923001234567.",
+  "signupIdentifierInvalidEmail": "Enter a valid email address.",
+  "signupIdentifierEmptyTitle": "Enter your phone number or email to start",
+  "signupIdentifierEmptyBody": "We will send you a 6-digit code.",
+  "signupSendCode": "Send code",
+  "signupSendCodeEmail": "Email me the code",
+  "signupSendCodeVoice": "Call me with the code",
+  "signupVoiceUnavailable": "Voice calls are not available right now. Try SMS instead.",
+  "signupLoading": "Loading",
+  "signupErrorTitle": "Something went wrong",
+  "signupErrorSend": "The code could not be sent.",
+  "signupErrorVerify": "The code could not be checked.",
+  "signupErrorRegister": "The account could not be created.",
+  "signupErrorAge": "Your age band could not be saved.",
+  "signupRateLimited": "Too many tries. Wait a little and try again.",
+  "signupServerError": "The server is busy. Try again.",
+  "signupOfflineTitle": "You are offline",
+  "signupOffline": "Check your connection and try again.",
+  "signupPermissionTitle": "Permission denied",
+  "signupPermissionDenied": "Check network access for Sargoshi and try again.",
+  "signupRetry": "Try again",
+  "signupContinue": "Continue",
+  "signupCodeSentSms": "We sent a 6-digit code by SMS to {contact}.",
+  "@signupCodeSentSms": {
+    "placeholders": {
+      "contact": {
+        "type": "String"
+      }
+    }
+  },
+  "signupCodeSentEmail": "We sent a 6-digit code by email to {contact}.",
+  "@signupCodeSentEmail": {
+    "placeholders": {
+      "contact": {
+        "type": "String"
+      }
+    }
+  },
+  "signupCodeSentVoice": "We are calling {contact} with your 6-digit code.",
+  "@signupCodeSentVoice": {
+    "placeholders": {
+      "contact": {
+        "type": "String"
+      }
+    }
+  },
+  "signupVerifyTitle": "Enter your code",
+  "signupVerifyLabel": "6-digit code",
+  "signupVerifyHint": "123456",
+  "signupVerifyButton": "Verify",
+  "signupCodeInvalid": "That code is not correct or has expired. Check the code and try again.",
+  "signupResendIn": "Resend in {seconds} s",
+  "@signupResendIn": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "signupResendCode": "Resend code",
+  "signupCodeAutofilled": "Code filled from the SMS.",
+  "signupChangeIdentifier": "Use another phone or email",
+  "signupCodeEmptyTitle": "The code has not arrived yet",
+  "signupCodeEmptyBody": "Check your connection, then resend the code.",
+  "signupUsernameTitle": "Choose a username",
+  "signupUsernameBody": "Usernames are lowercase, 3 to 32 characters, using letters, numbers and underscores.",
+  "signupUsernameEmptyTitle": "Pick a username to continue",
+  "signupUsernameLabel": "Username",
+  "signupUsernameHint": "your_name",
+  "signupUsernameInvalid": "Use 3 to 32 lowercase letters, numbers or underscores, starting with a letter.",
+  "signupUsernameReserved": "That username is reserved. Try another.",
+  "signupUsernameTaken": "That username is taken. Try another.",
+  "signupRegisterButton": "Create account",
+  "signupIdentifierInUse": "This phone or email already has an account on this server.",
+  "signupAgeTitle": "Your age",
+  "signupAgeBody": "Choose your date of birth. We do not ask for an ID and we do not upload your date of birth.",
+  "signupAgeDay": "Day",
+  "signupAgeMonth": "Month",
+  "signupAgeYear": "Year",
+  "signupMonth1": "January",
+  "signupMonth2": "February",
+  "signupMonth3": "March",
+  "signupMonth4": "April",
+  "signupMonth5": "May",
+  "signupMonth6": "June",
+  "signupMonth7": "July",
+  "signupMonth8": "August",
+  "signupMonth9": "September",
+  "signupMonth10": "October",
+  "signupMonth11": "November",
+  "signupMonth12": "December",
+  "signupAgeBandUnder13": "Under 13",
+  "signupAgeBand13to15": "13 to 15",
+  "signupAgeBand16over": "16 or older",
+  "signupAgeSelected": "Date of birth: {day} {month} {year}",
+  "@signupAgeSelected": {
+    "placeholders": {
+      "day": {
+        "type": "int"
+      },
+      "month": {
+        "type": "String"
+      },
+      "year": {
+        "type": "int"
+      }
+    }
+  },
+  "signupAgeDefaultsTitle": "Defaults for {band}",
+  "@signupAgeDefaultsTitle": {
+    "placeholders": {
+      "band": {
+        "type": "String"
+      }
+    }
+  },
+  "signupAgeDefaultsUnder13": "A parent manages this account. Messages from contacts only. Group invites from contacts only. The child sees these rules. Parents cannot read messages.",
+  "signupAgeDefaults13to15": "Messages from contacts only. Group invites from contacts only. Username discovery is off.",
+  "signupAgeDefaults16over": "Standard privacy defaults. You can change them later in Settings.",
+  "signupParentRouteTitle": "Parent-managed accounts",
+  "signupParentRouteBody": "A parent-managed account is set up with a parent's account. Parents control who can contact the child and which groups the child can join. The child sees these rules, there is no hidden mode, and parents cannot read messages.",
+  "signupAgeSaveButton": "Save age band",
+  "signupAgeSaved": "Age band saved.",
+  "signupAgeLocked": "Your age band is already saved and cannot be changed.",
+  "signupInvalidAgeBand": "That age band is not valid.",
+  "stc15Label": "Date of birth and age settings",
+  "signupAgeProfileRow": "Date of birth: {date}, age band: {band}",
+  "@signupAgeProfileRow": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "band": {
+        "type": "String"
+      }
+    }
+  },
+  "signupAgeDone": "Continue to Sargoshi",
+  "signupAgePickerDay": "Choose the day of birth",
+  "signupAgePickerMonth": "Choose the month of birth",
+  "signupAgePickerYear": "Choose the year of birth",
+  "signupAgeNoId": "We do not ask for an ID or any document."
 }

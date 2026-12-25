@@ -151,3 +151,10 @@ registration lock. Their threat models arrive with their phases.
   marked healthy.
 - The cache file stays inside the app's private support directory, which is
   protected by the same OS sandbox as the encrypted database key file.
+
+## 12. Sign-up and age gate (P06-S01)
+
+- The gateway sees the phone number or email identifier, the chosen channel, request times and IP address when it sends a one-time code. For phone identifiers only an HMAC is stored; the code is sent through the configured SMS, SMTP or voice adapter. SMS text contains the 6-digit code and an optional 11-character app hash for Android SMS Retriever, never a link or account data. The code and app hash are redacted from configuration debug output.
+- The registration token and the returned access and refresh tokens are stored only in the SQLCipher `local_accounts` row on the device; the device identity seed, prekey secrets, tokens and account ids are never logged or shown in alerts. The app hash is public (derived from package name and signing certificate), not a secret.
+- The age gate collects the date of birth on the device only. It sits in the encrypted `age_profiles` row together with the age band and the chosen default-setting ids; the server receives only `age_band` through `PUT /v1/accounts/age-band`, and date-of-birth fields are rejected. No ID or document is requested or uploaded.
+- **Limit:** the age band is self-declared and can be set once per account; the server locks it after the first write but cannot verify the date of birth, and a reinstall or new account can declare a different band. Parent-managed accounts (SAF-12) are only explained on the screen, not yet enforced by a parent account. SMS Retriever auto-fill depends on Google Play services on the phone; without it the code is still typed by hand. The 30-second resend timer is a client back-off only; the server rate limit remains the enforcement point.

@@ -538,6 +538,564 @@ abstract class SgLocalizations {
   /// In en, this message translates to:
   /// **'Restart in Safe mode'**
   String get stn14RestartInSafeMode;
+
+  /// No description provided for @signupTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign up'**
+  String get signupTitle;
+
+  /// No description provided for @signupWelcomeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Welcome to Sargoshi'**
+  String get signupWelcomeTitle;
+
+  /// No description provided for @signupWelcomeBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Private chats, made for slow networks.'**
+  String get signupWelcomeBody;
+
+  /// No description provided for @signupMethodPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone'**
+  String get signupMethodPhone;
+
+  /// No description provided for @signupMethodEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Email'**
+  String get signupMethodEmail;
+
+  /// No description provided for @signupPhoneLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone number'**
+  String get signupPhoneLabel;
+
+  /// No description provided for @signupPhoneHint.
+  ///
+  /// In en, this message translates to:
+  /// **'+923001234567'**
+  String get signupPhoneHint;
+
+  /// No description provided for @signupEmailLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Email address'**
+  String get signupEmailLabel;
+
+  /// No description provided for @signupEmailHint.
+  ///
+  /// In en, this message translates to:
+  /// **'name@example.com'**
+  String get signupEmailHint;
+
+  /// No description provided for @signupIdentifierInvalidPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a phone number in international format, for example +923001234567.'**
+  String get signupIdentifierInvalidPhone;
+
+  /// No description provided for @signupIdentifierInvalidEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid email address.'**
+  String get signupIdentifierInvalidEmail;
+
+  /// No description provided for @signupIdentifierEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your phone number or email to start'**
+  String get signupIdentifierEmptyTitle;
+
+  /// No description provided for @signupIdentifierEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'We will send you a 6-digit code.'**
+  String get signupIdentifierEmptyBody;
+
+  /// No description provided for @signupSendCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Send code'**
+  String get signupSendCode;
+
+  /// No description provided for @signupSendCodeEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Email me the code'**
+  String get signupSendCodeEmail;
+
+  /// No description provided for @signupSendCodeVoice.
+  ///
+  /// In en, this message translates to:
+  /// **'Call me with the code'**
+  String get signupSendCodeVoice;
+
+  /// No description provided for @signupVoiceUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice calls are not available right now. Try SMS instead.'**
+  String get signupVoiceUnavailable;
+
+  /// No description provided for @signupLoading.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading'**
+  String get signupLoading;
+
+  /// No description provided for @signupErrorTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Something went wrong'**
+  String get signupErrorTitle;
+
+  /// No description provided for @signupErrorSend.
+  ///
+  /// In en, this message translates to:
+  /// **'The code could not be sent.'**
+  String get signupErrorSend;
+
+  /// No description provided for @signupErrorVerify.
+  ///
+  /// In en, this message translates to:
+  /// **'The code could not be checked.'**
+  String get signupErrorVerify;
+
+  /// No description provided for @signupErrorRegister.
+  ///
+  /// In en, this message translates to:
+  /// **'The account could not be created.'**
+  String get signupErrorRegister;
+
+  /// No description provided for @signupErrorAge.
+  ///
+  /// In en, this message translates to:
+  /// **'Your age band could not be saved.'**
+  String get signupErrorAge;
+
+  /// No description provided for @signupRateLimited.
+  ///
+  /// In en, this message translates to:
+  /// **'Too many tries. Wait a little and try again.'**
+  String get signupRateLimited;
+
+  /// No description provided for @signupServerError.
+  ///
+  /// In en, this message translates to:
+  /// **'The server is busy. Try again.'**
+  String get signupServerError;
+
+  /// No description provided for @signupOfflineTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'You are offline'**
+  String get signupOfflineTitle;
+
+  /// No description provided for @signupOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'Check your connection and try again.'**
+  String get signupOffline;
+
+  /// No description provided for @signupPermissionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Permission denied'**
+  String get signupPermissionTitle;
+
+  /// No description provided for @signupPermissionDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'Check network access for Sargoshi and try again.'**
+  String get signupPermissionDenied;
+
+  /// No description provided for @signupRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get signupRetry;
+
+  /// No description provided for @signupContinue.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get signupContinue;
+
+  /// No description provided for @signupCodeSentSms.
+  ///
+  /// In en, this message translates to:
+  /// **'We sent a 6-digit code by SMS to {contact}.'**
+  String signupCodeSentSms(String contact);
+
+  /// No description provided for @signupCodeSentEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'We sent a 6-digit code by email to {contact}.'**
+  String signupCodeSentEmail(String contact);
+
+  /// No description provided for @signupCodeSentVoice.
+  ///
+  /// In en, this message translates to:
+  /// **'We are calling {contact} with your 6-digit code.'**
+  String signupCodeSentVoice(String contact);
+
+  /// No description provided for @signupVerifyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your code'**
+  String get signupVerifyTitle;
+
+  /// No description provided for @signupVerifyLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'6-digit code'**
+  String get signupVerifyLabel;
+
+  /// No description provided for @signupVerifyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'123456'**
+  String get signupVerifyHint;
+
+  /// No description provided for @signupVerifyButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Verify'**
+  String get signupVerifyButton;
+
+  /// No description provided for @signupCodeInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'That code is not correct or has expired. Check the code and try again.'**
+  String get signupCodeInvalid;
+
+  /// No description provided for @signupResendIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Resend in {seconds} s'**
+  String signupResendIn(int seconds);
+
+  /// No description provided for @signupResendCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Resend code'**
+  String get signupResendCode;
+
+  /// No description provided for @signupCodeAutofilled.
+  ///
+  /// In en, this message translates to:
+  /// **'Code filled from the SMS.'**
+  String get signupCodeAutofilled;
+
+  /// No description provided for @signupChangeIdentifier.
+  ///
+  /// In en, this message translates to:
+  /// **'Use another phone or email'**
+  String get signupChangeIdentifier;
+
+  /// No description provided for @signupCodeEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'The code has not arrived yet'**
+  String get signupCodeEmptyTitle;
+
+  /// No description provided for @signupCodeEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Check your connection, then resend the code.'**
+  String get signupCodeEmptyBody;
+
+  /// No description provided for @signupUsernameTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a username'**
+  String get signupUsernameTitle;
+
+  /// No description provided for @signupUsernameBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Usernames are lowercase, 3 to 32 characters, using letters, numbers and underscores.'**
+  String get signupUsernameBody;
+
+  /// No description provided for @signupUsernameEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a username to continue'**
+  String get signupUsernameEmptyTitle;
+
+  /// No description provided for @signupUsernameLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Username'**
+  String get signupUsernameLabel;
+
+  /// No description provided for @signupUsernameHint.
+  ///
+  /// In en, this message translates to:
+  /// **'your_name'**
+  String get signupUsernameHint;
+
+  /// No description provided for @signupUsernameInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Use 3 to 32 lowercase letters, numbers or underscores, starting with a letter.'**
+  String get signupUsernameInvalid;
+
+  /// No description provided for @signupUsernameReserved.
+  ///
+  /// In en, this message translates to:
+  /// **'That username is reserved. Try another.'**
+  String get signupUsernameReserved;
+
+  /// No description provided for @signupUsernameTaken.
+  ///
+  /// In en, this message translates to:
+  /// **'That username is taken. Try another.'**
+  String get signupUsernameTaken;
+
+  /// No description provided for @signupRegisterButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Create account'**
+  String get signupRegisterButton;
+
+  /// No description provided for @signupIdentifierInUse.
+  ///
+  /// In en, this message translates to:
+  /// **'This phone or email already has an account on this server.'**
+  String get signupIdentifierInUse;
+
+  /// No description provided for @signupAgeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your age'**
+  String get signupAgeTitle;
+
+  /// No description provided for @signupAgeBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose your date of birth. We do not ask for an ID and we do not upload your date of birth.'**
+  String get signupAgeBody;
+
+  /// No description provided for @signupAgeDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Day'**
+  String get signupAgeDay;
+
+  /// No description provided for @signupAgeMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'Month'**
+  String get signupAgeMonth;
+
+  /// No description provided for @signupAgeYear.
+  ///
+  /// In en, this message translates to:
+  /// **'Year'**
+  String get signupAgeYear;
+
+  /// No description provided for @signupMonth1.
+  ///
+  /// In en, this message translates to:
+  /// **'January'**
+  String get signupMonth1;
+
+  /// No description provided for @signupMonth2.
+  ///
+  /// In en, this message translates to:
+  /// **'February'**
+  String get signupMonth2;
+
+  /// No description provided for @signupMonth3.
+  ///
+  /// In en, this message translates to:
+  /// **'March'**
+  String get signupMonth3;
+
+  /// No description provided for @signupMonth4.
+  ///
+  /// In en, this message translates to:
+  /// **'April'**
+  String get signupMonth4;
+
+  /// No description provided for @signupMonth5.
+  ///
+  /// In en, this message translates to:
+  /// **'May'**
+  String get signupMonth5;
+
+  /// No description provided for @signupMonth6.
+  ///
+  /// In en, this message translates to:
+  /// **'June'**
+  String get signupMonth6;
+
+  /// No description provided for @signupMonth7.
+  ///
+  /// In en, this message translates to:
+  /// **'July'**
+  String get signupMonth7;
+
+  /// No description provided for @signupMonth8.
+  ///
+  /// In en, this message translates to:
+  /// **'August'**
+  String get signupMonth8;
+
+  /// No description provided for @signupMonth9.
+  ///
+  /// In en, this message translates to:
+  /// **'September'**
+  String get signupMonth9;
+
+  /// No description provided for @signupMonth10.
+  ///
+  /// In en, this message translates to:
+  /// **'October'**
+  String get signupMonth10;
+
+  /// No description provided for @signupMonth11.
+  ///
+  /// In en, this message translates to:
+  /// **'November'**
+  String get signupMonth11;
+
+  /// No description provided for @signupMonth12.
+  ///
+  /// In en, this message translates to:
+  /// **'December'**
+  String get signupMonth12;
+
+  /// No description provided for @signupAgeBandUnder13.
+  ///
+  /// In en, this message translates to:
+  /// **'Under 13'**
+  String get signupAgeBandUnder13;
+
+  /// No description provided for @signupAgeBand13to15.
+  ///
+  /// In en, this message translates to:
+  /// **'13 to 15'**
+  String get signupAgeBand13to15;
+
+  /// No description provided for @signupAgeBand16over.
+  ///
+  /// In en, this message translates to:
+  /// **'16 or older'**
+  String get signupAgeBand16over;
+
+  /// No description provided for @signupAgeSelected.
+  ///
+  /// In en, this message translates to:
+  /// **'Date of birth: {day} {month} {year}'**
+  String signupAgeSelected(int day, String month, int year);
+
+  /// No description provided for @signupAgeDefaultsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Defaults for {band}'**
+  String signupAgeDefaultsTitle(String band);
+
+  /// No description provided for @signupAgeDefaultsUnder13.
+  ///
+  /// In en, this message translates to:
+  /// **'A parent manages this account. Messages from contacts only. Group invites from contacts only. The child sees these rules. Parents cannot read messages.'**
+  String get signupAgeDefaultsUnder13;
+
+  /// No description provided for @signupAgeDefaults13to15.
+  ///
+  /// In en, this message translates to:
+  /// **'Messages from contacts only. Group invites from contacts only. Username discovery is off.'**
+  String get signupAgeDefaults13to15;
+
+  /// No description provided for @signupAgeDefaults16over.
+  ///
+  /// In en, this message translates to:
+  /// **'Standard privacy defaults. You can change them later in Settings.'**
+  String get signupAgeDefaults16over;
+
+  /// No description provided for @signupParentRouteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Parent-managed accounts'**
+  String get signupParentRouteTitle;
+
+  /// No description provided for @signupParentRouteBody.
+  ///
+  /// In en, this message translates to:
+  /// **'A parent-managed account is set up with a parent\'s account. Parents control who can contact the child and which groups the child can join. The child sees these rules, there is no hidden mode, and parents cannot read messages.'**
+  String get signupParentRouteBody;
+
+  /// No description provided for @signupAgeSaveButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Save age band'**
+  String get signupAgeSaveButton;
+
+  /// No description provided for @signupAgeSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Age band saved.'**
+  String get signupAgeSaved;
+
+  /// No description provided for @signupAgeLocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Your age band is already saved and cannot be changed.'**
+  String get signupAgeLocked;
+
+  /// No description provided for @signupInvalidAgeBand.
+  ///
+  /// In en, this message translates to:
+  /// **'That age band is not valid.'**
+  String get signupInvalidAgeBand;
+
+  /// No description provided for @stc15Label.
+  ///
+  /// In en, this message translates to:
+  /// **'Date of birth and age settings'**
+  String get stc15Label;
+
+  /// No description provided for @signupAgeProfileRow.
+  ///
+  /// In en, this message translates to:
+  /// **'Date of birth: {date}, age band: {band}'**
+  String signupAgeProfileRow(String date, String band);
+
+  /// No description provided for @signupAgeDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue to Sargoshi'**
+  String get signupAgeDone;
+
+  /// No description provided for @signupAgePickerDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose the day of birth'**
+  String get signupAgePickerDay;
+
+  /// No description provided for @signupAgePickerMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose the month of birth'**
+  String get signupAgePickerMonth;
+
+  /// No description provided for @signupAgePickerYear.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose the year of birth'**
+  String get signupAgePickerYear;
+
+  /// No description provided for @signupAgeNoId.
+  ///
+  /// In en, this message translates to:
+  /// **'We do not ask for an ID or any document.'**
+  String get signupAgeNoId;
 }
 
 class _SgLocalizationsDelegate extends LocalizationsDelegate<SgLocalizations> {

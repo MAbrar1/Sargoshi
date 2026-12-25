@@ -3,7 +3,7 @@ use sg_gateway::framing::{
     BINARY_FRAME_MAGIC, BINARY_FRAME_VERSION, BinaryFrame, Compression, FrameCodec, FrameKind,
     FramingError, UncompressedCodec, decode_binary_frame, encode_binary_frame,
 };
-use sg_gateway::otp::Identifier;
+use sg_gateway::otp::{Identifier, sms_code_text};
 use sg_gateway::security::AuthConfig;
 
 #[test]
@@ -44,6 +44,41 @@ fn auth_config_debug_and_otp_helpers_keep_secrets_redacted() {
     assert_ne!(token_a, token_b);
     assert!(AuthConfig::constant_time_eq(b"same", b"same"));
     assert!(!AuthConfig::constant_time_eq(b"same", b"diff"));
+}
+
+// SG:ACC-01 — SMS Retriever format and voice/SMS provider config validation.
+#[test]
+fn signup_otp_channels_and_sms_retriever_message_format() {
+    let plain = sms_code_text("123456", None);
+    assert_eq!(plain, "Sargoshi code: 123456. Expires in 5 minutes.");
+    let with_hash = sms_code_text("123456", Some("FA+9qCX9VSu"));
+    assert!(with_hash.starts_with("<#> "));
+    assert!(with_hash.ends_with(" FA+9qCX9VSu"));
+    assert!(with_hash.contains("123456"));
+    assert!(with_hash.len() <= 140);
+
+    let config = sg_gateway::OtpConfig::new(
+        "smtp://127.0.0.1:1025",
+        "noreply@sargoshi.test",
+        Some("http://127.0.0.1:9999/sms".to_owned()),
+        Some("sms-token".to_owned()),
+    )
+    .with_sms_app_hash("FA+9qCX9VSu")
+    .with_voice_endpoint(
+        "http://127.0.0.1:9999/voice",
+        Some("voice-token".to_owned()),
+    );
+    let rendered = format!("{config:?}");
+    assert!(rendered.contains("redacted"));
+    assert!(!rendered.contains("sms-token"));
+    assert!(!rendered.contains("voice-token"));
+    assert!(!rendered.contains("FA+9qCX9VSu"));
+    assert!(sg_gateway::ConfiguredOtpSender::new(&config).is_ok());
+
+    let bad_hash =
+        sg_gateway::OtpConfig::new("smtp://127.0.0.1:1025", "noreply@sargoshi.test", None, None)
+            .with_sms_app_hash("too-short");
+    assert!(sg_gateway::ConfiguredOtpSender::new(&bad_hash).is_err());
 }
 
 #[test]

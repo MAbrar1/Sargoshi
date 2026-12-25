@@ -49,6 +49,10 @@ const RESERVED_USERNAMES: &[&str] = &[
 pub struct SendOtpRequest {
     /// Email address or E.164 phone number.
     pub identifier: String,
+    /// Optional delivery channel: `email`, `sms` or `voice`.
+    /// SG:ACC-01 — phone codes can go by SMS or voice call, email codes by email.
+    #[serde(default)]
+    pub channel: Option<String>,
 }
 
 /// Request body for `POST /v1/auth/verify`.
@@ -208,6 +212,13 @@ pub async fn send_otp(
     Json(request): Json<SendOtpRequest>,
 ) -> Result<(StatusCode, Json<serde_json::Value>), ApiError> {
     let identifier = crate::otp::Identifier::parse(&request.identifier)?;
+    let channel = request.channel.as_deref();
+    match (&identifier, channel) {
+        (crate::otp::Identifier::Email(_), None | Some("email")) => {}
+        (crate::otp::Identifier::Phone(_), None | Some("sms")) => {}
+        (crate::otp::Identifier::Phone(_), Some("voice")) => {}
+        _ => return Err(ApiError::BadRequest("invalid_channel")),
+    }
     let id_hmac = state
         .auth()
         .otp_mac(b"otp-identifier-v1", identifier.as_str().as_bytes());
@@ -234,7 +245,12 @@ pub async fn send_otp(
     .fetch_one(state.postgres().pool())
     .await?;
 
-    if let Err(error) = state.otp_sender().send_code(&identifier, &code).await {
+    let send_result = if channel == Some("voice") {
+        state.otp_sender().send_voice_code(&identifier, &code).await
+    } else {
+        state.otp_sender().send_code(&identifier, &code).await
+    };
+    if let Err(error) = send_result {
         let _ = sqlx::query("DELETE FROM otp_challenges WHERE id = $1::uuid")
             .bind(&challenge_id)
             .execute(state.postgres().pool())

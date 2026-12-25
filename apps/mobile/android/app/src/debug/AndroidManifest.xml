@@ -5,4 +5,6 @@
          to allow setting breakpoints, to provide hot reload, etc.
     -->
     <uses-permission android:name="android.permission.INTERNET"/>
+    <!-- Debug builds talk to the local compose gateway over HTTP; release builds keep cleartext off. -->
+    <application android:usesCleartextTraffic="true"/>
 </manifest>

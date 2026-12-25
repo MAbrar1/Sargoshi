@@ -1,4 +1,3 @@
-// @summary Drift-generated database accessors for chats, messages, outbox entries, security alerts, check state and composer journal.
 // GENERATED CODE - DO NOT MODIFY BY HAND
 
 part of 'sg_database.dart';
@@ -2519,6 +2518,994 @@ class ComposerJournalsCompanion extends UpdateCompanion<ComposerJournal> {
   }
 }
 
+class $LocalAccountsTable extends LocalAccounts
+    with TableInfo<$LocalAccountsTable, LocalAccount> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $LocalAccountsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _usernameMeta = const VerificationMeta(
+    'username',
+  );
+  @override
+  late final GeneratedColumn<String> username = GeneratedColumn<String>(
+    'username',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _displayNameMeta = const VerificationMeta(
+    'displayName',
+  );
+  @override
+  late final GeneratedColumn<String> displayName = GeneratedColumn<String>(
+    'display_name',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _accountIdMeta = const VerificationMeta(
+    'accountId',
+  );
+  @override
+  late final GeneratedColumn<String> accountId = GeneratedColumn<String>(
+    'account_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _deviceIdMeta = const VerificationMeta(
+    'deviceId',
+  );
+  @override
+  late final GeneratedColumn<String> deviceId = GeneratedColumn<String>(
+    'device_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _identitySecretMeta = const VerificationMeta(
+    'identitySecret',
+  );
+  @override
+  late final GeneratedColumn<Uint8List> identitySecret =
+      GeneratedColumn<Uint8List>(
+        'identity_secret',
+        aliasedName,
+        false,
+        type: DriftSqlType.blob,
+        requiredDuringInsert: true,
+      );
+  static const VerificationMeta _prekeySecretsMeta = const VerificationMeta(
+    'prekeySecrets',
+  );
+  @override
+  late final GeneratedColumn<Uint8List> prekeySecrets =
+      GeneratedColumn<Uint8List>(
+        'prekey_secrets',
+        aliasedName,
+        false,
+        type: DriftSqlType.blob,
+        requiredDuringInsert: true,
+      );
+  static const VerificationMeta _accessTokenMeta = const VerificationMeta(
+    'accessToken',
+  );
+  @override
+  late final GeneratedColumn<String> accessToken = GeneratedColumn<String>(
+    'access_token',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _refreshTokenMeta = const VerificationMeta(
+    'refreshToken',
+  );
+  @override
+  late final GeneratedColumn<String> refreshToken = GeneratedColumn<String>(
+    'refresh_token',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _createdAtMsMeta = const VerificationMeta(
+    'createdAtMs',
+  );
+  @override
+  late final GeneratedColumn<int> createdAtMs = GeneratedColumn<int>(
+    'created_at_ms',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    username,
+    displayName,
+    accountId,
+    deviceId,
+    identitySecret,
+    prekeySecrets,
+    accessToken,
+    refreshToken,
+    createdAtMs,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'local_accounts';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<LocalAccount> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('username')) {
+      context.handle(
+        _usernameMeta,
+        username.isAcceptableOrUnknown(data['username']!, _usernameMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_usernameMeta);
+    }
+    if (data.containsKey('display_name')) {
+      context.handle(
+        _displayNameMeta,
+        displayName.isAcceptableOrUnknown(
+          data['display_name']!,
+          _displayNameMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_displayNameMeta);
+    }
+    if (data.containsKey('account_id')) {
+      context.handle(
+        _accountIdMeta,
+        accountId.isAcceptableOrUnknown(data['account_id']!, _accountIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_accountIdMeta);
+    }
+    if (data.containsKey('device_id')) {
+      context.handle(
+        _deviceIdMeta,
+        deviceId.isAcceptableOrUnknown(data['device_id']!, _deviceIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_deviceIdMeta);
+    }
+    if (data.containsKey('identity_secret')) {
+      context.handle(
+        _identitySecretMeta,
+        identitySecret.isAcceptableOrUnknown(
+          data['identity_secret']!,
+          _identitySecretMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_identitySecretMeta);
+    }
+    if (data.containsKey('prekey_secrets')) {
+      context.handle(
+        _prekeySecretsMeta,
+        prekeySecrets.isAcceptableOrUnknown(
+          data['prekey_secrets']!,
+          _prekeySecretsMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_prekeySecretsMeta);
+    }
+    if (data.containsKey('access_token')) {
+      context.handle(
+        _accessTokenMeta,
+        accessToken.isAcceptableOrUnknown(
+          data['access_token']!,
+          _accessTokenMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_accessTokenMeta);
+    }
+    if (data.containsKey('refresh_token')) {
+      context.handle(
+        _refreshTokenMeta,
+        refreshToken.isAcceptableOrUnknown(
+          data['refresh_token']!,
+          _refreshTokenMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_refreshTokenMeta);
+    }
+    if (data.containsKey('created_at_ms')) {
+      context.handle(
+        _createdAtMsMeta,
+        createdAtMs.isAcceptableOrUnknown(
+          data['created_at_ms']!,
+          _createdAtMsMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtMsMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  LocalAccount map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return LocalAccount(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      username: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}username'],
+      )!,
+      displayName: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}display_name'],
+      )!,
+      accountId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}account_id'],
+      )!,
+      deviceId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}device_id'],
+      )!,
+      identitySecret: attachedDatabase.typeMapping.read(
+        DriftSqlType.blob,
+        data['${effectivePrefix}identity_secret'],
+      )!,
+      prekeySecrets: attachedDatabase.typeMapping.read(
+        DriftSqlType.blob,
+        data['${effectivePrefix}prekey_secrets'],
+      )!,
+      accessToken: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}access_token'],
+      )!,
+      refreshToken: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}refresh_token'],
+      )!,
+      createdAtMs: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}created_at_ms'],
+      )!,
+    );
+  }
+
+  @override
+  $LocalAccountsTable createAlias(String alias) {
+    return $LocalAccountsTable(attachedDatabase, alias);
+  }
+}
+
+class LocalAccount extends DataClass implements Insertable<LocalAccount> {
+  final int id;
+  final String username;
+  final String displayName;
+  final String accountId;
+  final String deviceId;
+  final Uint8List identitySecret;
+  final Uint8List prekeySecrets;
+  final String accessToken;
+  final String refreshToken;
+  final int createdAtMs;
+  const LocalAccount({
+    required this.id,
+    required this.username,
+    required this.displayName,
+    required this.accountId,
+    required this.deviceId,
+    required this.identitySecret,
+    required this.prekeySecrets,
+    required this.accessToken,
+    required this.refreshToken,
+    required this.createdAtMs,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['username'] = Variable<String>(username);
+    map['display_name'] = Variable<String>(displayName);
+    map['account_id'] = Variable<String>(accountId);
+    map['device_id'] = Variable<String>(deviceId);
+    map['identity_secret'] = Variable<Uint8List>(identitySecret);
+    map['prekey_secrets'] = Variable<Uint8List>(prekeySecrets);
+    map['access_token'] = Variable<String>(accessToken);
+    map['refresh_token'] = Variable<String>(refreshToken);
+    map['created_at_ms'] = Variable<int>(createdAtMs);
+    return map;
+  }
+
+  LocalAccountsCompanion toCompanion(bool nullToAbsent) {
+    return LocalAccountsCompanion(
+      id: Value(id),
+      username: Value(username),
+      displayName: Value(displayName),
+      accountId: Value(accountId),
+      deviceId: Value(deviceId),
+      identitySecret: Value(identitySecret),
+      prekeySecrets: Value(prekeySecrets),
+      accessToken: Value(accessToken),
+      refreshToken: Value(refreshToken),
+      createdAtMs: Value(createdAtMs),
+    );
+  }
+
+  factory LocalAccount.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return LocalAccount(
+      id: serializer.fromJson<int>(json['id']),
+      username: serializer.fromJson<String>(json['username']),
+      displayName: serializer.fromJson<String>(json['displayName']),
+      accountId: serializer.fromJson<String>(json['accountId']),
+      deviceId: serializer.fromJson<String>(json['deviceId']),
+      identitySecret: serializer.fromJson<Uint8List>(json['identitySecret']),
+      prekeySecrets: serializer.fromJson<Uint8List>(json['prekeySecrets']),
+      accessToken: serializer.fromJson<String>(json['accessToken']),
+      refreshToken: serializer.fromJson<String>(json['refreshToken']),
+      createdAtMs: serializer.fromJson<int>(json['createdAtMs']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'username': serializer.toJson<String>(username),
+      'displayName': serializer.toJson<String>(displayName),
+      'accountId': serializer.toJson<String>(accountId),
+      'deviceId': serializer.toJson<String>(deviceId),
+      'identitySecret': serializer.toJson<Uint8List>(identitySecret),
+      'prekeySecrets': serializer.toJson<Uint8List>(prekeySecrets),
+      'accessToken': serializer.toJson<String>(accessToken),
+      'refreshToken': serializer.toJson<String>(refreshToken),
+      'createdAtMs': serializer.toJson<int>(createdAtMs),
+    };
+  }
+
+  LocalAccount copyWith({
+    int? id,
+    String? username,
+    String? displayName,
+    String? accountId,
+    String? deviceId,
+    Uint8List? identitySecret,
+    Uint8List? prekeySecrets,
+    String? accessToken,
+    String? refreshToken,
+    int? createdAtMs,
+  }) => LocalAccount(
+    id: id ?? this.id,
+    username: username ?? this.username,
+    displayName: displayName ?? this.displayName,
+    accountId: accountId ?? this.accountId,
+    deviceId: deviceId ?? this.deviceId,
+    identitySecret: identitySecret ?? this.identitySecret,
+    prekeySecrets: prekeySecrets ?? this.prekeySecrets,
+    accessToken: accessToken ?? this.accessToken,
+    refreshToken: refreshToken ?? this.refreshToken,
+    createdAtMs: createdAtMs ?? this.createdAtMs,
+  );
+  LocalAccount copyWithCompanion(LocalAccountsCompanion data) {
+    return LocalAccount(
+      id: data.id.present ? data.id.value : this.id,
+      username: data.username.present ? data.username.value : this.username,
+      displayName: data.displayName.present
+          ? data.displayName.value
+          : this.displayName,
+      accountId: data.accountId.present ? data.accountId.value : this.accountId,
+      deviceId: data.deviceId.present ? data.deviceId.value : this.deviceId,
+      identitySecret: data.identitySecret.present
+          ? data.identitySecret.value
+          : this.identitySecret,
+      prekeySecrets: data.prekeySecrets.present
+          ? data.prekeySecrets.value
+          : this.prekeySecrets,
+      accessToken: data.accessToken.present
+          ? data.accessToken.value
+          : this.accessToken,
+      refreshToken: data.refreshToken.present
+          ? data.refreshToken.value
+          : this.refreshToken,
+      createdAtMs: data.createdAtMs.present
+          ? data.createdAtMs.value
+          : this.createdAtMs,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('LocalAccount(')
+          ..write('id: $id, ')
+          ..write('username: $username, ')
+          ..write('displayName: $displayName, ')
+          ..write('accountId: $accountId, ')
+          ..write('deviceId: $deviceId, ')
+          ..write('identitySecret: $identitySecret, ')
+          ..write('prekeySecrets: $prekeySecrets, ')
+          ..write('accessToken: $accessToken, ')
+          ..write('refreshToken: $refreshToken, ')
+          ..write('createdAtMs: $createdAtMs')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    username,
+    displayName,
+    accountId,
+    deviceId,
+    $driftBlobEquality.hash(identitySecret),
+    $driftBlobEquality.hash(prekeySecrets),
+    accessToken,
+    refreshToken,
+    createdAtMs,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is LocalAccount &&
+          other.id == this.id &&
+          other.username == this.username &&
+          other.displayName == this.displayName &&
+          other.accountId == this.accountId &&
+          other.deviceId == this.deviceId &&
+          $driftBlobEquality.equals(
+            other.identitySecret,
+            this.identitySecret,
+          ) &&
+          $driftBlobEquality.equals(other.prekeySecrets, this.prekeySecrets) &&
+          other.accessToken == this.accessToken &&
+          other.refreshToken == this.refreshToken &&
+          other.createdAtMs == this.createdAtMs);
+}
+
+class LocalAccountsCompanion extends UpdateCompanion<LocalAccount> {
+  final Value<int> id;
+  final Value<String> username;
+  final Value<String> displayName;
+  final Value<String> accountId;
+  final Value<String> deviceId;
+  final Value<Uint8List> identitySecret;
+  final Value<Uint8List> prekeySecrets;
+  final Value<String> accessToken;
+  final Value<String> refreshToken;
+  final Value<int> createdAtMs;
+  const LocalAccountsCompanion({
+    this.id = const Value.absent(),
+    this.username = const Value.absent(),
+    this.displayName = const Value.absent(),
+    this.accountId = const Value.absent(),
+    this.deviceId = const Value.absent(),
+    this.identitySecret = const Value.absent(),
+    this.prekeySecrets = const Value.absent(),
+    this.accessToken = const Value.absent(),
+    this.refreshToken = const Value.absent(),
+    this.createdAtMs = const Value.absent(),
+  });
+  LocalAccountsCompanion.insert({
+    this.id = const Value.absent(),
+    required String username,
+    required String displayName,
+    required String accountId,
+    required String deviceId,
+    required Uint8List identitySecret,
+    required Uint8List prekeySecrets,
+    required String accessToken,
+    required String refreshToken,
+    required int createdAtMs,
+  }) : username = Value(username),
+       displayName = Value(displayName),
+       accountId = Value(accountId),
+       deviceId = Value(deviceId),
+       identitySecret = Value(identitySecret),
+       prekeySecrets = Value(prekeySecrets),
+       accessToken = Value(accessToken),
+       refreshToken = Value(refreshToken),
+       createdAtMs = Value(createdAtMs);
+  static Insertable<LocalAccount> custom({
+    Expression<int>? id,
+    Expression<String>? username,
+    Expression<String>? displayName,
+    Expression<String>? accountId,
+    Expression<String>? deviceId,
+    Expression<Uint8List>? identitySecret,
+    Expression<Uint8List>? prekeySecrets,
+    Expression<String>? accessToken,
+    Expression<String>? refreshToken,
+    Expression<int>? createdAtMs,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (username != null) 'username': username,
+      if (displayName != null) 'display_name': displayName,
+      if (accountId != null) 'account_id': accountId,
+      if (deviceId != null) 'device_id': deviceId,
+      if (identitySecret != null) 'identity_secret': identitySecret,
+      if (prekeySecrets != null) 'prekey_secrets': prekeySecrets,
+      if (accessToken != null) 'access_token': accessToken,
+      if (refreshToken != null) 'refresh_token': refreshToken,
+      if (createdAtMs != null) 'created_at_ms': createdAtMs,
+    });
+  }
+
+  LocalAccountsCompanion copyWith({
+    Value<int>? id,
+    Value<String>? username,
+    Value<String>? displayName,
+    Value<String>? accountId,
+    Value<String>? deviceId,
+    Value<Uint8List>? identitySecret,
+    Value<Uint8List>? prekeySecrets,
+    Value<String>? accessToken,
+    Value<String>? refreshToken,
+    Value<int>? createdAtMs,
+  }) {
+    return LocalAccountsCompanion(
+      id: id ?? this.id,
+      username: username ?? this.username,
+      displayName: displayName ?? this.displayName,
+      accountId: accountId ?? this.accountId,
+      deviceId: deviceId ?? this.deviceId,
+      identitySecret: identitySecret ?? this.identitySecret,
+      prekeySecrets: prekeySecrets ?? this.prekeySecrets,
+      accessToken: accessToken ?? this.accessToken,
+      refreshToken: refreshToken ?? this.refreshToken,
+      createdAtMs: createdAtMs ?? this.createdAtMs,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (username.present) {
+      map['username'] = Variable<String>(username.value);
+    }
+    if (displayName.present) {
+      map['display_name'] = Variable<String>(displayName.value);
+    }
+    if (accountId.present) {
+      map['account_id'] = Variable<String>(accountId.value);
+    }
+    if (deviceId.present) {
+      map['device_id'] = Variable<String>(deviceId.value);
+    }
+    if (identitySecret.present) {
+      map['identity_secret'] = Variable<Uint8List>(identitySecret.value);
+    }
+    if (prekeySecrets.present) {
+      map['prekey_secrets'] = Variable<Uint8List>(prekeySecrets.value);
+    }
+    if (accessToken.present) {
+      map['access_token'] = Variable<String>(accessToken.value);
+    }
+    if (refreshToken.present) {
+      map['refresh_token'] = Variable<String>(refreshToken.value);
+    }
+    if (createdAtMs.present) {
+      map['created_at_ms'] = Variable<int>(createdAtMs.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('LocalAccountsCompanion(')
+          ..write('id: $id, ')
+          ..write('username: $username, ')
+          ..write('displayName: $displayName, ')
+          ..write('accountId: $accountId, ')
+          ..write('deviceId: $deviceId, ')
+          ..write('identitySecret: $identitySecret, ')
+          ..write('prekeySecrets: $prekeySecrets, ')
+          ..write('accessToken: $accessToken, ')
+          ..write('refreshToken: $refreshToken, ')
+          ..write('createdAtMs: $createdAtMs')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $AgeProfilesTable extends AgeProfiles
+    with TableInfo<$AgeProfilesTable, AgeProfile> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $AgeProfilesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _dateOfBirthMeta = const VerificationMeta(
+    'dateOfBirth',
+  );
+  @override
+  late final GeneratedColumn<String> dateOfBirth = GeneratedColumn<String>(
+    'date_of_birth',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _ageBandMeta = const VerificationMeta(
+    'ageBand',
+  );
+  @override
+  late final GeneratedColumn<String> ageBand = GeneratedColumn<String>(
+    'age_band',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _defaultsJsonMeta = const VerificationMeta(
+    'defaultsJson',
+  );
+  @override
+  late final GeneratedColumn<String> defaultsJson = GeneratedColumn<String>(
+    'defaults_json',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _setAtMsMeta = const VerificationMeta(
+    'setAtMs',
+  );
+  @override
+  late final GeneratedColumn<int> setAtMs = GeneratedColumn<int>(
+    'set_at_ms',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    dateOfBirth,
+    ageBand,
+    defaultsJson,
+    setAtMs,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'age_profiles';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<AgeProfile> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('date_of_birth')) {
+      context.handle(
+        _dateOfBirthMeta,
+        dateOfBirth.isAcceptableOrUnknown(
+          data['date_of_birth']!,
+          _dateOfBirthMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_dateOfBirthMeta);
+    }
+    if (data.containsKey('age_band')) {
+      context.handle(
+        _ageBandMeta,
+        ageBand.isAcceptableOrUnknown(data['age_band']!, _ageBandMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_ageBandMeta);
+    }
+    if (data.containsKey('defaults_json')) {
+      context.handle(
+        _defaultsJsonMeta,
+        defaultsJson.isAcceptableOrUnknown(
+          data['defaults_json']!,
+          _defaultsJsonMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_defaultsJsonMeta);
+    }
+    if (data.containsKey('set_at_ms')) {
+      context.handle(
+        _setAtMsMeta,
+        setAtMs.isAcceptableOrUnknown(data['set_at_ms']!, _setAtMsMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_setAtMsMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  AgeProfile map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return AgeProfile(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      dateOfBirth: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}date_of_birth'],
+      )!,
+      ageBand: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}age_band'],
+      )!,
+      defaultsJson: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}defaults_json'],
+      )!,
+      setAtMs: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}set_at_ms'],
+      )!,
+    );
+  }
+
+  @override
+  $AgeProfilesTable createAlias(String alias) {
+    return $AgeProfilesTable(attachedDatabase, alias);
+  }
+}
+
+class AgeProfile extends DataClass implements Insertable<AgeProfile> {
+  final int id;
+  final String dateOfBirth;
+  final String ageBand;
+  final String defaultsJson;
+  final int setAtMs;
+  const AgeProfile({
+    required this.id,
+    required this.dateOfBirth,
+    required this.ageBand,
+    required this.defaultsJson,
+    required this.setAtMs,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['date_of_birth'] = Variable<String>(dateOfBirth);
+    map['age_band'] = Variable<String>(ageBand);
+    map['defaults_json'] = Variable<String>(defaultsJson);
+    map['set_at_ms'] = Variable<int>(setAtMs);
+    return map;
+  }
+
+  AgeProfilesCompanion toCompanion(bool nullToAbsent) {
+    return AgeProfilesCompanion(
+      id: Value(id),
+      dateOfBirth: Value(dateOfBirth),
+      ageBand: Value(ageBand),
+      defaultsJson: Value(defaultsJson),
+      setAtMs: Value(setAtMs),
+    );
+  }
+
+  factory AgeProfile.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return AgeProfile(
+      id: serializer.fromJson<int>(json['id']),
+      dateOfBirth: serializer.fromJson<String>(json['dateOfBirth']),
+      ageBand: serializer.fromJson<String>(json['ageBand']),
+      defaultsJson: serializer.fromJson<String>(json['defaultsJson']),
+      setAtMs: serializer.fromJson<int>(json['setAtMs']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'dateOfBirth': serializer.toJson<String>(dateOfBirth),
+      'ageBand': serializer.toJson<String>(ageBand),
+      'defaultsJson': serializer.toJson<String>(defaultsJson),
+      'setAtMs': serializer.toJson<int>(setAtMs),
+    };
+  }
+
+  AgeProfile copyWith({
+    int? id,
+    String? dateOfBirth,
+    String? ageBand,
+    String? defaultsJson,
+    int? setAtMs,
+  }) => AgeProfile(
+    id: id ?? this.id,
+    dateOfBirth: dateOfBirth ?? this.dateOfBirth,
+    ageBand: ageBand ?? this.ageBand,
+    defaultsJson: defaultsJson ?? this.defaultsJson,
+    setAtMs: setAtMs ?? this.setAtMs,
+  );
+  AgeProfile copyWithCompanion(AgeProfilesCompanion data) {
+    return AgeProfile(
+      id: data.id.present ? data.id.value : this.id,
+      dateOfBirth: data.dateOfBirth.present
+          ? data.dateOfBirth.value
+          : this.dateOfBirth,
+      ageBand: data.ageBand.present ? data.ageBand.value : this.ageBand,
+      defaultsJson: data.defaultsJson.present
+          ? data.defaultsJson.value
+          : this.defaultsJson,
+      setAtMs: data.setAtMs.present ? data.setAtMs.value : this.setAtMs,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('AgeProfile(')
+          ..write('id: $id, ')
+          ..write('dateOfBirth: $dateOfBirth, ')
+          ..write('ageBand: $ageBand, ')
+          ..write('defaultsJson: $defaultsJson, ')
+          ..write('setAtMs: $setAtMs')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode =>
+      Object.hash(id, dateOfBirth, ageBand, defaultsJson, setAtMs);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is AgeProfile &&
+          other.id == this.id &&
+          other.dateOfBirth == this.dateOfBirth &&
+          other.ageBand == this.ageBand &&
+          other.defaultsJson == this.defaultsJson &&
+          other.setAtMs == this.setAtMs);
+}
+
+class AgeProfilesCompanion extends UpdateCompanion<AgeProfile> {
+  final Value<int> id;
+  final Value<String> dateOfBirth;
+  final Value<String> ageBand;
+  final Value<String> defaultsJson;
+  final Value<int> setAtMs;
+  const AgeProfilesCompanion({
+    this.id = const Value.absent(),
+    this.dateOfBirth = const Value.absent(),
+    this.ageBand = const Value.absent(),
+    this.defaultsJson = const Value.absent(),
+    this.setAtMs = const Value.absent(),
+  });
+  AgeProfilesCompanion.insert({
+    this.id = const Value.absent(),
+    required String dateOfBirth,
+    required String ageBand,
+    required String defaultsJson,
+    required int setAtMs,
+  }) : dateOfBirth = Value(dateOfBirth),
+       ageBand = Value(ageBand),
+       defaultsJson = Value(defaultsJson),
+       setAtMs = Value(setAtMs);
+  static Insertable<AgeProfile> custom({
+    Expression<int>? id,
+    Expression<String>? dateOfBirth,
+    Expression<String>? ageBand,
+    Expression<String>? defaultsJson,
+    Expression<int>? setAtMs,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (dateOfBirth != null) 'date_of_birth': dateOfBirth,
+      if (ageBand != null) 'age_band': ageBand,
+      if (defaultsJson != null) 'defaults_json': defaultsJson,
+      if (setAtMs != null) 'set_at_ms': setAtMs,
+    });
+  }
+
+  AgeProfilesCompanion copyWith({
+    Value<int>? id,
+    Value<String>? dateOfBirth,
+    Value<String>? ageBand,
+    Value<String>? defaultsJson,
+    Value<int>? setAtMs,
+  }) {
+    return AgeProfilesCompanion(
+      id: id ?? this.id,
+      dateOfBirth: dateOfBirth ?? this.dateOfBirth,
+      ageBand: ageBand ?? this.ageBand,
+      defaultsJson: defaultsJson ?? this.defaultsJson,
+      setAtMs: setAtMs ?? this.setAtMs,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (dateOfBirth.present) {
+      map['date_of_birth'] = Variable<String>(dateOfBirth.value);
+    }
+    if (ageBand.present) {
+      map['age_band'] = Variable<String>(ageBand.value);
+    }
+    if (defaultsJson.present) {
+      map['defaults_json'] = Variable<String>(defaultsJson.value);
+    }
+    if (setAtMs.present) {
+      map['set_at_ms'] = Variable<int>(setAtMs.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('AgeProfilesCompanion(')
+          ..write('id: $id, ')
+          ..write('dateOfBirth: $dateOfBirth, ')
+          ..write('ageBand: $ageBand, ')
+          ..write('defaultsJson: $defaultsJson, ')
+          ..write('setAtMs: $setAtMs')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$SgDatabase extends GeneratedDatabase {
   _$SgDatabase(QueryExecutor e) : super(e);
   $SgDatabaseManager get managers => $SgDatabaseManager(this);
@@ -2531,6 +3518,8 @@ abstract class _$SgDatabase extends GeneratedDatabase {
   late final $ComposerJournalsTable composerJournals = $ComposerJournalsTable(
     this,
   );
+  late final $LocalAccountsTable localAccounts = $LocalAccountsTable(this);
+  late final $AgeProfilesTable ageProfiles = $AgeProfilesTable(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -2542,6 +3531,8 @@ abstract class _$SgDatabase extends GeneratedDatabase {
     securityAlerts,
     databaseCheckStates,
     composerJournals,
+    localAccounts,
+    ageProfiles,
   ];
   @override
   StreamQueryUpdateRules get streamUpdateRules => const StreamQueryUpdateRules([
@@ -4353,6 +5344,520 @@ typedef $$ComposerJournalsTableProcessedTableManager =
       ComposerJournal,
       PrefetchHooks Function()
     >;
+typedef $$LocalAccountsTableCreateCompanionBuilder =
+    LocalAccountsCompanion Function({
+      Value<int> id,
+      required String username,
+      required String displayName,
+      required String accountId,
+      required String deviceId,
+      required Uint8List identitySecret,
+      required Uint8List prekeySecrets,
+      required String accessToken,
+      required String refreshToken,
+      required int createdAtMs,
+    });
+typedef $$LocalAccountsTableUpdateCompanionBuilder =
+    LocalAccountsCompanion Function({
+      Value<int> id,
+      Value<String> username,
+      Value<String> displayName,
+      Value<String> accountId,
+      Value<String> deviceId,
+      Value<Uint8List> identitySecret,
+      Value<Uint8List> prekeySecrets,
+      Value<String> accessToken,
+      Value<String> refreshToken,
+      Value<int> createdAtMs,
+    });
+
+class $$LocalAccountsTableFilterComposer
+    extends Composer<_$SgDatabase, $LocalAccountsTable> {
+  $$LocalAccountsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get username => $composableBuilder(
+    column: $table.username,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get displayName => $composableBuilder(
+    column: $table.displayName,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get accountId => $composableBuilder(
+    column: $table.accountId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get deviceId => $composableBuilder(
+    column: $table.deviceId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<Uint8List> get identitySecret => $composableBuilder(
+    column: $table.identitySecret,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<Uint8List> get prekeySecrets => $composableBuilder(
+    column: $table.prekeySecrets,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get accessToken => $composableBuilder(
+    column: $table.accessToken,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get refreshToken => $composableBuilder(
+    column: $table.refreshToken,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get createdAtMs => $composableBuilder(
+    column: $table.createdAtMs,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$LocalAccountsTableOrderingComposer
+    extends Composer<_$SgDatabase, $LocalAccountsTable> {
+  $$LocalAccountsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get username => $composableBuilder(
+    column: $table.username,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get displayName => $composableBuilder(
+    column: $table.displayName,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get accountId => $composableBuilder(
+    column: $table.accountId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get deviceId => $composableBuilder(
+    column: $table.deviceId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<Uint8List> get identitySecret => $composableBuilder(
+    column: $table.identitySecret,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<Uint8List> get prekeySecrets => $composableBuilder(
+    column: $table.prekeySecrets,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get accessToken => $composableBuilder(
+    column: $table.accessToken,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get refreshToken => $composableBuilder(
+    column: $table.refreshToken,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get createdAtMs => $composableBuilder(
+    column: $table.createdAtMs,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$LocalAccountsTableAnnotationComposer
+    extends Composer<_$SgDatabase, $LocalAccountsTable> {
+  $$LocalAccountsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get username =>
+      $composableBuilder(column: $table.username, builder: (column) => column);
+
+  GeneratedColumn<String> get displayName => $composableBuilder(
+    column: $table.displayName,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get accountId =>
+      $composableBuilder(column: $table.accountId, builder: (column) => column);
+
+  GeneratedColumn<String> get deviceId =>
+      $composableBuilder(column: $table.deviceId, builder: (column) => column);
+
+  GeneratedColumn<Uint8List> get identitySecret => $composableBuilder(
+    column: $table.identitySecret,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<Uint8List> get prekeySecrets => $composableBuilder(
+    column: $table.prekeySecrets,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get accessToken => $composableBuilder(
+    column: $table.accessToken,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get refreshToken => $composableBuilder(
+    column: $table.refreshToken,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get createdAtMs => $composableBuilder(
+    column: $table.createdAtMs,
+    builder: (column) => column,
+  );
+}
+
+class $$LocalAccountsTableTableManager
+    extends
+        RootTableManager<
+          _$SgDatabase,
+          $LocalAccountsTable,
+          LocalAccount,
+          $$LocalAccountsTableFilterComposer,
+          $$LocalAccountsTableOrderingComposer,
+          $$LocalAccountsTableAnnotationComposer,
+          $$LocalAccountsTableCreateCompanionBuilder,
+          $$LocalAccountsTableUpdateCompanionBuilder,
+          (
+            LocalAccount,
+            BaseReferences<_$SgDatabase, $LocalAccountsTable, LocalAccount>,
+          ),
+          LocalAccount,
+          PrefetchHooks Function()
+        > {
+  $$LocalAccountsTableTableManager(_$SgDatabase db, $LocalAccountsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$LocalAccountsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$LocalAccountsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$LocalAccountsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<String> username = const Value.absent(),
+                Value<String> displayName = const Value.absent(),
+                Value<String> accountId = const Value.absent(),
+                Value<String> deviceId = const Value.absent(),
+                Value<Uint8List> identitySecret = const Value.absent(),
+                Value<Uint8List> prekeySecrets = const Value.absent(),
+                Value<String> accessToken = const Value.absent(),
+                Value<String> refreshToken = const Value.absent(),
+                Value<int> createdAtMs = const Value.absent(),
+              }) => LocalAccountsCompanion(
+                id: id,
+                username: username,
+                displayName: displayName,
+                accountId: accountId,
+                deviceId: deviceId,
+                identitySecret: identitySecret,
+                prekeySecrets: prekeySecrets,
+                accessToken: accessToken,
+                refreshToken: refreshToken,
+                createdAtMs: createdAtMs,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required String username,
+                required String displayName,
+                required String accountId,
+                required String deviceId,
+                required Uint8List identitySecret,
+                required Uint8List prekeySecrets,
+                required String accessToken,
+                required String refreshToken,
+                required int createdAtMs,
+              }) => LocalAccountsCompanion.insert(
+                id: id,
+                username: username,
+                displayName: displayName,
+                accountId: accountId,
+                deviceId: deviceId,
+                identitySecret: identitySecret,
+                prekeySecrets: prekeySecrets,
+                accessToken: accessToken,
+                refreshToken: refreshToken,
+                createdAtMs: createdAtMs,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$LocalAccountsTable, LocalAccount>(table),
+                  BaseReferences<
+                    _$SgDatabase,
+                    $LocalAccountsTable,
+                    LocalAccount
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$LocalAccountsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$SgDatabase,
+      $LocalAccountsTable,
+      LocalAccount,
+      $$LocalAccountsTableFilterComposer,
+      $$LocalAccountsTableOrderingComposer,
+      $$LocalAccountsTableAnnotationComposer,
+      $$LocalAccountsTableCreateCompanionBuilder,
+      $$LocalAccountsTableUpdateCompanionBuilder,
+      (
+        LocalAccount,
+        BaseReferences<_$SgDatabase, $LocalAccountsTable, LocalAccount>,
+      ),
+      LocalAccount,
+      PrefetchHooks Function()
+    >;
+typedef $$AgeProfilesTableCreateCompanionBuilder =
+    AgeProfilesCompanion Function({
+      Value<int> id,
+      required String dateOfBirth,
+      required String ageBand,
+      required String defaultsJson,
+      required int setAtMs,
+    });
+typedef $$AgeProfilesTableUpdateCompanionBuilder =
+    AgeProfilesCompanion Function({
+      Value<int> id,
+      Value<String> dateOfBirth,
+      Value<String> ageBand,
+      Value<String> defaultsJson,
+      Value<int> setAtMs,
+    });
+
+class $$AgeProfilesTableFilterComposer
+    extends Composer<_$SgDatabase, $AgeProfilesTable> {
+  $$AgeProfilesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get dateOfBirth => $composableBuilder(
+    column: $table.dateOfBirth,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get ageBand => $composableBuilder(
+    column: $table.ageBand,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get defaultsJson => $composableBuilder(
+    column: $table.defaultsJson,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get setAtMs => $composableBuilder(
+    column: $table.setAtMs,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$AgeProfilesTableOrderingComposer
+    extends Composer<_$SgDatabase, $AgeProfilesTable> {
+  $$AgeProfilesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get dateOfBirth => $composableBuilder(
+    column: $table.dateOfBirth,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get ageBand => $composableBuilder(
+    column: $table.ageBand,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get defaultsJson => $composableBuilder(
+    column: $table.defaultsJson,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get setAtMs => $composableBuilder(
+    column: $table.setAtMs,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$AgeProfilesTableAnnotationComposer
+    extends Composer<_$SgDatabase, $AgeProfilesTable> {
+  $$AgeProfilesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get dateOfBirth => $composableBuilder(
+    column: $table.dateOfBirth,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get ageBand =>
+      $composableBuilder(column: $table.ageBand, builder: (column) => column);
+
+  GeneratedColumn<String> get defaultsJson => $composableBuilder(
+    column: $table.defaultsJson,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get setAtMs =>
+      $composableBuilder(column: $table.setAtMs, builder: (column) => column);
+}
+
+class $$AgeProfilesTableTableManager
+    extends
+        RootTableManager<
+          _$SgDatabase,
+          $AgeProfilesTable,
+          AgeProfile,
+          $$AgeProfilesTableFilterComposer,
+          $$AgeProfilesTableOrderingComposer,
+          $$AgeProfilesTableAnnotationComposer,
+          $$AgeProfilesTableCreateCompanionBuilder,
+          $$AgeProfilesTableUpdateCompanionBuilder,
+          (
+            AgeProfile,
+            BaseReferences<_$SgDatabase, $AgeProfilesTable, AgeProfile>,
+          ),
+          AgeProfile,
+          PrefetchHooks Function()
+        > {
+  $$AgeProfilesTableTableManager(_$SgDatabase db, $AgeProfilesTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$AgeProfilesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$AgeProfilesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$AgeProfilesTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<String> dateOfBirth = const Value.absent(),
+                Value<String> ageBand = const Value.absent(),
+                Value<String> defaultsJson = const Value.absent(),
+                Value<int> setAtMs = const Value.absent(),
+              }) => AgeProfilesCompanion(
+                id: id,
+                dateOfBirth: dateOfBirth,
+                ageBand: ageBand,
+                defaultsJson: defaultsJson,
+                setAtMs: setAtMs,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required String dateOfBirth,
+                required String ageBand,
+                required String defaultsJson,
+                required int setAtMs,
+              }) => AgeProfilesCompanion.insert(
+                id: id,
+                dateOfBirth: dateOfBirth,
+                ageBand: ageBand,
+                defaultsJson: defaultsJson,
+                setAtMs: setAtMs,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$AgeProfilesTable, AgeProfile>(table),
+                  BaseReferences<_$SgDatabase, $AgeProfilesTable, AgeProfile>(
+                    db,
+                    table,
+                    e,
+                  ),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$AgeProfilesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$SgDatabase,
+      $AgeProfilesTable,
+      AgeProfile,
+      $$AgeProfilesTableFilterComposer,
+      $$AgeProfilesTableOrderingComposer,
+      $$AgeProfilesTableAnnotationComposer,
+      $$AgeProfilesTableCreateCompanionBuilder,
+      $$AgeProfilesTableUpdateCompanionBuilder,
+      (AgeProfile, BaseReferences<_$SgDatabase, $AgeProfilesTable, AgeProfile>),
+      AgeProfile,
+      PrefetchHooks Function()
+    >;
 
 class $SgDatabaseManager {
   final _$SgDatabase _db;
@@ -4369,4 +5874,8 @@ class $SgDatabaseManager {
       $$DatabaseCheckStatesTableTableManager(_db, _db.databaseCheckStates);
   $$ComposerJournalsTableTableManager get composerJournals =>
       $$ComposerJournalsTableTableManager(_db, _db.composerJournals);
+  $$LocalAccountsTableTableManager get localAccounts =>
+      $$LocalAccountsTableTableManager(_db, _db.localAccounts);
+  $$AgeProfilesTableTableManager get ageProfiles =>
+      $$AgeProfilesTableTableManager(_db, _db.ageProfiles);
 }

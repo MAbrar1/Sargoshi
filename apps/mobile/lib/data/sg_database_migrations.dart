@@ -1,10 +1,12 @@
-// @summary Forward-only schema migrations (v1 to v3) and frozen SQL for every database version used by golden migration tests.
+// @summary Forward-only schema migrations (v1 to v4) and frozen SQL for every database version used by golden migration tests.
 // SG:ENG-27 — frozen golden databases and a migration test per schema version prove old installs upgrade without data loss.
 // SG:PRF-05 — migration SQL runs forward only; frozen v1 statements are never edited.
 // SG:PRF-06 — schema v3 adds the composer_journals table for unsent drafts.
+// SG:ACC-01 — schema v4 adds local_accounts and age_profiles for sign-up and age assurance.
+// SG:ACC-21 — schema v4 keeps date of birth and age band on the device only.
 
 /// Current schema version. Bump this and add a migration plus a new golden DB.
-const int sgDatabaseSchemaVersion = 3;
+const int sgDatabaseSchemaVersion = 4;
 
 /// Schema versions that have a frozen golden database under test/data/golden.
 const List<int> sgGoldenSchemaVersions = <int>[1, 2];
@@ -26,6 +28,12 @@ const List<String> sgMigrationV1ToV2Statements = <String>[
 /// Forward migration from schema version 2 to version 3.
 const List<String> sgMigrationV2ToV3Statements = <String>[
   'CREATE TABLE "composer_journals" ("chat_id" TEXT NOT NULL, "body" TEXT NOT NULL, "reply_to_id" TEXT NULL, "attachments_json" TEXT NOT NULL, "updated_at" INTEGER NOT NULL, PRIMARY KEY ("chat_id"))',
+];
+
+/// Forward migration from schema version 3 to version 4.
+const List<String> sgMigrationV3ToV4Statements = <String>[
+  'CREATE TABLE "local_accounts" ("id" INTEGER NOT NULL, "username" TEXT NOT NULL, "display_name" TEXT NOT NULL, "account_id" TEXT NOT NULL, "device_id" TEXT NOT NULL, "identity_secret" BLOB NOT NULL, "prekey_secrets" BLOB NOT NULL, "access_token" TEXT NOT NULL, "refresh_token" TEXT NOT NULL, "created_at_ms" INTEGER NOT NULL, PRIMARY KEY ("id"))',
+  'CREATE TABLE "age_profiles" ("id" INTEGER NOT NULL, "date_of_birth" TEXT NOT NULL, "age_band" TEXT NOT NULL, "defaults_json" TEXT NOT NULL, "set_at_ms" INTEGER NOT NULL, PRIMARY KEY ("id"))',
 ];
 
 /// Fails loudly when a migration step is missing instead of opening a broken schema.
@@ -67,6 +75,25 @@ const Map<String, Set<String>> sgExpectedSchemaColumns = <String, Set<String>>{
     'reply_to_id',
     'attachments_json',
     'updated_at',
+  },
+  'local_accounts': <String>{
+    'id',
+    'username',
+    'display_name',
+    'account_id',
+    'device_id',
+    'identity_secret',
+    'prekey_secrets',
+    'access_token',
+    'refresh_token',
+    'created_at_ms',
+  },
+  'age_profiles': <String>{
+    'id',
+    'date_of_birth',
+    'age_band',
+    'defaults_json',
+    'set_at_ms',
   },
   'database_check_states': <String>{
     'id',

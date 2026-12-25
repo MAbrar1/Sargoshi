@@ -84,6 +84,8 @@ pub enum OtpError {
     Smtp,
     /// HTTP SMS delivery failed.
     Sms,
+    /// HTTP voice delivery failed.
+    Voice,
 }
 
 impl fmt::Display for OtpError {
@@ -92,6 +94,7 @@ impl fmt::Display for OtpError {
             Self::InvalidConfig(name) => write!(formatter, "invalid otp configuration for {name}"),
             Self::Smtp => write!(formatter, "smtp delivery failed"),
             Self::Sms => write!(formatter, "sms delivery failed"),
+            Self::Voice => write!(formatter, "voice delivery failed"),
         }
     }
 }
@@ -121,6 +124,16 @@ pub trait OtpSender: Send + Sync {
         subject: &'a str,
         text: &'a str,
     ) -> Pin<Box<dyn Future<Output = Result<(), OtpError>> + Send + 'a>>;
+
+    /// Sends `code` by an in-app voice call to a phone identifier. Servers
+    /// without a configured voice provider report the missing configuration.
+    fn send_voice_code<'a>(
+        &'a self,
+        _identifier: &'a Identifier,
+        _code: &'a str,
+    ) -> Pin<Box<dyn Future<Output = Result<(), OtpError>> + Send + 'a>> {
+        Box::pin(async { Err(OtpError::InvalidConfig("SG_VOICE_OTP_URL")) })
+    }
 }
 
 /// Environment settings for OTP delivery. Secrets never appear in `Debug`.
@@ -131,6 +144,9 @@ pub struct OtpConfig {
     smtp_password: Option<String>,
     sms_url: Option<String>,
     sms_token: Option<String>,
+    sms_app_hash: Option<String>,
+    voice_url: Option<String>,
+    voice_token: Option<String>,
 }
 
 impl OtpConfig {
@@ -149,7 +165,25 @@ impl OtpConfig {
             smtp_password: None,
             sms_url,
             sms_token,
+            sms_app_hash: None,
+            voice_url: None,
+            voice_token: None,
         }
+    }
+
+    /// Adds the 11-character Android SMS Retriever app hash appended to SMS codes.
+    #[must_use]
+    pub fn with_sms_app_hash(mut self, hash: impl Into<String>) -> Self {
+        self.sms_app_hash = Some(hash.into());
+        self
+    }
+
+    /// Adds the generic HTTP voice-call provider endpoint and optional bearer token.
+    #[must_use]
+    pub fn with_voice_endpoint(mut self, url: impl Into<String>, token: Option<String>) -> Self {
+        self.voice_url = Some(url.into());
+        self.voice_token = token;
+        self
     }
 
     /// Reads OTP settings from the environment only.
@@ -157,7 +191,8 @@ impl OtpConfig {
     /// Required: `SG_SMTP_URL` (`smtp://host:port` for plain SMTP such as the
     /// local Mailpit service, or `smtps://host:port` for implicit TLS) and
     /// `SG_SMTP_FROM`. Optional: `SG_SMTP_USERNAME`, `SG_SMTP_PASSWORD`,
-    /// `SG_SMS_URL` and `SG_SMS_TOKEN`.
+    /// `SG_SMS_URL`, `SG_SMS_TOKEN`, `SG_SMS_APP_HASH`, `SG_VOICE_OTP_URL`
+    /// and `SG_VOICE_OTP_TOKEN`.
     pub fn from_env() -> Result<Self, sg_store::StoreError> {
         let smtp_url = required("SG_SMTP_URL")?;
         let smtp_from = required("SG_SMTP_FROM")?;
@@ -166,6 +201,17 @@ impl OtpConfig {
         if smtp_username.is_some() != smtp_password.is_some() {
             return Err(sg_store::StoreError::InvalidConfig("SG_SMTP_USERNAME"));
         }
+        let sms_app_hash = optional("SG_SMS_APP_HASH");
+        if let Some(hash) = &sms_app_hash
+            && !valid_app_hash(hash)
+        {
+            return Err(sg_store::StoreError::InvalidConfig("SG_SMS_APP_HASH"));
+        }
+        let voice_url = optional("SG_VOICE_OTP_URL");
+        let voice_token = optional("SG_VOICE_OTP_TOKEN");
+        if voice_token.is_some() && voice_url.is_none() {
+            return Err(sg_store::StoreError::InvalidConfig("SG_VOICE_OTP_URL"));
+        }
         Ok(Self {
             smtp_url,
             smtp_from,
@@ -173,6 +219,9 @@ impl OtpConfig {
             smtp_password,
             sms_url: optional("SG_SMS_URL"),
             sms_token: optional("SG_SMS_TOKEN"),
+            sms_app_hash,
+            voice_url,
+            voice_token,
         })
     }
 
@@ -205,6 +254,15 @@ impl fmt::Debug for OtpConfig {
             )
             .field("sms_url", &self.sms_url.as_ref().map(|_| "<redacted>"))
             .field("sms_token", &self.sms_token.as_ref().map(|_| "<redacted>"))
+            .field(
+                "sms_app_hash",
+                &self.sms_app_hash.as_ref().map(|_| "<redacted>"),
+            )
+            .field("voice_url", &self.voice_url.as_ref().map(|_| "<redacted>"))
+            .field(
+                "voice_token",
+                &self.voice_token.as_ref().map(|_| "<redacted>"),
+            )
             .finish()
     }
 }
@@ -224,7 +282,28 @@ pub struct ConfiguredOtpSender {
     from: String,
     sms_url: Option<String>,
     sms_token: Option<String>,
+    sms_app_hash: Option<String>,
+    voice_url: Option<String>,
+    voice_token: Option<String>,
     http: Client,
+}
+
+/// Returns the SMS body for one code. When the Android SMS Retriever app hash
+/// is configured, the body starts with `<#>` and ends with the 11-character
+/// hash so the Play services API can read the code without SMS permission.
+#[must_use]
+pub fn sms_code_text(code: &str, app_hash: Option<&str>) -> String {
+    match app_hash {
+        Some(hash) => format!("<#> Sargoshi code: {code}. Expires in 5 minutes. {hash}"),
+        None => format!("Sargoshi code: {code}. Expires in 5 minutes."),
+    }
+}
+
+fn valid_app_hash(hash: &str) -> bool {
+    hash.len() == 11
+        && hash
+            .bytes()
+            .all(|byte| byte.is_ascii_alphanumeric() || matches!(byte, b'-' | b'_' | b'+' | b'/'))
 }
 
 impl ConfiguredOtpSender {
@@ -233,6 +312,11 @@ impl ConfiguredOtpSender {
         let (host, port, implicit_tls) =
             parse_smtp_url(&config.smtp_url).map_err(|_| OtpError::InvalidConfig("SG_SMTP_URL"))?;
         validate_mailbox(&config.smtp_from).map_err(|_| OtpError::InvalidConfig("SG_SMTP_FROM"))?;
+        if let Some(hash) = &config.sms_app_hash
+            && !valid_app_hash(hash)
+        {
+            return Err(OtpError::InvalidConfig("SG_SMS_APP_HASH"));
+        }
         Ok(Self {
             smtp: SmtpEndpoint {
                 host,
@@ -244,6 +328,9 @@ impl ConfiguredOtpSender {
             from: config.smtp_from.clone(),
             sms_url: config.sms_url.clone(),
             sms_token: config.sms_token.clone(),
+            sms_app_hash: config.sms_app_hash.clone(),
+            voice_url: config.voice_url.clone(),
+            voice_token: config.voice_token.clone(),
             http: Client::builder()
                 .timeout(Duration::from_secs(10))
                 .build()
@@ -320,7 +407,7 @@ impl OtpSender for ConfiguredOtpSender {
                         .ok_or(OtpError::InvalidConfig("SG_SMS_URL"))?;
                     let mut request = self.http.post(url).json(&json!({
                         "to": number,
-                        "text": format!("Sargoshi code: {code}. Expires in 5 minutes."),
+                        "text": sms_code_text(code, self.sms_app_hash.as_deref()),
                     }));
                     if let Some(token) = &self.sms_token {
                         request = request.bearer_auth(token);
@@ -342,6 +429,35 @@ impl OtpSender for ConfiguredOtpSender {
         text: &'a str,
     ) -> Pin<Box<dyn Future<Output = Result<(), OtpError>> + Send + 'a>> {
         Box::pin(async move { self.send_email(address, subject, text).await })
+    }
+
+    fn send_voice_code<'a>(
+        &'a self,
+        identifier: &'a Identifier,
+        code: &'a str,
+    ) -> Pin<Box<dyn Future<Output = Result<(), OtpError>> + Send + 'a>> {
+        Box::pin(async move {
+            let Identifier::Phone(number) = identifier else {
+                return Err(OtpError::InvalidConfig("voice_channel"));
+            };
+            let url = self
+                .voice_url
+                .as_deref()
+                .ok_or(OtpError::InvalidConfig("SG_VOICE_OTP_URL"))?;
+            let mut request = self.http.post(url).json(&json!({
+                "to": number,
+                "code": code,
+                "channel": "voice",
+            }));
+            if let Some(token) = &self.voice_token {
+                request = request.bearer_auth(token);
+            }
+            let response = request.send().await.map_err(|_| OtpError::Voice)?;
+            if !response.status().is_success() {
+                return Err(OtpError::Voice);
+            }
+            Ok(())
+        })
     }
 }
 

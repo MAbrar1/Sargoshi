@@ -68,6 +68,40 @@ class DatabaseCheckStates extends Table {
 }
 
 
+/// Local account row for the signed-in device. Secret key material and tokens
+/// stay inside the SQLCipher database and are never logged.
+/// SG:ACC-01 — sign-up stores the account, device ids, tokens and device keys locally.
+class LocalAccounts extends Table {
+  IntColumn get id => integer()();
+  TextColumn get username => text()();
+  TextColumn get displayName => text()();
+  TextColumn get accountId => text()();
+  TextColumn get deviceId => text()();
+  BlobColumn get identitySecret => blob()();
+  BlobColumn get prekeySecrets => blob()();
+  TextColumn get accessToken => text()();
+  TextColumn get refreshToken => text()();
+  IntColumn get createdAtMs => integer()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}
+
+/// Date of birth and age band kept on this device only. The server receives
+/// only the age band, never the date of birth.
+/// SG:ACC-21 — age assurance stores the date of birth and band locally.
+/// SG:STC-15 — Date of birth and age settings are readable from this row.
+class AgeProfiles extends Table {
+  IntColumn get id => integer()();
+  TextColumn get dateOfBirth => text()();
+  TextColumn get ageBand => text()();
+  TextColumn get defaultsJson => text()();
+  IntColumn get setAtMs => integer()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}
+
 /// Composer journal rows: unsent text, reply target and attachment ids per chat.
 /// SG:PRF-06
 class ComposerJournals extends Table {

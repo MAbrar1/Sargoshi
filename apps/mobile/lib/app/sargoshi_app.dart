@@ -12,6 +12,10 @@
 // SG:STN-15 — propagates the persisted Database check setting to the runtime.
 // SG:SCR-155 — /security route opens the Security centre alert list.
 // SG:SCR-184 — /safe-mode route opens the Safe mode screen.
+// SG:SCR-002 — /signup route opens the sign-up phone or email screen.
+// SG:SCR-003 — /signup/verify route opens the one-time code screen.
+// SG:SCR-004 — /signup/username route opens the choose username screen.
+// SG:SCR-005 — /signup/age route opens the age gate wheel screen.
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -26,6 +30,10 @@ import '../data/sg_database_runtime.dart';
 import '../data/sg_safe_mode.dart';
 import '../features/repair/database_alert_sheet.dart';
 import '../features/repair/repair_screen.dart';
+import '../features/signup/presentation/age_gate_screen.dart';
+import '../features/signup/presentation/signup_screen.dart';
+import '../features/signup/presentation/username_screen.dart';
+import '../features/signup/presentation/verify_code_screen.dart';
 import '../features/safe_mode/safe_mode_screen.dart';
 import '../features/security/security_centre_screen.dart';
 import '../l10n/generated/app_localizations.dart';
@@ -186,6 +194,22 @@ class _SargoshiAppState extends ConsumerState<SargoshiApp>
           '/safe-mode': (_) => const SgRouteErrorBoundary(
             logEvent: 'safe_mode',
             child: SgSafeModeScreen(),
+          ),
+          '/signup': (_) => const SgRouteErrorBoundary(
+            logEvent: 'signup',
+            child: SgSignupScreen(),
+          ),
+          '/signup/verify': (_) => const SgRouteErrorBoundary(
+            logEvent: 'signup_verify',
+            child: SgVerifyCodeScreen(),
+          ),
+          '/signup/username': (_) => const SgRouteErrorBoundary(
+            logEvent: 'signup_username',
+            child: SgUsernameScreen(),
+          ),
+          '/signup/age': (_) => const SgRouteErrorBoundary(
+            logEvent: 'signup_age',
+            child: SgAgeGateScreen(),
           ),
         },
         theme: SgThemeData.resolve(

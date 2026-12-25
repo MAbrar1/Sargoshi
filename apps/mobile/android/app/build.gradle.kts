@@ -44,3 +44,8 @@ val buildRustFfi by tasks.registering(Exec::class) {
 tasks.named("preBuild") {
     dependsOn(buildRustFfi)
 }
+
+dependencies {
+    // Android SMS Retriever API for one-time-code auto-fill without SMS permission (SG:ACC-01).
+    implementation("com.google.android.gms:play-services-auth-api-phone:18.3.1")
+}
