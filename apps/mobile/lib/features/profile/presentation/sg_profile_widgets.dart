@@ -373,7 +373,7 @@ class SgAudioPronunciationPanel extends StatelessWidget {
               if (hasAudio)
                 SgIconButton(
                   key: Key('$prefix-play'),
-                  icon: playing ? 'speaker-high' : 'speaker-high',
+                  icon: 'speaker-high',
                   semanticLabel: playing
                       ? l10n.profileAudioStopPlay
                       : l10n.profileAudioPlay,
