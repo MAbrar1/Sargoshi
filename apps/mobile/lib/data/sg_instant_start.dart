@@ -10,6 +10,7 @@ import '../core/theme/sg_theme.dart';
 import '../platform/sg_platform_bridge.dart';
 import '../shared/generated/sargoshi_icons.g.dart';
 import 'generated/sg_settings_catalog.g.dart';
+import 'sg_app_lock.dart';
 import 'sg_database_check_setting.dart';
 import 'sg_database_runtime.dart';
 import 'sg_safe_mode.dart';
@@ -54,12 +55,16 @@ Future<SgInitialSettings> sgReadStartupSettings(SgPlatformBridge bridge) async {
   final databaseCheckMode = await bridge.readSetting(
     SgSettingKeys.databaseCheckMode,
   );
+  final appLockMode = await bridge.readSetting(SgSettingKeys.appLockMode);
+  final lockAfter = await bridge.readSetting(SgSettingKeys.appLockAfter);
   return SgInitialSettings(
     liteUiMode: liteUiMode ?? 'auto',
     tierOverride: tierOverride ?? '',
     appLanguage: appLanguage ?? 'system',
     numberStyle: numberStyle ?? 'western',
     databaseCheckMode: databaseCheckMode ?? 'daily',
+    appLockMode: appLockMode ?? 'off',
+    lockAfter: lockAfter ?? '1m',
   );
 }
 
@@ -93,9 +98,13 @@ class SgStartupCache {
         numberStyle: settingsRaw['number_style'] as String? ?? 'western',
         databaseCheckMode:
             settingsRaw['database_check_mode'] as String? ?? 'daily',
+        appLockMode: settingsRaw['app_lock_mode'] as String? ?? 'off',
+        lockAfter: settingsRaw['lock_after'] as String? ?? '1m',
       );
-      // Fail early on an unknown database check mode value.
+      // Fail early on unknown setting values.
       SgDatabaseCheckModeWire.fromWire(settings.databaseCheckMode);
+      SgAppLockModeWire.fromWire(settings.appLockMode);
+      SgLockAfterWire.fromWire(settings.lockAfter);
       final facts = SgDeviceFacts.fromMap(factsRaw);
       final safeMode = SgSafeModeSnapshot(
         active: safeRaw['active'] as bool? ?? false,
@@ -129,6 +138,8 @@ class SgStartupCache {
         'app_language': snapshot.settings.appLanguage,
         'number_style': snapshot.settings.numberStyle,
         'database_check_mode': snapshot.settings.databaseCheckMode,
+        'app_lock_mode': snapshot.settings.appLockMode,
+        'lock_after': snapshot.settings.lockAfter,
       },
       'facts': snapshot.facts.toMap(),
       'safe_mode': <String, Object>{

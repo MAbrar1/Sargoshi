@@ -988,4 +988,264 @@ class SgLocalizationsEn extends SgLocalizations {
 
   @override
   String get cardShared => 'Share sheet opened.';
+
+  @override
+  String get appLockTitle => 'App lock';
+
+  @override
+  String get appLockSetupSubtitle =>
+      'Lock Sargoshi with a PIN or biometrics. This is separate from the Vault lock.';
+
+  @override
+  String get appLockModeLabel => 'App lock';
+
+  @override
+  String get appLockModeOff => 'Off';
+
+  @override
+  String get appLockModePin => 'PIN';
+
+  @override
+  String get appLockModeBiometrics => 'Biometrics';
+
+  @override
+  String get appLockAfterLabel => 'Lock after';
+
+  @override
+  String get appLockAfterImmediately => 'Immediately';
+
+  @override
+  String get appLockAfter1m => '1 min';
+
+  @override
+  String get appLockAfter5m => '5 min';
+
+  @override
+  String get appLockAfter30m => '30 min';
+
+  @override
+  String get appLockPinLabel => '6-digit PIN';
+
+  @override
+  String get appLockPinHint => 'Use 6 digits';
+
+  @override
+  String get appLockPinConfirmLabel => 'Confirm PIN';
+
+  @override
+  String get appLockPinLengthError => 'Use a PIN of exactly 6 digits.';
+
+  @override
+  String get appLockPinMismatch => 'The two PINs do not match.';
+
+  @override
+  String get appLockBiometricFallbackNote =>
+      'Biometrics unlock the app. Your PIN is the fallback.';
+
+  @override
+  String get appLockSave => 'Save app lock';
+
+  @override
+  String get appLockSaved => 'App lock saved.';
+
+  @override
+  String get appLockSaveError => 'Could not save the app lock. Try again.';
+
+  @override
+  String get appLockBiometricUnavailable =>
+      'Biometrics are not available on this device. Set a PIN instead.';
+
+  @override
+  String get appLockBiometricReason => 'Unlock Sargoshi';
+
+  @override
+  String get appLockBiometricUsePin => 'Use PIN';
+
+  @override
+  String get appLockWorking => 'Saving app lock...';
+
+  @override
+  String get appLockOfflineHint =>
+      'App lock works offline. Nothing leaves this device.';
+
+  @override
+  String get appLockGateTitle => 'Sargoshi is locked';
+
+  @override
+  String get appLockGatePinPrompt => 'Enter your 6-digit PIN';
+
+  @override
+  String get appLockGateBiometricPrompt => 'Use biometrics or your PIN';
+
+  @override
+  String get appLockGateBackspace => 'Delete digit';
+
+  @override
+  String appLockGateWrongPin(String remaining) {
+    return 'Wrong PIN. $remaining tries left before a delay.';
+  }
+
+  @override
+  String appLockGateDelay(String seconds) {
+    return 'Too many wrong PINs. Try again in $seconds s.';
+  }
+
+  @override
+  String get appLockGateDelayOnly => 'Too many wrong PINs. Try again later.';
+
+  @override
+  String get appLockGateLoading => 'Checking your lock...';
+
+  @override
+  String get appLockGateChecking => 'Checking PIN...';
+
+  @override
+  String get appLockGateErrorTitle => 'App lock could not load';
+
+  @override
+  String get appLockGateErrorBody =>
+      'The stored lock data is damaged. Try again.';
+
+  @override
+  String get appLockGateRetry => 'Try again';
+
+  @override
+  String get appLockPinPadLabel => 'PIN pad';
+
+  @override
+  String get appLockGateBiometricFailed =>
+      'Biometrics did not work. Use your PIN.';
+
+  @override
+  String get reglockTitle => 'Registration lock PIN';
+
+  @override
+  String get reglockLoading => 'Loading registration lock...';
+
+  @override
+  String get reglockEmptyTitle => 'No account yet';
+
+  @override
+  String get reglockEmptyBody =>
+      'Create an account first to set a registration lock PIN.';
+
+  @override
+  String get reglockIntro =>
+      'A registration lock PIN stops anyone from registering your phone number or email on a new account.';
+
+  @override
+  String get reglockHintFreeTitle => 'This PIN has no hint';
+
+  @override
+  String get reglockHintFreeNote =>
+      'No hint and no recovery code are stored. We cannot show or reset this PIN for you if you forget it.';
+
+  @override
+  String get reglockOnTitle => 'Registration lock is on';
+
+  @override
+  String get reglockOnBody =>
+      'Your phone number and email are protected from new registrations.';
+
+  @override
+  String reglockLastConfirmed(String date) {
+    return 'Last confirmed $date';
+  }
+
+  @override
+  String get reglockNeverConfirmed => 'Not confirmed yet';
+
+  @override
+  String get reglockReminderTitle => 'Re-enter your PIN';
+
+  @override
+  String get reglockReminderBody =>
+      'It has been 14 days. Re-enter your PIN now so you do not forget it.';
+
+  @override
+  String get reglockPinLabel => 'Registration lock PIN';
+
+  @override
+  String get reglockPinHint => 'Use 6 digits';
+
+  @override
+  String get reglockPinConfirmLabel => 'Confirm PIN';
+
+  @override
+  String get reglockPinLengthError => 'Use a PIN of exactly 6 digits.';
+
+  @override
+  String get reglockPinMismatch => 'The two PINs do not match.';
+
+  @override
+  String get reglockSetAction => 'Set PIN';
+
+  @override
+  String get reglockChangeAction => 'Change PIN';
+
+  @override
+  String get reglockReenterAction => 'Re-enter PIN';
+
+  @override
+  String get reglockRemoveAction => 'Remove registration lock';
+
+  @override
+  String get reglockRemoveTitle => 'Remove registration lock?';
+
+  @override
+  String get reglockRemoveBody =>
+      'Anyone who knows your number or email could then register a new account.';
+
+  @override
+  String get reglockRemoveConfirm => 'Remove';
+
+  @override
+  String get reglockCancel => 'Cancel';
+
+  @override
+  String get reglockSaved => 'Registration lock PIN saved.';
+
+  @override
+  String get reglockReentered => 'Registration lock PIN confirmed.';
+
+  @override
+  String get reglockRemoved => 'Registration lock removed.';
+
+  @override
+  String get reglockError =>
+      'Could not save the registration lock PIN. Try again.';
+
+  @override
+  String reglockRateLimited(String seconds) {
+    return 'Too many attempts. Try again in $seconds s.';
+  }
+
+  @override
+  String get reglockPermissionDenied =>
+      'Your session cannot change the registration lock. Sign in again.';
+
+  @override
+  String get reglockOffline =>
+      'You are offline. Connect to change the registration lock.';
+
+  @override
+  String get reglockWorking => 'Working...';
+
+  @override
+  String get reglockRetry => 'Try again';
+
+  @override
+  String get reglockErrorTitle => 'Something went wrong';
+
+  @override
+  String get reglockOfflineTitle => 'You are offline';
+
+  @override
+  String get reglockPermissionTitle => 'Permission denied';
+
+  @override
+  String get securityAppLockEntry => 'App lock';
+
+  @override
+  String get securityReglockEntry => 'Registration lock PIN';
 }

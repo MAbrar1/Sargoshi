@@ -1864,6 +1864,480 @@ abstract class SgLocalizations {
   /// In en, this message translates to:
   /// **'Share sheet opened.'**
   String get cardShared;
+
+  /// No description provided for @appLockTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'App lock'**
+  String get appLockTitle;
+
+  /// No description provided for @appLockSetupSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Lock Sargoshi with a PIN or biometrics. This is separate from the Vault lock.'**
+  String get appLockSetupSubtitle;
+
+  /// No description provided for @appLockModeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'App lock'**
+  String get appLockModeLabel;
+
+  /// No description provided for @appLockModeOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Off'**
+  String get appLockModeOff;
+
+  /// No description provided for @appLockModePin.
+  ///
+  /// In en, this message translates to:
+  /// **'PIN'**
+  String get appLockModePin;
+
+  /// No description provided for @appLockModeBiometrics.
+  ///
+  /// In en, this message translates to:
+  /// **'Biometrics'**
+  String get appLockModeBiometrics;
+
+  /// No description provided for @appLockAfterLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Lock after'**
+  String get appLockAfterLabel;
+
+  /// No description provided for @appLockAfterImmediately.
+  ///
+  /// In en, this message translates to:
+  /// **'Immediately'**
+  String get appLockAfterImmediately;
+
+  /// No description provided for @appLockAfter1m.
+  ///
+  /// In en, this message translates to:
+  /// **'1 min'**
+  String get appLockAfter1m;
+
+  /// No description provided for @appLockAfter5m.
+  ///
+  /// In en, this message translates to:
+  /// **'5 min'**
+  String get appLockAfter5m;
+
+  /// No description provided for @appLockAfter30m.
+  ///
+  /// In en, this message translates to:
+  /// **'30 min'**
+  String get appLockAfter30m;
+
+  /// No description provided for @appLockPinLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'6-digit PIN'**
+  String get appLockPinLabel;
+
+  /// No description provided for @appLockPinHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Use 6 digits'**
+  String get appLockPinHint;
+
+  /// No description provided for @appLockPinConfirmLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm PIN'**
+  String get appLockPinConfirmLabel;
+
+  /// No description provided for @appLockPinLengthError.
+  ///
+  /// In en, this message translates to:
+  /// **'Use a PIN of exactly 6 digits.'**
+  String get appLockPinLengthError;
+
+  /// No description provided for @appLockPinMismatch.
+  ///
+  /// In en, this message translates to:
+  /// **'The two PINs do not match.'**
+  String get appLockPinMismatch;
+
+  /// No description provided for @appLockBiometricFallbackNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Biometrics unlock the app. Your PIN is the fallback.'**
+  String get appLockBiometricFallbackNote;
+
+  /// No description provided for @appLockSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save app lock'**
+  String get appLockSave;
+
+  /// No description provided for @appLockSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'App lock saved.'**
+  String get appLockSaved;
+
+  /// No description provided for @appLockSaveError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save the app lock. Try again.'**
+  String get appLockSaveError;
+
+  /// No description provided for @appLockBiometricUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Biometrics are not available on this device. Set a PIN instead.'**
+  String get appLockBiometricUnavailable;
+
+  /// No description provided for @appLockBiometricReason.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlock Sargoshi'**
+  String get appLockBiometricReason;
+
+  /// No description provided for @appLockBiometricUsePin.
+  ///
+  /// In en, this message translates to:
+  /// **'Use PIN'**
+  String get appLockBiometricUsePin;
+
+  /// No description provided for @appLockWorking.
+  ///
+  /// In en, this message translates to:
+  /// **'Saving app lock...'**
+  String get appLockWorking;
+
+  /// No description provided for @appLockOfflineHint.
+  ///
+  /// In en, this message translates to:
+  /// **'App lock works offline. Nothing leaves this device.'**
+  String get appLockOfflineHint;
+
+  /// No description provided for @appLockGateTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sargoshi is locked'**
+  String get appLockGateTitle;
+
+  /// No description provided for @appLockGatePinPrompt.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your 6-digit PIN'**
+  String get appLockGatePinPrompt;
+
+  /// No description provided for @appLockGateBiometricPrompt.
+  ///
+  /// In en, this message translates to:
+  /// **'Use biometrics or your PIN'**
+  String get appLockGateBiometricPrompt;
+
+  /// No description provided for @appLockGateBackspace.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete digit'**
+  String get appLockGateBackspace;
+
+  /// No description provided for @appLockGateWrongPin.
+  ///
+  /// In en, this message translates to:
+  /// **'Wrong PIN. {remaining} tries left before a delay.'**
+  String appLockGateWrongPin(String remaining);
+
+  /// No description provided for @appLockGateDelay.
+  ///
+  /// In en, this message translates to:
+  /// **'Too many wrong PINs. Try again in {seconds} s.'**
+  String appLockGateDelay(String seconds);
+
+  /// No description provided for @appLockGateDelayOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Too many wrong PINs. Try again later.'**
+  String get appLockGateDelayOnly;
+
+  /// No description provided for @appLockGateLoading.
+  ///
+  /// In en, this message translates to:
+  /// **'Checking your lock...'**
+  String get appLockGateLoading;
+
+  /// No description provided for @appLockGateChecking.
+  ///
+  /// In en, this message translates to:
+  /// **'Checking PIN...'**
+  String get appLockGateChecking;
+
+  /// No description provided for @appLockGateErrorTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'App lock could not load'**
+  String get appLockGateErrorTitle;
+
+  /// No description provided for @appLockGateErrorBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The stored lock data is damaged. Try again.'**
+  String get appLockGateErrorBody;
+
+  /// No description provided for @appLockGateRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get appLockGateRetry;
+
+  /// No description provided for @appLockPinPadLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'PIN pad'**
+  String get appLockPinPadLabel;
+
+  /// No description provided for @appLockGateBiometricFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Biometrics did not work. Use your PIN.'**
+  String get appLockGateBiometricFailed;
+
+  /// No description provided for @reglockTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Registration lock PIN'**
+  String get reglockTitle;
+
+  /// No description provided for @reglockLoading.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading registration lock...'**
+  String get reglockLoading;
+
+  /// No description provided for @reglockEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No account yet'**
+  String get reglockEmptyTitle;
+
+  /// No description provided for @reglockEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Create an account first to set a registration lock PIN.'**
+  String get reglockEmptyBody;
+
+  /// No description provided for @reglockIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'A registration lock PIN stops anyone from registering your phone number or email on a new account.'**
+  String get reglockIntro;
+
+  /// No description provided for @reglockHintFreeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'This PIN has no hint'**
+  String get reglockHintFreeTitle;
+
+  /// No description provided for @reglockHintFreeNote.
+  ///
+  /// In en, this message translates to:
+  /// **'No hint and no recovery code are stored. We cannot show or reset this PIN for you if you forget it.'**
+  String get reglockHintFreeNote;
+
+  /// No description provided for @reglockOnTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Registration lock is on'**
+  String get reglockOnTitle;
+
+  /// No description provided for @reglockOnBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your phone number and email are protected from new registrations.'**
+  String get reglockOnBody;
+
+  /// No description provided for @reglockLastConfirmed.
+  ///
+  /// In en, this message translates to:
+  /// **'Last confirmed {date}'**
+  String reglockLastConfirmed(String date);
+
+  /// No description provided for @reglockNeverConfirmed.
+  ///
+  /// In en, this message translates to:
+  /// **'Not confirmed yet'**
+  String get reglockNeverConfirmed;
+
+  /// No description provided for @reglockReminderTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Re-enter your PIN'**
+  String get reglockReminderTitle;
+
+  /// No description provided for @reglockReminderBody.
+  ///
+  /// In en, this message translates to:
+  /// **'It has been 14 days. Re-enter your PIN now so you do not forget it.'**
+  String get reglockReminderBody;
+
+  /// No description provided for @reglockPinLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Registration lock PIN'**
+  String get reglockPinLabel;
+
+  /// No description provided for @reglockPinHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Use 6 digits'**
+  String get reglockPinHint;
+
+  /// No description provided for @reglockPinConfirmLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm PIN'**
+  String get reglockPinConfirmLabel;
+
+  /// No description provided for @reglockPinLengthError.
+  ///
+  /// In en, this message translates to:
+  /// **'Use a PIN of exactly 6 digits.'**
+  String get reglockPinLengthError;
+
+  /// No description provided for @reglockPinMismatch.
+  ///
+  /// In en, this message translates to:
+  /// **'The two PINs do not match.'**
+  String get reglockPinMismatch;
+
+  /// No description provided for @reglockSetAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Set PIN'**
+  String get reglockSetAction;
+
+  /// No description provided for @reglockChangeAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Change PIN'**
+  String get reglockChangeAction;
+
+  /// No description provided for @reglockReenterAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Re-enter PIN'**
+  String get reglockReenterAction;
+
+  /// No description provided for @reglockRemoveAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove registration lock'**
+  String get reglockRemoveAction;
+
+  /// No description provided for @reglockRemoveTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove registration lock?'**
+  String get reglockRemoveTitle;
+
+  /// No description provided for @reglockRemoveBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Anyone who knows your number or email could then register a new account.'**
+  String get reglockRemoveBody;
+
+  /// No description provided for @reglockRemoveConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get reglockRemoveConfirm;
+
+  /// No description provided for @reglockCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get reglockCancel;
+
+  /// No description provided for @reglockSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Registration lock PIN saved.'**
+  String get reglockSaved;
+
+  /// No description provided for @reglockReentered.
+  ///
+  /// In en, this message translates to:
+  /// **'Registration lock PIN confirmed.'**
+  String get reglockReentered;
+
+  /// No description provided for @reglockRemoved.
+  ///
+  /// In en, this message translates to:
+  /// **'Registration lock removed.'**
+  String get reglockRemoved;
+
+  /// No description provided for @reglockError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save the registration lock PIN. Try again.'**
+  String get reglockError;
+
+  /// No description provided for @reglockRateLimited.
+  ///
+  /// In en, this message translates to:
+  /// **'Too many attempts. Try again in {seconds} s.'**
+  String reglockRateLimited(String seconds);
+
+  /// No description provided for @reglockPermissionDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'Your session cannot change the registration lock. Sign in again.'**
+  String get reglockPermissionDenied;
+
+  /// No description provided for @reglockOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'You are offline. Connect to change the registration lock.'**
+  String get reglockOffline;
+
+  /// No description provided for @reglockWorking.
+  ///
+  /// In en, this message translates to:
+  /// **'Working...'**
+  String get reglockWorking;
+
+  /// No description provided for @reglockRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get reglockRetry;
+
+  /// No description provided for @reglockErrorTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Something went wrong'**
+  String get reglockErrorTitle;
+
+  /// No description provided for @reglockOfflineTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'You are offline'**
+  String get reglockOfflineTitle;
+
+  /// No description provided for @reglockPermissionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Permission denied'**
+  String get reglockPermissionTitle;
+
+  /// No description provided for @securityAppLockEntry.
+  ///
+  /// In en, this message translates to:
+  /// **'App lock'**
+  String get securityAppLockEntry;
+
+  /// No description provided for @securityReglockEntry.
+  ///
+  /// In en, this message translates to:
+  /// **'Registration lock PIN'**
+  String get securityReglockEntry;
 }
 
 class _SgLocalizationsDelegate extends LocalizationsDelegate<SgLocalizations> {

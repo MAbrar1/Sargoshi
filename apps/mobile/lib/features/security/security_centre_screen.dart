@@ -2,6 +2,8 @@
 // SG:SCR-155 — Security centre alert list reads persisted alerts; full score and checkup cards arrive with P18-S06.
 // SG:ALR-25 — shows the ALR-25 warning card with See what changed and Run backup check actions.
 // SG:ALR-24 — shows the persisted Safe mode notice beside other stored alerts.
+// SG:SCR-007 — entry opens app lock setup at /lock.
+// SG:SCR-017 — entry opens the registration lock PIN screen at /security/reglock.
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -95,7 +97,38 @@ class _SgSecurityCentreScreenState
         title: SgBidiText(l10n.securityCentreTitle),
       ),
       body: SafeArea(
-        child: FutureBuilder<List<SgDatabaseAlert>>(
+        child: Column(
+          children: <Widget>[
+            Padding(
+              padding: EdgeInsets.fromLTRB(
+                SgTokens.space[4],
+                SgTokens.space[4],
+                SgTokens.space[4],
+                0,
+              ),
+              child: Wrap(
+                key: const Key('sg-security-lock-entries'),
+                spacing: SgTokens.space[2],
+                runSpacing: SgTokens.space[2],
+                children: <Widget>[
+                  SgTonalButton(
+                    key: const Key('sg-security-app-lock-entry'),
+                    label: l10n.securityAppLockEntry,
+                    icon: 'lock-key',
+                    onPressed: () => Navigator.of(context).pushNamed('/lock'),
+                  ),
+                  SgTonalButton(
+                    key: const Key('sg-security-reglock-entry'),
+                    label: l10n.securityReglockEntry,
+                    icon: 'key',
+                    onPressed: () =>
+                        Navigator.of(context).pushNamed('/security/reglock'),
+                  ),
+                ],
+              ),
+            ),
+            Expanded(
+              child: FutureBuilder<List<SgDatabaseAlert>>(
           future: _future,
           builder: (context, snapshot) {
             if (snapshot.connectionState != ConnectionState.done) {
@@ -183,6 +216,9 @@ class _SgSecurityCentreScreenState
               ),
             );
           },
+        ),
+            ),
+          ],
         ),
       ),
     );

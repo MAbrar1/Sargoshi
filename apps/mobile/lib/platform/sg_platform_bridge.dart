@@ -12,6 +12,13 @@ class SgSettingKeys {
   static const String appLanguage = 'app_language';
   static const String numberStyle = 'number_style';
   static const String databaseCheckMode = 'database_check_mode';
+  static const String appLockMode = 'app_lock_mode';
+  static const String appLockAfter = 'lock_after';
+  static const String appLockCredential = 'app_lock_credential';
+  static const String appLockFailedAttempts = 'app_lock_failed_attempts';
+  static const String appLockNextAttemptMs = 'app_lock_next_attempt_ms';
+  static const String regLockEnabled = 'reg_lock_enabled';
+  static const String regLockLastConfirmedMs = 'reg_lock_last_confirmed_ms';
 }
 
 /// Android PowerManager thermal status values 0..6.
@@ -116,6 +123,8 @@ class SgInitialSettings {
     this.appLanguage = 'system',
     this.numberStyle = 'western',
     this.databaseCheckMode = 'daily',
+    this.appLockMode = 'off',
+    this.lockAfter = '1m',
   });
 
   final String liteUiMode;
@@ -123,6 +132,8 @@ class SgInitialSettings {
   final String appLanguage;
   final String numberStyle;
   final String databaseCheckMode;
+  final String appLockMode;
+  final String lockAfter;
 }
 
 final sgInitialSettingsProvider = Provider<SgInitialSettings>(

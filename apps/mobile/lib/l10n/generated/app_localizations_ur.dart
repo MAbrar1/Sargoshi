@@ -984,4 +984,266 @@ class SgLocalizationsUr extends SgLocalizations {
 
   @override
   String get cardShared => 'شیئر شیٹ کھل گئی۔';
+
+  @override
+  String get appLockTitle => 'ایپ لاک';
+
+  @override
+  String get appLockSetupSubtitle =>
+      'سرگوشی کو پن یا بائیو میٹرکس سے لاک کریں۔ یہ وولٹ لاک سے الگ ہے۔';
+
+  @override
+  String get appLockModeLabel => 'ایپ لاک';
+
+  @override
+  String get appLockModeOff => 'بند';
+
+  @override
+  String get appLockModePin => 'پن';
+
+  @override
+  String get appLockModeBiometrics => 'بائیو میٹرکس';
+
+  @override
+  String get appLockAfterLabel => 'اس کے بعد لاک کریں';
+
+  @override
+  String get appLockAfterImmediately => 'فوراً';
+
+  @override
+  String get appLockAfter1m => '1 منٹ';
+
+  @override
+  String get appLockAfter5m => '5 منٹ';
+
+  @override
+  String get appLockAfter30m => '30 منٹ';
+
+  @override
+  String get appLockPinLabel => '6 ہندسی پن';
+
+  @override
+  String get appLockPinHint => '6 ہندسے استعمال کریں';
+
+  @override
+  String get appLockPinConfirmLabel => 'پن کی تصدیق کریں';
+
+  @override
+  String get appLockPinLengthError => 'بالکل 6 ہندسوں کا پن استعمال کریں۔';
+
+  @override
+  String get appLockPinMismatch => 'دونوں پن ایک جیسے نہیں ہیں۔';
+
+  @override
+  String get appLockBiometricFallbackNote =>
+      'بائیو میٹرکس ایپ کھولتے ہیں۔ آپ کا پن متبادل ہے۔';
+
+  @override
+  String get appLockSave => 'ایپ لاک محفوظ کریں';
+
+  @override
+  String get appLockSaved => 'ایپ لاک محفوظ ہو گیا۔';
+
+  @override
+  String get appLockSaveError => 'ایپ لاک محفوظ نہیں ہو سکا۔ دوبارہ کوشش کریں۔';
+
+  @override
+  String get appLockBiometricUnavailable =>
+      'اس ڈیوائس پر بائیو میٹرکس دستیاب نہیں۔ اس کے بجائے پن لگائیں۔';
+
+  @override
+  String get appLockBiometricReason => 'سرگوشی کھولیں';
+
+  @override
+  String get appLockBiometricUsePin => 'پن استعمال کریں';
+
+  @override
+  String get appLockWorking => 'ایپ لاک محفوظ ہو رہا ہے...';
+
+  @override
+  String get appLockOfflineHint =>
+      'ایپ لاک آف لائن کام کرتا ہے۔ کچھ بھی اس ڈیوائس سے باہر نہیں جاتا۔';
+
+  @override
+  String get appLockGateTitle => 'سرگوشی لاک ہے';
+
+  @override
+  String get appLockGatePinPrompt => 'اپنا 6 ہندسی پن درج کریں';
+
+  @override
+  String get appLockGateBiometricPrompt =>
+      'بائیو میٹرکس یا اپنا پن استعمال کریں';
+
+  @override
+  String get appLockGateBackspace => 'ہندسہ مٹائیں';
+
+  @override
+  String appLockGateWrongPin(String remaining) {
+    return 'غلط پن۔ تاخیر سے پہلے $remaining کوششیں باقی ہیں۔';
+  }
+
+  @override
+  String appLockGateDelay(String seconds) {
+    return 'بہت زیادہ غلط پن۔ $seconds سیکنڈ بعد دوبارہ کوشش کریں۔';
+  }
+
+  @override
+  String get appLockGateDelayOnly =>
+      'بہت زیادہ غلط پن۔ کچھ دیر بعد دوبارہ کوشش کریں۔';
+
+  @override
+  String get appLockGateLoading => 'آپ کا لاک چیک ہو رہا ہے...';
+
+  @override
+  String get appLockGateChecking => 'پن چیک ہو رہا ہے...';
+
+  @override
+  String get appLockGateErrorTitle => 'ایپ لاک لوڈ نہیں ہو سکا';
+
+  @override
+  String get appLockGateErrorBody =>
+      'محفوظ لاک ڈیٹا خراب ہے۔ دوبارہ کوشش کریں۔';
+
+  @override
+  String get appLockGateRetry => 'دوبارہ کوشش کریں';
+
+  @override
+  String get appLockPinPadLabel => 'پن پیڈ';
+
+  @override
+  String get appLockGateBiometricFailed =>
+      'بائیو میٹرکس کام نہیں کیا۔ اپنا پن استعمال کریں۔';
+
+  @override
+  String get reglockTitle => 'رجسٹریشن لاک پن';
+
+  @override
+  String get reglockLoading => 'رجسٹریشن لاک لوڈ ہو رہا ہے...';
+
+  @override
+  String get reglockEmptyTitle => 'ابھی کوئی اکاؤنٹ نہیں';
+
+  @override
+  String get reglockEmptyBody =>
+      'رجسٹریشن لاک پن لگانے کے لیے پہلے اکاؤنٹ بنائیں۔';
+
+  @override
+  String get reglockIntro =>
+      'رجسٹریشن لاک پن کسی کو یہ نہیں دیتا کہ وہ آپ کا فون نمبر یا ای میل نئے اکاؤنٹ پر رجسٹر کرے۔';
+
+  @override
+  String get reglockHintFreeTitle => 'اس پن کا کوئی اشارہ نہیں';
+
+  @override
+  String get reglockHintFreeNote =>
+      'کوئی اشارہ اور کوئی ریکوری کوڈ محفوظ نہیں ہوتا۔ بھول جانے پر ہم یہ پن نہیں دکھا یا ری سیٹ کر سکتے۔';
+
+  @override
+  String get reglockOnTitle => 'رجسٹریشن لاک آن ہے';
+
+  @override
+  String get reglockOnBody =>
+      'آپ کا فون نمبر اور ای میل نئی رجسٹریشن سے محفوظ ہیں۔';
+
+  @override
+  String reglockLastConfirmed(String date) {
+    return 'آخری تصدیق $date';
+  }
+
+  @override
+  String get reglockNeverConfirmed => 'ابھی تصدیق نہیں ہوئی';
+
+  @override
+  String get reglockReminderTitle => 'اپنا پن دوبارہ درج کریں';
+
+  @override
+  String get reglockReminderBody =>
+      '14 دن ہو گئے ہیں۔ ابھی اپنا پن دوبارہ درج کریں تاکہ آپ اسے نہ بھولیں۔';
+
+  @override
+  String get reglockPinLabel => 'رجسٹریشن لاک پن';
+
+  @override
+  String get reglockPinHint => '6 ہندسے استعمال کریں';
+
+  @override
+  String get reglockPinConfirmLabel => 'پن کی تصدیق کریں';
+
+  @override
+  String get reglockPinLengthError => 'بالکل 6 ہندسوں کا پن استعمال کریں۔';
+
+  @override
+  String get reglockPinMismatch => 'دونوں پن ایک جیسے نہیں ہیں۔';
+
+  @override
+  String get reglockSetAction => 'پن لگائیں';
+
+  @override
+  String get reglockChangeAction => 'پن بدلیں';
+
+  @override
+  String get reglockReenterAction => 'پن دوبارہ درج کریں';
+
+  @override
+  String get reglockRemoveAction => 'رجسٹریشن لاک ہٹائیں';
+
+  @override
+  String get reglockRemoveTitle => 'رجسٹریشن لاک ہٹائیں؟';
+
+  @override
+  String get reglockRemoveBody =>
+      'تب کوئی بھی جو آپ کا نمبر یا ای میل جانتا ہے نیا اکاؤنٹ رجسٹر کر سکتا ہے۔';
+
+  @override
+  String get reglockRemoveConfirm => 'ہٹائیں';
+
+  @override
+  String get reglockCancel => 'منسوخ کریں';
+
+  @override
+  String get reglockSaved => 'رجسٹریشن لاک پن محفوظ ہو گیا۔';
+
+  @override
+  String get reglockReentered => 'رجسٹریشن لاک پن کی تصدیق ہو گئی۔';
+
+  @override
+  String get reglockRemoved => 'رجسٹریشن لاک ہٹا دیا گیا۔';
+
+  @override
+  String get reglockError =>
+      'رجسٹریشن لاک پن محفوظ نہیں ہو سکا۔ دوبارہ کوشش کریں۔';
+
+  @override
+  String reglockRateLimited(String seconds) {
+    return 'بہت زیادہ کوششیں۔ $seconds سیکنڈ بعد دوبارہ کوشش کریں۔';
+  }
+
+  @override
+  String get reglockPermissionDenied =>
+      'آپ کا سیشن رجسٹریشن لاک نہیں بدل سکتا۔ دوبارہ سائن ان کریں۔';
+
+  @override
+  String get reglockOffline =>
+      'آپ آف لائن ہیں۔ رجسٹریشن لاک بدلنے کے لیے جڑیں۔';
+
+  @override
+  String get reglockWorking => 'کام جاری ہے...';
+
+  @override
+  String get reglockRetry => 'دوبارہ کوشش کریں';
+
+  @override
+  String get reglockErrorTitle => 'کچھ غلط ہو گیا';
+
+  @override
+  String get reglockOfflineTitle => 'آپ آف لائن ہیں';
+
+  @override
+  String get reglockPermissionTitle => 'اجازت نہیں';
+
+  @override
+  String get securityAppLockEntry => 'ایپ لاک';
+
+  @override
+  String get securityReglockEntry => 'رجسٹریشن لاک پن';
 }

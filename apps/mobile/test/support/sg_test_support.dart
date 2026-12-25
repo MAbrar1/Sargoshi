@@ -43,7 +43,8 @@ class RecordingPlatformBridge implements SgPlatformBridge {
   }) : settings = {...?settings};
 
   final Map<String, String?> settings;
-  final bool failWrites;
+  bool failWrites;
+  int failNextReads = 0;
   final SgStartupState startupState;
   final Map<String, String> writes = <String, String>{};
   int healthyMarks = 0;
@@ -66,7 +67,13 @@ class RecordingPlatformBridge implements SgPlatformBridge {
   Future<SgDeviceFacts> readDeviceFacts() async => testT2Facts;
 
   @override
-  Future<String?> readSetting(String key) async => settings[key];
+  Future<String?> readSetting(String key) async {
+    if (failNextReads > 0) {
+      failNextReads--;
+      throw StateError('Platform read failed');
+    }
+    return settings[key];
+  }
 
   @override
   Future<void> writeSetting(String key, String value) async {

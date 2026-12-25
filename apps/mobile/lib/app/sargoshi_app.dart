@@ -19,6 +19,9 @@
 // SG:SCR-015 — /you/profile route opens the profile and field visibility screen.
 // SG:SCR-020 — /you/username route opens the username change screen.
 // SG:SCR-202 — /you/card route opens the profile card and share card editor.
+// SG:PRV-14 — the app lock gate covers the whole app and locks after the chosen preset.
+// SG:SCR-007 — /lock route opens app lock setup and the gate.
+// SG:SCR-017 — /security/reglock route opens the registration lock PIN screen.
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -28,6 +31,7 @@ import '../core/adaptive/sg_lite_ui.dart';
 import '../core/l10n/sg_language.dart';
 import '../core/theme/generated/sargoshi_tokens.g.dart';
 import '../core/theme/sg_theme.dart';
+import '../data/sg_app_lock.dart';
 import '../data/sg_database_check_setting.dart';
 import '../data/sg_database_runtime.dart';
 import '../data/sg_safe_mode.dart';
@@ -35,7 +39,9 @@ import '../features/profile/presentation/card_screen.dart';
 import '../features/profile/presentation/profile_screen.dart';
 import '../features/profile/presentation/username_screen.dart';
 import '../features/repair/database_alert_sheet.dart';
+import '../features/lock/presentation/lock_screen.dart';
 import '../features/repair/repair_screen.dart';
+import '../features/security/presentation/registration_lock_screen.dart';
 import '../features/signup/presentation/age_gate_screen.dart';
 import '../features/signup/presentation/signup_screen.dart';
 import '../features/signup/presentation/username_screen.dart';
@@ -43,6 +49,7 @@ import '../features/signup/presentation/verify_code_screen.dart';
 import '../features/safe_mode/safe_mode_screen.dart';
 import '../features/security/security_centre_screen.dart';
 import '../l10n/generated/app_localizations.dart';
+import '../platform/sg_platform_bridge.dart';
 import '../shared/sg_error_boundary.dart';
 import 'sg_shell.dart';
 
@@ -77,6 +84,7 @@ class _SargoshiAppState extends ConsumerState<SargoshiApp>
     with WidgetsBindingObserver {
   late final SgThemeController _controller;
   late final bool _ownsController;
+  late final SgAppLockController _appLock;
   final GlobalKey<NavigatorState> _navigatorKey = GlobalKey<NavigatorState>();
   bool _repairRouteOpen = false;
   bool _alertSheetOpen = false;
@@ -89,6 +97,14 @@ class _SargoshiAppState extends ConsumerState<SargoshiApp>
     _controller =
         widget.controller ??
         SgThemeController(themeId: widget.themeId, accentId: widget.accentId);
+    final initial = ref.read(sgInitialSettingsProvider);
+    _appLock = SgAppLockController(
+      bridge: ref.read(sgPlatformBridgeProvider),
+      platform: ref.read(sgAppLockPlatformProvider),
+      deriver: ref.read(sgAppLockPinDeriverProvider),
+      initialMode: SgAppLockModeWire.fromWire(initial.appLockMode),
+      initialLockAfter: SgLockAfterWire.fromWire(initial.lockAfter),
+    );
     final runtime = widget.databaseRuntime;
     if (runtime != null) {
       runtime.repairState.addListener(_onRepairState);
@@ -162,10 +178,16 @@ class _SargoshiAppState extends ConsumerState<SargoshiApp>
   }
 
   @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    _appLock.handleLifecycle(state);
+  }
+
+  @override
   void dispose() {
     widget.databaseRuntime?.repairState.removeListener(_onRepairState);
     widget.databaseRuntime?.pendingAlert.removeListener(_onPendingAlert);
     WidgetsBinding.instance.removeObserver(this);
+    _appLock.dispose();
     if (_ownsController) _controller.dispose();
     super.dispose();
   }
@@ -178,6 +200,12 @@ class _SargoshiAppState extends ConsumerState<SargoshiApp>
       next,
     ) {
       widget.databaseRuntime?.setCheckMode(next);
+    });
+    ref.listen<SgInitialSettings>(sgInitialSettingsProvider, (_, next) {
+      _appLock.syncSettings(
+        mode: SgAppLockModeWire.fromWire(next.appLockMode),
+        lockAfter: SgLockAfterWire.fromWire(next.lockAfter),
+      );
     });
     return SgThemeScope(
       controller: _controller,
@@ -192,6 +220,14 @@ class _SargoshiAppState extends ConsumerState<SargoshiApp>
           '/repair': (_) => const SgRouteErrorBoundary(
             logEvent: 'repair',
             child: SgRepairScreen(),
+          ),
+          '/lock': (_) => SgRouteErrorBoundary(
+            logEvent: 'lock',
+            child: SgLockScreen(controller: _appLock, setup: true),
+          ),
+          '/security/reglock': (_) => const SgRouteErrorBoundary(
+            logEvent: 'reglock',
+            child: SgRegistrationLockScreen(),
           ),
           '/security': (_) => const SgRouteErrorBoundary(
             logEvent: 'security',
@@ -241,7 +277,12 @@ class _SargoshiAppState extends ConsumerState<SargoshiApp>
         ),
         home: SgRouteErrorBoundary(
           logEvent: 'home',
-          child: SgShell(initialSafeMode: widget.initialSafeMode),
+          child: ListenableBuilder(
+            listenable: _appLock,
+            builder: (context, _) => _appLock.locked
+                ? SgLockScreen(controller: _appLock)
+                : SgShell(initialSafeMode: widget.initialSafeMode),
+          ),
         ),
       ),
     );

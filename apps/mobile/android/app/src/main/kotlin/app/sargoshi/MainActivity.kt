@@ -8,9 +8,19 @@
 // SG:ACC-06 — Android document picker returns profile photo bytes up to 2 MB.
 // SG:ACC-22 — name pronunciation recording and playback, share card save to Pictures, share sheet and print.
 // SG:EXP-07 — share card save, share and print actions.
+// SG:PRV-14 — biometric prompt and app lock setting persistence for the whole-app lock.
+// SG:STC-01 — stores the App lock mode in private SharedPreferences.
+// SG:STC-02 — stores the Lock after preset in private SharedPreferences.
+// SG:ACC-09 — stores registration lock status metadata in private SharedPreferences.
 package app.sargoshi
 
 import android.Manifest
+import android.app.KeyguardManager
+import android.content.DialogInterface
+import android.hardware.biometrics.BiometricManager
+import android.hardware.biometrics.BiometricPrompt
+import android.hardware.fingerprint.FingerprintManager
+import android.os.CancellationSignal
 import android.content.ContentValues
 import android.graphics.BitmapFactory
 import android.graphics.pdf.PdfDocument
@@ -63,12 +73,23 @@ class MainActivity : FlutterActivity() {
     private var smsChannel: MethodChannel? = null
     private var smsReceiver: BroadcastReceiver? = null
     private val prefsName = "sargoshi_settings"
-    private val allowedKeys = setOf("lite_ui_mode", "tier_override", "app_language", "number_style", "database_check_mode")
+    private val allowedKeys = setOf(
+        "lite_ui_mode", "tier_override", "app_language", "number_style", "database_check_mode",
+        "app_lock_mode", "lock_after", "app_lock_credential", "app_lock_failed_attempts",
+        "app_lock_next_attempt_ms", "reg_lock_enabled", "reg_lock_last_confirmed_ms",
+    )
     private val allowedLiteModes = setOf("auto", "on", "off")
     private val allowedTiers = setOf("", "t1", "t2", "t3")
     private val allowedLanguages = setOf("system", "en", "ur")
     private val allowedNumberStyles = setOf("western", "easternArabic")
     private val allowedCheckModes = setOf("run_now", "daily")
+    private val allowedAppLockModes = setOf("off", "pin", "biometrics")
+    private val allowedLockAfter = setOf("immediately", "1m", "5m", "30m")
+    private val credentialPattern = Regex("^v1:[0-9a-f]{32}:[0-9a-f]{64}$")
+    private val countPattern = Regex("^[0-9]{1,6}$")
+    private val timestampPattern = Regex("^[0-9]{1,15}$")
+    private var biometricResult: MethodChannel.Result? = null
+    private var biometricCancellation: CancellationSignal? = null
     private val keyPrefsName = "sargoshi_db_key"
     private val keyAlias = "sargoshi_database_key_v1"
     private val crashPrefsName = "sargoshi_crash"
@@ -157,6 +178,12 @@ class MainActivity : FlutterActivity() {
                         call.argument<String>("title"),
                         result,
                     )
+                    "isBiometricAvailable" -> result.success(isBiometricAvailable())
+                    "authenticateBiometric" -> authenticateBiometric(
+                        call.argument<String>("reason") ?: "Unlock Sargoshi",
+                        call.argument<String>("fallbackLabel") ?: "Use PIN",
+                        result,
+                    )
                     else -> result.notImplemented()
                 }
             } catch (error: Exception) {
@@ -185,6 +212,7 @@ class MainActivity : FlutterActivity() {
     }
 
     override fun onDestroy() {
+        finishBiometric(false)
         stopPlayback()
         try {
             mediaRecorder?.release()
@@ -580,7 +608,68 @@ class MainActivity : FlutterActivity() {
         "app_language" -> value in allowedLanguages
         "number_style" -> value in allowedNumberStyles
         "database_check_mode" -> value in allowedCheckModes
+        "app_lock_mode" -> value in allowedAppLockModes
+        "lock_after" -> value in allowedLockAfter
+        "app_lock_credential" -> credentialPattern.matches(value)
+        "app_lock_failed_attempts" -> countPattern.matches(value)
+        "app_lock_next_attempt_ms" -> timestampPattern.matches(value)
+        "reg_lock_enabled" -> value == "true" || value == "false"
+        "reg_lock_last_confirmed_ms" -> timestampPattern.matches(value)
         else -> false
+    }
+
+    private fun isBiometricAvailable(): Boolean {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.P) return false
+        val keyguard = getSystemService(Context.KEYGUARD_SERVICE) as KeyguardManager
+        if (!keyguard.isDeviceSecure) return false
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            val biometric = getSystemService(Context.BIOMETRIC_SERVICE) as BiometricManager
+            if (biometric.canAuthenticate(BiometricManager.Authenticators.BIOMETRIC_WEAK) != BiometricManager.BIOMETRIC_SUCCESS) {
+                return false
+            }
+        } else {
+            val fingerprint = getSystemService(Context.FINGERPRINT_SERVICE) as FingerprintManager
+            if (!fingerprint.isHardwareDetected || !fingerprint.hasEnrolledFingerprints()) return false
+        }
+        return true
+    }
+
+    private fun authenticateBiometric(reason: String, fallbackLabel: String, result: MethodChannel.Result) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.P || !isBiometricAvailable()) {
+            result.success(false)
+            return
+        }
+        if (biometricResult != null) {
+            result.error("biometric_busy", "Biometric prompt is already open", null)
+            return
+        }
+        val prompt = BiometricPrompt.Builder(this)
+            .setTitle(getString(applicationInfo.labelRes))
+            .setSubtitle(reason)
+            .setNegativeButton(fallbackLabel, mainExecutor, DialogInterface.OnClickListener { _, _ ->
+                finishBiometric(false)
+            })
+            .build()
+        biometricResult = result
+        val cancellation = CancellationSignal()
+        biometricCancellation = cancellation
+        prompt.authenticate(cancellation, mainExecutor, object : BiometricPrompt.AuthenticationCallback() {
+            override fun onAuthenticationSucceeded(authenticationResult: BiometricPrompt.AuthenticationResult) {
+                finishBiometric(true)
+            }
+
+            override fun onAuthenticationError(errorCode: Int, errString: CharSequence) {
+                finishBiometric(false)
+            }
+        })
+    }
+
+    private fun finishBiometric(ok: Boolean) {
+        biometricCancellation?.cancel()
+        biometricCancellation = null
+        val pending = biometricResult
+        biometricResult = null
+        pending?.success(ok)
     }
 
     private fun readDeviceFacts(): Map<String, Any> {
