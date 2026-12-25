@@ -331,7 +331,7 @@ async fn run(env: &TestEnv) -> Result<(), String> {
     check(status, StatusCode::BAD_REQUEST, "short username rejected")?;
     check(
         invalid_body.get("error").and_then(Value::as_str),
-        Some("invalid_username"),
+        Some("invalid_lookup_handle"),
         "short username error",
     )?;
     let (status, unauth_body) = request(
