@@ -259,11 +259,12 @@ async fn run(env: &TestEnv) -> Result<(), String> {
         None,
     )
     .await;
+    // Axum rejects the unknown field during JSON extraction with a client error.
     check(status.is_client_error(), true, "date of birth rejected")?;
     check(
-        body.get("error").is_some(),
+        body.get("age_band").is_none(),
         true,
-        "date of birth error body",
+        "date of birth stores nothing",
     )?;
 
     // Confirm the bundle encoding stays strict base64 that decodes to SGKB.

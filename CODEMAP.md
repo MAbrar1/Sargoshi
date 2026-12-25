@@ -406,7 +406,7 @@ Files: 285. Without @summary: 0.
 - `keys_handle_test.rs` (442 lines) Integration tests for verified key bundle upload, prekey fetch/consumption and authenticated lookup-handle rotation (SG:ENG-19).
 - `lifecycle_test.rs` (1365 lines) Device lifecycle integration tests: signed approvals with a controllable clock, 24-hour fallback alerts, contact links, burner usernames, remote wipe flags and read latency (SG:ENG-24).
 - `media_test.rs` (1015 lines) Integration tests for resumable encrypted media upload, range download, rate limits and retention deletion against real PostgreSQL, Redis and MinIO (SG:ENG-22).
-- `onboarding_test.rs` (287 lines) Two-device sign-up integration test against the compose gateway: one-time code, unique username, age band lock and channel validation (SG:ACC-01, SG:ACC-21).
+- `onboarding_test.rs` (288 lines) Two-device sign-up integration test against the compose gateway: one-time code, unique username, age band lock and channel validation (SG:ACC-01, SG:ACC-21).
 - `push_test.rs` (615 lines) Tests for content-free push: fixed byte-identical payload, FCM HTTP v1 service-account auth, 2-second coalescing, APNs trait and relay wake-ups against real services (SG:ENG-23).
 - `relay_test.rs` (520 lines) Integration tests for message relay idempotency, limits and WebSocket replay with gateway kill/restart (SG:ENG-20, SG:ENG-21).
 - `safety_test.rs` (857 lines) Safety and lifecycle integration tests: unverified reports, appeals, age band, account deletion cleanup, backup blob quotas and read latency (SG:ENG-25).
