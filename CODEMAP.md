@@ -29,7 +29,7 @@ Files: 372. Without @summary: 0.
 - `AndroidManifest.xml` (66 lines) Main Android manifest for app.sargoshi with backups and extraction disabled. -->
 
 ### `apps/mobile/android/app/src/main/kotlin/app/sargoshi/`
-- `MainActivity.kt` (1049 lines) Android host activity for the Flutter shell and the real platform channel for device facts and persisted settings.
+- `MainActivity.kt` (1050 lines) Android host activity for the Flutter shell and the real platform channel for device facts and persisted settings.
 
 ### `apps/mobile/android/app/src/main/res/drawable/`
 - `launch_background.xml` (13 lines) Launch screen background drawable for the Android host. -->

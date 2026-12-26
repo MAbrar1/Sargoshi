@@ -88,7 +88,7 @@ import com.google.mlkit.vision.barcode.common.Barcode
 import com.google.mlkit.vision.codescanner.GmsBarcodeScannerOptions
 import com.google.mlkit.vision.codescanner.GmsBarcodeScanning
 import com.android.installreferrer.api.InstallReferrerClient
-import com.android.installreferrer.api.InstallReferrerResponse
+import com.android.installreferrer.api.InstallReferrerStateListener
 import java.util.concurrent.Executor
 import java.util.concurrent.atomic.AtomicBoolean
 import io.flutter.embedding.android.FlutterActivity
@@ -748,10 +748,10 @@ class MainActivity : FlutterActivity() {
         }
         Handler(Looper.getMainLooper()).postDelayed({ finish(null, false) }, 8000L)
         try {
-            client.startConnection(object : InstallReferrerClient.InstallReferrerStateListener {
+            client.startConnection(object : InstallReferrerStateListener {
                 override fun onInstallReferrerSetupFinished(responseCode: Int) {
                     when (responseCode) {
-                        InstallReferrerResponse.OK -> {
+                        InstallReferrerClient.InstallReferrerResponse.OK -> {
                             val referrer = try {
                                 client.installReferrer.installReferrer
                             } catch (_: Exception) {
@@ -759,7 +759,8 @@ class MainActivity : FlutterActivity() {
                             }
                             finish(referrer, true)
                         }
-                        InstallReferrerResponse.FEATURE_NOT_SUPPORTED -> finish(null, true)
+                        InstallReferrerClient.InstallReferrerResponse.FEATURE_NOT_SUPPORTED ->
+                            finish(null, true)
                         else -> finish(null, false)
                     }
                 }
