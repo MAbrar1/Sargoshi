@@ -75,11 +75,15 @@ if (buildAndroid) {
     const linker = path.join(ndkBin, target.clang);
     if (!fs.existsSync(linker)) fail(`missing NDK linker ${linker}`);
     const envName = `CARGO_TARGET_${target.triple.replace(/-/g, '_').toUpperCase()}_LINKER`;
+    const ccName = `CC_${target.triple.replace(/-/g, '_')}`;
+    const cxxName = `CXX_${target.triple.replace(/-/g, '_')}`;
+    const arName = `AR_${target.triple.replace(/-/g, '_')}`;
+    const ar = path.join(ndkBin, 'llvm-ar');
     const result = spawnSync('cargo', ['build', '-p', 'sg-ffi', '--lib', ...(release ? ['--release'] : []), '--target', target.triple], {
       cwd: ROOT,
       stdio: 'inherit',
       shell: process.platform === 'win32',
-      env: { ...process.env, [envName]: linker },
+      env: { ...process.env, [envName]: linker, [ccName]: linker, [cxxName]: linker, [arName]: ar },
     });
     if (result.error) fail(result.error.message);
     if (result.status !== 0) fail(`cargo build for ${target.triple} exited with ${result.status}`);
