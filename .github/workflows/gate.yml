@@ -59,7 +59,16 @@ jobs:
           SG_TEST_S3_BUCKET: sargoshi-test
           SG_TEST_SMTP_URL: smtp://127.0.0.1:1025
           SG_TEST_MAILPIT_URL: http://127.0.0.1:8025
-        run: cargo test --workspace --locked
+        run: |
+          set +e
+          cargo test --workspace --locked > /tmp/rust-tests.log 2>&1
+          code=$?
+          if [ "$code" -ne 0 ]; then
+            grep -nE "FAILED|panicked at|failures:|thread .* panicked|assertion" /tmp/rust-tests.log | tail -n 60 | while IFS= read -r line; do
+              echo "::error::${line//%/%25}"
+            done
+          fi
+          exit "$code"
       - name: Build gateway container image
         run: |
           set -euo pipefail
