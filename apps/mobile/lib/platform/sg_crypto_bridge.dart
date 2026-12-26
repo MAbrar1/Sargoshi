@@ -188,6 +188,25 @@ typedef _TwoInputSingleOutputDart = int Function(
   Pointer<Uint64>,
 );
 
+typedef _ArchiveCreateNative = Uint32 Function(
+  Pointer<Uint8>,
+  Uint64,
+  Uint64,
+  Pointer<Uint8>,
+  Uint64,
+  Pointer<Pointer<Uint8>>,
+  Pointer<Uint64>,
+);
+typedef _ArchiveCreateDart = int Function(
+  Pointer<Uint8>,
+  int,
+  int,
+  Pointer<Uint8>,
+  int,
+  Pointer<Pointer<Uint8>>,
+  Pointer<Uint64>,
+);
+
 typedef _ChunkNative = Uint32 Function(
   Pointer<Uint8>,
   Uint64,
@@ -646,6 +665,69 @@ List<Object?> _vaultKeyDeriveRaw(Uint8List pin, Uint8List blob) {
   }
 }
 
+List<Object?> _twoInputSingleOutputRaw(
+  String symbol,
+  Uint8List first,
+  Uint8List second,
+) {
+  final library = _openLibrary();
+  final fn = library
+      .lookupFunction<_TwoInputSingleOutputNative, _TwoInputSingleOutputDart>(
+        symbol,
+      );
+  final firstInput = _InputBuffer(first);
+  final secondInput = _InputBuffer(second);
+  final out = _OutPointer();
+  try {
+    final status = fn(
+      firstInput.pointer,
+      firstInput.length,
+      secondInput.pointer,
+      secondInput.length,
+      out.pointer,
+      out.length,
+    );
+    if (status != 0) return <Object?>[status];
+    return <Object?>[0, _readOut(library, out)];
+  } finally {
+    firstInput.dispose();
+    secondInput.dispose();
+    out.dispose();
+  }
+}
+
+List<Object?> _backupArchiveCreateRaw(
+  Uint8List key,
+  int counter,
+  Uint8List payload,
+) {
+  final library = _openLibrary();
+  final fn = library
+      .lookupFunction<_ArchiveCreateNative, _ArchiveCreateDart>(
+        'sg_backup_archive_create',
+      );
+  final keyInput = _InputBuffer(key);
+  final payloadInput = _InputBuffer(payload);
+  final out = _OutPointer();
+  try {
+    final status = fn(
+      keyInput.pointer,
+      keyInput.length,
+      counter,
+      payloadInput.pointer,
+      payloadInput.length,
+      out.pointer,
+      out.length,
+    );
+    if (status != 0) return <Object?>[status];
+    return <Object?>[0, _readOut(library, out)];
+  } finally {
+    keyInput.dispose();
+    payloadInput.dispose();
+    out.dispose();
+  }
+}
+
 List<Object?> _backupChunkRaw(
   String symbol,
   Uint8List key,
@@ -858,6 +940,46 @@ class SgCryptoBridge {
     final c = Uint8List.fromList(ciphertext);
     final raw = await Isolate.run(
       () => _backupChunkRaw('sg_backup_decrypt_chunk', k, n, a, c),
+    );
+    _throwIfFailed(raw);
+    return raw[1] as Uint8List;
+  }
+
+  Future<Uint8List> signMessage({
+    required Uint8List identitySecretBlob,
+    required Uint8List message,
+  }) async {
+    final secret = Uint8List.fromList(identitySecretBlob);
+    final data = Uint8List.fromList(message);
+    final raw = await Isolate.run(
+      () => _twoInputSingleOutputRaw('sg_sign_message', secret, data),
+    );
+    _throwIfFailed(raw);
+    return raw[1] as Uint8List;
+  }
+
+  Future<Uint8List> backupArchiveCreate({
+    required Uint8List key,
+    required int counter,
+    required Uint8List payload,
+  }) async {
+    final k = Uint8List.fromList(key);
+    final p = Uint8List.fromList(payload);
+    final raw = await Isolate.run(
+      () => _backupArchiveCreateRaw(k, counter, p),
+    );
+    _throwIfFailed(raw);
+    return raw[1] as Uint8List;
+  }
+
+  Future<Uint8List> backupArchiveRestore({
+    required Uint8List key,
+    required Uint8List archive,
+  }) async {
+    final k = Uint8List.fromList(key);
+    final a = Uint8List.fromList(archive);
+    final raw = await Isolate.run(
+      () => _twoInputSingleOutputRaw('sg_backup_archive_restore', k, a),
     );
     _throwIfFailed(raw);
     return raw[1] as Uint8List;

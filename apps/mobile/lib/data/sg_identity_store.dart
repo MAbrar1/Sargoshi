@@ -21,6 +21,7 @@ class SgLocalIdentity {
     this.usernameChangedAtMs,
     this.reservedUsername,
     this.reservedUntilMs,
+    this.identitySecret,
   });
 
   final String username;
@@ -32,6 +33,7 @@ class SgLocalIdentity {
   final int? usernameChangedAtMs;
   final String? reservedUsername;
   final int? reservedUntilMs;
+  final Uint8List? identitySecret;
 
   @override
   String toString() => 'SgLocalIdentity($username)';
@@ -73,6 +75,7 @@ class RuntimeSgIdentityStore implements SgIdentityStore {
       usernameChangedAtMs: row.usernameChangedAtMs,
       reservedUsername: row.reservedUsername,
       reservedUntilMs: row.reservedUntilMs,
+      identitySecret: Uint8List.fromList(row.identitySecret),
     );
   }
 

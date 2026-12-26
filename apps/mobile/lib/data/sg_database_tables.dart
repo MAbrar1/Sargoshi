@@ -1,4 +1,4 @@
-// @summary Drift tables for the encrypted local store: chats, messages, outbox, security alerts and database check state.
+// @summary Drift tables for the encrypted local store: chats, messages, outbox, security alerts, database check state, account, profile, status and stable recovery phrase.
 // SG:ENG-27 — the local schema is versioned and migrated forward only.
 // SG:PRF-05 — outbox rows share a transaction with their message rows for atomic writes.
 // SG:PRF-06 — composer journal rows keep unsent text, reply target and attachments inside the encrypted database.
@@ -158,4 +158,16 @@ class ComposerJournals extends Table {
 
   @override
   Set<Column<Object>> get primaryKey => {chatId};
+}
+
+/// Stable recovery phrase stored inside the encrypted database so the Recovery
+/// Kit words stay the same on every visit.
+/// SG:BKP-04 SG:ENG-32
+class RecoveryKeys extends Table {
+  IntColumn get id => integer()();
+  TextColumn get phrase => text()();
+  IntColumn get createdAtMs => integer()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
 }

@@ -4,12 +4,15 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:sargoshi/data/sg_account_security.dart';
+import 'package:sargoshi/data/sg_device_linking.dart';
+import 'package:sargoshi/features/security/presentation/devices_screen.dart';
 import 'package:sargoshi/features/security/presentation/passkey_screen.dart';
 import 'package:sargoshi/features/security/presentation/recovery_key_screen.dart';
 import 'package:sargoshi/features/security/presentation/recovery_signin_screen.dart';
 
 import '../support/sg_account_security_test_support.dart';
 import '../support/sg_profile_test_support.dart';
+import '../support/sg_signup_test_support.dart' show FakeSignupStore;
 
 Finder _field(String key) => find.descendant(
   of: find.byKey(Key(key)),
@@ -356,13 +359,13 @@ void main() {
     'SCR-018 passkeys empty, add passkey and security key with sheet',
     (tester) async {
       _bigView(tester);
-      final store = FakeAccountSecurityStore();
+      final passkeyApi = FakePasskeyApi();
       final platform = FakePasskeyPlatform();
       await tester.pumpWidget(
         sgSecurityTestApp(
           home: SgPasskeyScreen(nowMs: () => 1700000000100),
           overrides: sgSecurityOverrides(
-            store: store,
+            passkeyApi: passkeyApi,
             passkeyPlatform: platform,
           ),
         ),
@@ -379,16 +382,21 @@ void main() {
       expect(find.text('Enter a name for this key.'), findsOneWidget);
 
       await _enter(tester, 'sg-passkeys-name', 'Pixel phone');
-      platform.createQueue.addAll(<String?>['pk-phone', 'sk-key']);
+      platform.createQueue.addAll(<String?>[
+        testPasskeyResponse('pk-phone'),
+        testPasskeyResponse('sk-key'),
+      ]);
       await tester.tap(find.byKey(const Key('sg-passkeys-confirm-add')));
       await _settle(tester);
       expect(find.text('What is a passkey?'), findsOneWidget);
       expect(find.textContaining('fingerprint'), findsWidgets);
       await tester.tap(find.text('Continue'));
       await _settle(tester);
-      expect(platform.createdNames, <String>['Pixel phone']);
+      expect(platform.createdRequests, hasLength(1));
+      expect(platform.createdRequests.first, contains('server-challenge'));
       expect(platform.createdSecurityKey, <bool>[false]);
-      expect(store.records.single.name, 'Pixel phone');
+      expect(passkeyApi.records.single.name, 'Pixel phone');
+      expect(passkeyApi.registeredKinds, <String>['passkey']);
       expect(find.text('Added.'), findsOneWidget);
 
       await _enter(tester, 'sg-passkeys-name', 'USB key');
@@ -400,8 +408,9 @@ void main() {
       await tester.tap(find.text('Continue'));
       await _settle(tester);
       expect(platform.createdSecurityKey, <bool>[false, true]);
-      expect(store.records, hasLength(2));
-      expect(store.records.last.kind, SgPasskeyKind.securityKey);
+      expect(passkeyApi.records, hasLength(2));
+      expect(passkeyApi.records.last.kind, SgPasskeyKind.securityKey);
+      expect(passkeyApi.registeredKinds, <String>['passkey', 'securityKey']);
     },
   );
 
@@ -410,7 +419,7 @@ void main() {
   ) async {
     _bigView(tester);
     final pushed = <RouteSettings>[];
-    final store = FakeAccountSecurityStore(
+    final passkeyApi = FakePasskeyApi(
       records: const <SgPasskeyRecord>[
         SgPasskeyRecord(
           id: 'pk-1',
@@ -427,10 +436,15 @@ void main() {
       ],
     );
     final platform = FakePasskeyPlatform();
+    final link = FakeDeviceLinkService();
     await tester.pumpWidget(
       sgSecurityTestApp(
         home: SgPasskeyScreen(nowMs: () => 1700000000200),
-        overrides: sgSecurityOverrides(store: store, passkeyPlatform: platform),
+        overrides: sgSecurityOverrides(
+          passkeyApi: passkeyApi,
+          passkeyPlatform: platform,
+          deviceLinkService: link,
+        ),
         pushedRoutes: pushed,
       ),
     );
@@ -439,23 +453,26 @@ void main() {
 
     await tester.tap(find.byKey(const Key('sg-passkey-test-sk-1')));
     await _settle(tester);
-    expect(platform.assertedIds, <String>['sk-1']);
+    expect(platform.assertedRequests, hasLength(1));
+    expect(platform.assertedRequests.first, contains('server-test-challenge'));
     expect(platform.assertedSecurityKey, <bool>[true]);
     expect(find.text('Key test passed.'), findsOneWidget);
-    expect(store.records[1].testedAtMs, 1700000000200);
+    expect(passkeyApi.records[1].testedAtMs, 1700000000500);
 
     await tester.tap(find.byKey(const Key('sg-passkeys-signin')));
     await _settle(tester);
-    expect(platform.assertedIds.last, '');
+    expect(platform.assertedRequests.last, contains('server-signin-challenge'));
+    expect(link.startedTokens, <String>['rt_passkey_token']);
+    expect(passkeyApi.signInUsernames, <String?>['ali_123']);
     expect(find.text('Passkey sign-in accepted.'), findsOneWidget);
-    expect(store.records[0].lastUsedAtMs, 1700000000200);
 
     await tester.tap(find.byKey(const Key('sg-passkey-remove-pk-1')));
     await _settle(tester);
     expect(find.text('Remove this key?'), findsOneWidget);
     await tester.tap(find.text('Remove').last);
     await _settle(tester);
-    expect(store.records.map((r) => r.id), <String>['sk-1']);
+    expect(passkeyApi.removedIds, <String>['pk-1']);
+    expect(passkeyApi.records.map((r) => r.id), <String>['sk-1']);
     expect(find.text('Key removed.'), findsOneWidget);
 
     await tester.tap(find.byKey(const Key('sg-passkeys-code-action')));
@@ -517,7 +534,7 @@ void main() {
       sgSecurityTestApp(
         home: const SgPasskeyScreen(),
         overrides: sgSecurityOverrides(
-          store: FakeAccountSecurityStore(loadError: Exception('x')),
+          passkeyApi: FakePasskeyApi()..listError = Exception('x'),
         ),
       ),
     );
@@ -550,6 +567,8 @@ void main() {
                   kitSavedAtMs: 1,
                   quizPassedAtMs: 2,
                 ),
+              ),
+              passkeyApi: FakePasskeyApi(
                 records: const <SgPasskeyRecord>[
                   SgPasskeyRecord(
                     id: 'pk-1',
@@ -579,5 +598,220 @@ void main() {
         semantics.dispose();
       }
     }
+  });
+
+  testWidgets('SCR-008 recovery kit uses stable stored words across visits', (
+    tester,
+  ) async {
+    _bigView(tester);
+    final service = FakeRecoveryKeyService()
+      ..generated = <String>[for (var i = 0; i < 24; i++) 'zoo'];
+    final vault = FakeRecoveryKeyVault(phrase: testKitWords.join(' '));
+    await tester.pumpWidget(
+      sgSecurityTestApp(
+        home: SgRecoveryKeyScreen(
+          nowMs: () => 1700000000000,
+          captureKit: (_) async => Uint8List.fromList(<int>[1]),
+        ),
+        overrides: sgSecurityOverrides(service: service, vault: vault),
+      ),
+    );
+    await _settle(tester);
+    expect(find.textContaining('abandon'), findsWidgets);
+    expect(service.generateCalls, 0);
+    expect(vault.saves, 0);
+
+    final emptyVault = FakeRecoveryKeyVault();
+    await tester.pumpWidget(
+      sgSecurityTestApp(
+        home: SgRecoveryKeyScreen(
+          nowMs: () => 1700000000000,
+          captureKit: (_) async => Uint8List.fromList(<int>[1]),
+        ),
+        overrides: sgSecurityOverrides(
+          service: FakeRecoveryKeyService(),
+          vault: emptyVault,
+        ),
+      ),
+    );
+    await _settle(tester);
+    expect(emptyVault.saves, 1);
+    expect(emptyVault.phrase, testKitWords.join(' '));
+  });
+
+  testWidgets(
+    'P06-S06 recovery sign-in links device, polls approval and saves account',
+    (tester) async {
+      _bigView(tester);
+      final link = FakeDeviceLinkService()
+        ..outcome = const SgLinkOutcome(
+          status: SgLinkStatus.pending,
+          matchCode: '🍎🌙⭐🔥',
+        );
+      final signupStore = FakeSignupStore();
+      await tester.pumpWidget(
+        sgSecurityTestApp(
+          home: const SgRecoverySignInScreen(),
+          overrides: sgSecurityOverrides(
+            deviceLinkService: link,
+            signupStore: signupStore,
+          ),
+        ),
+      );
+      await _settle(tester);
+      await _enter(tester, 'sg-rsignin-identifier', 'ali@example.com');
+      await _enter(tester, 'sg-rsignin-phrase', testKitWords.join(' '));
+      await tester.tap(find.byKey(const Key('sg-rsignin-submit')));
+      await _settle(tester);
+      expect(link.startedTokens, <String>['rt_recovery_token']);
+      expect(find.byKey(const Key('sg-link-waiting')), findsOneWidget);
+      expect(find.textContaining('🍎🌙⭐🔥'), findsOneWidget);
+      expect(signupStore.saveAccountCalls, 0);
+
+      link.outcome = const SgLinkOutcome(
+        status: SgLinkStatus.approved,
+        accountId: 'acct-linked',
+        deviceId: 'dev-linked',
+        username: 'linked_user',
+        displayName: 'Linked User',
+        accessToken: 'at_linked',
+        refreshToken: 'rf_linked',
+      );
+      await tester.tap(find.byKey(const Key('sg-link-check')));
+      await _settle(tester);
+      expect(find.byKey(const Key('sg-rsignin-success')), findsOneWidget);
+      expect(signupStore.saveAccountCalls, 1);
+      expect(signupStore.savedAccount?.username, 'linked_user');
+      expect(signupStore.savedAccount?.accountId, 'acct-linked');
+      expect(signupStore.savedAccount?.accessToken, 'at_linked');
+      expect(signupStore.savedAccount?.identitySecret, isNotEmpty);
+    },
+  );
+
+  testWidgets('P06-S06 recovery sign-in denied state offers code fallback', (
+    tester,
+  ) async {
+    _bigView(tester);
+    final link = FakeDeviceLinkService()
+      ..outcome = const SgLinkOutcome(status: SgLinkStatus.denied);
+    final pushed = <RouteSettings>[];
+    await tester.pumpWidget(
+      sgSecurityTestApp(
+        home: const SgRecoverySignInScreen(),
+        overrides: sgSecurityOverrides(deviceLinkService: link),
+        pushedRoutes: pushed,
+      ),
+    );
+    await _settle(tester);
+    await _enter(tester, 'sg-rsignin-identifier', 'ali@example.com');
+    await _enter(tester, 'sg-rsignin-phrase', testKitWords.join(' '));
+    await tester.tap(find.byKey(const Key('sg-rsignin-submit')));
+    await _settle(tester);
+    expect(find.byKey(const Key('sg-rsignin-denied')), findsOneWidget);
+    await tester.tap(find.byKey(const Key('sg-rsignin-code-fallback')));
+    await _settle(tester);
+    expect(pushed.last.name, '/signup');
+  });
+
+  testWidgets('SCR-018 passkey sign-in shows match code while waiting', (
+    tester,
+  ) async {
+    _bigView(tester);
+    final passkeyApi = FakePasskeyApi(
+      records: const <SgPasskeyRecord>[
+        SgPasskeyRecord(
+          id: 'pk-1',
+          name: 'Phone',
+          kind: SgPasskeyKind.passkey,
+          createdAtMs: 10,
+        ),
+      ],
+    );
+    final link = FakeDeviceLinkService()
+      ..outcome = const SgLinkOutcome(
+        status: SgLinkStatus.pending,
+        matchCode: '🍎🌙⭐🔥',
+      );
+    await tester.pumpWidget(
+      sgSecurityTestApp(
+        home: const SgPasskeyScreen(),
+        overrides: sgSecurityOverrides(
+          passkeyApi: passkeyApi,
+          deviceLinkService: link,
+        ),
+      ),
+    );
+    await _settle(tester);
+    await tester.tap(find.byKey(const Key('sg-passkeys-signin')));
+    await _settle(tester);
+    expect(link.startedTokens, <String>['rt_passkey_token']);
+    expect(find.byKey(const Key('sg-link-waiting')), findsOneWidget);
+    expect(find.textContaining('🍎🌙⭐🔥'), findsOneWidget);
+
+    link.outcome = const SgLinkOutcome(
+      status: SgLinkStatus.approved,
+      accountId: 'acct-linked',
+      deviceId: 'dev-linked',
+      username: 'linked_user',
+      displayName: 'Linked User',
+      accessToken: 'at_linked',
+      refreshToken: 'rf_linked',
+    );
+    await tester.tap(find.byKey(const Key('sg-link-check')));
+    await _settle(tester);
+    expect(find.text('Passkey sign-in accepted.'), findsOneWidget);
+    expect(find.byKey(const Key('sg-link-waiting')), findsNothing);
+  });
+
+  testWidgets('P06-S06 devices screen approves and denies pending requests', (
+    tester,
+  ) async {
+    _bigView(tester);
+    final link = FakeDeviceLinkService()
+      ..approvals = const <SgPendingApproval>[
+        SgPendingApproval(
+          approvalId: 'approval-1',
+          deviceId: 'dev-new-1',
+          deviceName: 'New phone',
+          matchCode: '🍎🌙⭐🔥',
+          signals: <String>['recent_code_request'],
+          createdAtMs: 1,
+          expiresAtMs: 2,
+        ),
+        SgPendingApproval(
+          approvalId: 'approval-2',
+          deviceId: 'dev-new-2',
+          deviceName: 'Tablet',
+          matchCode: '🌊🍀🔔🐢',
+          signals: <String>[],
+          createdAtMs: 3,
+          expiresAtMs: 4,
+        ),
+      ];
+    await tester.pumpWidget(
+      sgSecurityTestApp(
+        home: const SgDevicesScreen(),
+        overrides: sgSecurityOverrides(account: testIdentity(username: 'trusted'), deviceLinkService: link),
+      ),
+    );
+    await _settle(tester);
+    expect(find.text('New phone'), findsOneWidget);
+    expect(find.textContaining('🍎🌙⭐🔥'), findsOneWidget);
+    expect(find.textContaining('recent_code_request'), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('sg-device-approve-approval-1')));
+    await _settle(tester);
+    expect(link.decidedApprovalIds, <String>['approval-1']);
+    expect(link.decisions, <bool>[true]);
+    expect(link.decidedAccessTokens, <String>['at_secret_token']);
+    expect(find.byKey(const Key('sg-devices-notice')), findsOneWidget);
+    expect(find.text('New phone'), findsNothing);
+
+    await tester.tap(find.byKey(const Key('sg-device-deny-approval-2')));
+    await _settle(tester);
+    expect(link.decidedApprovalIds, <String>['approval-1', 'approval-2']);
+    expect(link.decisions, <bool>[true, false]);
+    expect(find.text('Tablet'), findsNothing);
+    expect(find.byKey(const Key('sg-devices-empty')), findsOneWidget);
   });
 }

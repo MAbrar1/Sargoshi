@@ -5095,6 +5095,256 @@ class StatusesCompanion extends UpdateCompanion<Statuse> {
   }
 }
 
+class $RecoveryKeysTable extends RecoveryKeys
+    with TableInfo<$RecoveryKeysTable, RecoveryKey> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $RecoveryKeysTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _phraseMeta = const VerificationMeta('phrase');
+  @override
+  late final GeneratedColumn<String> phrase = GeneratedColumn<String>(
+    'phrase',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _createdAtMsMeta = const VerificationMeta(
+    'createdAtMs',
+  );
+  @override
+  late final GeneratedColumn<int> createdAtMs = GeneratedColumn<int>(
+    'created_at_ms',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [id, phrase, createdAtMs];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'recovery_keys';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<RecoveryKey> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('phrase')) {
+      context.handle(
+        _phraseMeta,
+        phrase.isAcceptableOrUnknown(data['phrase']!, _phraseMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_phraseMeta);
+    }
+    if (data.containsKey('created_at_ms')) {
+      context.handle(
+        _createdAtMsMeta,
+        createdAtMs.isAcceptableOrUnknown(
+          data['created_at_ms']!,
+          _createdAtMsMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtMsMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  RecoveryKey map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return RecoveryKey(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      phrase: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}phrase'],
+      )!,
+      createdAtMs: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}created_at_ms'],
+      )!,
+    );
+  }
+
+  @override
+  $RecoveryKeysTable createAlias(String alias) {
+    return $RecoveryKeysTable(attachedDatabase, alias);
+  }
+}
+
+class RecoveryKey extends DataClass implements Insertable<RecoveryKey> {
+  final int id;
+  final String phrase;
+  final int createdAtMs;
+  const RecoveryKey({
+    required this.id,
+    required this.phrase,
+    required this.createdAtMs,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['phrase'] = Variable<String>(phrase);
+    map['created_at_ms'] = Variable<int>(createdAtMs);
+    return map;
+  }
+
+  RecoveryKeysCompanion toCompanion(bool nullToAbsent) {
+    return RecoveryKeysCompanion(
+      id: Value(id),
+      phrase: Value(phrase),
+      createdAtMs: Value(createdAtMs),
+    );
+  }
+
+  factory RecoveryKey.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return RecoveryKey(
+      id: serializer.fromJson<int>(json['id']),
+      phrase: serializer.fromJson<String>(json['phrase']),
+      createdAtMs: serializer.fromJson<int>(json['createdAtMs']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'phrase': serializer.toJson<String>(phrase),
+      'createdAtMs': serializer.toJson<int>(createdAtMs),
+    };
+  }
+
+  RecoveryKey copyWith({int? id, String? phrase, int? createdAtMs}) =>
+      RecoveryKey(
+        id: id ?? this.id,
+        phrase: phrase ?? this.phrase,
+        createdAtMs: createdAtMs ?? this.createdAtMs,
+      );
+  RecoveryKey copyWithCompanion(RecoveryKeysCompanion data) {
+    return RecoveryKey(
+      id: data.id.present ? data.id.value : this.id,
+      phrase: data.phrase.present ? data.phrase.value : this.phrase,
+      createdAtMs: data.createdAtMs.present
+          ? data.createdAtMs.value
+          : this.createdAtMs,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('RecoveryKey(')
+          ..write('id: $id, ')
+          ..write('phrase: $phrase, ')
+          ..write('createdAtMs: $createdAtMs')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(id, phrase, createdAtMs);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is RecoveryKey &&
+          other.id == this.id &&
+          other.phrase == this.phrase &&
+          other.createdAtMs == this.createdAtMs);
+}
+
+class RecoveryKeysCompanion extends UpdateCompanion<RecoveryKey> {
+  final Value<int> id;
+  final Value<String> phrase;
+  final Value<int> createdAtMs;
+  const RecoveryKeysCompanion({
+    this.id = const Value.absent(),
+    this.phrase = const Value.absent(),
+    this.createdAtMs = const Value.absent(),
+  });
+  RecoveryKeysCompanion.insert({
+    this.id = const Value.absent(),
+    required String phrase,
+    required int createdAtMs,
+  }) : phrase = Value(phrase),
+       createdAtMs = Value(createdAtMs);
+  static Insertable<RecoveryKey> custom({
+    Expression<int>? id,
+    Expression<String>? phrase,
+    Expression<int>? createdAtMs,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (phrase != null) 'phrase': phrase,
+      if (createdAtMs != null) 'created_at_ms': createdAtMs,
+    });
+  }
+
+  RecoveryKeysCompanion copyWith({
+    Value<int>? id,
+    Value<String>? phrase,
+    Value<int>? createdAtMs,
+  }) {
+    return RecoveryKeysCompanion(
+      id: id ?? this.id,
+      phrase: phrase ?? this.phrase,
+      createdAtMs: createdAtMs ?? this.createdAtMs,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (phrase.present) {
+      map['phrase'] = Variable<String>(phrase.value);
+    }
+    if (createdAtMs.present) {
+      map['created_at_ms'] = Variable<int>(createdAtMs.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('RecoveryKeysCompanion(')
+          ..write('id: $id, ')
+          ..write('phrase: $phrase, ')
+          ..write('createdAtMs: $createdAtMs')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$SgDatabase extends GeneratedDatabase {
   _$SgDatabase(QueryExecutor e) : super(e);
   $SgDatabaseManager get managers => $SgDatabaseManager(this);
@@ -5111,6 +5361,7 @@ abstract class _$SgDatabase extends GeneratedDatabase {
   late final $AgeProfilesTable ageProfiles = $AgeProfilesTable(this);
   late final $ProfilesTable profiles = $ProfilesTable(this);
   late final $StatusesTable statuses = $StatusesTable(this);
+  late final $RecoveryKeysTable recoveryKeys = $RecoveryKeysTable(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -5126,6 +5377,7 @@ abstract class _$SgDatabase extends GeneratedDatabase {
     ageProfiles,
     profiles,
     statuses,
+    recoveryKeys,
   ];
   @override
   StreamQueryUpdateRules get streamUpdateRules => const StreamQueryUpdateRules([
@@ -8188,6 +8440,173 @@ typedef $$StatusesTableProcessedTableManager =
       Statuse,
       PrefetchHooks Function()
     >;
+typedef $$RecoveryKeysTableCreateCompanionBuilder =
+    RecoveryKeysCompanion Function({
+      Value<int> id,
+      required String phrase,
+      required int createdAtMs,
+    });
+typedef $$RecoveryKeysTableUpdateCompanionBuilder =
+    RecoveryKeysCompanion Function({
+      Value<int> id,
+      Value<String> phrase,
+      Value<int> createdAtMs,
+    });
+
+class $$RecoveryKeysTableFilterComposer
+    extends Composer<_$SgDatabase, $RecoveryKeysTable> {
+  $$RecoveryKeysTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get phrase => $composableBuilder(
+    column: $table.phrase,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get createdAtMs => $composableBuilder(
+    column: $table.createdAtMs,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$RecoveryKeysTableOrderingComposer
+    extends Composer<_$SgDatabase, $RecoveryKeysTable> {
+  $$RecoveryKeysTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get phrase => $composableBuilder(
+    column: $table.phrase,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get createdAtMs => $composableBuilder(
+    column: $table.createdAtMs,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$RecoveryKeysTableAnnotationComposer
+    extends Composer<_$SgDatabase, $RecoveryKeysTable> {
+  $$RecoveryKeysTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get phrase =>
+      $composableBuilder(column: $table.phrase, builder: (column) => column);
+
+  GeneratedColumn<int> get createdAtMs => $composableBuilder(
+    column: $table.createdAtMs,
+    builder: (column) => column,
+  );
+}
+
+class $$RecoveryKeysTableTableManager
+    extends
+        RootTableManager<
+          _$SgDatabase,
+          $RecoveryKeysTable,
+          RecoveryKey,
+          $$RecoveryKeysTableFilterComposer,
+          $$RecoveryKeysTableOrderingComposer,
+          $$RecoveryKeysTableAnnotationComposer,
+          $$RecoveryKeysTableCreateCompanionBuilder,
+          $$RecoveryKeysTableUpdateCompanionBuilder,
+          (
+            RecoveryKey,
+            BaseReferences<_$SgDatabase, $RecoveryKeysTable, RecoveryKey>,
+          ),
+          RecoveryKey,
+          PrefetchHooks Function()
+        > {
+  $$RecoveryKeysTableTableManager(_$SgDatabase db, $RecoveryKeysTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$RecoveryKeysTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$RecoveryKeysTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$RecoveryKeysTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<String> phrase = const Value.absent(),
+                Value<int> createdAtMs = const Value.absent(),
+              }) => RecoveryKeysCompanion(
+                id: id,
+                phrase: phrase,
+                createdAtMs: createdAtMs,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required String phrase,
+                required int createdAtMs,
+              }) => RecoveryKeysCompanion.insert(
+                id: id,
+                phrase: phrase,
+                createdAtMs: createdAtMs,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$RecoveryKeysTable, RecoveryKey>(table),
+                  BaseReferences<_$SgDatabase, $RecoveryKeysTable, RecoveryKey>(
+                    db,
+                    table,
+                    e,
+                  ),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$RecoveryKeysTableProcessedTableManager =
+    ProcessedTableManager<
+      _$SgDatabase,
+      $RecoveryKeysTable,
+      RecoveryKey,
+      $$RecoveryKeysTableFilterComposer,
+      $$RecoveryKeysTableOrderingComposer,
+      $$RecoveryKeysTableAnnotationComposer,
+      $$RecoveryKeysTableCreateCompanionBuilder,
+      $$RecoveryKeysTableUpdateCompanionBuilder,
+      (
+        RecoveryKey,
+        BaseReferences<_$SgDatabase, $RecoveryKeysTable, RecoveryKey>,
+      ),
+      RecoveryKey,
+      PrefetchHooks Function()
+    >;
 
 class $SgDatabaseManager {
   final _$SgDatabase _db;
@@ -8212,4 +8631,6 @@ class $SgDatabaseManager {
       $$ProfilesTableTableManager(_db, _db.profiles);
   $$StatusesTableTableManager get statuses =>
       $$StatusesTableTableManager(_db, _db.statuses);
+  $$RecoveryKeysTableTableManager get recoveryKeys =>
+      $$RecoveryKeysTableTableManager(_db, _db.recoveryKeys);
 }

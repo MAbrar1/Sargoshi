@@ -1559,4 +1559,82 @@ class SgLocalizationsEn extends SgLocalizations {
 
   @override
   String get passkeysWhatIsButton => 'What is this?';
+
+  @override
+  String get linkWaitingTitle => 'Waiting for approval';
+
+  @override
+  String linkWaitingBody(String code) {
+    return 'Open Sargoshi on a trusted device, choose Approve a new device, and check that the match code is $code.';
+  }
+
+  @override
+  String get linkCheckAction => 'Check approval';
+
+  @override
+  String get linkApprovedTitle => 'Device approved';
+
+  @override
+  String get linkApprovedBody => 'This device is linked to your account.';
+
+  @override
+  String get linkDeniedTitle => 'Request denied';
+
+  @override
+  String get linkDeniedBody =>
+      'The request was denied on the trusted device. Try again or use a one-time code.';
+
+  @override
+  String get linkExpiredTitle => 'Request expired';
+
+  @override
+  String get linkExpiredBody =>
+      'This link request expired. Start again or use a one-time code.';
+
+  @override
+  String get linkFailed => 'Could not start device linking. Try again.';
+
+  @override
+  String get linkUnavailable => 'Could not check the approval. Try again.';
+
+  @override
+  String get linkCodeFallback => 'Use a one-time code';
+
+  @override
+  String get devicesTitle => 'Devices';
+
+  @override
+  String get devicesApproveAction => 'Approve a new device';
+
+  @override
+  String get devicesEmpty => 'No devices are waiting for approval.';
+
+  @override
+  String get devicesRefresh => 'Refresh';
+
+  @override
+  String get devicesApprove => 'Approve';
+
+  @override
+  String get devicesDeny => 'Deny';
+
+  @override
+  String get devicesApproved => 'Device approved.';
+
+  @override
+  String get devicesDenied => 'Device denied.';
+
+  @override
+  String devicesMatchCode(String code) {
+    return 'Match code: $code';
+  }
+
+  @override
+  String get devicesLoadError => 'Could not load device requests. Try again.';
+
+  @override
+  String get devicesActionError => 'Could not send the decision. Try again.';
+
+  @override
+  String get securityDevicesEntry => 'Devices';
 }

@@ -98,9 +98,23 @@ class _SgRecoveryKeyScreenState extends ConsumerState<SgRecoveryKeyScreen> {
         });
         return;
       }
-      final words = await ref
-          .read(sgRecoveryKeyServiceProvider)
-          .generateWords();
+      final service = ref.read(sgRecoveryKeyServiceProvider);
+      final vault = ref.read(sgRecoveryKeyVaultProvider);
+      final saved = await vault?.loadPhrase();
+      List<String> words;
+      if (saved != null && saved.trim().isNotEmpty) {
+        words = saved
+            .trim()
+            .toLowerCase()
+            .split(RegExp(r'\s+'))
+            .where((word) => word.isNotEmpty)
+            .toList(growable: false);
+      } else {
+        words = await service.generateWords();
+        if (vault != null && words.isNotEmpty) {
+          await vault.savePhrase(words.join(' '), nowMs: _now());
+        }
+      }
       final recovery = await ref
           .read(sgAccountSecurityStoreProvider)
           .loadRecovery();

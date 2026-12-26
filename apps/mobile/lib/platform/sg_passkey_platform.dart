@@ -1,6 +1,6 @@
-// @summary Platform channel for passkeys, FIDO2 security keys and Recovery Kit QR scanning: Credential Manager prompts and Google Code Scanner on Android, faked only in tests.
-// SG:ACC-07 — passkey creation and cross-device assertion prompt with fallback.
-// SG:ACC-20 — hardware security keys over USB-C or NFC are created and tested through the same Credential Manager boundary.
+// @summary Platform channel for passkeys, FIDO2 security keys and Recovery Kit QR scanning: Credential Manager prompts use server-created WebAuthn options on Android, faked only in tests.
+// SG:ACC-07 — passkey creation and assertion prompts driven by gateway WebAuthn options.
+// SG:ACC-20 — hardware security keys over USB-C or NFC use the same Credential Manager boundary.
 // SG:ACC-13 — Recovery Kit QR scanning.
 import 'package:flutter/services.dart';
 
@@ -8,17 +8,17 @@ import 'package:flutter/services.dart';
 abstract interface class SgPasskeyPlatform {
   Future<bool> isAvailable();
 
-  /// Creates a passkey or a cross-platform security key and returns its id.
+  /// Creates a passkey or security key with [requestJson] creation options from
+  /// the gateway and returns the registration response JSON, or null on cancel.
   Future<String?> createCredential({
-    required String name,
+    required String requestJson,
     required bool securityKey,
-    required String userId,
   });
 
-  /// Prompts for an assertion. An empty [credentialId] picks any passkey and
-  /// allows the cross-device QR prompt. Returns null when the person cancels.
+  /// Prompts for an assertion with [requestJson] request options from the
+  /// gateway. Returns the assertion response JSON, or null on cancel.
   Future<String?> getAssertion({
-    required String credentialId,
+    required String requestJson,
     required bool securityKey,
   });
 
@@ -38,26 +38,24 @@ class MethodChannelSgPasskeyPlatform implements SgPasskeyPlatform {
 
   @override
   Future<String?> createCredential({
-    required String name,
+    required String requestJson,
     required bool securityKey,
-    required String userId,
   }) {
     return _channel.invokeMethod<String>('createPasskey', <String, Object>{
-      'name': name,
+      'requestJson': requestJson,
       'securityKey': securityKey,
-      'userId': userId,
     });
   }
 
   @override
   Future<String?> getAssertion({
-    required String credentialId,
+    required String requestJson,
     required bool securityKey,
   }) {
     return _channel.invokeMethod<String>(
       'getPasskeyAssertion',
       <String, Object>{
-        'credentialId': credentialId,
+        'requestJson': requestJson,
         'securityKey': securityKey,
       },
     );

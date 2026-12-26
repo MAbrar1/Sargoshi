@@ -1,6 +1,7 @@
-// @summary Recovery-key sign-in screen at /signin/recovery: identifier, phrase entry with word autocomplete and per-word checksum feedback, QR scan and real gateway sign-in.
+// @summary Recovery-key sign-in screen at /signin/recovery: identifier, phrase entry with word autocomplete and per-word checksum feedback, QR scan, real gateway sign-in and P06-S06 device linking with match code and approval polling.
 // SG:ACC-13 — sign in with the recovery key instead of a one-time code, including QR scan and typing with autocomplete and checksum feedback.
 // SG:STC-05 — the STC-05 Allow or Disallow setting blocks or allows recovery-key sign-in.
+// SG:ACC-12 — accepted registration token starts a device link request approved on a trusted device.
 import 'dart:async';
 
 import 'package:flutter/services.dart';
@@ -10,6 +11,8 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/theme/generated/sargoshi_tokens.g.dart';
 import '../../../core/theme/sg_theme.dart';
 import '../../../data/sg_account_security.dart';
+import '../../../data/sg_device_linking.dart';
+import '../../../data/sg_signup_models.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../../shared/sg_bidi_text.dart';
 import '../../../shared/sg_buttons.dart';
@@ -17,7 +20,9 @@ import '../../../shared/sg_chips.dart';
 import '../../../shared/sg_feedback.dart';
 import '../../../shared/sg_inputs.dart';
 import '../../profile/presentation/sg_profile_widgets.dart';
+import '../../signup/application/sg_signup_providers.dart';
 import '../application/sg_account_security_providers.dart';
+import 'device_link_panel.dart';
 
 class SgRecoverySignInScreen extends ConsumerStatefulWidget {
   const SgRecoverySignInScreen({super.key});
@@ -42,7 +47,11 @@ class _SgRecoverySignInScreenState
   bool _offline = false;
   bool _permission = false;
   bool _failed = false;
-  String? _token;
+  SgLinkSession? _linkSession;
+  SgLinkStatus? _linkStatus;
+  bool _linkBusy = false;
+  bool _linkFailed = false;
+  Timer? _linkTimer;
   int _checkSerial = 0;
 
   @override
@@ -53,6 +62,7 @@ class _SgRecoverySignInScreenState
 
   @override
   void dispose() {
+    _linkTimer?.cancel();
     _identifier.dispose();
     _phrase.dispose();
     super.dispose();
@@ -172,7 +182,7 @@ class _SgRecoverySignInScreenState
   }
 
   Future<void> _submit() async {
-    if (_busy) return;
+    if (_busy || _linkSession != null) return;
     final l10n = SgLocalizations.of(context);
     if (!_recovery.signInAllowed) {
       setState(() => _blocked = true);
@@ -201,6 +211,7 @@ class _SgRecoverySignInScreenState
       _offline = false;
       _permission = false;
       _failed = false;
+      _linkFailed = false;
       _feedback = null;
       _identifierError = null;
     });
@@ -210,10 +221,7 @@ class _SgRecoverySignInScreenState
           .read(sgRecoverySignInApiProvider)
           .signIn(identifier: identifier, verifier: verifier);
       if (!mounted) return;
-      setState(() {
-        _busy = false;
-        _token = token;
-      });
+      await _startLink(token);
     } on SgRecoveryAuthException catch (error) {
       if (!mounted) return;
       setState(() {
@@ -245,6 +253,110 @@ class _SgRecoverySignInScreenState
     }
   }
 
+  Future<void> _startLink(String token) async {
+    setState(() => _linkBusy = true);
+    try {
+      final session = await ref
+          .read(sgDeviceLinkServiceProvider)
+          .start(registrationToken: token, deviceName: 'Sargoshi Android');
+      if (!mounted) return;
+      setState(() {
+        _busy = false;
+        _linkBusy = false;
+        _linkFailed = false;
+        _linkSession = session;
+        _linkStatus = SgLinkStatus.pending;
+      });
+      _linkTimer?.cancel();
+      _linkTimer = Timer.periodic(
+        const Duration(seconds: 2),
+        (_) => unawaited(_pollLink()),
+      );
+      await _pollLink();
+    } on SgDeviceLinkException catch (error) {
+      if (!mounted) return;
+      setState(() {
+        _busy = false;
+        _linkBusy = false;
+        _linkFailed = true;
+        _offline = error.kind == SgDeviceLinkErrorKind.offline;
+      });
+    } on Object {
+      if (!mounted) return;
+      setState(() {
+        _busy = false;
+        _linkBusy = false;
+        _linkFailed = true;
+      });
+    }
+  }
+
+  Future<void> _pollLink() async {
+    final session = _linkSession;
+    if (session == null || _linkBusy) return;
+    if (_linkStatus != null && _linkStatus != SgLinkStatus.pending) return;
+    setState(() => _linkBusy = true);
+    try {
+      final outcome = await ref
+          .read(sgDeviceLinkServiceProvider)
+          .poll(session);
+      if (!mounted) return;
+      if (outcome.status == SgLinkStatus.approved) {
+        _linkTimer?.cancel();
+        final store = ref.read(sgSignupStoreProvider);
+        if (store != null &&
+            outcome.username != null &&
+            outcome.displayName != null &&
+            outcome.accountId != null &&
+            outcome.deviceId != null &&
+            outcome.accessToken != null &&
+            outcome.refreshToken != null) {
+          await store.saveAccount(
+            SgSignupAccount(
+              username: outcome.username!,
+              displayName: outcome.displayName!,
+              accountId: outcome.accountId!,
+              deviceId: outcome.deviceId!,
+              identitySecret: session.identitySecret,
+              prekeySecrets: session.prekeySecrets,
+              accessToken: outcome.accessToken!,
+              refreshToken: outcome.refreshToken!,
+            ),
+            nowMs: DateTime.now().millisecondsSinceEpoch,
+          );
+        }
+        if (!mounted) return;
+        setState(() {
+          _linkBusy = false;
+          _linkFailed = false;
+          _linkStatus = SgLinkStatus.approved;
+        });
+        return;
+      }
+      if (outcome.status == SgLinkStatus.denied) {
+        _linkTimer?.cancel();
+        setState(() {
+          _linkBusy = false;
+          _linkFailed = false;
+          _linkStatus = SgLinkStatus.denied;
+        });
+        return;
+      }
+      setState(() {
+        _linkBusy = false;
+        _linkFailed = false;
+        _linkStatus = SgLinkStatus.pending;
+      });
+    } on Object {
+      if (!mounted) return;
+      _linkTimer?.cancel();
+      setState(() {
+        _linkBusy = false;
+        _linkFailed = true;
+      });
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = SgLocalizations.of(context);
@@ -265,17 +377,58 @@ class _SgRecoverySignInScreenState
   Widget _buildReady(BuildContext context, SgLocalizations l10n) {
     final sg = SgTheme.of(context);
     final textTheme = Theme.of(context).textTheme;
-    if (_token != null) {
+    final session = _linkSession;
+    if (session != null) {
+      if (_linkStatus == SgLinkStatus.approved) {
+        return SgAlertCard(
+          key: const Key('sg-rsignin-success'),
+          level: SgAlertLevel.info,
+          title: l10n.linkApprovedTitle,
+          message: l10n.linkApprovedBody,
+          tall: true,
+        );
+      }
+      if (_linkStatus == SgLinkStatus.denied) {
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: <Widget>[
+            SgAlertCard(
+              key: const Key('sg-rsignin-denied'),
+              level: SgAlertLevel.warning,
+              title: l10n.linkDeniedTitle,
+              message: l10n.linkDeniedBody,
+              tall: true,
+            ),
+            SizedBox(height: SgTokens.space[3]),
+            SgTonalButton(
+              key: const Key('sg-rsignin-code-fallback'),
+              label: l10n.recoverySigninUseCode,
+              icon: 'chat-circle-dots',
+              onPressed: () => Navigator.of(context).pushNamed('/signup'),
+            ),
+          ],
+        );
+      }
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
-          SgAlertCard(
-            key: const Key('sg-rsignin-success'),
-            level: SgAlertLevel.info,
-            title: l10n.recoverySigninSuccessTitle,
-            message: l10n.recoverySigninSuccessBody,
-            tall: true,
+          SgDeviceLinkPanel(
+            matchCode: session.matchCode,
+            busy: _linkBusy,
+            onCheck: () => unawaited(_pollLink()),
+            onCodeFallback: () => Navigator.of(context).pushNamed('/signup'),
           ),
+          if (_linkFailed) ...<Widget>[
+            SizedBox(height: SgTokens.space[3]),
+            SgAlertCard(
+              key: const Key('sg-rsignin-link-error'),
+              level: SgAlertLevel.warning,
+              title: l10n.reglockErrorTitle,
+              message: l10n.linkUnavailable,
+              actionLabel: l10n.reglockRetry,
+              onAction: _linkBusy ? null : () => unawaited(_pollLink()),
+            ),
+          ],
         ],
       );
     }
@@ -399,6 +552,17 @@ class _SgRecoverySignInScreenState
             level: SgAlertLevel.critical,
             title: l10n.reglockErrorTitle,
             message: l10n.recoveryError,
+            actionLabel: l10n.reglockRetry,
+            onAction: _busy ? null : () => unawaited(_submit()),
+          ),
+        ],
+        if (_linkFailed) ...<Widget>[
+          SizedBox(height: SgTokens.space[3]),
+          SgAlertCard(
+            key: const Key('sg-rsignin-link-error'),
+            level: SgAlertLevel.critical,
+            title: l10n.reglockErrorTitle,
+            message: l10n.linkFailed,
             actionLabel: l10n.reglockRetry,
             onAction: _busy ? null : () => unawaited(_submit()),
           ),

@@ -53,7 +53,7 @@ void main() {
           home: SgPasskeyScreen(nowMs: () => 1700000000000),
           themeId: themeId,
           overrides: sgSecurityOverrides(
-            store: FakeAccountSecurityStore(
+            passkeyApi: FakePasskeyApi(
               records: const <SgPasskeyRecord>[
                 SgPasskeyRecord(
                   id: 'pk-1',

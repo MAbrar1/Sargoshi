@@ -1,22 +1,36 @@
-// @summary Test doubles and app builder for account security tests: deterministic recovery key service, account security store, recovery sign-in API and passkey platform.
-// SG:ACC-13 SG:ACC-20 SG:ACC-07 SG:STC-04 SG:STC-05 SG:STC-14 SG:SCR-008 SG:SCR-018
-import 'package:material_ui/material_ui.dart';
+// @summary Test doubles and app builder for account security tests: deterministic recovery key service, stable phrase vault, account security store, recovery sign-in API, server passkey API, passkey platform and device-link service.
+// SG:ACC-13 SG:ACC-20 SG:ACC-07 SG:ACC-12 SG:BKP-04 SG:STC-04 SG:STC-05 SG:STC-14 SG:SCR-008 SG:SCR-018
+import 'dart:convert';
+import 'dart:typed_data';
+
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:sargoshi/data/sg_account_security.dart';
+import 'package:sargoshi/data/sg_device_linking.dart';
 import 'package:sargoshi/data/sg_identity_store.dart';
 import 'package:sargoshi/features/profile/application/sg_profile_providers.dart';
 import 'package:sargoshi/features/security/application/sg_account_security_providers.dart';
+import 'package:sargoshi/features/signup/application/sg_signup_providers.dart';
 import 'package:sargoshi/platform/sg_passkey_platform.dart';
 
 import 'sg_app_lock_test_support.dart';
 import 'sg_profile_test_support.dart';
+import 'sg_signup_test_support.dart' show FakeSignupStore;
 
 /// Fixed 24-word recovery phrase used by widget tests.
 final List<String> testKitWords = <String>[
   for (var i = 0; i < 23; i++) 'abandon',
   'art',
 ];
+
+/// Valid WebAuthn registration response JSON returned by the fake platform.
+const String testRegistrationJson =
+    '{"id":"cred-1","rawId":"cred-1","type":"public-key","response":{"clientDataJSON":"e30","attestationObject":"e30"}}';
+
+/// Valid WebAuthn assertion response JSON returned by the fake platform.
+const String testAssertionJson =
+    '{"id":"cred-1","rawId":"cred-1","type":"public-key","response":{"clientDataJSON":"e30","authenticatorData":"e30","signature":"e30"}}';
 
 class FakeRecoveryKeyService extends SgRecoveryKeyService {
   static const List<String> known = <String>[
@@ -51,6 +65,7 @@ class FakeRecoveryKeyService extends SgRecoveryKeyService {
   List<String> generated = testKitWords;
   final List<String> verifierPhrases = <String>[];
   Object? generateError;
+  int generateCalls = 0;
 
   @override
   Future<List<String>> words() async => known;
@@ -64,6 +79,7 @@ class FakeRecoveryKeyService extends SgRecoveryKeyService {
 
   @override
   Future<List<String>> generateWords() async {
+    generateCalls++;
     final error = generateError;
     if (error != null) throw error;
     return generated;
@@ -104,6 +120,22 @@ class FakeRecoveryKeyService extends SgRecoveryKeyService {
   Future<String> verifierForPhrase(String phrase) async {
     verifierPhrases.add(phrase);
     return 'verifier-${phrase.length}';
+  }
+}
+
+class FakeRecoveryKeyVault implements SgRecoveryKeyVault {
+  FakeRecoveryKeyVault({this.phrase});
+
+  String? phrase;
+  int saves = 0;
+
+  @override
+  Future<String?> loadPhrase() async => phrase;
+
+  @override
+  Future<void> savePhrase(String phrase, {required int nowMs}) async {
+    saves++;
+    this.phrase = phrase;
   }
 }
 
@@ -193,16 +225,16 @@ class FakeRecoverySignInApi implements SgRecoverySignInApi {
 
 class FakePasskeyPlatform implements SgPasskeyPlatform {
   bool available = true;
-  String? createResult = 'pk-1';
+  String? createResult = testRegistrationJson;
   final List<String?> createQueue = <String?>[];
-  String? assertionResult = 'assertion-ok';
+  String? assertionResult = testAssertionJson;
   String? scanResult;
   Object? createError;
   Object? assertionError;
   Object? scanError;
-  final List<String> createdNames = <String>[];
+  final List<String> createdRequests = <String>[];
   final List<bool> createdSecurityKey = <bool>[];
-  final List<String> assertedIds = <String>[];
+  final List<String> assertedRequests = <String>[];
   final List<bool> assertedSecurityKey = <bool>[];
   int scans = 0;
 
@@ -211,11 +243,10 @@ class FakePasskeyPlatform implements SgPasskeyPlatform {
 
   @override
   Future<String?> createCredential({
-    required String name,
+    required String requestJson,
     required bool securityKey,
-    required String userId,
   }) async {
-    createdNames.add(name);
+    createdRequests.add(requestJson);
     createdSecurityKey.add(securityKey);
     final error = createError;
     if (error != null) throw error;
@@ -224,10 +255,10 @@ class FakePasskeyPlatform implements SgPasskeyPlatform {
 
   @override
   Future<String?> getAssertion({
-    required String credentialId,
+    required String requestJson,
     required bool securityKey,
   }) async {
-    assertedIds.add(credentialId);
+    assertedRequests.add(requestJson);
     assertedSecurityKey.add(securityKey);
     final error = assertionError;
     if (error != null) throw error;
@@ -243,11 +274,258 @@ class FakePasskeyPlatform implements SgPasskeyPlatform {
   }
 }
 
+class FakePasskeyApi implements SgPasskeyApi {
+  FakePasskeyApi({List<SgPasskeyRecord>? records})
+    : records = List<SgPasskeyRecord>.of(
+        records ?? const <SgPasskeyRecord>[],
+      );
+
+  final List<SgPasskeyRecord> records;
+  String signInToken = 'rt_passkey_token';
+  int registrationOptionsCalls = 0;
+  int testOptionsCalls = 0;
+  int signInOptionsCalls = 0;
+  final List<String> registeredNames = <String>[];
+  final List<String> registeredKinds = <String>[];
+  final List<String> registeredChallengeIds = <String>[];
+  final List<Map<String, Object?>> registeredCredentials =
+      <Map<String, Object?>>[];
+  final List<String> removedIds = <String>[];
+  final List<String?> signInUsernames = <String?>[];
+  Object? listError;
+  Object? registerError;
+  Object? removeError;
+  Object? testError;
+  Object? signInError;
+  String? _pendingName;
+  SgPasskeyKind _pendingKind = SgPasskeyKind.passkey;
+  int _challengeSerial = 0;
+
+  @override
+  Future<SgPasskeyOptions> registrationOptions({
+    required String accessToken,
+    required String name,
+    required SgPasskeyKind kind,
+  }) async {
+    registrationOptionsCalls++;
+    _pendingName = name;
+    _pendingKind = kind;
+    return SgPasskeyOptions(
+      challengeId: 'reg-challenge-${++_challengeSerial}',
+      options: <String, Object?>{
+        'challenge': 'server-challenge',
+        'rp': <String, Object?>{'id': 'sargoshi.app', 'name': 'Sargoshi'},
+      },
+    );
+  }
+
+  @override
+  Future<SgPasskeyRecord> register({
+    required String accessToken,
+    required String challengeId,
+    required Map<String, Object?> credential,
+  }) async {
+    registeredNames.add(_pendingName ?? '');
+    registeredKinds.add(_pendingKind.name);
+    registeredChallengeIds.add(challengeId);
+    registeredCredentials.add(credential);
+    final error = registerError;
+    if (error != null) throw error;
+    final record = SgPasskeyRecord(
+      id: 'pk-server-${records.length + 1}',
+      name: _pendingName ?? 'Key',
+      kind: _pendingKind,
+      createdAtMs: 1700000000000,
+    );
+    records.add(record);
+    return record;
+  }
+
+  @override
+  Future<List<SgPasskeyRecord>> list({required String accessToken}) async {
+    final error = listError;
+    if (error != null) throw error;
+    return List<SgPasskeyRecord>.of(records);
+  }
+
+  @override
+  Future<void> remove({
+    required String accessToken,
+    required String id,
+  }) async {
+    final error = removeError;
+    if (error != null) throw error;
+    removedIds.add(id);
+    records.removeWhere((record) => record.id == id);
+  }
+
+  @override
+  Future<SgPasskeyOptions> testOptions({
+    required String accessToken,
+    required String id,
+  }) async {
+    testOptionsCalls++;
+    return SgPasskeyOptions(
+      challengeId: 'test-challenge-${++_challengeSerial}',
+      options: <String, Object?>{
+        'challenge': 'server-test-challenge',
+        'rpId': 'sargoshi.app',
+        'allowCredentials': <Object?>[
+          <String, Object?>{'type': 'public-key', 'id': 'cred-1'},
+        ],
+      },
+    );
+  }
+
+  @override
+  Future<SgPasskeyRecord> testVerify({
+    required String accessToken,
+    required String id,
+    required String challengeId,
+    required Map<String, Object?> credential,
+  }) async {
+    final error = testError;
+    if (error != null) throw error;
+    final index = records.indexWhere((record) => record.id == id);
+    if (index < 0) {
+      throw const SgPasskeyApiException(SgPasskeyErrorKind.notFound);
+    }
+    final updated = records[index].copyWith(
+      testedAtMs: 1700000000500,
+      lastUsedAtMs: 1700000000500,
+    );
+    records[index] = updated;
+    return updated;
+  }
+
+  @override
+  Future<SgPasskeyOptions> signInOptions({
+    String? identifier,
+    String? username,
+  }) async {
+    signInOptionsCalls++;
+    signInUsernames.add(username);
+    return SgPasskeyOptions(
+      challengeId: 'signin-challenge-${++_challengeSerial}',
+      options: <String, Object?>{
+        'challenge': 'server-signin-challenge',
+        'rpId': 'sargoshi.app',
+        'allowCredentials': <Object?>[
+          <String, Object?>{'type': 'public-key', 'id': 'cred-1'},
+        ],
+      },
+    );
+  }
+
+  @override
+  Future<String> signInVerify({
+    required String challengeId,
+    required Map<String, Object?> credential,
+  }) async {
+    final error = signInError;
+    if (error != null) throw error;
+    return signInToken;
+  }
+
+  @override
+  void close() {}
+}
+
+class FakeDeviceLinkService implements SgDeviceLinkService {
+  SgLinkOutcome outcome = const SgLinkOutcome(
+    status: SgLinkStatus.approved,
+    accountId: 'acct-linked',
+    deviceId: 'dev-linked',
+    username: 'linked_user',
+    displayName: 'Linked User',
+    accessToken: 'at_linked',
+    refreshToken: 'rf_linked',
+  );
+  final List<SgLinkOutcome> pollQueue = <SgLinkOutcome>[];
+  List<SgPendingApproval> approvals = <SgPendingApproval>[];
+  final List<String> startedTokens = <String>[];
+  final List<String> decidedApprovalIds = <String>[];
+  final List<bool> decisions = <bool>[];
+  final List<String> decidedAccessTokens = <String>[];
+  int pollCount = 0;
+  Object? startError;
+  Object? pollError;
+  Object? decideError;
+
+  @override
+  Future<SgLinkSession> start({
+    required String registrationToken,
+    required String deviceName,
+  }) async {
+    startedTokens.add(registrationToken);
+    final error = startError;
+    if (error != null) throw error;
+    return SgLinkSession(
+      approvalId: 'approval-1',
+      pollToken: 'poll-token-1',
+      matchCode: '🍎🌙⭐🔥',
+      deviceName: deviceName,
+      identitySecret: Uint8List.fromList(<int>[1, 2, 3]),
+      prekeySecrets: Uint8List.fromList(<int>[4, 5, 6]),
+      expiresAtMs: 1700000000000,
+    );
+  }
+
+  @override
+  Future<SgLinkOutcome> poll(SgLinkSession session) async {
+    pollCount++;
+    final error = pollError;
+    if (error != null) throw error;
+    if (pollQueue.isNotEmpty) return pollQueue.removeAt(0);
+    return outcome;
+  }
+
+  @override
+  Future<SgLinkOutcome> fallback(
+    SgLinkSession session, {
+    required String freshRegistrationToken,
+  }) => poll(session);
+
+  @override
+  Future<List<SgPendingApproval>> pendingApprovals({
+    required String accessToken,
+  }) async => List<SgPendingApproval>.of(approvals);
+
+  @override
+  Future<void> decide({
+    required String accessToken,
+    required Uint8List identitySecret,
+    required String approvalId,
+    required bool approve,
+  }) async {
+    final error = decideError;
+    if (error != null) throw error;
+    decidedAccessTokens.add(accessToken);
+    decidedApprovalIds.add(approvalId);
+    decisions.add(approve);
+    approvals = approvals
+        .where((approval) => approval.approvalId != approvalId)
+        .toList(growable: false);
+  }
+}
+
+/// Re-encoded registration response for fake platform queues.
+String testPasskeyResponse(String id) => jsonEncode(<String, Object?>{
+  'id': id,
+  'rawId': id,
+  'type': 'public-key',
+  'response': <String, Object?>{'clientDataJSON': 'e30'},
+});
+
 List<Override> sgSecurityOverrides({
   FakeAccountSecurityStore? store,
   FakeRecoveryKeyService? service,
   FakeRecoverySignInApi? api,
   FakePasskeyPlatform? passkeyPlatform,
+  FakePasskeyApi? passkeyApi,
+  FakeDeviceLinkService? deviceLinkService,
+  FakeRecoveryKeyVault? vault,
+  FakeSignupStore? signupStore,
   FakeIdentityPlatform? identityPlatform,
   SgLocalIdentity? account,
   Future<SgLocalIdentity?> Function()? accountLoader,
@@ -266,6 +544,13 @@ List<Override> sgSecurityOverrides({
     sgPasskeyPlatformProvider.overrideWithValue(
       passkeyPlatform ?? FakePasskeyPlatform(),
     ),
+    sgPasskeyApiProvider.overrideWithValue(passkeyApi ?? FakePasskeyApi()),
+    sgDeviceLinkServiceProvider.overrideWithValue(
+      deviceLinkService ?? FakeDeviceLinkService(),
+    ),
+    if (vault != null) sgRecoveryKeyVaultProvider.overrideWithValue(vault),
+    if (signupStore != null)
+      sgSignupStoreProvider.overrideWithValue(signupStore),
     sgIdentityPlatformProvider.overrideWithValue(
       identityPlatform ?? FakeIdentityPlatform(),
     ),

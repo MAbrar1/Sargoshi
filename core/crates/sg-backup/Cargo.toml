@@ -1,0 +1,20 @@
+# @summary Package manifest for sg-backup: deterministic chunking, keyed deduplication, encrypted manifests and archive restore (SG:ENG-32).
+[package]
+name = "sg-backup"
+description = "Sargoshi backup engine: fixed-size chunks, keyed deduplication, encrypted manifests and restore."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+repository.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+sg-proto = { path = "../sg-proto", version = "0.1.0" }
+sg-crypto = { path = "../sg-crypto", version = "0.1.0" }
+zeroize = { version = "1.9.2", features = ["derive"] }
+
+[dev-dependencies]
+proptest = "1.12.0"

@@ -453,7 +453,8 @@ pub async fn poll_link_request(
     let row = sqlx::query(
         "SELECT l.account_id::text, l.device_id::text, l.status, l.match_code, \
                 EXTRACT(EPOCH FROM l.expires_at)::bigint AS expires_at, \
-                d.revoked_at IS NOT NULL AS revoked, a.deleted_at IS NOT NULL AS deleted \
+                d.revoked_at IS NOT NULL AS revoked, a.deleted_at IS NOT NULL AS deleted, \
+                a.username::text AS username, a.display_name AS display_name \
          FROM device_link_requests l \
          JOIN devices d ON d.id = l.device_id \
          JOIN accounts a ON a.id = l.account_id \
@@ -492,12 +493,16 @@ pub async fn poll_link_request(
             .bind(now as f64)
             .execute(&mut *tx)
             .await?;
+            let username: String = row.try_get("username")?;
+            let display_name: String = row.try_get("display_name")?;
             tx.commit().await?;
             Ok(Json(json!({
                 "approval_id": id,
                 "status": "approved",
                 "account_id": account_id,
                 "device_id": device_id,
+                "username": username,
+                "display_name": display_name,
                 "access_token": access_token.expose(),
                 "refresh_token": refresh_token.expose(),
                 "access_expires_in": ACCESS_TOKEN_TTL_SECS,

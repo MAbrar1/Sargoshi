@@ -125,7 +125,7 @@ async fn migration_case(admin_url: &str) -> Result<(), Box<dyn Error>> {
             sqlx::query_scalar("SELECT count(*)::bigint FROM _sqlx_migrations")
                 .fetch_one(store.pool())
                 .await?;
-        assert_eq!(applied_before, 9, "nine migration rows expected");
+        assert_eq!(applied_before, 10, "ten migration rows expected");
         let media_chunks: i64 = sqlx::query_scalar(
             "SELECT count(*)::bigint FROM information_schema.tables \
              WHERE table_schema = 'public' AND table_name = 'media_chunks'",
@@ -142,6 +142,8 @@ async fn migration_case(admin_url: &str) -> Result<(), Box<dyn Error>> {
         assert_eq!(cleanup_queue, 1, "media_delete_queue table must exist");
         for table in [
             "device_link_requests",
+            "passkey_credentials",
+            "passkey_challenges",
             "contact_links",
             "burner_usernames",
             "device_wipes",
@@ -175,6 +177,9 @@ async fn migration_case(admin_url: &str) -> Result<(), Box<dyn Error>> {
             ("accounts", "backup_tier"),
             ("accounts", "username_changed_at"),
             ("accounts", "recovery_key_hash"),
+            ("passkey_credentials", "credential_id"),
+            ("passkey_credentials", "passkey_json"),
+            ("passkey_challenges", "state_json"),
             ("device_wipes", "command_signature"),
             ("registration_tokens", "alert_email"),
         ] {

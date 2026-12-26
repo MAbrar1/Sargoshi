@@ -1553,4 +1553,83 @@ class SgLocalizationsUr extends SgLocalizations {
 
   @override
   String get passkeysWhatIsButton => 'یہ کیا ہے؟';
+
+  @override
+  String get linkWaitingTitle => 'منظوری کا انتظار';
+
+  @override
+  String linkWaitingBody(String code) {
+    return 'بھروسے والی ڈیوائس پر سارگوشی کھولیں، نیا ڈیوائس منظور کریں منتخب کریں اور دیکھیں کہ میچ کوڈ $code ہے۔';
+  }
+
+  @override
+  String get linkCheckAction => 'منظوری دیکھیں';
+
+  @override
+  String get linkApprovedTitle => 'ڈیوائس منظور ہو گیا';
+
+  @override
+  String get linkApprovedBody => 'یہ ڈیوائس آپ کے اکاؤنٹ سے منسلک ہو گیا ہے۔';
+
+  @override
+  String get linkDeniedTitle => 'درخواست مسترد ہو گئی';
+
+  @override
+  String get linkDeniedBody =>
+      'بھروسے والی ڈیوائس پر درخواست مسترد کر دی گئی۔ دوبارہ کوشش کریں یا ایک بار کا کوڈ استعمال کریں۔';
+
+  @override
+  String get linkExpiredTitle => 'درخواست کی مدت ختم';
+
+  @override
+  String get linkExpiredBody =>
+      'اس لنک درخواست کی مدت ختم ہو گئی۔ دوبارہ شروع کریں یا ایک بار کا کوڈ استعمال کریں۔';
+
+  @override
+  String get linkFailed => 'ڈیوائس لنکنگ شروع نہیں ہو سکی۔ دوبارہ کوشش کریں۔';
+
+  @override
+  String get linkUnavailable => 'منظوری چیک نہیں ہو سکی۔ دوبارہ کوشش کریں۔';
+
+  @override
+  String get linkCodeFallback => 'ایک بار کا کوڈ استعمال کریں';
+
+  @override
+  String get devicesTitle => 'ڈیوائسز';
+
+  @override
+  String get devicesApproveAction => 'نیا ڈیوائس منظور کریں';
+
+  @override
+  String get devicesEmpty => 'منظوری کا انتظار کرنے والا کوئی ڈیوائس نہیں ہے۔';
+
+  @override
+  String get devicesRefresh => 'تازہ کریں';
+
+  @override
+  String get devicesApprove => 'منظور کریں';
+
+  @override
+  String get devicesDeny => 'مسترد کریں';
+
+  @override
+  String get devicesApproved => 'ڈیوائس منظور ہو گیا۔';
+
+  @override
+  String get devicesDenied => 'ڈیوائس مسترد ہو گیا۔';
+
+  @override
+  String devicesMatchCode(String code) {
+    return 'میچ کوڈ: $code';
+  }
+
+  @override
+  String get devicesLoadError =>
+      'ڈیوائس درخواستیں لوڈ نہیں ہو سکیں۔ دوبارہ کوشش کریں۔';
+
+  @override
+  String get devicesActionError => 'فیصلہ بھیجا نہیں جا سکا۔ دوبارہ کوشش کریں۔';
+
+  @override
+  String get securityDevicesEntry => 'ڈیوائسز';
 }

@@ -32,6 +32,7 @@ tokio = { version = "=1.54.1", features = ["rt-multi-thread", "macros", "net", "
 tokio-rustls = "=0.26.6"
 tracing = "=0.1.44"
 tracing-subscriber = "=0.3.23"
+webauthn-rs = { version = "=0.6.3", features = ["danger-allow-state-serialisation"] }
 webpki-roots = "=1.0.12"
 zeroize = "=1.9.2"
 

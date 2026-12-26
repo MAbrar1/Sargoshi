@@ -102,6 +102,14 @@ impl IdentityKeys {
         self.signing.verifying_key()
     }
 
+    /// Signs caller-supplied bytes with the identity signing key.
+    ///
+    /// # Errors
+    /// Returns [`SgError::SigningFailed`] when signing fails.
+    pub fn sign_message(&self, message: &[u8]) -> SgResult<Ed25519Signature> {
+        self.signing.sign(message)
+    }
+
     /// Returns the X25519 public identity DH key.
     #[must_use]
     pub fn dh_public_key(&self) -> X25519PublicKey {

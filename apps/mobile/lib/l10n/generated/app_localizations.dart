@@ -2896,6 +2896,150 @@ abstract class SgLocalizations {
   /// In en, this message translates to:
   /// **'What is this?'**
   String get passkeysWhatIsButton;
+
+  /// No description provided for @linkWaitingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for approval'**
+  String get linkWaitingTitle;
+
+  /// No description provided for @linkWaitingBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Sargoshi on a trusted device, choose Approve a new device, and check that the match code is {code}.'**
+  String linkWaitingBody(String code);
+
+  /// No description provided for @linkCheckAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Check approval'**
+  String get linkCheckAction;
+
+  /// No description provided for @linkApprovedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Device approved'**
+  String get linkApprovedTitle;
+
+  /// No description provided for @linkApprovedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This device is linked to your account.'**
+  String get linkApprovedBody;
+
+  /// No description provided for @linkDeniedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Request denied'**
+  String get linkDeniedTitle;
+
+  /// No description provided for @linkDeniedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The request was denied on the trusted device. Try again or use a one-time code.'**
+  String get linkDeniedBody;
+
+  /// No description provided for @linkExpiredTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Request expired'**
+  String get linkExpiredTitle;
+
+  /// No description provided for @linkExpiredBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This link request expired. Start again or use a one-time code.'**
+  String get linkExpiredBody;
+
+  /// No description provided for @linkFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not start device linking. Try again.'**
+  String get linkFailed;
+
+  /// No description provided for @linkUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not check the approval. Try again.'**
+  String get linkUnavailable;
+
+  /// No description provided for @linkCodeFallback.
+  ///
+  /// In en, this message translates to:
+  /// **'Use a one-time code'**
+  String get linkCodeFallback;
+
+  /// No description provided for @devicesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Devices'**
+  String get devicesTitle;
+
+  /// No description provided for @devicesApproveAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Approve a new device'**
+  String get devicesApproveAction;
+
+  /// No description provided for @devicesEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No devices are waiting for approval.'**
+  String get devicesEmpty;
+
+  /// No description provided for @devicesRefresh.
+  ///
+  /// In en, this message translates to:
+  /// **'Refresh'**
+  String get devicesRefresh;
+
+  /// No description provided for @devicesApprove.
+  ///
+  /// In en, this message translates to:
+  /// **'Approve'**
+  String get devicesApprove;
+
+  /// No description provided for @devicesDeny.
+  ///
+  /// In en, this message translates to:
+  /// **'Deny'**
+  String get devicesDeny;
+
+  /// No description provided for @devicesApproved.
+  ///
+  /// In en, this message translates to:
+  /// **'Device approved.'**
+  String get devicesApproved;
+
+  /// No description provided for @devicesDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'Device denied.'**
+  String get devicesDenied;
+
+  /// No description provided for @devicesMatchCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Match code: {code}'**
+  String devicesMatchCode(String code);
+
+  /// No description provided for @devicesLoadError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load device requests. Try again.'**
+  String get devicesLoadError;
+
+  /// No description provided for @devicesActionError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not send the decision. Try again.'**
+  String get devicesActionError;
+
+  /// No description provided for @securityDevicesEntry.
+  ///
+  /// In en, this message translates to:
+  /// **'Devices'**
+  String get securityDevicesEntry;
 }
 
 class _SgLocalizationsDelegate extends LocalizationsDelegate<SgLocalizations> {

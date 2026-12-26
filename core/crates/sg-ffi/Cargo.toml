@@ -17,5 +17,6 @@ workspace = true
 [dependencies]
 getrandom = "=0.4.3"
 sg-crypto = { path = "../sg-crypto", version = "0.1.0" }
+sg-backup = { path = "../sg-backup", version = "0.1.0" }
 sg-proto = { path = "../sg-proto", version = "0.1.0" }
 zeroize = "1.9.2"

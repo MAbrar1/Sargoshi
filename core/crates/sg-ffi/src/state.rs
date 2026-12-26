@@ -439,6 +439,36 @@ fn chunk_nonce(nonce: &[u8]) -> SgResult<[u8; NONCE_LEN]> {
     nonce.try_into().map_err(|_| SgError::InvalidNonceLength)
 }
 
+/// Signs arbitrary bytes with the device identity Ed25519 signing key.
+///
+/// # Errors
+/// Returns an invalid blob, length or signing error.
+pub fn sign_message(identity_secret: &[u8], message: &[u8]) -> SgResult<Vec<u8>> {
+    let identity = decode_identity_secret(identity_secret)?;
+    let signature = identity.sign_message(message)?;
+    Ok(signature.as_bytes().to_vec())
+}
+
+/// Creates an encrypted backup archive under a 32-byte backup key and monotonic
+/// snapshot counter.
+///
+/// # Errors
+/// Returns key, counter or archive errors.
+pub fn backup_archive_create(key: &[u8], counter: u64, payload: &[u8]) -> SgResult<Vec<u8>> {
+    let key = chunk_key(key)?;
+    sg_backup::create_archive(&key, payload, counter)
+}
+
+/// Restores an encrypted backup archive under a 32-byte backup key.
+///
+/// # Errors
+/// Returns key, decryption or archive errors.
+pub fn backup_archive_restore(key: &[u8], archive: &[u8]) -> SgResult<SecretBytes> {
+    let key = chunk_key(key)?;
+    let payload = Zeroizing::new(sg_backup::restore_archive(&key, archive)?);
+    Ok(payload)
+}
+
 /// Encrypts one backup chunk with ChaCha20-Poly1305 under a 32-byte key and
 /// 12-byte nonce with caller-supplied associated data.
 ///
@@ -480,4 +510,50 @@ pub fn vault_key_derive(pin: &[u8], blob: &[u8]) -> SgResult<SecretBytes> {
     let blob = VaultKdfBlob::decode(blob)?;
     let key = vault_pin_key(pin, &blob)?;
     Ok(Zeroizing::new(key.expose_secret().to_vec()))
+}
+
+#[cfg(test)]
+mod tests {
+    use sg_crypto::asymmetric::Ed25519Signature;
+    use sg_crypto::identity::IdentityKeys;
+
+    use super::{backup_archive_create, backup_archive_restore, create_identity, sign_message};
+
+    #[test]
+    fn sign_message_matches_identity_signing_key() -> Result<(), String> {
+        let (secret, _public) = create_identity().map_err(|error| format!("{error:?}"))?;
+        let Some(seed_slice) = secret.get(5..37) else {
+            return Err("identity secret is too short".to_owned());
+        };
+        let seed: [u8; 32] = seed_slice
+            .try_into()
+            .map_err(|_| "identity seed length".to_owned())?;
+        let identity = IdentityKeys::from_seed(seed).map_err(|error| format!("{error:?}"))?;
+        let message = b"Sargoshi/DeviceApproval/v1approval-1:approve";
+        let signature = sign_message(&secret, message).map_err(|error| format!("{error:?}"))?;
+        let parsed =
+            Ed25519Signature::from_slice(&signature).map_err(|error| format!("{error:?}"))?;
+        identity
+            .signing_public_key()
+            .verify_strict(message, &parsed)
+            .map_err(|error| format!("{error:?}"))?;
+        Ok(())
+    }
+
+    #[test]
+    fn backup_archive_roundtrip_rejects_wrong_key() -> Result<(), String> {
+        let key = [7_u8; 32];
+        let payload = vec![1_u8, 2, 3, 4];
+        let archive =
+            backup_archive_create(&key, 3, &payload).map_err(|error| format!("{error:?}"))?;
+        let restored =
+            backup_archive_restore(&key, &archive).map_err(|error| format!("{error:?}"))?;
+        if restored.as_slice() != payload.as_slice() {
+            return Err("restored payload differs".to_owned());
+        }
+        if backup_archive_restore(&[8_u8; 32], &archive).is_ok() {
+            return Err("wrong key was accepted".to_owned());
+        }
+        Ok(())
+    }
 }

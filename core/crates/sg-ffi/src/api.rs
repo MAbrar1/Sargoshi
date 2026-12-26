@@ -510,3 +510,94 @@ pub unsafe extern "C" fn sg_vault_key_derive(
         Ok(())
     })
 }
+
+/// Signs arbitrary bytes with the device identity Ed25519 signing key.
+///
+/// # Safety
+/// Inputs must be readable for this call. Output pointers must be valid writable
+/// pointers. Returned buffers must be freed with [`sg_free`].
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn sg_sign_message(
+    identity_secret: *const u8,
+    identity_secret_len: u64,
+    message: *const u8,
+    message_len: u64,
+    out_signature: *mut *mut u8,
+    out_signature_len: *mut u64,
+) -> u32 {
+    // SAFETY: output pointers are validated before any write.
+    let ready = unsafe { prepare_out(out_signature, out_signature_len) };
+    if let Err(error) = ready {
+        return error.code();
+    }
+    panic_safe(|| {
+        // SAFETY: the caller passes readable input buffers for this call.
+        let identity_secret = unsafe { read_input(identity_secret, identity_secret_len) }?;
+        let message = unsafe { read_input(message, message_len) }?;
+        let signature = state::sign_message(identity_secret, message)?;
+        // SAFETY: the output was prepared and is non-null.
+        unsafe { write_out(out_signature, out_signature_len, &signature) };
+        Ok(())
+    })
+}
+
+/// Creates an encrypted backup archive from plaintext under the backup key.
+///
+/// # Safety
+/// Inputs must be readable for this call. Output pointers must be valid writable
+/// pointers. Returned buffers must be freed with [`sg_free`].
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn sg_backup_archive_create(
+    key: *const u8,
+    key_len: u64,
+    counter: u64,
+    payload: *const u8,
+    payload_len: u64,
+    out_archive: *mut *mut u8,
+    out_archive_len: *mut u64,
+) -> u32 {
+    // SAFETY: output pointers are validated before any write.
+    let ready = unsafe { prepare_out(out_archive, out_archive_len) };
+    if let Err(error) = ready {
+        return error.code();
+    }
+    panic_safe(|| {
+        // SAFETY: the caller passes readable input buffers for this call.
+        let key = unsafe { read_input(key, key_len) }?;
+        let payload = unsafe { read_input(payload, payload_len) }?;
+        let archive = state::backup_archive_create(key, counter, payload)?;
+        // SAFETY: the output was prepared and is non-null.
+        unsafe { write_out(out_archive, out_archive_len, &archive) };
+        Ok(())
+    })
+}
+
+/// Restores an encrypted backup archive under the backup key.
+///
+/// # Safety
+/// Inputs must be readable for this call. Output pointers must be valid writable
+/// pointers. Returned buffers must be freed with [`sg_free`].
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn sg_backup_archive_restore(
+    key: *const u8,
+    key_len: u64,
+    archive: *const u8,
+    archive_len: u64,
+    out_payload: *mut *mut u8,
+    out_payload_len: *mut u64,
+) -> u32 {
+    // SAFETY: output pointers are validated before any write.
+    let ready = unsafe { prepare_out(out_payload, out_payload_len) };
+    if let Err(error) = ready {
+        return error.code();
+    }
+    panic_safe(|| {
+        // SAFETY: the caller passes readable input buffers for this call.
+        let key = unsafe { read_input(key, key_len) }?;
+        let archive = unsafe { read_input(archive, archive_len) }?;
+        let payload = state::backup_archive_restore(key, archive)?;
+        // SAFETY: the output was prepared and is non-null.
+        unsafe { write_out(out_payload, out_payload_len, &payload) };
+        Ok(())
+    })
+}

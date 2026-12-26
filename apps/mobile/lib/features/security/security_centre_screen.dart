@@ -6,6 +6,7 @@
 // SG:SCR-017 — entry opens the registration lock PIN screen at /security/reglock.
 // SG:SCR-008 — entry opens the recovery key screen at /you/recovery.
 // SG:SCR-018 — entry opens passkeys and security keys at /security/passkeys.
+// SG:ACC-12 — entry opens trusted-device approvals at /you/devices.
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -132,6 +133,12 @@ class _SgSecurityCentreScreenState
                     icon: 'key',
                     onPressed: () =>
                         Navigator.of(context).pushNamed('/security/passkeys'),
+                  ),
+                  SgTonalButton(
+                    key: const Key('sg-security-devices-entry'),
+                    label: l10n.securityDevicesEntry,
+                    icon: 'hard-drives',
+                    onPressed: () => Navigator.of(context).pushNamed('/you/devices'),
                   ),
                   SgTonalButton(
                     key: const Key('sg-security-recovery-entry'),

@@ -1,4 +1,4 @@
-// @summary Encrypted Drift database for local chats, messages, atomic outbox entries, security alerts, check state, composer journal, local account and age profile (schema v4).
+// @summary Encrypted Drift database for local chats, messages, atomic outbox entries, security alerts, check state, composer journal, local account, age profile, profile, status and stable recovery phrase (schema v6).
 // SG:ENG-27 — SQLCipher key setup, WAL, forward-only migrations and integrity queries live in this database layer.
 // SG:PRF-05 — outgoing messages and outbox rows are written in one transaction; acknowledgements remove both atomically.
 // SG:PRF-06 — composer draft rows persist unsent text, reply target and attachment ids in the encrypted store.
@@ -62,6 +62,7 @@ QueryExecutor sgOpenEncryptedExecutor(File file, SgDatabaseKey key) {
     AgeProfiles,
     Profiles,
     Statuses,
+    RecoveryKeys,
   ],
 )
 class SgDatabase extends _$SgDatabase {
@@ -94,6 +95,11 @@ class SgDatabase extends _$SgDatabase {
       }
       if (from < 5) {
         for (final statement in sgMigrationV4ToV5Statements) {
+          await customStatement(statement);
+        }
+      }
+      if (from < 6) {
+        for (final statement in sgMigrationV5ToV6Statements) {
           await customStatement(statement);
         }
       }
@@ -340,6 +346,30 @@ class SgDatabase extends _$SgDatabase {
         createdAtMs: nowMs,
       ),
     );
+  }
+
+  /// Writes or replaces the single stable recovery phrase row.
+  /// SG:BKP-04 SG:ENG-32
+  Future<void> saveRecoveryPhrase({
+    required String phrase,
+    required int nowMs,
+  }) async {
+    await into(recoveryKeys).insertOnConflictUpdate(
+      RecoveryKeysCompanion.insert(
+        id: const Value(1),
+        phrase: phrase,
+        createdAtMs: nowMs,
+      ),
+    );
+  }
+
+  /// Reads the stored recovery phrase, or null before first generation.
+  /// SG:BKP-04
+  Future<String?> recoveryPhrase() async {
+    final row = await (select(
+      recoveryKeys,
+    )..where((t) => t.id.equals(1))).getSingleOrNull();
+    return row?.phrase;
   }
 
   /// Reads the local account row, or null before sign-up.

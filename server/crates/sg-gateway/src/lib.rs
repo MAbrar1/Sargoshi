@@ -18,6 +18,7 @@ pub mod lifecycle;
 pub mod logging;
 pub mod media;
 pub mod otp;
+pub mod passkeys;
 pub mod push;
 pub mod relay;
 pub mod safety;
@@ -231,6 +232,8 @@ pub fn build_router(state: GatewayState) -> Router {
         .route("/v1/auth/otp", post(accounts::send_otp))
         .route("/v1/auth/verify", post(accounts::verify_otp))
         .route("/v1/auth/recovery", post(accounts::recovery_sign_in))
+        .route("/v1/auth/passkey/options", post(passkeys::sign_in_options))
+        .route("/v1/auth/passkey/verify", post(passkeys::sign_in_verify))
         .route("/v1/auth/refresh", post(accounts::refresh_token))
         .layer(DefaultBodyLimit::max(hardening.auth_body_limit()));
     let account_routes = Router::new()
@@ -318,6 +321,28 @@ pub fn build_router(state: GatewayState) -> Router {
                 .delete(safety::delete_backup_blob),
         )
         .layer(DefaultBodyLimit::max(hardening.relay_body_limit()));
+    let passkey_routes = Router::new()
+        .route(
+            "/v1/accounts/passkeys/options",
+            post(passkeys::registration_options),
+        )
+        .route(
+            "/v1/accounts/passkeys",
+            get(passkeys::list_passkeys).post(passkeys::register_passkey),
+        )
+        .route(
+            "/v1/accounts/passkeys/{id}",
+            delete(passkeys::remove_passkey),
+        )
+        .route(
+            "/v1/accounts/passkeys/{id}/test/options",
+            post(passkeys::test_options),
+        )
+        .route(
+            "/v1/accounts/passkeys/{id}/test",
+            post(passkeys::test_verify),
+        )
+        .layer(DefaultBodyLimit::max(hardening.account_body_limit()));
     let lifecycle_bundle_routes = Router::new()
         .route(
             "/v1/devices/link-requests",
@@ -387,6 +412,7 @@ pub fn build_router(state: GatewayState) -> Router {
         .merge(safety_routes)
         .merge(backup_list_routes)
         .merge(backup_blob_routes)
+        .merge(passkey_routes)
         .merge(lifecycle_bundle_routes)
         .merge(lifecycle_routes)
         .layer(middleware::from_fn_with_state(

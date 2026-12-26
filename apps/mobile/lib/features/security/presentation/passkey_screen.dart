@@ -1,10 +1,12 @@
-// @summary Passkeys and security keys screen SCR-018 at /security/passkeys: list, name, add, test, sign in and remove passkeys and FIDO2 keys with always-visible recovery and code fallback.
+// @summary Passkeys and security keys screen SCR-018 at /security/passkeys: server-verified list, name, add, test, sign in and remove passkeys and FIDO2 keys with always-visible recovery and code fallback.
 // SG:SCR-018 — passkeys and security keys screen at /security/passkeys.
-// SG:ACC-07 — passkey creation with a clear what-is-this sheet, cross-device prompt and fallback.
+// SG:ACC-07 — passkey creation with a clear what-is-this sheet and server-verified assertion sign-in.
 // SG:ACC-20 — several hardware security keys named, tested and listed with last use; recovery path always explained.
 // SG:STC-04 — Passkey Add and remove (default None, scope G).
 // SG:STC-14 — Several passkeys and security keys Add and remove (default None, scope G).
+// SG:ACC-12 — passkey sign-in registration token starts a device link request.
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -13,7 +15,9 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/theme/generated/sargoshi_tokens.g.dart';
 import '../../../core/theme/sg_theme.dart';
 import '../../../data/sg_account_security.dart';
+import '../../../data/sg_device_linking.dart';
 import '../../../data/sg_identity_store.dart';
+import '../../../data/sg_signup_models.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../../shared/sg_bidi_text.dart';
 import '../../../shared/sg_buttons.dart';
@@ -22,7 +26,9 @@ import '../../../shared/sg_feedback.dart';
 import '../../../shared/sg_inputs.dart';
 import '../../profile/application/sg_profile_providers.dart';
 import '../../profile/presentation/sg_profile_widgets.dart';
+import '../../signup/application/sg_signup_providers.dart';
 import '../application/sg_account_security_providers.dart';
+import 'device_link_panel.dart';
 
 class SgPasskeyScreen extends ConsumerStatefulWidget {
   const SgPasskeyScreen({super.key, this.nowMs});
@@ -46,6 +52,11 @@ class _SgPasskeyScreenState extends ConsumerState<SgPasskeyScreen> {
   bool _unavailable = false;
   bool _failed = false;
   String? _notice;
+  SgLinkSession? _linkSession;
+  SgLinkStatus? _linkStatus;
+  bool _linkBusy = false;
+  bool _linkFailed = false;
+  Timer? _linkTimer;
 
   @override
   void initState() {
@@ -55,6 +66,7 @@ class _SgPasskeyScreenState extends ConsumerState<SgPasskeyScreen> {
 
   @override
   void dispose() {
+    _linkTimer?.cancel();
     _name.dispose();
     super.dispose();
   }
@@ -81,8 +93,8 @@ class _SgPasskeyScreenState extends ConsumerState<SgPasskeyScreen> {
         });
         return;
       }
-      final store = ref.read(sgAccountSecurityStoreProvider);
-      final records = await store.loadPasskeys();
+      final api = ref.read(sgPasskeyApiProvider);
+      final records = await api.list(accessToken: account.accessToken);
       final available = await ref.read(sgPasskeyPlatformProvider).isAvailable();
       if (!mounted) return;
       setState(() {
@@ -94,6 +106,20 @@ class _SgPasskeyScreenState extends ConsumerState<SgPasskeyScreen> {
     } on Object catch (error) {
       if (!mounted) return;
       setState(() => _status = sgProfileStatusForError(error));
+    }
+  }
+
+  Future<void> _refreshRecords() async {
+    final account = _account;
+    if (account == null) return;
+    try {
+      final records = await ref
+          .read(sgPasskeyApiProvider)
+          .list(accessToken: account.accessToken);
+      if (!mounted) return;
+      setState(() => _records = records);
+    } on Object {
+      // The next visit reloads the server list.
     }
   }
 
@@ -111,10 +137,31 @@ class _SgPasskeyScreenState extends ConsumerState<SgPasskeyScreen> {
     return confirmed;
   }
 
-  Future<void> _saveRecords(List<SgPasskeyRecord> next) async {
-    await ref.read(sgAccountSecurityStoreProvider).savePasskeys(next);
+  void _handleError(Object error) {
     if (!mounted) return;
-    setState(() => _records = next);
+    setState(() {
+      _busy = false;
+      if (error is PlatformException) {
+        if (error.code.contains('permission')) {
+          _permission = true;
+        } else if (error.code.contains('unavailable') ||
+            error.code.contains('not_configured')) {
+          _unavailable = true;
+        } else {
+          _failed = true;
+        }
+      } else {
+        _failed = true;
+      }
+    });
+  }
+
+  Map<String, Object?> _decodeCredential(String raw) {
+    final decoded = jsonDecode(raw);
+    if (decoded is! Map) {
+      throw const SgPasskeyApiException(SgPasskeyErrorKind.invalidResponse);
+    }
+    return decoded.cast<String, Object?>();
   }
 
   Future<void> _add() async {
@@ -125,6 +172,8 @@ class _SgPasskeyScreenState extends ConsumerState<SgPasskeyScreen> {
       setState(() => _formError = true);
       return;
     }
+    final account = _account;
+    if (account == null) return;
     setState(() {
       _formError = false;
       _permission = false;
@@ -136,56 +185,45 @@ class _SgPasskeyScreenState extends ConsumerState<SgPasskeyScreen> {
     if (!confirmed || !mounted) return;
     setState(() => _busy = true);
     try {
-      final id = await ref
+      final api = ref.read(sgPasskeyApiProvider);
+      final options = await api.registrationOptions(
+        accessToken: account.accessToken,
+        name: name,
+        kind: _kind,
+      );
+      final response = await ref
           .read(sgPasskeyPlatformProvider)
           .createCredential(
-            name: name,
+            requestJson: jsonEncode(options.options),
             securityKey: _kind == SgPasskeyKind.securityKey,
-            userId: _account?.accountId ?? 'local',
           );
       if (!mounted) return;
-      if (id == null || id.isEmpty) {
+      if (response == null || response.isEmpty) {
         setState(() => _busy = false);
         return;
       }
-      final record = SgPasskeyRecord(
-        id: id,
-        name: name,
-        kind: _kind,
-        createdAtMs: _now(),
+      final record = await api.register(
+        accessToken: account.accessToken,
+        challengeId: options.challengeId,
+        credential: _decodeCredential(response),
       );
-      await _saveRecords(<SgPasskeyRecord>[..._records, record]);
       if (!mounted) return;
       setState(() {
         _busy = false;
+        _records = <SgPasskeyRecord>[..._records, record];
         _name.clear();
         _notice = l10n.passkeysAdded;
       });
-    } on PlatformException catch (error) {
-      if (!mounted) return;
-      setState(() {
-        _busy = false;
-        if (error.code.contains('permission')) {
-          _permission = true;
-        } else if (error.code.contains('unavailable') ||
-            error.code.contains('not_configured')) {
-          _unavailable = true;
-        } else {
-          _failed = true;
-        }
-      });
-    } on Object {
-      if (!mounted) return;
-      setState(() {
-        _busy = false;
-        _failed = true;
-      });
+    } on Object catch (error) {
+      _handleError(error);
     }
   }
 
   Future<void> _test(SgPasskeyRecord record) async {
     if (_busy) return;
     final l10n = SgLocalizations.of(context);
+    final account = _account;
+    if (account == null) return;
     setState(() {
       _busy = true;
       _notice = null;
@@ -193,10 +231,15 @@ class _SgPasskeyScreenState extends ConsumerState<SgPasskeyScreen> {
       _failed = false;
     });
     try {
+      final api = ref.read(sgPasskeyApiProvider);
+      final options = await api.testOptions(
+        accessToken: account.accessToken,
+        id: record.id,
+      );
       final assertion = await ref
           .read(sgPasskeyPlatformProvider)
           .getAssertion(
-            credentialId: record.id,
+            requestJson: jsonEncode(options.options),
             securityKey: record.kind == SgPasskeyKind.securityKey,
           );
       if (!mounted) return;
@@ -204,86 +247,159 @@ class _SgPasskeyScreenState extends ConsumerState<SgPasskeyScreen> {
         setState(() => _busy = false);
         return;
       }
-      final next = _records
-          .map(
-            (item) => item.id == record.id
-                ? item.copyWith(testedAtMs: _now(), lastUsedAtMs: _now())
-                : item,
-          )
-          .toList(growable: false);
-      await _saveRecords(next);
+      final updated = await api.testVerify(
+        accessToken: account.accessToken,
+        id: record.id,
+        challengeId: options.challengeId,
+        credential: _decodeCredential(assertion),
+      );
       if (!mounted) return;
       setState(() {
         _busy = false;
+        _records = _records
+            .map((item) => item.id == record.id ? updated : item)
+            .toList(growable: false);
         _notice = l10n.passkeysTested;
       });
-    } on PlatformException catch (error) {
-      if (!mounted) return;
-      setState(() {
-        _busy = false;
-        _permission = error.code.contains('permission');
-        _failed = !_permission;
-      });
-    } on Object {
-      if (!mounted) return;
-      setState(() {
-        _busy = false;
-        _failed = true;
-      });
+    } on Object catch (error) {
+      _handleError(error);
     }
   }
 
   Future<void> _signIn() async {
-    if (_busy) return;
-    final l10n = SgLocalizations.of(context);
+    if (_busy || _linkSession != null) return;
+    final account = _account;
+    if (account == null) return;
     setState(() {
       _busy = true;
       _notice = null;
       _permission = false;
       _failed = false;
+      _linkFailed = false;
     });
     try {
+      final api = ref.read(sgPasskeyApiProvider);
+      final options = await api.signInOptions(username: account.username);
       final assertion = await ref
           .read(sgPasskeyPlatformProvider)
-          .getAssertion(credentialId: '', securityKey: false);
+          .getAssertion(
+            requestJson: jsonEncode(options.options),
+            securityKey: false,
+          );
       if (!mounted) return;
       if (assertion == null || assertion.isEmpty) {
         setState(() => _busy = false);
         return;
       }
-      final passkeyIds = _records
-          .where((item) => item.kind == SgPasskeyKind.passkey)
-          .map((item) => item.id)
-          .toList(growable: false);
-      if (passkeyIds.isNotEmpty) {
-        final firstId = passkeyIds.first;
-        await _saveRecords(
-          _records
-              .map(
-                (item) => item.id == firstId
-                    ? item.copyWith(lastUsedAtMs: _now())
-                    : item,
-              )
-              .toList(growable: false),
-        );
-      }
+      final token = await api.signInVerify(
+        challengeId: options.challengeId,
+        credential: _decodeCredential(assertion),
+      );
+      if (!mounted) return;
+      await _startLink(token);
+    } on Object catch (error) {
+      _handleError(error);
+    }
+  }
+
+  Future<void> _startLink(String token) async {
+    setState(() => _linkBusy = true);
+    try {
+      final session = await ref
+          .read(sgDeviceLinkServiceProvider)
+          .start(registrationToken: token, deviceName: 'Sargoshi Android');
       if (!mounted) return;
       setState(() {
         _busy = false;
-        _notice = l10n.passkeysSignInAccepted;
+        _linkBusy = false;
+        _linkFailed = false;
+        _linkSession = session;
+        _linkStatus = SgLinkStatus.pending;
       });
-    } on PlatformException catch (error) {
-      if (!mounted) return;
-      setState(() {
-        _busy = false;
-        _permission = error.code.contains('permission');
-        _failed = !_permission;
-      });
+      _linkTimer?.cancel();
+      _linkTimer = Timer.periodic(
+        const Duration(seconds: 2),
+        (_) => unawaited(_pollLink()),
+      );
+      await _pollLink();
     } on Object {
       if (!mounted) return;
       setState(() {
         _busy = false;
-        _failed = true;
+        _linkBusy = false;
+        _linkFailed = true;
+      });
+    }
+  }
+
+  Future<void> _pollLink() async {
+    final session = _linkSession;
+    if (session == null || _linkBusy) return;
+    if (_linkStatus != null && _linkStatus != SgLinkStatus.pending) return;
+    setState(() => _linkBusy = true);
+    try {
+      final outcome = await ref
+          .read(sgDeviceLinkServiceProvider)
+          .poll(session);
+      if (!mounted) return;
+      if (outcome.status == SgLinkStatus.approved) {
+        _linkTimer?.cancel();
+        final store = ref.read(sgSignupStoreProvider);
+        if (store != null && await store.loadAccount() == null) {
+          if (outcome.username != null &&
+              outcome.displayName != null &&
+              outcome.accountId != null &&
+              outcome.deviceId != null &&
+              outcome.accessToken != null &&
+              outcome.refreshToken != null) {
+            await store.saveAccount(
+              SgSignupAccount(
+                username: outcome.username!,
+                displayName: outcome.displayName!,
+                accountId: outcome.accountId!,
+                deviceId: outcome.deviceId!,
+                identitySecret: session.identitySecret,
+                prekeySecrets: session.prekeySecrets,
+                accessToken: outcome.accessToken!,
+                refreshToken: outcome.refreshToken!,
+              ),
+              nowMs: _now(),
+            );
+          }
+        }
+        if (!mounted) return;
+        setState(() {
+          _linkBusy = false;
+          _linkFailed = false;
+          _linkSession = null;
+          _linkStatus = SgLinkStatus.approved;
+          _notice = SgLocalizations.of(context).passkeysSignInAccepted;
+        });
+        unawaited(_refreshRecords());
+        return;
+      }
+      if (outcome.status == SgLinkStatus.denied) {
+        _linkTimer?.cancel();
+        setState(() {
+          _linkBusy = false;
+          _linkFailed = false;
+          _linkSession = null;
+          _linkStatus = SgLinkStatus.denied;
+          _notice = SgLocalizations.of(context).linkDeniedBody;
+        });
+        return;
+      }
+      setState(() {
+        _linkBusy = false;
+        _linkFailed = false;
+        _linkStatus = SgLinkStatus.pending;
+      });
+    } on Object {
+      if (!mounted) return;
+      _linkTimer?.cancel();
+      setState(() {
+        _linkBusy = false;
+        _linkFailed = true;
       });
     }
   }
@@ -291,6 +407,8 @@ class _SgPasskeyScreenState extends ConsumerState<SgPasskeyScreen> {
   Future<void> _remove(SgPasskeyRecord record) async {
     if (_busy) return;
     final l10n = SgLocalizations.of(context);
+    final account = _account;
+    if (account == null) return;
     final confirmed = await showSgDialog(
       context,
       title: l10n.passkeysRemoveTitle,
@@ -299,11 +417,26 @@ class _SgPasskeyScreenState extends ConsumerState<SgPasskeyScreen> {
       cancelLabel: l10n.reglockCancel,
     );
     if (!confirmed || !mounted) return;
-    await _saveRecords(
-      _records.where((item) => item.id != record.id).toList(growable: false),
-    );
-    if (!mounted) return;
-    setState(() => _notice = l10n.passkeysRemoved);
+    setState(() {
+      _busy = true;
+      _notice = null;
+      _failed = false;
+    });
+    try {
+      await ref
+          .read(sgPasskeyApiProvider)
+          .remove(accessToken: account.accessToken, id: record.id);
+      if (!mounted) return;
+      setState(() {
+        _busy = false;
+        _records = _records
+            .where((item) => item.id != record.id)
+            .toList(growable: false);
+        _notice = l10n.passkeysRemoved;
+      });
+    } on Object catch (error) {
+      _handleError(error);
+    }
   }
 
   @override
@@ -333,6 +466,7 @@ class _SgPasskeyScreenState extends ConsumerState<SgPasskeyScreen> {
   Widget _buildReady(BuildContext context, SgLocalizations l10n) {
     final sg = SgTheme.of(context);
     final textTheme = Theme.of(context).textTheme;
+    final session = _linkSession;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
@@ -348,7 +482,9 @@ class _SgPasskeyScreenState extends ConsumerState<SgPasskeyScreen> {
           key: const Key('sg-passkeys-signin'),
           label: l10n.passkeysSignInAction,
           icon: 'key',
-          onPressed: _busy ? null : () => unawaited(_signIn()),
+          onPressed: _busy || session != null
+              ? null
+              : () => unawaited(_signIn()),
         ),
         SizedBox(height: SgTokens.space[2]),
         Wrap(
@@ -370,6 +506,26 @@ class _SgPasskeyScreenState extends ConsumerState<SgPasskeyScreen> {
             ),
           ],
         ),
+        if (session != null && _linkStatus == SgLinkStatus.pending) ...<Widget>[
+          SizedBox(height: SgTokens.space[3]),
+          SgDeviceLinkPanel(
+            matchCode: session.matchCode,
+            busy: _linkBusy,
+            onCheck: () => unawaited(_pollLink()),
+            onCodeFallback: () => Navigator.of(context).pushNamed('/signup'),
+          ),
+        ],
+        if (_linkFailed) ...<Widget>[
+          SizedBox(height: SgTokens.space[3]),
+          SgAlertCard(
+            key: const Key('sg-passkeys-link-error'),
+            level: SgAlertLevel.warning,
+            title: l10n.reglockErrorTitle,
+            message: l10n.linkUnavailable,
+            actionLabel: l10n.reglockRetry,
+            onAction: _linkBusy ? null : () => unawaited(_pollLink()),
+          ),
+        ],
         if (!_available || _unavailable) ...<Widget>[
           SizedBox(height: SgTokens.space[3]),
           SgAlertCard(

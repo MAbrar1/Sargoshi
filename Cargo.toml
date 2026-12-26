@@ -5,6 +5,7 @@ exclude = ["core/fuzz"]
 members = [
   "core/crates/sg-proto",
   "core/crates/sg-crypto",
+  "core/crates/sg-backup",
   "core/crates/sg-testvec",
   "core/crates/sg-ffi",
   "server/crates/sg-store",

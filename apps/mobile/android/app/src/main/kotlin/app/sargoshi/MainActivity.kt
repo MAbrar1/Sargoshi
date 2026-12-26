@@ -80,8 +80,6 @@ import androidx.credentials.exceptions.GetCredentialException
 import com.google.mlkit.vision.barcode.common.Barcode
 import com.google.mlkit.vision.codescanner.GmsBarcodeScannerOptions
 import com.google.mlkit.vision.codescanner.GmsBarcodeScanning
-import org.json.JSONArray
-import org.json.JSONObject
 import java.util.concurrent.Executor
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
@@ -202,14 +200,11 @@ class MainActivity : FlutterActivity() {
                     )
                     "isPasskeyAvailable" -> result.success(Build.VERSION.SDK_INT >= Build.VERSION_CODES.O)
                     "createPasskey" -> createPasskey(
-                        call.argument<String>("name") ?: "Passkey",
-                        call.argument<Boolean>("securityKey") ?: false,
-                        call.argument<String>("userId") ?: "local",
+                        call.argument<String>("requestJson") ?: "",
                         result,
                     )
                     "getPasskeyAssertion" -> getPasskeyAssertion(
-                        call.argument<String>("credentialId") ?: "",
-                        call.argument<Boolean>("securityKey") ?: false,
+                        call.argument<String>("requestJson") ?: "",
                         result,
                     )
                     "scanRecoveryQr" -> scanRecoveryQr(result)
@@ -715,38 +710,14 @@ class MainActivity : FlutterActivity() {
         Base64.encodeToString(bytes, Base64.URL_SAFE or Base64.NO_WRAP or Base64.NO_PADDING)
 
     private fun createPasskey(
-        name: String,
-        securityKey: Boolean,
-        userId: String,
+        requestJson: String,
         result: MethodChannel.Result,
     ) {
+        if (requestJson.isBlank()) {
+            result.error("passkey_failed", "Missing passkey creation options", null)
+            return
+        }
         try {
-            val challenge = ByteArray(32).also { SecureRandom().nextBytes(it) }
-            val requestJson = JSONObject().apply {
-                put("challenge", base64Url(challenge))
-                put("rp", JSONObject().apply {
-                    put("name", "Sargoshi")
-                    put("id", "sargoshi.app")
-                })
-                put("user", JSONObject().apply {
-                    put("id", base64Url(userId.toByteArray()))
-                    put("name", name)
-                    put("displayName", name)
-                })
-                put("pubKeyCredParams", JSONArray().put(JSONObject().apply {
-                    put("type", "public-key")
-                    put("alg", -7)
-                }))
-                put("timeout", 60000)
-                put("attestation", "none")
-                if (securityKey) {
-                    put("authenticatorSelection", JSONObject().apply {
-                        put("authenticatorAttachment", "cross-platform")
-                        put("residentKey", "discouraged")
-                        put("userVerification", "discouraged")
-                    })
-                }
-            }.toString()
             val manager = CredentialManager.create(this)
             val request = CreatePublicKeyCredentialRequest(requestJson)
             manager.createCredentialAsync(
@@ -757,8 +728,7 @@ class MainActivity : FlutterActivity() {
                 object : CredentialManagerCallback<CreateCredentialResponse, CreateCredentialException> {
                     override fun onResult(response: CreateCredentialResponse) {
                         val json = (response as? CreatePublicKeyCredentialResponse)?.registrationResponseJson
-                        val id = if (json != null) JSONObject(json).optString("id") else ""
-                        runOnUiThread { result.success(id.ifEmpty { null }) }
+                        runOnUiThread { result.success(json?.ifEmpty { null }) }
                     }
 
                     override fun onError(error: CreateCredentialException) {
@@ -772,24 +742,14 @@ class MainActivity : FlutterActivity() {
     }
 
     private fun getPasskeyAssertion(
-        credentialId: String,
-        securityKey: Boolean,
+        requestJson: String,
         result: MethodChannel.Result,
     ) {
+        if (requestJson.isBlank()) {
+            result.error("passkey_failed", "Missing passkey request options", null)
+            return
+        }
         try {
-            val challenge = ByteArray(32).also { SecureRandom().nextBytes(it) }
-            val requestJson = JSONObject().apply {
-                put("challenge", base64Url(challenge))
-                put("rpId", "sargoshi.app")
-                put("timeout", 60000)
-                put("userVerification", if (securityKey) "discouraged" else "preferred")
-                if (credentialId.isNotEmpty()) {
-                    put("allowCredentials", JSONArray().put(JSONObject().apply {
-                        put("type", "public-key")
-                        put("id", credentialId)
-                    }))
-                }
-            }.toString()
             val manager = CredentialManager.create(this)
             val request = GetCredentialRequest(listOf(GetPublicKeyCredentialOption(requestJson)))
             manager.getCredentialAsync(

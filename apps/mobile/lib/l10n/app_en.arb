@@ -730,5 +730,43 @@
   "passkeysNameHint": "Name this key",
   "passkeysNameError": "Enter a name for this key.",
   "passkeysAddAction": "Add key",
-  "passkeysWhatIsButton": "What is this?"
+  "passkeysWhatIsButton": "What is this?",
+  "linkWaitingTitle": "Waiting for approval",
+  "linkWaitingBody": "Open Sargoshi on a trusted device, choose Approve a new device, and check that the match code is {code}.",
+  "@linkWaitingBody": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "linkCheckAction": "Check approval",
+  "linkApprovedTitle": "Device approved",
+  "linkApprovedBody": "This device is linked to your account.",
+  "linkDeniedTitle": "Request denied",
+  "linkDeniedBody": "The request was denied on the trusted device. Try again or use a one-time code.",
+  "linkExpiredTitle": "Request expired",
+  "linkExpiredBody": "This link request expired. Start again or use a one-time code.",
+  "linkFailed": "Could not start device linking. Try again.",
+  "linkUnavailable": "Could not check the approval. Try again.",
+  "linkCodeFallback": "Use a one-time code",
+  "devicesTitle": "Devices",
+  "devicesApproveAction": "Approve a new device",
+  "devicesEmpty": "No devices are waiting for approval.",
+  "devicesRefresh": "Refresh",
+  "devicesApprove": "Approve",
+  "devicesDeny": "Deny",
+  "devicesApproved": "Device approved.",
+  "devicesDenied": "Device denied.",
+  "devicesMatchCode": "Match code: {code}",
+  "@devicesMatchCode": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "devicesLoadError": "Could not load device requests. Try again.",
+  "devicesActionError": "Could not send the decision. Try again.",
+  "securityDevicesEntry": "Devices"
 }

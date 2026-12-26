@@ -1,4 +1,4 @@
-// @summary Account security ACC-13, ACC-20, ACC-07 and settings STC-05: recovery-key phrase checks, QR kit payload, passkey records and real gateway recovery sign-in.
+// @summary Account security ACC-13, ACC-20, ACC-07 and settings STC-05: recovery-key phrase checks, stable phrase vault, backup archive sealing, passkey records, server-verified passkey gateway client and real gateway recovery sign-in.
 // SG:ACC-13 — recovery key phrase generation, word autocomplete, per-word checksum feedback, kit QR payload and sign-in instead of a code.
 // SG:ACC-07 — passkey records with names and last use.
 // SG:ACC-20 — security key records with names, test time and last use.
@@ -12,6 +12,7 @@ import 'dart:typed_data';
 import '../platform/sg_crypto_bridge.dart';
 import '../platform/sg_platform_bridge.dart';
 import 'sg_app_lock.dart' show sgAppLockKdfBlob, sgBytesToHex;
+import 'sg_database_runtime.dart';
 import 'sg_signup_api.dart' show SgSignupConfig;
 
 /// Number of words in a recovery key.
@@ -92,6 +93,32 @@ class SgPasskeyRecord {
     'lastUsedAtMs': lastUsedAtMs,
     'testedAtMs': testedAtMs,
   };
+
+  static SgPasskeyKind _serverKind(Object? raw) =>
+      raw == 'security_key' ? SgPasskeyKind.securityKey : SgPasskeyKind.passkey;
+
+  /// Parses one record returned by the gateway passkey endpoints.
+  /// SG:ACC-07 SG:ACC-20
+  static SgPasskeyRecord fromServerJson(Map<String, Object?> json) {
+    final id = json['id'];
+    final name = json['name'];
+    final createdAtMs = json['created_at_ms'];
+    if (id is! String || id.isEmpty || name is! String || createdAtMs is! int) {
+      throw const SgPasskeyApiException(SgPasskeyErrorKind.invalidResponse);
+    }
+    return SgPasskeyRecord(
+      id: id,
+      name: name,
+      kind: _serverKind(json['kind']),
+      createdAtMs: createdAtMs,
+      lastUsedAtMs: json['last_used_at_ms'] is int
+          ? json['last_used_at_ms'] as int
+          : null,
+      testedAtMs: json['tested_at_ms'] is int
+          ? json['tested_at_ms'] as int
+          : null,
+    );
+  }
 
   static SgPasskeyRecord fromJson(Map<String, Object?> json) => SgPasskeyRecord(
     id: json['id']! as String,
@@ -310,6 +337,33 @@ class SgRecoveryKeyService {
   Future<Uint8List> deriveBackupKey(String phrase) =>
       _crypto.backupKeyFromPhrase(phrase);
 
+  /// Seals [payload] into an encrypted backup archive under the backup key
+  /// derived from the recovery [phrase].
+  /// SG:BKP-04 SG:ENG-32
+  Future<Uint8List> sealArchive({
+    required String phrase,
+    required List<int> payload,
+    int counter = 1,
+  }) async {
+    final key = await deriveBackupKey(phrase);
+    return _crypto.backupArchiveCreate(
+      key: key,
+      counter: counter,
+      payload: Uint8List.fromList(payload),
+    );
+  }
+
+  /// Restores an encrypted backup archive with the backup key derived from the
+  /// recovery [phrase].
+  /// SG:BKP-04 SG:ENG-32
+  Future<Uint8List> openArchive({
+    required String phrase,
+    required Uint8List archive,
+  }) async {
+    final key = await deriveBackupKey(phrase);
+    return _crypto.backupArchiveRestore(key: key, archive: archive);
+  }
+
   /// Argon2id verifier sent to the gateway for recovery sign-in. The phrase and
   /// backup key never leave the device.
   Future<String> verifierForPhrase(String phrase) async {
@@ -517,6 +571,360 @@ class SgGatewayRecoverySignInApi implements SgRecoverySignInApi {
       throw const SgRecoveryAuthException(
         SgRecoveryAuthErrorKind.invalidResponse,
       );
+    }
+  }
+
+  @override
+  void close() {
+    _client.close(force: true);
+  }
+}
+
+
+/// Stable storage for the recovery phrase inside SQLCipher so the Recovery Kit
+/// words do not rotate on each visit.
+/// SG:BKP-04 SG:ENG-32
+abstract interface class SgRecoveryKeyVault {
+  Future<String?> loadPhrase();
+
+  Future<void> savePhrase(String phrase, {required int nowMs});
+}
+
+class RuntimeSgRecoveryKeyVault implements SgRecoveryKeyVault {
+  RuntimeSgRecoveryKeyVault(this.runtime);
+
+  final SgDatabaseRuntime runtime;
+
+  @override
+  Future<String?> loadPhrase() async {
+    final db = await runtime.database();
+    return db.recoveryPhrase();
+  }
+
+  @override
+  Future<void> savePhrase(String phrase, {required int nowMs}) async {
+    final db = await runtime.database();
+    await db.saveRecoveryPhrase(phrase: phrase, nowMs: nowMs);
+  }
+}
+
+enum SgPasskeyErrorKind {
+  offline,
+  rateLimited,
+  unauthorized,
+  conflict,
+  notFound,
+  rejected,
+  permissionDenied,
+  invalidResponse,
+  server,
+}
+
+class SgPasskeyApiException implements Exception {
+  const SgPasskeyApiException(this.kind, {this.retryAfterSeconds});
+
+  final SgPasskeyErrorKind kind;
+  final int? retryAfterSeconds;
+
+  @override
+  String toString() => 'SgPasskeyApiException(${kind.name})';
+}
+
+/// Server-created WebAuthn challenge with its one-time id.
+class SgPasskeyOptions {
+  const SgPasskeyOptions({required this.challengeId, required this.options});
+
+  final String challengeId;
+  final Map<String, Object?> options;
+}
+
+/// Server-verified WebAuthn passkey and security-key operations.
+/// SG:ACC-07 SG:ACC-20
+abstract interface class SgPasskeyApi {
+  Future<SgPasskeyOptions> registrationOptions({
+    required String accessToken,
+    required String name,
+    required SgPasskeyKind kind,
+  });
+
+  Future<SgPasskeyRecord> register({
+    required String accessToken,
+    required String challengeId,
+    required Map<String, Object?> credential,
+  });
+
+  Future<List<SgPasskeyRecord>> list({required String accessToken});
+
+  Future<void> remove({required String accessToken, required String id});
+
+  Future<SgPasskeyOptions> testOptions({
+    required String accessToken,
+    required String id,
+  });
+
+  Future<SgPasskeyRecord> testVerify({
+    required String accessToken,
+    required String id,
+    required String challengeId,
+    required Map<String, Object?> credential,
+  });
+
+  Future<SgPasskeyOptions> signInOptions({
+    String? identifier,
+    String? username,
+  });
+
+  Future<String> signInVerify({
+    required String challengeId,
+    required Map<String, Object?> credential,
+  });
+
+  void close();
+}
+
+/// Real gateway client for the passkey registration, test and sign-in routes.
+/// SG:ACC-07 SG:ACC-20
+class SgGatewayPasskeyApi implements SgPasskeyApi {
+  SgGatewayPasskeyApi({
+    Uri? baseUri,
+    this.timeout = const Duration(seconds: 20),
+    HttpClient? client,
+  }) : _baseUri = baseUri ?? Uri.parse(SgSignupConfig.gatewayBaseUrl),
+       _client = client ?? HttpClient() {
+    _client.connectionTimeout = const Duration(seconds: 15);
+  }
+
+  final Uri _baseUri;
+  final Duration timeout;
+  final HttpClient _client;
+
+  static String _wireKind(SgPasskeyKind kind) =>
+      kind == SgPasskeyKind.securityKey ? 'security_key' : 'passkey';
+
+  static SgPasskeyOptions _parseOptions(Map<String, Object?>? json) {
+    final challengeId = json?['challenge_id'];
+    final options = json?['options'];
+    if (challengeId is! String || challengeId.isEmpty || options is! Map) {
+      throw const SgPasskeyApiException(SgPasskeyErrorKind.invalidResponse);
+    }
+    return SgPasskeyOptions(
+      challengeId: challengeId,
+      options: Map<String, Object?>.from(options),
+    );
+  }
+
+  @override
+  Future<SgPasskeyOptions> registrationOptions({
+    required String accessToken,
+    required String name,
+    required SgPasskeyKind kind,
+  }) async {
+    final json = await _request(
+      'POST',
+      '/v1/accounts/passkeys/options',
+      token: accessToken,
+      body: <String, Object?>{'name': name, 'kind': _wireKind(kind)},
+    );
+    return _parseOptions(json);
+  }
+
+  @override
+  Future<SgPasskeyRecord> register({
+    required String accessToken,
+    required String challengeId,
+    required Map<String, Object?> credential,
+  }) async {
+    final json = await _request(
+      'POST',
+      '/v1/accounts/passkeys',
+      token: accessToken,
+      body: <String, Object?>{
+        'challenge_id': challengeId,
+        'credential': credential,
+      },
+    );
+    if (json == null) {
+      throw const SgPasskeyApiException(SgPasskeyErrorKind.invalidResponse);
+    }
+    return SgPasskeyRecord.fromServerJson(json);
+  }
+
+  @override
+  Future<List<SgPasskeyRecord>> list({required String accessToken}) async {
+    final json = await _request(
+      'GET',
+      '/v1/accounts/passkeys',
+      token: accessToken,
+    );
+    final raw = json?['passkeys'];
+    if (raw is! List) {
+      throw const SgPasskeyApiException(SgPasskeyErrorKind.invalidResponse);
+    }
+    return raw
+        .whereType<Map>()
+        .map(
+          (item) =>
+              SgPasskeyRecord.fromServerJson(item.cast<String, Object?>()),
+        )
+        .toList(growable: false);
+  }
+
+  @override
+  Future<void> remove({
+    required String accessToken,
+    required String id,
+  }) async {
+    await _request(
+      'DELETE',
+      '/v1/accounts/passkeys/${Uri.encodeComponent(id)}',
+      token: accessToken,
+    );
+  }
+
+  @override
+  Future<SgPasskeyOptions> testOptions({
+    required String accessToken,
+    required String id,
+  }) async {
+    final json = await _request(
+      'POST',
+      '/v1/accounts/passkeys/${Uri.encodeComponent(id)}/test/options',
+      token: accessToken,
+    );
+    return _parseOptions(json);
+  }
+
+  @override
+  Future<SgPasskeyRecord> testVerify({
+    required String accessToken,
+    required String id,
+    required String challengeId,
+    required Map<String, Object?> credential,
+  }) async {
+    final json = await _request(
+      'POST',
+      '/v1/accounts/passkeys/${Uri.encodeComponent(id)}/test',
+      token: accessToken,
+      body: <String, Object?>{
+        'challenge_id': challengeId,
+        'credential': credential,
+      },
+    );
+    if (json == null) {
+      throw const SgPasskeyApiException(SgPasskeyErrorKind.invalidResponse);
+    }
+    return SgPasskeyRecord.fromServerJson(json);
+  }
+
+  @override
+  Future<SgPasskeyOptions> signInOptions({
+    String? identifier,
+    String? username,
+  }) async {
+    final body = <String, Object?>{};
+    if (identifier != null) body['identifier'] = identifier;
+    if (username != null) body['username'] = username;
+    final json = await _request(
+      'POST',
+      '/v1/auth/passkey/options',
+      body: body,
+    );
+    return _parseOptions(json);
+  }
+
+  @override
+  Future<String> signInVerify({
+    required String challengeId,
+    required Map<String, Object?> credential,
+  }) async {
+    final json = await _request(
+      'POST',
+      '/v1/auth/passkey/verify',
+      body: <String, Object?>{
+        'challenge_id': challengeId,
+        'credential': credential,
+      },
+    );
+    final token = json?['registration_token'];
+    if (token is! String || !token.startsWith('rt_')) {
+      throw const SgPasskeyApiException(SgPasskeyErrorKind.invalidResponse);
+    }
+    return token;
+  }
+
+  Future<Map<String, Object?>?> _request(
+    String method,
+    String path, {
+    String? token,
+    Map<String, Object?>? body,
+  }) async {
+    try {
+      final request = await _client
+          .openUrl(method, _baseUri.resolve(path))
+          .timeout(timeout);
+      request.headers.set(HttpHeaders.acceptHeader, 'application/json');
+      if (token != null) {
+        request.headers.set(HttpHeaders.authorizationHeader, 'Bearer $token');
+      }
+      if (body != null) {
+        request.headers.contentType = ContentType.json;
+        request.write(jsonEncode(body));
+      }
+      final response = await request.close().timeout(timeout);
+      final text = await utf8.decoder.bind(response).join().timeout(timeout);
+      Map<String, Object?>? decoded;
+      if (text.isNotEmpty) {
+        try {
+          final raw = jsonDecode(text);
+          if (raw is Map) decoded = raw.cast<String, Object?>();
+        } on FormatException {
+          decoded = null;
+        }
+      }
+      if (response.statusCode >= 200 && response.statusCode < 300) {
+        return decoded;
+      }
+      final retry = int.tryParse(
+        response.headers.value(HttpHeaders.retryAfterHeader)?.trim() ?? '',
+      );
+      if (response.statusCode == 429) {
+        throw SgPasskeyApiException(
+          SgPasskeyErrorKind.rateLimited,
+          retryAfterSeconds: retry,
+        );
+      }
+      if (response.statusCode == 401) {
+        throw const SgPasskeyApiException(SgPasskeyErrorKind.unauthorized);
+      }
+      if (response.statusCode == 403) {
+        throw const SgPasskeyApiException(
+          SgPasskeyErrorKind.permissionDenied,
+        );
+      }
+      if (response.statusCode == 404) {
+        throw const SgPasskeyApiException(SgPasskeyErrorKind.notFound);
+      }
+      if (response.statusCode == 409) {
+        throw const SgPasskeyApiException(SgPasskeyErrorKind.conflict);
+      }
+      if (response.statusCode == 400) {
+        throw const SgPasskeyApiException(SgPasskeyErrorKind.rejected);
+      }
+      throw const SgPasskeyApiException(SgPasskeyErrorKind.server);
+    } on SgPasskeyApiException {
+      rethrow;
+    } on TimeoutException {
+      throw const SgPasskeyApiException(SgPasskeyErrorKind.offline);
+    } on SocketException {
+      throw const SgPasskeyApiException(SgPasskeyErrorKind.offline);
+    } on HandshakeException {
+      throw const SgPasskeyApiException(SgPasskeyErrorKind.offline);
+    } on HttpException {
+      throw const SgPasskeyApiException(SgPasskeyErrorKind.offline);
+    } on OSError {
+      throw const SgPasskeyApiException(SgPasskeyErrorKind.offline);
+    } on FormatException {
+      throw const SgPasskeyApiException(SgPasskeyErrorKind.invalidResponse);
     }
   }
 
