@@ -18,6 +18,7 @@ import '../../../shared/sg_bidi_text.dart';
 import '../../../shared/sg_buttons.dart';
 import '../../../shared/sg_feedback.dart';
 import '../../../shared/sg_icon.dart';
+import '../../../shared/sg_inputs.dart';
 import '../../../shared/sg_qr.dart';
 import '../../profile/application/sg_profile_providers.dart';
 import '../../profile/presentation/sg_profile_widgets.dart';
@@ -258,9 +259,8 @@ class _SgAddFriendScreenState extends ConsumerState<SgAddFriendScreen> {
               children: <Widget>[
                 SgBidiText(
                   l10n.contactsAddShowQrTitle,
-                  style: Theme.of(
-                    sheetContext,
-                  ).textTheme.titleMedium?.copyWith(color: sg.text),
+                  style: Theme.of(sheetContext).textTheme.titleMedium
+                      ?.copyWith(color: sg.text),
                 ),
                 SizedBox(height: SgTokens.space[3]),
                 SgQrCode(payload: sgAddQrPayload(account.username)),
@@ -328,7 +328,9 @@ class _SgAddFriendScreenState extends ConsumerState<SgAddFriendScreen> {
           ),
           SizedBox(height: SgTokens.space[3]),
         ],
-        if (_clipboardFound && _preview == null && _expired == null) ...<Widget>[
+        if (_clipboardFound &&
+            _preview == null &&
+            _expired == null) ...<Widget>[
           SgAlertCard(
             key: const Key('sg-add-clipboard'),
             level: SgAlertLevel.info,
@@ -360,10 +362,12 @@ class _SgAddFriendScreenState extends ConsumerState<SgAddFriendScreen> {
             },
           ),
         ] else ...<Widget>[
-          TextField(
+          SgTextField(
             key: const Key('sg-add-field'),
             controller: _input,
-            decoration: InputDecoration(hintText: l10n.contactsAddFieldHint),
+            hintText: l10n.contactsAddFieldHint,
+            semanticLabel: l10n.contactsAddFieldHint,
+            enabled: !_busy,
           ),
           SizedBox(height: SgTokens.space[2]),
           Wrap(

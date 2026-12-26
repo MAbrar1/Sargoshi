@@ -3,7 +3,6 @@
 // SG:ACC-07 — passkey records with names and last use.
 // SG:ACC-20 — security key records with names, test time and last use.
 // SG:STC-05 — Sign in with recovery key Allow or Disallow, default Allow, scope G.
-import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import 'dart:math';
@@ -13,7 +12,7 @@ import '../platform/sg_crypto_bridge.dart';
 import '../platform/sg_platform_bridge.dart';
 import 'sg_app_lock.dart' show sgAppLockKdfBlob, sgBytesToHex;
 import 'sg_database_runtime.dart';
-import 'sg_signup_api.dart' show SgSignupConfig;
+import 'sg_gateway_http.dart';
 
 /// Number of words in a recovery key.
 const int sgRecoveryWordCount = 24;
@@ -85,15 +84,6 @@ class SgPasskeyRecord {
         testedAtMs: testedAtMs ?? this.testedAtMs,
       );
 
-  Map<String, Object?> toJson() => <String, Object?>{
-    'id': id,
-    'name': name,
-    'kind': kind.name,
-    'createdAtMs': createdAtMs,
-    'lastUsedAtMs': lastUsedAtMs,
-    'testedAtMs': testedAtMs,
-  };
-
   static SgPasskeyKind _serverKind(Object? raw) =>
       raw == 'security_key' ? SgPasskeyKind.securityKey : SgPasskeyKind.passkey;
 
@@ -119,18 +109,6 @@ class SgPasskeyRecord {
           : null,
     );
   }
-
-  static SgPasskeyRecord fromJson(Map<String, Object?> json) => SgPasskeyRecord(
-    id: json['id']! as String,
-    name: json['name']! as String,
-    kind: SgPasskeyKind.values.firstWhere(
-      (kind) => kind.name == json['kind'],
-      orElse: () => SgPasskeyKind.passkey,
-    ),
-    createdAtMs: json['createdAtMs']! as int,
-    lastUsedAtMs: json['lastUsedAtMs'] as int?,
-    testedAtMs: json['testedAtMs'] as int?,
-  );
 }
 
 /// Recovery Kit progress and the STC-05 preference.
@@ -160,10 +138,6 @@ abstract interface class SgAccountSecurityStore {
   Future<SgRecoveryState> loadRecovery();
 
   Future<void> saveRecovery(SgRecoveryState state);
-
-  Future<List<SgPasskeyRecord>> loadPasskeys();
-
-  Future<void> savePasskeys(List<SgPasskeyRecord> records);
 }
 
 /// Persists non-secret security metadata through the platform bridge.
@@ -204,26 +178,6 @@ class BridgeSgAccountSecurityStore implements SgAccountSecurityStore {
     await bridge.writeSetting(
       SgSettingKeys.recoverySignInAllowed,
       state.signInAllowed ? 'allow' : 'disallow',
-    );
-  }
-
-  @override
-  Future<List<SgPasskeyRecord>> loadPasskeys() async {
-    final raw = await bridge.readSetting(SgSettingKeys.passkeyRecords);
-    if (raw == null || raw.isEmpty) return const <SgPasskeyRecord>[];
-    final decoded = jsonDecode(raw);
-    if (decoded is! List) return const <SgPasskeyRecord>[];
-    return decoded
-        .whereType<Map>()
-        .map((item) => SgPasskeyRecord.fromJson(item.cast<String, Object?>()))
-        .toList(growable: false);
-  }
-
-  @override
-  Future<void> savePasskeys(List<SgPasskeyRecord> records) async {
-    await bridge.writeSetting(
-      SgSettingKeys.passkeyRecords,
-      jsonEncode(records.map((record) => record.toJson()).toList()),
     );
   }
 }
@@ -451,16 +405,15 @@ abstract interface class SgRecoverySignInApi {
 class SgGatewayRecoverySignInApi implements SgRecoverySignInApi {
   SgGatewayRecoverySignInApi({
     Uri? baseUri,
-    this.timeout = const Duration(seconds: 20),
+    Duration timeout = const Duration(seconds: 20),
     HttpClient? client,
-  }) : _baseUri = baseUri ?? Uri.parse(SgSignupConfig.gatewayBaseUrl),
-       _client = client ?? HttpClient() {
-    _client.connectionTimeout = const Duration(seconds: 15);
-  }
+  }) : _http = SgGatewayHttp(
+         baseUri: baseUri,
+         timeout: timeout,
+         client: client,
+       );
 
-  final Uri _baseUri;
-  final Duration timeout;
-  final HttpClient _client;
+  final SgGatewayHttp _http;
 
   @override
   Future<void> registerKey({
@@ -501,85 +454,49 @@ class SgGatewayRecoverySignInApi implements SgRecoverySignInApi {
     Map<String, Object?>? body,
   }) async {
     try {
-      final request = await _client
-          .openUrl(method, _baseUri.resolve(path))
-          .timeout(timeout);
-      request.headers.set(HttpHeaders.acceptHeader, 'application/json');
-      if (token != null) {
-        request.headers.set(HttpHeaders.authorizationHeader, 'Bearer $token');
-      }
-      if (body != null) {
-        request.headers.contentType = ContentType.json;
-        request.write(jsonEncode(body));
-      }
-      final response = await request.close().timeout(timeout);
-      final text = await utf8.decoder.bind(response).join().timeout(timeout);
-      Map<String, Object?>? decoded;
-      if (text.isNotEmpty) {
-        try {
-          final raw = jsonDecode(text);
-          if (raw is Map) decoded = raw.cast<String, Object?>();
-        } on FormatException {
-          decoded = null;
-        }
-      }
-      if (response.statusCode >= 200 && response.statusCode < 300) {
-        return decoded;
-      }
-      final code = decoded?['error'] is String
-          ? decoded!['error'] as String
-          : null;
-      final retry = int.tryParse(
-        response.headers.value(HttpHeaders.retryAfterHeader)?.trim() ?? '',
-      );
-      if (response.statusCode == 429) {
-        throw SgRecoveryAuthException(
-          SgRecoveryAuthErrorKind.rateLimited,
-          retryAfterSeconds: retry,
-        );
-      }
-      if (response.statusCode == 401) {
-        throw const SgRecoveryAuthException(SgRecoveryAuthErrorKind.invalidKey);
-      }
-      if (response.statusCode == 403) {
-        throw const SgRecoveryAuthException(
-          SgRecoveryAuthErrorKind.permissionDenied,
-        );
-      }
-      if (response.statusCode == 400) {
-        throw const SgRecoveryAuthException(
-          SgRecoveryAuthErrorKind.invalidIdentifier,
-        );
-      }
-      if (code == 'invalid_key') {
-        throw const SgRecoveryAuthException(SgRecoveryAuthErrorKind.invalidKey);
-      }
-      throw const SgRecoveryAuthException(SgRecoveryAuthErrorKind.server);
-    } on SgRecoveryAuthException {
-      rethrow;
-    } on TimeoutException {
-      throw const SgRecoveryAuthException(SgRecoveryAuthErrorKind.offline);
-    } on SocketException {
-      throw const SgRecoveryAuthException(SgRecoveryAuthErrorKind.offline);
-    } on HandshakeException {
-      throw const SgRecoveryAuthException(SgRecoveryAuthErrorKind.offline);
-    } on HttpException {
-      throw const SgRecoveryAuthException(SgRecoveryAuthErrorKind.offline);
-    } on OSError {
-      throw const SgRecoveryAuthException(SgRecoveryAuthErrorKind.offline);
-    } on FormatException {
-      throw const SgRecoveryAuthException(
-        SgRecoveryAuthErrorKind.invalidResponse,
-      );
+      return await _http.send(method, path, token: token, body: body);
+    } on SgGatewayHttpException catch (error) {
+      throw _errorFor(error);
     }
   }
 
-  @override
-  void close() {
-    _client.close(force: true);
+  SgRecoveryAuthException _errorFor(SgGatewayHttpException error) {
+    if (error.offline) {
+      return const SgRecoveryAuthException(SgRecoveryAuthErrorKind.offline);
+    }
+    if (error.invalidResponse) {
+      return const SgRecoveryAuthException(
+        SgRecoveryAuthErrorKind.invalidResponse,
+      );
+    }
+    if (error.statusCode == 429) {
+      return SgRecoveryAuthException(
+        SgRecoveryAuthErrorKind.rateLimited,
+        retryAfterSeconds: error.retryAfterSeconds,
+      );
+    }
+    if (error.statusCode == 401) {
+      return const SgRecoveryAuthException(SgRecoveryAuthErrorKind.invalidKey);
+    }
+    if (error.statusCode == 403) {
+      return const SgRecoveryAuthException(
+        SgRecoveryAuthErrorKind.permissionDenied,
+      );
+    }
+    if (error.statusCode == 400) {
+      return const SgRecoveryAuthException(
+        SgRecoveryAuthErrorKind.invalidIdentifier,
+      );
+    }
+    if (error.code == 'invalid_key') {
+      return const SgRecoveryAuthException(SgRecoveryAuthErrorKind.invalidKey);
+    }
+    return const SgRecoveryAuthException(SgRecoveryAuthErrorKind.server);
   }
-}
 
+  @override
+  void close() => _http.close();
+}
 
 /// Stable storage for the recovery phrase inside SQLCipher so the Recovery Kit
 /// words do not rotate on each visit.
@@ -687,16 +604,15 @@ abstract interface class SgPasskeyApi {
 class SgGatewayPasskeyApi implements SgPasskeyApi {
   SgGatewayPasskeyApi({
     Uri? baseUri,
-    this.timeout = const Duration(seconds: 20),
+    Duration timeout = const Duration(seconds: 20),
     HttpClient? client,
-  }) : _baseUri = baseUri ?? Uri.parse(SgSignupConfig.gatewayBaseUrl),
-       _client = client ?? HttpClient() {
-    _client.connectionTimeout = const Duration(seconds: 15);
-  }
+  }) : _http = SgGatewayHttp(
+         baseUri: baseUri,
+         timeout: timeout,
+         client: client,
+       );
 
-  final Uri _baseUri;
-  final Duration timeout;
-  final HttpClient _client;
+  final SgGatewayHttp _http;
 
   static String _wireKind(SgPasskeyKind kind) =>
       kind == SgPasskeyKind.securityKey ? 'security_key' : 'passkey';
@@ -770,10 +686,7 @@ class SgGatewayPasskeyApi implements SgPasskeyApi {
   }
 
   @override
-  Future<void> remove({
-    required String accessToken,
-    required String id,
-  }) async {
+  Future<void> remove({required String accessToken, required String id}) async {
     await _request(
       'DELETE',
       '/v1/accounts/passkeys/${Uri.encodeComponent(id)}',
@@ -824,11 +737,7 @@ class SgGatewayPasskeyApi implements SgPasskeyApi {
     final body = <String, Object?>{};
     if (identifier != null) body['identifier'] = identifier;
     if (username != null) body['username'] = username;
-    final json = await _request(
-      'POST',
-      '/v1/auth/passkey/options',
-      body: body,
-    );
+    final json = await _request('POST', '/v1/auth/passkey/options', body: body);
     return _parseOptions(json);
   }
 
@@ -859,77 +768,43 @@ class SgGatewayPasskeyApi implements SgPasskeyApi {
     Map<String, Object?>? body,
   }) async {
     try {
-      final request = await _client
-          .openUrl(method, _baseUri.resolve(path))
-          .timeout(timeout);
-      request.headers.set(HttpHeaders.acceptHeader, 'application/json');
-      if (token != null) {
-        request.headers.set(HttpHeaders.authorizationHeader, 'Bearer $token');
-      }
-      if (body != null) {
-        request.headers.contentType = ContentType.json;
-        request.write(jsonEncode(body));
-      }
-      final response = await request.close().timeout(timeout);
-      final text = await utf8.decoder.bind(response).join().timeout(timeout);
-      Map<String, Object?>? decoded;
-      if (text.isNotEmpty) {
-        try {
-          final raw = jsonDecode(text);
-          if (raw is Map) decoded = raw.cast<String, Object?>();
-        } on FormatException {
-          decoded = null;
-        }
-      }
-      if (response.statusCode >= 200 && response.statusCode < 300) {
-        return decoded;
-      }
-      final retry = int.tryParse(
-        response.headers.value(HttpHeaders.retryAfterHeader)?.trim() ?? '',
-      );
-      if (response.statusCode == 429) {
-        throw SgPasskeyApiException(
-          SgPasskeyErrorKind.rateLimited,
-          retryAfterSeconds: retry,
-        );
-      }
-      if (response.statusCode == 401) {
-        throw const SgPasskeyApiException(SgPasskeyErrorKind.unauthorized);
-      }
-      if (response.statusCode == 403) {
-        throw const SgPasskeyApiException(
-          SgPasskeyErrorKind.permissionDenied,
-        );
-      }
-      if (response.statusCode == 404) {
-        throw const SgPasskeyApiException(SgPasskeyErrorKind.notFound);
-      }
-      if (response.statusCode == 409) {
-        throw const SgPasskeyApiException(SgPasskeyErrorKind.conflict);
-      }
-      if (response.statusCode == 400) {
-        throw const SgPasskeyApiException(SgPasskeyErrorKind.rejected);
-      }
-      throw const SgPasskeyApiException(SgPasskeyErrorKind.server);
-    } on SgPasskeyApiException {
-      rethrow;
-    } on TimeoutException {
-      throw const SgPasskeyApiException(SgPasskeyErrorKind.offline);
-    } on SocketException {
-      throw const SgPasskeyApiException(SgPasskeyErrorKind.offline);
-    } on HandshakeException {
-      throw const SgPasskeyApiException(SgPasskeyErrorKind.offline);
-    } on HttpException {
-      throw const SgPasskeyApiException(SgPasskeyErrorKind.offline);
-    } on OSError {
-      throw const SgPasskeyApiException(SgPasskeyErrorKind.offline);
-    } on FormatException {
-      throw const SgPasskeyApiException(SgPasskeyErrorKind.invalidResponse);
+      return await _http.send(method, path, token: token, body: body);
+    } on SgGatewayHttpException catch (error) {
+      throw _errorFor(error);
     }
   }
 
-  @override
-  void close() {
-    _client.close(force: true);
+  SgPasskeyApiException _errorFor(SgGatewayHttpException error) {
+    if (error.offline) {
+      return const SgPasskeyApiException(SgPasskeyErrorKind.offline);
+    }
+    if (error.invalidResponse) {
+      return const SgPasskeyApiException(SgPasskeyErrorKind.invalidResponse);
+    }
+    if (error.statusCode == 429) {
+      return SgPasskeyApiException(
+        SgPasskeyErrorKind.rateLimited,
+        retryAfterSeconds: error.retryAfterSeconds,
+      );
+    }
+    if (error.statusCode == 401) {
+      return const SgPasskeyApiException(SgPasskeyErrorKind.unauthorized);
+    }
+    if (error.statusCode == 403) {
+      return const SgPasskeyApiException(SgPasskeyErrorKind.permissionDenied);
+    }
+    if (error.statusCode == 404) {
+      return const SgPasskeyApiException(SgPasskeyErrorKind.notFound);
+    }
+    if (error.statusCode == 409) {
+      return const SgPasskeyApiException(SgPasskeyErrorKind.conflict);
+    }
+    if (error.statusCode == 400) {
+      return const SgPasskeyApiException(SgPasskeyErrorKind.rejected);
+    }
+    return const SgPasskeyApiException(SgPasskeyErrorKind.server);
   }
+
+  @override
+  void close() => _http.close();
 }

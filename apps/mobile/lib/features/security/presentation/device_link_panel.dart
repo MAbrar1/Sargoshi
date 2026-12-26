@@ -4,7 +4,6 @@
 // SG:ACC-13 — recovery-key sign-in completes through device linking.
 // SG:ACC-07 — passkey sign-in completes through device linking.
 import 'package:material_ui/material_ui.dart';
-import 'package:qr/qr.dart';
 
 import '../../../core/theme/generated/sargoshi_tokens.g.dart';
 import '../../../core/theme/sg_theme.dart';
@@ -12,6 +11,7 @@ import '../../../l10n/generated/app_localizations.dart';
 import '../../../shared/sg_buttons.dart';
 import '../../../shared/sg_feedback.dart';
 import '../../../shared/sg_bidi_text.dart';
+import '../../../shared/sg_qr.dart';
 import 'device_approval_sheet.dart';
 
 class SgDeviceLinkPanel extends StatelessWidget {
@@ -45,17 +45,14 @@ class SgDeviceLinkPanel extends StatelessWidget {
         if (approvalId != null) ...<Widget>[
           Center(
             child: Container(
-              key: const Key('sg-link-qr'),
-              width: 168,
-              height: 168,
               padding: EdgeInsets.all(SgTokens.space[2]),
               color: sg.bg,
-              child: CustomPaint(
-                painter: _SgDeviceLinkQrPainter(
-                  payload: sgDeviceLinkQrPayload(approvalId!),
-                  moduleColor: sg.text,
-                  background: sg.bg,
-                ),
+              child: SgQrCode(
+                key: const Key('sg-link-qr'),
+                payload: sgDeviceLinkQrPayload(approvalId!),
+                size: 168,
+                background: sg.bg,
+                foreground: sg.text,
               ),
             ),
           ),
@@ -72,7 +69,11 @@ class SgDeviceLinkPanel extends StatelessWidget {
             level: SgAlertLevel.info,
             title: l10n.linkCountdownTitle,
             message: l10n.linkCountdownBody(
-              _remainingLabel(expiresAtMs!, nowMs ?? DateTime.now().millisecondsSinceEpoch),
+              _remainingLabel(
+                l10n,
+                expiresAtMs!,
+                nowMs ?? DateTime.now().millisecondsSinceEpoch,
+              ),
             ),
             tall: true,
           ),
@@ -112,60 +113,11 @@ class SgDeviceLinkPanel extends StatelessWidget {
   }
 }
 
-
-String _remainingLabel(int expiresAtMs, int nowMs) {
+String _remainingLabel(SgLocalizations l10n, int expiresAtMs, int nowMs) {
   final remaining = expiresAtMs - nowMs;
-  if (remaining <= 0) return '0m';
-  final totalMinutes = remaining ~/ 60000;
+  final totalMinutes = remaining <= 0 ? 0 : remaining ~/ 60000;
+  if (totalMinutes == 0) return l10n.linkRemainingNone;
   final hours = totalMinutes ~/ 60;
   final minutes = totalMinutes % 60;
-  return '${hours}h ${minutes}m';
-}
-
-class _SgDeviceLinkQrPainter extends CustomPainter {
-  const _SgDeviceLinkQrPainter({
-    required this.payload,
-    required this.moduleColor,
-    required this.background,
-  });
-
-  final String payload;
-  final Color moduleColor;
-  final Color background;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    canvas.drawRect(Offset.zero & size, Paint()..color = background);
-    final code = QrCode(
-      payload: QrPayload.fromString(payload),
-      errorCorrectLevel: QrErrorCorrectLevel.medium,
-    );
-    final image = QrImage(code);
-    final modules = image.moduleCount;
-    const quiet = 2;
-    final total = modules + quiet * 2;
-    final cell = size.shortestSide / total;
-    final paint = Paint()..color = moduleColor;
-    for (var row = 0; row < modules; row++) {
-      for (var col = 0; col < modules; col++) {
-        if (image.isDark(row, col)) {
-          canvas.drawRect(
-            Rect.fromLTWH(
-              (col + quiet) * cell,
-              (row + quiet) * cell,
-              cell + 0.2,
-              cell + 0.2,
-            ),
-            paint,
-          );
-        }
-      }
-    }
-  }
-
-  @override
-  bool shouldRepaint(covariant _SgDeviceLinkQrPainter oldDelegate) =>
-      oldDelegate.payload != payload ||
-      oldDelegate.moduleColor != moduleColor ||
-      oldDelegate.background != background;
+  return l10n.linkRemainingHoursMinutes('$hours', '$minutes');
 }

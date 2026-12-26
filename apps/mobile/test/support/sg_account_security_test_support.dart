@@ -143,15 +143,12 @@ class FakeAccountSecurityStore implements SgAccountSecurityStore {
   FakeAccountSecurityStore({
     this.recovery = const SgRecoveryState(),
     this.loadError,
-    List<SgPasskeyRecord>? records,
-  }) : records = records ?? <SgPasskeyRecord>[];
+  });
 
   SgRecoveryState recovery;
-  List<SgPasskeyRecord> records;
   Object? loadError;
   Object? saveError;
   int recoverySaves = 0;
-  int passkeySaves = 0;
 
   @override
   Future<SgRecoveryState> loadRecovery() async {
@@ -166,21 +163,6 @@ class FakeAccountSecurityStore implements SgAccountSecurityStore {
     final error = saveError;
     if (error != null) throw error;
     recovery = state;
-  }
-
-  @override
-  Future<List<SgPasskeyRecord>> loadPasskeys() async {
-    final error = loadError;
-    if (error != null) throw error;
-    return records;
-  }
-
-  @override
-  Future<void> savePasskeys(List<SgPasskeyRecord> next) async {
-    passkeySaves++;
-    final error = saveError;
-    if (error != null) throw error;
-    records = next;
   }
 }
 
@@ -276,9 +258,7 @@ class FakePasskeyPlatform implements SgPasskeyPlatform {
 
 class FakePasskeyApi implements SgPasskeyApi {
   FakePasskeyApi({List<SgPasskeyRecord>? records})
-    : records = List<SgPasskeyRecord>.of(
-        records ?? const <SgPasskeyRecord>[],
-      );
+    : records = List<SgPasskeyRecord>.of(records ?? const <SgPasskeyRecord>[]);
 
   final List<SgPasskeyRecord> records;
   String signInToken = 'rt_passkey_token';
@@ -349,10 +329,7 @@ class FakePasskeyApi implements SgPasskeyApi {
   }
 
   @override
-  Future<void> remove({
-    required String accessToken,
-    required String id,
-  }) async {
+  Future<void> remove({required String accessToken, required String id}) async {
     final error = removeError;
     if (error != null) throw error;
     removedIds.add(id);
@@ -538,7 +515,9 @@ class FakeDeviceLinkService implements SgDeviceLinkService {
     renamedDeviceIds.add(deviceId);
     renamedNames.add(name);
     final index = devices.indexWhere((device) => device.id == deviceId);
-    if (index < 0) throw const SgDeviceLinkException(SgDeviceLinkErrorKind.notFound);
+    if (index < 0) {
+      throw const SgDeviceLinkException(SgDeviceLinkErrorKind.notFound);
+    }
     final old = devices[index];
     final updated = SgDeviceRecord(
       id: old.id,

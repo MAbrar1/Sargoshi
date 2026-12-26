@@ -37,6 +37,7 @@ import '../core/theme/generated/sargoshi_tokens.g.dart';
 import '../core/theme/sg_theme.dart';
 import '../data/sg_app_lock.dart';
 import '../data/sg_database_check_setting.dart';
+import '../data/sg_contacts.dart';
 import '../data/sg_device_linking.dart';
 import '../data/sg_database_runtime.dart';
 import '../data/sg_safe_mode.dart';
@@ -309,18 +310,22 @@ class _SargoshiAppState extends ConsumerState<SargoshiApp>
           ),
         },
         onGenerateRoute: (settings) {
-          final name = settings.name ?? '';
+          final name = sgNormalizeDeepLinkRoute(settings.name ?? '');
+          if (name == null) return null;
           if (name == '/add' || name.startsWith('/add?')) {
             return SgErrorRoute<void>(
               settings: settings,
               logEvent: 'contacts_add_deep_link',
               builder: (_) => SgAddFriendScreen(
-                initialInput: name == '/add' ? null : 'https://sargoshi.app$name',
+                initialInput: name == '/add'
+                    ? null
+                    : 'https://sargoshi.app$name',
               ),
             );
           }
           const contactPrefix = '/c/';
-          if (name.startsWith(contactPrefix) && name.length > contactPrefix.length) {
+          if (name.startsWith(contactPrefix) &&
+              name.length > contactPrefix.length) {
             final token = name.substring(contactPrefix.length);
             return SgErrorRoute<void>(
               settings: settings,
@@ -331,7 +336,8 @@ class _SargoshiAppState extends ConsumerState<SargoshiApp>
             );
           }
           const profilePrefix = '/u/';
-          if (name.startsWith(profilePrefix) && name.length > profilePrefix.length) {
+          if (name.startsWith(profilePrefix) &&
+              name.length > profilePrefix.length) {
             final username = Uri.decodeComponent(
               name.substring(profilePrefix.length),
             );

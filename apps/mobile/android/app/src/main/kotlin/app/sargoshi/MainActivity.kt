@@ -96,7 +96,6 @@ class MainActivity : FlutterActivity() {
         "app_lock_mode", "lock_after", "app_lock_credential", "app_lock_failed_attempts",
         "app_lock_next_attempt_ms", "reg_lock_enabled", "reg_lock_last_confirmed_ms",
         "recovery_kit_saved_at_ms", "recovery_quiz_passed_at_ms", "recovery_signin_allowed",
-        "passkey_credentials",
     )
     private val allowedLiteModes = setOf("auto", "on", "off")
     private val allowedTiers = setOf("", "t1", "t2", "t3")
@@ -648,7 +647,6 @@ class MainActivity : FlutterActivity() {
         "recovery_kit_saved_at_ms" -> timestampPattern.matches(value)
         "recovery_quiz_passed_at_ms" -> timestampPattern.matches(value)
         "recovery_signin_allowed" -> value == "allow" || value == "disallow"
-        "passkey_credentials" -> value.length <= 65536
         else -> false
     }
 

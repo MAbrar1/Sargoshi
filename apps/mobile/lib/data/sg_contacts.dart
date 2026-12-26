@@ -6,12 +6,10 @@
 // SG:SCR-009 — add a friend screen data.
 // SG:SCR-010 — public profile preview data.
 // SG:SCR-016 — contact link and QR manager data.
-import 'dart:async';
-import 'dart:convert';
 import 'dart:io';
 
 import 'sg_database_runtime.dart';
-import 'sg_signup_api.dart' show SgSignupConfig;
+import 'sg_gateway_http.dart';
 
 enum SgContactsErrorKind {
   offline,
@@ -82,7 +80,11 @@ enum SgAddInputKind { username, contactLink }
 
 /// Parsed add-friend input from typing, QR scanning, clipboard or deep link.
 class SgAddInput {
-  const SgAddInput({required this.kind, required this.value, required this.source});
+  const SgAddInput({
+    required this.kind,
+    required this.value,
+    required this.source,
+  });
 
   final SgAddInputKind kind;
   final String value;
@@ -107,6 +109,28 @@ String sgPublicProfileUrl(String username) =>
 String sgAddQrPayload(String username) =>
     'sargoshi://u/${Uri.encodeComponent(username)}';
 
+/// Normalizes an incoming deep-link route to a router path with query. Accepts
+/// `/...`, `sargoshi://...` and `https://sargoshi.app/...`; returns null for
+/// anything else. SG:ACC-02 SG:GRW-03
+String? sgNormalizeDeepLinkRoute(String name) {
+  final trimmed = name.trim();
+  if (trimmed.isEmpty) return null;
+  if (trimmed.startsWith('/')) return trimmed;
+  final uri = Uri.tryParse(trimmed);
+  if (uri == null) return null;
+  String? path;
+  if (uri.scheme == 'sargoshi') {
+    final host = uri.host.toLowerCase();
+    if (host != 'add' && host != 'u' && host != 'c') return null;
+    path = host == 'add' ? '/add' : '/$host${uri.path}';
+  } else if (uri.scheme == 'https' && uri.host == 'sargoshi.app') {
+    path = uri.path;
+  } else {
+    return null;
+  }
+  return uri.hasQuery ? '$path?${uri.query}' : path;
+}
+
 /// Parses a typed username, invite link, profile link, contact link or QR payload.
 /// Returns null when the input is not an add-friend target. SG:ACC-02 SG:GRW-03
 SgAddInput? sgParseAddInput(String raw, {String source = 'link'}) {
@@ -123,14 +147,39 @@ SgAddInput? sgParseAddInput(String raw, {String source = 'link'}) {
   }
   final uri = Uri.tryParse(trimmed);
   if (uri == null) return null;
-  if (uri.scheme == 'sargoshi' && uri.host == 'u') {
-    final username = uri.pathSegments.isEmpty ? '' : uri.pathSegments.first;
-    if (RegExp(_sgUsernamePattern).hasMatch(username)) {
-      return SgAddInput(
-        kind: SgAddInputKind.username,
-        value: username,
-        source: 'qr',
-      );
+  if (uri.scheme == 'sargoshi') {
+    if (uri.host == 'u') {
+      final username = uri.pathSegments.isEmpty ? '' : uri.pathSegments.first;
+      if (RegExp(_sgUsernamePattern).hasMatch(username)) {
+        return SgAddInput(
+          kind: SgAddInputKind.username,
+          value: username,
+          source: 'qr',
+        );
+      }
+      return null;
+    }
+    if (uri.host == 'add') {
+      final invite = uri.queryParameters['invite'] ?? '';
+      if (RegExp(_sgUsernamePattern).hasMatch(invite)) {
+        return SgAddInput(
+          kind: SgAddInputKind.username,
+          value: invite,
+          source: 'invite',
+        );
+      }
+      return null;
+    }
+    if (uri.host == 'c') {
+      final token = uri.pathSegments.isEmpty ? '' : uri.pathSegments.first;
+      if (RegExp(r'^[A-Za-z0-9_-]{16,128}$').hasMatch(token)) {
+        return SgAddInput(
+          kind: SgAddInputKind.contactLink,
+          value: token,
+          source: 'link',
+        );
+      }
+      return null;
     }
     return null;
   }
@@ -194,23 +243,27 @@ abstract interface class SgContactsApi {
 class SgGatewayContactsApi implements SgContactsApi {
   SgGatewayContactsApi({
     Uri? baseUri,
-    this.timeout = const Duration(seconds: 20),
+    Duration timeout = const Duration(seconds: 20),
     HttpClient? client,
-  }) : _baseUri = baseUri ?? Uri.parse(SgSignupConfig.gatewayBaseUrl),
-       _client = client ?? HttpClient() {
-    _client.connectionTimeout = const Duration(seconds: 15);
-  }
+  }) : _http = SgGatewayHttp(
+         baseUri: baseUri,
+         timeout: timeout,
+         client: client,
+       );
 
-  final Uri _baseUri;
-  final Duration timeout;
-  final HttpClient _client;
+  final SgGatewayHttp _http;
 
-  SgContactsException _errorForStatus(int status, String? retryHeader) {
-    final retry = int.tryParse(retryHeader?.trim() ?? '');
-    return switch (status) {
+  SgContactsException _errorFor(SgGatewayHttpException error) {
+    if (error.offline) {
+      return const SgContactsException(SgContactsErrorKind.offline);
+    }
+    if (error.invalidResponse) {
+      return const SgContactsException(SgContactsErrorKind.invalidResponse);
+    }
+    return switch (error.statusCode) {
       429 => SgContactsException(
         SgContactsErrorKind.rateLimited,
-        retryAfterSeconds: retry,
+        retryAfterSeconds: error.retryAfterSeconds,
       ),
       401 => const SgContactsException(SgContactsErrorKind.unauthorized),
       403 => const SgContactsException(SgContactsErrorKind.permissionDenied),
@@ -229,46 +282,15 @@ class SgGatewayContactsApi implements SgContactsApi {
     String? idempotencyKey,
   }) async {
     try {
-      final request = await _client
-          .openUrl(method, _baseUri.resolve(path))
-          .timeout(timeout);
-      request.headers.set(HttpHeaders.acceptHeader, 'application/json');
-      if (token != null) {
-        request.headers.set(HttpHeaders.authorizationHeader, 'Bearer $token');
-      }
-      if (idempotencyKey != null) {
-        request.headers.set('Idempotency-Key', idempotencyKey);
-      }
-      if (body != null) {
-        request.headers.contentType = ContentType.json;
-        request.write(jsonEncode(body));
-      }
-      final response = await request.close().timeout(timeout);
-      final text = await utf8.decoder.bind(response).join().timeout(timeout);
-      Map<String, Object?>? decoded;
-      if (text.isNotEmpty) {
-        try {
-          final raw = jsonDecode(text);
-          if (raw is Map) decoded = raw.cast<String, Object?>();
-        } on FormatException {
-          decoded = null;
-        }
-      }
-      if (response.statusCode >= 200 && response.statusCode < 300) {
-        return decoded;
-      }
-      throw _errorForStatus(
-        response.statusCode,
-        response.headers.value(HttpHeaders.retryAfterHeader),
+      return await _http.send(
+        method,
+        path,
+        token: token,
+        body: body,
+        idempotencyKey: idempotencyKey,
       );
-    } on SgContactsException {
-      rethrow;
-    } on SocketException {
-      throw const SgContactsException(SgContactsErrorKind.offline);
-    } on TimeoutException {
-      throw const SgContactsException(SgContactsErrorKind.offline);
-    } on HttpException {
-      throw const SgContactsException(SgContactsErrorKind.server);
+    } on SgGatewayHttpException catch (error) {
+      throw _errorFor(error);
     }
   }
 
@@ -357,15 +379,11 @@ class SgGatewayContactsApi implements SgContactsApi {
 
   @override
   Future<void> revokeContactLink({required String accessToken}) async {
-    await _request(
-      'DELETE',
-      '/v1/accounts/contact-link',
-      token: accessToken,
-    );
+    await _request('DELETE', '/v1/accounts/contact-link', token: accessToken);
   }
 
   @override
-  void close() => _client.close(force: true);
+  void close() => _http.close();
 }
 
 /// Local encrypted contact store. SG:ACC-02

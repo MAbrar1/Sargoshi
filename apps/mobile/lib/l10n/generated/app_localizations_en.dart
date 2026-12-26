@@ -1843,6 +1843,14 @@ class SgLocalizationsEn extends SgLocalizations {
   }
 
   @override
+  String get linkRemainingNone => 'less than a minute';
+
+  @override
+  String linkRemainingHoursMinutes(String hours, String minutes) {
+    return '$hours h $minutes min';
+  }
+
+  @override
   String get contactsAddTitle => 'Add a friend';
 
   @override

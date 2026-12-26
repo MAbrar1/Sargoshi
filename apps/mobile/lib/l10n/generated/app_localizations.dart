@@ -3383,6 +3383,18 @@ abstract class SgLocalizations {
   /// **'You can finish linking after the 24-hour wait: {remaining}. Keep this screen open or return later.'**
   String linkCountdownBody(String remaining);
 
+  /// Countdown label when under one minute remains.
+  ///
+  /// In en, this message translates to:
+  /// **'less than a minute'**
+  String get linkRemainingNone;
+
+  /// No description provided for @linkRemainingHoursMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'{hours} h {minutes} min'**
+  String linkRemainingHoursMinutes(String hours, String minutes);
+
   /// No description provided for @contactsAddTitle.
   ///
   /// In en, this message translates to:

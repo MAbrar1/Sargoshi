@@ -605,6 +605,8 @@
   "devicesPlatformOther": "ڈیوائس",
   "linkCountdownTitle": "ابھی کسی دوسری ڈیوائس نے منظوری نہیں دی",
   "linkCountdownBody": "آپ 24 گھنٹے کے انتظار کے بعد لنک مکمل کر سکتے ہیں: {remaining}۔ یہ اسکرین کھلی رکھیں یا بعد میں واپس آئیں۔",
+  "linkRemainingNone": "ایک منٹ سے کم",
+  "linkRemainingHoursMinutes": "{hours} گھنٹے {minutes} منٹ",
   "contactsAddTitle": "دوست شامل کریں",
   "contactsAddInstructions": "صارف نام لکھیں، لنک چسپاں کریں یا QR کوڈ اسکین کریں۔ کوئی ایڈریس بک اپ لوڈ نہیں ہوتی۔",
   "contactsAddFieldHint": "صارف نام یا لنک",

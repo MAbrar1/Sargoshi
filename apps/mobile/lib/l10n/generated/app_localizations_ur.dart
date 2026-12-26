@@ -1836,6 +1836,14 @@ class SgLocalizationsUr extends SgLocalizations {
   }
 
   @override
+  String get linkRemainingNone => 'ایک منٹ سے کم';
+
+  @override
+  String linkRemainingHoursMinutes(String hours, String minutes) {
+    return '$hours گھنٹے $minutes منٹ';
+  }
+
+  @override
   String get contactsAddTitle => 'دوست شامل کریں';
 
   @override

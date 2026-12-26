@@ -22,7 +22,6 @@ class SgSettingKeys {
   static const String recoveryKitSavedAtMs = 'recovery_kit_saved_at_ms';
   static const String recoveryQuizPassedAtMs = 'recovery_quiz_passed_at_ms';
   static const String recoverySignInAllowed = 'recovery_signin_allowed';
-  static const String passkeyRecords = 'passkey_credentials';
 }
 
 /// Android PowerManager thermal status values 0..6.

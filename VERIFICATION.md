@@ -10,6 +10,7 @@ Commands:
 | Date | Slice | Ids | Command | Result | Output tail |
 |---|---|---|---|---|---|
 <!-- LOG -->
+| 2026-12-26 | P06-S05 | `bash -lc export PATH="$HOME/.cargo/bin:$HOME/toolchains/flutter/bin:$PATH"; (cd apps/mobile && flutter analyze --fatal-infos && flutter test test/data/contacts_test.dart test/app/contacts_test.dart test/data/account_security_test.dart test/app/account_security_test.dart test/app/account_security_golden_test.dart test/app/contacts_golden_test.dart test/data/app_lock_test.dart) && grep -q "android:scheme=\"sargoshi\"" apps/mobile/android/app/src/main/AndroidManifest.xml && grep -q "well-known/assetlinks.json" docs/runbooks/DEEP-LINKS-ASSETLINKS.md && node tools/gate.mjs` | PASS | ids: ACC-02 GRW-03 SCR-009 ACC-07 ACC-13 ACC-20 SCR-008 SCR-018. / GATE PASSED / Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.31s (out#cfc51645de) |
 | 2026-12-26 | P12-S04 | `node tools/gate.mjs` | PASS | ids: ENG-35. / GATE PASSED / Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.22s (out#72947ee601) |
 | 2026-12-26 | P12-S04 | `node tools/gate.mjs` | FAIL | ids: ENG-35. Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.29s / / GATE FAILED: 1 step(s). Fix them. Do not claim completion. (out#75a5b63feb) |
 | 2026-12-26 | P12-S03 | `node tools/gate.mjs` | PASS | ids: ENG-34. / GATE PASSED / Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.20s (out#2963144389) |

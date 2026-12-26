@@ -55,7 +55,8 @@ class _SgContactLinksScreenState extends ConsumerState<SgContactLinksScreen> {
       return switch (error.kind) {
         SgContactsErrorKind.offline => SgProfileViewStatus.offline,
         SgContactsErrorKind.permissionDenied ||
-        SgContactsErrorKind.unauthorized => SgProfileViewStatus.permissionDenied,
+        SgContactsErrorKind.unauthorized =>
+          SgProfileViewStatus.permissionDenied,
         _ => SgProfileViewStatus.error,
       };
     }
@@ -99,9 +100,10 @@ class _SgContactLinksScreenState extends ConsumerState<SgContactLinksScreen> {
 
   String _newIdempotencyKey() {
     final random = Random.secure();
-    final nonce = List<int>.generate(8, (_) => random.nextInt(256))
-        .map((byte) => byte.toRadixString(16).padLeft(2, '0'))
-        .join();
+    final nonce = List<int>.generate(
+      8,
+      (_) => random.nextInt(256),
+    ).map((byte) => byte.toRadixString(16).padLeft(2, '0')).join();
     return 'contact-link-${DateTime.now().microsecondsSinceEpoch}-$nonce';
   }
 
@@ -190,14 +192,14 @@ class _SgContactLinksScreenState extends ConsumerState<SgContactLinksScreen> {
           .shareShareImage(
             png,
             'sargoshi-invite-$_username.png',
-            '${
-              l10n.contactsAddTitle
-            }: ${sgInviteLink(_username)}',
+            '${l10n.contactsAddTitle}: ${sgInviteLink(_username)}',
           );
       if (!mounted) return;
       setState(() {
         _sharing = false;
-        _notice = shared ? l10n.contactsLinksShared : l10n.contactsLinksShareFailed;
+        _notice = shared
+            ? l10n.contactsLinksShared
+            : l10n.contactsLinksShareFailed;
       });
     } on Object {
       if (!mounted) return;
@@ -223,13 +225,6 @@ class _SgContactLinksScreenState extends ConsumerState<SgContactLinksScreen> {
       if (!mounted) return;
       setState(() => _error = l10n.contactsLinksError);
     }
-  }
-
-  String _formatTime(int? ms) {
-    if (ms == null) return '-';
-    final dt = DateTime.fromMillisecondsSinceEpoch(ms).toLocal();
-    String two(int v) => v.toString().padLeft(2, '0');
-    return '${dt.year}-${two(dt.month)}-${two(dt.day)} ${two(dt.hour)}:${two(dt.minute)}';
   }
 
   String _scheduleLabel(SgLocalizations l10n, String id) {
@@ -290,7 +285,9 @@ class _SgContactLinksScreenState extends ConsumerState<SgContactLinksScreen> {
           key: const Key('sg-contact-links-status'),
           level: SgAlertLevel.info,
           title: l10n.contactsLinksTitle,
-          message: active ? l10n.contactsLinksActive : l10n.contactsLinksInactive,
+          message: active
+              ? l10n.contactsLinksActive
+              : l10n.contactsLinksInactive,
         ),
         SizedBox(height: SgTokens.space[3]),
         if (active) ...<Widget>[
@@ -303,10 +300,7 @@ class _SgContactLinksScreenState extends ConsumerState<SgContactLinksScreen> {
             ),
             child: Column(
               children: <Widget>[
-                SgQrCode(
-                  key: const Key('sg-contact-links-qr'),
-                  payload: url,
-                ),
+                SgQrCode(key: const Key('sg-contact-links-qr'), payload: url),
                 SizedBox(height: SgTokens.space[2]),
                 SgBidiText(
                   l10n.contactsLinksQrHint,
@@ -319,12 +313,16 @@ class _SgContactLinksScreenState extends ConsumerState<SgContactLinksScreen> {
         ],
         if (link?.expiresAtMs != null)
           SgBidiText(
-            l10n.contactsLinksExpires(_formatTime(link!.expiresAtMs)),
+            l10n.contactsLinksExpires(
+              sgFormatTimestamp(context, link!.expiresAtMs!),
+            ),
             style: textTheme.bodySmall?.copyWith(color: sg.text2),
           ),
         if (link?.rotatedAtMs != null)
           SgBidiText(
-            l10n.contactsLinksLastRotated(_formatTime(link!.rotatedAtMs)),
+            l10n.contactsLinksLastRotated(
+              sgFormatTimestamp(context, link!.rotatedAtMs!),
+            ),
             style: textTheme.bodySmall?.copyWith(color: sg.text2),
           ),
         SizedBox(height: SgTokens.space[3]),
@@ -415,7 +413,9 @@ class _SgContactLinksScreenState extends ConsumerState<SgContactLinksScreen> {
                 ),
                 SizedBox(height: SgTokens.space[2]),
                 SgBidiText(
-                  _displayName.isEmpty ? '@$_username' : '$_displayName · @$_username',
+                  _displayName.isEmpty
+                      ? '@$_username'
+                      : '$_displayName · @$_username',
                   style: textTheme.bodyMedium?.copyWith(color: sg.text),
                 ),
               ],
@@ -479,7 +479,8 @@ class _SgContactLinksScreenState extends ConsumerState<SgContactLinksScreen> {
                     key: Key('sg-contact-links-remove-${contact.username}'),
                     icon: 'trash',
                     semanticLabel: l10n.contactsRemoveAction,
-                    onPressed: () => unawaited(_removeContact(contact.username)),
+                    onPressed: () =>
+                        unawaited(_removeContact(contact.username)),
                   ),
                 ],
               ),
