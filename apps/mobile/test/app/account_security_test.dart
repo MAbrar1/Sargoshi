@@ -906,7 +906,7 @@ void main() {
 
     await tester.tap(find.byKey(const Key('sg-device-revoke')));
     await _settle(tester);
-    await tester.tap(find.byKey(const Key('sg-device-confirm-revoke')));
+    await tester.tap(find.byKey(const Key('sg-device-revoke-only')));
     await _settle(tester);
     expect(link.revokedDeviceIds, <String>['dev-tab']);
   });

@@ -3700,6 +3700,288 @@ abstract class SgLocalizations {
   /// In en, this message translates to:
   /// **'Show invite card'**
   String get contactsLinksShowInviteAction;
+
+  /// No description provided for @devicesWipeEraseTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'This will erase on that device:'**
+  String get devicesWipeEraseTitle;
+
+  /// No description provided for @devicesWipeEraseChats.
+  ///
+  /// In en, this message translates to:
+  /// **'All Sargoshi chats and messages'**
+  String get devicesWipeEraseChats;
+
+  /// No description provided for @devicesWipeEraseKeys.
+  ///
+  /// In en, this message translates to:
+  /// **'Message keys and device keys'**
+  String get devicesWipeEraseKeys;
+
+  /// No description provided for @devicesWipeEraseVault.
+  ///
+  /// In en, this message translates to:
+  /// **'Vault keys and local settings'**
+  String get devicesWipeEraseVault;
+
+  /// No description provided for @devicesWipeBiometricReason.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm remote wipe'**
+  String get devicesWipeBiometricReason;
+
+  /// No description provided for @devicesWipeBiometricFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Biometric check did not pass. The wipe was not queued.'**
+  String get devicesWipeBiometricFailed;
+
+  /// No description provided for @devicesRevokeWipeAskTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out {name}?'**
+  String devicesRevokeWipeAskTitle(String name);
+
+  /// No description provided for @devicesRevokeWipeAskBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Do you also want to erase Sargoshi data on that device?'**
+  String get devicesRevokeWipeAskBody;
+
+  /// No description provided for @devicesRevokeOnlyAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out only'**
+  String get devicesRevokeOnlyAction;
+
+  /// No description provided for @devicesRevokeAndWipeAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out and wipe'**
+  String get devicesRevokeAndWipeAction;
+
+  /// No description provided for @stc11Label.
+  ///
+  /// In en, this message translates to:
+  /// **'Remote wipe on sign-out'**
+  String get stc11Label;
+
+  /// No description provided for @stc11Help.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask before wiping a device you sign out, or always or never wipe.'**
+  String get stc11Help;
+
+  /// No description provided for @stc11Ask.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask'**
+  String get stc11Ask;
+
+  /// No description provided for @stc11Always.
+  ///
+  /// In en, this message translates to:
+  /// **'Always'**
+  String get stc11Always;
+
+  /// No description provided for @stc11Never.
+  ///
+  /// In en, this message translates to:
+  /// **'Never'**
+  String get stc11Never;
+
+  /// No description provided for @alr20Title.
+  ///
+  /// In en, this message translates to:
+  /// **'This device was signed out and wiped by you'**
+  String get alr20Title;
+
+  /// No description provided for @alr20Body.
+  ///
+  /// In en, this message translates to:
+  /// **'Sargoshi data on this device was erased after you asked for a remote wipe. Your account and other devices are safe.'**
+  String get alr20Body;
+
+  /// No description provided for @alr20SignInAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in again'**
+  String get alr20SignInAgain;
+
+  /// No description provided for @alr20LearnMore.
+  ///
+  /// In en, this message translates to:
+  /// **'Learn more'**
+  String get alr20LearnMore;
+
+  /// No description provided for @alr20LearnMoreTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'About remote wipe'**
+  String get alr20LearnMoreTitle;
+
+  /// No description provided for @alr20LearnMoreBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Remote wipe erases chats, keys and Vault keys on the selected device on its next connection. The device is signed out and you see this notice on the next open. Sign in again to use Sargoshi on this device.'**
+  String get alr20LearnMoreBody;
+
+  /// No description provided for @accountSwitcherTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Accounts'**
+  String get accountSwitcherTitle;
+
+  /// No description provided for @accountSwitcherHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Long press the avatar to switch accounts'**
+  String get accountSwitcherHint;
+
+  /// No description provided for @accountSwitcherEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No accounts on this device'**
+  String get accountSwitcherEmpty;
+
+  /// No description provided for @accountSwitcherAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add another account'**
+  String get accountSwitcherAdd;
+
+  /// No description provided for @accountSwitcherCurrent.
+  ///
+  /// In en, this message translates to:
+  /// **'Current account'**
+  String get accountSwitcherCurrent;
+
+  /// No description provided for @accountSwitcherLocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Lock on'**
+  String get accountSwitcherLocked;
+
+  /// No description provided for @accountSwitcherLoadError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load accounts.'**
+  String get accountSwitcherLoadError;
+
+  /// No description provided for @accountSwitcherSelected.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}, current account'**
+  String accountSwitcherSelected(String name);
+
+  /// No description provided for @contactsNotesAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit nickname and note'**
+  String get contactsNotesAction;
+
+  /// No description provided for @contactsNotesSheetTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Nickname and private note'**
+  String get contactsNotesSheetTitle;
+
+  /// No description provided for @contactsNotesDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Stored only on your devices. Sync uses your Recovery Kit key.'**
+  String get contactsNotesDescription;
+
+  /// No description provided for @contactsNicknameLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Nickname'**
+  String get contactsNicknameLabel;
+
+  /// No description provided for @contactsNicknameHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Shown in your contact list'**
+  String get contactsNicknameHint;
+
+  /// No description provided for @contactsPrivateNoteLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Private note'**
+  String get contactsPrivateNoteLabel;
+
+  /// No description provided for @contactsPrivateNoteHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Only you can see this'**
+  String get contactsPrivateNoteHint;
+
+  /// No description provided for @contactsNotesSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save notes'**
+  String get contactsNotesSave;
+
+  /// No description provided for @contactsNotesSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Contact notes saved.'**
+  String get contactsNotesSaved;
+
+  /// No description provided for @contactsNotesFieldLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Contact nickname and private note'**
+  String get contactsNotesFieldLabel;
+
+  /// No description provided for @contactsSearchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search saved contacts'**
+  String get contactsSearchHint;
+
+  /// No description provided for @contactsSearchEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No saved contacts match.'**
+  String get contactsSearchEmpty;
+
+  /// No description provided for @contactsNotesSyncAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync notes'**
+  String get contactsNotesSyncAction;
+
+  /// No description provided for @contactsNotesSynced.
+  ///
+  /// In en, this message translates to:
+  /// **'Encrypted contact notes synced.'**
+  String get contactsNotesSynced;
+
+  /// No description provided for @contactsNotesSyncNoKey.
+  ///
+  /// In en, this message translates to:
+  /// **'Create a Recovery Kit first to sync notes between your devices.'**
+  String get contactsNotesSyncNoKey;
+
+  /// No description provided for @contactsNotesSyncError.
+  ///
+  /// In en, this message translates to:
+  /// **'Notes could not sync now. Try again.'**
+  String get contactsNotesSyncError;
+
+  /// No description provided for @contactsPublicName.
+  ///
+  /// In en, this message translates to:
+  /// **'Public name: {name}'**
+  String contactsPublicName(String name);
+
+  /// No description provided for @commonClose.
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get commonClose;
 }
 
 class _SgLocalizationsDelegate extends LocalizationsDelegate<SgLocalizations> {

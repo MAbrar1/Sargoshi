@@ -7,6 +7,7 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'sg_signup_api.dart' show SgSignupConfig;
 
@@ -107,6 +108,106 @@ class SgGatewayHttp {
         response.statusCode,
         code: code,
         retryAfterSeconds: retry,
+      );
+    } on SgGatewayHttpException {
+      rethrow;
+    } on TimeoutException {
+      throw const SgGatewayHttpException.offline();
+    } on SocketException {
+      throw const SgGatewayHttpException.offline();
+    } on HandshakeException {
+      throw const SgGatewayHttpException.offline();
+    } on HttpException {
+      throw const SgGatewayHttpException.offline();
+    } on OSError {
+      throw const SgGatewayHttpException.offline();
+    } on FormatException {
+      throw const SgGatewayHttpException.invalidResponse();
+    }
+  }
+
+  /// Sends one opaque binary body and expects a 2xx response.
+  /// SG:ACC-11
+  Future<void> putBytes(
+    String path, {
+    required String token,
+    required List<int> bytes,
+  }) async {
+    try {
+      final request = await _client
+          .openUrl('PUT', _baseUri.resolve(path))
+          .timeout(timeout);
+      request.headers.set(HttpHeaders.authorizationHeader, 'Bearer $token');
+      request.headers.contentType = ContentType.binary;
+      request.contentLength = bytes.length;
+      request.add(bytes);
+      final response = await request.close().timeout(timeout);
+      final text = await utf8.decoder.bind(response).join().timeout(timeout);
+      if (response.statusCode >= 200 && response.statusCode < 300) return;
+      String? code;
+      try {
+        final raw = text.isEmpty ? null : jsonDecode(text);
+        if (raw is Map && raw['error'] is String) code = raw['error'] as String;
+      } on FormatException {
+        code = null;
+      }
+      throw SgGatewayHttpException.status(
+        response.statusCode,
+        code: code,
+        retryAfterSeconds: int.tryParse(
+          response.headers.value(HttpHeaders.retryAfterHeader)?.trim() ?? '',
+        ),
+      );
+    } on SgGatewayHttpException {
+      rethrow;
+    } on TimeoutException {
+      throw const SgGatewayHttpException.offline();
+    } on SocketException {
+      throw const SgGatewayHttpException.offline();
+    } on HandshakeException {
+      throw const SgGatewayHttpException.offline();
+    } on HttpException {
+      throw const SgGatewayHttpException.offline();
+    } on OSError {
+      throw const SgGatewayHttpException.offline();
+    } on FormatException {
+      throw const SgGatewayHttpException.invalidResponse();
+    }
+  }
+
+  /// Downloads an opaque binary body; returns null when the blob is absent.
+  /// SG:ACC-11
+  Future<List<int>?> getBytes(String path, {required String token}) async {
+    try {
+      final request = await _client
+          .openUrl('GET', _baseUri.resolve(path))
+          .timeout(timeout);
+      request.headers.set(HttpHeaders.authorizationHeader, 'Bearer $token');
+      request.headers.set(HttpHeaders.acceptHeader, 'application/octet-stream');
+      final response = await request.close().timeout(timeout);
+      if (response.statusCode == 404) {
+        await response.drain<void>();
+        return null;
+      }
+      if (response.statusCode >= 200 && response.statusCode < 300) {
+        final builder = BytesBuilder(copy: false);
+        await response.listen(builder.add).asFuture<void>().timeout(timeout);
+        return builder.takeBytes();
+      }
+      final text = await utf8.decoder.bind(response).join().timeout(timeout);
+      String? code;
+      try {
+        final raw = text.isEmpty ? null : jsonDecode(text);
+        if (raw is Map && raw['error'] is String) code = raw['error'] as String;
+      } on FormatException {
+        code = null;
+      }
+      throw SgGatewayHttpException.status(
+        response.statusCode,
+        code: code,
+        retryAfterSeconds: int.tryParse(
+          response.headers.value(HttpHeaders.retryAfterHeader)?.trim() ?? '',
+        ),
       );
     } on SgGatewayHttpException {
       rethrow;

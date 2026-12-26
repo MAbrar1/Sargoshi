@@ -96,6 +96,30 @@ Links and passkeys on `https://sargoshi.app`. The code uses the domain
   copy it, and paste it into Add a friend; the clipboard banner and QR scan
   remain available.
 
+## Play Install Referrer (GRW-03)
+
+Invite links can survive a fresh install from Google Play. The app reads the
+Play Install Referrer once on Android through `com.android.installreferrer`
+(2.2) and stores a valid target in the private setting `pending_invite`.
+`SargoshiApp` opens `/add?invite=<username>` or `/c/<token>` after the user
+has an account and the app is unlocked; the pending value waits through
+sign-up and is cleared when the route opens.
+
+Use one of these Play Store referral URLs in the invite share text or an ad:
+
+```text
+https://play.google.com/store/apps/details?id=app.sargoshi&referrer=invite%3Dusername
+https://play.google.com/store/apps/details?id=app.sargoshi&referrer=link%3Dhttps%253A%252F%252Fsargoshi.app%252Fc%252Ftoken
+```
+
+The `referrer` value is URL-encoded. `invite=<username>` and `link=<encoded
+contact link>` are both accepted; an unknown or invalid value is ignored and
+the app opens normally. The reader has an 8 second timeout, marks the install
+check done in private prefs, and never blocks startup. It needs a Play-signed
+install; local APK installs and the `sargoshi://` scheme keep working without
+it. The Play Console listing link is owner-held, so live Play Store testing is
+still an owner/device task.
+
 ## Passkeys
 
 Android Credential Manager passkeys for `app.sargoshi` also depend on this

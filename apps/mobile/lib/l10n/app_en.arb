@@ -777,27 +777,55 @@
   "devicesHealthHealthy": "Healthy",
   "devicesHealthDormant": "Not seen for 14 days",
   "devicesLastActive": "Last active: {time}",
-  "@devicesLastActive": {"time": {"type": "String"}},
+  "@devicesLastActive": {
+    "time": {
+      "type": "String"
+    }
+  },
   "devicesPlatform": "Platform: {platform}",
-  "@devicesPlatform": {"platform": {"type": "String"}},
+  "@devicesPlatform": {
+    "platform": {
+      "type": "String"
+    }
+  },
   "devicesAppVersion": "App version: {version}",
-  "@devicesAppVersion": {"version": {"type": "String"}},
+  "@devicesAppVersion": {
+    "version": {
+      "type": "String"
+    }
+  },
   "devicesLocationClass": "Place class: {place}",
-  "@devicesLocationClass": {"place": {"type": "String"}},
+  "@devicesLocationClass": {
+    "place": {
+      "type": "String"
+    }
+  },
   "devicesIpClass": "Network class: {ipClass}",
-  "@devicesIpClass": {"ipClass": {"type": "String"}},
+  "@devicesIpClass": {
+    "ipClass": {
+      "type": "String"
+    }
+  },
   "devicesRenameTitle": "Rename device",
   "devicesRenameHint": "Device name",
   "devicesRenameSave": "Save name",
   "devicesRenamed": "Device renamed.",
   "devicesRevokeAction": "Sign out this device",
   "devicesRevokeConfirmTitle": "Sign out {name}?",
-  "@devicesRevokeConfirmTitle": {"name": {"type": "String"}},
+  "@devicesRevokeConfirmTitle": {
+    "name": {
+      "type": "String"
+    }
+  },
   "devicesRevokeConfirmBody": "This device loses access now and must be approved again to return.",
   "devicesRevoked": "Device signed out.",
   "devicesWipeAction": "Remote wipe",
   "devicesWipeConfirmTitle": "Wipe {name}?",
-  "@devicesWipeConfirmTitle": {"name": {"type": "String"}},
+  "@devicesWipeConfirmTitle": {
+    "name": {
+      "type": "String"
+    }
+  },
   "devicesWipeConfirmBody": "Erase Sargoshi data on that device. You have 15 minutes to undo.",
   "devicesWipeSent": "Remote wipe queued.",
   "devicesNotMeAction": "This was not me",
@@ -820,14 +848,22 @@
   "devicesLinkQrHint": "Show this QR code on the new device, then scan it on a trusted device.",
   "devicesApprovalSheetTitle": "Approve new device?",
   "devicesApprovalPlace": "Approximate place class: {place}",
-  "@devicesApprovalPlace": {"place": {"type": "String"}},
+  "@devicesApprovalPlace": {
+    "place": {
+      "type": "String"
+    }
+  },
   "devicesBiometricReason": "Approve the new device",
   "devicesBiometricFallback": "Use device PIN",
   "devicesBiometricFailed": "Biometric check did not pass. The request was not approved.",
   "devicesDetailTitle": "Device details",
   "devicesDetailMissing": "This device is no longer in your linked list.",
   "devicesHealthDotLabel": "Device health: {health}",
-  "@devicesHealthDotLabel": {"health": {"type": "String"}},
+  "@devicesHealthDotLabel": {
+    "health": {
+      "type": "String"
+    }
+  },
   "devicesPlatformAndroid": "Android",
   "devicesPlatformIos": "iOS",
   "devicesPlatformDesktop": "Desktop",
@@ -835,11 +871,28 @@
   "devicesPlatformOther": "Device",
   "linkCountdownTitle": "No other device approved yet",
   "linkCountdownBody": "You can finish linking after the 24-hour wait: {remaining}. Keep this screen open or return later.",
-  "@linkCountdownBody": {"placeholders": {"remaining": {"type": "String"}}},
+  "@linkCountdownBody": {
+    "placeholders": {
+      "remaining": {
+        "type": "String"
+      }
+    }
+  },
   "linkRemainingNone": "less than a minute",
-  "@linkRemainingNone": {"description": "Countdown label when under one minute remains."},
+  "@linkRemainingNone": {
+    "description": "Countdown label when under one minute remains."
+  },
   "linkRemainingHoursMinutes": "{hours} h {minutes} min",
-  "@linkRemainingHoursMinutes": {"placeholders": {"hours": {"type": "String"}, "minutes": {"type": "String"}}},
+  "@linkRemainingHoursMinutes": {
+    "placeholders": {
+      "hours": {
+        "type": "String"
+      },
+      "minutes": {
+        "type": "String"
+      }
+    }
+  },
   "contactsAddTitle": "Add a friend",
   "contactsAddInstructions": "Type a username, paste a link, or scan a QR code. No address book is uploaded.",
   "contactsAddFieldHint": "Username or link",
@@ -881,9 +934,21 @@
   "contactsLinksRevoked": "Link revoked. Old QR codes no longer work.",
   "contactsLinksRotated": "New link and QR created.",
   "contactsLinksExpires": "Expires: {time}",
-  "@contactsLinksExpires": {"placeholders": {"time": {"type": "String"}}},
+  "@contactsLinksExpires": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
   "contactsLinksLastRotated": "Last rotated: {time}",
-  "@contactsLinksLastRotated": {"placeholders": {"time": {"type": "String"}}},
+  "@contactsLinksLastRotated": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
   "contactsLinksError": "Could not update your link. Try again.",
   "contactsLinksQrHint": "Friends can scan this QR to add you.",
   "contactsLinksInviteTitle": "Invite card",
@@ -892,5 +957,73 @@
   "contactsLinksShared": "Invite card shared.",
   "contactsLinksShareFailed": "Could not share the invite card.",
   "contactsLinksNoUpload": "Your link only shares your username and display name. No address book upload.",
-  "contactsLinksShowInviteAction": "Show invite card"
+  "contactsLinksShowInviteAction": "Show invite card",
+  "devicesWipeEraseTitle": "This will erase on that device:",
+  "devicesWipeEraseChats": "All Sargoshi chats and messages",
+  "devicesWipeEraseKeys": "Message keys and device keys",
+  "devicesWipeEraseVault": "Vault keys and local settings",
+  "devicesWipeBiometricReason": "Confirm remote wipe",
+  "devicesWipeBiometricFailed": "Biometric check did not pass. The wipe was not queued.",
+  "devicesRevokeWipeAskTitle": "Sign out {name}?",
+  "@devicesRevokeWipeAskTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "devicesRevokeWipeAskBody": "Do you also want to erase Sargoshi data on that device?",
+  "devicesRevokeOnlyAction": "Sign out only",
+  "devicesRevokeAndWipeAction": "Sign out and wipe",
+  "stc11Label": "Remote wipe on sign-out",
+  "stc11Help": "Ask before wiping a device you sign out, or always or never wipe.",
+  "stc11Ask": "Ask",
+  "stc11Always": "Always",
+  "stc11Never": "Never",
+  "alr20Title": "This device was signed out and wiped by you",
+  "alr20Body": "Sargoshi data on this device was erased after you asked for a remote wipe. Your account and other devices are safe.",
+  "alr20SignInAgain": "Sign in again",
+  "alr20LearnMore": "Learn more",
+  "alr20LearnMoreTitle": "About remote wipe",
+  "alr20LearnMoreBody": "Remote wipe erases chats, keys and Vault keys on the selected device on its next connection. The device is signed out and you see this notice on the next open. Sign in again to use Sargoshi on this device.",
+  "accountSwitcherTitle": "Accounts",
+  "accountSwitcherHint": "Long press the avatar to switch accounts",
+  "accountSwitcherEmpty": "No accounts on this device",
+  "accountSwitcherAdd": "Add another account",
+  "accountSwitcherCurrent": "Current account",
+  "accountSwitcherLocked": "Lock on",
+  "accountSwitcherLoadError": "Could not load accounts.",
+  "accountSwitcherSelected": "{name}, current account",
+  "@accountSwitcherSelected": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "contactsNotesAction": "Edit nickname and note",
+  "contactsNotesSheetTitle": "Nickname and private note",
+  "contactsNotesDescription": "Stored only on your devices. Sync uses your Recovery Kit key.",
+  "contactsNicknameLabel": "Nickname",
+  "contactsNicknameHint": "Shown in your contact list",
+  "contactsPrivateNoteLabel": "Private note",
+  "contactsPrivateNoteHint": "Only you can see this",
+  "contactsNotesSave": "Save notes",
+  "contactsNotesSaved": "Contact notes saved.",
+  "contactsNotesFieldLabel": "Contact nickname and private note",
+  "contactsSearchHint": "Search saved contacts",
+  "contactsSearchEmpty": "No saved contacts match.",
+  "contactsNotesSyncAction": "Sync notes",
+  "contactsNotesSynced": "Encrypted contact notes synced.",
+  "contactsNotesSyncNoKey": "Create a Recovery Kit first to sync notes between your devices.",
+  "contactsNotesSyncError": "Notes could not sync now. Try again.",
+  "contactsPublicName": "Public name: {name}",
+  "@contactsPublicName": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "commonClose": "Close"
 }

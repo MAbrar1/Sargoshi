@@ -3,8 +3,10 @@
 // SG:ACC-10 — gateway username check and change client.
 // SG:ACC-22 — platform bridge for photo, audio, save, share and print.
 // SG:EXP-06 — current status provider for the home shell and status sheet.
+// SG:ACC-08 — multi-account list and switch store for the account switcher sheet.
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../data/sg_accounts_store.dart';
 import '../../../data/sg_database_providers.dart';
 import '../../../data/sg_identity_api.dart';
 import '../../../data/sg_identity_revision.dart';
@@ -50,6 +52,24 @@ final sgLocalAccountProvider = FutureProvider<SgLocalIdentity?>(
     } on Object {
       throw const SgIdentityException(SgIdentityErrorKind.server);
     }
+  },
+);
+
+/// Encrypted accounts store for the switcher. SG:ACC-08
+final sgAccountsStoreProvider = Provider<SgAccountsStore?>((ref) {
+  final runtime = ref.watch(sgDatabaseRuntimeProvider);
+  if (runtime == null || !runtime.isStarted) return null;
+  return RuntimeSgAccountsStore(runtime);
+});
+
+/// Every local account on this device, ordered by row id. SG:ACC-08
+final sgAccountsProvider = FutureProvider<List<SgLocalIdentity>>(
+  retry: (_, _) => null,
+  (ref) async {
+    ref.watch(sgIdentityRevisionProvider);
+    final store = ref.watch(sgAccountsStoreProvider);
+    if (store == null) return const <SgLocalIdentity>[];
+    return store.loadAccounts();
   },
 );
 

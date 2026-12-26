@@ -11,6 +11,7 @@
 // SG:SCR-202 — /you/card entry from the home shell account card.
 // SG:SCR-201 — status chip opens the status picker sheet.
 // SG:ACC-01 — welcome/first-run card opens the sign-up route when no local account exists.
+// SG:ACC-08 — long press on the avatar opens the multi-account switcher sheet.
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -21,6 +22,7 @@ import '../data/sg_identity_store.dart';
 import '../data/sg_safe_mode.dart';
 import '../data/sg_safe_mode_setting.dart';
 import '../features/profile/application/sg_profile_providers.dart';
+import '../features/profile/presentation/account_switcher_sheet.dart';
 import '../features/profile/presentation/sg_profile_widgets.dart';
 import '../features/profile/presentation/status_picker_sheet.dart';
 import '../l10n/generated/app_localizations.dart';
@@ -341,12 +343,21 @@ class _ShellAccountCard extends ConsumerWidget {
         children: <Widget>[
           Row(
             children: <Widget>[
-              SgAvatar(
-                key: const Key('sg-shell-account-avatar'),
-                name: displayName,
-                size: SgTokens.component.avatarSizes[3],
-                image: photo == null ? null : MemoryImage(photo),
-                semanticLabel: l10n.cardPhotoAlt,
+              Semantics(
+                button: true,
+                label: l10n.accountSwitcherHint,
+                onLongPress: () => showSgAccountSwitcher(context, ref),
+                child: GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onLongPress: () => showSgAccountSwitcher(context, ref),
+                  child: SgAvatar(
+                    key: const Key('sg-shell-account-avatar'),
+                    name: displayName,
+                    size: SgTokens.component.avatarSizes[3],
+                    image: photo == null ? null : MemoryImage(photo),
+                    semanticLabel: l10n.cardPhotoAlt,
+                  ),
+                ),
               ),
               SizedBox(width: SgTokens.space[3]),
               Expanded(

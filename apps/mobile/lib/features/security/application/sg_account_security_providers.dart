@@ -4,14 +4,18 @@
 // SG:ACC-20 — security key platform and server passkey client for SCR-018.
 // SG:ACC-12 — device linking service for new-device approval.
 // SG:BKP-04 — stable recovery phrase vault in the encrypted database.
+// SG:ACC-16 — remote wipe applier reads the pending wipe and clears local data.
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../data/sg_account_security.dart';
 import '../../../data/sg_database_providers.dart';
 import '../../../data/sg_device_linking.dart';
+import '../../../data/sg_remote_wipe.dart';
 import '../../../platform/sg_crypto_bridge.dart';
 import '../../../platform/sg_passkey_platform.dart';
 import '../../../platform/sg_platform_bridge.dart';
+import '../../../platform/sg_wipe_keys.dart';
+import '../../profile/application/sg_profile_providers.dart';
 
 final sgAccountSecurityStoreProvider = Provider<SgAccountSecurityStore>((ref) {
   return BridgeSgAccountSecurityStore(ref.read(sgPlatformBridgeProvider));
@@ -52,5 +56,18 @@ final sgDeviceLinkServiceProvider = Provider<SgDeviceLinkService>((ref) {
   return RuntimeSgDeviceLinkService(
     api: ref.read(sgDeviceLinkApiProvider),
     crypto: const SgCryptoBridge(),
+  );
+});
+
+/// Applies a pending remote wipe on the next connection, or null before the
+/// encrypted database is open. SG:ACC-16
+final sgRemoteWipeApplierProvider = Provider<SgRemoteWipeApplier?>((ref) {
+  final store = ref.watch(sgAccountsStoreProvider);
+  if (store == null) return null;
+  return RuntimeSgRemoteWipeApplier(
+    deviceLinkService: ref.read(sgDeviceLinkServiceProvider),
+    accountsStore: store,
+    bridge: ref.read(sgPlatformBridgeProvider),
+    wipeKeys: ref.read(sgWipeKeysProvider),
   );
 });

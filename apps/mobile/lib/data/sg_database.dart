@@ -5,6 +5,9 @@
 // SG:ACC-01 — local account row keeps the signed-up account, device keys and tokens in SQLCipher.
 // SG:ACC-21 — age profile row keeps the date of birth and age band on the device only.
 // SG:STC-15 — date of birth and age settings are read back from the encrypted age profile row.
+// SG:ACC-08 — schema v8 keeps multiple accounts with colour ring, lock settings and active row.
+// SG:ACC-11 SG:STA-07 — contacts keep an encrypted nickname and private note.
+// SG:ACC-16 — wipeLocalData erases chats, keys, contacts and account rows in one transaction.
 import 'dart:io';
 
 import 'package:drift/drift.dart';
@@ -106,6 +109,11 @@ class SgDatabase extends _$SgDatabase {
       }
       if (from < 7) {
         for (final statement in sgMigrationV6ToV7Statements) {
+          await customStatement(statement);
+        }
+      }
+      if (from < 8) {
+        for (final statement in sgMigrationV7ToV8Statements) {
           await customStatement(statement);
         }
       }
@@ -325,8 +333,21 @@ class SgDatabase extends _$SgDatabase {
     await (delete(composerJournals)..where((t) => t.chatId.equals(chatId))).go();
   }
 
-  /// Writes or replaces the single local account row after sign-up.
-  /// SG:ACC-01
+  /// Colour rings assigned to accounts in order. SG:ACC-08
+  static const List<String> accountColorRings = <String>[
+    'dawn',
+    'ember',
+    'rose',
+    'orchid',
+    'ocean',
+    'teal',
+    'emerald',
+    'saffron',
+  ];
+
+  /// Writes or replaces one local account and makes it active. Accounts are
+  /// matched by account id so own devices keep one row per account.
+  /// SG:ACC-01 SG:ACC-08
   Future<void> saveLocalAccount({
     required String username,
     required String displayName,
@@ -338,19 +359,102 @@ class SgDatabase extends _$SgDatabase {
     required String refreshToken,
     required int nowMs,
   }) async {
-    await into(localAccounts).insertOnConflictUpdate(
-      LocalAccountsCompanion.insert(
-        id: const Value(1),
-        username: username,
-        displayName: displayName,
-        accountId: accountId,
-        deviceId: deviceId,
-        identitySecret: identitySecret,
-        prekeySecrets: prekeySecrets,
-        accessToken: accessToken,
-        refreshToken: refreshToken,
-        createdAtMs: nowMs,
+    await transaction(() async {
+      final existing = await (select(
+        localAccounts,
+      )..where((t) => t.accountId.equals(accountId))).getSingleOrNull();
+      await update(
+        localAccounts,
+      ).write(const LocalAccountsCompanion(active: Value(false)));
+      if (existing != null) {
+        await (update(
+          localAccounts,
+        )..where((t) => t.id.equals(existing.id))).write(
+          LocalAccountsCompanion(
+            username: Value(username),
+            displayName: Value(displayName),
+            deviceId: Value(deviceId),
+            identitySecret: Value(identitySecret),
+            prekeySecrets: Value(prekeySecrets),
+            accessToken: Value(accessToken),
+            refreshToken: Value(refreshToken),
+            active: const Value(true),
+          ),
+        );
+        return;
+      }
+      final rows = await select(localAccounts).get();
+      var nextId = 1;
+      for (final row in rows) {
+        if (row.id >= nextId) nextId = row.id + 1;
+      }
+      await into(localAccounts).insert(
+        LocalAccountsCompanion.insert(
+          id: Value(nextId),
+          username: username,
+          displayName: displayName,
+          accountId: accountId,
+          deviceId: deviceId,
+          identitySecret: identitySecret,
+          prekeySecrets: prekeySecrets,
+          accessToken: accessToken,
+          refreshToken: refreshToken,
+          createdAtMs: nowMs,
+          colorRing: Value(
+            accountColorRings[(nextId - 1) % accountColorRings.length],
+          ),
+          active: const Value(true),
+        ),
+      );
+    });
+  }
+
+  /// Lists every local account ordered by row id. SG:ACC-08
+  Future<List<LocalAccount>> listLocalAccounts() =>
+      (select(localAccounts)..orderBy(<OrderingTerm Function($LocalAccountsTable)>[
+            (table) => OrderingTerm.asc(table.id),
+          ]))
+          .get();
+
+  /// Marks one account active for the switcher. SG:ACC-08
+  Future<void> setActiveLocalAccount(int id) async {
+    await transaction(() async {
+      await update(
+        localAccounts,
+      ).write(const LocalAccountsCompanion(active: Value(false)));
+      await (update(localAccounts)..where((t) => t.id.equals(id))).write(
+        const LocalAccountsCompanion(active: Value(true)),
+      );
+    });
+  }
+
+  /// Updates per-account colour and lock settings. SG:ACC-08
+  Future<void> updateLocalAccountSettings({
+    required int id,
+    String? colorRing,
+    String? lockMode,
+    String? lockAfter,
+  }) async {
+    await (update(localAccounts)..where((t) => t.id.equals(id))).write(
+      LocalAccountsCompanion(
+        colorRing: colorRing == null ? const Value.absent() : Value(colorRing),
+        lockMode: lockMode == null ? const Value.absent() : Value(lockMode),
+        lockAfter: lockAfter == null ? const Value.absent() : Value(lockAfter),
       ),
+    );
+  }
+
+  /// Persists lock settings on whichever account is active. SG:ACC-08
+  Future<void> updateActiveAccountLockSettings({
+    required String lockMode,
+    required String lockAfter,
+  }) async {
+    final active = await localAccount();
+    if (active == null) return;
+    await updateLocalAccountSettings(
+      id: active.id,
+      lockMode: lockMode,
+      lockAfter: lockAfter,
     );
   }
 
@@ -380,8 +484,21 @@ class SgDatabase extends _$SgDatabase {
 
   /// Reads the local account row, or null before sign-up.
   /// SG:ACC-01
-  Future<LocalAccount?> localAccount() {
-    return (select(localAccounts)..where((t) => t.id.equals(1))).getSingleOrNull();
+  Future<LocalAccount?> localAccount() async {
+    final active = await (select(localAccounts)
+          ..where((t) => t.active.equals(true))
+          ..orderBy(<OrderingTerm Function($LocalAccountsTable)>[
+            (table) => OrderingTerm.asc(table.id),
+          ])
+          ..limit(1))
+        .getSingleOrNull();
+    if (active != null) return active;
+    return (select(localAccounts)
+          ..orderBy(<OrderingTerm Function($LocalAccountsTable)>[
+            (table) => OrderingTerm.asc(table.id),
+          ])
+          ..limit(1))
+        .getSingleOrNull();
   }
 
   /// Writes or replaces the single age profile row.
@@ -572,14 +689,73 @@ class SgDatabase extends _$SgDatabase {
     required String source,
     required int nowMs,
   }) async {
-    await into(contacts).insertOnConflictUpdate(
-      ContactsCompanion.insert(
-        username: username,
-        displayName: displayName,
-        source: source,
-        addedAtMs: nowMs,
+    await transaction(() async {
+      final existing = await (select(
+        contacts,
+      )..where((table) => table.username.equals(username))).getSingleOrNull();
+      if (existing != null) {
+        await (update(
+          contacts,
+        )..where((table) => table.username.equals(username))).write(
+          ContactsCompanion(
+            displayName: Value(displayName),
+            source: Value(source),
+            addedAtMs: Value(nowMs),
+          ),
+        );
+        return;
+      }
+      await into(contacts).insert(
+        ContactsCompanion.insert(
+          username: username,
+          displayName: displayName,
+          source: source,
+          addedAtMs: nowMs,
+        ),
+      );
+    });
+  }
+
+  /// Updates only the private nickname and note of a saved contact.
+  /// SG:ACC-11 SG:STA-07
+  Future<void> updateContactNotes({
+    required String username,
+    required String? nickname,
+    required String? privateNote,
+  }) async {
+    final cleanNickname = nickname == null || nickname.trim().isEmpty
+        ? null
+        : nickname.trim();
+    final cleanNote = privateNote == null || privateNote.trim().isEmpty
+        ? null
+        : privateNote.trim();
+    await (update(
+      contacts,
+    )..where((table) => table.username.equals(username))).write(
+      ContactsCompanion(
+        nickname: Value(cleanNickname),
+        privateNote: Value(cleanNote),
       ),
     );
+  }
+
+  /// Erases chats, keys, contacts, profile and account rows in one transaction
+  /// when a remote wipe applies. SG:ACC-16
+  Future<void> wipeLocalData() async {
+    await transaction(() async {
+      await delete(outboxEntries).go();
+      await delete(messages).go();
+      await delete(composerJournals).go();
+      await delete(chats).go();
+      await delete(securityAlerts).go();
+      await delete(databaseCheckStates).go();
+      await delete(contacts).go();
+      await delete(statuses).go();
+      await delete(profiles).go();
+      await delete(ageProfiles).go();
+      await delete(recoveryKeys).go();
+      await delete(localAccounts).go();
+    });
   }
 
   /// Removes one saved contact. SG:ACC-02

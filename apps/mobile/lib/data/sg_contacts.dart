@@ -6,6 +6,8 @@
 // SG:SCR-009 — add a friend screen data.
 // SG:SCR-010 — public profile preview data.
 // SG:SCR-016 — contact link and QR manager data.
+// SG:ACC-11 — contact nickname and private note stay in SQLCipher and sync encrypted between own devices.
+// SG:STA-07 — contact nickname and private note setting metadata.
 import 'dart:io';
 
 import 'sg_database_runtime.dart';
@@ -49,12 +51,52 @@ class SgContact {
     required this.displayName,
     required this.source,
     required this.addedAtMs,
+    this.nickname,
+    this.privateNote,
   });
 
   final String username;
   final String displayName;
   final String source;
   final int addedAtMs;
+  final String? nickname;
+  final String? privateNote;
+
+  /// List label: the private nickname when set, else the public name.
+  /// SG:ACC-11
+  String get listLabel {
+    final local = nickname?.trim() ?? '';
+    return local.isEmpty ? displayName : local;
+  }
+}
+
+/// STA-07 metadata from docs/spec-data/settings.csv. Labels live in ARB files.
+/// SG:STA-07 SG:ACC-11
+abstract final class SgContactNotesSetting {
+  static const String id = 'STA-07';
+  static const String groupLetter = 'A';
+  static const String labelKey = 'contactsNotesFieldLabel';
+  static const String scope = 'P';
+  static const String featureId = 'ACC-11';
+  static const String settingText = 'Contact nickname and private note';
+  static const String optionsText = 'Text';
+  static const String defaultValueText = 'Empty';
+}
+
+/// Filters saved contacts by nickname, private note, username or public name.
+/// SG:ACC-11
+List<SgContact> sgFilterContacts(List<SgContact> contacts, String query) {
+  final needle = query.trim().toLowerCase();
+  if (needle.isEmpty) return contacts;
+  return contacts
+      .where(
+        (contact) =>
+            contact.username.toLowerCase().contains(needle) ||
+            contact.displayName.toLowerCase().contains(needle) ||
+            (contact.nickname ?? '').toLowerCase().contains(needle) ||
+            (contact.privateNote ?? '').toLowerCase().contains(needle),
+      )
+      .toList(growable: false);
 }
 
 /// Active rotating contact link. SG:ACC-14
@@ -130,6 +172,95 @@ String? sgNormalizeDeepLinkRoute(String name) {
   }
   return uri.hasQuery ? '$path?${uri.query}' : path;
 }
+
+/// Parses a Play Install Referrer value into an add-friend target. Accepts
+/// `invite=<username>`, `link=<URL>` and full invite or contact URLs, with or
+/// without percent-encoding. Returns null when nothing valid is present.
+/// SG:GRW-03
+SgAddInput? sgParseInstallReferrer(String raw) {
+  var text = raw.trim();
+  if (text.isEmpty) return null;
+  for (var i = 0; i < 2; i++) {
+    if (!text.contains('%')) break;
+    try {
+      final decoded = Uri.decodeQueryComponent(text);
+      if (decoded == text) break;
+      text = decoded;
+    } on ArgumentError {
+      break;
+    }
+  }
+  final lower = text.toLowerCase();
+  if (lower.startsWith('http://') ||
+      lower.startsWith('https://') ||
+      lower.startsWith('sargoshi://') ||
+      text.startsWith('/')) {
+    final input = sgParseAddInput(text, source: 'invite');
+    if (input == null) return null;
+    return SgAddInput(
+      kind: input.kind,
+      value: input.value,
+      source: 'invite',
+    );
+  }
+  final query = Uri.tryParse('sargoshi://add?$text');
+  if (query == null) return null;
+  final invite = (query.queryParameters['invite'] ?? '').trim().toLowerCase();
+  if (RegExp(_sgUsernamePattern).hasMatch(invite)) {
+    return SgAddInput(
+      kind: SgAddInputKind.username,
+      value: invite,
+      source: 'invite',
+    );
+  }
+  final link = query.queryParameters['link'];
+  if (link != null && link.trim().isNotEmpty) {
+    return sgParseInstallReferrer(link);
+  }
+  return null;
+}
+
+/// Encodes a pending invite target for the platform settings store. SG:GRW-03
+String sgPendingInviteValue(SgAddInput input) => switch (input.kind) {
+  SgAddInputKind.username => 'invite:${input.value}',
+  SgAddInputKind.contactLink => 'c:${input.value}',
+};
+
+/// Decodes a pending invite target; returns null for none or a bad value.
+/// SG:GRW-03
+SgAddInput? sgParsePendingInvite(String? raw) {
+  final text = (raw ?? '').trim();
+  if (text.isEmpty || text == 'none') return null;
+  if (text.startsWith('invite:')) {
+    final username = text.substring(7);
+    if (RegExp(_sgUsernamePattern).hasMatch(username)) {
+      return SgAddInput(
+        kind: SgAddInputKind.username,
+        value: username,
+        source: 'invite',
+      );
+    }
+    return null;
+  }
+  if (text.startsWith('c:')) {
+    final token = text.substring(2);
+    if (RegExp(r'^[A-Za-z0-9_-]{16,128}$').hasMatch(token)) {
+      return SgAddInput(
+        kind: SgAddInputKind.contactLink,
+        value: token,
+        source: 'invite',
+      );
+    }
+  }
+  return null;
+}
+
+/// Router path for a pending invite target. SG:GRW-03
+String sgRouteForInviteInput(SgAddInput input) => switch (input.kind) {
+  SgAddInputKind.username =>
+    '/add?invite=${Uri.encodeQueryComponent(input.value)}',
+  SgAddInputKind.contactLink => '/c/${Uri.encodeComponent(input.value)}',
+};
 
 /// Parses a typed username, invite link, profile link, contact link or QR payload.
 /// Returns null when the input is not an add-friend target. SG:ACC-02 SG:GRW-03
@@ -392,6 +523,12 @@ abstract interface class SgContactsStore {
 
   Future<void> add(SgContact contact);
 
+  Future<void> updateNotes({
+    required String username,
+    required String? nickname,
+    required String? privateNote,
+  });
+
   Future<void> remove(String username);
 }
 
@@ -411,6 +548,8 @@ class RuntimeSgContactsStore implements SgContactsStore {
           displayName: row.displayName,
           source: row.source,
           addedAtMs: row.addedAtMs,
+          nickname: row.nickname,
+          privateNote: row.privateNote,
         ),
     ];
   }
@@ -423,6 +562,20 @@ class RuntimeSgContactsStore implements SgContactsStore {
       displayName: contact.displayName,
       source: contact.source,
       nowMs: contact.addedAtMs,
+    );
+  }
+
+  @override
+  Future<void> updateNotes({
+    required String username,
+    required String? nickname,
+    required String? privateNote,
+  }) async {
+    final db = await runtime.database();
+    await db.updateContactNotes(
+      username: username,
+      nickname: nickname,
+      privateNote: privateNote,
     );
   }
 
@@ -465,6 +618,16 @@ class SgContactsService {
   }
 
   Future<List<SgContact>> contacts() => store.list();
+
+  Future<void> updateNotes({
+    required String username,
+    required String? nickname,
+    required String? privateNote,
+  }) => store.updateNotes(
+    username: username,
+    nickname: nickname,
+    privateNote: privateNote,
+  );
 
   Future<void> removeContact(String username) => store.remove(username);
 

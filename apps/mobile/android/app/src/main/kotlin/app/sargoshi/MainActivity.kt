@@ -15,6 +15,9 @@
 // SG:ACC-13 — Recovery Kit QR scan and recovery metadata keys.
 // SG:ACC-07 — passkeys and security keys through Credential Manager.
 // SG:ACC-20 — cross-platform security keys and passkey metadata keys.
+// SG:GRW-03 — Play Install Referrer is read once so invite links survive install.
+// SG:ACC-08 — creates one Android notification channel per account.
+// SG:ACC-16 — clearLocalKeys erases app-lock, registration-lock and recovery credentials on remote wipe.
 package app.sargoshi
 
 import android.Manifest
@@ -31,6 +34,8 @@ import android.media.MediaPlayer
 import android.media.MediaRecorder
 import android.net.Uri
 import android.os.Environment
+import android.os.Handler
+import android.os.Looper
 import android.print.PageRange
 import android.print.PrintAttributes
 import android.print.PrintDocumentAdapter
@@ -48,6 +53,8 @@ import android.security.keystore.KeyProperties
 import android.util.Base64
 
 import android.app.ActivityManager
+import android.app.NotificationChannel
+import android.app.NotificationManager
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
@@ -80,7 +87,10 @@ import androidx.credentials.exceptions.GetCredentialException
 import com.google.mlkit.vision.barcode.common.Barcode
 import com.google.mlkit.vision.codescanner.GmsBarcodeScannerOptions
 import com.google.mlkit.vision.codescanner.GmsBarcodeScanning
+import com.android.installreferrer.api.InstallReferrerClient
+import com.android.installreferrer.api.InstallReferrerResponse
 import java.util.concurrent.Executor
+import java.util.concurrent.atomic.AtomicBoolean
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
@@ -96,6 +106,7 @@ class MainActivity : FlutterActivity() {
         "app_lock_mode", "lock_after", "app_lock_credential", "app_lock_failed_attempts",
         "app_lock_next_attempt_ms", "reg_lock_enabled", "reg_lock_last_confirmed_ms",
         "recovery_kit_saved_at_ms", "recovery_quiz_passed_at_ms", "recovery_signin_allowed",
+        "pending_invite", "wiped_notice", "remote_wipe_on_signout",
     )
     private val allowedLiteModes = setOf("auto", "on", "off")
     private val allowedTiers = setOf("", "t1", "t2", "t3")
@@ -107,6 +118,8 @@ class MainActivity : FlutterActivity() {
     private val credentialPattern = Regex("^v1:[0-9a-f]{32}:[0-9a-f]{64}$")
     private val countPattern = Regex("^[0-9]{1,6}$")
     private val timestampPattern = Regex("^[0-9]{1,15}$")
+    private val pendingInvitePattern = Regex("^(none|invite:[a-z][a-z0-9_]{2,31}|c:[A-Za-z0-9_-]{16,128})$")
+    private var installReferrerResult: MethodChannel.Result? = null
     private var biometricResult: MethodChannel.Result? = null
     private var biometricCancellation: CancellationSignal? = null
     private val keyPrefsName = "sargoshi_db_key"
@@ -207,6 +220,13 @@ class MainActivity : FlutterActivity() {
                         result,
                     )
                     "scanRecoveryQr" -> scanRecoveryQr(result)
+                    "readInstallReferrer" -> readInstallReferrer(result)
+                    "clearLocalKeys" -> clearLocalKeys(result)
+                    "ensureAccountChannel" -> ensureAccountChannel(
+                        call.argument<String>("channelId"),
+                        call.argument<String>("name"),
+                        result,
+                    )
                     "isBiometricAvailable" -> result.success(isBiometricAvailable())
                     "authenticateBiometric" -> authenticateBiometric(
                         call.argument<String>("reason") ?: "Unlock Sargoshi",
@@ -647,7 +667,110 @@ class MainActivity : FlutterActivity() {
         "recovery_kit_saved_at_ms" -> timestampPattern.matches(value)
         "recovery_quiz_passed_at_ms" -> timestampPattern.matches(value)
         "recovery_signin_allowed" -> value == "allow" || value == "disallow"
+        "pending_invite" -> pendingInvitePattern.matches(value)
+        "wiped_notice" -> value == "pending" || value == "none"
+        "remote_wipe_on_signout" -> value == "ask" || value == "always" || value == "never"
         else -> false
+    }
+
+    private fun clearLocalKeys(result: MethodChannel.Result) {
+        val editor = prefs().edit()
+        for (key in listOf(
+            "app_lock_credential",
+            "app_lock_failed_attempts",
+            "app_lock_next_attempt_ms",
+            "reg_lock_enabled",
+            "reg_lock_last_confirmed_ms",
+            "recovery_kit_saved_at_ms",
+            "recovery_quiz_passed_at_ms",
+            "recovery_signin_allowed",
+        )) {
+            editor.remove(key)
+        }
+        editor.putString("app_lock_mode", "off")
+        editor.putString("lock_after", "1m")
+        if (editor.commit()) result.success(null) else result.error("write_failed", "Could not clear local keys", null)
+    }
+
+    private fun ensureAccountChannel(
+        channelId: String?,
+        name: String?,
+        result: MethodChannel.Result,
+    ) {
+        val cleanName = name?.trim() ?: ""
+        if (channelId == null || !Regex("^sg_account_[A-Za-z0-9_]{1,64}$").matches(channelId)) {
+            result.error("bad_value", "Invalid notification channel id", null)
+            return
+        }
+        if (cleanName.isEmpty() || cleanName.length > 80) {
+            result.error("bad_value", "Invalid notification channel name", null)
+            return
+        }
+        val manager = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+        val channel = NotificationChannel(channelId, cleanName, NotificationManager.IMPORTANCE_DEFAULT)
+        channel.description = "Sargoshi account notifications"
+        manager.createNotificationChannel(channel)
+        result.success(null)
+    }
+
+    private fun readInstallReferrer(result: MethodChannel.Result) {
+        if (prefs().getBoolean("install_referrer_checked", false)) {
+            result.success(null)
+            return
+        }
+        if (installReferrerResult != null) {
+            result.error("busy", "Install referrer read already running", null)
+            return
+        }
+        installReferrerResult = result
+        val client = try {
+            InstallReferrerClient.newBuilder(this).build()
+        } catch (error: Exception) {
+            installReferrerResult = null
+            result.success(null)
+            return
+        }
+        val finished = AtomicBoolean(false)
+        fun finish(referrer: String?, markChecked: Boolean) {
+            if (!finished.compareAndSet(false, true)) return
+            runOnUiThread {
+                try {
+                    client.endConnection()
+                } catch (_: Exception) {
+                }
+                if (markChecked) {
+                    prefs().edit().putBoolean("install_referrer_checked", true).apply()
+                }
+                val pending = installReferrerResult
+                installReferrerResult = null
+                pending?.success(referrer)
+            }
+        }
+        Handler(Looper.getMainLooper()).postDelayed({ finish(null, false) }, 8000L)
+        try {
+            client.startConnection(object : InstallReferrerClient.InstallReferrerStateListener {
+                override fun onInstallReferrerSetupFinished(responseCode: Int) {
+                    when (responseCode) {
+                        InstallReferrerResponse.OK -> {
+                            val referrer = try {
+                                client.installReferrer.installReferrer
+                            } catch (_: Exception) {
+                                null
+                            }
+                            finish(referrer, true)
+                        }
+                        InstallReferrerResponse.FEATURE_NOT_SUPPORTED -> finish(null, true)
+                        else -> finish(null, false)
+                    }
+                }
+
+                override fun onInstallReferrerServiceDisconnected() {
+                    finish(null, false)
+                }
+            })
+        } catch (_: Exception) {
+            finish(null, false)
+        }
     }
 
     private fun isBiometricAvailable(): Boolean {

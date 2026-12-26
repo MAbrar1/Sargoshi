@@ -7,6 +7,7 @@
 // SG:STC-07 — device management metadata and always-on approval caption.
 // SG:STC-12 — settings device screen link and metadata.
 // SG:SCR-011 — devices screen.
+// SG:STC-11 — remote wipe on sign-out setting control.
 import 'dart:async';
 import 'dart:typed_data';
 
@@ -17,8 +18,11 @@ import '../../../core/theme/generated/sargoshi_tokens.g.dart';
 import '../../../core/theme/sg_theme.dart';
 import '../../../data/sg_app_lock.dart';
 import '../../../data/sg_device_linking.dart';
+import '../../../data/sg_remote_wipe_setting.dart';
 import '../../../l10n/generated/app_localizations.dart';
+import '../../../platform/sg_platform_bridge.dart';
 import '../../../shared/sg_bidi_text.dart';
+import '../../../shared/sg_chips.dart';
 import '../../../shared/sg_icon.dart';
 import '../../../shared/sg_buttons.dart';
 import '../../../shared/sg_feedback.dart';
@@ -42,6 +46,7 @@ class _SgDevicesScreenState extends ConsumerState<SgDevicesScreen> {
   bool _noticeWarning = false;
   bool _failed = false;
   String? _busyApproval;
+  SgRemoteWipeOnSignOut _wipeOnSignOut = SgRemoteWipeSetting.defaultValue;
 
   @override
   void initState() {
@@ -86,12 +91,16 @@ class _SgDevicesScreenState extends ConsumerState<SgDevicesScreen> {
       final approvalsFuture = service.pendingApprovals(
         accessToken: account.accessToken,
       );
+      final wipeSetting = await sgReadRemoteWipeSetting(
+        ref.read(sgPlatformBridgeProvider),
+      );
       final devices = await devicesFuture;
       final approvals = await approvalsFuture;
       if (!mounted) return;
       setState(() {
         _devices = devices;
         _approvals = approvals;
+        _wipeOnSignOut = wipeSetting;
         _status = SgProfileViewStatus.ready;
       });
     } on Object catch (error) {
@@ -447,6 +456,59 @@ class _SgDevicesScreenState extends ConsumerState<SgDevicesScreen> {
           l10n.devicesSecurityAlwaysOn,
           key: const Key('sg-devices-security-caption'),
           style: textTheme.bodySmall?.copyWith(color: sg.text2),
+        ),
+        SizedBox(height: SgTokens.space[4]),
+        Container(
+          key: const Key('sg-stc11-card'),
+          padding: EdgeInsets.all(SgTokens.space[3]),
+          decoration: BoxDecoration(
+            color: sg.s1,
+            border: Border.all(color: sg.line),
+            borderRadius: BorderRadius.circular(SgTokens.radius['card']!),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: <Widget>[
+              SgBidiText(
+                l10n.stc11Label,
+                style: textTheme.titleSmall?.copyWith(color: sg.text),
+              ),
+              SizedBox(height: SgTokens.space[1]),
+              SgBidiText(
+                l10n.stc11Help,
+                style: textTheme.bodySmall?.copyWith(color: sg.text2),
+              ),
+              SizedBox(height: SgTokens.space[2]),
+              SgSegmentedControl<SgRemoteWipeOnSignOut>(
+                key: const Key('sg-stc11-option'),
+                semanticLabel: l10n.stc11Label,
+                value: _wipeOnSignOut,
+                onChanged: (value) {
+                  setState(() => _wipeOnSignOut = value);
+                  unawaited(
+                    sgWriteRemoteWipeSetting(
+                      ref.read(sgPlatformBridgeProvider),
+                      value,
+                    ),
+                  );
+                },
+                options: <SgSegment<SgRemoteWipeOnSignOut>>[
+                  SgSegment(
+                    value: SgRemoteWipeOnSignOut.ask,
+                    label: l10n.stc11Ask,
+                  ),
+                  SgSegment(
+                    value: SgRemoteWipeOnSignOut.always,
+                    label: l10n.stc11Always,
+                  ),
+                  SgSegment(
+                    value: SgRemoteWipeOnSignOut.never,
+                    label: l10n.stc11Never,
+                  ),
+                ],
+              ),
+            ],
+          ),
         ),
         SizedBox(height: SgTokens.space[4]),
         SgBidiText(

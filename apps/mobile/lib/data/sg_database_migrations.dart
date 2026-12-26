@@ -7,9 +7,11 @@
 // SG:ACC-06 — schema v5 adds encrypted profiles and statuses and username cooldown fields.
 // SG:BKP-04 — schema v6 adds a stable recovery phrase row inside SQLCipher.
 // SG:ACC-02 — schema v7 adds encrypted contacts.
+// SG:ACC-08 — schema v8 adds multi-account colour ring, per-account lock settings and active flag.
+// SG:ACC-11 — schema v8 adds contact nickname and private note columns.
 
 /// Current schema version. Bump this and add a migration plus a new golden DB.
-const int sgDatabaseSchemaVersion = 7;
+const int sgDatabaseSchemaVersion = 8;
 
 /// Schema versions that have a frozen golden database under test/data/golden.
 const List<int> sgGoldenSchemaVersions = <int>[1, 2];
@@ -56,6 +58,16 @@ const List<String> sgMigrationV5ToV6Statements = <String>[
 /// Forward migration from schema version 6 to version 7.
 const List<String> sgMigrationV6ToV7Statements = <String>[
   'CREATE TABLE "contacts" ("username" TEXT NOT NULL, "display_name" TEXT NOT NULL, "source" TEXT NOT NULL, "added_at_ms" INTEGER NOT NULL, PRIMARY KEY ("username"))',
+];
+
+/// Forward migration from schema version 7 to version 8.
+const List<String> sgMigrationV7ToV8Statements = <String>[
+  'ALTER TABLE "local_accounts" ADD COLUMN "color_ring" TEXT NOT NULL DEFAULT \'dawn\'',
+  'ALTER TABLE "local_accounts" ADD COLUMN "lock_mode" TEXT NOT NULL DEFAULT \'off\'',
+  'ALTER TABLE "local_accounts" ADD COLUMN "lock_after" TEXT NOT NULL DEFAULT \'1m\'',
+  'ALTER TABLE "local_accounts" ADD COLUMN "active" INTEGER NOT NULL DEFAULT 1',
+  'ALTER TABLE "contacts" ADD COLUMN "nickname" TEXT NULL',
+  'ALTER TABLE "contacts" ADD COLUMN "private_note" TEXT NULL',
 ];
 
 /// Fails loudly when a migration step is missing instead of opening a broken schema.
@@ -112,6 +124,10 @@ const Map<String, Set<String>> sgExpectedSchemaColumns = <String, Set<String>>{
     'username_changed_at_ms',
     'reserved_username',
     'reserved_until_ms',
+    'color_ring',
+    'lock_mode',
+    'lock_after',
+    'active',
   },
   'profiles': <String>{
     'id',
@@ -149,7 +165,14 @@ const Map<String, Set<String>> sgExpectedSchemaColumns = <String, Set<String>>{
     'set_at_ms',
   },
   'recovery_keys': <String>{'id', 'phrase', 'created_at_ms'},
-  'contacts': <String>{'username', 'display_name', 'source', 'added_at_ms'},
+  'contacts': <String>{
+    'username',
+    'display_name',
+    'source',
+    'added_at_ms',
+    'nickname',
+    'private_note',
+  },
   'database_check_states': <String>{
     'id',
     'mode',

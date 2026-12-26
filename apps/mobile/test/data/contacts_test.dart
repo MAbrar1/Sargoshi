@@ -174,6 +174,50 @@ void main() {
   );
 
   test(
+    'GRW-03 Play Install Referrer keeps invite targets through install',
+    () async {
+      final encoded = sgParseInstallReferrer(
+        'utm_source%3Dgoogle-play%26invite%3Dsara_k',
+      )!;
+      expect(encoded.kind, SgAddInputKind.username);
+      expect(encoded.value, 'sara_k');
+      expect(encoded.source, 'invite');
+
+      final plain = sgParseInstallReferrer('invite=ali_123')!;
+      expect(plain.value, 'ali_123');
+
+      final fullUrl = sgParseInstallReferrer(
+        Uri.encodeQueryComponent('https://sargoshi.app/add?invite=sara_k'),
+      )!;
+      expect(fullUrl.kind, SgAddInputKind.username);
+      expect(fullUrl.value, 'sara_k');
+
+      final linked = sgParseInstallReferrer(
+        'link=${Uri.encodeQueryComponent('https://sargoshi.app/c/validtoken1234567890')}',
+      )!;
+      expect(linked.kind, SgAddInputKind.contactLink);
+      expect(linked.value, 'validtoken1234567890');
+
+      expect(sgParseInstallReferrer('utm_source=google-play'), isNull);
+      expect(sgParseInstallReferrer('invite=bad name'), isNull);
+
+      expect(sgPendingInviteValue(encoded), 'invite:sara_k');
+      expect(sgPendingInviteValue(linked), 'c:validtoken1234567890');
+      expect(sgParsePendingInvite('invite:sara_k')!.value, 'sara_k');
+      expect(sgParsePendingInvite('c:validtoken1234567890')!.kind,
+          SgAddInputKind.contactLink);
+      expect(sgParsePendingInvite('none'), isNull);
+      expect(sgParsePendingInvite('invite:bad name'), isNull);
+      expect(sgRouteForInviteInput(encoded), '/add?invite=sara_k');
+      expect(sgRouteForInviteInput(linked), '/c/validtoken1234567890');
+      expect(
+        sgNormalizeDeepLinkRoute(sgRouteForInviteInput(encoded)),
+        '/add?invite=sara_k',
+      );
+    },
+  );
+
+  test(
     'ACC-02 contacts service previews, stores and removes contacts',
     () async {
       final store = FakeContactsStore();

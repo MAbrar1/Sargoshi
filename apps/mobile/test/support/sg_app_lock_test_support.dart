@@ -220,12 +220,13 @@ Widget sgLockTestApp({
   Map<String, WidgetBuilder>? routes,
   GlobalKey<NavigatorState>? navigatorKey,
   FakeAppLockPlatform? appLockPlatform,
+  RecordingPlatformBridge? bridge,
 }) {
   final resolved = SgThemeData.resolve(themeId: themeId, accentId: 'dawn');
   return ProviderScope(
     key: UniqueKey(),
     overrides: <Override>[
-      ...sgLockOverrides(platform: appLockPlatform),
+      ...sgLockOverrides(platform: appLockPlatform, bridge: bridge),
       sgDeviceFactsProvider.overrideWithValue(testT2Facts),
       sgInitialSettingsProvider.overrideWithValue(const SgInitialSettings()),
       ...overrides,

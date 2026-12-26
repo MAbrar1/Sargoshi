@@ -17,6 +17,7 @@ import 'package:sargoshi/platform/sg_passkey_platform.dart';
 import 'sg_app_lock_test_support.dart';
 import 'sg_profile_test_support.dart';
 import 'sg_signup_test_support.dart' show FakeSignupStore;
+import 'sg_test_support.dart';
 
 /// Fixed 24-word recovery phrase used by widget tests.
 final List<String> testKitWords = <String>[
@@ -427,6 +428,11 @@ class FakeDeviceLinkService implements SgDeviceLinkService {
   final List<String> revokedDeviceIds = <String>[];
   final List<String> wipedDeviceIds = <String>[];
   final List<String> wipeRequestedBy = <String>[];
+  SgPendingWipe? pendingWipeResult;
+  final List<String> acknowledgedWipeIds = <String>[];
+  final List<String> acknowledgeReceipts = <String>[];
+  Object? pendingWipeError;
+  Object? acknowledgeWipeError;
   Object? listError;
   Object? renameError;
   Object? revokeError;
@@ -560,6 +566,28 @@ class FakeDeviceLinkService implements SgDeviceLinkService {
     wipedDeviceIds.add(deviceId);
     wipeRequestedBy.add(requestedByDeviceId);
   }
+
+  @override
+  Future<SgPendingWipe?> pendingWipe({required String accessToken}) async {
+    final error = pendingWipeError;
+    if (error != null) throw error;
+    return pendingWipeResult;
+  }
+
+  @override
+  Future<String> acknowledgeWipe({
+    required String accessToken,
+    required Uint8List identitySecret,
+    required String wipeId,
+    required String deviceId,
+  }) async {
+    final error = acknowledgeWipeError;
+    if (error != null) throw error;
+    acknowledgedWipeIds.add(wipeId);
+    final receipt = 'receipt-$wipeId-$deviceId';
+    acknowledgeReceipts.add(receipt);
+    return receipt;
+  }
 }
 
 /// Re-encoded registration response for fake platform queues.
@@ -626,6 +654,7 @@ Widget sgSecurityTestApp({
   List<RouteSettings>? pushedRoutes,
   Map<String, WidgetBuilder>? routes,
   FakeAppLockPlatform? appLockPlatform,
+  RecordingPlatformBridge? bridge,
 }) {
   return sgLockTestApp(
     home: home,
@@ -636,5 +665,6 @@ Widget sgSecurityTestApp({
     pushedRoutes: pushedRoutes,
     routes: routes,
     appLockPlatform: appLockPlatform,
+    bridge: bridge,
   );
 }

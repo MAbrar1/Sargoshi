@@ -2015,4 +2015,158 @@ class SgLocalizationsEn extends SgLocalizations {
 
   @override
   String get contactsLinksShowInviteAction => 'Show invite card';
+
+  @override
+  String get devicesWipeEraseTitle => 'This will erase on that device:';
+
+  @override
+  String get devicesWipeEraseChats => 'All Sargoshi chats and messages';
+
+  @override
+  String get devicesWipeEraseKeys => 'Message keys and device keys';
+
+  @override
+  String get devicesWipeEraseVault => 'Vault keys and local settings';
+
+  @override
+  String get devicesWipeBiometricReason => 'Confirm remote wipe';
+
+  @override
+  String get devicesWipeBiometricFailed =>
+      'Biometric check did not pass. The wipe was not queued.';
+
+  @override
+  String devicesRevokeWipeAskTitle(String name) {
+    return 'Sign out $name?';
+  }
+
+  @override
+  String get devicesRevokeWipeAskBody =>
+      'Do you also want to erase Sargoshi data on that device?';
+
+  @override
+  String get devicesRevokeOnlyAction => 'Sign out only';
+
+  @override
+  String get devicesRevokeAndWipeAction => 'Sign out and wipe';
+
+  @override
+  String get stc11Label => 'Remote wipe on sign-out';
+
+  @override
+  String get stc11Help =>
+      'Ask before wiping a device you sign out, or always or never wipe.';
+
+  @override
+  String get stc11Ask => 'Ask';
+
+  @override
+  String get stc11Always => 'Always';
+
+  @override
+  String get stc11Never => 'Never';
+
+  @override
+  String get alr20Title => 'This device was signed out and wiped by you';
+
+  @override
+  String get alr20Body =>
+      'Sargoshi data on this device was erased after you asked for a remote wipe. Your account and other devices are safe.';
+
+  @override
+  String get alr20SignInAgain => 'Sign in again';
+
+  @override
+  String get alr20LearnMore => 'Learn more';
+
+  @override
+  String get alr20LearnMoreTitle => 'About remote wipe';
+
+  @override
+  String get alr20LearnMoreBody =>
+      'Remote wipe erases chats, keys and Vault keys on the selected device on its next connection. The device is signed out and you see this notice on the next open. Sign in again to use Sargoshi on this device.';
+
+  @override
+  String get accountSwitcherTitle => 'Accounts';
+
+  @override
+  String get accountSwitcherHint => 'Long press the avatar to switch accounts';
+
+  @override
+  String get accountSwitcherEmpty => 'No accounts on this device';
+
+  @override
+  String get accountSwitcherAdd => 'Add another account';
+
+  @override
+  String get accountSwitcherCurrent => 'Current account';
+
+  @override
+  String get accountSwitcherLocked => 'Lock on';
+
+  @override
+  String get accountSwitcherLoadError => 'Could not load accounts.';
+
+  @override
+  String accountSwitcherSelected(String name) {
+    return '$name, current account';
+  }
+
+  @override
+  String get contactsNotesAction => 'Edit nickname and note';
+
+  @override
+  String get contactsNotesSheetTitle => 'Nickname and private note';
+
+  @override
+  String get contactsNotesDescription =>
+      'Stored only on your devices. Sync uses your Recovery Kit key.';
+
+  @override
+  String get contactsNicknameLabel => 'Nickname';
+
+  @override
+  String get contactsNicknameHint => 'Shown in your contact list';
+
+  @override
+  String get contactsPrivateNoteLabel => 'Private note';
+
+  @override
+  String get contactsPrivateNoteHint => 'Only you can see this';
+
+  @override
+  String get contactsNotesSave => 'Save notes';
+
+  @override
+  String get contactsNotesSaved => 'Contact notes saved.';
+
+  @override
+  String get contactsNotesFieldLabel => 'Contact nickname and private note';
+
+  @override
+  String get contactsSearchHint => 'Search saved contacts';
+
+  @override
+  String get contactsSearchEmpty => 'No saved contacts match.';
+
+  @override
+  String get contactsNotesSyncAction => 'Sync notes';
+
+  @override
+  String get contactsNotesSynced => 'Encrypted contact notes synced.';
+
+  @override
+  String get contactsNotesSyncNoKey =>
+      'Create a Recovery Kit first to sync notes between your devices.';
+
+  @override
+  String get contactsNotesSyncError => 'Notes could not sync now. Try again.';
+
+  @override
+  String contactsPublicName(String name) {
+    return 'Public name: $name';
+  }
+
+  @override
+  String get commonClose => 'Close';
 }

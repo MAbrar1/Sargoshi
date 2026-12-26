@@ -139,6 +139,34 @@ class FakeContactsStore implements SgContactsStore {
   }
 
   @override
+  Future<void> updateNotes({
+    required String username,
+    required String? nickname,
+    required String? privateNote,
+  }) async {
+    final cleanNickname = nickname == null || nickname.trim().isEmpty
+        ? null
+        : nickname.trim();
+    final cleanNote = privateNote == null || privateNote.trim().isEmpty
+        ? null
+        : privateNote.trim();
+    contacts = <SgContact>[
+      for (final contact in contacts)
+        if (contact.username == username)
+          SgContact(
+            username: contact.username,
+            displayName: contact.displayName,
+            source: contact.source,
+            addedAtMs: contact.addedAtMs,
+            nickname: cleanNickname,
+            privateNote: cleanNote,
+          )
+        else
+          contact,
+    ];
+  }
+
+  @override
   Future<void> remove(String username) async {
     removed.add(username);
     contacts = contacts

@@ -2666,6 +2666,55 @@ class $LocalAccountsTable extends LocalAccounts
     type: DriftSqlType.int,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _colorRingMeta = const VerificationMeta(
+    'colorRing',
+  );
+  @override
+  late final GeneratedColumn<String> colorRing = GeneratedColumn<String>(
+    'color_ring',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('dawn'),
+  );
+  static const VerificationMeta _lockModeMeta = const VerificationMeta(
+    'lockMode',
+  );
+  @override
+  late final GeneratedColumn<String> lockMode = GeneratedColumn<String>(
+    'lock_mode',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('off'),
+  );
+  static const VerificationMeta _lockAfterMeta = const VerificationMeta(
+    'lockAfter',
+  );
+  @override
+  late final GeneratedColumn<String> lockAfter = GeneratedColumn<String>(
+    'lock_after',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('1m'),
+  );
+  static const VerificationMeta _activeMeta = const VerificationMeta('active');
+  @override
+  late final GeneratedColumn<bool> active = GeneratedColumn<bool>(
+    'active',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("active" IN (0, 1))',
+    ),
+    defaultValue: const Constant(true),
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -2681,6 +2730,10 @@ class $LocalAccountsTable extends LocalAccounts
     usernameChangedAtMs,
     reservedUsername,
     reservedUntilMs,
+    colorRing,
+    lockMode,
+    lockAfter,
+    active,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -2814,6 +2867,30 @@ class $LocalAccountsTable extends LocalAccounts
         ),
       );
     }
+    if (data.containsKey('color_ring')) {
+      context.handle(
+        _colorRingMeta,
+        colorRing.isAcceptableOrUnknown(data['color_ring']!, _colorRingMeta),
+      );
+    }
+    if (data.containsKey('lock_mode')) {
+      context.handle(
+        _lockModeMeta,
+        lockMode.isAcceptableOrUnknown(data['lock_mode']!, _lockModeMeta),
+      );
+    }
+    if (data.containsKey('lock_after')) {
+      context.handle(
+        _lockAfterMeta,
+        lockAfter.isAcceptableOrUnknown(data['lock_after']!, _lockAfterMeta),
+      );
+    }
+    if (data.containsKey('active')) {
+      context.handle(
+        _activeMeta,
+        active.isAcceptableOrUnknown(data['active']!, _activeMeta),
+      );
+    }
     return context;
   }
 
@@ -2875,6 +2952,22 @@ class $LocalAccountsTable extends LocalAccounts
         DriftSqlType.int,
         data['${effectivePrefix}reserved_until_ms'],
       ),
+      colorRing: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}color_ring'],
+      )!,
+      lockMode: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}lock_mode'],
+      )!,
+      lockAfter: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}lock_after'],
+      )!,
+      active: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}active'],
+      )!,
     );
   }
 
@@ -2898,6 +2991,10 @@ class LocalAccount extends DataClass implements Insertable<LocalAccount> {
   final int? usernameChangedAtMs;
   final String? reservedUsername;
   final int? reservedUntilMs;
+  final String colorRing;
+  final String lockMode;
+  final String lockAfter;
+  final bool active;
   const LocalAccount({
     required this.id,
     required this.username,
@@ -2912,6 +3009,10 @@ class LocalAccount extends DataClass implements Insertable<LocalAccount> {
     this.usernameChangedAtMs,
     this.reservedUsername,
     this.reservedUntilMs,
+    required this.colorRing,
+    required this.lockMode,
+    required this.lockAfter,
+    required this.active,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -2935,6 +3036,10 @@ class LocalAccount extends DataClass implements Insertable<LocalAccount> {
     if (!nullToAbsent || reservedUntilMs != null) {
       map['reserved_until_ms'] = Variable<int>(reservedUntilMs);
     }
+    map['color_ring'] = Variable<String>(colorRing);
+    map['lock_mode'] = Variable<String>(lockMode);
+    map['lock_after'] = Variable<String>(lockAfter);
+    map['active'] = Variable<bool>(active);
     return map;
   }
 
@@ -2959,6 +3064,10 @@ class LocalAccount extends DataClass implements Insertable<LocalAccount> {
       reservedUntilMs: reservedUntilMs == null && nullToAbsent
           ? const Value.absent()
           : Value(reservedUntilMs),
+      colorRing: Value(colorRing),
+      lockMode: Value(lockMode),
+      lockAfter: Value(lockAfter),
+      active: Value(active),
     );
   }
 
@@ -2983,6 +3092,10 @@ class LocalAccount extends DataClass implements Insertable<LocalAccount> {
       ),
       reservedUsername: serializer.fromJson<String?>(json['reservedUsername']),
       reservedUntilMs: serializer.fromJson<int?>(json['reservedUntilMs']),
+      colorRing: serializer.fromJson<String>(json['colorRing']),
+      lockMode: serializer.fromJson<String>(json['lockMode']),
+      lockAfter: serializer.fromJson<String>(json['lockAfter']),
+      active: serializer.fromJson<bool>(json['active']),
     );
   }
   @override
@@ -3002,6 +3115,10 @@ class LocalAccount extends DataClass implements Insertable<LocalAccount> {
       'usernameChangedAtMs': serializer.toJson<int?>(usernameChangedAtMs),
       'reservedUsername': serializer.toJson<String?>(reservedUsername),
       'reservedUntilMs': serializer.toJson<int?>(reservedUntilMs),
+      'colorRing': serializer.toJson<String>(colorRing),
+      'lockMode': serializer.toJson<String>(lockMode),
+      'lockAfter': serializer.toJson<String>(lockAfter),
+      'active': serializer.toJson<bool>(active),
     };
   }
 
@@ -3019,6 +3136,10 @@ class LocalAccount extends DataClass implements Insertable<LocalAccount> {
     Value<int?> usernameChangedAtMs = const Value.absent(),
     Value<String?> reservedUsername = const Value.absent(),
     Value<int?> reservedUntilMs = const Value.absent(),
+    String? colorRing,
+    String? lockMode,
+    String? lockAfter,
+    bool? active,
   }) => LocalAccount(
     id: id ?? this.id,
     username: username ?? this.username,
@@ -3039,6 +3160,10 @@ class LocalAccount extends DataClass implements Insertable<LocalAccount> {
     reservedUntilMs: reservedUntilMs.present
         ? reservedUntilMs.value
         : this.reservedUntilMs,
+    colorRing: colorRing ?? this.colorRing,
+    lockMode: lockMode ?? this.lockMode,
+    lockAfter: lockAfter ?? this.lockAfter,
+    active: active ?? this.active,
   );
   LocalAccount copyWithCompanion(LocalAccountsCompanion data) {
     return LocalAccount(
@@ -3073,6 +3198,10 @@ class LocalAccount extends DataClass implements Insertable<LocalAccount> {
       reservedUntilMs: data.reservedUntilMs.present
           ? data.reservedUntilMs.value
           : this.reservedUntilMs,
+      colorRing: data.colorRing.present ? data.colorRing.value : this.colorRing,
+      lockMode: data.lockMode.present ? data.lockMode.value : this.lockMode,
+      lockAfter: data.lockAfter.present ? data.lockAfter.value : this.lockAfter,
+      active: data.active.present ? data.active.value : this.active,
     );
   }
 
@@ -3091,7 +3220,11 @@ class LocalAccount extends DataClass implements Insertable<LocalAccount> {
           ..write('createdAtMs: $createdAtMs, ')
           ..write('usernameChangedAtMs: $usernameChangedAtMs, ')
           ..write('reservedUsername: $reservedUsername, ')
-          ..write('reservedUntilMs: $reservedUntilMs')
+          ..write('reservedUntilMs: $reservedUntilMs, ')
+          ..write('colorRing: $colorRing, ')
+          ..write('lockMode: $lockMode, ')
+          ..write('lockAfter: $lockAfter, ')
+          ..write('active: $active')
           ..write(')'))
         .toString();
   }
@@ -3111,6 +3244,10 @@ class LocalAccount extends DataClass implements Insertable<LocalAccount> {
     usernameChangedAtMs,
     reservedUsername,
     reservedUntilMs,
+    colorRing,
+    lockMode,
+    lockAfter,
+    active,
   );
   @override
   bool operator ==(Object other) =>
@@ -3131,7 +3268,11 @@ class LocalAccount extends DataClass implements Insertable<LocalAccount> {
           other.createdAtMs == this.createdAtMs &&
           other.usernameChangedAtMs == this.usernameChangedAtMs &&
           other.reservedUsername == this.reservedUsername &&
-          other.reservedUntilMs == this.reservedUntilMs);
+          other.reservedUntilMs == this.reservedUntilMs &&
+          other.colorRing == this.colorRing &&
+          other.lockMode == this.lockMode &&
+          other.lockAfter == this.lockAfter &&
+          other.active == this.active);
 }
 
 class LocalAccountsCompanion extends UpdateCompanion<LocalAccount> {
@@ -3148,6 +3289,10 @@ class LocalAccountsCompanion extends UpdateCompanion<LocalAccount> {
   final Value<int?> usernameChangedAtMs;
   final Value<String?> reservedUsername;
   final Value<int?> reservedUntilMs;
+  final Value<String> colorRing;
+  final Value<String> lockMode;
+  final Value<String> lockAfter;
+  final Value<bool> active;
   const LocalAccountsCompanion({
     this.id = const Value.absent(),
     this.username = const Value.absent(),
@@ -3162,6 +3307,10 @@ class LocalAccountsCompanion extends UpdateCompanion<LocalAccount> {
     this.usernameChangedAtMs = const Value.absent(),
     this.reservedUsername = const Value.absent(),
     this.reservedUntilMs = const Value.absent(),
+    this.colorRing = const Value.absent(),
+    this.lockMode = const Value.absent(),
+    this.lockAfter = const Value.absent(),
+    this.active = const Value.absent(),
   });
   LocalAccountsCompanion.insert({
     this.id = const Value.absent(),
@@ -3177,6 +3326,10 @@ class LocalAccountsCompanion extends UpdateCompanion<LocalAccount> {
     this.usernameChangedAtMs = const Value.absent(),
     this.reservedUsername = const Value.absent(),
     this.reservedUntilMs = const Value.absent(),
+    this.colorRing = const Value.absent(),
+    this.lockMode = const Value.absent(),
+    this.lockAfter = const Value.absent(),
+    this.active = const Value.absent(),
   }) : username = Value(username),
        displayName = Value(displayName),
        accountId = Value(accountId),
@@ -3200,6 +3353,10 @@ class LocalAccountsCompanion extends UpdateCompanion<LocalAccount> {
     Expression<int>? usernameChangedAtMs,
     Expression<String>? reservedUsername,
     Expression<int>? reservedUntilMs,
+    Expression<String>? colorRing,
+    Expression<String>? lockMode,
+    Expression<String>? lockAfter,
+    Expression<bool>? active,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
@@ -3216,6 +3373,10 @@ class LocalAccountsCompanion extends UpdateCompanion<LocalAccount> {
         'username_changed_at_ms': usernameChangedAtMs,
       if (reservedUsername != null) 'reserved_username': reservedUsername,
       if (reservedUntilMs != null) 'reserved_until_ms': reservedUntilMs,
+      if (colorRing != null) 'color_ring': colorRing,
+      if (lockMode != null) 'lock_mode': lockMode,
+      if (lockAfter != null) 'lock_after': lockAfter,
+      if (active != null) 'active': active,
     });
   }
 
@@ -3233,6 +3394,10 @@ class LocalAccountsCompanion extends UpdateCompanion<LocalAccount> {
     Value<int?>? usernameChangedAtMs,
     Value<String?>? reservedUsername,
     Value<int?>? reservedUntilMs,
+    Value<String>? colorRing,
+    Value<String>? lockMode,
+    Value<String>? lockAfter,
+    Value<bool>? active,
   }) {
     return LocalAccountsCompanion(
       id: id ?? this.id,
@@ -3248,6 +3413,10 @@ class LocalAccountsCompanion extends UpdateCompanion<LocalAccount> {
       usernameChangedAtMs: usernameChangedAtMs ?? this.usernameChangedAtMs,
       reservedUsername: reservedUsername ?? this.reservedUsername,
       reservedUntilMs: reservedUntilMs ?? this.reservedUntilMs,
+      colorRing: colorRing ?? this.colorRing,
+      lockMode: lockMode ?? this.lockMode,
+      lockAfter: lockAfter ?? this.lockAfter,
+      active: active ?? this.active,
     );
   }
 
@@ -3293,6 +3462,18 @@ class LocalAccountsCompanion extends UpdateCompanion<LocalAccount> {
     if (reservedUntilMs.present) {
       map['reserved_until_ms'] = Variable<int>(reservedUntilMs.value);
     }
+    if (colorRing.present) {
+      map['color_ring'] = Variable<String>(colorRing.value);
+    }
+    if (lockMode.present) {
+      map['lock_mode'] = Variable<String>(lockMode.value);
+    }
+    if (lockAfter.present) {
+      map['lock_after'] = Variable<String>(lockAfter.value);
+    }
+    if (active.present) {
+      map['active'] = Variable<bool>(active.value);
+    }
     return map;
   }
 
@@ -3311,7 +3492,11 @@ class LocalAccountsCompanion extends UpdateCompanion<LocalAccount> {
           ..write('createdAtMs: $createdAtMs, ')
           ..write('usernameChangedAtMs: $usernameChangedAtMs, ')
           ..write('reservedUsername: $reservedUsername, ')
-          ..write('reservedUntilMs: $reservedUntilMs')
+          ..write('reservedUntilMs: $reservedUntilMs, ')
+          ..write('colorRing: $colorRing, ')
+          ..write('lockMode: $lockMode, ')
+          ..write('lockAfter: $lockAfter, ')
+          ..write('active: $active')
           ..write(')'))
         .toString();
   }
@@ -5392,12 +5577,36 @@ class $ContactsTable extends Contacts with TableInfo<$ContactsTable, Contact> {
     type: DriftSqlType.int,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _nicknameMeta = const VerificationMeta(
+    'nickname',
+  );
+  @override
+  late final GeneratedColumn<String> nickname = GeneratedColumn<String>(
+    'nickname',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _privateNoteMeta = const VerificationMeta(
+    'privateNote',
+  );
+  @override
+  late final GeneratedColumn<String> privateNote = GeneratedColumn<String>(
+    'private_note',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   @override
   List<GeneratedColumn> get $columns => [
     username,
     displayName,
     source,
     addedAtMs,
+    nickname,
+    privateNote,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -5446,6 +5655,21 @@ class $ContactsTable extends Contacts with TableInfo<$ContactsTable, Contact> {
     } else if (isInserting) {
       context.missing(_addedAtMsMeta);
     }
+    if (data.containsKey('nickname')) {
+      context.handle(
+        _nicknameMeta,
+        nickname.isAcceptableOrUnknown(data['nickname']!, _nicknameMeta),
+      );
+    }
+    if (data.containsKey('private_note')) {
+      context.handle(
+        _privateNoteMeta,
+        privateNote.isAcceptableOrUnknown(
+          data['private_note']!,
+          _privateNoteMeta,
+        ),
+      );
+    }
     return context;
   }
 
@@ -5471,6 +5695,14 @@ class $ContactsTable extends Contacts with TableInfo<$ContactsTable, Contact> {
         DriftSqlType.int,
         data['${effectivePrefix}added_at_ms'],
       )!,
+      nickname: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}nickname'],
+      ),
+      privateNote: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}private_note'],
+      ),
     );
   }
 
@@ -5485,11 +5717,15 @@ class Contact extends DataClass implements Insertable<Contact> {
   final String displayName;
   final String source;
   final int addedAtMs;
+  final String? nickname;
+  final String? privateNote;
   const Contact({
     required this.username,
     required this.displayName,
     required this.source,
     required this.addedAtMs,
+    this.nickname,
+    this.privateNote,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -5498,6 +5734,12 @@ class Contact extends DataClass implements Insertable<Contact> {
     map['display_name'] = Variable<String>(displayName);
     map['source'] = Variable<String>(source);
     map['added_at_ms'] = Variable<int>(addedAtMs);
+    if (!nullToAbsent || nickname != null) {
+      map['nickname'] = Variable<String>(nickname);
+    }
+    if (!nullToAbsent || privateNote != null) {
+      map['private_note'] = Variable<String>(privateNote);
+    }
     return map;
   }
 
@@ -5507,6 +5749,12 @@ class Contact extends DataClass implements Insertable<Contact> {
       displayName: Value(displayName),
       source: Value(source),
       addedAtMs: Value(addedAtMs),
+      nickname: nickname == null && nullToAbsent
+          ? const Value.absent()
+          : Value(nickname),
+      privateNote: privateNote == null && nullToAbsent
+          ? const Value.absent()
+          : Value(privateNote),
     );
   }
 
@@ -5520,6 +5768,8 @@ class Contact extends DataClass implements Insertable<Contact> {
       displayName: serializer.fromJson<String>(json['displayName']),
       source: serializer.fromJson<String>(json['source']),
       addedAtMs: serializer.fromJson<int>(json['addedAtMs']),
+      nickname: serializer.fromJson<String?>(json['nickname']),
+      privateNote: serializer.fromJson<String?>(json['privateNote']),
     );
   }
   @override
@@ -5530,6 +5780,8 @@ class Contact extends DataClass implements Insertable<Contact> {
       'displayName': serializer.toJson<String>(displayName),
       'source': serializer.toJson<String>(source),
       'addedAtMs': serializer.toJson<int>(addedAtMs),
+      'nickname': serializer.toJson<String?>(nickname),
+      'privateNote': serializer.toJson<String?>(privateNote),
     };
   }
 
@@ -5538,11 +5790,15 @@ class Contact extends DataClass implements Insertable<Contact> {
     String? displayName,
     String? source,
     int? addedAtMs,
+    Value<String?> nickname = const Value.absent(),
+    Value<String?> privateNote = const Value.absent(),
   }) => Contact(
     username: username ?? this.username,
     displayName: displayName ?? this.displayName,
     source: source ?? this.source,
     addedAtMs: addedAtMs ?? this.addedAtMs,
+    nickname: nickname.present ? nickname.value : this.nickname,
+    privateNote: privateNote.present ? privateNote.value : this.privateNote,
   );
   Contact copyWithCompanion(ContactsCompanion data) {
     return Contact(
@@ -5552,6 +5808,10 @@ class Contact extends DataClass implements Insertable<Contact> {
           : this.displayName,
       source: data.source.present ? data.source.value : this.source,
       addedAtMs: data.addedAtMs.present ? data.addedAtMs.value : this.addedAtMs,
+      nickname: data.nickname.present ? data.nickname.value : this.nickname,
+      privateNote: data.privateNote.present
+          ? data.privateNote.value
+          : this.privateNote,
     );
   }
 
@@ -5561,13 +5821,22 @@ class Contact extends DataClass implements Insertable<Contact> {
           ..write('username: $username, ')
           ..write('displayName: $displayName, ')
           ..write('source: $source, ')
-          ..write('addedAtMs: $addedAtMs')
+          ..write('addedAtMs: $addedAtMs, ')
+          ..write('nickname: $nickname, ')
+          ..write('privateNote: $privateNote')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode => Object.hash(username, displayName, source, addedAtMs);
+  int get hashCode => Object.hash(
+    username,
+    displayName,
+    source,
+    addedAtMs,
+    nickname,
+    privateNote,
+  );
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -5575,7 +5844,9 @@ class Contact extends DataClass implements Insertable<Contact> {
           other.username == this.username &&
           other.displayName == this.displayName &&
           other.source == this.source &&
-          other.addedAtMs == this.addedAtMs);
+          other.addedAtMs == this.addedAtMs &&
+          other.nickname == this.nickname &&
+          other.privateNote == this.privateNote);
 }
 
 class ContactsCompanion extends UpdateCompanion<Contact> {
@@ -5583,12 +5854,16 @@ class ContactsCompanion extends UpdateCompanion<Contact> {
   final Value<String> displayName;
   final Value<String> source;
   final Value<int> addedAtMs;
+  final Value<String?> nickname;
+  final Value<String?> privateNote;
   final Value<int> rowid;
   const ContactsCompanion({
     this.username = const Value.absent(),
     this.displayName = const Value.absent(),
     this.source = const Value.absent(),
     this.addedAtMs = const Value.absent(),
+    this.nickname = const Value.absent(),
+    this.privateNote = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   ContactsCompanion.insert({
@@ -5596,6 +5871,8 @@ class ContactsCompanion extends UpdateCompanion<Contact> {
     required String displayName,
     required String source,
     required int addedAtMs,
+    this.nickname = const Value.absent(),
+    this.privateNote = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : username = Value(username),
        displayName = Value(displayName),
@@ -5606,6 +5883,8 @@ class ContactsCompanion extends UpdateCompanion<Contact> {
     Expression<String>? displayName,
     Expression<String>? source,
     Expression<int>? addedAtMs,
+    Expression<String>? nickname,
+    Expression<String>? privateNote,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -5613,6 +5892,8 @@ class ContactsCompanion extends UpdateCompanion<Contact> {
       if (displayName != null) 'display_name': displayName,
       if (source != null) 'source': source,
       if (addedAtMs != null) 'added_at_ms': addedAtMs,
+      if (nickname != null) 'nickname': nickname,
+      if (privateNote != null) 'private_note': privateNote,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -5622,6 +5903,8 @@ class ContactsCompanion extends UpdateCompanion<Contact> {
     Value<String>? displayName,
     Value<String>? source,
     Value<int>? addedAtMs,
+    Value<String?>? nickname,
+    Value<String?>? privateNote,
     Value<int>? rowid,
   }) {
     return ContactsCompanion(
@@ -5629,6 +5912,8 @@ class ContactsCompanion extends UpdateCompanion<Contact> {
       displayName: displayName ?? this.displayName,
       source: source ?? this.source,
       addedAtMs: addedAtMs ?? this.addedAtMs,
+      nickname: nickname ?? this.nickname,
+      privateNote: privateNote ?? this.privateNote,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -5648,6 +5933,12 @@ class ContactsCompanion extends UpdateCompanion<Contact> {
     if (addedAtMs.present) {
       map['added_at_ms'] = Variable<int>(addedAtMs.value);
     }
+    if (nickname.present) {
+      map['nickname'] = Variable<String>(nickname.value);
+    }
+    if (privateNote.present) {
+      map['private_note'] = Variable<String>(privateNote.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -5661,6 +5952,8 @@ class ContactsCompanion extends UpdateCompanion<Contact> {
           ..write('displayName: $displayName, ')
           ..write('source: $source, ')
           ..write('addedAtMs: $addedAtMs, ')
+          ..write('nickname: $nickname, ')
+          ..write('privateNote: $privateNote, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -7528,6 +7821,10 @@ typedef $$LocalAccountsTableCreateCompanionBuilder =
       Value<int?> usernameChangedAtMs,
       Value<String?> reservedUsername,
       Value<int?> reservedUntilMs,
+      Value<String> colorRing,
+      Value<String> lockMode,
+      Value<String> lockAfter,
+      Value<bool> active,
     });
 typedef $$LocalAccountsTableUpdateCompanionBuilder =
     LocalAccountsCompanion Function({
@@ -7544,6 +7841,10 @@ typedef $$LocalAccountsTableUpdateCompanionBuilder =
       Value<int?> usernameChangedAtMs,
       Value<String?> reservedUsername,
       Value<int?> reservedUntilMs,
+      Value<String> colorRing,
+      Value<String> lockMode,
+      Value<String> lockAfter,
+      Value<bool> active,
     });
 
 class $$LocalAccountsTableFilterComposer
@@ -7617,6 +7918,26 @@ class $$LocalAccountsTableFilterComposer
 
   ColumnFilters<int> get reservedUntilMs => $composableBuilder(
     column: $table.reservedUntilMs,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get colorRing => $composableBuilder(
+    column: $table.colorRing,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get lockMode => $composableBuilder(
+    column: $table.lockMode,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get lockAfter => $composableBuilder(
+    column: $table.lockAfter,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get active => $composableBuilder(
+    column: $table.active,
     builder: (column) => ColumnFilters(column),
   );
 }
@@ -7694,6 +8015,26 @@ class $$LocalAccountsTableOrderingComposer
     column: $table.reservedUntilMs,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<String> get colorRing => $composableBuilder(
+    column: $table.colorRing,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get lockMode => $composableBuilder(
+    column: $table.lockMode,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get lockAfter => $composableBuilder(
+    column: $table.lockAfter,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get active => $composableBuilder(
+    column: $table.active,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$LocalAccountsTableAnnotationComposer
@@ -7761,6 +8102,18 @@ class $$LocalAccountsTableAnnotationComposer
     column: $table.reservedUntilMs,
     builder: (column) => column,
   );
+
+  GeneratedColumn<String> get colorRing =>
+      $composableBuilder(column: $table.colorRing, builder: (column) => column);
+
+  GeneratedColumn<String> get lockMode =>
+      $composableBuilder(column: $table.lockMode, builder: (column) => column);
+
+  GeneratedColumn<String> get lockAfter =>
+      $composableBuilder(column: $table.lockAfter, builder: (column) => column);
+
+  GeneratedColumn<bool> get active =>
+      $composableBuilder(column: $table.active, builder: (column) => column);
 }
 
 class $$LocalAccountsTableTableManager
@@ -7807,6 +8160,10 @@ class $$LocalAccountsTableTableManager
                 Value<int?> usernameChangedAtMs = const Value.absent(),
                 Value<String?> reservedUsername = const Value.absent(),
                 Value<int?> reservedUntilMs = const Value.absent(),
+                Value<String> colorRing = const Value.absent(),
+                Value<String> lockMode = const Value.absent(),
+                Value<String> lockAfter = const Value.absent(),
+                Value<bool> active = const Value.absent(),
               }) => LocalAccountsCompanion(
                 id: id,
                 username: username,
@@ -7821,6 +8178,10 @@ class $$LocalAccountsTableTableManager
                 usernameChangedAtMs: usernameChangedAtMs,
                 reservedUsername: reservedUsername,
                 reservedUntilMs: reservedUntilMs,
+                colorRing: colorRing,
+                lockMode: lockMode,
+                lockAfter: lockAfter,
+                active: active,
               ),
           createCompanionCallback:
               ({
@@ -7837,6 +8198,10 @@ class $$LocalAccountsTableTableManager
                 Value<int?> usernameChangedAtMs = const Value.absent(),
                 Value<String?> reservedUsername = const Value.absent(),
                 Value<int?> reservedUntilMs = const Value.absent(),
+                Value<String> colorRing = const Value.absent(),
+                Value<String> lockMode = const Value.absent(),
+                Value<String> lockAfter = const Value.absent(),
+                Value<bool> active = const Value.absent(),
               }) => LocalAccountsCompanion.insert(
                 id: id,
                 username: username,
@@ -7851,6 +8216,10 @@ class $$LocalAccountsTableTableManager
                 usernameChangedAtMs: usernameChangedAtMs,
                 reservedUsername: reservedUsername,
                 reservedUntilMs: reservedUntilMs,
+                colorRing: colorRing,
+                lockMode: lockMode,
+                lockAfter: lockAfter,
+                active: active,
               ),
           withReferenceMapper: (p0) => p0
               .map(
@@ -8936,6 +9305,8 @@ typedef $$ContactsTableCreateCompanionBuilder = ContactsCompanion Function({
   required String displayName,
   required String source,
   required int addedAtMs,
+  Value<String?> nickname,
+  Value<String?> privateNote,
   Value<int> rowid,
 });
 typedef $$ContactsTableUpdateCompanionBuilder = ContactsCompanion Function({
@@ -8943,6 +9314,8 @@ typedef $$ContactsTableUpdateCompanionBuilder = ContactsCompanion Function({
   Value<String> displayName,
   Value<String> source,
   Value<int> addedAtMs,
+  Value<String?> nickname,
+  Value<String?> privateNote,
   Value<int> rowid,
 });
 
@@ -8972,6 +9345,16 @@ class $$ContactsTableFilterComposer
 
   ColumnFilters<int> get addedAtMs => $composableBuilder(
     column: $table.addedAtMs,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get nickname => $composableBuilder(
+    column: $table.nickname,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get privateNote => $composableBuilder(
+    column: $table.privateNote,
     builder: (column) => ColumnFilters(column),
   );
 }
@@ -9004,6 +9387,16 @@ class $$ContactsTableOrderingComposer
     column: $table.addedAtMs,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<String> get nickname => $composableBuilder(
+    column: $table.nickname,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get privateNote => $composableBuilder(
+    column: $table.privateNote,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$ContactsTableAnnotationComposer
@@ -9028,6 +9421,14 @@ class $$ContactsTableAnnotationComposer
 
   GeneratedColumn<int> get addedAtMs =>
       $composableBuilder(column: $table.addedAtMs, builder: (column) => column);
+
+  GeneratedColumn<String> get nickname =>
+      $composableBuilder(column: $table.nickname, builder: (column) => column);
+
+  GeneratedColumn<String> get privateNote => $composableBuilder(
+    column: $table.privateNote,
+    builder: (column) => column,
+  );
 }
 
 class $$ContactsTableTableManager
@@ -9062,12 +9463,16 @@ class $$ContactsTableTableManager
                 Value<String> displayName = const Value.absent(),
                 Value<String> source = const Value.absent(),
                 Value<int> addedAtMs = const Value.absent(),
+                Value<String?> nickname = const Value.absent(),
+                Value<String?> privateNote = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => ContactsCompanion(
                 username: username,
                 displayName: displayName,
                 source: source,
                 addedAtMs: addedAtMs,
+                nickname: nickname,
+                privateNote: privateNote,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -9076,12 +9481,16 @@ class $$ContactsTableTableManager
                 required String displayName,
                 required String source,
                 required int addedAtMs,
+                Value<String?> nickname = const Value.absent(),
+                Value<String?> privateNote = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => ContactsCompanion.insert(
                 username: username,
                 displayName: displayName,
                 source: source,
                 addedAtMs: addedAtMs,
+                nickname: nickname,
+                privateNote: privateNote,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0

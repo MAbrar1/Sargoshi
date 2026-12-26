@@ -87,6 +87,13 @@ class LocalAccounts extends Table {
   TextColumn get reservedUsername => text().nullable()();
   IntColumn get reservedUntilMs => integer().nullable()();
 
+  // SG:ACC-08 — multi-account switch keeps a colour ring, per-account lock
+  // settings and the active row inside SQLCipher.
+  TextColumn get colorRing => text().withDefault(const Constant('dawn'))();
+  TextColumn get lockMode => text().withDefault(const Constant('off'))();
+  TextColumn get lockAfter => text().withDefault(const Constant('1m'))();
+  BoolColumn get active => boolean().withDefault(const Constant(true))();
+
   @override
   Set<Column<Object>> get primaryKey => {id};
 }
@@ -180,6 +187,10 @@ class Contacts extends Table {
   TextColumn get displayName => text()();
   TextColumn get source => text()();
   IntColumn get addedAtMs => integer()();
+
+  // SG:ACC-11 SG:STA-07 — contact nickname and private note stay in SQLCipher.
+  TextColumn get nickname => text().nullable()();
+  TextColumn get privateNote => text().nullable()();
 
   @override
   Set<Column<Object>> get primaryKey => {username};

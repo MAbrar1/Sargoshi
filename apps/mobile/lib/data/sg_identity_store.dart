@@ -3,8 +3,10 @@
 // SG:ACC-10 — updates the local account username, cooldown and reserved old username.
 // SG:ACC-22 — persists profile card banner, links and audio pronunciation.
 // SG:EXP-06 — reads, writes and clears the current status row.
+// SG:ACC-08 — account identity carries the per-account colour ring, lock settings and active flag.
 import 'dart:typed_data';
 
+import 'sg_database.dart' show LocalAccount;
 import 'sg_database_runtime.dart';
 import 'sg_identity_revision.dart';
 import 'sg_profile_models.dart';
@@ -22,7 +24,29 @@ class SgLocalIdentity {
     this.reservedUsername,
     this.reservedUntilMs,
     this.identitySecret,
+    this.colorRing = 'dawn',
+    this.lockMode = 'off',
+    this.lockAfter = '1m',
+    this.isActive = true,
   });
+
+  /// Builds the identity view from one encrypted local account row. SG:ACC-08
+  factory SgLocalIdentity.fromAccountRow(LocalAccount row) => SgLocalIdentity(
+    username: row.username,
+    displayName: row.displayName,
+    accountId: row.accountId,
+    deviceId: row.deviceId,
+    accessToken: row.accessToken,
+    refreshToken: row.refreshToken,
+    usernameChangedAtMs: row.usernameChangedAtMs,
+    reservedUsername: row.reservedUsername,
+    reservedUntilMs: row.reservedUntilMs,
+    identitySecret: Uint8List.fromList(row.identitySecret),
+    colorRing: row.colorRing,
+    lockMode: row.lockMode,
+    lockAfter: row.lockAfter,
+    isActive: row.active,
+  );
 
   final String username;
   final String displayName;
@@ -34,6 +58,10 @@ class SgLocalIdentity {
   final String? reservedUsername;
   final int? reservedUntilMs;
   final Uint8List? identitySecret;
+  final String colorRing;
+  final String lockMode;
+  final String lockAfter;
+  final bool isActive;
 
   @override
   String toString() => 'SgLocalIdentity($username)';
@@ -65,18 +93,7 @@ class RuntimeSgIdentityStore implements SgIdentityStore {
     final db = await runtime.database();
     final row = await db.localAccount();
     if (row == null) return null;
-    return SgLocalIdentity(
-      username: row.username,
-      displayName: row.displayName,
-      accountId: row.accountId,
-      deviceId: row.deviceId,
-      accessToken: row.accessToken,
-      refreshToken: row.refreshToken,
-      usernameChangedAtMs: row.usernameChangedAtMs,
-      reservedUsername: row.reservedUsername,
-      reservedUntilMs: row.reservedUntilMs,
-      identitySecret: Uint8List.fromList(row.identitySecret),
-    );
+    return SgLocalIdentity.fromAccountRow(row);
   }
 
   @override

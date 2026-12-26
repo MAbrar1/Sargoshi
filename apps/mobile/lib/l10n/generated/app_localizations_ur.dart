@@ -2010,4 +2010,160 @@ class SgLocalizationsUr extends SgLocalizations {
 
   @override
   String get contactsLinksShowInviteAction => 'دعوتی کارڈ دکھائیں';
+
+  @override
+  String get devicesWipeEraseTitle => 'اس ڈیوائس پر یہ سب مٹ جائے گا:';
+
+  @override
+  String get devicesWipeEraseChats => 'سرگوشی کی تمام چیٹس اور پیغامات';
+
+  @override
+  String get devicesWipeEraseKeys => 'پیغام اور ڈیوائس کی چابیاں';
+
+  @override
+  String get devicesWipeEraseVault => 'والٹ کی چابیاں اور مقامی ترتیبات';
+
+  @override
+  String get devicesWipeBiometricReason => 'ریموٹ وائپ کی تصدیق کریں';
+
+  @override
+  String get devicesWipeBiometricFailed =>
+      'بایومیٹرک جانچ پاس نہیں ہوئی۔ وائپ قطار میں نہیں لگایا گیا۔';
+
+  @override
+  String devicesRevokeWipeAskTitle(String name) {
+    return '$name کو سائن آؤٹ کریں؟';
+  }
+
+  @override
+  String get devicesRevokeWipeAskBody =>
+      'کیا آپ اس ڈیوائس سے سرگوشی کا ڈیٹا بھی مٹانا چاہتے ہیں؟';
+
+  @override
+  String get devicesRevokeOnlyAction => 'صرف سائن آؤٹ کریں';
+
+  @override
+  String get devicesRevokeAndWipeAction => 'سائن آؤٹ اور وائپ کریں';
+
+  @override
+  String get stc11Label => 'سائن آؤٹ پر ریموٹ وائپ';
+
+  @override
+  String get stc11Help =>
+      'سائن آؤٹ کی گئی ڈیوائس کو وائپ کرنے سے پہلے پوچھیں، یا ہمیشہ یا کبھی وائپ نہ کریں۔';
+
+  @override
+  String get stc11Ask => 'پوچھیں';
+
+  @override
+  String get stc11Always => 'ہمیشہ';
+
+  @override
+  String get stc11Never => 'کبھی نہیں';
+
+  @override
+  String get alr20Title => 'یہ ڈیوائس آپ کے کہنے پر سائن آؤٹ اور وائپ ہو گئی';
+
+  @override
+  String get alr20Body =>
+      'ریموٹ وائپ کی درخواست کے بعد اس ڈیوائس سے سرگوشی کا ڈیٹا مٹا دیا گیا۔ آپ کا اکاؤنٹ اور دیگر ڈیوائسز محفوظ ہیں۔';
+
+  @override
+  String get alr20SignInAgain => 'دوبارہ سائن ان کریں';
+
+  @override
+  String get alr20LearnMore => 'مزید جانیں';
+
+  @override
+  String get alr20LearnMoreTitle => 'ریموٹ وائپ کے بارے میں';
+
+  @override
+  String get alr20LearnMoreBody =>
+      'ریموٹ وائپ منتخب ڈیوائس کی اگلی کنکشن پر اس کی چیٹس، چابیاں اور والٹ کیز مٹا دیتا ہے۔ ڈیوائس سائن آؤٹ ہو جاتی ہے اور اگلی بار کھلنے پر یہ اطلاع دکھائی دیتی ہے۔ اس ڈیوائس پر سرگوشی دوبارہ استعمال کرنے کے لیے سائن ان کریں۔';
+
+  @override
+  String get accountSwitcherTitle => 'اکاؤنٹس';
+
+  @override
+  String get accountSwitcherHint =>
+      'اکاؤنٹس بدلنے کے لیے اوتار کو دیر تک دبائیں';
+
+  @override
+  String get accountSwitcherEmpty => 'اس ڈیوائس پر کوئی اکاؤنٹ نہیں';
+
+  @override
+  String get accountSwitcherAdd => 'دوسرا اکاؤنٹ شامل کریں';
+
+  @override
+  String get accountSwitcherCurrent => 'موجودہ اکاؤنٹ';
+
+  @override
+  String get accountSwitcherLocked => 'لاک آن';
+
+  @override
+  String get accountSwitcherLoadError => 'اکاؤنٹس لوڈ نہیں ہو سکے۔';
+
+  @override
+  String accountSwitcherSelected(String name) {
+    return '$name، موجودہ اکاؤنٹ';
+  }
+
+  @override
+  String get contactsNotesAction => 'نک نیم اور نوٹ میں تبدیلی';
+
+  @override
+  String get contactsNotesSheetTitle => 'نک نیم اور نجی نوٹ';
+
+  @override
+  String get contactsNotesDescription =>
+      'صرف آپ کی ڈیوائسز پر محفوظ۔ سنک آپ کی ریکوری کٹ کی چابی استعمال کرتا ہے۔';
+
+  @override
+  String get contactsNicknameLabel => 'نک نیم';
+
+  @override
+  String get contactsNicknameHint => 'آپ کی رابطہ فہرست میں دکھایا جائے';
+
+  @override
+  String get contactsPrivateNoteLabel => 'نجی نوٹ';
+
+  @override
+  String get contactsPrivateNoteHint => 'صرف آپ یہ دیکھ سکتے ہیں';
+
+  @override
+  String get contactsNotesSave => 'نوٹ محفوظ کریں';
+
+  @override
+  String get contactsNotesSaved => 'رابطے کے نوٹ محفوظ ہو گئے۔';
+
+  @override
+  String get contactsNotesFieldLabel => 'رابطے کا نک نیم اور نجی نوٹ';
+
+  @override
+  String get contactsSearchHint => 'محفوظ رابطے تلاش کریں';
+
+  @override
+  String get contactsSearchEmpty => 'کوئی محفوظ رابطہ نہیں ملا۔';
+
+  @override
+  String get contactsNotesSyncAction => 'نوٹ سنک کریں';
+
+  @override
+  String get contactsNotesSynced => 'مرموز رابطہ نوٹ سنک ہو گئے۔';
+
+  @override
+  String get contactsNotesSyncNoKey =>
+      'اپنی ڈیوائسز کے درمیان نوٹ سنک کرنے کے لیے پہلے ریکوری کٹ بنائیں۔';
+
+  @override
+  String get contactsNotesSyncError =>
+      'نوٹ ابھی سنک نہیں ہو سکے۔ دوبارہ کوشش کریں۔';
+
+  @override
+  String contactsPublicName(String name) {
+    return 'عوامی نام: $name';
+  }
+
+  @override
+  String get commonClose => 'بند کریں';
 }

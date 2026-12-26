@@ -6,6 +6,7 @@
 // SG:ACC-04 — device rename, remote sign-out and remote wipe request signing.
 // SG:ALR-18 — suspicious device-link signal reasons for the approval sheet.
 // SG:STC-07 — linked device management metadata for settings.
+// SG:ACC-16 — pending remote wipe read, signed receipt acknowledgement and wipe application data.
 import 'dart:convert';
 import 'dart:io';
 import 'dart:math';
@@ -180,6 +181,25 @@ class SgDeviceRecord {
   }
 }
 
+/// Pending remote wipe command for this device. SG:ACC-16
+class SgPendingWipe {
+  const SgPendingWipe({
+    required this.wipeId,
+    required this.requestedByDeviceId,
+    required this.requestedAtMs,
+    required this.undoUntilMs,
+    required this.undoExpired,
+    required this.signature,
+  });
+
+  final String wipeId;
+  final String requestedByDeviceId;
+  final int requestedAtMs;
+  final int undoUntilMs;
+  final bool undoExpired;
+  final String signature;
+}
+
 /// Gateway device-link operations.
 abstract interface class SgDeviceLinkApi {
   Future<Map<String, Object?>> createRequest({
@@ -228,6 +248,14 @@ abstract interface class SgDeviceLinkApi {
     required String deviceId,
     required String wipeId,
     required String signature,
+  });
+
+  Future<SgPendingWipe?> pendingWipe({required String accessToken});
+
+  Future<void> acknowledgeWipe({
+    required String accessToken,
+    required String wipeId,
+    required String receipt,
   });
 
   void close();
@@ -456,6 +484,58 @@ class SgGatewayDeviceLinkApi implements SgDeviceLinkApi {
     );
   }
 
+  @override
+  Future<SgPendingWipe?> pendingWipe({required String accessToken}) async {
+    final json = await _request(
+      'GET',
+      '/v1/devices/me/wipe',
+      token: accessToken,
+    );
+    if (json == null) {
+      throw const SgDeviceLinkException(SgDeviceLinkErrorKind.invalidResponse);
+    }
+    if (json['pending'] != true) return null;
+    final wipe = json['wipe'];
+    if (wipe is! Map) {
+      throw const SgDeviceLinkException(SgDeviceLinkErrorKind.invalidResponse);
+    }
+    final map = wipe.cast<String, Object?>();
+    final wipeId = _string(map, 'wipe_id');
+    final requestedBy = _string(map, 'requested_by');
+    final signature = map['signature'];
+    final requestedAt = map['requested_at'];
+    final undoUntil = map['undo_until'];
+    if (wipeId == null ||
+        requestedBy == null ||
+        signature is! String ||
+        requestedAt is! int ||
+        undoUntil is! int) {
+      throw const SgDeviceLinkException(SgDeviceLinkErrorKind.invalidResponse);
+    }
+    return SgPendingWipe(
+      wipeId: wipeId,
+      requestedByDeviceId: requestedBy,
+      requestedAtMs: requestedAt * 1000,
+      undoUntilMs: undoUntil * 1000,
+      undoExpired: map['undo_expired'] == true,
+      signature: signature,
+    );
+  }
+
+  @override
+  Future<void> acknowledgeWipe({
+    required String accessToken,
+    required String wipeId,
+    required String receipt,
+  }) async {
+    await _request(
+      'POST',
+      '/v1/devices/wipe/${Uri.encodeComponent(wipeId)}/ack',
+      token: accessToken,
+      body: <String, Object?>{'receipt': receipt},
+    );
+  }
+
   Future<Map<String, Object?>?> _request(
     String method,
     String path, {
@@ -546,6 +626,15 @@ abstract interface class SgDeviceLinkService {
     required String accessToken,
     required Uint8List identitySecret,
     required String requestedByDeviceId,
+    required String deviceId,
+  });
+
+  Future<SgPendingWipe?> pendingWipe({required String accessToken});
+
+  Future<String> acknowledgeWipe({
+    required String accessToken,
+    required Uint8List identitySecret,
+    required String wipeId,
     required String deviceId,
   });
 }
@@ -756,5 +845,32 @@ class RuntimeSgDeviceLinkService implements SgDeviceLinkService {
       wipeId: wipeId,
       signature: base64Encode(signature),
     );
+  }
+
+  @override
+  Future<SgPendingWipe?> pendingWipe({required String accessToken}) =>
+      api.pendingWipe(accessToken: accessToken);
+
+  @override
+  Future<String> acknowledgeWipe({
+    required String accessToken,
+    required Uint8List identitySecret,
+    required String wipeId,
+    required String deviceId,
+  }) async {
+    final message = utf8.encode(
+      'Sargoshi/RemoteWipeReceipt/v1$wipeId:$deviceId',
+    );
+    final signature = await crypto.signMessage(
+      identitySecretBlob: identitySecret,
+      message: message,
+    );
+    final receipt = base64Encode(signature);
+    await api.acknowledgeWipe(
+      accessToken: accessToken,
+      wipeId: wipeId,
+      receipt: receipt,
+    );
+    return receipt;
   }
 }

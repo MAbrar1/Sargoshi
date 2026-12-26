@@ -22,6 +22,16 @@ class SgSettingKeys {
   static const String recoveryKitSavedAtMs = 'recovery_kit_saved_at_ms';
   static const String recoveryQuizPassedAtMs = 'recovery_quiz_passed_at_ms';
   static const String recoverySignInAllowed = 'recovery_signin_allowed';
+
+  /// Pending invite target from a Play Install Referrer (`invite:<user>`,
+  /// `c:<token>` or `none`). SG:GRW-03
+  static const String pendingInvite = 'pending_invite';
+
+  /// Pending ALR-20 wiped notice (`pending` or `none`). SG:ALR-20
+  static const String wipedNotice = 'wiped_notice';
+
+  /// STC-11 remote wipe on sign-out (`ask`, `always`, `never`). SG:STC-11
+  static const String remoteWipeOnSignOut = 'remote_wipe_on_signout';
 }
 
 /// Android PowerManager thermal status values 0..6.
