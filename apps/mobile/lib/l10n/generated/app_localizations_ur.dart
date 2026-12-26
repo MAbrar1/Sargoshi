@@ -1632,4 +1632,374 @@ class SgLocalizationsUr extends SgLocalizations {
 
   @override
   String get securityDevicesEntry => 'ڈیوائسز';
+
+  @override
+  String get devicesLinkedTitle => 'منسلک ڈیوائسز';
+
+  @override
+  String get devicesPendingTitle => 'منظوری کا انتظار';
+
+  @override
+  String get devicesLinkAction => 'نئی ڈیوائس منسلک کریں';
+
+  @override
+  String get devicesCurrentBadge => 'یہ فون';
+
+  @override
+  String get devicesHealthCurrent => 'ابھی فعال';
+
+  @override
+  String get devicesHealthHealthy => 'درست';
+
+  @override
+  String get devicesHealthDormant => '14 دن سے نظر نہیں آئی';
+
+  @override
+  String devicesLastActive(Object time) {
+    return 'آخری فعالیت: $time';
+  }
+
+  @override
+  String devicesPlatform(Object platform) {
+    return 'پلیٹ فارم: $platform';
+  }
+
+  @override
+  String devicesAppVersion(Object version) {
+    return 'ایپ ورژن: $version';
+  }
+
+  @override
+  String devicesLocationClass(Object place) {
+    return 'مقام کی قسم: $place';
+  }
+
+  @override
+  String devicesIpClass(Object ipClass) {
+    return 'نیٹ ورک کی قسم: $ipClass';
+  }
+
+  @override
+  String get devicesRenameTitle => 'ڈیوائس کا نام بدلیں';
+
+  @override
+  String get devicesRenameHint => 'ڈیوائس کا نام';
+
+  @override
+  String get devicesRenameSave => 'نام محفوظ کریں';
+
+  @override
+  String get devicesRenamed => 'ڈیوائس کا نام بدل گیا۔';
+
+  @override
+  String get devicesRevokeAction => 'اس ڈیوائس کو سائن آؤٹ کریں';
+
+  @override
+  String devicesRevokeConfirmTitle(Object name) {
+    return '$name کو سائن آؤٹ کریں؟';
+  }
+
+  @override
+  String get devicesRevokeConfirmBody =>
+      'اس ڈیوائس کی رسائی ابھی ختم ہو جائے گی اور واپس آنے کے لیے دوبارہ منظوری ضروری ہے۔';
+
+  @override
+  String get devicesRevoked => 'ڈیوائس سائن آؤٹ ہو گئی۔';
+
+  @override
+  String get devicesWipeAction => 'ریموٹ وائپ';
+
+  @override
+  String devicesWipeConfirmTitle(Object name) {
+    return '$name کو وائپ کریں؟';
+  }
+
+  @override
+  String get devicesWipeConfirmBody =>
+      'اس ڈیوائس سے سرگوشی کا ڈیٹا مٹا دیں۔ آپ کے پاس 15 منٹ میں واپس کرنے کا اختیار ہے۔';
+
+  @override
+  String get devicesWipeSent => 'ریموٹ وائپ قطار میں ہے۔';
+
+  @override
+  String get devicesNotMeAction => 'یہ میں نہیں تھا';
+
+  @override
+  String get devicesNotMeNotice =>
+      'ڈیوائس سائن آؤٹ ہو گئی اور وائپ قطار میں ہے۔ اپنا سیکیورٹی سینٹر دیکھیں۔';
+
+  @override
+  String get devicesSecurityAlwaysOn =>
+      'نئی ڈیوائس کی منظوری اور دھوکے کی انتباہیں ہمیشہ فعال رہتی ہیں۔';
+
+  @override
+  String get devicesScamTitle => 'اس درخواست کو جانچیں';
+
+  @override
+  String get devicesReviewAction => 'جائزہ لیں';
+
+  @override
+  String get devicesSignalRecentCode =>
+      'اس لنک درخواست سے فوراً پہلے سائن ان کوڈ مانگا گیا تھا۔';
+
+  @override
+  String get devicesSignalUnfamiliar =>
+      'یہ درخواست آپ کے آخری سائن ان سے مختلف نیٹ ورک سے آئی ہے۔';
+
+  @override
+  String get devicesSignalActiveCall => 'یہ درخواست کال کے دوران آئی ہے۔';
+
+  @override
+  String get devicesSignalOther => 'اس درخواست میں کوئی غیر معمولی علامت ہے۔';
+
+  @override
+  String get devicesLinkTitle => 'نئی ڈیوائس منسلک کریں';
+
+  @override
+  String get devicesLinkInstructions =>
+      'نئی ڈیوائس پر ریکوری کی یا پاس کی سے سائن ان کریں، پھر اس کا QR کوڈ دکھائیں۔ منظوری کے لیے اسے یہاں اسکین کریں۔';
+
+  @override
+  String get devicesLinkScanAction => 'QR کوڈ اسکین کریں';
+
+  @override
+  String get devicesLinkScanning => 'درخواست چیک ہو رہی ہے…';
+
+  @override
+  String get devicesLinkNotFound =>
+      'کوئی مماثل درخواست منتظر نہیں۔ دیکھیں کہ نئی ڈیوائس وہی کوڈ دکھاتی ہے۔';
+
+  @override
+  String get devicesLinkInvalid => 'یہ QR کوڈ سرگوشی ڈیوائس لنک نہیں ہے۔';
+
+  @override
+  String get devicesLinkPermission =>
+      'QR کوڈ اسکین کرنے کے لیے کیمرہ اجازت درکار ہے۔';
+
+  @override
+  String get devicesLinkPendingHint => 'یا نیچے سے منتظر درخواست منتخب کریں۔';
+
+  @override
+  String get devicesLinkQrHint =>
+      'نئی ڈیوائس پر یہ QR کوڈ دکھائیں، پھر قابل اعتماد ڈیوائس پر اسکین کریں۔';
+
+  @override
+  String get devicesApprovalSheetTitle => 'نئی ڈیوائس منظور کریں؟';
+
+  @override
+  String devicesApprovalPlace(Object place) {
+    return 'تقریبی مقام کی قسم: $place';
+  }
+
+  @override
+  String get devicesBiometricReason => 'نئی ڈیوائس منظور کریں';
+
+  @override
+  String get devicesBiometricFallback => 'ڈیوائس پن استعمال کریں';
+
+  @override
+  String get devicesBiometricFailed =>
+      'بایومیٹرک جانچ پوری نہیں ہوئی۔ درخواست منظور نہیں ہوئی۔';
+
+  @override
+  String get devicesDetailTitle => 'ڈیوائس کی تفصیل';
+
+  @override
+  String get devicesDetailMissing => 'یہ ڈیوائس اب منسلک فہرست میں نہیں ہے۔';
+
+  @override
+  String devicesHealthDotLabel(Object health) {
+    return 'ڈیوائس صحت: $health';
+  }
+
+  @override
+  String get devicesPlatformAndroid => 'اینڈرائیڈ';
+
+  @override
+  String get devicesPlatformIos => 'آئی او ایس';
+
+  @override
+  String get devicesPlatformDesktop => 'ڈیسک ٹاپ';
+
+  @override
+  String get devicesPlatformWeb => 'ویب';
+
+  @override
+  String get devicesPlatformOther => 'ڈیوائس';
+
+  @override
+  String get linkCountdownTitle => 'ابھی کسی دوسری ڈیوائس نے منظوری نہیں دی';
+
+  @override
+  String linkCountdownBody(String remaining) {
+    return 'آپ 24 گھنٹے کے انتظار کے بعد لنک مکمل کر سکتے ہیں: $remaining۔ یہ اسکرین کھلی رکھیں یا بعد میں واپس آئیں۔';
+  }
+
+  @override
+  String get contactsAddTitle => 'دوست شامل کریں';
+
+  @override
+  String get contactsAddInstructions =>
+      'صارف نام لکھیں، لنک چسپاں کریں یا QR کوڈ اسکین کریں۔ کوئی ایڈریس بک اپ لوڈ نہیں ہوتی۔';
+
+  @override
+  String get contactsAddFieldHint => 'صارف نام یا لنک';
+
+  @override
+  String get contactsAddLookupAction => 'چیک کریں';
+
+  @override
+  String get contactsAddScanAction => 'QR کوڈ اسکین کریں';
+
+  @override
+  String get contactsAddPasteAction => 'لنک چسپاں کریں';
+
+  @override
+  String get contactsAddShowQrAction => 'میرا QR دکھائیں';
+
+  @override
+  String get contactsAddShowQrTitle => 'شامل کرنے کے لیے اسکین کریں';
+
+  @override
+  String get contactsAddCloseAction => 'بند کریں';
+
+  @override
+  String get contactsAddPreviewTitle => 'یہ رابطہ شامل کریں؟';
+
+  @override
+  String get contactsAddConfirmAction => 'رابطہ شامل کریں';
+
+  @override
+  String get contactsAddCancelAction => 'منسوخ';
+
+  @override
+  String get contactsAddAdded => 'رابطہ شامل ہو گیا۔';
+
+  @override
+  String get contactsAddInvalid => 'یہ سرگوشی صارف نام یا لنک نہیں ہے۔';
+
+  @override
+  String get contactsAddNotFound => 'اس صارف نام کا کوئی اکاؤنٹ نہیں۔';
+
+  @override
+  String get contactsAddExpiredTitle => 'یہ لنک کی میعاد ختم ہو گئی ہے';
+
+  @override
+  String get contactsAddExpiredBody =>
+      'اپنے دوست سے نیا رابطہ لنک یا QR کوڈ مانگیں۔';
+
+  @override
+  String get contactsAddScanPermission =>
+      'QR کوڈ اسکین کرنے کے لیے کیمرہ اجازت درکار ہے۔';
+
+  @override
+  String get contactsAddLoadError =>
+      'یہ رابطہ چیک نہیں ہو سکا۔ دوبارہ کوشش کریں۔';
+
+  @override
+  String get contactsAddClipboardBanner => 'آپ کے کلپ بورڈ پر رابطہ لنک ہے۔';
+
+  @override
+  String get contactsSavedTitle => 'محفوظ روابط';
+
+  @override
+  String get contactsSavedEmpty => 'ابھی کوئی محفوظ رابطہ نہیں۔';
+
+  @override
+  String get contactsRemoveAction => 'رابطہ ہٹائیں';
+
+  @override
+  String get contactsRemoved => 'رابطہ ہٹ گیا۔';
+
+  @override
+  String get contactsProfileTitle => 'پروفائل پیش نظارہ';
+
+  @override
+  String get contactsProfilePreviewNote =>
+      'یہ محفوظ پیش نظارہ شامل کرنے تک صرف نام اور صارف نام دکھاتا ہے۔';
+
+  @override
+  String get contactsProfileAddAction => 'رابطہ شامل کریں';
+
+  @override
+  String get contactsProfileLoadError =>
+      'یہ پروفائل لوڈ نہیں ہو سکا۔ دوبارہ کوشش کریں۔';
+
+  @override
+  String get contactsProfileNotFound => 'یہ پروفائل دستیاب نہیں۔';
+
+  @override
+  String get contactsLinksTitle => 'رابطہ لنک اور QR';
+
+  @override
+  String get contactsLinksActive => 'آپ کا لنک فعال ہے۔';
+
+  @override
+  String get contactsLinksInactive => 'آپ کا لنک بند ہے۔';
+
+  @override
+  String get contactsLinksScheduleLabel => 'تبدیلی کا شیڈول';
+
+  @override
+  String get contactsLinksScheduleWeekly => 'ہفتہ وار';
+
+  @override
+  String get contactsLinksScheduleMonthly => 'ماہانہ';
+
+  @override
+  String get contactsLinksScheduleManual => 'دستی';
+
+  @override
+  String get contactsLinksRotateAction => 'لنک ابھی بدلیں';
+
+  @override
+  String get contactsLinksRevokeAction => 'ابھی منسوخ کریں';
+
+  @override
+  String get contactsLinksRevoked =>
+      'لنک منسوخ ہو گیا۔ پرانے QR کوڈ کام نہیں کریں گے۔';
+
+  @override
+  String get contactsLinksRotated => 'نیا لنک اور QR بن گیا۔';
+
+  @override
+  String contactsLinksExpires(String time) {
+    return 'میعاد: $time';
+  }
+
+  @override
+  String contactsLinksLastRotated(String time) {
+    return 'آخری تبدیلی: $time';
+  }
+
+  @override
+  String get contactsLinksError =>
+      'آپ کا لنک اپ ڈیٹ نہیں ہو سکا۔ دوبارہ کوشش کریں۔';
+
+  @override
+  String get contactsLinksQrHint =>
+      'دوست آپ کو شامل کرنے کے لیے یہ QR اسکین کر سکتے ہیں۔';
+
+  @override
+  String get contactsLinksInviteTitle => 'دعوتی کارڈ';
+
+  @override
+  String get contactsLinksInviteBody =>
+      'QR والی تصویر شیئر کریں جو انسٹال کے بعد صحیح چیٹ کھولتی ہے۔';
+
+  @override
+  String get contactsLinksShareAction => 'دعوتی کارڈ شیئر کریں';
+
+  @override
+  String get contactsLinksShared => 'دعوتی کارڈ شیئر ہو گیا۔';
+
+  @override
+  String get contactsLinksShareFailed => 'دعوتی کارڈ شیئر نہیں ہو سکا۔';
+
+  @override
+  String get contactsLinksNoUpload =>
+      'آپ کا لنک صرف صارف نام اور نام شیئر کرتا ہے۔ کوئی ایڈریس بک اپ لوڈ نہیں ہوتی۔';
+
+  @override
+  String get contactsLinksShowInviteAction => 'دعوتی کارڈ دکھائیں';
 }

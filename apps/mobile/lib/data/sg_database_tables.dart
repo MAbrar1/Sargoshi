@@ -2,6 +2,7 @@
 // SG:ENG-27 — the local schema is versioned and migrated forward only.
 // SG:PRF-05 — outbox rows share a transaction with their message rows for atomic writes.
 // SG:PRF-06 — composer journal rows keep unsent text, reply target and attachments inside the encrypted database.
+// SG:ACC-02 — contacts added by username, QR or invite link stay in the encrypted local store.
 import 'package:drift/drift.dart';
 
 /// Chats known on this device. Only opaque identifiers and local timestamps are stored.
@@ -170,4 +171,16 @@ class RecoveryKeys extends Table {
 
   @override
   Set<Column<Object>> get primaryKey => {id};
+}
+
+/// Saved contacts added by username, contact link or invite.
+/// SG:ACC-02 — no address-book upload; only the chosen contact is stored locally.
+class Contacts extends Table {
+  TextColumn get username => text()();
+  TextColumn get displayName => text()();
+  TextColumn get source => text()();
+  IntColumn get addedAtMs => integer()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {username};
 }

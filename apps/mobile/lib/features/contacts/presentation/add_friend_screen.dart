@@ -1,0 +1,532 @@
+// @summary Add-friend screen at /add and /c/{token}: scan QR, paste link or type username, show safe preview before adding, friendly expired screen for old QR, clipboard banner and saved contacts.
+// SG:ACC-02 — add contacts by username, QR code or invite link with safe preview before adding; no address-book upload.
+// SG:ACC-14 — old contact QR shows a friendly expired screen.
+// SG:GRW-03 — invite link and deep link resolve to the right profile.
+// SG:STA-04 — reset link revokes old QR.
+// SG:SCR-009 — add a friend screen.
+import 'dart:async';
+
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../../core/theme/generated/sargoshi_tokens.g.dart';
+import '../../../core/theme/sg_theme.dart';
+import '../../../data/sg_contacts.dart';
+import '../../../l10n/generated/app_localizations.dart';
+import '../../../shared/sg_bidi_text.dart';
+import '../../../shared/sg_buttons.dart';
+import '../../../shared/sg_feedback.dart';
+import '../../../shared/sg_icon.dart';
+import '../../../shared/sg_qr.dart';
+import '../../profile/application/sg_profile_providers.dart';
+import '../../profile/presentation/sg_profile_widgets.dart';
+import '../../security/application/sg_account_security_providers.dart';
+import '../application/sg_contacts_providers.dart';
+
+class SgAddFriendScreen extends ConsumerStatefulWidget {
+  const SgAddFriendScreen({super.key, this.initialInput});
+
+  final String? initialInput;
+
+  @override
+  ConsumerState<SgAddFriendScreen> createState() => _SgAddFriendScreenState();
+}
+
+class _SgAddFriendScreenState extends ConsumerState<SgAddFriendScreen> {
+  final TextEditingController _input = TextEditingController();
+  SgProfileViewStatus _status = SgProfileViewStatus.loading;
+  List<SgContact> _contacts = const <SgContact>[];
+  SgContactPreview? _preview;
+  SgAddInput? _previewInput;
+  String? _expired;
+  String? _message;
+  String? _notice;
+  bool _busy = false;
+  bool _clipboardFound = false;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) => unawaited(_init()));
+  }
+
+  @override
+  void dispose() {
+    _input.dispose();
+    super.dispose();
+  }
+
+  Future<void> _init() async {
+    setState(() {
+      _status = SgProfileViewStatus.loading;
+      _notice = null;
+      _message = null;
+      _expired = null;
+    });
+    try {
+      final contacts = await ref.read(sgContactsServiceProvider).contacts();
+      if (!mounted) return;
+      setState(() {
+        _contacts = contacts;
+        _status = SgProfileViewStatus.ready;
+      });
+      final initial = widget.initialInput?.trim() ?? '';
+      if (initial.isNotEmpty) {
+        _input.text = initial;
+        await _lookup(initial);
+      } else {
+        await _checkClipboard();
+      }
+    } on Object {
+      if (!mounted) return;
+      setState(() => _status = SgProfileViewStatus.error);
+    }
+  }
+
+  Future<void> _checkClipboard() async {
+    try {
+      final data = await Clipboard.getData(Clipboard.kTextPlain);
+      final text = data?.text?.trim() ?? '';
+      if (!mounted) return;
+      final parsed = sgParseAddInput(text, source: 'clipboard');
+      setState(() {
+        _clipboardFound = parsed != null;
+        if (parsed != null && _input.text.trim().isEmpty) {
+          _input.text = text;
+        }
+      });
+    } on Object {
+      if (!mounted) return;
+      setState(() => _clipboardFound = false);
+    }
+  }
+
+  Future<void> _lookup([String? raw]) async {
+    if (_busy) return;
+    final l10n = SgLocalizations.of(context);
+    final text = (raw ?? _input.text).trim();
+    if (_input.text.trim() != text) _input.text = text;
+    final input = sgParseAddInput(text, source: 'text');
+    if (input == null) {
+      setState(() {
+        _message = l10n.contactsAddInvalid;
+        _preview = null;
+        _expired = null;
+      });
+      return;
+    }
+    setState(() {
+      _busy = true;
+      _message = null;
+      _notice = null;
+      _expired = null;
+      _preview = null;
+    });
+    try {
+      final preview = await ref.read(sgContactsServiceProvider).preview(input);
+      if (!mounted) return;
+      setState(() {
+        _busy = false;
+        _preview = preview;
+        _previewInput = input;
+      });
+    } on SgContactsException catch (error) {
+      if (!mounted) return;
+      setState(() {
+        _busy = false;
+        if (error.kind == SgContactsErrorKind.expired) {
+          _expired = l10n.contactsAddExpiredTitle;
+        } else if (error.kind == SgContactsErrorKind.notFound) {
+          _message = l10n.contactsAddNotFound;
+        } else {
+          _message = l10n.contactsAddLoadError;
+        }
+      });
+    } on Object {
+      if (!mounted) return;
+      setState(() {
+        _busy = false;
+        _message = l10n.contactsAddLoadError;
+      });
+    }
+  }
+
+  Future<void> _confirmAdd() async {
+    final l10n = SgLocalizations.of(context);
+    final preview = _preview;
+    final input = _previewInput;
+    if (preview == null || input == null || _busy) return;
+    setState(() {
+      _busy = true;
+      _message = null;
+    });
+    try {
+      final service = ref.read(sgContactsServiceProvider);
+      await service.addFromPreview(preview, input.source);
+      final contacts = await service.contacts();
+      if (!mounted) return;
+      setState(() {
+        _busy = false;
+        _contacts = contacts;
+        _preview = null;
+        _previewInput = null;
+        _input.clear();
+        _notice = l10n.contactsAddAdded;
+      });
+    } on SgContactsException {
+      if (!mounted) return;
+      setState(() {
+        _busy = false;
+        _message = l10n.contactsAddLoadError;
+      });
+    } on Object {
+      if (!mounted) return;
+      setState(() {
+        _busy = false;
+        _message = l10n.contactsAddLoadError;
+      });
+    }
+  }
+
+  Future<void> _remove(String username) async {
+    final l10n = SgLocalizations.of(context);
+    try {
+      final service = ref.read(sgContactsServiceProvider);
+      await service.removeContact(username);
+      final contacts = await service.contacts();
+      if (!mounted) return;
+      setState(() {
+        _contacts = contacts;
+        _notice = l10n.contactsRemoved;
+      });
+    } on Object {
+      if (!mounted) return;
+      setState(() => _message = l10n.contactsAddLoadError);
+    }
+  }
+
+  Future<void> _scan() async {
+    final l10n = SgLocalizations.of(context);
+    try {
+      final raw = await ref.read(sgPasskeyPlatformProvider).scanRecoveryQr();
+      if (!mounted || raw == null) return;
+      _input.text = raw;
+      await _lookup(raw);
+    } on PlatformException {
+      if (!mounted) return;
+      setState(() => _message = l10n.contactsAddScanPermission);
+    } on Object {
+      if (!mounted) return;
+      setState(() => _message = l10n.contactsAddInvalid);
+    }
+  }
+
+  Future<void> _paste() async {
+    final l10n = SgLocalizations.of(context);
+    try {
+      final data = await Clipboard.getData(Clipboard.kTextPlain);
+      if (!mounted) return;
+      final text = data?.text?.trim() ?? '';
+      if (text.isEmpty) {
+        setState(() => _message = l10n.contactsAddInvalid);
+        return;
+      }
+      _input.text = text;
+      await _lookup(text);
+    } on Object {
+      if (!mounted) return;
+      setState(() => _message = l10n.contactsAddInvalid);
+    }
+  }
+
+  Future<void> _showMyQr() async {
+    final l10n = SgLocalizations.of(context);
+    final account = await ref.read(sgLocalAccountProvider.future);
+    if (!mounted || account == null) return;
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      builder: (sheetContext) {
+        final sg = SgTheme.of(sheetContext);
+        return SafeArea(
+          child: SingleChildScrollView(
+            padding: EdgeInsets.all(SgTokens.space[4]),
+            child: Column(
+              key: const Key('sg-add-my-qr'),
+              mainAxisSize: MainAxisSize.min,
+              children: <Widget>[
+                SgBidiText(
+                  l10n.contactsAddShowQrTitle,
+                  style: Theme.of(
+                    sheetContext,
+                  ).textTheme.titleMedium?.copyWith(color: sg.text),
+                ),
+                SizedBox(height: SgTokens.space[3]),
+                SgQrCode(payload: sgAddQrPayload(account.username)),
+                SizedBox(height: SgTokens.space[3]),
+                SgBidiText('@${account.username}'),
+                SizedBox(height: SgTokens.space[3]),
+                SgTonalButton(
+                  key: const Key('sg-add-my-qr-close'),
+                  label: l10n.contactsAddCloseAction,
+                  onPressed: () => Navigator.of(sheetContext).pop(),
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = SgLocalizations.of(context);
+    return SgProfileScaffold(
+      scaffoldKey: const Key('sg-add-scaffold'),
+      title: l10n.contactsAddTitle,
+      child: _status == SgProfileViewStatus.ready
+          ? _buildReady(context, l10n)
+          : SgProfileStatePanel(
+              prefix: 'sg-add-state',
+              status: _status,
+              l10n: l10n,
+              onRetry: _init,
+              emptyTitle: l10n.contactsAddTitle,
+              emptyBody: l10n.contactsAddInstructions,
+            ),
+    );
+  }
+
+  Widget _buildReady(BuildContext context, SgLocalizations l10n) {
+    final sg = SgTheme.of(context);
+    final textTheme = Theme.of(context).textTheme;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: <Widget>[
+        SgBidiText(
+          l10n.contactsAddInstructions,
+          style: textTheme.bodyMedium?.copyWith(color: sg.text),
+        ),
+        SizedBox(height: SgTokens.space[3]),
+        if (_notice != null) ...<Widget>[
+          SgAlertCard(
+            key: const Key('sg-add-notice'),
+            level: SgAlertLevel.info,
+            title: l10n.contactsAddTitle,
+            message: _notice!,
+          ),
+          SizedBox(height: SgTokens.space[3]),
+        ],
+        if (_message != null) ...<Widget>[
+          SgAlertCard(
+            key: const Key('sg-add-error'),
+            level: SgAlertLevel.warning,
+            title: l10n.contactsAddTitle,
+            message: _message!,
+          ),
+          SizedBox(height: SgTokens.space[3]),
+        ],
+        if (_clipboardFound && _preview == null && _expired == null) ...<Widget>[
+          SgAlertCard(
+            key: const Key('sg-add-clipboard'),
+            level: SgAlertLevel.info,
+            title: l10n.contactsAddClipboardBanner,
+            message: l10n.contactsAddInstructions,
+            actionLabel: l10n.contactsAddLookupAction,
+            onAction: _busy ? null : () => unawaited(_lookup()),
+          ),
+          SizedBox(height: SgTokens.space[3]),
+        ],
+        if (_expired != null) ...<Widget>[
+          SgAlertCard(
+            key: const Key('sg-add-expired'),
+            level: SgAlertLevel.warning,
+            title: _expired!,
+            message: l10n.contactsAddExpiredBody,
+            tall: true,
+          ),
+          SizedBox(height: SgTokens.space[3]),
+          SgTonalButton(
+            key: const Key('sg-add-expired-retry'),
+            label: l10n.contactsAddLookupAction,
+            icon: 'qr-code',
+            onPressed: () {
+              setState(() {
+                _expired = null;
+                _input.clear();
+              });
+            },
+          ),
+        ] else ...<Widget>[
+          TextField(
+            key: const Key('sg-add-field'),
+            controller: _input,
+            decoration: InputDecoration(hintText: l10n.contactsAddFieldHint),
+          ),
+          SizedBox(height: SgTokens.space[2]),
+          Wrap(
+            spacing: SgTokens.space[2],
+            runSpacing: SgTokens.space[2],
+            children: <Widget>[
+              SgPrimaryButton(
+                key: const Key('sg-add-lookup'),
+                label: l10n.contactsAddLookupAction,
+                icon: 'magnifying-glass',
+                loading: _busy,
+                onPressed: _busy ? null : () => unawaited(_lookup()),
+              ),
+              SgTonalButton(
+                key: const Key('sg-add-scan'),
+                label: l10n.contactsAddScanAction,
+                icon: 'qr-code',
+                onPressed: _busy ? null : () => unawaited(_scan()),
+              ),
+              SgTonalButton(
+                key: const Key('sg-add-paste'),
+                label: l10n.contactsAddPasteAction,
+                icon: 'link',
+                onPressed: _busy ? null : () => unawaited(_paste()),
+              ),
+              SgTonalButton(
+                key: const Key('sg-add-show-qr'),
+                label: l10n.contactsAddShowQrAction,
+                icon: 'users-three',
+                onPressed: () => unawaited(_showMyQr()),
+              ),
+            ],
+          ),
+          SizedBox(height: SgTokens.space[3]),
+          if (_preview != null) ...<Widget>[
+            Container(
+              key: const Key('sg-add-preview'),
+              padding: EdgeInsets.all(SgTokens.space[3]),
+              decoration: BoxDecoration(
+                color: sg.s1,
+                border: Border.all(color: sg.line),
+                borderRadius: BorderRadius.circular(SgTokens.radius['card']!),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  SgBidiText(
+                    l10n.contactsAddPreviewTitle,
+                    style: textTheme.titleSmall?.copyWith(color: sg.text),
+                  ),
+                  SizedBox(height: SgTokens.space[2]),
+                  Row(
+                    children: <Widget>[
+                      SgIcon('user-circle', color: sg.text2),
+                      SizedBox(width: SgTokens.space[2]),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: <Widget>[
+                            SgBidiText(
+                              _preview!.displayName,
+                              style: textTheme.titleSmall?.copyWith(
+                                color: sg.text,
+                              ),
+                            ),
+                            SgBidiText(
+                              '@${_preview!.username}',
+                              style: textTheme.bodyMedium?.copyWith(
+                                color: sg.text2,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                  SizedBox(height: SgTokens.space[2]),
+                  SgBidiText(
+                    l10n.contactsProfilePreviewNote,
+                    style: textTheme.bodySmall?.copyWith(color: sg.text2),
+                  ),
+                  SizedBox(height: SgTokens.space[2]),
+                  Wrap(
+                    spacing: SgTokens.space[2],
+                    runSpacing: SgTokens.space[2],
+                    children: <Widget>[
+                      SgPrimaryButton(
+                        key: const Key('sg-add-confirm'),
+                        label: l10n.contactsAddConfirmAction,
+                        icon: 'seal-check',
+                        loading: _busy,
+                        onPressed: _busy
+                            ? null
+                            : () => unawaited(_confirmAdd()),
+                      ),
+                      SgTonalButton(
+                        key: const Key('sg-add-cancel'),
+                        label: l10n.contactsAddCancelAction,
+                        onPressed: _busy
+                            ? null
+                            : () => setState(() {
+                                _preview = null;
+                                _previewInput = null;
+                              }),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+            SizedBox(height: SgTokens.space[3]),
+          ],
+        ],
+        SizedBox(height: SgTokens.space[4]),
+        SgBidiText(
+          l10n.contactsSavedTitle,
+          style: textTheme.titleSmall?.copyWith(color: sg.text),
+        ),
+        SizedBox(height: SgTokens.space[2]),
+        if (_contacts.isEmpty)
+          SgBidiText(
+            l10n.contactsSavedEmpty,
+            key: const Key('sg-add-contacts-empty'),
+            style: textTheme.bodyMedium?.copyWith(color: sg.text2),
+          )
+        else
+          for (final contact in _contacts)
+            Container(
+              key: Key('sg-add-contact-${contact.username}'),
+              margin: EdgeInsets.only(bottom: SgTokens.space[2]),
+              padding: EdgeInsets.all(SgTokens.space[3]),
+              decoration: BoxDecoration(
+                color: sg.s1,
+                border: Border.all(color: sg.line),
+                borderRadius: BorderRadius.circular(SgTokens.radius['card']!),
+              ),
+              child: Row(
+                children: <Widget>[
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: <Widget>[
+                        SgBidiText(
+                          contact.displayName,
+                          style: textTheme.titleSmall?.copyWith(color: sg.text),
+                        ),
+                        SgBidiText(
+                          '@${contact.username}',
+                          style: textTheme.bodySmall?.copyWith(color: sg.text2),
+                        ),
+                      ],
+                    ),
+                  ),
+                  SgIconButton(
+                    key: Key('sg-add-remove-${contact.username}'),
+                    icon: 'trash',
+                    semanticLabel: l10n.contactsRemoveAction,
+                    onPressed: () => unawaited(_remove(contact.username)),
+                  ),
+                ],
+              ),
+            ),
+      ],
+    );
+  }
+}

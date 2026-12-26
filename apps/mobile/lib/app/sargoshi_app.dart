@@ -37,14 +37,20 @@ import '../core/theme/generated/sargoshi_tokens.g.dart';
 import '../core/theme/sg_theme.dart';
 import '../data/sg_app_lock.dart';
 import '../data/sg_database_check_setting.dart';
+import '../data/sg_device_linking.dart';
 import '../data/sg_database_runtime.dart';
 import '../data/sg_safe_mode.dart';
+import '../features/contacts/presentation/add_friend_screen.dart';
+import '../features/contacts/presentation/contact_links_screen.dart';
+import '../features/contacts/presentation/public_profile_screen.dart';
 import '../features/profile/presentation/card_screen.dart';
 import '../features/profile/presentation/profile_screen.dart';
 import '../features/profile/presentation/username_screen.dart';
 import '../features/repair/database_alert_sheet.dart';
 import '../features/lock/presentation/lock_screen.dart';
 import '../features/repair/repair_screen.dart';
+import '../features/security/presentation/device_detail_screen.dart';
+import '../features/security/presentation/device_link_screen.dart';
 import '../features/security/presentation/devices_screen.dart';
 import '../features/security/presentation/passkey_screen.dart';
 import '../features/security/presentation/recovery_key_screen.dart';
@@ -249,6 +255,18 @@ class _SargoshiAppState extends ConsumerState<SargoshiApp>
             logEvent: 'devices',
             child: SgDevicesScreen(),
           ),
+          '/you/devices/link': (_) => const SgRouteErrorBoundary(
+            logEvent: 'device_link',
+            child: SgDeviceLinkScreen(),
+          ),
+          '/add': (_) => const SgRouteErrorBoundary(
+            logEvent: 'contacts_add',
+            child: SgAddFriendScreen(),
+          ),
+          '/you/links': (_) => const SgRouteErrorBoundary(
+            logEvent: 'contact_links',
+            child: SgContactLinksScreen(),
+          ),
           '/security/passkeys': (_) => const SgRouteErrorBoundary(
             logEvent: 'passkeys',
             child: SgPasskeyScreen(),
@@ -289,6 +307,54 @@ class _SargoshiAppState extends ConsumerState<SargoshiApp>
             logEvent: 'you_card',
             child: SgProfileCardScreen(),
           ),
+        },
+        onGenerateRoute: (settings) {
+          final name = settings.name ?? '';
+          if (name == '/add' || name.startsWith('/add?')) {
+            return SgErrorRoute<void>(
+              settings: settings,
+              logEvent: 'contacts_add_deep_link',
+              builder: (_) => SgAddFriendScreen(
+                initialInput: name == '/add' ? null : 'https://sargoshi.app$name',
+              ),
+            );
+          }
+          const contactPrefix = '/c/';
+          if (name.startsWith(contactPrefix) && name.length > contactPrefix.length) {
+            final token = name.substring(contactPrefix.length);
+            return SgErrorRoute<void>(
+              settings: settings,
+              logEvent: 'contact_link_deep_link',
+              builder: (_) => SgAddFriendScreen(
+                initialInput: 'https://sargoshi.app/c/$token',
+              ),
+            );
+          }
+          const profilePrefix = '/u/';
+          if (name.startsWith(profilePrefix) && name.length > profilePrefix.length) {
+            final username = Uri.decodeComponent(
+              name.substring(profilePrefix.length),
+            );
+            return SgErrorRoute<void>(
+              settings: settings,
+              logEvent: 'public_profile',
+              builder: (_) => SgPublicProfileScreen(username: username),
+            );
+          }
+          const prefix = '/you/devices/';
+          if (name.startsWith(prefix) && name.length > prefix.length) {
+            final id = Uri.decodeComponent(name.substring(prefix.length));
+            final initial = settings.arguments is SgDeviceRecord
+                ? settings.arguments! as SgDeviceRecord
+                : null;
+            return SgErrorRoute<void>(
+              settings: settings,
+              logEvent: 'device_detail',
+              builder: (_) =>
+                  SgDeviceDetailScreen(deviceId: id, initial: initial),
+            );
+          }
+          return null;
         },
         theme: SgThemeData.resolve(
           themeId: _controller.themeId,

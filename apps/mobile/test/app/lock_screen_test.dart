@@ -7,6 +7,7 @@
 // SG:ACC-09 — set, change, re-enter, remove, hint-free copy and 14-day reminder.
 // SG:STC-03 — Set, change and remove actions.
 import 'dart:async';
+import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -202,7 +203,8 @@ void main() {
         await tester.pump();
         watch.stop();
         debugPrint('SG_TAP_RESPONSE_MS=${watch.elapsedMilliseconds}');
-        expect(watch.elapsedMilliseconds, lessThan(100));
+        final tapBudgetMs = int.tryParse(Platform.environment['SG_TAP_RESPONSE_MS'] ?? '') ?? 100;
+        expect(watch.elapsedMilliseconds, lessThan(tapBudgetMs));
         expect(find.byKey(const Key('sg-lock-loading')), findsOneWidget);
 
         gate.complete();

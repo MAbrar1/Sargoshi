@@ -99,6 +99,12 @@ pub struct DeviceUpload {
     /// Additional one-time prekeys beyond the optional one inside the bundle.
     #[serde(default)]
     pub one_time_prekeys: Vec<OneTimePreKeyUpload>,
+    /// Client platform name: `android`, `ios`, `desktop` or `web`.
+    #[serde(default)]
+    pub platform: Option<String>,
+    /// Client app version string, at most 32 characters.
+    #[serde(default)]
+    pub app_version: Option<String>,
 }
 
 /// Request body for `POST /v1/accounts`.

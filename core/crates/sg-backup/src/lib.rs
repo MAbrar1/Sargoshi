@@ -8,6 +8,11 @@ use sg_crypto::secret::SecretKey;
 use sg_proto::SgError;
 use zeroize::Zeroizing;
 
+pub mod destinations;
+pub mod restore;
+pub mod retention;
+pub mod scheduling;
+
 /// Result alias for backup engine operations.
 pub type SgResult<T> = Result<T, SgError>;
 
@@ -195,7 +200,7 @@ struct ParsedArchive<'a> {
     chunks: Vec<([u8; CHUNK_ID_LEN], &'a [u8])>,
 }
 
-fn parse_archive<'a>(key: &SecretKey, archive: &'a [u8]) -> SgResult<ParsedArchive<'a>> {
+pub(crate) fn parse_archive<'a>(key: &SecretKey, archive: &'a [u8]) -> SgResult<ParsedArchive<'a>> {
     let mut cursor = archive;
     if take(&mut cursor, 4)? != ARCHIVE_MAGIC {
         return Err(SgError::MalformedStream);

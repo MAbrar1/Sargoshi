@@ -1637,4 +1637,374 @@ class SgLocalizationsEn extends SgLocalizations {
 
   @override
   String get securityDevicesEntry => 'Devices';
+
+  @override
+  String get devicesLinkedTitle => 'Linked devices';
+
+  @override
+  String get devicesPendingTitle => 'Waiting for approval';
+
+  @override
+  String get devicesLinkAction => 'Link a new device';
+
+  @override
+  String get devicesCurrentBadge => 'This phone';
+
+  @override
+  String get devicesHealthCurrent => 'Active now';
+
+  @override
+  String get devicesHealthHealthy => 'Healthy';
+
+  @override
+  String get devicesHealthDormant => 'Not seen for 14 days';
+
+  @override
+  String devicesLastActive(Object time) {
+    return 'Last active: $time';
+  }
+
+  @override
+  String devicesPlatform(Object platform) {
+    return 'Platform: $platform';
+  }
+
+  @override
+  String devicesAppVersion(Object version) {
+    return 'App version: $version';
+  }
+
+  @override
+  String devicesLocationClass(Object place) {
+    return 'Place class: $place';
+  }
+
+  @override
+  String devicesIpClass(Object ipClass) {
+    return 'Network class: $ipClass';
+  }
+
+  @override
+  String get devicesRenameTitle => 'Rename device';
+
+  @override
+  String get devicesRenameHint => 'Device name';
+
+  @override
+  String get devicesRenameSave => 'Save name';
+
+  @override
+  String get devicesRenamed => 'Device renamed.';
+
+  @override
+  String get devicesRevokeAction => 'Sign out this device';
+
+  @override
+  String devicesRevokeConfirmTitle(Object name) {
+    return 'Sign out $name?';
+  }
+
+  @override
+  String get devicesRevokeConfirmBody =>
+      'This device loses access now and must be approved again to return.';
+
+  @override
+  String get devicesRevoked => 'Device signed out.';
+
+  @override
+  String get devicesWipeAction => 'Remote wipe';
+
+  @override
+  String devicesWipeConfirmTitle(Object name) {
+    return 'Wipe $name?';
+  }
+
+  @override
+  String get devicesWipeConfirmBody =>
+      'Erase Sargoshi data on that device. You have 15 minutes to undo.';
+
+  @override
+  String get devicesWipeSent => 'Remote wipe queued.';
+
+  @override
+  String get devicesNotMeAction => 'This was not me';
+
+  @override
+  String get devicesNotMeNotice =>
+      'Device signed out and a wipe was queued. Review your security centre.';
+
+  @override
+  String get devicesSecurityAlwaysOn =>
+      'New-device approval and scam warnings are always on.';
+
+  @override
+  String get devicesScamTitle => 'Check this request';
+
+  @override
+  String get devicesReviewAction => 'Review';
+
+  @override
+  String get devicesSignalRecentCode =>
+      'A sign-in code was requested right before this link request.';
+
+  @override
+  String get devicesSignalUnfamiliar =>
+      'This request came from a different network than your last sign-in.';
+
+  @override
+  String get devicesSignalActiveCall => 'This request arrived during a call.';
+
+  @override
+  String get devicesSignalOther => 'This request has an unusual sign.';
+
+  @override
+  String get devicesLinkTitle => 'Link a new device';
+
+  @override
+  String get devicesLinkInstructions =>
+      'On the new device, sign in with your recovery key or passkey, then show its QR code. Scan it here to approve.';
+
+  @override
+  String get devicesLinkScanAction => 'Scan QR code';
+
+  @override
+  String get devicesLinkScanning => 'Checking the request…';
+
+  @override
+  String get devicesLinkNotFound =>
+      'No matching request is waiting. Check that the new device shows the same code.';
+
+  @override
+  String get devicesLinkInvalid =>
+      'This QR code is not a Sargoshi device link.';
+
+  @override
+  String get devicesLinkPermission =>
+      'Camera permission is needed to scan the QR code.';
+
+  @override
+  String get devicesLinkPendingHint => 'Or choose a waiting request below.';
+
+  @override
+  String get devicesLinkQrHint =>
+      'Show this QR code on the new device, then scan it on a trusted device.';
+
+  @override
+  String get devicesApprovalSheetTitle => 'Approve new device?';
+
+  @override
+  String devicesApprovalPlace(Object place) {
+    return 'Approximate place class: $place';
+  }
+
+  @override
+  String get devicesBiometricReason => 'Approve the new device';
+
+  @override
+  String get devicesBiometricFallback => 'Use device PIN';
+
+  @override
+  String get devicesBiometricFailed =>
+      'Biometric check did not pass. The request was not approved.';
+
+  @override
+  String get devicesDetailTitle => 'Device details';
+
+  @override
+  String get devicesDetailMissing =>
+      'This device is no longer in your linked list.';
+
+  @override
+  String devicesHealthDotLabel(Object health) {
+    return 'Device health: $health';
+  }
+
+  @override
+  String get devicesPlatformAndroid => 'Android';
+
+  @override
+  String get devicesPlatformIos => 'iOS';
+
+  @override
+  String get devicesPlatformDesktop => 'Desktop';
+
+  @override
+  String get devicesPlatformWeb => 'Web';
+
+  @override
+  String get devicesPlatformOther => 'Device';
+
+  @override
+  String get linkCountdownTitle => 'No other device approved yet';
+
+  @override
+  String linkCountdownBody(String remaining) {
+    return 'You can finish linking after the 24-hour wait: $remaining. Keep this screen open or return later.';
+  }
+
+  @override
+  String get contactsAddTitle => 'Add a friend';
+
+  @override
+  String get contactsAddInstructions =>
+      'Type a username, paste a link, or scan a QR code. No address book is uploaded.';
+
+  @override
+  String get contactsAddFieldHint => 'Username or link';
+
+  @override
+  String get contactsAddLookupAction => 'Check';
+
+  @override
+  String get contactsAddScanAction => 'Scan QR code';
+
+  @override
+  String get contactsAddPasteAction => 'Paste link';
+
+  @override
+  String get contactsAddShowQrAction => 'Show my QR';
+
+  @override
+  String get contactsAddShowQrTitle => 'Scan to add me';
+
+  @override
+  String get contactsAddCloseAction => 'Close';
+
+  @override
+  String get contactsAddPreviewTitle => 'Add this contact?';
+
+  @override
+  String get contactsAddConfirmAction => 'Add contact';
+
+  @override
+  String get contactsAddCancelAction => 'Cancel';
+
+  @override
+  String get contactsAddAdded => 'Contact added.';
+
+  @override
+  String get contactsAddInvalid => 'That is not a Sargoshi username or link.';
+
+  @override
+  String get contactsAddNotFound => 'No account has that username.';
+
+  @override
+  String get contactsAddExpiredTitle => 'This link has expired';
+
+  @override
+  String get contactsAddExpiredBody =>
+      'Ask your friend for a fresh contact link or QR code.';
+
+  @override
+  String get contactsAddScanPermission =>
+      'Camera permission is needed to scan the QR code.';
+
+  @override
+  String get contactsAddLoadError => 'Could not check this contact. Try again.';
+
+  @override
+  String get contactsAddClipboardBanner =>
+      'A contact link is on your clipboard.';
+
+  @override
+  String get contactsSavedTitle => 'Saved contacts';
+
+  @override
+  String get contactsSavedEmpty => 'No saved contacts yet.';
+
+  @override
+  String get contactsRemoveAction => 'Remove contact';
+
+  @override
+  String get contactsRemoved => 'Contact removed.';
+
+  @override
+  String get contactsProfileTitle => 'Profile preview';
+
+  @override
+  String get contactsProfilePreviewNote =>
+      'This safe preview shows only the name and username until you add them.';
+
+  @override
+  String get contactsProfileAddAction => 'Add contact';
+
+  @override
+  String get contactsProfileLoadError =>
+      'Could not load this profile. Try again.';
+
+  @override
+  String get contactsProfileNotFound => 'This profile is not available.';
+
+  @override
+  String get contactsLinksTitle => 'Contact link and QR';
+
+  @override
+  String get contactsLinksActive => 'Your link is active.';
+
+  @override
+  String get contactsLinksInactive => 'Your link is off.';
+
+  @override
+  String get contactsLinksScheduleLabel => 'Rotation schedule';
+
+  @override
+  String get contactsLinksScheduleWeekly => 'Weekly';
+
+  @override
+  String get contactsLinksScheduleMonthly => 'Monthly';
+
+  @override
+  String get contactsLinksScheduleManual => 'Manual';
+
+  @override
+  String get contactsLinksRotateAction => 'Rotate link now';
+
+  @override
+  String get contactsLinksRevokeAction => 'Revoke now';
+
+  @override
+  String get contactsLinksRevoked =>
+      'Link revoked. Old QR codes no longer work.';
+
+  @override
+  String get contactsLinksRotated => 'New link and QR created.';
+
+  @override
+  String contactsLinksExpires(String time) {
+    return 'Expires: $time';
+  }
+
+  @override
+  String contactsLinksLastRotated(String time) {
+    return 'Last rotated: $time';
+  }
+
+  @override
+  String get contactsLinksError => 'Could not update your link. Try again.';
+
+  @override
+  String get contactsLinksQrHint => 'Friends can scan this QR to add you.';
+
+  @override
+  String get contactsLinksInviteTitle => 'Invite card';
+
+  @override
+  String get contactsLinksInviteBody =>
+      'Share an image with a QR that opens the right chat after install.';
+
+  @override
+  String get contactsLinksShareAction => 'Share invite card';
+
+  @override
+  String get contactsLinksShared => 'Invite card shared.';
+
+  @override
+  String get contactsLinksShareFailed => 'Could not share the invite card.';
+
+  @override
+  String get contactsLinksNoUpload =>
+      'Your link only shares your username and display name. No address book upload.';
+
+  @override
+  String get contactsLinksShowInviteAction => 'Show invite card';
 }

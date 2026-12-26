@@ -63,6 +63,7 @@ QueryExecutor sgOpenEncryptedExecutor(File file, SgDatabaseKey key) {
     Profiles,
     Statuses,
     RecoveryKeys,
+    Contacts,
   ],
 )
 class SgDatabase extends _$SgDatabase {
@@ -100,6 +101,11 @@ class SgDatabase extends _$SgDatabase {
       }
       if (from < 6) {
         for (final statement in sgMigrationV5ToV6Statements) {
+          await customStatement(statement);
+        }
+      }
+      if (from < 7) {
+        for (final statement in sgMigrationV6ToV7Statements) {
           await customStatement(statement);
         }
       }
@@ -552,6 +558,34 @@ class SgDatabase extends _$SgDatabase {
     }
     return result;
   }
+  /// Lists saved contacts ordered by username. SG:ACC-02
+  Future<List<Contact>> listContacts() =>
+      (select(contacts)..orderBy(<OrderingTerm Function($ContactsTable)>[
+            (table) => OrderingTerm.asc(table.username),
+          ]))
+          .get();
+
+  /// Adds or replaces one saved contact. SG:ACC-02
+  Future<void> upsertContact({
+    required String username,
+    required String displayName,
+    required String source,
+    required int nowMs,
+  }) async {
+    await into(contacts).insertOnConflictUpdate(
+      ContactsCompanion.insert(
+        username: username,
+        displayName: displayName,
+        source: source,
+        addedAtMs: nowMs,
+      ),
+    );
+  }
+
+  /// Removes one saved contact. SG:ACC-02
+  Future<void> removeContact(String username) async {
+    await (delete(contacts)..where((table) => table.username.equals(username))).go();
+  }
 }
 
 int _countOf(List<QueryRow> rows) {
@@ -560,7 +594,6 @@ int _countOf(List<QueryRow> rows) {
   return value is int ? value : int.tryParse(value.toString()) ?? 0;
 }
 
-/// Row counts reported in repair details.
 class SgDatabaseCounts {
   const SgDatabaseCounts({
     required this.chats,

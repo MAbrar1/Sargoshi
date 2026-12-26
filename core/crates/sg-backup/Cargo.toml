@@ -15,6 +15,11 @@ workspace = true
 sg-proto = { path = "../sg-proto", version = "0.1.0" }
 sg-crypto = { path = "../sg-crypto", version = "0.1.0" }
 zeroize = { version = "1.9.2", features = ["derive"] }
+futures-util = "=0.3.34"
+object_store = { version = "=0.14.2", default-features = false, features = ["aws"] }
+reqwest = { version = "=0.13.5", default-features = false, features = ["rustls", "json", "blocking"] }
+serde_json = "=1.0.157"
+tokio = { version = "=1.54.1", features = ["rt-multi-thread", "time", "net", "sync"] }
 
 [dev-dependencies]
 proptest = "1.12.0"

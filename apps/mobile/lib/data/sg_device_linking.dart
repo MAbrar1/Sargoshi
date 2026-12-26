@@ -2,6 +2,10 @@
 // SG:ACC-12 — new device approval with match code and signed approve or deny on a trusted device.
 // SG:ACC-13 — recovery-key sign-in completes through the same device linking flow.
 // SG:ACC-07 — passkey sign-in completes through the same device linking flow.
+// SG:ACC-03 — linked device list, QR link payload and health data.
+// SG:ACC-04 — device rename, remote sign-out and remote wipe request signing.
+// SG:ALR-18 — suspicious device-link signal reasons for the approval sheet.
+// SG:STC-07 — linked device management metadata for settings.
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
@@ -96,6 +100,10 @@ class SgPendingApproval {
     required this.signals,
     required this.createdAtMs,
     required this.expiresAtMs,
+    this.platform = 'android',
+    this.appVersion = '',
+    this.locationClass = 'local_network',
+    this.lastIpClass = 'local_network',
   });
 
   final String approvalId;
@@ -105,6 +113,72 @@ class SgPendingApproval {
   final List<String> signals;
   final int createdAtMs;
   final int expiresAtMs;
+  final String platform;
+  final String appVersion;
+  final String locationClass;
+  final String lastIpClass;
+}
+
+/// One active linked device returned by `GET /v1/devices`. SG:ACC-03
+class SgDeviceRecord {
+  const SgDeviceRecord({
+    required this.id,
+    required this.name,
+    required this.platform,
+    required this.appVersion,
+    required this.health,
+    required this.isCurrent,
+    required this.lastActiveAtMs,
+    required this.lastIpClass,
+    required this.locationClass,
+    required this.createdAtMs,
+  });
+
+  final String id;
+  final String name;
+  final String platform;
+  final String appVersion;
+  final String health;
+  final bool isCurrent;
+  final int lastActiveAtMs;
+  final String lastIpClass;
+  final String locationClass;
+  final int createdAtMs;
+
+  factory SgDeviceRecord.fromJson(Map<String, Object?> json) {
+    final id = json['id'];
+    final name = json['name'];
+    final platform = json['platform'];
+    final health = json['health'];
+    final lastActive = json['last_active_at'];
+    final createdAt = json['created_at'];
+    if (id is! String ||
+        name is! String ||
+        platform is! String ||
+        health is! String ||
+        lastActive is! int ||
+        createdAt is! int) {
+      throw const SgDeviceLinkException(SgDeviceLinkErrorKind.invalidResponse);
+    }
+    return SgDeviceRecord(
+      id: id,
+      name: name,
+      platform: platform,
+      appVersion: json['app_version'] is String
+          ? json['app_version']! as String
+          : '',
+      health: health,
+      isCurrent: json['is_current'] == true,
+      lastActiveAtMs: lastActive * 1000,
+      lastIpClass: json['last_ip_class'] is String
+          ? json['last_ip_class']! as String
+          : 'unknown',
+      locationClass: json['location_class'] is String
+          ? json['location_class']! as String
+          : 'unknown',
+      createdAtMs: createdAt * 1000,
+    );
+  }
 }
 
 /// Gateway device-link operations.
@@ -134,6 +208,26 @@ abstract interface class SgDeviceLinkApi {
     required String accessToken,
     required String approvalId,
     required String decision,
+    required String signature,
+  });
+
+  Future<List<SgDeviceRecord>> listDevices({required String accessToken});
+
+  Future<SgDeviceRecord> renameDevice({
+    required String accessToken,
+    required String deviceId,
+    required String name,
+  });
+
+  Future<void> revokeDevice({
+    required String accessToken,
+    required String deviceId,
+  });
+
+  Future<void> requestWipe({
+    required String accessToken,
+    required String deviceId,
+    required String wipeId,
     required String signature,
   });
 
@@ -175,6 +269,11 @@ class SgGatewayDeviceLinkApi implements SgDeviceLinkApi {
           'name': deviceName,
           'upload_bundle': uploadBundle,
           'one_time_prekeys': const <Object?>[],
+          'platform': 'android',
+          'app_version': const String.fromEnvironment(
+            'SG_APP_VERSION',
+            defaultValue: '0.1.0',
+          ),
         },
       },
       idempotencyKey: idempotencyKey,
@@ -261,6 +360,18 @@ class SgGatewayDeviceLinkApi implements SgDeviceLinkApi {
           signals: signals,
           createdAtMs: createdAt * 1000,
           expiresAtMs: expiresAt * 1000,
+          platform: map['platform'] is String
+              ? map['platform']! as String
+              : 'android',
+          appVersion: map['app_version'] is String
+              ? map['app_version']! as String
+              : '',
+          locationClass: map['location_class'] is String
+              ? map['location_class']! as String
+              : 'local_network',
+          lastIpClass: map['last_ip_class'] is String
+              ? map['last_ip_class']! as String
+              : 'local_network',
         ),
       );
     }
@@ -280,6 +391,75 @@ class SgGatewayDeviceLinkApi implements SgDeviceLinkApi {
       token: accessToken,
       body: <String, Object?>{
         'decision': decision,
+        'signature': signature,
+      },
+    );
+  }
+
+  @override
+  Future<List<SgDeviceRecord>> listDevices({
+    required String accessToken,
+  }) async {
+    final json = await _request(
+      'GET',
+      '/v1/devices',
+      token: accessToken,
+    );
+    final raw = json?['devices'];
+    if (raw is! List) {
+      throw const SgDeviceLinkException(SgDeviceLinkErrorKind.invalidResponse);
+    }
+    final devices = <SgDeviceRecord>[];
+    for (final item in raw.whereType<Map>()) {
+      devices.add(SgDeviceRecord.fromJson(item.cast<String, Object?>()));
+    }
+    return devices;
+  }
+
+  @override
+  Future<SgDeviceRecord> renameDevice({
+    required String accessToken,
+    required String deviceId,
+    required String name,
+  }) async {
+    final json = await _request(
+      'PATCH',
+      '/v1/devices/${Uri.encodeComponent(deviceId)}',
+      token: accessToken,
+      body: <String, Object?>{'name': name},
+    );
+    if (json == null) {
+      throw const SgDeviceLinkException(SgDeviceLinkErrorKind.invalidResponse);
+    }
+    return SgDeviceRecord.fromJson(json);
+  }
+
+  @override
+  Future<void> revokeDevice({
+    required String accessToken,
+    required String deviceId,
+  }) async {
+    await _request(
+      'DELETE',
+      '/v1/devices/${Uri.encodeComponent(deviceId)}',
+      token: accessToken,
+    );
+  }
+
+  @override
+  Future<void> requestWipe({
+    required String accessToken,
+    required String deviceId,
+    required String wipeId,
+    required String signature,
+  }) async {
+    await _request(
+      'POST',
+      '/v1/devices/${Uri.encodeComponent(deviceId)}/wipe',
+      token: accessToken,
+      body: <String, Object?>{
+        'confirm': true,
+        'wipe_id': wipeId,
         'signature': signature,
       },
     );
@@ -395,6 +575,26 @@ abstract interface class SgDeviceLinkService {
     required Uint8List identitySecret,
     required String approvalId,
     required bool approve,
+  });
+
+  Future<List<SgDeviceRecord>> listDevices({required String accessToken});
+
+  Future<SgDeviceRecord> renameDevice({
+    required String accessToken,
+    required String deviceId,
+    required String name,
+  });
+
+  Future<void> revokeDevice({
+    required String accessToken,
+    required String deviceId,
+  });
+
+  Future<void> requestWipe({
+    required String accessToken,
+    required Uint8List identitySecret,
+    required String requestedByDeviceId,
+    required String deviceId,
   });
 }
 
@@ -553,6 +753,63 @@ class RuntimeSgDeviceLinkService implements SgDeviceLinkService {
       accessToken: accessToken,
       approvalId: approvalId,
       decision: decision,
+      signature: base64Encode(signature),
+    );
+  }
+
+  static String _randomUuid() {
+    final random = Random.secure();
+    final bytes = List<int>.generate(16, (_) => random.nextInt(256));
+    bytes[6] = (bytes[6] & 0x0f) | 0x40;
+    bytes[8] = (bytes[8] & 0x3f) | 0x80;
+    String hex(int start, int end) => bytes
+        .sublist(start, end)
+        .map((byte) => byte.toRadixString(16).padLeft(2, '0'))
+        .join();
+    return '${hex(0, 4)}-${hex(4, 6)}-${hex(6, 8)}-${hex(8, 10)}-${hex(10, 16)}';
+  }
+
+  @override
+  Future<List<SgDeviceRecord>> listDevices({
+    required String accessToken,
+  }) => api.listDevices(accessToken: accessToken);
+
+  @override
+  Future<SgDeviceRecord> renameDevice({
+    required String accessToken,
+    required String deviceId,
+    required String name,
+  }) => api.renameDevice(
+    accessToken: accessToken,
+    deviceId: deviceId,
+    name: name,
+  );
+
+  @override
+  Future<void> revokeDevice({
+    required String accessToken,
+    required String deviceId,
+  }) => api.revokeDevice(accessToken: accessToken, deviceId: deviceId);
+
+  @override
+  Future<void> requestWipe({
+    required String accessToken,
+    required Uint8List identitySecret,
+    required String requestedByDeviceId,
+    required String deviceId,
+  }) async {
+    final wipeId = _randomUuid();
+    final message = utf8.encode(
+      'Sargoshi/RemoteWipe/v1$wipeId:$deviceId:$requestedByDeviceId',
+    );
+    final signature = await crypto.signMessage(
+      identitySecretBlob: identitySecret,
+      message: message,
+    );
+    await api.requestWipe(
+      accessToken: accessToken,
+      deviceId: deviceId,
+      wipeId: wipeId,
       signature: base64Encode(signature),
     );
   }

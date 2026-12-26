@@ -3040,6 +3040,654 @@ abstract class SgLocalizations {
   /// In en, this message translates to:
   /// **'Devices'**
   String get securityDevicesEntry;
+
+  /// No description provided for @devicesLinkedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Linked devices'**
+  String get devicesLinkedTitle;
+
+  /// No description provided for @devicesPendingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for approval'**
+  String get devicesPendingTitle;
+
+  /// No description provided for @devicesLinkAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Link a new device'**
+  String get devicesLinkAction;
+
+  /// No description provided for @devicesCurrentBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'This phone'**
+  String get devicesCurrentBadge;
+
+  /// No description provided for @devicesHealthCurrent.
+  ///
+  /// In en, this message translates to:
+  /// **'Active now'**
+  String get devicesHealthCurrent;
+
+  /// No description provided for @devicesHealthHealthy.
+  ///
+  /// In en, this message translates to:
+  /// **'Healthy'**
+  String get devicesHealthHealthy;
+
+  /// No description provided for @devicesHealthDormant.
+  ///
+  /// In en, this message translates to:
+  /// **'Not seen for 14 days'**
+  String get devicesHealthDormant;
+
+  /// No description provided for @devicesLastActive.
+  ///
+  /// In en, this message translates to:
+  /// **'Last active: {time}'**
+  String devicesLastActive(Object time);
+
+  /// No description provided for @devicesPlatform.
+  ///
+  /// In en, this message translates to:
+  /// **'Platform: {platform}'**
+  String devicesPlatform(Object platform);
+
+  /// No description provided for @devicesAppVersion.
+  ///
+  /// In en, this message translates to:
+  /// **'App version: {version}'**
+  String devicesAppVersion(Object version);
+
+  /// No description provided for @devicesLocationClass.
+  ///
+  /// In en, this message translates to:
+  /// **'Place class: {place}'**
+  String devicesLocationClass(Object place);
+
+  /// No description provided for @devicesIpClass.
+  ///
+  /// In en, this message translates to:
+  /// **'Network class: {ipClass}'**
+  String devicesIpClass(Object ipClass);
+
+  /// No description provided for @devicesRenameTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Rename device'**
+  String get devicesRenameTitle;
+
+  /// No description provided for @devicesRenameHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Device name'**
+  String get devicesRenameHint;
+
+  /// No description provided for @devicesRenameSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save name'**
+  String get devicesRenameSave;
+
+  /// No description provided for @devicesRenamed.
+  ///
+  /// In en, this message translates to:
+  /// **'Device renamed.'**
+  String get devicesRenamed;
+
+  /// No description provided for @devicesRevokeAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out this device'**
+  String get devicesRevokeAction;
+
+  /// No description provided for @devicesRevokeConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out {name}?'**
+  String devicesRevokeConfirmTitle(Object name);
+
+  /// No description provided for @devicesRevokeConfirmBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This device loses access now and must be approved again to return.'**
+  String get devicesRevokeConfirmBody;
+
+  /// No description provided for @devicesRevoked.
+  ///
+  /// In en, this message translates to:
+  /// **'Device signed out.'**
+  String get devicesRevoked;
+
+  /// No description provided for @devicesWipeAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Remote wipe'**
+  String get devicesWipeAction;
+
+  /// No description provided for @devicesWipeConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Wipe {name}?'**
+  String devicesWipeConfirmTitle(Object name);
+
+  /// No description provided for @devicesWipeConfirmBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Erase Sargoshi data on that device. You have 15 minutes to undo.'**
+  String get devicesWipeConfirmBody;
+
+  /// No description provided for @devicesWipeSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Remote wipe queued.'**
+  String get devicesWipeSent;
+
+  /// No description provided for @devicesNotMeAction.
+  ///
+  /// In en, this message translates to:
+  /// **'This was not me'**
+  String get devicesNotMeAction;
+
+  /// No description provided for @devicesNotMeNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'Device signed out and a wipe was queued. Review your security centre.'**
+  String get devicesNotMeNotice;
+
+  /// No description provided for @devicesSecurityAlwaysOn.
+  ///
+  /// In en, this message translates to:
+  /// **'New-device approval and scam warnings are always on.'**
+  String get devicesSecurityAlwaysOn;
+
+  /// No description provided for @devicesScamTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Check this request'**
+  String get devicesScamTitle;
+
+  /// No description provided for @devicesReviewAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Review'**
+  String get devicesReviewAction;
+
+  /// No description provided for @devicesSignalRecentCode.
+  ///
+  /// In en, this message translates to:
+  /// **'A sign-in code was requested right before this link request.'**
+  String get devicesSignalRecentCode;
+
+  /// No description provided for @devicesSignalUnfamiliar.
+  ///
+  /// In en, this message translates to:
+  /// **'This request came from a different network than your last sign-in.'**
+  String get devicesSignalUnfamiliar;
+
+  /// No description provided for @devicesSignalActiveCall.
+  ///
+  /// In en, this message translates to:
+  /// **'This request arrived during a call.'**
+  String get devicesSignalActiveCall;
+
+  /// No description provided for @devicesSignalOther.
+  ///
+  /// In en, this message translates to:
+  /// **'This request has an unusual sign.'**
+  String get devicesSignalOther;
+
+  /// No description provided for @devicesLinkTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Link a new device'**
+  String get devicesLinkTitle;
+
+  /// No description provided for @devicesLinkInstructions.
+  ///
+  /// In en, this message translates to:
+  /// **'On the new device, sign in with your recovery key or passkey, then show its QR code. Scan it here to approve.'**
+  String get devicesLinkInstructions;
+
+  /// No description provided for @devicesLinkScanAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan QR code'**
+  String get devicesLinkScanAction;
+
+  /// No description provided for @devicesLinkScanning.
+  ///
+  /// In en, this message translates to:
+  /// **'Checking the request…'**
+  String get devicesLinkScanning;
+
+  /// No description provided for @devicesLinkNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'No matching request is waiting. Check that the new device shows the same code.'**
+  String get devicesLinkNotFound;
+
+  /// No description provided for @devicesLinkInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'This QR code is not a Sargoshi device link.'**
+  String get devicesLinkInvalid;
+
+  /// No description provided for @devicesLinkPermission.
+  ///
+  /// In en, this message translates to:
+  /// **'Camera permission is needed to scan the QR code.'**
+  String get devicesLinkPermission;
+
+  /// No description provided for @devicesLinkPendingHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Or choose a waiting request below.'**
+  String get devicesLinkPendingHint;
+
+  /// No description provided for @devicesLinkQrHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Show this QR code on the new device, then scan it on a trusted device.'**
+  String get devicesLinkQrHint;
+
+  /// No description provided for @devicesApprovalSheetTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Approve new device?'**
+  String get devicesApprovalSheetTitle;
+
+  /// No description provided for @devicesApprovalPlace.
+  ///
+  /// In en, this message translates to:
+  /// **'Approximate place class: {place}'**
+  String devicesApprovalPlace(Object place);
+
+  /// No description provided for @devicesBiometricReason.
+  ///
+  /// In en, this message translates to:
+  /// **'Approve the new device'**
+  String get devicesBiometricReason;
+
+  /// No description provided for @devicesBiometricFallback.
+  ///
+  /// In en, this message translates to:
+  /// **'Use device PIN'**
+  String get devicesBiometricFallback;
+
+  /// No description provided for @devicesBiometricFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Biometric check did not pass. The request was not approved.'**
+  String get devicesBiometricFailed;
+
+  /// No description provided for @devicesDetailTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Device details'**
+  String get devicesDetailTitle;
+
+  /// No description provided for @devicesDetailMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'This device is no longer in your linked list.'**
+  String get devicesDetailMissing;
+
+  /// No description provided for @devicesHealthDotLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Device health: {health}'**
+  String devicesHealthDotLabel(Object health);
+
+  /// No description provided for @devicesPlatformAndroid.
+  ///
+  /// In en, this message translates to:
+  /// **'Android'**
+  String get devicesPlatformAndroid;
+
+  /// No description provided for @devicesPlatformIos.
+  ///
+  /// In en, this message translates to:
+  /// **'iOS'**
+  String get devicesPlatformIos;
+
+  /// No description provided for @devicesPlatformDesktop.
+  ///
+  /// In en, this message translates to:
+  /// **'Desktop'**
+  String get devicesPlatformDesktop;
+
+  /// No description provided for @devicesPlatformWeb.
+  ///
+  /// In en, this message translates to:
+  /// **'Web'**
+  String get devicesPlatformWeb;
+
+  /// No description provided for @devicesPlatformOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Device'**
+  String get devicesPlatformOther;
+
+  /// No description provided for @linkCountdownTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No other device approved yet'**
+  String get linkCountdownTitle;
+
+  /// No description provided for @linkCountdownBody.
+  ///
+  /// In en, this message translates to:
+  /// **'You can finish linking after the 24-hour wait: {remaining}. Keep this screen open or return later.'**
+  String linkCountdownBody(String remaining);
+
+  /// No description provided for @contactsAddTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a friend'**
+  String get contactsAddTitle;
+
+  /// No description provided for @contactsAddInstructions.
+  ///
+  /// In en, this message translates to:
+  /// **'Type a username, paste a link, or scan a QR code. No address book is uploaded.'**
+  String get contactsAddInstructions;
+
+  /// No description provided for @contactsAddFieldHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Username or link'**
+  String get contactsAddFieldHint;
+
+  /// No description provided for @contactsAddLookupAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Check'**
+  String get contactsAddLookupAction;
+
+  /// No description provided for @contactsAddScanAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan QR code'**
+  String get contactsAddScanAction;
+
+  /// No description provided for @contactsAddPasteAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Paste link'**
+  String get contactsAddPasteAction;
+
+  /// No description provided for @contactsAddShowQrAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Show my QR'**
+  String get contactsAddShowQrAction;
+
+  /// No description provided for @contactsAddShowQrTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan to add me'**
+  String get contactsAddShowQrTitle;
+
+  /// No description provided for @contactsAddCloseAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get contactsAddCloseAction;
+
+  /// No description provided for @contactsAddPreviewTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Add this contact?'**
+  String get contactsAddPreviewTitle;
+
+  /// No description provided for @contactsAddConfirmAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Add contact'**
+  String get contactsAddConfirmAction;
+
+  /// No description provided for @contactsAddCancelAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get contactsAddCancelAction;
+
+  /// No description provided for @contactsAddAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'Contact added.'**
+  String get contactsAddAdded;
+
+  /// No description provided for @contactsAddInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'That is not a Sargoshi username or link.'**
+  String get contactsAddInvalid;
+
+  /// No description provided for @contactsAddNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'No account has that username.'**
+  String get contactsAddNotFound;
+
+  /// No description provided for @contactsAddExpiredTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'This link has expired'**
+  String get contactsAddExpiredTitle;
+
+  /// No description provided for @contactsAddExpiredBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask your friend for a fresh contact link or QR code.'**
+  String get contactsAddExpiredBody;
+
+  /// No description provided for @contactsAddScanPermission.
+  ///
+  /// In en, this message translates to:
+  /// **'Camera permission is needed to scan the QR code.'**
+  String get contactsAddScanPermission;
+
+  /// No description provided for @contactsAddLoadError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not check this contact. Try again.'**
+  String get contactsAddLoadError;
+
+  /// No description provided for @contactsAddClipboardBanner.
+  ///
+  /// In en, this message translates to:
+  /// **'A contact link is on your clipboard.'**
+  String get contactsAddClipboardBanner;
+
+  /// No description provided for @contactsSavedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved contacts'**
+  String get contactsSavedTitle;
+
+  /// No description provided for @contactsSavedEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No saved contacts yet.'**
+  String get contactsSavedEmpty;
+
+  /// No description provided for @contactsRemoveAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove contact'**
+  String get contactsRemoveAction;
+
+  /// No description provided for @contactsRemoved.
+  ///
+  /// In en, this message translates to:
+  /// **'Contact removed.'**
+  String get contactsRemoved;
+
+  /// No description provided for @contactsProfileTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile preview'**
+  String get contactsProfileTitle;
+
+  /// No description provided for @contactsProfilePreviewNote.
+  ///
+  /// In en, this message translates to:
+  /// **'This safe preview shows only the name and username until you add them.'**
+  String get contactsProfilePreviewNote;
+
+  /// No description provided for @contactsProfileAddAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Add contact'**
+  String get contactsProfileAddAction;
+
+  /// No description provided for @contactsProfileLoadError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load this profile. Try again.'**
+  String get contactsProfileLoadError;
+
+  /// No description provided for @contactsProfileNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'This profile is not available.'**
+  String get contactsProfileNotFound;
+
+  /// No description provided for @contactsLinksTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Contact link and QR'**
+  String get contactsLinksTitle;
+
+  /// No description provided for @contactsLinksActive.
+  ///
+  /// In en, this message translates to:
+  /// **'Your link is active.'**
+  String get contactsLinksActive;
+
+  /// No description provided for @contactsLinksInactive.
+  ///
+  /// In en, this message translates to:
+  /// **'Your link is off.'**
+  String get contactsLinksInactive;
+
+  /// No description provided for @contactsLinksScheduleLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Rotation schedule'**
+  String get contactsLinksScheduleLabel;
+
+  /// No description provided for @contactsLinksScheduleWeekly.
+  ///
+  /// In en, this message translates to:
+  /// **'Weekly'**
+  String get contactsLinksScheduleWeekly;
+
+  /// No description provided for @contactsLinksScheduleMonthly.
+  ///
+  /// In en, this message translates to:
+  /// **'Monthly'**
+  String get contactsLinksScheduleMonthly;
+
+  /// No description provided for @contactsLinksScheduleManual.
+  ///
+  /// In en, this message translates to:
+  /// **'Manual'**
+  String get contactsLinksScheduleManual;
+
+  /// No description provided for @contactsLinksRotateAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Rotate link now'**
+  String get contactsLinksRotateAction;
+
+  /// No description provided for @contactsLinksRevokeAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Revoke now'**
+  String get contactsLinksRevokeAction;
+
+  /// No description provided for @contactsLinksRevoked.
+  ///
+  /// In en, this message translates to:
+  /// **'Link revoked. Old QR codes no longer work.'**
+  String get contactsLinksRevoked;
+
+  /// No description provided for @contactsLinksRotated.
+  ///
+  /// In en, this message translates to:
+  /// **'New link and QR created.'**
+  String get contactsLinksRotated;
+
+  /// No description provided for @contactsLinksExpires.
+  ///
+  /// In en, this message translates to:
+  /// **'Expires: {time}'**
+  String contactsLinksExpires(String time);
+
+  /// No description provided for @contactsLinksLastRotated.
+  ///
+  /// In en, this message translates to:
+  /// **'Last rotated: {time}'**
+  String contactsLinksLastRotated(String time);
+
+  /// No description provided for @contactsLinksError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not update your link. Try again.'**
+  String get contactsLinksError;
+
+  /// No description provided for @contactsLinksQrHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Friends can scan this QR to add you.'**
+  String get contactsLinksQrHint;
+
+  /// No description provided for @contactsLinksInviteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Invite card'**
+  String get contactsLinksInviteTitle;
+
+  /// No description provided for @contactsLinksInviteBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Share an image with a QR that opens the right chat after install.'**
+  String get contactsLinksInviteBody;
+
+  /// No description provided for @contactsLinksShareAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Share invite card'**
+  String get contactsLinksShareAction;
+
+  /// No description provided for @contactsLinksShared.
+  ///
+  /// In en, this message translates to:
+  /// **'Invite card shared.'**
+  String get contactsLinksShared;
+
+  /// No description provided for @contactsLinksShareFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not share the invite card.'**
+  String get contactsLinksShareFailed;
+
+  /// No description provided for @contactsLinksNoUpload.
+  ///
+  /// In en, this message translates to:
+  /// **'Your link only shares your username and display name. No address book upload.'**
+  String get contactsLinksNoUpload;
+
+  /// No description provided for @contactsLinksShowInviteAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Show invite card'**
+  String get contactsLinksShowInviteAction;
 }
 
 class _SgLocalizationsDelegate extends LocalizationsDelegate<SgLocalizations> {

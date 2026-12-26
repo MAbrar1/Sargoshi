@@ -350,15 +350,39 @@ pub async fn create_link_request(
     if stored_context.as_deref() != Some(current_context.as_str()) {
         signals.push("unfamiliar_context".to_owned());
     }
+    let call_key = format!("call:active:{account_id}");
+    if state.redis().get(&call_key).await?.is_some() {
+        signals.push("active_call".to_owned());
+    }
+    let linked_devices: i64 = sqlx::query_scalar(
+        "SELECT count(*)::bigint FROM devices \
+         WHERE account_id = $1::uuid AND approved_at IS NOT NULL AND revoked_at IS NULL",
+    )
+    .bind(&account_id)
+    .fetch_one(&mut *tx)
+    .await?;
+    if linked_devices >= crate::devices::MAX_LINKED_DEVICES {
+        return Err(ApiError::Conflict("device_limit_reached"));
+    }
 
     let device_id = random_uuid()?;
+    let platform = crate::devices::sanitize_platform(request.device.platform.as_deref());
+    let app_version = crate::devices::sanitize_app_version(request.device.app_version.as_deref());
+    let ip_cls = crate::devices::ip_class(ip);
+    let place_cls = crate::devices::location_class(ip);
     sqlx::query(
-        "INSERT INTO devices (id, account_id, name, approved_at, approval_state) \
-         VALUES ($1::uuid, $2::uuid, $3, NULL, 'pending')",
+        "INSERT INTO devices \
+         (id, account_id, name, approved_at, approval_state, platform, app_version, \
+          location_class, last_ip_class) \
+         VALUES ($1::uuid, $2::uuid, $3, NULL, 'pending', $4, $5, $6, $7)",
     )
     .bind(&device_id)
     .bind(&account_id)
     .bind(request.device.name.trim())
+    .bind(&platform)
+    .bind(&app_version)
+    .bind(place_cls)
+    .bind(ip_cls)
     .execute(&mut *tx)
     .await?;
     accounts::store_verified_bundle(&mut tx, &device_id, &upload).await?;
@@ -407,6 +431,27 @@ pub async fn create_link_request(
     .execute(&mut *tx)
     .await?;
     tx.commit().await?;
+    let alerted: Vec<String> = sqlx::query_scalar(
+        "SELECT id::text FROM devices \
+         WHERE account_id = $1::uuid AND approved_at IS NOT NULL AND revoked_at IS NULL \
+         ORDER BY created_at, id",
+    )
+    .bind(&account_id)
+    .fetch_all(state.postgres().pool())
+    .await?;
+    if !alerted.is_empty() {
+        let alert = json!({
+            "type": "device_link_request",
+            "approval_id": stored.approval_id,
+            "device_name": request.device.name.trim(),
+            "signals": stored.signals,
+        });
+        let bytes = serde_json::to_vec(&alert).map_err(|_| ApiError::Internal)?;
+        for existing in &alerted {
+            state.redis().append(existing, &bytes).await?;
+        }
+        crate::relay::schedule_wake_ups(&state, alerted);
+    }
     Ok((
         StatusCode::CREATED,
         Json(with_poll_token(&stored, &poll_token)?),
@@ -669,7 +714,8 @@ pub async fn list_pending_approvals(
     .await?;
     let now = now_i64(&state);
     let rows = sqlx::query(
-        "SELECT l.id::text AS approval_id, l.device_id::text, d.name, l.match_code, l.signals, \
+        "SELECT l.id::text AS approval_id, l.device_id::text, d.name, d.platform, \
+                d.app_version, d.location_class, d.last_ip_class, l.match_code, l.signals, \
                 EXTRACT(EPOCH FROM l.created_at)::bigint AS created_at, \
                 EXTRACT(EPOCH FROM l.expires_at)::bigint AS expires_at \
          FROM device_link_requests l \
@@ -689,6 +735,10 @@ pub async fn list_pending_approvals(
             "approval_id": row.try_get::<String, _>("approval_id")?,
             "device_id": row.try_get::<String, _>("device_id")?,
             "device_name": row.try_get::<String, _>("name")?,
+            "platform": row.try_get::<String, _>("platform")?,
+            "app_version": row.try_get::<String, _>("app_version")?,
+            "location_class": row.try_get::<String, _>("location_class")?,
+            "last_ip_class": row.try_get::<String, _>("last_ip_class")?,
             "match_code": row.try_get::<String, _>("match_code")?,
             "signals": signals,
             "created_at": row.try_get::<i64, _>("created_at")?,
@@ -1973,4 +2023,39 @@ fn derive_link_token(
         "{prefix}_{}",
         hex_encode(&state.auth().mac(context.as_bytes(), data.as_bytes()))
     )
+}
+
+/// `GET /v1/profiles/{username}`: public safe preview for an add-friend card.
+/// Returns only username and display name; no account id, contact facts or presence.
+/// SG:ACC-02 SG:GRW-03 SG:SCR-010
+pub async fn public_profile_preview(
+    State(state): State<GatewayState>,
+    ClientIp(ip): ClientIp,
+    Path(username): Path<String>,
+) -> Result<Json<Value>, ApiError> {
+    let username = accounts::validate_username(&username)?;
+    enforce_rate_limit(
+        &state,
+        &format!(
+            "rl:profile:preview:ip:{}",
+            network_context_digest(state.auth(), ip)
+        ),
+        120,
+        60,
+    )
+    .await?;
+    let row = sqlx::query(
+        "SELECT username::text AS username, display_name \
+         FROM accounts WHERE username = $1 AND deleted_at IS NULL",
+    )
+    .bind(&username)
+    .fetch_optional(state.postgres().pool())
+    .await?;
+    let Some(row) = row else {
+        return Err(ApiError::NotFound);
+    };
+    Ok(Json(json!({
+        "username": row.try_get::<String, _>("username")?,
+        "display_name": row.try_get::<String, _>("display_name")?,
+    })))
 }

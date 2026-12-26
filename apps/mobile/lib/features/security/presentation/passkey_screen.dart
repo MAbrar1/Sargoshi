@@ -510,6 +510,8 @@ class _SgPasskeyScreenState extends ConsumerState<SgPasskeyScreen> {
           SizedBox(height: SgTokens.space[3]),
           SgDeviceLinkPanel(
             matchCode: session.matchCode,
+            approvalId: session.approvalId,
+            expiresAtMs: session.expiresAtMs,
             busy: _linkBusy,
             onCheck: () => unawaited(_pollLink()),
             onCodeFallback: () => Navigator.of(context).pushNamed('/signup'),

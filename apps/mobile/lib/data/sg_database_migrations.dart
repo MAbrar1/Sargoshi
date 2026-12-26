@@ -6,9 +6,10 @@
 // SG:ACC-21 — schema v4 keeps date of birth and age band on the device only.
 // SG:ACC-06 — schema v5 adds encrypted profiles and statuses and username cooldown fields.
 // SG:BKP-04 — schema v6 adds a stable recovery phrase row inside SQLCipher.
+// SG:ACC-02 — schema v7 adds encrypted contacts.
 
 /// Current schema version. Bump this and add a migration plus a new golden DB.
-const int sgDatabaseSchemaVersion = 6;
+const int sgDatabaseSchemaVersion = 7;
 
 /// Schema versions that have a frozen golden database under test/data/golden.
 const List<int> sgGoldenSchemaVersions = <int>[1, 2];
@@ -50,6 +51,11 @@ const List<String> sgMigrationV4ToV5Statements = <String>[
 /// Forward migration from schema version 5 to version 6.
 const List<String> sgMigrationV5ToV6Statements = <String>[
   'CREATE TABLE "recovery_keys" ("id" INTEGER NOT NULL, "phrase" TEXT NOT NULL, "created_at_ms" INTEGER NOT NULL, PRIMARY KEY ("id"))',
+];
+
+/// Forward migration from schema version 6 to version 7.
+const List<String> sgMigrationV6ToV7Statements = <String>[
+  'CREATE TABLE "contacts" ("username" TEXT NOT NULL, "display_name" TEXT NOT NULL, "source" TEXT NOT NULL, "added_at_ms" INTEGER NOT NULL, PRIMARY KEY ("username"))',
 ];
 
 /// Fails loudly when a migration step is missing instead of opening a broken schema.
@@ -143,6 +149,7 @@ const Map<String, Set<String>> sgExpectedSchemaColumns = <String, Set<String>>{
     'set_at_ms',
   },
   'recovery_keys': <String>{'id', 'phrase', 'created_at_ms'},
+  'contacts': <String>{'username', 'display_name', 'source', 'added_at_ms'},
   'database_check_states': <String>{
     'id',
     'mode',

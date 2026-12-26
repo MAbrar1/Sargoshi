@@ -510,6 +510,54 @@ void main() {
         request.response.write(
           jsonEncode(<String, Object?>{'status': 'approved'}),
         );
+      } else if (path == '/v1/devices' && request.method == 'GET') {
+        expect(request.headers.value('authorization'), 'Bearer at_token');
+        request.response.write(
+          jsonEncode(<String, Object?>{
+            'devices': <Object?>[
+              <String, Object?>{
+                'id': 'dev-1',
+                'name': 'My phone',
+                'platform': 'android',
+                'app_version': '0.1.0',
+                'health': 'current',
+                'is_current': true,
+                'last_active_at': 100,
+                'last_ip_class': 'local_network',
+                'location_class': 'home_region',
+                'created_at': 50,
+              },
+            ],
+          }),
+        );
+      } else if (path == '/v1/devices/dev-2' && request.method == 'PATCH') {
+        expect(request.headers.value('authorization'), 'Bearer at_token');
+        final data = jsonDecode(body) as Map<String, Object?>;
+        expect(data['name'], 'Kitchen tablet');
+        request.response.write(
+          jsonEncode(<String, Object?>{
+            'id': 'dev-2',
+            'name': 'Kitchen tablet',
+            'platform': 'android',
+            'app_version': '0.1.0',
+            'health': 'healthy',
+            'is_current': false,
+            'last_active_at': 100,
+            'last_ip_class': 'local_network',
+            'location_class': 'home_region',
+            'created_at': 60,
+          }),
+        );
+      } else if (path == '/v1/devices/dev-2' && request.method == 'DELETE') {
+        expect(request.headers.value('authorization'), 'Bearer at_token');
+        request.response.statusCode = 204;
+      } else if (path == '/v1/devices/dev-2/wipe') {
+        expect(request.headers.value('authorization'), 'Bearer at_token');
+        final data = jsonDecode(body) as Map<String, Object?>;
+        expect(data['confirm'], true);
+        expect(data['wipe_id'], 'wipe-1');
+        expect(data['signature'], 'c2ln');
+        request.response.write(jsonEncode(<String, Object?>{'status': 'queued'}));
       } else {
         request.response.statusCode = 404;
       }
@@ -541,6 +589,25 @@ void main() {
     expect(approvals.single.deviceName, 'New phone');
     expect(approvals.single.createdAtMs, 10000);
     expect(approvals.single.signals, <String>['recent_code_request']);
+    expect(approvals.single.platform, 'android');
+
+    final devices = await api.listDevices(accessToken: 'at_token');
+    expect(devices.single.id, 'dev-1');
+    expect(devices.single.isCurrent, isTrue);
+    expect(devices.single.lastActiveAtMs, 100000);
+    final renamed = await api.renameDevice(
+      accessToken: 'at_token',
+      deviceId: 'dev-2',
+      name: 'Kitchen tablet',
+    );
+    expect(renamed.name, 'Kitchen tablet');
+    await api.revokeDevice(accessToken: 'at_token', deviceId: 'dev-2');
+    await api.requestWipe(
+      accessToken: 'at_token',
+      deviceId: 'dev-2',
+      wipeId: 'wipe-1',
+      signature: 'c2ln',
+    );
 
     await api.decide(
       accessToken: 'at_token',
@@ -550,6 +617,10 @@ void main() {
     );
     expect(requests, contains('POST /v1/devices/link-requests'));
     expect(requests, contains('POST /v1/devices/approvals/approval-1/decision'));
+    expect(requests, contains('GET /v1/devices'));
+    expect(requests, contains('PATCH /v1/devices/dev-2'));
+    expect(requests, contains('DELETE /v1/devices/dev-2'));
+    expect(requests, contains('POST /v1/devices/dev-2/wipe'));
   });
 }
 

@@ -1,0 +1,468 @@
+// @summary Contacts, rotating contact links and invite helpers for P06-S05: parse username, QR, invite and contact-link inputs, fetch safe previews, store contacts encrypted and manage weekly, monthly or manual link rotation.
+// SG:ACC-02 — add contacts by username, QR code or invite link with a safe preview before adding; no address-book upload.
+// SG:ACC-14 — rotating contact link and QR with weekly, monthly or manual schedule and revoke now.
+// SG:GRW-03 — invite cards, links and QR with deep links that open the right profile or chat after install.
+// SG:STA-04 — account contact link reset revokes the old link.
+// SG:SCR-009 — add a friend screen data.
+// SG:SCR-010 — public profile preview data.
+// SG:SCR-016 — contact link and QR manager data.
+import 'dart:async';
+import 'dart:convert';
+import 'dart:io';
+
+import 'sg_database_runtime.dart';
+import 'sg_signup_api.dart' show SgSignupConfig;
+
+enum SgContactsErrorKind {
+  offline,
+  rateLimited,
+  unauthorized,
+  conflict,
+  notFound,
+  expired,
+  rejected,
+  permissionDenied,
+  invalidResponse,
+  server,
+}
+
+class SgContactsException implements Exception {
+  const SgContactsException(this.kind, {this.retryAfterSeconds});
+
+  final SgContactsErrorKind kind;
+  final int? retryAfterSeconds;
+
+  @override
+  String toString() => 'SgContactsException(${kind.name})';
+}
+
+/// Safe preview of a public profile. LG: only username and display name. SG:ACC-02
+class SgContactPreview {
+  const SgContactPreview({required this.username, required this.displayName});
+
+  final String username;
+  final String displayName;
+}
+
+/// One saved contact in the encrypted local store. SG:ACC-02
+class SgContact {
+  const SgContact({
+    required this.username,
+    required this.displayName,
+    required this.source,
+    required this.addedAtMs,
+  });
+
+  final String username;
+  final String displayName;
+  final String source;
+  final int addedAtMs;
+}
+
+/// Active rotating contact link. SG:ACC-14
+class SgContactLink {
+  const SgContactLink({
+    required this.active,
+    required this.schedule,
+    required this.rotatedAtMs,
+    required this.expiresAtMs,
+    required this.token,
+  });
+
+  final bool active;
+  final String schedule;
+  final int? rotatedAtMs;
+  final int? expiresAtMs;
+  final String? token;
+
+  String? get url => token == null ? null : sgContactLinkUrl(token!);
+}
+
+enum SgAddInputKind { username, contactLink }
+
+/// Parsed add-friend input from typing, QR scanning, clipboard or deep link.
+class SgAddInput {
+  const SgAddInput({required this.kind, required this.value, required this.source});
+
+  final SgAddInputKind kind;
+  final String value;
+  final String source;
+}
+
+const String _sgUsernamePattern = r'^[a-z][a-z0-9_]{2,31}$';
+
+/// Invite deep link that opens `/add?invite=<username>` after install. SG:GRW-03
+String sgInviteLink(String username) =>
+    'https://sargoshi.app/add?invite=${Uri.encodeQueryComponent(username)}';
+
+/// Rotating contact link URL for a token. SG:ACC-14
+String sgContactLinkUrl(String token) =>
+    'https://sargoshi.app/c/${Uri.encodeComponent(token)}';
+
+/// Public profile preview URL. SG:SCR-010
+String sgPublicProfileUrl(String username) =>
+    'https://sargoshi.app/u/${Uri.encodeComponent(username)}';
+
+/// QR payload shown on the add-friend screen. SG:ACC-02
+String sgAddQrPayload(String username) =>
+    'sargoshi://u/${Uri.encodeComponent(username)}';
+
+/// Parses a typed username, invite link, profile link, contact link or QR payload.
+/// Returns null when the input is not an add-friend target. SG:ACC-02 SG:GRW-03
+SgAddInput? sgParseAddInput(String raw, {String source = 'link'}) {
+  final trimmed = raw.trim();
+  if (trimmed.isEmpty) return null;
+  final direct = (trimmed.startsWith('@') ? trimmed.substring(1) : trimmed)
+      .toLowerCase();
+  if (RegExp(_sgUsernamePattern).hasMatch(direct)) {
+    return SgAddInput(
+      kind: SgAddInputKind.username,
+      value: direct,
+      source: source,
+    );
+  }
+  final uri = Uri.tryParse(trimmed);
+  if (uri == null) return null;
+  if (uri.scheme == 'sargoshi' && uri.host == 'u') {
+    final username = uri.pathSegments.isEmpty ? '' : uri.pathSegments.first;
+    if (RegExp(_sgUsernamePattern).hasMatch(username)) {
+      return SgAddInput(
+        kind: SgAddInputKind.username,
+        value: username,
+        source: 'qr',
+      );
+    }
+    return null;
+  }
+  if (uri.scheme == 'https' && uri.host == 'sargoshi.app') {
+    if (uri.path == '/add') {
+      final invite = uri.queryParameters['invite'] ?? '';
+      if (RegExp(_sgUsernamePattern).hasMatch(invite)) {
+        return SgAddInput(
+          kind: SgAddInputKind.username,
+          value: invite,
+          source: 'invite',
+        );
+      }
+      return null;
+    }
+    if (uri.pathSegments.length == 2 && uri.pathSegments.first == 'u') {
+      final username = uri.pathSegments[1];
+      if (RegExp(_sgUsernamePattern).hasMatch(username)) {
+        return SgAddInput(
+          kind: SgAddInputKind.username,
+          value: username,
+          source: 'link',
+        );
+      }
+      return null;
+    }
+    if (uri.pathSegments.length == 2 && uri.pathSegments.first == 'c') {
+      final token = uri.pathSegments[1];
+      if (RegExp(r'^[A-Za-z0-9_-]{16,128}$').hasMatch(token)) {
+        return SgAddInput(
+          kind: SgAddInputKind.contactLink,
+          value: token,
+          source: 'link',
+        );
+      }
+      return null;
+    }
+  }
+  return null;
+}
+
+/// Gateway operations for profile previews and contact links.
+abstract interface class SgContactsApi {
+  Future<SgContactPreview> previewProfile(String username);
+
+  Future<SgContactPreview> resolveContactLink(String token);
+
+  Future<SgContactLink> getContactLink({required String accessToken});
+
+  Future<SgContactLink> rotateContactLink({
+    required String accessToken,
+    required String schedule,
+    required String idempotencyKey,
+  });
+
+  Future<void> revokeContactLink({required String accessToken});
+
+  void close();
+}
+
+class SgGatewayContactsApi implements SgContactsApi {
+  SgGatewayContactsApi({
+    Uri? baseUri,
+    this.timeout = const Duration(seconds: 20),
+    HttpClient? client,
+  }) : _baseUri = baseUri ?? Uri.parse(SgSignupConfig.gatewayBaseUrl),
+       _client = client ?? HttpClient() {
+    _client.connectionTimeout = const Duration(seconds: 15);
+  }
+
+  final Uri _baseUri;
+  final Duration timeout;
+  final HttpClient _client;
+
+  SgContactsException _errorForStatus(int status, String? retryHeader) {
+    final retry = int.tryParse(retryHeader?.trim() ?? '');
+    return switch (status) {
+      429 => SgContactsException(
+        SgContactsErrorKind.rateLimited,
+        retryAfterSeconds: retry,
+      ),
+      401 => const SgContactsException(SgContactsErrorKind.unauthorized),
+      403 => const SgContactsException(SgContactsErrorKind.permissionDenied),
+      404 => const SgContactsException(SgContactsErrorKind.notFound),
+      409 => const SgContactsException(SgContactsErrorKind.conflict),
+      400 => const SgContactsException(SgContactsErrorKind.rejected),
+      _ => const SgContactsException(SgContactsErrorKind.server),
+    };
+  }
+
+  Future<Map<String, Object?>?> _request(
+    String method,
+    String path, {
+    String? token,
+    Map<String, Object?>? body,
+    String? idempotencyKey,
+  }) async {
+    try {
+      final request = await _client
+          .openUrl(method, _baseUri.resolve(path))
+          .timeout(timeout);
+      request.headers.set(HttpHeaders.acceptHeader, 'application/json');
+      if (token != null) {
+        request.headers.set(HttpHeaders.authorizationHeader, 'Bearer $token');
+      }
+      if (idempotencyKey != null) {
+        request.headers.set('Idempotency-Key', idempotencyKey);
+      }
+      if (body != null) {
+        request.headers.contentType = ContentType.json;
+        request.write(jsonEncode(body));
+      }
+      final response = await request.close().timeout(timeout);
+      final text = await utf8.decoder.bind(response).join().timeout(timeout);
+      Map<String, Object?>? decoded;
+      if (text.isNotEmpty) {
+        try {
+          final raw = jsonDecode(text);
+          if (raw is Map) decoded = raw.cast<String, Object?>();
+        } on FormatException {
+          decoded = null;
+        }
+      }
+      if (response.statusCode >= 200 && response.statusCode < 300) {
+        return decoded;
+      }
+      throw _errorForStatus(
+        response.statusCode,
+        response.headers.value(HttpHeaders.retryAfterHeader),
+      );
+    } on SgContactsException {
+      rethrow;
+    } on SocketException {
+      throw const SgContactsException(SgContactsErrorKind.offline);
+    } on TimeoutException {
+      throw const SgContactsException(SgContactsErrorKind.offline);
+    } on HttpException {
+      throw const SgContactsException(SgContactsErrorKind.server);
+    }
+  }
+
+  SgContactPreview _previewFrom(Map<String, Object?>? json) {
+    final username = json?['username'];
+    final displayName = json?['display_name'];
+    if (username is! String ||
+        username.isEmpty ||
+        displayName is! String ||
+        displayName.isEmpty) {
+      throw const SgContactsException(SgContactsErrorKind.invalidResponse);
+    }
+    return SgContactPreview(username: username, displayName: displayName);
+  }
+
+  @override
+  Future<SgContactPreview> previewProfile(String username) async {
+    final json = await _request(
+      'GET',
+      '/v1/profiles/${Uri.encodeComponent(username)}',
+    );
+    return _previewFrom(json);
+  }
+
+  @override
+  Future<SgContactPreview> resolveContactLink(String token) async {
+    try {
+      final json = await _request(
+        'GET',
+        '/v1/contacts/${Uri.encodeComponent(token)}',
+      );
+      return _previewFrom(json);
+    } on SgContactsException catch (error) {
+      if (error.kind == SgContactsErrorKind.notFound) {
+        throw const SgContactsException(SgContactsErrorKind.expired);
+      }
+      rethrow;
+    }
+  }
+
+  SgContactLink _linkFrom(Map<String, Object?>? json) {
+    if (json == null) {
+      throw const SgContactsException(SgContactsErrorKind.invalidResponse);
+    }
+    final active = json['active'] == true;
+    final schedule = json['schedule'];
+    final token = json['token'];
+    return SgContactLink(
+      active: active,
+      schedule: schedule is String ? schedule : 'manual',
+      rotatedAtMs: json['rotated_at'] is int
+          ? (json['rotated_at']! as int) * 1000
+          : null,
+      expiresAtMs: json['expires_at'] is int
+          ? (json['expires_at']! as int) * 1000
+          : null,
+      token: token is String && token.isNotEmpty ? token : null,
+    );
+  }
+
+  @override
+  Future<SgContactLink> getContactLink({required String accessToken}) async {
+    final json = await _request(
+      'GET',
+      '/v1/accounts/contact-link',
+      token: accessToken,
+    );
+    return _linkFrom(json);
+  }
+
+  @override
+  Future<SgContactLink> rotateContactLink({
+    required String accessToken,
+    required String schedule,
+    required String idempotencyKey,
+  }) async {
+    final json = await _request(
+      'POST',
+      '/v1/accounts/contact-link',
+      token: accessToken,
+      idempotencyKey: idempotencyKey,
+      body: <String, Object?>{'schedule': schedule},
+    );
+    return _linkFrom(json);
+  }
+
+  @override
+  Future<void> revokeContactLink({required String accessToken}) async {
+    await _request(
+      'DELETE',
+      '/v1/accounts/contact-link',
+      token: accessToken,
+    );
+  }
+
+  @override
+  void close() => _client.close(force: true);
+}
+
+/// Local encrypted contact store. SG:ACC-02
+abstract interface class SgContactsStore {
+  Future<List<SgContact>> list();
+
+  Future<void> add(SgContact contact);
+
+  Future<void> remove(String username);
+}
+
+class RuntimeSgContactsStore implements SgContactsStore {
+  RuntimeSgContactsStore(this.runtime);
+
+  final SgDatabaseRuntime runtime;
+
+  @override
+  Future<List<SgContact>> list() async {
+    final db = await runtime.database();
+    final rows = await db.listContacts();
+    return <SgContact>[
+      for (final row in rows)
+        SgContact(
+          username: row.username,
+          displayName: row.displayName,
+          source: row.source,
+          addedAtMs: row.addedAtMs,
+        ),
+    ];
+  }
+
+  @override
+  Future<void> add(SgContact contact) async {
+    final db = await runtime.database();
+    await db.upsertContact(
+      username: contact.username,
+      displayName: contact.displayName,
+      source: contact.source,
+      nowMs: contact.addedAtMs,
+    );
+  }
+
+  @override
+  Future<void> remove(String username) async {
+    final db = await runtime.database();
+    await db.removeContact(username);
+  }
+}
+
+/// Adds contacts with a safe preview and manages the rotating contact link.
+/// SG:ACC-02 SG:ACC-14 SG:GRW-03
+class SgContactsService {
+  SgContactsService({
+    required this.api,
+    required this.store,
+    int Function()? clockMs,
+  }) : _clockMs = clockMs ?? (() => DateTime.now().millisecondsSinceEpoch);
+
+  final SgContactsApi api;
+  final SgContactsStore store;
+  final int Function() _clockMs;
+
+  Future<SgContactPreview> preview(SgAddInput input) async {
+    return switch (input.kind) {
+      SgAddInputKind.username => api.previewProfile(input.value),
+      SgAddInputKind.contactLink => api.resolveContactLink(input.value),
+    };
+  }
+
+  Future<void> addFromPreview(SgContactPreview preview, String source) {
+    return store.add(
+      SgContact(
+        username: preview.username,
+        displayName: preview.displayName,
+        source: source,
+        addedAtMs: _clockMs(),
+      ),
+    );
+  }
+
+  Future<List<SgContact>> contacts() => store.list();
+
+  Future<void> removeContact(String username) => store.remove(username);
+
+  Future<SgContactLink> contactLink({required String accessToken}) =>
+      api.getContactLink(accessToken: accessToken);
+
+  Future<SgContactLink> rotateContactLink({
+    required String accessToken,
+    required String schedule,
+    required String idempotencyKey,
+  }) => api.rotateContactLink(
+    accessToken: accessToken,
+    schedule: schedule,
+    idempotencyKey: idempotencyKey,
+  );
+
+  Future<void> revokeContactLink({required String accessToken}) =>
+      api.revokeContactLink(accessToken: accessToken);
+}

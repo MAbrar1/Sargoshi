@@ -1,16 +1,20 @@
-// @summary Widget tests for the P06-S04 account security screens: recovery key kit and quiz, recovery-key sign-in, passkeys and security keys, RTL and text scaling.
-// SG:ACC-13 SG:ACC-20 SG:ACC-07 SG:STC-04 SG:STC-05 SG:STC-14 SG:SCR-008 SG:SCR-018
+// @summary Widget tests for the P06-S04/S06 account security screens: recovery key kit and quiz, recovery-key sign-in, passkeys and security keys, device list, details, QR linking and approval sheet, RTL and text scaling.
+// SG:ACC-13 SG:ACC-20 SG:ACC-07 SG:STC-04 SG:STC-05 SG:STC-14 SG:SCR-008 SG:SCR-018 SG:ACC-03 SG:ACC-04 SG:ACC-12 SG:ACC-17 SG:ALR-18 SG:STC-06 SG:STC-07 SG:STC-12 SG:SCR-011 SG:SCR-012 SG:SCR-013 SG:SCR-014
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:sargoshi/data/sg_account_security.dart';
 import 'package:sargoshi/data/sg_device_linking.dart';
+import 'package:sargoshi/features/security/presentation/device_detail_screen.dart';
+import 'package:sargoshi/features/security/presentation/device_link_panel.dart';
+import 'package:sargoshi/features/security/presentation/device_link_screen.dart';
 import 'package:sargoshi/features/security/presentation/devices_screen.dart';
 import 'package:sargoshi/features/security/presentation/passkey_screen.dart';
 import 'package:sargoshi/features/security/presentation/recovery_key_screen.dart';
 import 'package:sargoshi/features/security/presentation/recovery_signin_screen.dart';
 
 import '../support/sg_account_security_test_support.dart';
+import '../support/sg_app_lock_test_support.dart' show FakeAppLockPlatform;
 import '../support/sg_profile_test_support.dart';
 import '../support/sg_signup_test_support.dart' show FakeSignupStore;
 
@@ -797,7 +801,12 @@ void main() {
     await _settle(tester);
     expect(find.text('New phone'), findsOneWidget);
     expect(find.textContaining('🍎🌙⭐🔥'), findsOneWidget);
-    expect(find.textContaining('recent_code_request'), findsOneWidget);
+    expect(
+      find.textContaining('A sign-in code was requested'),
+      findsOneWidget,
+    );
+    expect(find.byKey(const Key('sg-device-scam-approval-1')), findsOneWidget);
+    expect(find.byKey(const Key('sg-devices-security-caption')), findsOneWidget);
 
     await tester.tap(find.byKey(const Key('sg-device-approve-approval-1')));
     await _settle(tester);
@@ -813,5 +822,246 @@ void main() {
     expect(link.decisions, <bool>[true, false]);
     expect(find.text('Tablet'), findsNothing);
     expect(find.byKey(const Key('sg-devices-empty')), findsOneWidget);
+  });
+
+  const tablet = SgDeviceRecord(
+    id: 'dev-tab',
+    name: 'Old tablet',
+    platform: 'android',
+    appVersion: '0.1.0',
+    health: 'healthy',
+    isCurrent: false,
+    lastActiveAtMs: 1700000000000,
+    lastIpClass: 'local_network',
+    locationClass: 'home_region',
+    createdAtMs: 1690000000000,
+  );
+  const currentPhone = SgDeviceRecord(
+    id: 'dev-me',
+    name: 'My phone',
+    platform: 'android',
+    appVersion: '0.1.0',
+    health: 'current',
+    isCurrent: true,
+    lastActiveAtMs: 1700000000000,
+    lastIpClass: 'local_network',
+    locationClass: 'home_region',
+    createdAtMs: 1680000000000,
+  );
+
+  testWidgets('P06-S06 device list shows health and opens link screen', (
+    tester,
+  ) async {
+    _bigView(tester);
+    final link = FakeDeviceLinkService()
+      ..devices = const <SgDeviceRecord>[currentPhone, tablet];
+    await tester.pumpWidget(
+      sgSecurityTestApp(
+        home: const SgDevicesScreen(),
+        overrides: sgSecurityOverrides(
+          account: testIdentity(username: 'trusted'),
+          deviceLinkService: link,
+        ),
+        routes: <String, WidgetBuilder>{
+          '/you/devices/link': (_) => const SgDeviceLinkScreen(),
+        },
+      ),
+    );
+    await _settle(tester);
+    expect(find.text('Linked devices'), findsOneWidget);
+    expect(find.text('Old tablet'), findsOneWidget);
+    expect(find.text('This phone'), findsOneWidget);
+    expect(find.text('Healthy'), findsOneWidget);
+    expect(find.byKey(const Key('sg-device-health-dev-tab')), findsOneWidget);
+    await tester.tap(find.byKey(const Key('sg-devices-link-action')));
+    await _settle(tester);
+    expect(find.byKey(const Key('sg-device-link-scaffold')), findsOneWidget);
+  });
+
+  testWidgets('P06-S06 device detail renames and signs out a device', (
+    tester,
+  ) async {
+    _bigView(tester);
+    final link = FakeDeviceLinkService()
+      ..devices = const <SgDeviceRecord>[currentPhone, tablet];
+    await tester.pumpWidget(
+      sgSecurityTestApp(
+        home: const SgDeviceDetailScreen(deviceId: 'dev-tab', initial: tablet),
+        overrides: sgSecurityOverrides(
+          account: testIdentity(username: 'trusted'),
+          deviceLinkService: link,
+        ),
+      ),
+    );
+    await _settle(tester);
+    await tester.enterText(
+      find.byKey(const Key('sg-device-rename-field')),
+      'Kitchen tablet',
+    );
+    await tester.tap(find.byKey(const Key('sg-device-rename-save')));
+    await _settle(tester);
+    expect(link.renamedDeviceIds, <String>['dev-tab']);
+    expect(link.renamedNames, <String>['Kitchen tablet']);
+    expect(find.byKey(const Key('sg-device-detail-notice')), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('sg-device-revoke')));
+    await _settle(tester);
+    await tester.tap(find.byKey(const Key('sg-device-confirm-revoke')));
+    await _settle(tester);
+    expect(link.revokedDeviceIds, <String>['dev-tab']);
+  });
+
+  testWidgets('P06-S06 device detail requests remote wipe and one-tap not-me', (
+    tester,
+  ) async {
+    _bigView(tester);
+    final link = FakeDeviceLinkService()
+      ..devices = const <SgDeviceRecord>[currentPhone, tablet];
+    await tester.pumpWidget(
+      sgSecurityTestApp(
+        home: const SgDeviceDetailScreen(deviceId: 'dev-tab', initial: tablet),
+        overrides: sgSecurityOverrides(
+          account: testIdentity(username: 'trusted'),
+          deviceLinkService: link,
+        ),
+      ),
+    );
+    await _settle(tester);
+    await tester.tap(find.byKey(const Key('sg-device-wipe')));
+    await _settle(tester);
+    await tester.tap(find.byKey(const Key('sg-device-confirm-wipe')));
+    await _settle(tester);
+    expect(link.wipedDeviceIds, <String>['dev-tab']);
+    expect(link.wipeRequestedBy, <String>['dev-1']);
+    expect(find.text('Remote wipe queued.'), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('sg-device-not-me')));
+    await _settle(tester);
+    expect(link.revokedDeviceIds, <String>['dev-tab']);
+    expect(link.wipedDeviceIds, <String>['dev-tab', 'dev-tab']);
+  });
+
+  testWidgets(
+    'P06-S06 QR scan matches a pending request and approves with biometrics',
+    (tester) async {
+      _bigView(tester);
+      final appLock = FakeAppLockPlatform();
+      final link = FakeDeviceLinkService()
+        ..approvals = const <SgPendingApproval>[
+          SgPendingApproval(
+            approvalId: 'approval-qr',
+            deviceId: 'dev-new-qr',
+            deviceName: 'New tablet',
+            matchCode: '🌊🍀🔔🐢',
+            signals: <String>['active_call'],
+            createdAtMs: 1,
+            expiresAtMs: 2,
+            platform: 'android',
+            locationClass: 'new_region',
+          ),
+        ];
+      final passkey = FakePasskeyPlatform()
+        ..scanResult = 'sargoshi://device-link/v1?approval_id=approval-qr';
+      await tester.pumpWidget(
+        sgSecurityTestApp(
+          home: const SgDeviceLinkScreen(),
+          appLockPlatform: appLock,
+          overrides: sgSecurityOverrides(
+            account: testIdentity(username: 'trusted'),
+            deviceLinkService: link,
+            passkeyPlatform: passkey,
+          ),
+        ),
+      );
+      await _settle(tester);
+      await tester.tap(find.byKey(const Key('sg-device-link-scan')));
+      await _settle(tester);
+      expect(passkey.scans, 1);
+      expect(find.byKey(const Key('sg-approval-sheet')), findsOneWidget);
+      expect(find.byKey(const Key('sg-approval-sheet-scam')), findsOneWidget);
+      expect(
+        find.textContaining('This request arrived during a call.'),
+        findsOneWidget,
+      );
+      await tester.tap(find.byKey(const Key('sg-approval-sheet-approve')));
+      await _settle(tester);
+      expect(appLock.authenticateCalls, 1);
+      expect(link.decidedApprovalIds, <String>['approval-qr']);
+      expect(link.decisions, <bool>[true]);
+      expect(find.text('Device approved.'), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'P06-S06 QR scan rejects invalid payloads and declines failed biometrics',
+    (tester) async {
+      _bigView(tester);
+      final appLock = FakeAppLockPlatform()..authenticateResult = false;
+      final link = FakeDeviceLinkService()
+        ..approvals = const <SgPendingApproval>[
+          SgPendingApproval(
+            approvalId: 'approval-qr',
+            deviceId: 'dev-new-qr',
+            deviceName: 'New tablet',
+            matchCode: '🌊🍀🔔🐢',
+            signals: <String>[],
+            createdAtMs: 1,
+            expiresAtMs: 2,
+          ),
+        ];
+      final passkey = FakePasskeyPlatform()
+        ..scanResult = 'https://example.test/nope';
+      await tester.pumpWidget(
+        sgSecurityTestApp(
+          home: const SgDeviceLinkScreen(),
+          appLockPlatform: appLock,
+          overrides: sgSecurityOverrides(
+            account: testIdentity(username: 'trusted'),
+            deviceLinkService: link,
+            passkeyPlatform: passkey,
+          ),
+        ),
+      );
+      await _settle(tester);
+      await tester.tap(find.byKey(const Key('sg-device-link-scan')));
+      await _settle(tester);
+      expect(
+        find.text('This QR code is not a Sargoshi device link.'),
+        findsOneWidget,
+      );
+      passkey.scanResult = 'sargoshi://device-link/v1?approval_id=approval-qr';
+      await tester.tap(find.byKey(const Key('sg-device-link-scan')));
+      await _settle(tester);
+      expect(find.byKey(const Key('sg-approval-sheet')), findsOneWidget);
+      await tester.tap(find.byKey(const Key('sg-approval-sheet-approve')));
+      await _settle(tester);
+      expect(appLock.authenticateCalls, 1);
+      expect(link.decisions, isEmpty);
+    },
+  );
+
+
+  testWidgets('P06-S06 link panel shows QR and 24-hour countdown without another device', (
+    tester,
+  ) async {
+    _bigView(tester);
+    await tester.pumpWidget(
+      sgSecurityTestApp(
+        home: const Scaffold(
+          body: SingleChildScrollView(
+            child: SgDeviceLinkPanel(
+              matchCode: '🍎🌙⭐🔥',
+              approvalId: 'approval-qr',
+              expiresAtMs: 1700086400000,
+              nowMs: 1700000000000,
+            ),
+          ),
+        ),
+      ),
+    );
+    await _settle(tester);
+    expect(find.byKey(const Key('sg-link-qr')), findsOneWidget);
+    expect(find.byKey(const Key('sg-link-countdown')), findsOneWidget);
+    expect(find.byKey(const Key('sg-link-qr')), findsOneWidget);
   });
 }

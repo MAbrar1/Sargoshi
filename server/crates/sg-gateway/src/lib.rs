@@ -6,10 +6,11 @@ use std::sync::Arc;
 use axum::Router;
 use axum::extract::DefaultBodyLimit;
 use axum::middleware;
-use axum::routing::{delete, get, post, put};
+use axum::routing::{delete, get, patch, post, put};
 use sg_store::{BlobStore, MinioBlobStore, PgStore, RedisQueues, StoreConfig, StoreError};
 
 pub mod accounts;
+pub mod devices;
 pub mod error;
 pub mod framing;
 pub mod hardening;
@@ -374,12 +375,21 @@ pub fn build_router(state: GatewayState) -> Router {
         )
         .route("/v1/contacts/{token}", get(lifecycle::resolve_contact_link))
         .route(
+            "/v1/profiles/{username}",
+            get(lifecycle::public_profile_preview),
+        )
+        .route(
             "/v1/accounts/burners",
             get(lifecycle::list_burner_usernames).post(lifecycle::create_burner_username),
         )
         .route(
             "/v1/accounts/burners/{username}",
             delete(lifecycle::revoke_burner_username),
+        )
+        .route("/v1/devices", get(devices::list_devices))
+        .route(
+            "/v1/devices/{id}",
+            patch(devices::rename_device).delete(devices::revoke_device),
         )
         .route(
             "/v1/devices/{id}/wipe",

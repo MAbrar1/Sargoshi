@@ -443,7 +443,17 @@ class FakeDeviceLinkService implements SgDeviceLinkService {
   );
   final List<SgLinkOutcome> pollQueue = <SgLinkOutcome>[];
   List<SgPendingApproval> approvals = <SgPendingApproval>[];
+  List<SgDeviceRecord> devices = <SgDeviceRecord>[];
   final List<String> startedTokens = <String>[];
+  final List<String> renamedDeviceIds = <String>[];
+  final List<String> renamedNames = <String>[];
+  final List<String> revokedDeviceIds = <String>[];
+  final List<String> wipedDeviceIds = <String>[];
+  final List<String> wipeRequestedBy = <String>[];
+  Object? listError;
+  Object? renameError;
+  Object? revokeError;
+  Object? wipeError;
   final List<String> decidedApprovalIds = <String>[];
   final List<bool> decisions = <bool>[];
   final List<String> decidedAccessTokens = <String>[];
@@ -506,6 +516,70 @@ class FakeDeviceLinkService implements SgDeviceLinkService {
     approvals = approvals
         .where((approval) => approval.approvalId != approvalId)
         .toList(growable: false);
+  }
+
+  @override
+  Future<List<SgDeviceRecord>> listDevices({
+    required String accessToken,
+  }) async {
+    final error = listError;
+    if (error != null) throw error;
+    return List<SgDeviceRecord>.of(devices);
+  }
+
+  @override
+  Future<SgDeviceRecord> renameDevice({
+    required String accessToken,
+    required String deviceId,
+    required String name,
+  }) async {
+    final error = renameError;
+    if (error != null) throw error;
+    renamedDeviceIds.add(deviceId);
+    renamedNames.add(name);
+    final index = devices.indexWhere((device) => device.id == deviceId);
+    if (index < 0) throw const SgDeviceLinkException(SgDeviceLinkErrorKind.notFound);
+    final old = devices[index];
+    final updated = SgDeviceRecord(
+      id: old.id,
+      name: name,
+      platform: old.platform,
+      appVersion: old.appVersion,
+      health: old.health,
+      isCurrent: old.isCurrent,
+      lastActiveAtMs: old.lastActiveAtMs,
+      lastIpClass: old.lastIpClass,
+      locationClass: old.locationClass,
+      createdAtMs: old.createdAtMs,
+    );
+    devices = List<SgDeviceRecord>.of(devices)..[index] = updated;
+    return updated;
+  }
+
+  @override
+  Future<void> revokeDevice({
+    required String accessToken,
+    required String deviceId,
+  }) async {
+    final error = revokeError;
+    if (error != null) throw error;
+    revokedDeviceIds.add(deviceId);
+    devices = devices
+        .where((device) => device.id != deviceId)
+        .toList(growable: false);
+  }
+
+  @override
+  Future<void> requestWipe({
+    required String accessToken,
+    required Uint8List identitySecret,
+    required String requestedByDeviceId,
+    required String deviceId,
+  }) async {
+    final error = wipeError;
+    if (error != null) throw error;
+    wipedDeviceIds.add(deviceId);
+    wipeRequestedBy.add(requestedByDeviceId);
   }
 }
 
@@ -571,6 +645,8 @@ Widget sgSecurityTestApp({
   String themeId = 'dusk',
   List<Override> overrides = const <Override>[],
   List<RouteSettings>? pushedRoutes,
+  Map<String, WidgetBuilder>? routes,
+  FakeAppLockPlatform? appLockPlatform,
 }) {
   return sgLockTestApp(
     home: home,
@@ -579,5 +655,7 @@ Widget sgSecurityTestApp({
     themeId: themeId,
     overrides: overrides,
     pushedRoutes: pushedRoutes,
+    routes: routes,
+    appLockPlatform: appLockPlatform,
   );
 }
