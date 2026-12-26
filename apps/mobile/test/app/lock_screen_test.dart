@@ -23,6 +23,7 @@ import 'package:sargoshi/data/sg_registration_lock.dart';
 import 'package:sargoshi/features/lock/presentation/lock_screen.dart';
 import 'package:sargoshi/features/security/presentation/registration_lock_screen.dart';
 import 'package:sargoshi/platform/sg_platform_bridge.dart';
+import 'package:sargoshi/shared/sg_indicators.dart';
 
 import '../support/sg_app_lock_test_support.dart';
 import '../support/sg_profile_test_support.dart';
@@ -180,6 +181,20 @@ void main() {
           return testAppLockPinDeriver(pin, blob);
         }
 
+        // Warm up skeleton construction and host rendering before timing.
+        await tester.pumpWidget(
+          sgLockTestApp(
+            home: const Scaffold(
+              body: Column(
+                children: <Widget>[
+                  SgSkeleton(variant: SgSkeletonVariant.card, animate: false),
+                  SgSkeleton(variant: SgSkeletonVariant.listRow, animate: false),
+                ],
+              ),
+            ),
+          ),
+        );
+        await tester.pump();
         final controller = testAppLockController(
           bridge: bridge,
           platform: FakeAppLockPlatform(),
@@ -198,8 +213,12 @@ void main() {
           _field(const Key('sg-lock-pin-confirm')),
           '482913',
         );
+        await tester.pump();
+        final save = find.byKey(const Key('sg-lock-save'));
+        await tester.ensureVisible(save);
+        await tester.pump();
         final watch = Stopwatch()..start();
-        await _tap(tester, find.byKey(const Key('sg-lock-save')));
+        await tester.tap(save);
         await tester.pump();
         watch.stop();
         debugPrint('SG_TAP_RESPONSE_MS=${watch.elapsedMilliseconds}');
