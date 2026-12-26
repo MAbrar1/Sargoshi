@@ -764,7 +764,7 @@ pub async fn sign_in_verify(
     .await?;
     let identifier_hmac: Option<Vec<u8>> = sqlx::query_scalar(
         "SELECT identifier_hmac FROM account_identifiers \
-         WHERE account_id = $1::uuid ORDER BY created_at, identifier_hmac LIMIT 1",
+         WHERE account_id = $1::uuid LIMIT 1",
     )
     .bind(&account_id)
     .fetch_optional(&mut *tx)
