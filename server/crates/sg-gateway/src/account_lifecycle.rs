@@ -219,7 +219,7 @@ pub async fn get_inactivity(
     let now = i64::try_from(state.clock().now_unix()).unwrap_or(i64::MAX);
     let row = sqlx::query(
         "SELECT inactivity_months, \
-                COALESCE(EXTRACT(EPOCH FROM last_seen_at)::bigint, $2) AS last_seen_at, \
+                COALESCE(EXTRACT(EPOCH FROM last_seen_at)::bigint, $2::bigint) AS last_seen_at, \
                 CASE WHEN inactivity_months IS NULL THEN NULL ELSE \
                   EXTRACT(EPOCH FROM (COALESCE(last_seen_at, to_timestamp($2::double precision)) + make_interval(months => inactivity_months)))::bigint \
                 END AS deadline_at \
