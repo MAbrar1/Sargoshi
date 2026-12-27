@@ -548,7 +548,7 @@ Files: 387. Without @summary: 0.
 ### `server/crates/sg-store/tests/`
 - `blob_store_test.rs` (51 lines) Integration tests for the MinIO/S3 blob store against real object storage (SG:ENG-17).
 - `config_and_validation_test.rs` (79 lines) Unit tests for store configuration redaction and object key validation (SG:ENG-17).
-- `migrations_test.rs` (260 lines) Migration tests: forward-only files and applying migrations to a fresh PostgreSQL database copy (SG:ENG-17).
+- `migrations_test.rs` (266 lines) Migration tests: forward-only files and applying migrations to a fresh PostgreSQL database copy (SG:ENG-17).
 - `redis_queue_test.rs` (48 lines) Integration tests for Redis Streams per-device queues against real Redis (SG:ENG-17).
 
 ### `server/migrations/`
@@ -563,7 +563,7 @@ Files: 387. Without @summary: 0.
 - `0009_recovery_key.sql` (3 lines) Recovery-key sign-in commitment stored per account (SG:ACC-13).
 - `0010_passkeys.sql` (28 lines) Server-verified WebAuthn passkey and security-key credentials plus one-time ceremony challenges (SG:ACC-07, SG:ACC-20).
 - `0011_device_management.sql` (7 lines) Forward-only migration for linked device management: platform, app version, location class and last IP class columns (SG:ACC-03, SG:ACC-04).
-- `0012_account_lifecycle.sql` (10 lines) Forward-only migration for account lifecycle: deletion undo window, data exports and inactive account reminders (SG:ACC-05, SG:ACC-15, SG:ACC-18).
+- `0012_account_lifecycle.sql` (11 lines) Forward-only migration for account lifecycle: deletion undo window, data exports and inactive account reminders (SG:ACC-05, SG:ACC-15, SG:ACC-18).
 
 ## Feature id to files
 
