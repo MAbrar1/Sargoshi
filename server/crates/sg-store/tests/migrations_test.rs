@@ -125,7 +125,7 @@ async fn migration_case(admin_url: &str) -> Result<(), Box<dyn Error>> {
             sqlx::query_scalar("SELECT count(*)::bigint FROM _sqlx_migrations")
                 .fetch_one(store.pool())
                 .await?;
-        assert_eq!(applied_before, 11, "eleven migration rows expected");
+        assert_eq!(applied_before, 12, "twelve migration rows expected");
         let media_chunks: i64 = sqlx::query_scalar(
             "SELECT count(*)::bigint FROM information_schema.tables \
              WHERE table_schema = 'public' AND table_name = 'media_chunks'",
@@ -177,6 +177,12 @@ async fn migration_case(admin_url: &str) -> Result<(), Box<dyn Error>> {
             ("accounts", "backup_tier"),
             ("accounts", "username_changed_at"),
             ("accounts", "recovery_key_hash"),
+            ("accounts", "deletion_requested_at"),
+            ("accounts", "purge_after"),
+            ("accounts", "inactivity_months"),
+            ("accounts", "inactivity_reminder_stage"),
+            ("accounts", "data_export_requested_at"),
+            ("accounts", "last_seen_at"),
             ("devices", "platform"),
             ("devices", "app_version"),
             ("devices", "location_class"),

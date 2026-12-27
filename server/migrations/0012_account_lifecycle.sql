@@ -6,4 +6,5 @@ ALTER TABLE accounts ADD COLUMN inactivity_months integer
 ALTER TABLE accounts ADD COLUMN inactivity_reminder_stage integer NOT NULL DEFAULT 0
     CHECK (inactivity_reminder_stage >= 0 AND inactivity_reminder_stage <= 3);
 ALTER TABLE accounts ADD COLUMN data_export_requested_at timestamptz;
+ALTER TABLE accounts ADD COLUMN last_seen_at timestamptz;
 UPDATE accounts SET last_seen_at = created_at WHERE last_seen_at IS NULL;
