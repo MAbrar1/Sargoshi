@@ -120,6 +120,14 @@ class SgContactLink {
   String? get url => token == null ? null : sgContactLinkUrl(token!);
 }
 
+/// True when an active contact link expires within the next 3 days. SG:ALR-12
+bool sgLinkExpiresSoon(SgContactLink link, int nowMs) {
+  final expires = link.expiresAtMs;
+  if (!link.active || expires == null) return false;
+  final left = expires - nowMs;
+  return left > 0 && left <= 3 * 24 * 60 * 60 * 1000;
+}
+
 enum SgAddInputKind { username, contactLink }
 
 /// Parsed add-friend input from typing, QR scanning, clipboard or deep link.

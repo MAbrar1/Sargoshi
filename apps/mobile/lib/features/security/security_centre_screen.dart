@@ -147,6 +147,13 @@ class _SgSecurityCentreScreenState
                     onPressed: () =>
                         Navigator.of(context).pushNamed('/you/recovery'),
                   ),
+                  SgTonalButton(
+                    key: const Key('sg-security-inactive-entry'),
+                    label: l10n.stc13Label,
+                    icon: 'clock-counter-clockwise',
+                    onPressed: () =>
+                        Navigator.of(context).pushNamed('/security/inactive'),
+                  ),
                 ],
               ),
             ),
@@ -270,11 +277,21 @@ class _AlertTile extends StatelessWidget {
     final title = switch (alert.alertId) {
       'ALR-25' => l10n.alr25Title,
       'ALR-24' => l10n.alr24Title,
+      'ALR-01' => l10n.alr01Title,
+      'ALR-03' => l10n.alr03Title,
+      'ALR-04' => l10n.alr04Title,
+      'ALR-07' => l10n.alr07Title,
+      'inactivity_reminder' => l10n.alrInactiveTitle,
       _ => l10n.securityCentreGenericAlertTitle(alert.alertId),
     };
     final body = switch (alert.alertId) {
       'ALR-25' => l10n.alr25Body,
       'ALR-24' => l10n.alr24Body,
+      'ALR-01' => l10n.alr01Body,
+      'ALR-03' => l10n.alr03Body,
+      'ALR-04' => l10n.alr04Body,
+      'ALR-07' => l10n.alr07Body,
+      'inactivity_reminder' => l10n.alrInactiveBody,
       _ => l10n.securityCentreGenericAlertBody,
     };
     final level = switch (alert.severity) {

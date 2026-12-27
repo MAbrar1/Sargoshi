@@ -3982,6 +3982,606 @@ abstract class SgLocalizations {
   /// In en, this message translates to:
   /// **'Close'**
   String get commonClose;
+
+  /// No description provided for @welcomeTitle1.
+  ///
+  /// In en, this message translates to:
+  /// **'Welcome to Sargoshi'**
+  String get welcomeTitle1;
+
+  /// No description provided for @welcomeBody1.
+  ///
+  /// In en, this message translates to:
+  /// **'Private chats for you and the people you choose.'**
+  String get welcomeBody1;
+
+  /// No description provided for @welcomeTitle2.
+  ///
+  /// In en, this message translates to:
+  /// **'Your chats stay private'**
+  String get welcomeTitle2;
+
+  /// No description provided for @welcomeBody2.
+  ///
+  /// In en, this message translates to:
+  /// **'Messages are encrypted on your device and only you hold your keys.'**
+  String get welcomeBody2;
+
+  /// No description provided for @welcomeTitle3.
+  ///
+  /// In en, this message translates to:
+  /// **'You get a say'**
+  String get welcomeTitle3;
+
+  /// No description provided for @welcomeBody3.
+  ///
+  /// In en, this message translates to:
+  /// **'New sign-ins and changes to your account send you a clear alert.'**
+  String get welcomeBody3;
+
+  /// No description provided for @welcomeNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Next'**
+  String get welcomeNext;
+
+  /// No description provided for @welcomeStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Get started'**
+  String get welcomeStart;
+
+  /// No description provided for @welcomeSkip.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip'**
+  String get welcomeSkip;
+
+  /// No description provided for @welcomePageLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Page {current} of {total}'**
+  String welcomePageLabel(String current, String total);
+
+  /// No description provided for @setupTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Set up your account'**
+  String get setupTitle;
+
+  /// No description provided for @setupIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Two quick steps keep your account safe. You can skip and set them up later.'**
+  String get setupIntro;
+
+  /// No description provided for @setupAppLockTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'App lock'**
+  String get setupAppLockTitle;
+
+  /// No description provided for @setupAppLockBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask for a PIN or biometrics each time Sargoshi opens.'**
+  String get setupAppLockBody;
+
+  /// No description provided for @setupAppLockAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Set up app lock'**
+  String get setupAppLockAction;
+
+  /// No description provided for @setupRecoveryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Recovery key'**
+  String get setupRecoveryTitle;
+
+  /// No description provided for @setupRecoveryBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Save your 24 words so you can get back in on a new device.'**
+  String get setupRecoveryBody;
+
+  /// No description provided for @setupRecoveryAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Recovery Kit'**
+  String get setupRecoveryAction;
+
+  /// No description provided for @setupVaultTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Private Vault (optional)'**
+  String get setupVaultTitle;
+
+  /// No description provided for @setupVaultBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The encrypted Vault arrives with its own setup step later. Your chats are already encrypted now.'**
+  String get setupVaultBody;
+
+  /// No description provided for @setupContinue.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get setupContinue;
+
+  /// No description provided for @setupSkip.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip for now'**
+  String get setupSkip;
+
+  /// No description provided for @sta08Label.
+  ///
+  /// In en, this message translates to:
+  /// **'Request my data'**
+  String get sta08Label;
+
+  /// No description provided for @sta09Label.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete account'**
+  String get sta09Label;
+
+  /// No description provided for @stc13Label.
+  ///
+  /// In en, this message translates to:
+  /// **'Inactive account'**
+  String get stc13Label;
+
+  /// No description provided for @dataRequestTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Request my data'**
+  String get dataRequestTitle;
+
+  /// No description provided for @dataRequestBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Get a copy of the data Sargoshi servers keep about you. The file is encrypted with the backup key from your Recovery Kit and saved on this device.'**
+  String get dataRequestBody;
+
+  /// No description provided for @dataRequestAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Request my data'**
+  String get dataRequestAction;
+
+  /// No description provided for @dataRequestProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'Fetching your data, encrypting it and saving the archive...'**
+  String get dataRequestProgress;
+
+  /// No description provided for @dataRequestDoneTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your data archive is ready'**
+  String get dataRequestDoneTitle;
+
+  /// No description provided for @dataRequestDoneBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The encrypted archive is saved on this device. Keep your Recovery Kit words safe to read it later.'**
+  String get dataRequestDoneBody;
+
+  /// No description provided for @dataRequestSummaryDevices.
+  ///
+  /// In en, this message translates to:
+  /// **'Linked devices: {count}'**
+  String dataRequestSummaryDevices(String count);
+
+  /// No description provided for @dataRequestSummaryBackups.
+  ///
+  /// In en, this message translates to:
+  /// **'Encrypted backup files: {count}'**
+  String dataRequestSummaryBackups(String count);
+
+  /// No description provided for @dataRequestSummaryReports.
+  ///
+  /// In en, this message translates to:
+  /// **'Reports you submitted: {count}'**
+  String dataRequestSummaryReports(String count);
+
+  /// No description provided for @dataRequestArchivePath.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved at: {path}'**
+  String dataRequestArchivePath(String path);
+
+  /// No description provided for @dataRequestNoKeyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Recovery Kit needed'**
+  String get dataRequestNoKeyTitle;
+
+  /// No description provided for @dataRequestNoKeyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Create a Recovery Kit first. The data archive is encrypted with its backup key.'**
+  String get dataRequestNoKeyBody;
+
+  /// No description provided for @dataRequestOpenRecovery.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Recovery Kit'**
+  String get dataRequestOpenRecovery;
+
+  /// No description provided for @deleteAccountTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete account'**
+  String get deleteAccountTitle;
+
+  /// No description provided for @deleteAccountIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'You can export your data first. After you confirm, the account is deleted after 7 days. Sign in again before then to cancel.'**
+  String get deleteAccountIntro;
+
+  /// No description provided for @deleteAccountListTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'This will be deleted:'**
+  String get deleteAccountListTitle;
+
+  /// No description provided for @deleteAccountListItemServer.
+  ///
+  /// In en, this message translates to:
+  /// **'Your account and server-side data'**
+  String get deleteAccountListItemServer;
+
+  /// No description provided for @deleteAccountListItemBackups.
+  ///
+  /// In en, this message translates to:
+  /// **'Encrypted backups on the server'**
+  String get deleteAccountListItemBackups;
+
+  /// No description provided for @deleteAccountListItemVault.
+  ///
+  /// In en, this message translates to:
+  /// **'Vault keys'**
+  String get deleteAccountListItemVault;
+
+  /// No description provided for @deleteAccountListItemChats.
+  ///
+  /// In en, this message translates to:
+  /// **'Chats and messages on your devices'**
+  String get deleteAccountListItemChats;
+
+  /// No description provided for @deleteAccountListItemKeys.
+  ///
+  /// In en, this message translates to:
+  /// **'Message keys and device keys'**
+  String get deleteAccountListItemKeys;
+
+  /// No description provided for @deleteAccountExportFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Request my data first'**
+  String get deleteAccountExportFirst;
+
+  /// No description provided for @deleteAccountRequest.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete account'**
+  String get deleteAccountRequest;
+
+  /// No description provided for @deleteAccountConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this account?'**
+  String get deleteAccountConfirmTitle;
+
+  /// No description provided for @deleteAccountConfirmBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The account is locked now and deleted after 7 days. You can cancel any time before the deletion date.'**
+  String get deleteAccountConfirmBody;
+
+  /// No description provided for @deleteAccountConfirmAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete account'**
+  String get deleteAccountConfirmAction;
+
+  /// No description provided for @deleteAccountScheduledTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Account deletion is scheduled'**
+  String get deleteAccountScheduledTitle;
+
+  /// No description provided for @deleteAccountScheduledBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your account will be permanently deleted on {date}. Sign in before then or cancel here to keep it.'**
+  String deleteAccountScheduledBody(String date);
+
+  /// No description provided for @deleteAccountScheduledHint.
+  ///
+  /// In en, this message translates to:
+  /// **'To cancel later, sign in again and open Delete account.'**
+  String get deleteAccountScheduledHint;
+
+  /// No description provided for @deleteAccountCancelRequest.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel deletion'**
+  String get deleteAccountCancelRequest;
+
+  /// No description provided for @deleteAccountRequested.
+  ///
+  /// In en, this message translates to:
+  /// **'Deletion is scheduled. You can cancel it before the deletion date.'**
+  String get deleteAccountRequested;
+
+  /// No description provided for @deleteAccountCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Deletion cancelled. Your account stays active.'**
+  String get deleteAccountCancelled;
+
+  /// No description provided for @deleteAccountEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Create an account first to manage this.'**
+  String get deleteAccountEmptyBody;
+
+  /// No description provided for @inactiveTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Inactive account'**
+  String get inactiveTitle;
+
+  /// No description provided for @inactiveIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'If you do not sign in for the chosen time, Sargoshi sends reminders and then deletes the inactive account.'**
+  String get inactiveIntro;
+
+  /// No description provided for @inactiveChoiceLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete after'**
+  String get inactiveChoiceLabel;
+
+  /// No description provided for @inactiveMonthsOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Off'**
+  String get inactiveMonthsOff;
+
+  /// No description provided for @inactiveMonths6.
+  ///
+  /// In en, this message translates to:
+  /// **'6 months'**
+  String get inactiveMonths6;
+
+  /// No description provided for @inactiveMonths12.
+  ///
+  /// In en, this message translates to:
+  /// **'12 months'**
+  String get inactiveMonths12;
+
+  /// No description provided for @inactiveMonths24.
+  ///
+  /// In en, this message translates to:
+  /// **'24 months'**
+  String get inactiveMonths24;
+
+  /// No description provided for @inactiveNextDeletion.
+  ///
+  /// In en, this message translates to:
+  /// **'Next deletion date: {date}'**
+  String inactiveNextDeletion(String date);
+
+  /// No description provided for @inactiveOffBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Inactive account deletion is off. Your account is never deleted for inactivity.'**
+  String get inactiveOffBody;
+
+  /// No description provided for @inactiveRemindersBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Sargoshi reminds you 30, 7 and 1 days before deletion. Signing in on any device keeps the account active.'**
+  String get inactiveRemindersBody;
+
+  /// No description provided for @inactiveKeepAlive.
+  ///
+  /// In en, this message translates to:
+  /// **'I am still here'**
+  String get inactiveKeepAlive;
+
+  /// No description provided for @inactiveKeepAliveDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Your account is active again. The inactivity timer starts over.'**
+  String get inactiveKeepAliveDone;
+
+  /// No description provided for @inactiveSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Inactive account timer saved.'**
+  String get inactiveSaved;
+
+  /// No description provided for @alr01Title.
+  ///
+  /// In en, this message translates to:
+  /// **'New device signed in'**
+  String get alr01Title;
+
+  /// No description provided for @alr01Body.
+  ///
+  /// In en, this message translates to:
+  /// **'A new device signed in to your account. If this was not you, review your devices and sign it out.'**
+  String get alr01Body;
+
+  /// No description provided for @alr01ReviewDevice.
+  ///
+  /// In en, this message translates to:
+  /// **'Review my devices'**
+  String get alr01ReviewDevice;
+
+  /// No description provided for @alr01NotMe.
+  ///
+  /// In en, this message translates to:
+  /// **'This wasn\'t me'**
+  String get alr01NotMe;
+
+  /// No description provided for @alr03Title.
+  ///
+  /// In en, this message translates to:
+  /// **'Recovery contact or email changed'**
+  String get alr03Title;
+
+  /// No description provided for @alr03Body.
+  ///
+  /// In en, this message translates to:
+  /// **'Your recovery contact or email address was changed. If this was not you, secure your account now.'**
+  String get alr03Body;
+
+  /// No description provided for @alr03WasMe.
+  ///
+  /// In en, this message translates to:
+  /// **'This was me'**
+  String get alr03WasMe;
+
+  /// No description provided for @alr03NotMe.
+  ///
+  /// In en, this message translates to:
+  /// **'This wasn\'t me'**
+  String get alr03NotMe;
+
+  /// No description provided for @alr07Title.
+  ///
+  /// In en, this message translates to:
+  /// **'Registration lock or recovery key changed'**
+  String get alr07Title;
+
+  /// No description provided for @alr07Body.
+  ///
+  /// In en, this message translates to:
+  /// **'Your registration lock or recovery key was changed. If this was not you, open Security centre now.'**
+  String get alr07Body;
+
+  /// No description provided for @alr07Review.
+  ///
+  /// In en, this message translates to:
+  /// **'Review security centre'**
+  String get alr07Review;
+
+  /// No description provided for @alr07NotMe.
+  ///
+  /// In en, this message translates to:
+  /// **'This wasn\'t me'**
+  String get alr07NotMe;
+
+  /// No description provided for @alrInactiveTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Inactive account reminder'**
+  String get alrInactiveTitle;
+
+  /// No description provided for @alrInactiveBody.
+  ///
+  /// In en, this message translates to:
+  /// **'You have not signed in for a while. Sign in and confirm you are still here to keep your account active.'**
+  String get alrInactiveBody;
+
+  /// No description provided for @alrInactiveStillHere.
+  ///
+  /// In en, this message translates to:
+  /// **'I am still here'**
+  String get alrInactiveStillHere;
+
+  /// No description provided for @alr04Title.
+  ///
+  /// In en, this message translates to:
+  /// **'Three wrong PINs'**
+  String get alr04Title;
+
+  /// No description provided for @alr04Body.
+  ///
+  /// In en, this message translates to:
+  /// **'Someone entered a wrong app lock PIN three times on this device. Try again later, or reset to clear this device and sign out.'**
+  String get alr04Body;
+
+  /// No description provided for @alr04TryLater.
+  ///
+  /// In en, this message translates to:
+  /// **'Try later'**
+  String get alr04TryLater;
+
+  /// No description provided for @alr04Reset.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset'**
+  String get alr04Reset;
+
+  /// No description provided for @alr04ResetTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset this device?'**
+  String get alr04ResetTitle;
+
+  /// No description provided for @alr04ResetBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This clears the app lock and deletes the Sargoshi chats and account data on this device, then signs out. You can sign in again on another device. Offline chats on this device cannot be restored.'**
+  String get alr04ResetBody;
+
+  /// No description provided for @alr04ResetConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset and sign out'**
+  String get alr04ResetConfirm;
+
+  /// No description provided for @alr04ResetFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The reset could not finish. Try again.'**
+  String get alr04ResetFailed;
+
+  /// No description provided for @alr12Title.
+  ///
+  /// In en, this message translates to:
+  /// **'Your contact link expires soon'**
+  String get alr12Title;
+
+  /// No description provided for @alr12Body.
+  ///
+  /// In en, this message translates to:
+  /// **'Your link expires within 3 days. Make a new link so friends can still add you.'**
+  String get alr12Body;
+
+  /// No description provided for @alr12Action.
+  ///
+  /// In en, this message translates to:
+  /// **'Make a new link'**
+  String get alr12Action;
+
+  /// No description provided for @shellFinishSetupTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Finish your security setup'**
+  String get shellFinishSetupTitle;
+
+  /// No description provided for @shellFinishSetupBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on App lock so only you can open Sargoshi on this device.'**
+  String get shellFinishSetupBody;
+
+  /// No description provided for @shellFinishSetupAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Open secure setup'**
+  String get shellFinishSetupAction;
 }
 
 class _SgLocalizationsDelegate extends LocalizationsDelegate<SgLocalizations> {

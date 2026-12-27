@@ -18,11 +18,24 @@ import '../../../shared/sg_feedback.dart';
 import '../../../shared/sg_indicators.dart';
 import '../../../shared/sg_inputs.dart';
 import '../../../shared/sg_logo.dart';
+import '../../security/presentation/security_alert_sheet.dart';
 
 class SgLockScreen extends StatefulWidget {
-  const SgLockScreen({super.key, required this.controller, this.setup = false});
+  const SgLockScreen({
+    super.key,
+    required this.controller,
+    this.setup = false,
+    this.onWrongPinLimit,
+    this.onResetAfterWrongPin,
+  });
 
   final SgAppLockController controller;
+
+  /// Saves the ALR-04 log entry when the gate reaches three wrong PINs.
+  final Future<void> Function()? onWrongPinLimit;
+
+  /// Clears the local lock and local account data after the ALR-04 Reset.
+  final Future<void> Function()? onResetAfterWrongPin;
 
   /// True for the /lock setup route, false for the whole-app gate.
   final bool setup;
@@ -180,6 +193,50 @@ class _SgLockScreenState extends State<SgLockScreen> {
       }
     });
     _syncDelayTimer();
+    if (!ok && !widget.setup && widget.controller.failedAttempts == 3) {
+      await _handleWrongPinLimit();
+    }
+  }
+
+  /// ALR-04: save the local alert, show the sheet and reset only after confirm.
+  Future<void> _handleWrongPinLimit() async {
+    try {
+      await widget.onWrongPinLimit?.call();
+    } on Object {
+      // The local alert must never block the gate.
+    }
+    if (!mounted) return;
+    final reset = await showSgWrongPinSheet(context);
+    if (!reset || !mounted) return;
+    final l10n = SgLocalizations.of(context);
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        key: const Key('sg-alr04-reset-dialog'),
+        title: SgBidiText(l10n.alr04ResetTitle),
+        content: SgBidiText(l10n.alr04ResetBody),
+        actions: <Widget>[
+          TextButton(
+            key: const Key('sg-alr04-reset-cancel'),
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: Text(l10n.commonClose),
+          ),
+          TextButton(
+            key: const Key('sg-alr04-reset-confirm'),
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            child: Text(l10n.alr04ResetConfirm),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) return;
+    try {
+      await widget.onResetAfterWrongPin?.call();
+    } on Object {
+      if (mounted) {
+        setState(() => _gateMessage = l10n.alr04ResetFailed);
+      }
+    }
   }
 
   Future<void> _save(SgLocalizations l10n) async {

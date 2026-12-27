@@ -185,3 +185,17 @@ fn username_cooldown_is_thirty_days_and_error_maps_to_retry_after() {
         Some("42")
     );
 }
+
+// SG:ACC-18 — inactivity reminders escalate 30, 7, then 1 day and never repeat.
+#[test]
+fn inactivity_reminder_stage_escalates_once_per_threshold() {
+    use sg_gateway::next_inactivity_stage;
+    assert_eq!(next_inactivity_stage(0, 60), None);
+    assert_eq!(next_inactivity_stage(0, 30), Some(30));
+    assert_eq!(next_inactivity_stage(30, 29), None);
+    assert_eq!(next_inactivity_stage(30, 7), Some(7));
+    assert_eq!(next_inactivity_stage(7, 1), Some(1));
+    assert_eq!(next_inactivity_stage(1, 1), None);
+    assert_eq!(next_inactivity_stage(0, 0), None);
+    assert_eq!(next_inactivity_stage(30, 0), None);
+}

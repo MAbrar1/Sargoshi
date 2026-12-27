@@ -9,6 +9,7 @@ use axum::middleware;
 use axum::routing::{delete, get, patch, post, put};
 use sg_store::{BlobStore, MinioBlobStore, PgStore, RedisQueues, StoreConfig, StoreError};
 
+pub mod account_lifecycle;
 pub mod accounts;
 pub mod devices;
 pub mod error;
@@ -27,6 +28,10 @@ pub mod scheduled;
 pub mod security;
 pub mod updates;
 
+pub use account_lifecycle::{
+    InactivityReport, next_inactivity_stage, run_due_account_deletions, run_inactivity_sweep,
+    spawn_account_lifecycle_job,
+};
 pub use error::ApiError;
 pub use hardening::{HardeningConfig, TokenBucketConfig};
 pub use health::{HealthResponse, HealthServices, health};
@@ -244,6 +249,33 @@ pub fn build_router(state: GatewayState) -> Router {
         )
         .layer(DefaultBodyLimit::max(hardening.account_body_limit()));
     let small_routes = Router::new()
+        .route(
+            "/v1/accounts/deletion",
+            post(account_lifecycle::request_account_deletion)
+                .delete(account_lifecycle::cancel_account_deletion)
+                .get(account_lifecycle::get_account_deletion),
+        )
+        .route(
+            "/v1/accounts/export",
+            get(account_lifecycle::export_account),
+        )
+        .route(
+            "/v1/accounts/inactive",
+            get(account_lifecycle::get_inactive_settings)
+                .put(account_lifecycle::set_inactive_settings),
+        )
+        .route(
+            "/v1/accounts/inactive/keep-alive",
+            post(account_lifecycle::inactive_keep_alive),
+        )
+        .route(
+            "/v1/accounts/alerts",
+            get(account_lifecycle::list_account_alerts),
+        )
+        .route(
+            "/v1/accounts/alerts/{id}/ack",
+            post(account_lifecycle::ack_account_alert),
+        )
         .route(
             "/v1/accounts/lookup-handle",
             post(accounts::rotate_lookup_handle),

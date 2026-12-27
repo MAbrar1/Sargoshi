@@ -181,8 +181,8 @@ class _ShellIdentitySection extends ConsumerWidget {
     ref.invalidate(sgStatusProvider);
   }
 
-  Future<void> _openSignup(BuildContext context, WidgetRef ref) async {
-    await Navigator.of(context).pushNamed('/signup');
+  Future<void> _openWelcome(BuildContext context, WidgetRef ref) async {
+    await Navigator.of(context).pushNamed('/welcome');
     _refresh(ref);
   }
 
@@ -279,7 +279,7 @@ class _ShellIdentitySection extends ConsumerWidget {
                   key: const Key('sg-shell-create-account'),
                   label: l10n.homeCreateAccount,
                   icon: 'user-circle',
-                  onPressed: () => _openSignup(context, ref),
+                  onPressed: () => _openWelcome(context, ref),
                 ),
               ],
             ),
@@ -291,6 +291,11 @@ class _ShellIdentitySection extends ConsumerWidget {
           onOpenUsername: () => _openRoute(context, ref, '/you/username'),
           onOpenCard: () => _openRoute(context, ref, '/you/card'),
           onOpenStatus: () => _openStatus(context, ref),
+          onOpenDataRequest: () =>
+              _openRoute(context, ref, '/you/data-request'),
+          onDeleteAccount: () => _openRoute(context, ref, '/you/delete'),
+          onOpenInactive: () =>
+              _openRoute(context, ref, '/security/inactive'),
         );
       },
     );
@@ -304,6 +309,9 @@ class _ShellAccountCard extends ConsumerWidget {
     required this.onOpenUsername,
     required this.onOpenCard,
     required this.onOpenStatus,
+    required this.onOpenDataRequest,
+    required this.onDeleteAccount,
+    required this.onOpenInactive,
   });
 
   final SgLocalIdentity account;
@@ -311,6 +319,9 @@ class _ShellAccountCard extends ConsumerWidget {
   final VoidCallback onOpenUsername;
   final VoidCallback onOpenCard;
   final VoidCallback onOpenStatus;
+  final VoidCallback onOpenDataRequest;
+  final VoidCallback onDeleteAccount;
+  final VoidCallback onOpenInactive;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -424,10 +435,77 @@ class _ShellAccountCard extends ConsumerWidget {
                 icon: 'qr-code',
                 onPressed: onOpenCard,
               ),
+              SgTonalButton(
+                key: const Key('sg-shell-data-request-entry'),
+                label: l10n.sta08Label,
+                icon: 'download-simple',
+                onPressed: onOpenDataRequest,
+              ),
+              SgTonalButton(
+                key: const Key('sg-shell-delete-account-entry'),
+                label: l10n.sta09Label,
+                icon: 'trash',
+                onPressed: onDeleteAccount,
+              ),
+              SgTonalButton(
+                key: const Key('sg-shell-inactive-entry'),
+                label: l10n.stc13Label,
+                icon: 'clock-counter-clockwise',
+                onPressed: onOpenInactive,
+              ),
             ],
+          ),
+          SizedBox(height: SgTokens.space[3]),
+          _SecureSetupReminder(
+            onOpenSetup: () => Navigator.of(context).pushNamed('/setup'),
           ),
         ],
       ),
+    );
+  }
+}
+
+/// Shows a secure setup reminder while the account has no app lock. SG:SCR-006
+class _SecureSetupReminder extends ConsumerStatefulWidget {
+  const _SecureSetupReminder({required this.onOpenSetup});
+
+  final VoidCallback onOpenSetup;
+
+  @override
+  ConsumerState<_SecureSetupReminder> createState() =>
+      _SecureSetupReminderState();
+}
+
+class _SecureSetupReminderState extends ConsumerState<_SecureSetupReminder> {
+  String? _mode;
+
+  @override
+  void initState() {
+    super.initState();
+    () async {
+      try {
+        final mode = await ref
+            .read(sgPlatformBridgeProvider)
+            .readSetting(SgSettingKeys.appLockMode);
+        if (mounted) setState(() => _mode = mode ?? 'off');
+      } on Object {
+        // Hide the reminder when settings cannot be read.
+      }
+    }();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (_mode != 'off') return const SizedBox.shrink();
+    final l10n = SgLocalizations.of(context);
+    return SgAlertCard(
+      key: const Key('sg-shell-setup-reminder'),
+      level: SgAlertLevel.notice,
+      title: l10n.shellFinishSetupTitle,
+      message: l10n.shellFinishSetupBody,
+      actionLabel: l10n.shellFinishSetupAction,
+      onAction: widget.onOpenSetup,
+      tall: true,
     );
   }
 }

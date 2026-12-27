@@ -281,6 +281,19 @@ class _SgContactLinksScreenState extends ConsumerState<SgContactLinksScreen> {
           ),
           SizedBox(height: SgTokens.space[3]),
         ],
+        if (link != null &&
+            sgLinkExpiresSoon(link, DateTime.now().millisecondsSinceEpoch)) ...<Widget>[
+          SgAlertCard(
+            key: const Key('sg-alr12-banner'),
+            level: SgAlertLevel.warning,
+            title: l10n.alr12Title,
+            message: l10n.alr12Body,
+            actionLabel: _busy ? null : l10n.alr12Action,
+            onAction: _busy ? null : () => unawaited(_rotate()),
+            tall: true,
+          ),
+          SizedBox(height: SgTokens.space[3]),
+        ],
         SgAlertCard(
           key: const Key('sg-contact-links-status'),
           level: SgAlertLevel.info,
