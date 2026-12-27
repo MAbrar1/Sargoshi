@@ -5599,6 +5599,18 @@ class $ContactsTable extends Contacts with TableInfo<$ContactsTable, Contact> {
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _notesUpdatedAtMsMeta = const VerificationMeta(
+    'notesUpdatedAtMs',
+  );
+  @override
+  late final GeneratedColumn<int> notesUpdatedAtMs = GeneratedColumn<int>(
+    'notes_updated_at_ms',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
   @override
   List<GeneratedColumn> get $columns => [
     username,
@@ -5607,6 +5619,7 @@ class $ContactsTable extends Contacts with TableInfo<$ContactsTable, Contact> {
     addedAtMs,
     nickname,
     privateNote,
+    notesUpdatedAtMs,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -5670,6 +5683,15 @@ class $ContactsTable extends Contacts with TableInfo<$ContactsTable, Contact> {
         ),
       );
     }
+    if (data.containsKey('notes_updated_at_ms')) {
+      context.handle(
+        _notesUpdatedAtMsMeta,
+        notesUpdatedAtMs.isAcceptableOrUnknown(
+          data['notes_updated_at_ms']!,
+          _notesUpdatedAtMsMeta,
+        ),
+      );
+    }
     return context;
   }
 
@@ -5703,6 +5725,10 @@ class $ContactsTable extends Contacts with TableInfo<$ContactsTable, Contact> {
         DriftSqlType.string,
         data['${effectivePrefix}private_note'],
       ),
+      notesUpdatedAtMs: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}notes_updated_at_ms'],
+      )!,
     );
   }
 
@@ -5719,6 +5745,7 @@ class Contact extends DataClass implements Insertable<Contact> {
   final int addedAtMs;
   final String? nickname;
   final String? privateNote;
+  final int notesUpdatedAtMs;
   const Contact({
     required this.username,
     required this.displayName,
@@ -5726,6 +5753,7 @@ class Contact extends DataClass implements Insertable<Contact> {
     required this.addedAtMs,
     this.nickname,
     this.privateNote,
+    required this.notesUpdatedAtMs,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -5740,6 +5768,7 @@ class Contact extends DataClass implements Insertable<Contact> {
     if (!nullToAbsent || privateNote != null) {
       map['private_note'] = Variable<String>(privateNote);
     }
+    map['notes_updated_at_ms'] = Variable<int>(notesUpdatedAtMs);
     return map;
   }
 
@@ -5755,6 +5784,7 @@ class Contact extends DataClass implements Insertable<Contact> {
       privateNote: privateNote == null && nullToAbsent
           ? const Value.absent()
           : Value(privateNote),
+      notesUpdatedAtMs: Value(notesUpdatedAtMs),
     );
   }
 
@@ -5770,6 +5800,7 @@ class Contact extends DataClass implements Insertable<Contact> {
       addedAtMs: serializer.fromJson<int>(json['addedAtMs']),
       nickname: serializer.fromJson<String?>(json['nickname']),
       privateNote: serializer.fromJson<String?>(json['privateNote']),
+      notesUpdatedAtMs: serializer.fromJson<int>(json['notesUpdatedAtMs']),
     );
   }
   @override
@@ -5782,6 +5813,7 @@ class Contact extends DataClass implements Insertable<Contact> {
       'addedAtMs': serializer.toJson<int>(addedAtMs),
       'nickname': serializer.toJson<String?>(nickname),
       'privateNote': serializer.toJson<String?>(privateNote),
+      'notesUpdatedAtMs': serializer.toJson<int>(notesUpdatedAtMs),
     };
   }
 
@@ -5792,6 +5824,7 @@ class Contact extends DataClass implements Insertable<Contact> {
     int? addedAtMs,
     Value<String?> nickname = const Value.absent(),
     Value<String?> privateNote = const Value.absent(),
+    int? notesUpdatedAtMs,
   }) => Contact(
     username: username ?? this.username,
     displayName: displayName ?? this.displayName,
@@ -5799,6 +5832,7 @@ class Contact extends DataClass implements Insertable<Contact> {
     addedAtMs: addedAtMs ?? this.addedAtMs,
     nickname: nickname.present ? nickname.value : this.nickname,
     privateNote: privateNote.present ? privateNote.value : this.privateNote,
+    notesUpdatedAtMs: notesUpdatedAtMs ?? this.notesUpdatedAtMs,
   );
   Contact copyWithCompanion(ContactsCompanion data) {
     return Contact(
@@ -5812,6 +5846,9 @@ class Contact extends DataClass implements Insertable<Contact> {
       privateNote: data.privateNote.present
           ? data.privateNote.value
           : this.privateNote,
+      notesUpdatedAtMs: data.notesUpdatedAtMs.present
+          ? data.notesUpdatedAtMs.value
+          : this.notesUpdatedAtMs,
     );
   }
 
@@ -5823,7 +5860,8 @@ class Contact extends DataClass implements Insertable<Contact> {
           ..write('source: $source, ')
           ..write('addedAtMs: $addedAtMs, ')
           ..write('nickname: $nickname, ')
-          ..write('privateNote: $privateNote')
+          ..write('privateNote: $privateNote, ')
+          ..write('notesUpdatedAtMs: $notesUpdatedAtMs')
           ..write(')'))
         .toString();
   }
@@ -5836,6 +5874,7 @@ class Contact extends DataClass implements Insertable<Contact> {
     addedAtMs,
     nickname,
     privateNote,
+    notesUpdatedAtMs,
   );
   @override
   bool operator ==(Object other) =>
@@ -5846,7 +5885,8 @@ class Contact extends DataClass implements Insertable<Contact> {
           other.source == this.source &&
           other.addedAtMs == this.addedAtMs &&
           other.nickname == this.nickname &&
-          other.privateNote == this.privateNote);
+          other.privateNote == this.privateNote &&
+          other.notesUpdatedAtMs == this.notesUpdatedAtMs);
 }
 
 class ContactsCompanion extends UpdateCompanion<Contact> {
@@ -5856,6 +5896,7 @@ class ContactsCompanion extends UpdateCompanion<Contact> {
   final Value<int> addedAtMs;
   final Value<String?> nickname;
   final Value<String?> privateNote;
+  final Value<int> notesUpdatedAtMs;
   final Value<int> rowid;
   const ContactsCompanion({
     this.username = const Value.absent(),
@@ -5864,6 +5905,7 @@ class ContactsCompanion extends UpdateCompanion<Contact> {
     this.addedAtMs = const Value.absent(),
     this.nickname = const Value.absent(),
     this.privateNote = const Value.absent(),
+    this.notesUpdatedAtMs = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   ContactsCompanion.insert({
@@ -5873,6 +5915,7 @@ class ContactsCompanion extends UpdateCompanion<Contact> {
     required int addedAtMs,
     this.nickname = const Value.absent(),
     this.privateNote = const Value.absent(),
+    this.notesUpdatedAtMs = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : username = Value(username),
        displayName = Value(displayName),
@@ -5885,6 +5928,7 @@ class ContactsCompanion extends UpdateCompanion<Contact> {
     Expression<int>? addedAtMs,
     Expression<String>? nickname,
     Expression<String>? privateNote,
+    Expression<int>? notesUpdatedAtMs,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -5894,6 +5938,7 @@ class ContactsCompanion extends UpdateCompanion<Contact> {
       if (addedAtMs != null) 'added_at_ms': addedAtMs,
       if (nickname != null) 'nickname': nickname,
       if (privateNote != null) 'private_note': privateNote,
+      if (notesUpdatedAtMs != null) 'notes_updated_at_ms': notesUpdatedAtMs,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -5905,6 +5950,7 @@ class ContactsCompanion extends UpdateCompanion<Contact> {
     Value<int>? addedAtMs,
     Value<String?>? nickname,
     Value<String?>? privateNote,
+    Value<int>? notesUpdatedAtMs,
     Value<int>? rowid,
   }) {
     return ContactsCompanion(
@@ -5914,6 +5960,7 @@ class ContactsCompanion extends UpdateCompanion<Contact> {
       addedAtMs: addedAtMs ?? this.addedAtMs,
       nickname: nickname ?? this.nickname,
       privateNote: privateNote ?? this.privateNote,
+      notesUpdatedAtMs: notesUpdatedAtMs ?? this.notesUpdatedAtMs,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -5939,6 +5986,9 @@ class ContactsCompanion extends UpdateCompanion<Contact> {
     if (privateNote.present) {
       map['private_note'] = Variable<String>(privateNote.value);
     }
+    if (notesUpdatedAtMs.present) {
+      map['notes_updated_at_ms'] = Variable<int>(notesUpdatedAtMs.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -5954,6 +6004,7 @@ class ContactsCompanion extends UpdateCompanion<Contact> {
           ..write('addedAtMs: $addedAtMs, ')
           ..write('nickname: $nickname, ')
           ..write('privateNote: $privateNote, ')
+          ..write('notesUpdatedAtMs: $notesUpdatedAtMs, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -9307,6 +9358,7 @@ typedef $$ContactsTableCreateCompanionBuilder = ContactsCompanion Function({
   required int addedAtMs,
   Value<String?> nickname,
   Value<String?> privateNote,
+  Value<int> notesUpdatedAtMs,
   Value<int> rowid,
 });
 typedef $$ContactsTableUpdateCompanionBuilder = ContactsCompanion Function({
@@ -9316,6 +9368,7 @@ typedef $$ContactsTableUpdateCompanionBuilder = ContactsCompanion Function({
   Value<int> addedAtMs,
   Value<String?> nickname,
   Value<String?> privateNote,
+  Value<int> notesUpdatedAtMs,
   Value<int> rowid,
 });
 
@@ -9355,6 +9408,11 @@ class $$ContactsTableFilterComposer
 
   ColumnFilters<String> get privateNote => $composableBuilder(
     column: $table.privateNote,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get notesUpdatedAtMs => $composableBuilder(
+    column: $table.notesUpdatedAtMs,
     builder: (column) => ColumnFilters(column),
   );
 }
@@ -9397,6 +9455,11 @@ class $$ContactsTableOrderingComposer
     column: $table.privateNote,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<int> get notesUpdatedAtMs => $composableBuilder(
+    column: $table.notesUpdatedAtMs,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$ContactsTableAnnotationComposer
@@ -9427,6 +9490,11 @@ class $$ContactsTableAnnotationComposer
 
   GeneratedColumn<String> get privateNote => $composableBuilder(
     column: $table.privateNote,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get notesUpdatedAtMs => $composableBuilder(
+    column: $table.notesUpdatedAtMs,
     builder: (column) => column,
   );
 }
@@ -9465,6 +9533,7 @@ class $$ContactsTableTableManager
                 Value<int> addedAtMs = const Value.absent(),
                 Value<String?> nickname = const Value.absent(),
                 Value<String?> privateNote = const Value.absent(),
+                Value<int> notesUpdatedAtMs = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => ContactsCompanion(
                 username: username,
@@ -9473,6 +9542,7 @@ class $$ContactsTableTableManager
                 addedAtMs: addedAtMs,
                 nickname: nickname,
                 privateNote: privateNote,
+                notesUpdatedAtMs: notesUpdatedAtMs,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -9483,6 +9553,7 @@ class $$ContactsTableTableManager
                 required int addedAtMs,
                 Value<String?> nickname = const Value.absent(),
                 Value<String?> privateNote = const Value.absent(),
+                Value<int> notesUpdatedAtMs = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => ContactsCompanion.insert(
                 username: username,
@@ -9491,6 +9562,7 @@ class $$ContactsTableTableManager
                 addedAtMs: addedAtMs,
                 nickname: nickname,
                 privateNote: privateNote,
+                notesUpdatedAtMs: notesUpdatedAtMs,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0

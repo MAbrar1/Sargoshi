@@ -53,6 +53,7 @@ class SgContact {
     required this.addedAtMs,
     this.nickname,
     this.privateNote,
+    this.notesUpdatedAtMs = 0,
   });
 
   final String username;
@@ -61,6 +62,7 @@ class SgContact {
   final int addedAtMs;
   final String? nickname;
   final String? privateNote;
+  final int notesUpdatedAtMs;
 
   /// List label: the private nickname when set, else the public name.
   /// SG:ACC-11
@@ -527,6 +529,7 @@ abstract interface class SgContactsStore {
     required String username,
     required String? nickname,
     required String? privateNote,
+    required int updatedAtMs,
   });
 
   Future<void> remove(String username);
@@ -550,6 +553,7 @@ class RuntimeSgContactsStore implements SgContactsStore {
           addedAtMs: row.addedAtMs,
           nickname: row.nickname,
           privateNote: row.privateNote,
+          notesUpdatedAtMs: row.notesUpdatedAtMs,
         ),
     ];
   }
@@ -570,12 +574,14 @@ class RuntimeSgContactsStore implements SgContactsStore {
     required String username,
     required String? nickname,
     required String? privateNote,
+    required int updatedAtMs,
   }) async {
     final db = await runtime.database();
     await db.updateContactNotes(
       username: username,
       nickname: nickname,
       privateNote: privateNote,
+      updatedAtMs: updatedAtMs,
     );
   }
 
@@ -627,6 +633,7 @@ class SgContactsService {
     username: username,
     nickname: nickname,
     privateNote: privateNote,
+    updatedAtMs: _clockMs(),
   );
 
   Future<void> removeContact(String username) => store.remove(username);

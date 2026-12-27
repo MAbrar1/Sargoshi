@@ -192,6 +192,9 @@ class Contacts extends Table {
   TextColumn get nickname => text().nullable()();
   TextColumn get privateNote => text().nullable()();
 
+  // SG:ACC-11 — last edit time lets encrypted sync keep the newer note.
+  IntColumn get notesUpdatedAtMs => integer().withDefault(const Constant(0))();
+
   @override
   Set<Column<Object>> get primaryKey => {username};
 }

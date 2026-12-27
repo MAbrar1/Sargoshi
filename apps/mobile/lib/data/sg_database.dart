@@ -1,4 +1,4 @@
-// @summary Encrypted Drift database for local chats, messages, atomic outbox entries, security alerts, check state, composer journal, local account, age profile, profile, status and stable recovery phrase (schema v6).
+// @summary Encrypted Drift database for local chats, messages, atomic outbox entries, security alerts, check state, composer journal, local account, age profile, profile, status, stable recovery phrase and contacts (schema v9).
 // SG:ENG-27 — SQLCipher key setup, WAL, forward-only migrations and integrity queries live in this database layer.
 // SG:PRF-05 — outgoing messages and outbox rows are written in one transaction; acknowledgements remove both atomically.
 // SG:PRF-06 — composer draft rows persist unsent text, reply target and attachment ids in the encrypted store.
@@ -114,6 +114,11 @@ class SgDatabase extends _$SgDatabase {
       }
       if (from < 8) {
         for (final statement in sgMigrationV7ToV8Statements) {
+          await customStatement(statement);
+        }
+      }
+      if (from < 9) {
+        for (final statement in sgMigrationV8ToV9Statements) {
           await customStatement(statement);
         }
       }
@@ -722,6 +727,7 @@ class SgDatabase extends _$SgDatabase {
     required String username,
     required String? nickname,
     required String? privateNote,
+    required int updatedAtMs,
   }) async {
     final cleanNickname = nickname == null || nickname.trim().isEmpty
         ? null
@@ -735,6 +741,7 @@ class SgDatabase extends _$SgDatabase {
       ContactsCompanion(
         nickname: Value(cleanNickname),
         privateNote: Value(cleanNote),
+        notesUpdatedAtMs: Value(updatedAtMs),
       ),
     );
   }
@@ -756,6 +763,9 @@ class SgDatabase extends _$SgDatabase {
       await delete(recoveryKeys).go();
       await delete(localAccounts).go();
     });
+    // Rewrite the encrypted file so deleted pages do not stay on disk.
+    await customStatement('PRAGMA wal_checkpoint(TRUNCATE)');
+    await customStatement('VACUUM');
   }
 
   /// Removes one saved contact. SG:ACC-02

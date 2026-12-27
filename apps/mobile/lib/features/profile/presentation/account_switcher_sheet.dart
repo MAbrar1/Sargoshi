@@ -10,7 +10,6 @@ import '../../../core/theme/generated/sargoshi_tokens.g.dart';
 import '../../../core/theme/sg_theme.dart';
 import '../../../data/sg_identity_store.dart';
 import '../../../l10n/generated/app_localizations.dart';
-import '../../../platform/sg_notification_channels.dart';
 import '../../../shared/sg_bidi_text.dart';
 import '../../../shared/sg_buttons.dart';
 import '../../../shared/sg_icon.dart';
@@ -31,12 +30,6 @@ Future<void> showSgAccountSwitcher(BuildContext context, WidgetRef ref) async {
         final store = ref.read(sgAccountsStoreProvider);
         if (store == null) return;
         await store.switchAccount(account.accountId);
-        await ref
-            .read(sgNotificationChannelsProvider)
-            .ensureAccountChannel(
-              channelId: sgAccountNotificationChannelId(account.accountId),
-              accountName: account.displayName,
-            );
       },
       onAdd: () {
         Navigator.of(sheetContext).pop();

@@ -109,6 +109,9 @@ class SgContactNotesSync {
         if (existing == null) continue;
         final nickname = item['nickname'];
         final note = item['note'];
+        final remoteAt = item['updated_at_ms'] is int
+            ? item['updated_at_ms']! as int
+            : 0;
         final cleanNickname = nickname is String && nickname.trim().isNotEmpty
             ? nickname.trim()
             : null;
@@ -119,10 +122,13 @@ class SgContactNotesSync {
             existing.privateNote == cleanNote) {
           continue;
         }
+        // Newer edit wins so an older remote copy never overwrites local work.
+        if (remoteAt < existing.notesUpdatedAtMs) continue;
         await store.updateNotes(
           username: username,
           nickname: cleanNickname,
           privateNote: cleanNote,
+          updatedAtMs: remoteAt,
         );
         merged++;
       }
@@ -139,6 +145,7 @@ class SgContactNotesSync {
                 'username': contact.username,
                 'nickname': contact.nickname?.trim(),
                 'note': contact.privateNote?.trim(),
+                'updated_at_ms': contact.notesUpdatedAtMs,
               },
         ],
       }),

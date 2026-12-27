@@ -232,6 +232,7 @@ void main() {
       username: 'sara_k',
       nickname: 'Bestie',
       privateNote: 'Likes tea',
+      updatedAtMs: 10,
     );
 
     final phoneSync = SgContactNotesSync(
@@ -257,7 +258,42 @@ void main() {
     final merged = tablet.contacts.single;
     expect(merged.nickname, 'Bestie');
     expect(merged.privateNote, 'Likes tea');
+    expect(merged.notesUpdatedAtMs, 10);
     expect(sealCalls, <String>['test phrase', 'test phrase']);
+
+    // A newer edit on the tablet wins; an older phone row never clobbers it.
+    await tablet.updateNotes(
+      username: 'sara_k',
+      nickname: 'Tea friend',
+      privateNote: 'Likes green tea',
+      updatedAtMs: 20,
+    );
+    expect(await tabletSync.sync(accessToken: 'at', phrase: 'test phrase'), 0);
+    expect(await phoneSync.sync(accessToken: 'at', phrase: 'test phrase'), 1);
+    expect(phone.contacts.single.nickname, 'Tea friend');
+    expect(phone.contacts.single.notesUpdatedAtMs, 20);
+  });
+
+  test('ACC-16 interrupted wipe finishes local erase and keeps the notice', () async {
+    final accounts = _FakeAccountsStore();
+    final keys = _FakeWipeKeys();
+    final bridge = RecordingPlatformBridge(
+      settings: <String, String?>{
+        SgSettingKeys.wipePending: 'pending',
+      },
+    );
+    final applier = RuntimeSgRemoteWipeApplier(
+      deviceLinkService: FakeDeviceLinkService(),
+      accountsStore: accounts,
+      bridge: bridge,
+      wipeKeys: keys,
+    );
+    expect(await applier.finishInterruptedWipe(), isTrue);
+    expect(accounts.cleared, isTrue);
+    expect(keys.cleared, isTrue);
+    expect(bridge.settings[SgSettingKeys.wipedNotice], 'pending');
+    expect(bridge.settings[SgSettingKeys.wipePending], 'none');
+    expect(await applier.finishInterruptedWipe(), isFalse);
   });
 
   test('ACC-08 ACC-11 ACC-16 encrypted database stores accounts, notes and wipe', () async {
@@ -323,10 +359,12 @@ void main() {
       username: 'sara_k',
       nickname: 'Bestie',
       privateNote: 'Likes tea',
+      updatedAtMs: 5,
     );
     var contacts = await db.listContacts();
     expect(contacts.single.nickname, 'Bestie');
     expect(contacts.single.privateNote, 'Likes tea');
+    expect(contacts.single.notesUpdatedAtMs, 5);
     // Re-adding keeps local notes.
     await db.upsertContact(
       username: 'sara_k',

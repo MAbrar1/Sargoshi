@@ -233,6 +233,10 @@ class _SargoshiAppState extends ConsumerState<SargoshiApp>
   Future<void> _bootstrapWipedNotice() async {
     if (_wipedNoticeShown || _appLock.locked || !mounted) return;
     try {
+      final applier = ref.read(sgRemoteWipeApplierProvider);
+      if (applier != null && await applier.finishInterruptedWipe()) {
+        if (!mounted) return;
+      }
       final bridge = ref.read(sgPlatformBridgeProvider);
       final state = await bridge.readSetting(SgSettingKeys.wipedNotice);
       if (state != 'pending' || !mounted || _appLock.locked) return;

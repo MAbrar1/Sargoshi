@@ -106,7 +106,7 @@ class MainActivity : FlutterActivity() {
         "app_lock_mode", "lock_after", "app_lock_credential", "app_lock_failed_attempts",
         "app_lock_next_attempt_ms", "reg_lock_enabled", "reg_lock_last_confirmed_ms",
         "recovery_kit_saved_at_ms", "recovery_quiz_passed_at_ms", "recovery_signin_allowed",
-        "pending_invite", "wiped_notice", "remote_wipe_on_signout",
+        "pending_invite", "wiped_notice", "remote_wipe_on_signout", "wipe_pending",
     )
     private val allowedLiteModes = setOf("auto", "on", "off")
     private val allowedTiers = setOf("", "t1", "t2", "t3")
@@ -670,6 +670,7 @@ class MainActivity : FlutterActivity() {
         "pending_invite" -> pendingInvitePattern.matches(value)
         "wiped_notice" -> value == "pending" || value == "none"
         "remote_wipe_on_signout" -> value == "ask" || value == "always" || value == "never"
+        "wipe_pending" -> value == "pending" || value == "none"
         else -> false
     }
 
@@ -689,7 +690,21 @@ class MainActivity : FlutterActivity() {
         }
         editor.putString("app_lock_mode", "off")
         editor.putString("lock_after", "1m")
-        if (editor.commit()) result.success(null) else result.error("write_failed", "Could not clear local keys", null)
+        val prefsCleared = editor.commit()
+        var databaseKeyCleared = true
+        try {
+            val keyStore = KeyStore.getInstance("AndroidKeyStore").apply { load(null) }
+            if (keyStore.containsAlias(keyAlias)) keyStore.deleteEntry(keyAlias)
+            val dbPrefs = getSharedPreferences(keyPrefsName, Context.MODE_PRIVATE)
+            databaseKeyCleared = dbPrefs.edit().clear().commit()
+        } catch (_: Exception) {
+            databaseKeyCleared = false
+        }
+        if (prefsCleared && databaseKeyCleared) {
+            result.success(null)
+        } else {
+            result.error("write_failed", "Could not clear local keys", null)
+        }
     }
 
     private fun ensureAccountChannel(
@@ -731,8 +746,11 @@ class MainActivity : FlutterActivity() {
             return
         }
         val finished = AtomicBoolean(false)
+        val handler = Handler(Looper.getMainLooper())
+        var timeout: Runnable? = null
         fun finish(referrer: String?, markChecked: Boolean) {
             if (!finished.compareAndSet(false, true)) return
+            timeout?.let { handler.removeCallbacks(it) }
             runOnUiThread {
                 try {
                     client.endConnection()
@@ -746,7 +764,8 @@ class MainActivity : FlutterActivity() {
                 pending?.success(referrer)
             }
         }
-        Handler(Looper.getMainLooper()).postDelayed({ finish(null, false) }, 8000L)
+        timeout = Runnable { finish(null, false) }
+        handler.postDelayed(timeout, 8000L)
         try {
             client.startConnection(object : InstallReferrerStateListener {
                 override fun onInstallReferrerSetupFinished(responseCode: Int) {

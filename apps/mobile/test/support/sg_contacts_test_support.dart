@@ -143,6 +143,7 @@ class FakeContactsStore implements SgContactsStore {
     required String username,
     required String? nickname,
     required String? privateNote,
+    required int updatedAtMs,
   }) async {
     final cleanNickname = nickname == null || nickname.trim().isEmpty
         ? null
@@ -160,6 +161,7 @@ class FakeContactsStore implements SgContactsStore {
             addedAtMs: contact.addedAtMs,
             nickname: cleanNickname,
             privateNote: cleanNote,
+            notesUpdatedAtMs: updatedAtMs,
           )
         else
           contact,
