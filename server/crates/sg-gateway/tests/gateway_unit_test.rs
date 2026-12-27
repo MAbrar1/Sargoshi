@@ -186,16 +186,17 @@ fn username_cooldown_is_thirty_days_and_error_maps_to_retry_after() {
     );
 }
 
-// SG:ACC-18 — inactivity reminders escalate 30, 7, then 1 day and never repeat.
+/// Inactivity reminder stages escalate gently at 30, 7 and 1 day.
+/// SG:ACC-18
 #[test]
-fn inactivity_reminder_stage_escalates_once_per_threshold() {
-    use sg_gateway::next_inactivity_stage;
-    assert_eq!(next_inactivity_stage(0, 60), None);
-    assert_eq!(next_inactivity_stage(0, 30), Some(30));
-    assert_eq!(next_inactivity_stage(30, 29), None);
-    assert_eq!(next_inactivity_stage(30, 7), Some(7));
-    assert_eq!(next_inactivity_stage(7, 1), Some(1));
-    assert_eq!(next_inactivity_stage(1, 1), None);
-    assert_eq!(next_inactivity_stage(0, 0), None);
-    assert_eq!(next_inactivity_stage(30, 0), None);
+fn inactivity_reminder_stages_match_30_7_1_day_schedule() {
+    assert_eq!(sg_gateway::reminder_stage(None), 0);
+    assert_eq!(sg_gateway::reminder_stage(Some(31)), 0);
+    assert_eq!(sg_gateway::reminder_stage(Some(30)), 1);
+    assert_eq!(sg_gateway::reminder_stage(Some(8)), 1);
+    assert_eq!(sg_gateway::reminder_stage(Some(7)), 2);
+    assert_eq!(sg_gateway::reminder_stage(Some(2)), 2);
+    assert_eq!(sg_gateway::reminder_stage(Some(1)), 3);
+    assert_eq!(sg_gateway::reminder_stage(Some(0)), 3);
+    assert_eq!(sg_gateway::ACCOUNT_DELETE_UNDO_DAYS, 7);
 }

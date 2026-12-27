@@ -4,6 +4,7 @@
 // SG:STA-04 — contact link reset revokes the old link.
 // SG:ACC-02 — saved contacts list with remove.
 // SG:SCR-016 — contact link and QR manager screen.
+// SG:ALR-12 — banner warns when the invite link expires within 24 hours with Make a new link.
 import 'dart:async';
 import 'dart:math';
 
@@ -281,19 +282,6 @@ class _SgContactLinksScreenState extends ConsumerState<SgContactLinksScreen> {
           ),
           SizedBox(height: SgTokens.space[3]),
         ],
-        if (link != null &&
-            sgLinkExpiresSoon(link, DateTime.now().millisecondsSinceEpoch)) ...<Widget>[
-          SgAlertCard(
-            key: const Key('sg-alr12-banner'),
-            level: SgAlertLevel.warning,
-            title: l10n.alr12Title,
-            message: l10n.alr12Body,
-            actionLabel: _busy ? null : l10n.alr12Action,
-            onAction: _busy ? null : () => unawaited(_rotate()),
-            tall: true,
-          ),
-          SizedBox(height: SgTokens.space[3]),
-        ],
         SgAlertCard(
           key: const Key('sg-contact-links-status'),
           level: SgAlertLevel.info,
@@ -302,6 +290,25 @@ class _SgContactLinksScreenState extends ConsumerState<SgContactLinksScreen> {
               ? l10n.contactsLinksActive
               : l10n.contactsLinksInactive,
         ),
+        if (active &&
+            link?.expiresAtMs != null &&
+            link!.expiresAtMs! - DateTime.now().millisecondsSinceEpoch <=
+                const Duration(hours: 24).inMilliseconds) ...<Widget>[
+          SizedBox(height: SgTokens.space[3]),
+          SgAlertCard(
+            key: const Key('sg-alr12-banner'),
+            level: SgAlertLevel.warning,
+            title: l10n.alr12Title,
+            message: l10n.alr12Body,
+          ),
+          SizedBox(height: SgTokens.space[2]),
+          SgTonalButton(
+            key: const Key('sg-alr12-new-link'),
+            label: l10n.alrActionMakeNewLink,
+            icon: 'clock-counter-clockwise',
+            onPressed: _busy ? null : () => unawaited(_rotate()),
+          ),
+        ],
         SizedBox(height: SgTokens.space[3]),
         if (active) ...<Widget>[
           Container(

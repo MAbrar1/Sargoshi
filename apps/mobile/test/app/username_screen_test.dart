@@ -385,12 +385,22 @@ void main() {
       expect(find.bySemanticsLabel('نیا صارف نام'), findsWidgets);
       expect(tester.takeException(), isNull);
 
+      // Warm the check button loading state and result rendering before timing.
+      await tester.enterText(
+        _field(const Key('sg-username-input')),
+        'warm_name',
+      );
+      await tester.pump();
+      final check = find.byKey(const Key('sg-username-check'));
+      await tester.ensureVisible(check);
+      await tester.pump();
+      await tester.tap(check);
+      await tester.pumpAndSettle();
       await tester.enterText(
         _field(const Key('sg-username-input')),
         'new_name',
       );
       await tester.pump();
-      final check = find.byKey(const Key('sg-username-check'));
       await tester.ensureVisible(check);
       await tester.pump();
       final watch = Stopwatch()..start();

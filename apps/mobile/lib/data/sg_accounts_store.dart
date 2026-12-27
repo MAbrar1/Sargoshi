@@ -61,8 +61,7 @@ class RuntimeSgAccountsStore implements SgAccountsStore {
 
   @override
   Future<void> clearForWipe() async {
-    final db = await runtime.database();
-    await db.wipeLocalData();
+    await runtime.wipeLocalData();
     sgBumpIdentityRevision();
   }
 }

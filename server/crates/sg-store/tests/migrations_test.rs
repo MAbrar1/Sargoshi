@@ -152,7 +152,6 @@ async fn migration_case(admin_url: &str) -> Result<(), Box<dyn Error>> {
             "checkins",
             "update_manifest_state",
             "reserved_usernames",
-            "account_alerts",
         ] {
             let exists: i64 = sqlx::query_scalar(
                 "SELECT count(*)::bigint FROM information_schema.tables \
@@ -178,6 +177,12 @@ async fn migration_case(admin_url: &str) -> Result<(), Box<dyn Error>> {
             ("accounts", "backup_tier"),
             ("accounts", "username_changed_at"),
             ("accounts", "recovery_key_hash"),
+            ("accounts", "deletion_requested_at"),
+            ("accounts", "purge_after"),
+            ("accounts", "inactivity_months"),
+            ("accounts", "inactivity_reminder_stage"),
+            ("accounts", "data_export_requested_at"),
+            ("accounts", "last_seen_at"),
             ("devices", "platform"),
             ("devices", "app_version"),
             ("devices", "location_class"),
@@ -187,11 +192,6 @@ async fn migration_case(admin_url: &str) -> Result<(), Box<dyn Error>> {
             ("passkey_challenges", "state_json"),
             ("device_wipes", "command_signature"),
             ("registration_tokens", "alert_email"),
-            ("accounts", "deletion_requested_at"),
-            ("accounts", "deletion_purge_at"),
-            ("accounts", "inactive_after_months"),
-            ("accounts", "last_active_at"),
-            ("accounts", "inactivity_reminder_stage"),
         ] {
             let exists: i64 = sqlx::query_scalar(
                 "SELECT count(*)::bigint FROM information_schema.columns \

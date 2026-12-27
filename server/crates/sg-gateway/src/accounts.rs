@@ -300,33 +300,6 @@ pub async fn send_otp(
             .await;
         return Err(error.into());
     }
-    // ALR-03: tell existing devices when a sign-in code is requested.
-    let existing_account: Option<String> = sqlx::query_scalar(
-        "SELECT a.id::text FROM account_identifiers i \
-         JOIN accounts a ON a.id = i.account_id \
-         WHERE i.identifier_hmac = $1 AND a.deleted_at IS NULL",
-    )
-    .bind(id_hmac.as_slice())
-    .fetch_optional(state.postgres().pool())
-    .await
-    .ok()
-    .flatten();
-    if let Some(account_id) = existing_account {
-        let payload = serde_json::json!({
-            "channel": request.channel.as_deref().unwrap_or("default"),
-        });
-        if let Err(error) = crate::account_lifecycle::record_account_alert(
-            &state,
-            &account_id,
-            "ALR-03",
-            &payload,
-            None,
-        )
-        .await
-        {
-            tracing::warn!(error = ?error, "ALR-03 alert could not be queued");
-        }
-    }
     Ok((
         StatusCode::ACCEPTED,
         Json(serde_json::json!({ "status": "accepted" })),
@@ -641,18 +614,7 @@ pub async fn refresh_token(
         .execute(&mut *tx)
         .await?;
     let (access_token, refresh_token) = issue_tokens(&mut tx, &device_id).await?;
-    let account_id: Option<String> =
-        sqlx::query_scalar("SELECT account_id::text FROM devices WHERE id = $1::uuid")
-            .bind(&device_id)
-            .fetch_optional(&mut *tx)
-            .await?;
     tx.commit().await?;
-    if let Some(account_id) = account_id
-        && let Err(error) =
-            crate::account_lifecycle::touch_account_activity(&state, &account_id).await
-    {
-        tracing::warn!(error = ?error, "account activity touch failed");
-    }
     Ok(Json(TokenResponse {
         account_id: None,
         device_id: None,
@@ -771,7 +733,6 @@ pub async fn set_registration_lock(
         .bind(&auth.account_id)
         .execute(state.postgres().pool())
         .await?;
-    notify_security_setting_changed(&state, &auth.account_id, "registration_lock", "set").await;
     Ok(StatusCode::NO_CONTENT)
 }
 
@@ -811,7 +772,6 @@ pub async fn delete_registration_lock(
         .bind(&auth.account_id)
         .execute(state.postgres().pool())
         .await?;
-    notify_security_setting_changed(&state, &auth.account_id, "registration_lock", "removed").await;
     Ok(StatusCode::NO_CONTENT)
 }
 
@@ -838,25 +798,7 @@ pub async fn set_recovery_key(
         .bind(&auth.account_id)
         .execute(state.postgres().pool())
         .await?;
-    notify_security_setting_changed(&state, &auth.account_id, "recovery_key", "set").await;
     Ok(StatusCode::NO_CONTENT)
-}
-
-/// ALR-07: queues a critical alert on every active device after a registration
-/// lock or recovery key change.
-async fn notify_security_setting_changed(
-    state: &GatewayState,
-    account_id: &str,
-    kind: &str,
-    action: &str,
-) {
-    let payload = serde_json::json!({ "kind": kind, "action": action });
-    if let Err(error) =
-        crate::account_lifecycle::record_account_alert(state, account_id, "ALR-07", &payload, None)
-            .await
-    {
-        tracing::warn!(error = ?error, "ALR-07 alert could not be queued");
-    }
 }
 
 /// `POST /v1/auth/recovery`: signs in with the recovery-key verifier instead

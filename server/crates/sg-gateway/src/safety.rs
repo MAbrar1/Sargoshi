@@ -428,9 +428,61 @@ pub async fn delete_account(
         3_600,
     )
     .await?;
-    let account_id = auth.account_id.clone();
-    crate::account_lifecycle::purge_account_data(&state, &account_id).await?;
+    purge_account_data(&state, &auth.account_id).await?;
     Ok(StatusCode::NO_CONTENT)
+}
+
+/// Removes every server row, queue entry, backup object and media item owned
+/// by one account. Shared by immediate deletion and the 7-day purge worker.
+/// SG:ACC-05 SG:ENG-25
+pub async fn purge_account_data(state: &GatewayState, account_id: &str) -> Result<(), ApiError> {
+    let mut tx = state.postgres().pool().begin().await?;
+    let device_ids: Vec<String> =
+        sqlx::query_scalar("SELECT id::text FROM devices WHERE account_id = $1::uuid")
+            .bind(account_id)
+            .fetch_all(&mut *tx)
+            .await?;
+    let backup_ids: Vec<String> =
+        sqlx::query_scalar("SELECT id FROM backup_blobs WHERE account_id = $1::uuid")
+            .bind(account_id)
+            .fetch_all(&mut *tx)
+            .await?;
+    sqlx::query("DELETE FROM reports WHERE reporter = $1::uuid")
+        .bind(account_id)
+        .execute(&mut *tx)
+        .await?;
+    let deleted = sqlx::query("DELETE FROM accounts WHERE id = $1::uuid")
+        .bind(account_id)
+        .execute(&mut *tx)
+        .await?;
+    if deleted.rows_affected() != 1 {
+        return Err(ApiError::Unauthorized);
+    }
+    tx.commit().await?;
+
+    for device_id in &device_ids {
+        state.redis().delete_key(&format!("q:{device_id}")).await?;
+        state
+            .redis()
+            .delete_key(&format!("ws:live:{device_id}"))
+            .await?;
+        state
+            .redis()
+            .delete_key(&format!("push:cd:{device_id}"))
+            .await?;
+    }
+    for blob_id in &backup_ids {
+        state
+            .blobs()
+            .delete(&backup_object_key(account_id, blob_id))
+            .await?;
+    }
+    let backup_prefix = format!("backup/{account_id}/");
+    for object in state.blobs().list_prefix(&backup_prefix).await? {
+        state.blobs().delete(&object.key).await?;
+    }
+    crate::media::purge_expired_media(state).await?;
+    Ok(())
 }
 
 /// `PUT /v1/backup/blobs/{id}`: stores one opaque ciphertext blob owned by the
@@ -681,7 +733,7 @@ pub async fn list_backup_blobs(
     Ok(Json(json!({ "blobs": blobs })))
 }
 
-pub(crate) fn backup_object_key(account_id: &str, id: &str) -> String {
+fn backup_object_key(account_id: &str, id: &str) -> String {
     format!("backup/{account_id}/{id}")
 }
 

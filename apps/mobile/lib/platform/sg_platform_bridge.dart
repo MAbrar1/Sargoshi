@@ -32,9 +32,6 @@ class SgSettingKeys {
 
   /// STC-11 remote wipe on sign-out (`ask`, `always`, `never`). SG:STC-11
   static const String remoteWipeOnSignOut = 'remote_wipe_on_signout';
-
-  /// Crash-safe wipe marker (`pending` or `none`). SG:ACC-16
-  static const String wipePending = 'wipe_pending';
 }
 
 /// Android PowerManager thermal status values 0..6.

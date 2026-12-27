@@ -17,7 +17,9 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/theme/generated/sargoshi_tokens.g.dart';
 import '../../../core/theme/sg_theme.dart';
 import '../../../data/sg_app_lock.dart';
+import '../../../data/sg_database_providers.dart';
 import '../../../data/sg_device_linking.dart';
+import '../../../data/sg_lifecycle_alerts.dart';
 import '../../../data/sg_remote_wipe_setting.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../../platform/sg_platform_bridge.dart';
@@ -155,6 +157,17 @@ class _SgDevicesScreenState extends ConsumerState<SgDevicesScreen> {
         approvalId: approval.approvalId,
         approve: approve,
       );
+      if (approve) {
+        // SG:ALR-01 — record the new-device-linked alert for the Security centre.
+        final runtime = ref.read(sgDatabaseRuntimeProvider);
+        if (runtime != null) {
+          try {
+            await sgRecordLifecycleAlert(runtime, 'ALR-01');
+          } on Object {
+            // The approval already succeeded; the alert is best effort.
+          }
+        }
+      }
       final devices = await service.listDevices(accessToken: account.accessToken);
       final approvals = await service.pendingApprovals(
         accessToken: account.accessToken,

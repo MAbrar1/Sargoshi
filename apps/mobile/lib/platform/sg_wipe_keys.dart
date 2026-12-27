@@ -18,6 +18,8 @@ class MethodChannelSgWipeKeys implements SgWipeKeys {
       await _channel.invokeMethod<void>('clearLocalKeys');
     } on MissingPluginException {
       // Non-Android hosts have no platform keys.
+    } on PlatformException {
+      // The encrypted database wipe still applies.
     }
   }
 }

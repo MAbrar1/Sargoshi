@@ -9,10 +9,6 @@ import 'sg_identity_store.dart';
 
 abstract interface class SgRemoteWipeApplier {
   Future<bool> applyIfPending(SgLocalIdentity account);
-
-  /// Finishes a wipe that was acknowledged but interrupted before local data
-  /// and keys were erased. SG:ACC-16
-  Future<bool> finishInterruptedWipe();
 }
 
 class RuntimeSgRemoteWipeApplier implements SgRemoteWipeApplier {
@@ -29,40 +25,37 @@ class RuntimeSgRemoteWipeApplier implements SgRemoteWipeApplier {
   final SgWipeKeys wipeKeys;
 
   @override
-  Future<bool> finishInterruptedWipe() async {
-    final marker = await bridge.readSetting(SgSettingKeys.wipePending);
-    if (marker != 'pending') return false;
-    await _completeLocalWipe();
-    return true;
-  }
-
-  /// Writes the durable notice first, then removes the local keys. The marker
-  /// is cleared last so a crash at any point retries safely on next start.
-  Future<void> _completeLocalWipe() async {
-    await accountsStore.clearForWipe();
-    await bridge.writeSetting(SgSettingKeys.wipedNotice, 'pending');
-    await bridge.writeSetting(SgSettingKeys.pendingInvite, 'none');
-    await wipeKeys.clearLocalKeys();
-    await bridge.writeSetting(SgSettingKeys.wipePending, 'none');
-  }
-
-  @override
   Future<bool> applyIfPending(SgLocalIdentity account) async {
-    if (await finishInterruptedWipe()) return true;
     final identitySecret = account.identitySecret;
     if (identitySecret == null || identitySecret.isEmpty) return false;
     final wipe = await deviceLinkService.pendingWipe(
       accessToken: account.accessToken,
     );
     if (wipe == null || !wipe.undoExpired) return false;
-    await bridge.writeSetting(SgSettingKeys.wipePending, 'pending');
-    await deviceLinkService.acknowledgeWipe(
+    final verified = await deviceLinkService.verifyWipeCommand(
       accessToken: account.accessToken,
-      identitySecret: identitySecret,
-      wipeId: wipe.wipeId,
-      deviceId: account.deviceId,
+      username: account.username,
+      targetDeviceId: account.deviceId,
+      wipe: wipe,
     );
-    await _completeLocalWipe();
+    if (!verified) {
+      throw const SgDeviceLinkException(SgDeviceLinkErrorKind.rejected);
+    }
+    await accountsStore.clearForWipe();
+    await wipeKeys.clearLocalKeys();
+    try {
+      await deviceLinkService.acknowledgeWipe(
+        accessToken: account.accessToken,
+        identitySecret: identitySecret,
+        wipeId: wipe.wipeId,
+        deviceId: account.deviceId,
+      );
+    } on Object {
+      // Local data is already erased. Keep the wiped notice even when the online
+      // receipt cannot be sent; the server keeps the wipe pending without a token.
+    }
+    await bridge.writeSetting(SgSettingKeys.pendingInvite, 'none');
+    await bridge.writeSetting(SgSettingKeys.wipedNotice, 'pending');
     return true;
   }
 }

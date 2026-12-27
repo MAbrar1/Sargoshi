@@ -14,6 +14,7 @@ abstract interface class SgNotificationChannels {
   Future<void> ensureAccountChannel({
     required String channelId,
     required String accountName,
+    required String description,
   });
 }
 
@@ -26,11 +27,13 @@ class MethodChannelSgNotificationChannels implements SgNotificationChannels {
   Future<void> ensureAccountChannel({
     required String channelId,
     required String accountName,
+    required String description,
   }) async {
     try {
       await _channel.invokeMethod<void>('ensureAccountChannel', <String, Object>{
         'channelId': channelId,
         'name': accountName,
+        'description': description,
       });
     } on MissingPluginException {
       // Non-Android hosts have no notification channels.

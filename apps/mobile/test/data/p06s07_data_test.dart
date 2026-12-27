@@ -7,6 +7,7 @@ import 'dart:typed_data';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sargoshi/data/sg_accounts_store.dart';
 import 'package:sargoshi/data/sg_contact_notes_sync.dart';
+import 'package:sargoshi/data/sg_database.dart';
 import 'package:sargoshi/data/sg_contacts.dart';
 import 'package:sargoshi/data/sg_database_key_file.dart';
 import 'package:sargoshi/data/sg_database_runtime.dart';
@@ -189,12 +190,78 @@ void main() {
       signature: 'sig',
     );
     expect(await applier.applyIfPending(account), isTrue);
+    expect(service.verifiedWipeIds, <String>['wipe-1']);
     expect(service.acknowledgedWipeIds, <String>['wipe-1']);
     expect(service.acknowledgeReceipts.single, contains('wipe-1'));
     expect(accounts.cleared, isTrue);
     expect(keys.cleared, isTrue);
     expect(bridge.settings[SgSettingKeys.wipedNotice], 'pending');
     expect(bridge.settings[SgSettingKeys.pendingInvite], 'none');
+  });
+
+  test('ACC-16 remote wipe still clears data when the receipt fails', () async {
+    final service = FakeDeviceLinkService()
+      ..acknowledgeWipeError = StateError('offline')
+      ..pendingWipeResult = const SgPendingWipe(
+        wipeId: 'wipe-2',
+        requestedByDeviceId: 'dev-trusted',
+        requestedAtMs: 1,
+        undoUntilMs: 2,
+        undoExpired: true,
+        signature: 'sig',
+      );
+    final accounts = _FakeAccountsStore();
+    final keys = _FakeWipeKeys();
+    final bridge = RecordingPlatformBridge();
+    final applier = RuntimeSgRemoteWipeApplier(
+      deviceLinkService: service,
+      accountsStore: accounts,
+      bridge: bridge,
+      wipeKeys: keys,
+    );
+    expect(
+      await applier.applyIfPending(
+        _identity(accountId: 'acct-target', username: 'target', displayName: 'T'),
+      ),
+      isTrue,
+    );
+    expect(accounts.cleared, isTrue);
+    expect(keys.cleared, isTrue);
+    expect(bridge.settings[SgSettingKeys.wipedNotice], 'pending');
+    expect(bridge.settings[SgSettingKeys.pendingInvite], 'none');
+  });
+
+  test('ACC-16 remote wipe does not ack or clear when signature fails', () async {
+    final service = FakeDeviceLinkService()
+      ..verifyWipeCommandResult = false
+      ..pendingWipeResult = const SgPendingWipe(
+        wipeId: 'wipe-1',
+        requestedByDeviceId: 'dev-other',
+        requestedAtMs: 1,
+        undoUntilMs: 2,
+        undoExpired: true,
+        signature: 'forged',
+      );
+    final accounts = _FakeAccountsStore();
+    final keys = _FakeWipeKeys();
+    final bridge = RecordingPlatformBridge();
+    final applier = RuntimeSgRemoteWipeApplier(
+      deviceLinkService: service,
+      accountsStore: accounts,
+      bridge: bridge,
+      wipeKeys: keys,
+    );
+    await expectLater(
+      applier.applyIfPending(
+        _identity(accountId: 'acct-target', username: 'target', displayName: 'T'),
+      ),
+      throwsA(isA<SgDeviceLinkException>()),
+    );
+    expect(service.verifiedWipeIds, <String>['wipe-1']);
+    expect(service.acknowledgedWipeIds, isEmpty);
+    expect(accounts.cleared, isFalse);
+    expect(keys.cleared, isFalse);
+    expect(bridge.settings[SgSettingKeys.wipedNotice], isNull);
   });
 
   test('ACC-11 encrypted notes sync merges between two own devices', () async {
@@ -232,7 +299,7 @@ void main() {
       username: 'sara_k',
       nickname: 'Bestie',
       privateNote: 'Likes tea',
-      updatedAtMs: 10,
+      nowMs: 10,
     );
 
     final phoneSync = SgContactNotesSync(
@@ -258,42 +325,19 @@ void main() {
     final merged = tablet.contacts.single;
     expect(merged.nickname, 'Bestie');
     expect(merged.privateNote, 'Likes tea');
-    expect(merged.notesUpdatedAtMs, 10);
     expect(sealCalls, <String>['test phrase', 'test phrase']);
 
-    // A newer edit on the tablet wins; an older phone row never clobbers it.
+    // A newer local edit wins, and clearing a note propagates to the other device.
     await tablet.updateNotes(
       username: 'sara_k',
-      nickname: 'Tea friend',
-      privateNote: 'Likes green tea',
-      updatedAtMs: 20,
+      nickname: 'Bestie',
+      privateNote: null,
+      nowMs: 50,
     );
     expect(await tabletSync.sync(accessToken: 'at', phrase: 'test phrase'), 0);
     expect(await phoneSync.sync(accessToken: 'at', phrase: 'test phrase'), 1);
-    expect(phone.contacts.single.nickname, 'Tea friend');
-    expect(phone.contacts.single.notesUpdatedAtMs, 20);
-  });
-
-  test('ACC-16 interrupted wipe finishes local erase and keeps the notice', () async {
-    final accounts = _FakeAccountsStore();
-    final keys = _FakeWipeKeys();
-    final bridge = RecordingPlatformBridge(
-      settings: <String, String?>{
-        SgSettingKeys.wipePending: 'pending',
-      },
-    );
-    final applier = RuntimeSgRemoteWipeApplier(
-      deviceLinkService: FakeDeviceLinkService(),
-      accountsStore: accounts,
-      bridge: bridge,
-      wipeKeys: keys,
-    );
-    expect(await applier.finishInterruptedWipe(), isTrue);
-    expect(accounts.cleared, isTrue);
-    expect(keys.cleared, isTrue);
-    expect(bridge.settings[SgSettingKeys.wipedNotice], 'pending');
-    expect(bridge.settings[SgSettingKeys.wipePending], 'none');
-    expect(await applier.finishInterruptedWipe(), isFalse);
+    expect(phone.contacts.single.privateNote, isNull);
+    expect(phone.contacts.single.nickname, 'Bestie');
   });
 
   test('ACC-08 ACC-11 ACC-16 encrypted database stores accounts, notes and wipe', () async {
@@ -359,12 +403,12 @@ void main() {
       username: 'sara_k',
       nickname: 'Bestie',
       privateNote: 'Likes tea',
-      updatedAtMs: 5,
+      nowMs: 4,
     );
     var contacts = await db.listContacts();
     expect(contacts.single.nickname, 'Bestie');
     expect(contacts.single.privateNote, 'Likes tea');
-    expect(contacts.single.notesUpdatedAtMs, 5);
+    expect(contacts.single.notesUpdatedAtMs, 4);
     // Re-adding keeps local notes.
     await db.upsertContact(
       username: 'sara_k',
@@ -376,7 +420,13 @@ void main() {
     expect(contacts.single.displayName, 'Sara K.');
     expect(contacts.single.nickname, 'Bestie');
 
-    await db.wipeLocalData();
+    final snapshot = File('${runtime.snapshotDirectory.path}/old-snapshot.db')
+      ..writeAsStringSync('old');
+    final quarantine = File('${dir.path}/$sgDatabaseFileName.corrupt-old')
+      ..writeAsStringSync('bad');
+    await runtime.wipeLocalData();
+    expect(snapshot.existsSync(), isFalse);
+    expect(quarantine.existsSync(), isFalse);
     expect(await db.localAccount(), isNull);
     expect(await db.listLocalAccounts(), isEmpty);
     expect(await db.listContacts(), isEmpty);

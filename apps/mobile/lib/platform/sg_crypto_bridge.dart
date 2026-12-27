@@ -171,6 +171,23 @@ typedef _NoInputSingleOutputDart = int Function(
   Pointer<Uint64>,
 );
 
+typedef _VerifyMessageNative = Uint32 Function(
+  Pointer<Uint8>,
+  Uint64,
+  Pointer<Uint8>,
+  Uint64,
+  Pointer<Uint8>,
+  Uint64,
+);
+typedef _VerifyMessageDart = int Function(
+  Pointer<Uint8>,
+  int,
+  Pointer<Uint8>,
+  int,
+  Pointer<Uint8>,
+  int,
+);
+
 typedef _TwoInputSingleOutputNative = Uint32 Function(
   Pointer<Uint8>,
   Uint64,
@@ -696,6 +713,57 @@ List<Object?> _twoInputSingleOutputRaw(
   }
 }
 
+List<Object?> _verifyMessageRaw(
+  Uint8List publicKey,
+  Uint8List message,
+  Uint8List signature,
+) {
+  final library = _openLibrary();
+  final fn = library.lookupFunction<_VerifyMessageNative, _VerifyMessageDart>(
+    'sg_verify_message',
+  );
+  final keyInput = _InputBuffer(publicKey);
+  final messageInput = _InputBuffer(message);
+  final signatureInput = _InputBuffer(signature);
+  try {
+    final status = fn(
+      keyInput.pointer,
+      keyInput.length,
+      messageInput.pointer,
+      messageInput.length,
+      signatureInput.pointer,
+      signatureInput.length,
+    );
+    return <Object?>[status];
+  } finally {
+    keyInput.dispose();
+    messageInput.dispose();
+    signatureInput.dispose();
+  }
+}
+
+List<Object?> _singleOutputRaw(String symbol, Uint8List input) {
+  final library = _openLibrary();
+  final fn = library.lookupFunction<_SingleOutputNative, _SingleOutputDart>(
+    symbol,
+  );
+  final source = _InputBuffer(input);
+  final out = _OutPointer();
+  try {
+    final status = fn(
+      source.pointer,
+      source.length,
+      out.pointer,
+      out.length,
+    );
+    if (status != 0) return <Object?>[status];
+    return <Object?>[0, _readOut(library, out)];
+  } finally {
+    source.dispose();
+    out.dispose();
+  }
+}
+
 List<Object?> _backupArchiveCreateRaw(
   Uint8List key,
   int counter,
@@ -953,6 +1021,29 @@ class SgCryptoBridge {
     final data = Uint8List.fromList(message);
     final raw = await Isolate.run(
       () => _twoInputSingleOutputRaw('sg_sign_message', secret, data),
+    );
+    _throwIfFailed(raw);
+    return raw[1] as Uint8List;
+  }
+
+  /// Verifies an Ed25519 signature with a raw 32-byte public key.
+  Future<bool> verifyMessage({
+    required Uint8List publicKey,
+    required Uint8List message,
+    required Uint8List signature,
+  }) async {
+    final key = Uint8List.fromList(publicKey);
+    final data = Uint8List.fromList(message);
+    final sig = Uint8List.fromList(signature);
+    final raw = await Isolate.run(() => _verifyMessageRaw(key, data, sig));
+    return raw.first == 0;
+  }
+
+  /// Extracts the Ed25519 identity signing key from an encoded `SGKB` bundle.
+  Future<Uint8List> bundleSigningKey(Uint8List bundle) async {
+    final bytes = Uint8List.fromList(bundle);
+    final raw = await Isolate.run(
+      () => _singleOutputRaw('sg_bundle_signing_key', bytes),
     );
     _throwIfFailed(raw);
     return raw[1] as Uint8List;

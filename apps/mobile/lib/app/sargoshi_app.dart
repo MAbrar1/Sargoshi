@@ -30,14 +30,13 @@
 // SG:ACC-08 — account switch applies per-account lock settings and notification channels.
 // SG:ACC-16 — applies a pending remote wipe on the next connection.
 // SG:ALR-20 — shows the wiped notice sheet on the next open.
-// SG:SCR-001 — /welcome route opens the three-page welcome screen.
-// SG:SCR-006 — /setup route opens secure setup.
+// SG:SCR-001 — /welcome route opens the three-page welcome flow.
+// SG:SCR-006 — /setup route opens Secure setup.
+// SG:SCR-021 — /security/inactive route opens the inactive account manager.
 // SG:SCR-022 — /you/data-request route opens Request my data.
 // SG:SCR-023 — /you/delete route opens Delete account.
-// SG:SCR-021 — /security/inactive route opens Inactive account.
-// SG:ALR-01 SG:ALR-03 SG:ALR-07 — server alerts open the alert sheet and are saved to the alert log.
-// SG:ALR-04 — three wrong app PINs save a local alert and open the reset sheet.
-// SG:ALR-12 — the contact links screen warns when the link expires soon.
+// SG:ALR-04 — three wrong app PINs record a saved alert entry.
+// SG:JNY-01 — first-run welcome and secure setup routes.
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -47,7 +46,6 @@ import '../core/adaptive/sg_lite_ui.dart';
 import '../core/l10n/sg_language.dart';
 import '../core/theme/generated/sargoshi_tokens.g.dart';
 import '../core/theme/sg_theme.dart';
-import '../data/sg_account_lifecycle.dart';
 import '../data/sg_app_lock.dart';
 import '../data/sg_database_check_setting.dart';
 import '../data/sg_contacts.dart';
@@ -55,12 +53,6 @@ import '../data/sg_device_linking.dart';
 import '../data/sg_database_runtime.dart';
 import '../data/sg_identity_store.dart';
 import '../data/sg_safe_mode.dart';
-import '../features/account/application/sg_account_lifecycle_providers.dart';
-import '../features/account/presentation/data_request_screen.dart';
-import '../features/account/presentation/delete_account_screen.dart';
-import '../features/account/presentation/inactive_screen.dart';
-import '../features/account/presentation/secure_setup_screen.dart';
-import '../features/account/presentation/welcome_screen.dart';
 import '../features/contacts/presentation/add_friend_screen.dart';
 import '../features/contacts/presentation/contact_links_screen.dart';
 import '../features/contacts/presentation/public_profile_screen.dart';
@@ -79,7 +71,6 @@ import '../features/security/presentation/recovery_key_screen.dart';
 import '../features/security/presentation/recovery_signin_screen.dart';
 import '../features/security/application/sg_account_security_providers.dart';
 import '../features/security/presentation/registration_lock_screen.dart';
-import '../features/security/presentation/security_alert_sheet.dart';
 import '../features/security/presentation/wiped_notice_sheet.dart';
 import '../features/signup/presentation/age_gate_screen.dart';
 import '../features/signup/presentation/signup_screen.dart';
@@ -87,11 +78,16 @@ import '../features/signup/presentation/username_screen.dart';
 import '../features/signup/presentation/verify_code_screen.dart';
 import '../features/safe_mode/safe_mode_screen.dart';
 import '../features/security/security_centre_screen.dart';
+import '../features/lifecycle/presentation/data_request_screen.dart';
+import '../features/lifecycle/presentation/delete_account_screen.dart';
+import '../features/lifecycle/presentation/inactive_account_screen.dart';
+import '../features/lifecycle/presentation/secure_setup_screen.dart';
+import '../features/lifecycle/presentation/welcome_screen.dart';
+import '../data/sg_lifecycle_alerts.dart';
 import '../l10n/generated/app_localizations.dart';
 import '../platform/sg_install_referrer.dart';
 import '../platform/sg_notification_channels.dart';
 import '../platform/sg_platform_bridge.dart';
-import '../platform/sg_wipe_keys.dart';
 import '../shared/sg_error_boundary.dart';
 import 'sg_shell.dart';
 
@@ -155,6 +151,11 @@ class _SargoshiAppState extends ConsumerState<SargoshiApp>
       deriver: ref.read(sgAppLockPinDeriverProvider),
       initialMode: SgAppLockModeWire.fromWire(initial.appLockMode),
       initialLockAfter: SgLockAfterWire.fromWire(initial.lockAfter),
+      onThirdFailure: () {
+        final runtime = widget.databaseRuntime;
+        if (runtime == null || !runtime.isStarted) return;
+        unawaited(sgRecordLifecycleAlert(runtime, 'ALR-04'));
+      },
     );
     _appLock.addListener(_onAppLockChanged);
     final runtime = widget.databaseRuntime;
@@ -188,77 +189,6 @@ class _SargoshiAppState extends ConsumerState<SargoshiApp>
 
   /// Applies per-account lock settings, creates the account notification
   /// channel and checks for a pending remote wipe. SG:ACC-08 SG:ACC-16
-  bool _alertSyncRunning = false;
-
-  /// Pulls server alerts into the alert log and opens sheets for new ones.
-  /// SG:ALR-01 SG:ALR-03 SG:ALR-07 SG:ACC-18
-  Future<void> _syncAccountAlerts(SgLocalIdentity account) async {
-    final runtime = widget.databaseRuntime;
-    if (runtime == null || _alertSyncRunning) return;
-    _alertSyncRunning = true;
-    try {
-      final added = await ref.read(sgServerAlertSyncProvider)(
-        accessToken: account.accessToken,
-        runtime: runtime,
-      );
-      for (final alert in added) {
-        if (!mounted || _appLock.locked) return;
-        const known = <String>{
-          'ALR-01',
-          'ALR-03',
-          'ALR-07',
-          'inactivity_reminder',
-        };
-        if (!known.contains(alert.alertId)) continue;
-        final context = _navigatorKey.currentContext;
-        if (context == null || !context.mounted) continue;
-        await showSgSecurityAlertSheet(context, alertId: alert.alertId);
-      }
-    } on Object {
-      // Alerts fail silently and retry on the next account load.
-    } finally {
-      _alertSyncRunning = false;
-    }
-  }
-
-  /// Saves the ALR-04 local log entry for three wrong gate PINs. SG:ALR-04
-  Future<void> _recordWrongPinAlert() async {
-    final runtime = widget.databaseRuntime;
-    if (runtime == null) return;
-    try {
-      await sgRecordWrongPinAlert(runtime);
-    } on Object {
-      // The local alert log must never block the lock gate.
-    }
-  }
-
-  /// ALR-04 Reset: clears the local lock and account data, then signs out.
-  Future<void> _resetAfterWrongPin() async {
-    await _appLock.configure(
-      mode: SgAppLockMode.off,
-      lockAfter: _appLock.lockAfter,
-    );
-    try {
-      await ref.read(sgWipeKeysProvider).clearLocalKeys();
-    } on Object {
-      // The offline reset still clears the app lock and local data below.
-    }
-    await ref
-        .read(sgPlatformBridgeProvider)
-        .writeSetting(SgSettingKeys.appLockMode, SgAppLockMode.off.wireValue);
-    final store = ref.read(sgAccountsStoreProvider);
-    if (store != null) await store.clearForWipe();
-    _activeAccountId = null;
-    _wipeCheckedAccountId = null;
-    _lockPersistedSignature = null;
-    ref.invalidate(sgLocalAccountProvider);
-    if (!mounted) return;
-    await _navigatorKey.currentState?.pushNamedAndRemoveUntil(
-      '/welcome',
-      (_) => false,
-    );
-  }
-
   Future<void> _onAccountReady(SgLocalIdentity account) async {
     if (!mounted) return;
     final initial = _activeAccountId == null;
@@ -290,31 +220,37 @@ class _SargoshiAppState extends ConsumerState<SargoshiApp>
     }
     _activeAccountId = account.accountId;
     try {
+      final l10n = await SgLocalizations.delegate.load(
+        ref.read(sgResolvedLocaleProvider),
+      );
       await ref
           .read(sgNotificationChannelsProvider)
           .ensureAccountChannel(
             channelId: sgAccountNotificationChannelId(account.accountId),
             accountName: account.displayName,
+            description: l10n.notificationChannelDescription,
           );
     } on Object {
       // Channel setup must not block the shell.
     }
-    if (_wipeCheckedAccountId != account.accountId) {
-      _wipeCheckedAccountId = account.accountId;
-      final applier = ref.read(sgRemoteWipeApplierProvider);
-      if (applier != null) {
-        unawaited(() async {
-          try {
-            final applied = await applier.applyIfPending(account);
-            if (applied && mounted) unawaited(_bootstrapWipedNotice());
-          } on Object {
-            // Offline or server errors retry on the next connection.
-          }
-        }());
-      }
-    }
-    if (initial || switched) unawaited(_syncAccountAlerts(account));
+    await _maybeApplyRemoteWipe(account);
     unawaited(_maybeOpenPendingInvite());
+  }
+
+  /// Checks once per account activation; a failed check clears the marker so
+  /// the next resume or account load retries it. SG:ACC-16
+  Future<void> _maybeApplyRemoteWipe(SgLocalIdentity account) async {
+    if (_wipeCheckedAccountId == account.accountId) return;
+    final applier = ref.read(sgRemoteWipeApplierProvider);
+    if (applier == null) return;
+    try {
+      final applied = await applier.applyIfPending(account);
+      _wipeCheckedAccountId = account.accountId;
+      if (applied && mounted) unawaited(_bootstrapWipedNotice());
+    } on Object {
+      // Offline or server errors retry on the next connection or resume.
+      _wipeCheckedAccountId = null;
+    }
   }
 
   /// Shows ALR-20 once when the platform flag is pending and the app is
@@ -322,10 +258,6 @@ class _SargoshiAppState extends ConsumerState<SargoshiApp>
   Future<void> _bootstrapWipedNotice() async {
     if (_wipedNoticeShown || _appLock.locked || !mounted) return;
     try {
-      final applier = ref.read(sgRemoteWipeApplierProvider);
-      if (applier != null && await applier.finishInterruptedWipe()) {
-        if (!mounted) return;
-      }
       final bridge = ref.read(sgPlatformBridgeProvider);
       final state = await bridge.readSetting(SgSettingKeys.wipedNotice);
       if (state != 'pending' || !mounted || _appLock.locked) return;
@@ -406,7 +338,15 @@ class _SargoshiAppState extends ConsumerState<SargoshiApp>
       if (navigator == null) return;
       _inviteRouteOpen = true;
       await bridge.writeSetting(SgSettingKeys.pendingInvite, 'none');
-      await navigator.pushNamed(sgRouteForInviteInput(input));
+      try {
+        await navigator.pushNamed(sgRouteForInviteInput(input));
+      } on Object {
+        await bridge.writeSetting(
+          SgSettingKeys.pendingInvite,
+          sgPendingInviteValue(input),
+        );
+        rethrow;
+      }
     } on Object {
       // Keep the pending invite if navigation could not open.
     } finally {
@@ -478,6 +418,11 @@ class _SargoshiAppState extends ConsumerState<SargoshiApp>
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     _appLock.handleLifecycle(state);
+    if (state == AppLifecycleState.resumed) {
+      _wipeCheckedAccountId = null;
+      final account = ref.read(sgLocalAccountProvider).asData?.value;
+      if (account != null) unawaited(_maybeApplyRemoteWipe(account));
+    }
   }
 
   @override
@@ -532,6 +477,26 @@ class _SargoshiAppState extends ConsumerState<SargoshiApp>
             logEvent: 'repair',
             child: SgRepairScreen(),
           ),
+          '/welcome': (_) => const SgRouteErrorBoundary(
+            logEvent: 'welcome',
+            child: SgWelcomeScreen(),
+          ),
+          '/setup': (_) => const SgRouteErrorBoundary(
+            logEvent: 'setup',
+            child: SgSecureSetupScreen(),
+          ),
+          '/security/inactive': (_) => const SgRouteErrorBoundary(
+            logEvent: 'security_inactive',
+            child: SgInactiveAccountScreen(),
+          ),
+          '/you/data-request': (_) => const SgRouteErrorBoundary(
+            logEvent: 'you_data_request',
+            child: SgDataRequestScreen(),
+          ),
+          '/you/delete': (_) => const SgRouteErrorBoundary(
+            logEvent: 'you_delete',
+            child: SgDeleteAccountScreen(),
+          ),
           '/lock': (_) => SgRouteErrorBoundary(
             logEvent: 'lock',
             child: SgLockScreen(controller: _appLock, setup: true),
@@ -575,26 +540,6 @@ class _SargoshiAppState extends ConsumerState<SargoshiApp>
           '/safe-mode': (_) => const SgRouteErrorBoundary(
             logEvent: 'safe_mode',
             child: SgSafeModeScreen(),
-          ),
-          '/welcome': (_) => const SgRouteErrorBoundary(
-            logEvent: 'welcome',
-            child: SgWelcomeScreen(),
-          ),
-          '/setup': (_) => const SgRouteErrorBoundary(
-            logEvent: 'setup',
-            child: SgSecureSetupScreen(),
-          ),
-          '/you/data-request': (_) => const SgRouteErrorBoundary(
-            logEvent: 'data_request',
-            child: SgDataRequestScreen(),
-          ),
-          '/you/delete': (_) => const SgRouteErrorBoundary(
-            logEvent: 'delete_account',
-            child: SgDeleteAccountScreen(),
-          ),
-          '/security/inactive': (_) => const SgRouteErrorBoundary(
-            logEvent: 'inactive_account',
-            child: SgInactiveAccountScreen(),
           ),
           '/signup': (_) => const SgRouteErrorBoundary(
             logEvent: 'signup',
@@ -692,11 +637,7 @@ class _SargoshiAppState extends ConsumerState<SargoshiApp>
           child: ListenableBuilder(
             listenable: _appLock,
             builder: (context, _) => _appLock.locked
-                ? SgLockScreen(
-                    controller: _appLock,
-                    onWrongPinLimit: _recordWrongPinAlert,
-                    onResetAfterWrongPin: _resetAfterWrongPin,
-                  )
+                ? SgLockScreen(controller: _appLock)
                 : SgShell(initialSafeMode: widget.initialSafeMode),
           ),
         ),

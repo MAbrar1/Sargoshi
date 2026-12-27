@@ -1,62 +1,76 @@
-# Android hardware validation runbook
+# Android hardware validation (owner runbook)
 
-Run these checks on a real Android phone (or an emulator with Play Store for the
-referrer). The build agent VM has no Android SDK, `adb`, emulator, KVM or phone,
-so the checks below are **NOT RUN** and no result line is claimed in
-`docs/quality/DEVICE-RUNS.md`.
+This runbook records the real-device checks for P06-S07 and P06-S08 Android
+features. The build workspace has no Android SDK, no `adb`, no emulator and no
+attached phone, so the checks below are **NOT RUN** in this workspace. Run each
+check on a real Android phone (or an emulator with Play Store) and copy the
+outcome into `docs/quality/DEVICE-RUNS.md`.
 
 Prerequisites:
 
-- A debug or release build installed on the phone:
-  `cd apps/mobile && flutter build apk --debug && adb install -r build/app/outputs/flutter-apk/app-debug.apk`
-- The gateway running where the phone can reach it, and the phone signed in to a
-  test account for the notification and wipe checks.
-- `adb` available on the host and the phone unlocked.
+- A debug or release APK installed on the phone: `app.sargoshi`.
+- `adb` on the host and USB debugging enabled.
+- A second Android phone signed in to the same test account for remote wipe.
+- Google Play installed for the install-referrer check.
 
 ## 1. Play Install Referrer (GRW-03)
 
-1. Install the app fresh on a phone with the Play Store (`adb uninstall app.sargoshi.app` first).
-2. Run the install referrer check with a test invite link:
-   `adb shell am start -a android.intent.action.VIEW -d "https://sargoshi.app/add?invite=ali_123"`
-   or install from an internal testing track with `utm_source`/`referrer` value
-   `invite=ali_123`.
-3. Open the app. Pass criteria: `pending_invite` is set once, the app does not
-   block first paint for more than the 8 s timeout, and after sign-up and unlock
-   the app opens `/add?invite=ali_123` once.
-4. Run `adb logcat -s SargoshiPlatform` and check there is no crash or ANR from
-   the Play Install Referrer service binder call when Play Store is missing.
-5. Record the device, Android version, command and outcome here and in
-   `docs/quality/DEVICE-RUNS.md`.
+1. Install the build on the phone with a referrer value:
+   ```sh
+   adb shell am start -a android.intent.action.VIEW \
+     -d "market://details?id=app.sargoshi&referrer=invite%3Dsara_k"
+   ```
+2. Complete install from Play Store, open Sargoshi and sign up.
+3. Expected: after sign-up and unlock, the app opens `/add?invite=sara_k`.
+4. Check the pending value is cleared:
+   ```sh
+   adb shell run-as app.sargoshi cat shared_prefs/sargoshi_settings.xml
+   ```
+   Expected: `pending_invite` is `none` after the add-friend screen opens.
+5. Also check `link=` parsing with an encoded `/c/<token>` link, and check
+   that a malformed referrer does nothing.
 
-## 2. Notification channels (ACC-16, STC-11)
+## 2. Per-account notification channels (ACC-08)
 
-1. Sign in to account A. Open Android Settings → Apps → Sargoshi → Notifications
-   and confirm the account channel `sg_account_<accountId>` exists with the
-   account display name.
-2. Add a second account B and confirm a second channel exists. Switch accounts
-   and confirm the active account channel is the one used for its notifications.
-3. Revoke notification permission and confirm the app still opens without a
-   crash and shows the permission-denied state where relevant.
-4. Record the device, Android version, command and outcome.
+1. Sign in to one account, then add a second account and switch to it.
+2. Inspect channels:
+   ```sh
+   adb shell cmd notification list_channels app.sargoshi
+   adb shell dumpsys notification --noredact | grep -A10 sg_account_
+   ```
+3. Expected: one channel for each account with id `sg_account_<accountId>`, the
+   account name as the channel name, and the localized description from the ARB
+   file (English or Urdu). Check the channel description is not hard-coded.
+4. Switch the system language to Urdu, add or switch an account and confirm the
+   new channel description is Urdu.
 
-## 3. Biometric remote wipe (ACC-16, ALR-20)
+## 3. Biometric remote wipe (ACC-16, STC-11)
 
-1. On phone A sign in to the test account. On phone B (or the gateway test
-   helper) request a remote wipe for phone A through `/v1/devices/{id}/wipe`.
-2. On phone A, confirm the wipe prompt needs biometrics and that a failed
-   biometric check does not queue the wipe.
-3. Approve the wipe with biometrics and confirm the receipt is sent, the undo
-   window behaves as tested on host, and on the next connection phone A signs
-   out, erases chats, keys, contacts and account rows, and clears platform keys.
-4. On the next unlocked open of phone A confirm the ALR-20 notice shows once
-   with Sign in again and Learn more.
-5. Kill the app during the wipe and reopen it. Pass criteria: the Android
-   Keystore alias, wrapped DB key prefs, and SQLCipher files are gone or the
-   interrupted wipe finishes and the ALR-20 notice still shows.
-6. Record the device, Android version, command and outcome.
+1. On phone A open `/you/devices`, select a linked phone B.
+2. Set STC-11 to Always or choose sign out and wipe in Ask mode.
+3. Confirm the erased-data list and pass the biometric prompt.
+4. Expected: phone A shows the wipe queued notice. Phone A does not sign phone B
+   out before the wipe request.
+5. On phone B, reconnect to the network and open Sargoshi. Expected: after the
+   undo window, phone B verifies the signed wipe, acknowledges with a receipt,
+   clears chats, keys, contacts, accounts and snapshots, then shows the ALR-20
+   wiped notice on the next unlocked open.
+6. Try a tampered wipe command (change a byte in the stored signature on a debug
+   build). Expected: the app does not acknowledge or erase data.
 
-## What cannot be verified here
+## 4. Inactive account reminder (ACC-18)
 
-- No device is attached in this VM, so all three checks above stay **NOT RUN**.
-- TalkBack order, RTL rendering on hardware, 60 fps on the low-end reference
-  phone and Play-signed installs remain unverified on hardware.
+1. Open `/security/inactive`, choose 6, 12 or 24 months and save.
+2. Tap `I am still here` and confirm the timer resets.
+3. With a server test clock, move `last_seen_at` so 30, 7 and 1 day remain and
+   confirm the device shows the matching reminder banner and the email arrives.
+
+## Recording
+
+Add a row per run to `docs/quality/DEVICE-RUNS.md` only after it really ran:
+
+```
+GRW-03 | <phone model> | <android version> | adb install referrer check | PASS
+ACC-08 | <phone model> | <android version> | adb cmd notification list_channels app.sargoshi | PASS
+ACC-16 | <phone model A+B> | <android version> | two-device biometric wipe | PASS
+```

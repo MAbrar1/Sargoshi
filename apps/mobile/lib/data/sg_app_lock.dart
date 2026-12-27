@@ -237,6 +237,7 @@ class SgAppLockController extends ChangeNotifier {
     SgLockAfter initialLockAfter = SgLockAfter.oneMinute,
     SgAppLockPinDeriver? deriver,
     int Function()? clockMs,
+    this.onThirdFailure,
   }) : _mode = initialMode,
        _lockAfter = initialLockAfter,
        _deriver = deriver ?? sgDefaultAppLockPinDeriver,
@@ -250,6 +251,9 @@ class SgAppLockController extends ChangeNotifier {
   final SgAppLockPlatform platform;
   final SgAppLockPinDeriver _deriver;
   final int Function() _clockMs;
+
+  /// Called once when a third wrong PIN is recorded. SG:ALR-04
+  final VoidCallback? onThirdFailure;
 
   SgAppLockMode _mode;
   SgLockAfter _lockAfter;
@@ -496,6 +500,7 @@ class SgAppLockController extends ChangeNotifier {
     final delay = sgAppLockDelaySeconds(_failedAttempts);
     _nextAttemptAtMs = delay > 0 ? nowMs + delay * 1000 : 0;
     await _persistAttempts();
+    if (_failedAttempts == 3) onThirdFailure?.call();
     notifyListeners();
   }
 

@@ -1,5 +1,5 @@
 // @summary Widget tests for the home shell identity section: welcome/first-run card opens sign-up, account card shows avatar, name, username and status chip, entries open /you routes and the status chip opens the picker, plus error and RTL states.
-// SG:ACC-01 SG:SCR-001 SG:SCR-006 — welcome/first-run entry opens /welcome, then /setup, then /signup.
+// SG:ACC-01 — welcome/first-run entry opens /signup.
 // SG:SCR-015 — /you/profile entry from the home shell account card.
 // SG:SCR-020 — /you/username entry from the home shell account card.
 // SG:SCR-202 — /you/card entry from the home shell account card.
@@ -45,12 +45,6 @@ void main() {
     expect(find.byKey(const Key('sg-shell-account')), findsNothing);
 
     await _tap(tester, find.byKey(const Key('sg-shell-create-account')));
-    expect(find.byKey(const Key('sg-welcome-scaffold')), findsOneWidget);
-    for (var page = 0; page < 3; page++) {
-      await _tap(tester, find.byKey(const Key('sg-welcome-primary')));
-    }
-    expect(find.byKey(const Key('sg-setup-scaffold')), findsOneWidget);
-    await _tap(tester, find.byKey(const Key('sg-setup-skip')));
     expect(find.byKey(const Key('sg-signup-scaffold')), findsOneWidget);
   });
 

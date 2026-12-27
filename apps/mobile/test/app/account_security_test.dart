@@ -937,7 +937,7 @@ void main() {
 
     await tester.tap(find.byKey(const Key('sg-device-not-me')));
     await _settle(tester);
-    expect(link.revokedDeviceIds, <String>['dev-tab']);
+    expect(link.revokedDeviceIds, isEmpty);
     expect(link.wipedDeviceIds, <String>['dev-tab', 'dev-tab']);
   });
 

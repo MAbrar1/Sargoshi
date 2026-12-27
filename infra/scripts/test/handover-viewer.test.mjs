@@ -16,7 +16,7 @@ test('reads and formats the live repository handover pack', () => {
   assert.match(data.phase, /^P\d{2}[A-C]?$/);
   assert.equal(data.ledger.total, 1217);
   assert.equal(data.ledger.total, data.ledger.terminal + data.ledger.open);
-  assert.match(data.nextSlice, /^(P\d{2}-S\d{2}|none)/);
+  assert.match(data.nextSlice, /^(P\d{2}[A-C]?-S\d{2}|none)/);
   assert.ok(data.codemap.files > 0);
   assert.ok(data.latestVerification.length > 0 && data.latestVerification.length <= 5);
 

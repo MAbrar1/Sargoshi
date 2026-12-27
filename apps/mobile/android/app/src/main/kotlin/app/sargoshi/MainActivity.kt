@@ -106,7 +106,7 @@ class MainActivity : FlutterActivity() {
         "app_lock_mode", "lock_after", "app_lock_credential", "app_lock_failed_attempts",
         "app_lock_next_attempt_ms", "reg_lock_enabled", "reg_lock_last_confirmed_ms",
         "recovery_kit_saved_at_ms", "recovery_quiz_passed_at_ms", "recovery_signin_allowed",
-        "pending_invite", "wiped_notice", "remote_wipe_on_signout", "wipe_pending",
+        "pending_invite", "wiped_notice", "remote_wipe_on_signout",
     )
     private val allowedLiteModes = setOf("auto", "on", "off")
     private val allowedTiers = setOf("", "t1", "t2", "t3")
@@ -120,6 +120,7 @@ class MainActivity : FlutterActivity() {
     private val timestampPattern = Regex("^[0-9]{1,15}$")
     private val pendingInvitePattern = Regex("^(none|invite:[a-z][a-z0-9_]{2,31}|c:[A-Za-z0-9_-]{16,128})$")
     private var installReferrerResult: MethodChannel.Result? = null
+    private var installReferrerTimeout: Runnable? = null
     private var biometricResult: MethodChannel.Result? = null
     private var biometricCancellation: CancellationSignal? = null
     private val keyPrefsName = "sargoshi_db_key"
@@ -225,6 +226,7 @@ class MainActivity : FlutterActivity() {
                     "ensureAccountChannel" -> ensureAccountChannel(
                         call.argument<String>("channelId"),
                         call.argument<String>("name"),
+                        call.argument<String>("description"),
                         result,
                     )
                     "isBiometricAvailable" -> result.success(isBiometricAvailable())
@@ -261,6 +263,11 @@ class MainActivity : FlutterActivity() {
     }
 
     override fun onDestroy() {
+        installReferrerTimeout?.let { Handler(Looper.getMainLooper()).removeCallbacks(it) }
+        installReferrerTimeout = null
+        val pendingReferrer = installReferrerResult
+        installReferrerResult = null
+        pendingReferrer?.success(null)
         finishBiometric(false)
         stopPlayback()
         try {
@@ -670,7 +677,6 @@ class MainActivity : FlutterActivity() {
         "pending_invite" -> pendingInvitePattern.matches(value)
         "wiped_notice" -> value == "pending" || value == "none"
         "remote_wipe_on_signout" -> value == "ask" || value == "always" || value == "never"
-        "wipe_pending" -> value == "pending" || value == "none"
         else -> false
     }
 
@@ -690,29 +696,17 @@ class MainActivity : FlutterActivity() {
         }
         editor.putString("app_lock_mode", "off")
         editor.putString("lock_after", "1m")
-        val prefsCleared = editor.commit()
-        var databaseKeyCleared = true
-        try {
-            val keyStore = KeyStore.getInstance("AndroidKeyStore").apply { load(null) }
-            if (keyStore.containsAlias(keyAlias)) keyStore.deleteEntry(keyAlias)
-            val dbPrefs = getSharedPreferences(keyPrefsName, Context.MODE_PRIVATE)
-            databaseKeyCleared = dbPrefs.edit().clear().commit()
-        } catch (_: Exception) {
-            databaseKeyCleared = false
-        }
-        if (prefsCleared && databaseKeyCleared) {
-            result.success(null)
-        } else {
-            result.error("write_failed", "Could not clear local keys", null)
-        }
+        if (editor.commit()) result.success(null) else result.error("write_failed", "Could not clear local keys", null)
     }
 
     private fun ensureAccountChannel(
         channelId: String?,
         name: String?,
+        description: String?,
         result: MethodChannel.Result,
     ) {
         val cleanName = name?.trim() ?: ""
+        val cleanDescription = description?.trim() ?: ""
         if (channelId == null || !Regex("^sg_account_[A-Za-z0-9_]{1,64}$").matches(channelId)) {
             result.error("bad_value", "Invalid notification channel id", null)
             return
@@ -721,9 +715,13 @@ class MainActivity : FlutterActivity() {
             result.error("bad_value", "Invalid notification channel name", null)
             return
         }
+        if (cleanDescription.isEmpty() || cleanDescription.length > 120) {
+            result.error("bad_value", "Invalid notification channel description", null)
+            return
+        }
         val manager = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
         val channel = NotificationChannel(channelId, cleanName, NotificationManager.IMPORTANCE_DEFAULT)
-        channel.description = "Sargoshi account notifications"
+        channel.description = cleanDescription
         manager.createNotificationChannel(channel)
         result.success(null)
     }
@@ -746,12 +744,11 @@ class MainActivity : FlutterActivity() {
             return
         }
         val finished = AtomicBoolean(false)
-        val handler = Handler(Looper.getMainLooper())
-        var timeout: Runnable? = null
         fun finish(referrer: String?, markChecked: Boolean) {
             if (!finished.compareAndSet(false, true)) return
-            timeout?.let { handler.removeCallbacks(it) }
             runOnUiThread {
+                installReferrerTimeout?.let { Handler(Looper.getMainLooper()).removeCallbacks(it) }
+                installReferrerTimeout = null
                 try {
                     client.endConnection()
                 } catch (_: Exception) {
@@ -764,8 +761,9 @@ class MainActivity : FlutterActivity() {
                 pending?.success(referrer)
             }
         }
-        timeout = Runnable { finish(null, false) }
-        handler.postDelayed(timeout, 8000L)
+        val timeout = Runnable { finish(null, false) }
+        installReferrerTimeout = timeout
+        Handler(Looper.getMainLooper()).postDelayed(timeout, 8000L)
         try {
             client.startConnection(object : InstallReferrerStateListener {
                 override fun onInstallReferrerSetupFinished(responseCode: Int) {

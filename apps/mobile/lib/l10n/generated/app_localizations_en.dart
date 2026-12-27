@@ -2163,6 +2163,13 @@ class SgLocalizationsEn extends SgLocalizations {
   String get contactsNotesSyncError => 'Notes could not sync now. Try again.';
 
   @override
+  String get contactsNotesSaveError => 'Notes could not be saved. Try again.';
+
+  @override
+  String get notificationChannelDescription =>
+      'Sargoshi notifications for this account';
+
+  @override
   String contactsPublicName(String name) {
     return 'Public name: $name';
   }
@@ -2171,344 +2178,331 @@ class SgLocalizationsEn extends SgLocalizations {
   String get commonClose => 'Close';
 
   @override
-  String get welcomeTitle1 => 'Welcome to Sargoshi';
-
-  @override
-  String get welcomeBody1 => 'Private chats for you and the people you choose.';
-
-  @override
-  String get welcomeTitle2 => 'Your chats stay private';
-
-  @override
-  String get welcomeBody2 =>
-      'Messages are encrypted on your device and only you hold your keys.';
-
-  @override
-  String get welcomeTitle3 => 'You get a say';
-
-  @override
-  String get welcomeBody3 =>
-      'New sign-ins and changes to your account send you a clear alert.';
-
-  @override
-  String get welcomeNext => 'Next';
-
-  @override
-  String get welcomeStart => 'Get started';
-
-  @override
-  String get welcomeSkip => 'Skip';
-
-  @override
-  String welcomePageLabel(String current, String total) {
-    return 'Page $current of $total';
-  }
-
-  @override
-  String get setupTitle => 'Set up your account';
-
-  @override
-  String get setupIntro =>
-      'Two quick steps keep your account safe. You can skip and set them up later.';
-
-  @override
-  String get setupAppLockTitle => 'App lock';
-
-  @override
-  String get setupAppLockBody =>
-      'Ask for a PIN or biometrics each time Sargoshi opens.';
-
-  @override
-  String get setupAppLockAction => 'Set up app lock';
-
-  @override
-  String get setupRecoveryTitle => 'Recovery key';
-
-  @override
-  String get setupRecoveryBody =>
-      'Save your 24 words so you can get back in on a new device.';
-
-  @override
-  String get setupRecoveryAction => 'Open Recovery Kit';
-
-  @override
-  String get setupVaultTitle => 'Private Vault (optional)';
-
-  @override
-  String get setupVaultBody =>
-      'The encrypted Vault arrives with its own setup step later. Your chats are already encrypted now.';
-
-  @override
-  String get setupContinue => 'Continue';
-
-  @override
-  String get setupSkip => 'Skip for now';
-
-  @override
-  String get sta08Label => 'Request my data';
-
-  @override
-  String get sta09Label => 'Delete account';
-
-  @override
-  String get stc13Label => 'Inactive account';
-
-  @override
-  String get dataRequestTitle => 'Request my data';
-
-  @override
-  String get dataRequestBody =>
-      'Get a copy of the data Sargoshi servers keep about you. The file is encrypted with the backup key from your Recovery Kit and saved on this device.';
-
-  @override
-  String get dataRequestAction => 'Request my data';
-
-  @override
-  String get dataRequestProgress =>
-      'Fetching your data, encrypting it and saving the archive...';
-
-  @override
-  String get dataRequestDoneTitle => 'Your data archive is ready';
-
-  @override
-  String get dataRequestDoneBody =>
-      'The encrypted archive is saved on this device. Keep your Recovery Kit words safe to read it later.';
-
-  @override
-  String dataRequestSummaryDevices(String count) {
-    return 'Linked devices: $count';
-  }
-
-  @override
-  String dataRequestSummaryBackups(String count) {
-    return 'Encrypted backup files: $count';
-  }
-
-  @override
-  String dataRequestSummaryReports(String count) {
-    return 'Reports you submitted: $count';
-  }
-
-  @override
-  String dataRequestArchivePath(String path) {
-    return 'Saved at: $path';
-  }
-
-  @override
-  String get dataRequestNoKeyTitle => 'Recovery Kit needed';
-
-  @override
-  String get dataRequestNoKeyBody =>
-      'Create a Recovery Kit first. The data archive is encrypted with its backup key.';
-
-  @override
-  String get dataRequestOpenRecovery => 'Open Recovery Kit';
-
-  @override
-  String get deleteAccountTitle => 'Delete account';
-
-  @override
-  String get deleteAccountIntro =>
-      'You can export your data first. After you confirm, the account is deleted after 7 days. Sign in again before then to cancel.';
-
-  @override
-  String get deleteAccountListTitle => 'This will be deleted:';
-
-  @override
-  String get deleteAccountListItemServer => 'Your account and server-side data';
-
-  @override
-  String get deleteAccountListItemBackups => 'Encrypted backups on the server';
-
-  @override
-  String get deleteAccountListItemVault => 'Vault keys';
-
-  @override
-  String get deleteAccountListItemChats => 'Chats and messages on your devices';
-
-  @override
-  String get deleteAccountListItemKeys => 'Message keys and device keys';
-
-  @override
-  String get deleteAccountExportFirst => 'Request my data first';
-
-  @override
-  String get deleteAccountRequest => 'Delete account';
-
-  @override
-  String get deleteAccountConfirmTitle => 'Delete this account?';
-
-  @override
-  String get deleteAccountConfirmBody =>
-      'The account is locked now and deleted after 7 days. You can cancel any time before the deletion date.';
-
-  @override
-  String get deleteAccountConfirmAction => 'Delete account';
-
-  @override
-  String get deleteAccountScheduledTitle => 'Account deletion is scheduled';
-
-  @override
-  String deleteAccountScheduledBody(String date) {
-    return 'Your account will be permanently deleted on $date. Sign in before then or cancel here to keep it.';
-  }
-
-  @override
-  String get deleteAccountScheduledHint =>
-      'To cancel later, sign in again and open Delete account.';
-
-  @override
-  String get deleteAccountCancelRequest => 'Cancel deletion';
-
-  @override
-  String get deleteAccountRequested =>
-      'Deletion is scheduled. You can cancel it before the deletion date.';
-
-  @override
-  String get deleteAccountCancelled =>
-      'Deletion cancelled. Your account stays active.';
-
-  @override
-  String get deleteAccountEmptyBody =>
-      'Create an account first to manage this.';
-
-  @override
-  String get inactiveTitle => 'Inactive account';
-
-  @override
-  String get inactiveIntro =>
-      'If you do not sign in for the chosen time, Sargoshi sends reminders and then deletes the inactive account.';
-
-  @override
-  String get inactiveChoiceLabel => 'Delete after';
-
-  @override
-  String get inactiveMonthsOff => 'Off';
-
-  @override
-  String get inactiveMonths6 => '6 months';
-
-  @override
-  String get inactiveMonths12 => '12 months';
-
-  @override
-  String get inactiveMonths24 => '24 months';
-
-  @override
-  String inactiveNextDeletion(String date) {
-    return 'Next deletion date: $date';
-  }
-
-  @override
-  String get inactiveOffBody =>
-      'Inactive account deletion is off. Your account is never deleted for inactivity.';
-
-  @override
-  String get inactiveRemindersBody =>
-      'Sargoshi reminds you 30, 7 and 1 days before deletion. Signing in on any device keeps the account active.';
-
-  @override
-  String get inactiveKeepAlive => 'I am still here';
-
-  @override
-  String get inactiveKeepAliveDone =>
-      'Your account is active again. The inactivity timer starts over.';
-
-  @override
-  String get inactiveSaved => 'Inactive account timer saved.';
-
-  @override
-  String get alr01Title => 'New device signed in';
+  String get alr01Title => 'A new device was linked';
 
   @override
   String get alr01Body =>
-      'A new device signed in to your account. If this was not you, review your devices and sign it out.';
+      'Check the new device now. If it was not you, lock it out.';
 
   @override
-  String get alr01ReviewDevice => 'Review my devices';
+  String get alr03Title => 'A sign-in code was requested';
 
   @override
-  String get alr01NotMe => 'This wasn\'t me';
+  String get alr03Body => 'Tell us if you asked for this code.';
 
   @override
-  String get alr03Title => 'Recovery contact or email changed';
+  String get alr04Title => 'Wrong Vault or app PIN 3 times';
 
   @override
-  String get alr03Body =>
-      'Your recovery contact or email address was changed. If this was not you, secure your account now.';
-
-  @override
-  String get alr03WasMe => 'This was me';
-
-  @override
-  String get alr03NotMe => 'This wasn\'t me';
+  String get alr04Body => 'Try later or reset your PIN.';
 
   @override
   String get alr07Title => 'Registration lock or recovery key changed';
 
   @override
   String get alr07Body =>
-      'Your registration lock or recovery key was changed. If this was not you, open Security centre now.';
+      'Review the change now. If it was not you, lock it out.';
 
   @override
-  String get alr07Review => 'Review security centre';
+  String get alr12Title => 'Invite or call link about to expire';
 
   @override
-  String get alr07NotMe => 'This wasn\'t me';
+  String get alr12Body => 'Make a new link so your contact can still join.';
 
   @override
-  String get alrInactiveTitle => 'Inactive account reminder';
+  String get alrActionReviewDevice => 'Review device';
 
   @override
-  String get alrInactiveBody =>
-      'You have not signed in for a while. Sign in and confirm you are still here to keep your account active.';
+  String get alrActionThisWasntMe => 'This wasn\'t me';
 
   @override
-  String get alrInactiveStillHere => 'I am still here';
+  String get alrActionThisWasMe => 'This was me';
 
   @override
-  String get alr04Title => 'Three wrong PINs';
+  String get alrActionTryLater => 'Try later';
 
   @override
-  String get alr04Body =>
-      'Someone entered a wrong app lock PIN three times on this device. Try again later, or reset to clear this device and sign out.';
+  String get alrActionReset => 'Reset';
 
   @override
-  String get alr04TryLater => 'Try later';
+  String get alrActionReview => 'Review';
 
   @override
-  String get alr04Reset => 'Reset';
+  String get alrActionMakeNewLink => 'Make a new link';
 
   @override
-  String get alr04ResetTitle => 'Reset this device?';
+  String get alrThisWasMeDone => 'Marked as expected.';
 
   @override
-  String get alr04ResetBody =>
-      'This clears the app lock and deletes the Sargoshi chats and account data on this device, then signs out. You can sign in again on another device. Offline chats on this device cannot be restored.';
+  String get alrThisWasntMeDone =>
+      'Review your devices and lock out anything you do not know.';
 
   @override
-  String get alr04ResetConfirm => 'Reset and sign out';
+  String get alrActionClosed => 'Alert closed.';
 
   @override
-  String get alr04ResetFailed => 'The reset could not finish. Try again.';
+  String get welcomeTitle => 'Private chats, made for you';
 
   @override
-  String get alr12Title => 'Your contact link expires soon';
+  String get welcomeBody =>
+      'Sargoshi keeps your chats, calls and Vault private.';
 
   @override
-  String get alr12Body =>
-      'Your link expires within 3 days. Make a new link so friends can still add you.';
+  String get welcomePage2Title => 'Only your devices hold the keys';
 
   @override
-  String get alr12Action => 'Make a new link';
+  String get welcomePage2Body =>
+      'Your messages are sealed on your device. You choose who sees your profile.';
 
   @override
-  String get shellFinishSetupTitle => 'Finish your security setup';
+  String get welcomePage3Title => 'Safe when a phone is lost';
 
   @override
-  String get shellFinishSetupBody =>
-      'Turn on App lock so only you can open Sargoshi on this device.';
+  String get welcomePage3Body =>
+      'Sign out or wipe a lost phone from another device.';
 
   @override
-  String get shellFinishSetupAction => 'Open secure setup';
+  String get welcomeNext => 'Next';
+
+  @override
+  String get welcomeBack => 'Back';
+
+  @override
+  String get welcomeSkip => 'Skip';
+
+  @override
+  String get welcomeCreateAccount => 'Create account';
+
+  @override
+  String get welcomeSignIn => 'Sign in';
+
+  @override
+  String get setupTitle => 'Secure setup';
+
+  @override
+  String get setupSubtitle => 'Three short steps protect your account.';
+
+  @override
+  String get setupStepLockTitle => 'App lock';
+
+  @override
+  String get setupStepLockBody =>
+      'Add a PIN or biometrics so only you open Sargoshi.';
+
+  @override
+  String get setupStepRecoveryTitle => 'Recovery key';
+
+  @override
+  String get setupStepRecoveryBody =>
+      'Save the 24-word key so you can sign in on a new device.';
+
+  @override
+  String get setupStepVaultTitle => 'Vault';
+
+  @override
+  String get setupStepVaultBody =>
+      'Optional. Move important chats into an extra locked space.';
+
+  @override
+  String get setupOpenLock => 'Set up app lock';
+
+  @override
+  String get setupOpenRecovery => 'Show recovery key';
+
+  @override
+  String get setupOpenVault => 'Open Vault';
+
+  @override
+  String get setupSkip => 'Skip for now';
+
+  @override
+  String get setupDone => 'Finish setup';
+
+  @override
+  String get setupReminder =>
+      'You can finish Secure setup later in Security centre.';
+
+  @override
+  String get inactiveTitle => 'Inactive account';
+
+  @override
+  String get inactiveBody =>
+      'Delete this account after 6, 12 or 24 months without use. We remind you at 30, 7 and 1 day.';
+
+  @override
+  String get inactiveOff => 'Off';
+
+  @override
+  String inactiveMonths(int months) {
+    return '$months months';
+  }
+
+  @override
+  String get inactiveSave => 'Save timer';
+
+  @override
+  String get inactiveSaved => 'Inactive account timer saved.';
+
+  @override
+  String get inactiveStillHere => 'I am still here';
+
+  @override
+  String get inactiveCheckedIn => 'Timer reset. We know you are still here.';
+
+  @override
+  String inactiveDaysLeft(int days) {
+    return '$days days left before deletion';
+  }
+
+  @override
+  String get inactiveReminder30 => 'Reminder: 30 days before deletion';
+
+  @override
+  String get inactiveReminder7 => 'Reminder: 7 days before deletion';
+
+  @override
+  String get inactiveReminder1 => 'Reminder: 1 day before deletion';
+
+  @override
+  String get inactiveError => 'Could not load the inactive account timer.';
+
+  @override
+  String get inactiveOffline => 'You are offline. Connect to change the timer.';
+
+  @override
+  String get inactivePermissionDenied => 'This device cannot change the timer.';
+
+  @override
+  String get inactiveLoading => 'Loading inactive account timer';
+
+  @override
+  String get inactiveEmpty => 'The timer is off.';
+
+  @override
+  String get dataRequestTitle => 'Request my data';
+
+  @override
+  String get dataRequestBody =>
+      'Get a copy of the data our servers hold about you as an encrypted file.';
+
+  @override
+  String get dataRequestProgress => 'Building your encrypted copy';
+
+  @override
+  String get dataRequestNeedPhrase =>
+      'Create a Recovery Kit first. The copy is encrypted with your recovery key.';
+
+  @override
+  String get dataRequestPhraseLabel => 'Recovery Kit phrase';
+
+  @override
+  String get dataRequestPhraseHint => 'Enter your 24 words';
+
+  @override
+  String get dataRequestAction => 'Request my data';
+
+  @override
+  String get dataRequestDoneTitle => 'Your copy is ready';
+
+  @override
+  String dataRequestSummaryDevices(int count) {
+    return 'Devices: $count';
+  }
+
+  @override
+  String dataRequestSummaryBackups(int count) {
+    return 'Backup files: $count';
+  }
+
+  @override
+  String dataRequestSummaryReports(int count) {
+    return 'Reports you sent: $count';
+  }
+
+  @override
+  String get dataRequestFileNotice =>
+      'Saved as an encrypted file in this app. Only your recovery key opens it.';
+
+  @override
+  String get dataRequestError => 'Could not build your copy. Try again.';
+
+  @override
+  String get dataRequestOffline => 'You are offline. Connect and try again.';
+
+  @override
+  String get dataRequestPermissionDenied =>
+      'Storage permission is needed to save the copy.';
+
+  @override
+  String get dataRequestLoading => 'Loading data request';
+
+  @override
+  String get dataRequestEmpty => 'No server data is ready yet.';
+
+  @override
+  String get deleteTitle => 'Delete account';
+
+  @override
+  String get deleteBody =>
+      'Review what disappears before you delete this account.';
+
+  @override
+  String get deleteDisappearsServer => 'Account data on our servers';
+
+  @override
+  String get deleteDisappearsBackups => 'Encrypted backup files on our servers';
+
+  @override
+  String get deleteDisappearsVault => 'Vault keys and Vault items';
+
+  @override
+  String get deleteExportFirst => 'Get a copy first';
+
+  @override
+  String get deleteConfirmTitle => 'Delete this account?';
+
+  @override
+  String get deleteConfirmBody =>
+      'We keep a 7-day undo window. After 7 days, deletion is final.';
+
+  @override
+  String get deleteConfirmAction => 'Delete account';
+
+  @override
+  String get deleteScheduled =>
+      'Deletion is scheduled. You have 7 days to undo.';
+
+  @override
+  String get deleteUndoAction => 'Undo deletion';
+
+  @override
+  String get deleteUndone => 'Deletion cancelled. Your account stays.';
+
+  @override
+  String get deleteError => 'Could not change deletion. Try again.';
+
+  @override
+  String get deleteOffline => 'You are offline. Connect and try again.';
+
+  @override
+  String get deletePermissionDenied => 'This device cannot delete the account.';
+
+  @override
+  String get deleteLoading => 'Loading deletion state';
+
+  @override
+  String get deleteEmpty => 'No deletion is scheduled.';
+
+  @override
+  String get deletePending =>
+      'Deletion pending. Undo before the 7-day window ends.';
+
+  @override
+  String get profileRequestData => 'Request my data';
+
+  @override
+  String get profileDeleteAccount => 'Delete account';
+
+  @override
+  String get securityInactiveEntry => 'Inactive account';
 }

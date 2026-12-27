@@ -541,6 +541,56 @@ pub unsafe extern "C" fn sg_sign_message(
     })
 }
 
+/// Verifies an Ed25519 signature over `message` with a raw 32-byte public key.
+///
+/// # Safety
+/// Inputs must be readable for this call. Returns `SG_OK` when the signature
+/// is valid.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn sg_verify_message(
+    public_key: *const u8,
+    public_key_len: u64,
+    message: *const u8,
+    message_len: u64,
+    signature: *const u8,
+    signature_len: u64,
+) -> u32 {
+    panic_safe(|| {
+        // SAFETY: the caller passes readable input buffers for this call.
+        let public_key = unsafe { read_input(public_key, public_key_len) }?;
+        let message = unsafe { read_input(message, message_len) }?;
+        let signature = unsafe { read_input(signature, signature_len) }?;
+        state::verify_message(public_key, message, signature)
+    })
+}
+
+/// Returns the 32-byte signing public key from an encoded `SGKB` bundle.
+///
+/// # Safety
+/// Input must be readable for this call. Output pointers must be valid writable
+/// pointers. Returned buffers must be freed with [`sg_free`].
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn sg_bundle_signing_key(
+    bundle: *const u8,
+    bundle_len: u64,
+    out_key: *mut *mut u8,
+    out_key_len: *mut u64,
+) -> u32 {
+    // SAFETY: output pointers are validated before any write.
+    let ready = unsafe { prepare_out(out_key, out_key_len) };
+    if let Err(error) = ready {
+        return error.code();
+    }
+    panic_safe(|| {
+        // SAFETY: the caller passes a readable input buffer for this call.
+        let bundle = unsafe { read_input(bundle, bundle_len) }?;
+        let key = state::bundle_signing_key(bundle)?;
+        // SAFETY: the output was prepared and is non-null.
+        unsafe { write_out(out_key, out_key_len, &key) };
+        Ok(())
+    })
+}
+
 /// Creates an encrypted backup archive from plaintext under the backup key.
 ///
 /// # Safety

@@ -691,22 +691,6 @@ pub async fn fallback_link_request(
     if let Ok(alerted) = queue_alert(&state, &account_id, Some(&device_id), &alert).await {
         crate::relay::schedule_wake_ups(&state, alerted);
     }
-    let payload = json!({
-        "approval_id": id,
-        "device_id": device_id,
-        "source": "fallback_24h",
-    });
-    if let Err(error) = crate::account_lifecycle::record_account_alert(
-        &state,
-        &account_id,
-        "ALR-01",
-        &payload,
-        Some(&device_id),
-    )
-    .await
-    {
-        tracing::warn!(error = ?error, "ALR-01 alert could not be queued");
-    }
     send_fallback_email(&state, &account_id).await;
     Ok(Json(json!({ "approval_id": id, "status": "approved" })))
 }
@@ -870,22 +854,6 @@ pub async fn decide_approval(
         });
         if let Ok(alerted) = queue_alert(&state, &account_id, Some(&device_id), &alert).await {
             crate::relay::schedule_wake_ups(&state, alerted);
-        }
-        let payload = json!({
-            "approval_id": id,
-            "device_id": device_id,
-            "source": "existing_device",
-        });
-        if let Err(error) = crate::account_lifecycle::record_account_alert(
-            &state,
-            &account_id,
-            "ALR-01",
-            &payload,
-            Some(&device_id),
-        )
-        .await
-        {
-            tracing::warn!(error = ?error, "ALR-01 alert could not be queued");
         }
     }
     Ok(Json(json!({ "approval_id": id, "status": target_status })))

@@ -429,6 +429,8 @@ class FakeDeviceLinkService implements SgDeviceLinkService {
   final List<String> wipedDeviceIds = <String>[];
   final List<String> wipeRequestedBy = <String>[];
   SgPendingWipe? pendingWipeResult;
+  bool verifyWipeCommandResult = true;
+  final List<String> verifiedWipeIds = <String>[];
   final List<String> acknowledgedWipeIds = <String>[];
   final List<String> acknowledgeReceipts = <String>[];
   Object? pendingWipeError;
@@ -572,6 +574,17 @@ class FakeDeviceLinkService implements SgDeviceLinkService {
     final error = pendingWipeError;
     if (error != null) throw error;
     return pendingWipeResult;
+  }
+
+  @override
+  Future<bool> verifyWipeCommand({
+    required String accessToken,
+    required String username,
+    required String targetDeviceId,
+    required SgPendingWipe wipe,
+  }) async {
+    verifiedWipeIds.add(wipe.wipeId);
+    return verifyWipeCommandResult;
   }
 
   @override

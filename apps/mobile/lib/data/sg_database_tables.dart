@@ -191,8 +191,6 @@ class Contacts extends Table {
   // SG:ACC-11 SG:STA-07 — contact nickname and private note stay in SQLCipher.
   TextColumn get nickname => text().nullable()();
   TextColumn get privateNote => text().nullable()();
-
-  // SG:ACC-11 — last edit time lets encrypted sync keep the newer note.
   IntColumn get notesUpdatedAtMs => integer().withDefault(const Constant(0))();
 
   @override

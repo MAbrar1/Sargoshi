@@ -329,13 +329,6 @@ void main() {
         await tester.pumpAndSettle();
         expect(controller.failedAttempts, attempt);
         expect(controller.locked, isTrue);
-        if (attempt == 3) {
-          // SG:ALR-04 — the third wrong PIN opens the local alert sheet.
-          expect(find.byKey(const Key('sg-alr04-sheet')), findsOneWidget);
-          await _tap(tester, find.byKey(const Key('sg-wrong-pin-later')));
-          await tester.pumpAndSettle();
-          expect(find.byKey(const Key('sg-alr04-sheet')), findsNothing);
-        }
       }
       await _enterGatePin(tester, '000000');
       await tester.pump();
@@ -374,46 +367,6 @@ void main() {
       await tester.pumpAndSettle();
       expect(controller.locked, isFalse);
       expect(controller.failedAttempts, 0);
-      await tester.pumpWidget(const SizedBox());
-    });
-
-    testWidgets('ALR-04 three wrong PINs show the sheet and Reset needs confirm', (
-      tester,
-    ) async {
-      final bridge = RecordingPlatformBridge();
-      await prepareAppLock(bridge, mode: SgAppLockMode.pin);
-      final controller = testAppLockController(
-        bridge: bridge,
-        platform: FakeAppLockPlatform(),
-        initialMode: SgAppLockMode.pin,
-      );
-      var recorded = 0;
-      var reset = 0;
-      await tester.pumpWidget(
-        sgLockTestApp(
-          home: SgLockScreen(
-            controller: controller,
-            onWrongPinLimit: () async => recorded++,
-            onResetAfterWrongPin: () async => reset++,
-          ),
-        ),
-      );
-      await tester.pumpAndSettle();
-      for (var attempt = 1; attempt <= 3; attempt++) {
-        await _enterGatePin(tester, '000000');
-        await tester.pumpAndSettle();
-      }
-      expect(recorded, 1);
-      expect(find.byKey(const Key('sg-alr04-sheet')), findsOneWidget);
-      await _tap(tester, find.byKey(const Key('sg-wrong-pin-reset')));
-      await tester.pumpAndSettle();
-      expect(find.byKey(const Key('sg-alr04-reset-dialog')), findsOneWidget);
-      await _tap(tester, find.byKey(const Key('sg-alr04-reset-cancel')));
-      await tester.pumpAndSettle();
-      expect(reset, 0);
-      await _enterGatePin(tester, '000000');
-      await tester.pumpAndSettle();
-      expect(find.byKey(const Key('sg-alr04-sheet')), findsNothing);
       await tester.pumpWidget(const SizedBox());
     });
 

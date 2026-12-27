@@ -44,12 +44,37 @@ class _SgContactNotesSheetState extends ConsumerState<_SgContactNotesSheet> {
   late final TextEditingController _note = TextEditingController(
     text: widget.contact.privateNote ?? '',
   );
+  bool _saving = false;
+  String? _error;
 
   @override
   void dispose() {
     _nickname.dispose();
     _note.dispose();
     super.dispose();
+  }
+
+  Future<void> _save(SgLocalizations l10n) async {
+    setState(() {
+      _saving = true;
+      _error = null;
+    });
+    try {
+      await ref
+          .read(sgContactsServiceProvider)
+          .updateNotes(
+            username: widget.contact.username,
+            nickname: _nickname.text,
+            privateNote: _note.text,
+          );
+      if (mounted) Navigator.of(context).pop(true);
+    } on Object {
+      if (!mounted) return;
+      setState(() {
+        _saving = false;
+        _error = l10n.contactsNotesSaveError;
+      });
+    }
   }
 
   @override
@@ -97,20 +122,22 @@ class _SgContactNotesSheetState extends ConsumerState<_SgContactNotesSheet> {
               semanticLabel: l10n.contactsPrivateNoteLabel,
             ),
             SizedBox(height: SgTokens.space[3]),
+            if (_error != null) ...<Widget>[
+              SgBidiText(
+                _error!,
+                key: const Key('sg-contact-notes-error'),
+                style: Theme.of(
+                  context,
+                ).textTheme.bodySmall?.copyWith(color: sg.text),
+              ),
+              SizedBox(height: SgTokens.space[2]),
+            ],
             SgPrimaryButton(
               key: const Key('sg-contact-notes-save'),
               label: l10n.contactsNotesSave,
               icon: 'seal-check',
-              onPressed: () async {
-                await ref
-                    .read(sgContactsServiceProvider)
-                    .updateNotes(
-                      username: widget.contact.username,
-                      nickname: _nickname.text,
-                      privateNote: _note.text,
-                    );
-                if (context.mounted) Navigator.of(context).pop(true);
-              },
+              loading: _saving,
+              onPressed: _saving ? null : () => unawaited(_save(l10n)),
             ),
           ],
         ),

@@ -854,3 +854,227 @@ async fn latency_case(env: &TestEnv) -> Result<(), String> {
     }
     Ok(())
 }
+
+/// Account lifecycle: deletion undo window, data export archive and inactivity
+/// reminders work against the real gateway, and the due purge removes all data.
+/// SG:ACC-05 SG:ACC-15 SG:ACC-18
+#[tokio::test]
+async fn account_lifecycle_delete_export_and_inactivity() {
+    let Some(env) = common::test_env().await else {
+        eprintln!("account lifecycle test skipped: SG_TEST_* and mailpit are not set");
+        return;
+    };
+    let result = account_lifecycle_case(&env).await;
+    assert!(result.is_ok(), "account lifecycle case failed: {result:?}");
+}
+
+async fn account_lifecycle_case(env: &TestEnv) -> Result<(), String> {
+    let account = register_account(env, "lifecycle1").await?;
+    let ip = unique_ip("lifecycle");
+
+    let (status, export) = request(
+        env,
+        Method::POST,
+        "/v1/accounts/data-export",
+        Some(&account.access_token),
+        ip,
+        None,
+        None,
+    )
+    .await;
+    assert_eq!(status, StatusCode::OK, "data export: {export}");
+    let archive = export.get("archive").ok_or("archive missing")?;
+    assert_eq!(archive.get("v"), Some(&json!(1)));
+    assert_eq!(
+        archive.pointer("/account/username").and_then(Value::as_str),
+        Some(account.username.as_str())
+    );
+    assert!(
+        export.pointer("/summary/devices").and_then(Value::as_u64) == Some(1),
+        "summary must count the registered device"
+    );
+
+    let (status, set) = request(
+        env,
+        Method::PUT,
+        "/v1/accounts/inactivity",
+        Some(&account.access_token),
+        ip,
+        Some(json!({"months": 12})),
+        None,
+    )
+    .await;
+    assert_eq!(status, StatusCode::OK, "inactivity set: {set}");
+    let (status, get) = request(
+        env,
+        Method::GET,
+        "/v1/accounts/inactivity",
+        Some(&account.access_token),
+        ip,
+        None,
+        None,
+    )
+    .await;
+    assert_eq!(status, StatusCode::OK, "inactivity get: {get}");
+    assert_eq!(get.get("months"), Some(&json!(12)));
+    assert_eq!(get.get("reminder_stage"), Some(&json!(0)));
+    let (status, checked) = request(
+        env,
+        Method::POST,
+        "/v1/accounts/inactivity/checkin",
+        Some(&account.access_token),
+        ip,
+        None,
+        None,
+    )
+    .await;
+    assert_eq!(status, StatusCode::OK, "inactivity checkin: {checked}");
+    assert_eq!(checked.get("checked_in"), Some(&json!(true)));
+    let (status, off) = request(
+        env,
+        Method::PUT,
+        "/v1/accounts/inactivity",
+        Some(&account.access_token),
+        ip,
+        Some(json!({"months": 9})),
+        None,
+    )
+    .await;
+    assert_eq!(status, StatusCode::BAD_REQUEST, "invalid months: {off}");
+
+    let (status, requested) = request(
+        env,
+        Method::POST,
+        "/v1/accounts/delete-request",
+        Some(&account.access_token),
+        ip,
+        None,
+        None,
+    )
+    .await;
+    assert_eq!(status, StatusCode::OK, "delete request: {requested}");
+    assert_eq!(requested.get("undo_days"), Some(&json!(7)));
+    assert_eq!(requested.get("scheduled"), Some(&json!(true)));
+    let (status, pending) = request(
+        env,
+        Method::GET,
+        "/v1/accounts/deletion",
+        Some(&account.access_token),
+        ip,
+        None,
+        None,
+    )
+    .await;
+    assert_eq!(status, StatusCode::OK, "deletion status: {pending}");
+    assert_eq!(pending.get("pending"), Some(&json!(true)));
+    let (status, cancelled) = request(
+        env,
+        Method::POST,
+        "/v1/accounts/delete-cancel",
+        Some(&account.access_token),
+        ip,
+        None,
+        None,
+    )
+    .await;
+    assert_eq!(status, StatusCode::OK, "delete cancel: {cancelled}");
+    assert_eq!(cancelled.get("cancelled"), Some(&json!(true)));
+    let (_, after_cancel) = request(
+        env,
+        Method::GET,
+        "/v1/accounts/deletion",
+        Some(&account.access_token),
+        ip,
+        None,
+        None,
+    )
+    .await;
+    assert_eq!(after_cancel.get("pending"), Some(&json!(false)));
+
+    request(
+        env,
+        Method::POST,
+        "/v1/accounts/delete-request",
+        Some(&account.access_token),
+        ip,
+        None,
+        None,
+    )
+    .await;
+    sqlx::query(
+        "UPDATE accounts SET purge_after = now() - interval '1 second' WHERE id = $1::uuid",
+    )
+    .bind(&account.account_id)
+    .execute(env.state.postgres().pool())
+    .await
+    .map_err(|error| error.to_string())?;
+    let purged = sql_gateway_purge(env).await?;
+    assert!(purged >= 1, "due deletion must purge the account");
+    let left: bool =
+        sqlx::query_scalar("SELECT EXISTS(SELECT 1 FROM accounts WHERE id = $1::uuid)")
+            .bind(&account.account_id)
+            .fetch_one(env.state.postgres().pool())
+            .await
+            .map_err(|error| error.to_string())?;
+    assert!(!left, "purged account row must be gone");
+    let (status, after_purge) = request(
+        env,
+        Method::GET,
+        "/v1/keys/count",
+        Some(&account.access_token),
+        ip,
+        None,
+        None,
+    )
+    .await;
+    assert_eq!(
+        status,
+        StatusCode::UNAUTHORIZED,
+        "purged account token must stop working: {after_purge}"
+    );
+    let inactive = register_account(env, "lifecycle2").await?;
+    let (status, set) = request(
+        env,
+        Method::PUT,
+        "/v1/accounts/inactivity",
+        Some(&inactive.access_token),
+        ip,
+        Some(json!({"months": 6})),
+        None,
+    )
+    .await;
+    assert_eq!(status, StatusCode::OK, "inactive account set: {set}");
+    sqlx::query(
+        "UPDATE accounts SET last_seen_at = now() - interval '7 months' WHERE id = $1::uuid",
+    )
+    .bind(&inactive.account_id)
+    .execute(env.state.postgres().pool())
+    .await
+    .map_err(|error| error.to_string())?;
+    let purged_inactive = sg_gateway::account_lifecycle::purge_inactive_accounts(&env.state)
+        .await
+        .map_err(|error| format!("{error:?}"))?;
+    assert!(
+        purged_inactive >= 1,
+        "expired inactivity timer must purge the account"
+    );
+    let left: bool =
+        sqlx::query_scalar("SELECT EXISTS(SELECT 1 FROM accounts WHERE id = $1::uuid)")
+            .bind(&inactive.account_id)
+            .fetch_one(env.state.postgres().pool())
+            .await
+            .map_err(|error| error.to_string())?;
+    assert!(!left, "expired inactive account row must be gone");
+    Ok(())
+}
+
+async fn sql_gateway_purge(env: &TestEnv) -> Result<u64, String> {
+    let purged = sg_gateway::purge_due_deletions(&env.state)
+        .await
+        .map_err(|error| format!("{error:?}"))?;
+    let notified = sg_gateway::account_lifecycle::send_inactivity_reminders(&env.state)
+        .await
+        .map_err(|error| format!("{error:?}"))?;
+    let _ = notified;
+    Ok(purged)
+}

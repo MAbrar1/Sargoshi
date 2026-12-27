@@ -2160,6 +2160,14 @@ class SgLocalizationsUr extends SgLocalizations {
       'نوٹ ابھی سنک نہیں ہو سکے۔ دوبارہ کوشش کریں۔';
 
   @override
+  String get contactsNotesSaveError =>
+      'نوٹ محفوظ نہیں ہو سکے۔ دوبارہ کوشش کریں۔';
+
+  @override
+  String get notificationChannelDescription =>
+      'اس اکاؤنٹ کے لیے سرگوشی اطلاعات';
+
+  @override
   String contactsPublicName(String name) {
     return 'عوامی نام: $name';
   }
@@ -2168,344 +2176,331 @@ class SgLocalizationsUr extends SgLocalizations {
   String get commonClose => 'بند کریں';
 
   @override
-  String get welcomeTitle1 => 'سرگوشی میں خوش آمدید';
+  String get alr01Title => 'ایک نئی ڈیوائس منسلک ہوئی';
 
   @override
-  String get welcomeBody1 => 'آپ اور آپ کے منتخب لوگوں کے لیے نجی چیٹس۔';
+  String get alr01Body =>
+      'نئی ڈیوائس ابھی دیکھیں۔ اگر یہ آپ نہیں تھے تو اسے بند کر دیں۔';
 
   @override
-  String get welcomeTitle2 => 'آپ کی چیٹس نجی رہتی ہیں';
+  String get alr03Title => 'سائن ان کوڈ طلب کیا گیا';
 
   @override
-  String get welcomeBody2 =>
-      'پیغامات آپ کی ڈیوائس پر مرموز ہوتے ہیں اور چابیاں صرف آپ کے پاس ہوتی ہیں۔';
+  String get alr03Body => 'بتائیں کہ یہ کوڈ آپ نے مانگا تھا۔';
 
   @override
-  String get welcomeTitle3 => 'آپ کو پتہ چلتا ہے';
+  String get alr04Title => 'والٹ یا ایپ پن تین بار غلط';
 
   @override
-  String get welcomeBody3 =>
-      'نئی سائن ان اور اکاؤنٹ کی تبدیلیوں پر آپ کو واضح اطلاع ملتی ہے۔';
+  String get alr04Body => 'بعد میں کوشش کریں یا پن دوبارہ بنائیں۔';
+
+  @override
+  String get alr07Title => 'رجسٹریشن لاک یا ریکوری کٹ تبدیل ہوئی';
+
+  @override
+  String get alr07Body =>
+      'تبدیلی ابھی دیکھیں۔ اگر یہ آپ نہیں تھے تو اسے بند کر دیں۔';
+
+  @override
+  String get alr12Title => 'دعوت یا کال لنک ختم ہونے والا ہے';
+
+  @override
+  String get alr12Body => 'نیا لنک بنائیں تاکہ آپ کا رابطہ شامل ہو سکے۔';
+
+  @override
+  String get alrActionReviewDevice => 'ڈیوائس دیکھیں';
+
+  @override
+  String get alrActionThisWasntMe => 'یہ میں نہیں تھا';
+
+  @override
+  String get alrActionThisWasMe => 'یہ میں تھا';
+
+  @override
+  String get alrActionTryLater => 'بعد میں کوشش کریں';
+
+  @override
+  String get alrActionReset => 'دوبارہ بنائیں';
+
+  @override
+  String get alrActionReview => 'دیکھیں';
+
+  @override
+  String get alrActionMakeNewLink => 'نیا لنک بنائیں';
+
+  @override
+  String get alrThisWasMeDone => 'متوقع طور پر نشان زد ہو گیا۔';
+
+  @override
+  String get alrThisWasntMeDone =>
+      'اپنی ڈیوائسز دیکھیں اور نامعلوم ڈیوائس بند کریں۔';
+
+  @override
+  String get alrActionClosed => 'الرٹ بند ہو گیا۔';
+
+  @override
+  String get welcomeTitle => 'آپ کے لیے نجی چیٹس';
+
+  @override
+  String get welcomeBody => 'سرگوشی آپ کی چیٹس، کالز اور والٹ کو نجی رکھتی ہے۔';
+
+  @override
+  String get welcomePage2Title => 'چابیاں صرف آپ کی ڈیوائسز میں';
+
+  @override
+  String get welcomePage2Body =>
+      'آپ کے پیغام آپ کی ڈیوائس پر محفوظ ہوتے ہیں۔ آپ طے کرتے ہیں کہ پروفائل کون دیکھے۔';
+
+  @override
+  String get welcomePage3Title => 'فون گم ہونے پر بھی محفوظ';
+
+  @override
+  String get welcomePage3Body =>
+      'دوسری ڈیوائس سے گمشدہ فون سائن آؤٹ یا مٹا دیں۔';
 
   @override
   String get welcomeNext => 'آگے';
 
   @override
-  String get welcomeStart => 'شروع کریں';
+  String get welcomeBack => 'پیچھے';
 
   @override
-  String get welcomeSkip => 'چھوڑ دیں';
+  String get welcomeSkip => 'چھوڑیں';
 
   @override
-  String welcomePageLabel(String current, String total) {
-    return 'صفحہ $current از $total';
+  String get welcomeCreateAccount => 'اکاؤنٹ بنائیں';
+
+  @override
+  String get welcomeSignIn => 'سائن ان';
+
+  @override
+  String get setupTitle => 'محفوظ سیٹ اپ';
+
+  @override
+  String get setupSubtitle => 'تین مختصر مراحل آپ کا اکاؤنٹ محفوظ کرتے ہیں۔';
+
+  @override
+  String get setupStepLockTitle => 'ایپ لاک';
+
+  @override
+  String get setupStepLockBody =>
+      'پن یا بائیو میٹرک لگائیں تاکہ صرف آپ سرگوشی کھولیں۔';
+
+  @override
+  String get setupStepRecoveryTitle => 'ریکوری کٹ';
+
+  @override
+  String get setupStepRecoveryBody =>
+      '۲۴ الفاظ کی چابی محفوظ کریں تاکہ نئی ڈیوائس پر سائن ان کر سکیں۔';
+
+  @override
+  String get setupStepVaultTitle => 'والٹ';
+
+  @override
+  String get setupStepVaultBody =>
+      'اختیاری۔ اہم چیٹس اضافی لاک والی جگہ میں رکھیں۔';
+
+  @override
+  String get setupOpenLock => 'ایپ لاک لگائیں';
+
+  @override
+  String get setupOpenRecovery => 'ریکوری کٹ دکھائیں';
+
+  @override
+  String get setupOpenVault => 'والٹ کھولیں';
+
+  @override
+  String get setupSkip => 'ابھی چھوڑیں';
+
+  @override
+  String get setupDone => 'سیٹ اپ مکمل کریں';
+
+  @override
+  String get setupReminder =>
+      'محفوظ سیٹ اپ بعد میں سیکیورٹی سینٹر سے مکمل کر سکتے ہیں۔';
+
+  @override
+  String get inactiveTitle => 'غیر فعال اکاؤنٹ';
+
+  @override
+  String get inactiveBody =>
+      '۶، ۱۲ یا ۲۴ ماہ بغیر استعمال کے بعد اکاؤنٹ حذف کریں۔ یاد دہانی ۳۰، ۷ اور ۱ دن پہلے ملتی ہے۔';
+
+  @override
+  String get inactiveOff => 'بند';
+
+  @override
+  String inactiveMonths(int months) {
+    return '$months ماہ';
   }
 
   @override
-  String get setupTitle => 'اپنا اکاؤنٹ ترتیب دیں';
+  String get inactiveSave => 'ٹائمر محفوظ کریں';
 
   @override
-  String get setupIntro =>
-      'دو مختصر مراحل آپ کا اکاؤنٹ محفوظ رکھتے ہیں۔ آپ چھوڑ کر بعد میں بھی کر سکتے ہیں۔';
+  String get inactiveSaved => 'غیر فعال اکاؤنٹ ٹائمر محفوظ ہو گیا۔';
 
   @override
-  String get setupAppLockTitle => 'ایپ لاک';
+  String get inactiveStillHere => 'میں ابھی یہیں ہوں';
 
   @override
-  String get setupAppLockBody =>
-      'سرگوشی کھلنے پر ہر بار پن یا بائیو میٹرک مانگیں۔';
+  String get inactiveCheckedIn =>
+      'ٹائمر دوبارہ شروع۔ ہمیں معلوم ہے آپ یہیں ہیں۔';
 
   @override
-  String get setupAppLockAction => 'ایپ لاک ترتیب دیں';
+  String inactiveDaysLeft(int days) {
+    return 'حذف ہونے میں $days دن باقی';
+  }
 
   @override
-  String get setupRecoveryTitle => 'ریکوری کی';
+  String get inactiveReminder30 => 'یاد دہانی: حذف ہونے سے ۳۰ دن پہلے';
 
   @override
-  String get setupRecoveryBody =>
-      'اپنے 24 الفاظ محفوظ کریں تاکہ نئی ڈیوائس پر دوبارہ داخل ہو سکیں۔';
+  String get inactiveReminder7 => 'یاد دہانی: حذف ہونے سے ۷ دن پہلے';
 
   @override
-  String get setupRecoveryAction => 'ریکوری کٹ کھولیں';
+  String get inactiveReminder1 => 'یاد دہانی: حذف ہونے سے ۱ دن پہلے';
 
   @override
-  String get setupVaultTitle => 'نجی والٹ (اختیاری)';
+  String get inactiveError => 'غیر فعال اکاؤنٹ ٹائمر لوڈ نہیں ہو سکا۔';
 
   @override
-  String get setupVaultBody =>
-      'مرموز والٹ بعد میں اپنے الگ مرحلے کے ساتھ آئے گا۔ آپ کی چیٹس ابھی ہی مرموز ہیں۔';
+  String get inactiveOffline =>
+      'آپ آف لائن ہیں۔ ٹائمر بدلنے کے لیے کنیکٹ کریں۔';
 
   @override
-  String get setupContinue => 'جاری رکھیں';
+  String get inactivePermissionDenied => 'یہ ڈیوائس ٹائمر نہیں بدل سکتی۔';
 
   @override
-  String get setupSkip => 'ابھی چھوڑ دیں';
+  String get inactiveLoading => 'غیر فعال اکاؤنٹ ٹائمر لوڈ ہو رہا ہے';
 
   @override
-  String get sta08Label => 'میرا ڈیٹا طلب کریں';
-
-  @override
-  String get sta09Label => 'اکاؤنٹ حذف کریں';
-
-  @override
-  String get stc13Label => 'غیر فعال اکاؤنٹ';
+  String get inactiveEmpty => 'ٹائمر بند ہے۔';
 
   @override
   String get dataRequestTitle => 'میرا ڈیٹا طلب کریں';
 
   @override
   String get dataRequestBody =>
-      'سرگوشی سرورز پر محفوظ آپ کے ڈیٹا کی کاپی حاصل کریں۔ فائل آپ کی ریکوری کٹ کی بیک اپ چابی سے مرموز ہو کر اسی ڈیوائس پر محفوظ ہوتی ہے۔';
+      'ہمارے سرورز پر آپ کا ڈیٹا ایک مرموز فائل میں حاصل کریں۔';
+
+  @override
+  String get dataRequestProgress => 'آپ کی مرموز کاپی بن رہی ہے';
+
+  @override
+  String get dataRequestNeedPhrase =>
+      'پہلے ریکوری کٹ بنائیں۔ کاپی آپ کی ریکوری چابی سے مرموز ہوتی ہے۔';
+
+  @override
+  String get dataRequestPhraseLabel => 'ریکوری کٹ کا جملہ';
+
+  @override
+  String get dataRequestPhraseHint => 'اپنے ۲۴ الفاظ لکھیں';
 
   @override
   String get dataRequestAction => 'میرا ڈیٹا طلب کریں';
 
   @override
-  String get dataRequestProgress =>
-      'آپ کا ڈیٹا لا کر مرموز کر کے محفوظ کیا جا رہا ہے...';
+  String get dataRequestDoneTitle => 'آپ کی کاپی تیار ہے';
 
   @override
-  String get dataRequestDoneTitle => 'آپ کی ڈیٹا آرکائیو تیار ہے';
-
-  @override
-  String get dataRequestDoneBody =>
-      'مرموز آرکائیو اسی ڈیوائس پر محفوظ ہے۔ بعد میں پڑھنے کے لیے اپنی ریکوری کٹ کے الفاظ محفوظ رکھیں۔';
-
-  @override
-  String dataRequestSummaryDevices(String count) {
-    return 'منسلک ڈیوائسز: $count';
+  String dataRequestSummaryDevices(int count) {
+    return 'ڈیوائسز: $count';
   }
 
   @override
-  String dataRequestSummaryBackups(String count) {
-    return 'مرموز بیک اپ فائلیں: $count';
+  String dataRequestSummaryBackups(int count) {
+    return 'بیک اپ فائلیں: $count';
   }
 
   @override
-  String dataRequestSummaryReports(String count) {
-    return 'آپ کی جمع کردہ رپورٹس: $count';
+  String dataRequestSummaryReports(int count) {
+    return 'آپ کی بھیجی رپورٹیں: $count';
   }
 
   @override
-  String dataRequestArchivePath(String path) {
-    return 'محفوظ مقام: $path';
-  }
+  String get dataRequestFileNotice =>
+      'اس ایپ میں مرموز فائل کے طور پر محفوظ۔ صرف آپ کی ریکوری چابی کھولتی ہے۔';
 
   @override
-  String get dataRequestNoKeyTitle => 'ریکوری کٹ درکار ہے';
+  String get dataRequestError => 'آپ کی کاپی نہیں بن سکی۔ دوبارہ کوشش کریں۔';
 
   @override
-  String get dataRequestNoKeyBody =>
-      'پہلے ریکوری کٹ بنائیں۔ ڈیٹا آرکائیو اس کی بیک اپ چابی سے مرموز ہوتی ہے۔';
+  String get dataRequestOffline =>
+      'آپ آف لائن ہیں۔ کنیکٹ کر کے دوبارہ کوشش کریں۔';
 
   @override
-  String get dataRequestOpenRecovery => 'ریکوری کٹ کھولیں';
+  String get dataRequestPermissionDenied =>
+      'کاپی محفوظ کرنے کے لیے اسٹوریج اجازت چاہیے۔';
 
   @override
-  String get deleteAccountTitle => 'اکاؤنٹ حذف کریں';
+  String get dataRequestLoading => 'ڈیٹا کی درخواست لوڈ ہو رہی ہے';
 
   @override
-  String get deleteAccountIntro =>
-      'آپ پہلے اپنا ڈیٹا نکال سکتے ہیں۔ تصدیق کے بعد اکاؤنٹ 7 دن میں حذف ہوتا ہے۔ اس سے پہلے دوبارہ سائن ان کر کے منسوخ کریں۔';
+  String get dataRequestEmpty => 'ابھی کوئی سرور ڈیٹا تیار نہیں۔';
 
   @override
-  String get deleteAccountListTitle => 'یہ حذف ہو گا:';
+  String get deleteTitle => 'اکاؤنٹ حذف کریں';
 
   @override
-  String get deleteAccountListItemServer => 'آپ کا اکاؤنٹ اور سرور کا ڈیٹا';
+  String get deleteBody => 'حذف کرنے سے پہلے دیکھیں کہ کیا ختم ہوگا۔';
 
   @override
-  String get deleteAccountListItemBackups => 'سرور پر مرموز بیک اپ';
+  String get deleteDisappearsServer => 'ہمارے سرورز پر اکاؤنٹ ڈیٹا';
 
   @override
-  String get deleteAccountListItemVault => 'والٹ کیز';
+  String get deleteDisappearsBackups => 'ہمارے سرورز پر مرموز بیک اپ فائلیں';
 
   @override
-  String get deleteAccountListItemChats => 'آپ کی ڈیوائسز پر چیٹس اور پیغامات';
+  String get deleteDisappearsVault => 'والٹ چابیاں اور والٹ اشیاء';
 
   @override
-  String get deleteAccountListItemKeys => 'پیغام کی چابیاں اور ڈیوائس کیز';
+  String get deleteExportFirst => 'پہلے کاپی لیں';
 
   @override
-  String get deleteAccountExportFirst => 'پہلے میرا ڈیٹا طلب کریں';
+  String get deleteConfirmTitle => 'یہ اکاؤنٹ حذف کریں؟';
 
   @override
-  String get deleteAccountRequest => 'اکاؤنٹ حذف کریں';
+  String get deleteConfirmBody =>
+      '۷ دن کی واپسی کا وقت ملتا ہے۔ ۷ دن بعد حذف حتمی ہے۔';
 
   @override
-  String get deleteAccountConfirmTitle => 'یہ اکاؤنٹ حذف کریں؟';
+  String get deleteConfirmAction => 'اکاؤنٹ حذف کریں';
 
   @override
-  String get deleteAccountConfirmBody =>
-      'اکاؤنٹ ابھی مقفل ہو جاتا ہے اور 7 دن بعد حذف ہوتا ہے۔ حذف کی تاریخ سے پہلے جب چاہیں منسوخ کریں۔';
+  String get deleteScheduled => 'حذف مقرر ہو گیا۔ واپس لینے کے لیے ۷ دن ہیں۔';
 
   @override
-  String get deleteAccountConfirmAction => 'اکاؤنٹ حذف کریں';
+  String get deleteUndoAction => 'حذف واپس لیں';
 
   @override
-  String get deleteAccountScheduledTitle => 'اکاؤنٹ کا حذف شیڈول ہو گیا';
+  String get deleteUndone => 'حذف منسوخ۔ آپ کا اکاؤنٹ رہتا ہے۔';
 
   @override
-  String deleteAccountScheduledBody(String date) {
-    return 'آپ کا اکاؤنٹ $date کو مستقل طور پر حذف ہو گا۔ تب تک دوبارہ سائن ان کریں یا یہاں سے منسوخ کریں۔';
-  }
+  String get deleteError => 'حذف کی حالت نہیں بدلی۔ دوبارہ کوشش کریں۔';
 
   @override
-  String get deleteAccountScheduledHint =>
-      'بعد میں منسوخ کرنے کے لیے دوبارہ سائن ان کر کے اکاؤنٹ حذف کریں کھولیں۔';
+  String get deleteOffline => 'آپ آف لائن ہیں۔ کنیکٹ کر کے دوبارہ کوشش کریں۔';
 
   @override
-  String get deleteAccountCancelRequest => 'حذف منسوخ کریں';
+  String get deletePermissionDenied => 'یہ ڈیوائس اکاؤنٹ حذف نہیں کر سکتی۔';
 
   @override
-  String get deleteAccountRequested =>
-      'حذف شیڈول ہو گیا۔ حذف کی تاریخ سے پہلے اسے منسوخ کر سکتے ہیں۔';
+  String get deleteLoading => 'حذف کی حالت لوڈ ہو رہی ہے';
 
   @override
-  String get deleteAccountCancelled =>
-      'حذف منسوخ ہو گیا۔ آپ کا اکاؤنٹ فعال رہتا ہے۔';
+  String get deleteEmpty => 'کوئی حذف مقرر نہیں۔';
 
   @override
-  String get deleteAccountEmptyBody =>
-      'یہ استعمال کرنے کے لیے پہلے اکاؤنٹ بنائیں۔';
+  String get deletePending =>
+      'حذف زیر التوا۔ ۷ دن کا وقت ختم ہونے سے پہلے واپس لیں۔';
 
   @override
-  String get inactiveTitle => 'غیر فعال اکاؤنٹ';
+  String get profileRequestData => 'میرا ڈیٹا طلب کریں';
 
   @override
-  String get inactiveIntro =>
-      'اگر آپ منتخب مدت تک سائن ان نہ کریں تو سرگوشی یاد دہانیاں بھیجتی ہے اور پھر غیر فعال اکاؤنٹ حذف کر دیتی ہے۔';
+  String get profileDeleteAccount => 'اکاؤنٹ حذف کریں';
 
   @override
-  String get inactiveChoiceLabel => 'اس کے بعد حذف کریں';
-
-  @override
-  String get inactiveMonthsOff => 'بند';
-
-  @override
-  String get inactiveMonths6 => '6 ماہ';
-
-  @override
-  String get inactiveMonths12 => '12 ماہ';
-
-  @override
-  String get inactiveMonths24 => '24 ماہ';
-
-  @override
-  String inactiveNextDeletion(String date) {
-    return 'اگلی حذف کی تاریخ: $date';
-  }
-
-  @override
-  String get inactiveOffBody =>
-      'غیر فعال اکاؤنٹ کا حذف بند ہے۔ غیر فعالیت کی وجہ سے آپ کا اکاؤنٹ کبھی حذف نہیں ہو گا۔';
-
-  @override
-  String get inactiveRemindersBody =>
-      'سرگوشی حذف سے 30، 7 اور 1 دن پہلے یاد دہانی بھیجتی ہے۔ کسی بھی ڈیوائس پر سائن ان اکاؤنٹ فعال رکھتا ہے۔';
-
-  @override
-  String get inactiveKeepAlive => 'میں ابھی موجود ہوں';
-
-  @override
-  String get inactiveKeepAliveDone =>
-      'آپ کا اکاؤنٹ دوبارہ فعال ہے۔ غیر فعالیت کا وقت از سر نو شروع ہوتا ہے۔';
-
-  @override
-  String get inactiveSaved => 'غیر فعال اکاؤنٹ کا ٹائمر محفوظ ہو گیا۔';
-
-  @override
-  String get alr01Title => 'نئی ڈیوائس سائن ان ہوئی';
-
-  @override
-  String get alr01Body =>
-      'ایک نئی ڈیوائس آپ کے اکاؤنٹ میں سائن ان ہوئی۔ اگر یہ آپ نہیں تھے تو اپنی ڈیوائسز دیکھیں اور اسے سائن آؤٹ کریں۔';
-
-  @override
-  String get alr01ReviewDevice => 'میری ڈیوائسز دیکھیں';
-
-  @override
-  String get alr01NotMe => 'یہ میں نہیں تھا';
-
-  @override
-  String get alr03Title => 'ریکوری رابطہ یا ای میل بدلی گئی';
-
-  @override
-  String get alr03Body =>
-      'آپ کا ریکوری رابطہ یا ای میل پتہ بدلا گیا۔ اگر یہ آپ نہیں تھے تو ابھی اکاؤنٹ محفوظ کریں۔';
-
-  @override
-  String get alr03WasMe => 'یہ میں تھا';
-
-  @override
-  String get alr03NotMe => 'یہ میں نہیں تھا';
-
-  @override
-  String get alr07Title => 'رجسٹریشن لاک یا ریکوری کی بدلی گئی';
-
-  @override
-  String get alr07Body =>
-      'آپ کا رجسٹریشن لاک یا ریکوری کی بدلا گیا۔ اگر یہ آپ نہیں تھے تو ابھی سیکیورٹی سینٹر کھولیں۔';
-
-  @override
-  String get alr07Review => 'سیکیورٹی سینٹر دیکھیں';
-
-  @override
-  String get alr07NotMe => 'یہ میں نہیں تھا';
-
-  @override
-  String get alrInactiveTitle => 'غیر فعال اکاؤنٹ کی یاد دہانی';
-
-  @override
-  String get alrInactiveBody =>
-      'آپ کافی عرصے سے سائن ان نہیں ہوئے۔ اکاؤنٹ فعال رکھنے کے لیے سائن ان کر کے تصدیق کریں کہ آپ ابھی موجود ہیں۔';
-
-  @override
-  String get alrInactiveStillHere => 'میں ابھی موجود ہوں';
-
-  @override
-  String get alr04Title => 'تین غلط پن';
-
-  @override
-  String get alr04Body =>
-      'کسی نے اس ڈیوائس پر تین بار غلط ایپ لاک پن ڈالا۔ بعد میں دوبارہ کوشش کریں، یا ری سیٹ کر کے یہ ڈیوائس صاف کر کے سائن آؤٹ کریں۔';
-
-  @override
-  String get alr04TryLater => 'بعد میں کوشش کریں';
-
-  @override
-  String get alr04Reset => 'ری سیٹ';
-
-  @override
-  String get alr04ResetTitle => 'یہ ڈیوائس ری سیٹ کریں؟';
-
-  @override
-  String get alr04ResetBody =>
-      'اس سے ایپ لاک صاف اور اس ڈیوائس پر سرگوشی کی چیٹس اور اکاؤنٹ ڈیٹا حذف ہو کر سائن آؤٹ ہو جائے گا۔ آپ دوسری ڈیوائس پر دوبارہ سائن ان کر سکتے ہیں۔ اس ڈیوائس کی آف لائن چیٹس واپس نہیں آئیں گی۔';
-
-  @override
-  String get alr04ResetConfirm => 'ری سیٹ اور سائن آؤٹ';
-
-  @override
-  String get alr04ResetFailed => 'ری سیٹ مکمل نہیں ہو سکا۔ دوبارہ کوشش کریں۔';
-
-  @override
-  String get alr12Title => 'آپ کا رابطہ لنک جلد ختم ہو رہا ہے';
-
-  @override
-  String get alr12Body =>
-      'آپ کا لنک 3 دن میں ختم ہو جائے گا۔ نیا لنک بنائیں تاکہ دوست آپ کو شامل کر سکیں۔';
-
-  @override
-  String get alr12Action => 'نیا لنک بنائیں';
-
-  @override
-  String get shellFinishSetupTitle => 'اپنی سیکیورٹی سیٹ اپ مکمل کریں';
-
-  @override
-  String get shellFinishSetupBody =>
-      'ایپ لاک آن کریں تاکہ اس ڈیوائس پر سرگوشی صرف آپ کھول سکیں۔';
-
-  @override
-  String get shellFinishSetupAction => 'سیکیور سٹ اپ کھولیں';
+  String get securityInactiveEntry => 'غیر فعال اکاؤنٹ';
 }

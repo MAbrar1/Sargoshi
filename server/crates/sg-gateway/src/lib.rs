@@ -29,8 +29,7 @@ pub mod security;
 pub mod updates;
 
 pub use account_lifecycle::{
-    InactivityReport, next_inactivity_stage, run_due_account_deletions, run_inactivity_sweep,
-    spawn_account_lifecycle_job,
+    ACCOUNT_DELETE_UNDO_DAYS, purge_due_deletions, reminder_stage, spawn_account_lifecycle_worker,
 };
 pub use error::ApiError;
 pub use hardening::{HardeningConfig, TokenBucketConfig};
@@ -250,37 +249,34 @@ pub fn build_router(state: GatewayState) -> Router {
         .layer(DefaultBodyLimit::max(hardening.account_body_limit()));
     let small_routes = Router::new()
         .route(
-            "/v1/accounts/deletion",
-            post(account_lifecycle::request_account_deletion)
-                .delete(account_lifecycle::cancel_account_deletion)
-                .get(account_lifecycle::get_account_deletion),
-        )
-        .route(
-            "/v1/accounts/export",
-            get(account_lifecycle::export_account),
-        )
-        .route(
-            "/v1/accounts/inactive",
-            get(account_lifecycle::get_inactive_settings)
-                .put(account_lifecycle::set_inactive_settings),
-        )
-        .route(
-            "/v1/accounts/inactive/keep-alive",
-            post(account_lifecycle::inactive_keep_alive),
-        )
-        .route(
-            "/v1/accounts/alerts",
-            get(account_lifecycle::list_account_alerts),
-        )
-        .route(
-            "/v1/accounts/alerts/{id}/ack",
-            post(account_lifecycle::ack_account_alert),
-        )
-        .route(
             "/v1/accounts/lookup-handle",
             post(accounts::rotate_lookup_handle),
         )
         .route("/v1/accounts/age-band", put(safety::set_age_band))
+        .route(
+            "/v1/accounts/delete-request",
+            post(account_lifecycle::request_delete),
+        )
+        .route(
+            "/v1/accounts/delete-cancel",
+            post(account_lifecycle::cancel_delete),
+        )
+        .route(
+            "/v1/accounts/deletion",
+            get(account_lifecycle::deletion_status),
+        )
+        .route(
+            "/v1/accounts/data-export",
+            post(account_lifecycle::request_data_export),
+        )
+        .route(
+            "/v1/accounts/inactivity",
+            get(account_lifecycle::get_inactivity).put(account_lifecycle::set_inactivity),
+        )
+        .route(
+            "/v1/accounts/inactivity/checkin",
+            post(account_lifecycle::inactivity_checkin),
+        )
         .route(
             "/v1/accounts/username",
             get(accounts::check_username).put(accounts::change_username),

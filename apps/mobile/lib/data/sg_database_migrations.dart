@@ -1,4 +1,4 @@
-// @summary Forward-only schema migrations (v1 to v9) and frozen SQL for every database version used by golden migration tests.
+// @summary Forward-only schema migrations (v1 to v6) and frozen SQL for every database version used by golden migration tests.
 // SG:ENG-27 — frozen golden databases and a migration test per schema version prove old installs upgrade without data loss.
 // SG:PRF-05 — migration SQL runs forward only; frozen v1 statements are never edited.
 // SG:PRF-06 — schema v3 adds the composer_journals table for unsent drafts.
@@ -8,7 +8,7 @@
 // SG:BKP-04 — schema v6 adds a stable recovery phrase row inside SQLCipher.
 // SG:ACC-02 — schema v7 adds encrypted contacts.
 // SG:ACC-08 — schema v8 adds multi-account colour ring, per-account lock settings and active flag.
-// SG:ACC-11 — schema v8 adds contact nickname and private note columns; schema v9 adds the note edit time.
+// SG:ACC-11 — schema v8 adds contact nickname and private note columns; schema v9 adds the notes update timestamp for conflict-free sync.
 
 /// Current schema version. Bump this and add a migration plus a new golden DB.
 const int sgDatabaseSchemaVersion = 9;
@@ -71,7 +71,6 @@ const List<String> sgMigrationV7ToV8Statements = <String>[
 ];
 
 /// Forward migration from schema version 8 to version 9.
-/// SG:ACC-11 — contact note edit time for encrypted sync conflict resolution.
 const List<String> sgMigrationV8ToV9Statements = <String>[
   'ALTER TABLE "contacts" ADD COLUMN "notes_updated_at_ms" INTEGER NOT NULL DEFAULT 0',
 ];
