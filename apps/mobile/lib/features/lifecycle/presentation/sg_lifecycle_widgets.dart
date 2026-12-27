@@ -94,11 +94,13 @@ class SgLifecycleLoading extends StatelessWidget {
 class SgLifecycleProblemPanel extends StatelessWidget {
   const SgLifecycleProblemPanel({
     super.key,
+    required this.title,
     required this.message,
     this.onRetry,
     this.retryLabel,
   });
 
+  final String title;
   final String message;
   final VoidCallback? onRetry;
   final String? retryLabel;
@@ -115,7 +117,7 @@ class SgLifecycleProblemPanel extends StatelessWidget {
           children: <Widget>[
             SgAlertCard(
               level: SgAlertLevel.warning,
-              title: l10n.appTitle,
+              title: title,
               message: message,
             ),
             SizedBox(height: SgTokens.space[3]),

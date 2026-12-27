@@ -70,6 +70,16 @@ pub async fn cancel_delete(
     parts: Parts,
 ) -> Result<Json<Value>, ApiError> {
     let auth = authenticate(&state, &parts).await?;
+    enforce_rate_limit(
+        &state,
+        &format!(
+            "rl:account:delete_cancel:acct:{}",
+            hex_encode(&AuthConfig::hash_token(&auth.account_id))
+        ),
+        30,
+        3_600,
+    )
+    .await?;
     sqlx::query(
         "UPDATE accounts SET deletion_requested_at = NULL, purge_after = NULL \
          WHERE id = $1::uuid AND deleted_at IS NULL",
@@ -217,16 +227,17 @@ pub async fn get_inactivity(
 ) -> Result<Json<Value>, ApiError> {
     let auth = authenticate(&state, &parts).await?;
     let now = i64::try_from(state.clock().now_unix()).unwrap_or(i64::MAX);
+    // New accounts start with a NULL last_seen_at; use created_at as the
+    // baseline so this GET matches the purge and reminder queries.
     let row = sqlx::query(
         "SELECT inactivity_months, \
-                COALESCE(EXTRACT(EPOCH FROM last_seen_at)::bigint, $2::bigint) AS last_seen_at, \
+                COALESCE(EXTRACT(EPOCH FROM COALESCE(last_seen_at, created_at))::bigint, 0) AS last_seen_at, \
                 CASE WHEN inactivity_months IS NULL THEN NULL ELSE \
-                  EXTRACT(EPOCH FROM (COALESCE(last_seen_at, to_timestamp($2::double precision)) + make_interval(months => inactivity_months)))::bigint \
+                  EXTRACT(EPOCH FROM (COALESCE(last_seen_at, created_at) + make_interval(months => inactivity_months)))::bigint \
                 END AS deadline_at \
          FROM accounts WHERE id = $1::uuid AND deleted_at IS NULL",
     )
     .bind(&auth.account_id)
-    .bind(now as f64)
     .fetch_optional(state.postgres().pool())
     .await?
     .ok_or(ApiError::Unauthorized)?;
@@ -302,6 +313,16 @@ pub async fn inactivity_checkin(
     parts: Parts,
 ) -> Result<Json<Value>, ApiError> {
     let auth = authenticate(&state, &parts).await?;
+    enforce_rate_limit(
+        &state,
+        &format!(
+            "rl:account:inactivity_checkin:acct:{}",
+            hex_encode(&AuthConfig::hash_token(&auth.account_id))
+        ),
+        60,
+        3_600,
+    )
+    .await?;
     let now = i64::try_from(state.clock().now_unix()).unwrap_or(i64::MAX);
     let updated = sqlx::query(
         "UPDATE accounts SET last_seen_at = to_timestamp($2::double precision), \
@@ -329,10 +350,38 @@ pub async fn purge_due_deletions(state: &GatewayState) -> Result<u64, ApiError> 
     .await?;
     let mut purged = 0_u64;
     for account_id in due {
-        purge_account_data(state, &account_id).await?;
-        purged = purged.saturating_add(1);
+        match purge_account_data(state, &account_id).await {
+            Ok(()) => purged = purged.saturating_add(1),
+            Err(error) => tracing::warn!(error = ?error, "due account deletion purge failed"),
+        }
     }
     Ok(purged)
+}
+
+/// Queues one content-free alert push to every active device of an account.
+/// Best effort: callers log and continue when this fails. SG:ALR-03 SG:ALR-07
+pub async fn queue_device_alert(
+    state: &GatewayState,
+    account_id: &str,
+    alert: &Value,
+) -> Result<(), ApiError> {
+    let devices: Vec<String> = sqlx::query_scalar(
+        "SELECT id::text FROM devices \
+         WHERE account_id = $1::uuid AND approved_at IS NOT NULL AND revoked_at IS NULL \
+         ORDER BY created_at, id",
+    )
+    .bind(account_id)
+    .fetch_all(state.postgres().pool())
+    .await?;
+    if devices.is_empty() {
+        return Ok(());
+    }
+    let bytes = serde_json::to_vec(alert).map_err(|_| ApiError::Internal)?;
+    for device_id in &devices {
+        state.redis().append(device_id, &bytes).await?;
+    }
+    crate::relay::schedule_wake_ups(state, devices);
+    Ok(())
 }
 
 /// Purges accounts whose inactivity timer has expired. Accounts with a pending

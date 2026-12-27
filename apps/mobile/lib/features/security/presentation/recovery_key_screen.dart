@@ -2,6 +2,7 @@
 // SG:SCR-008 — recovery key show, print kit and quiz at /you/recovery.
 // SG:ACC-13 — recovery key display, QR kit, word quiz and sign-in preference.
 // SG:STC-05 — Sign in with recovery key Allow or Disallow, default Allow, scope G.
+// SG:ALR-07 — the first recovery key registration records the recovery key changed alert.
 import 'dart:async';
 import 'dart:math';
 import 'dart:ui' as ui;
@@ -14,7 +15,9 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/theme/generated/sargoshi_tokens.g.dart';
 import '../../../core/theme/sg_theme.dart';
 import '../../../data/sg_account_security.dart';
+import '../../../data/sg_database_providers.dart';
 import '../../../data/sg_identity_store.dart';
+import '../../../data/sg_lifecycle_alerts.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../../shared/sg_bidi_text.dart';
 import '../../../shared/sg_buttons.dart';
@@ -158,9 +161,20 @@ class _SgRecoveryKeyScreenState extends ConsumerState<SgRecoveryKeyScreen> {
     try {
       final service = ref.read(sgRecoveryKeyServiceProvider);
       final verifier = await service.verifierForPhrase(_words.join(' '));
+      final firstRegistration = _recovery.kitSavedAtMs == null;
       await ref
           .read(sgRecoverySignInApiProvider)
           .registerKey(accessToken: _account!.accessToken, verifier: verifier);
+      if (firstRegistration) {
+        final runtime = ref.read(sgDatabaseRuntimeProvider);
+        if (runtime != null) {
+          try {
+            await sgRecordLifecycleAlert(runtime, 'ALR-07');
+          } on Object {
+            // The key registration already succeeded; the alert is best effort.
+          }
+        }
+      }
       final png = await _captureKit();
       if (png == null) throw StateError('Recovery Kit capture failed');
       final platform = ref.read(sgIdentityPlatformProvider);
