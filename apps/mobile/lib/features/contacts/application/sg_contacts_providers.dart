@@ -22,6 +22,7 @@ class _UnavailableContactsStore implements SgContactsStore {
     required String username,
     required String? nickname,
     required String? privateNote,
+    required int nowMs,
   }) async => throw StateError('Contacts store is unavailable');
 
   @override

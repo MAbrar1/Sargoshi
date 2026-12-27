@@ -53,6 +53,7 @@ class SgContact {
     required this.addedAtMs,
     this.nickname,
     this.privateNote,
+    this.notesUpdatedAtMs = 0,
   });
 
   final String username;
@@ -61,6 +62,7 @@ class SgContact {
   final int addedAtMs;
   final String? nickname;
   final String? privateNote;
+  final int notesUpdatedAtMs;
 
   /// List label: the private nickname when set, else the public name.
   /// SG:ACC-11
@@ -178,44 +180,49 @@ String? sgNormalizeDeepLinkRoute(String name) {
 /// without percent-encoding. Returns null when nothing valid is present.
 /// SG:GRW-03
 SgAddInput? sgParseInstallReferrer(String raw) {
+  if (raw.length > 4096) return null;
   var text = raw.trim();
-  if (text.isEmpty) return null;
-  for (var i = 0; i < 2; i++) {
-    if (!text.contains('%')) break;
-    try {
-      final decoded = Uri.decodeQueryComponent(text);
-      if (decoded == text) break;
-      text = decoded;
-    } on ArgumentError {
-      break;
+  for (var depth = 0; depth < 2 && text.isNotEmpty; depth++) {
+    if (!text.contains('%')) {
+      // Already decoded.
+    } else {
+      for (var i = 0; i < 2; i++) {
+        try {
+          final decoded = Uri.decodeQueryComponent(text);
+          if (decoded == text) break;
+          text = decoded;
+          if (text.length > 4096) return null;
+        } on ArgumentError {
+          break;
+        }
+      }
     }
-  }
-  final lower = text.toLowerCase();
-  if (lower.startsWith('http://') ||
-      lower.startsWith('https://') ||
-      lower.startsWith('sargoshi://') ||
-      text.startsWith('/')) {
-    final input = sgParseAddInput(text, source: 'invite');
-    if (input == null) return null;
-    return SgAddInput(
-      kind: input.kind,
-      value: input.value,
-      source: 'invite',
-    );
-  }
-  final query = Uri.tryParse('sargoshi://add?$text');
-  if (query == null) return null;
-  final invite = (query.queryParameters['invite'] ?? '').trim().toLowerCase();
-  if (RegExp(_sgUsernamePattern).hasMatch(invite)) {
-    return SgAddInput(
-      kind: SgAddInputKind.username,
-      value: invite,
-      source: 'invite',
-    );
-  }
-  final link = query.queryParameters['link'];
-  if (link != null && link.trim().isNotEmpty) {
-    return sgParseInstallReferrer(link);
+    final lower = text.toLowerCase();
+    if (lower.startsWith('http://') ||
+        lower.startsWith('https://') ||
+        lower.startsWith('sargoshi://') ||
+        text.startsWith('/')) {
+      final input = sgParseAddInput(text, source: 'invite');
+      if (input == null) return null;
+      return SgAddInput(
+        kind: input.kind,
+        value: input.value,
+        source: 'invite',
+      );
+    }
+    final query = Uri.tryParse('sargoshi://add?$text');
+    if (query == null) return null;
+    final invite = (query.queryParameters['invite'] ?? '').trim().toLowerCase();
+    if (RegExp(_sgUsernamePattern).hasMatch(invite)) {
+      return SgAddInput(
+        kind: SgAddInputKind.username,
+        value: invite,
+        source: 'invite',
+      );
+    }
+    final link = query.queryParameters['link'];
+    if (link == null || link.trim().isEmpty) return null;
+    text = link.trim();
   }
   return null;
 }
@@ -527,6 +534,7 @@ abstract interface class SgContactsStore {
     required String username,
     required String? nickname,
     required String? privateNote,
+    required int nowMs,
   });
 
   Future<void> remove(String username);
@@ -550,6 +558,7 @@ class RuntimeSgContactsStore implements SgContactsStore {
           addedAtMs: row.addedAtMs,
           nickname: row.nickname,
           privateNote: row.privateNote,
+          notesUpdatedAtMs: row.notesUpdatedAtMs,
         ),
     ];
   }
@@ -570,12 +579,14 @@ class RuntimeSgContactsStore implements SgContactsStore {
     required String username,
     required String? nickname,
     required String? privateNote,
+    required int nowMs,
   }) async {
     final db = await runtime.database();
     await db.updateContactNotes(
       username: username,
       nickname: nickname,
       privateNote: privateNote,
+      nowMs: nowMs,
     );
   }
 
@@ -627,6 +638,7 @@ class SgContactsService {
     username: username,
     nickname: nickname,
     privateNote: privateNote,
+    nowMs: _clockMs(),
   );
 
   Future<void> removeContact(String username) => store.remove(username);

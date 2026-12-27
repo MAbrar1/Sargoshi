@@ -31,14 +31,17 @@ Finder _bidiText(String text) => find.byWidgetPredicate(
 class _FakeNotificationChannels implements SgNotificationChannels {
   final List<String> channels = <String>[];
   final List<String> names = <String>[];
+  final List<String> descriptions = <String>[];
 
   @override
   Future<void> ensureAccountChannel({
     required String channelId,
     required String accountName,
+    required String description,
   }) async {
     channels.add(channelId);
     names.add(accountName);
+    descriptions.add(description);
   }
 }
 
@@ -273,13 +276,11 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('sg-device-revoke')));
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('sg-device-confirm-revoke')));
-    await tester.pumpAndSettle();
     expect(find.byKey(const Key('sg-device-confirm-wipe')), findsOneWidget);
     await tester.tap(find.byKey(const Key('sg-device-confirm-wipe')));
     await tester.pumpAndSettle();
     expect(appLock.authenticateCalls, 1);
-    expect(link.revokedDeviceIds, <String>['dev-tab']);
+    expect(link.revokedDeviceIds, isEmpty);
     expect(link.wipedDeviceIds, <String>['dev-tab']);
   });
 

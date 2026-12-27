@@ -32,16 +32,30 @@ class RuntimeSgRemoteWipeApplier implements SgRemoteWipeApplier {
       accessToken: account.accessToken,
     );
     if (wipe == null || !wipe.undoExpired) return false;
-    await deviceLinkService.acknowledgeWipe(
+    final verified = await deviceLinkService.verifyWipeCommand(
       accessToken: account.accessToken,
-      identitySecret: identitySecret,
-      wipeId: wipe.wipeId,
-      deviceId: account.deviceId,
+      username: account.username,
+      targetDeviceId: account.deviceId,
+      wipe: wipe,
     );
+    if (!verified) {
+      throw const SgDeviceLinkException(SgDeviceLinkErrorKind.rejected);
+    }
     await accountsStore.clearForWipe();
     await wipeKeys.clearLocalKeys();
-    await bridge.writeSetting(SgSettingKeys.wipedNotice, 'pending');
+    try {
+      await deviceLinkService.acknowledgeWipe(
+        accessToken: account.accessToken,
+        identitySecret: identitySecret,
+        wipeId: wipe.wipeId,
+        deviceId: account.deviceId,
+      );
+    } on Object {
+      // Local data is already erased. Keep the wiped notice even when the online
+      // receipt cannot be sent; the server keeps the wipe pending without a token.
+    }
     await bridge.writeSetting(SgSettingKeys.pendingInvite, 'none');
+    await bridge.writeSetting(SgSettingKeys.wipedNotice, 'pending');
     return true;
   }
 }

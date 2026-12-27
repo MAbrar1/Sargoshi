@@ -4,7 +4,7 @@ build/
 .gradle/
 .kotlin/
 perf/traces/
-test/**/failures/
+**/test/**/failures/
 target/
 infra/docker/sg-gateway
 node_modules/

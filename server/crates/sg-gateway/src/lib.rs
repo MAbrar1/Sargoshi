@@ -9,6 +9,7 @@ use axum::middleware;
 use axum::routing::{delete, get, patch, post, put};
 use sg_store::{BlobStore, MinioBlobStore, PgStore, RedisQueues, StoreConfig, StoreError};
 
+pub mod account_lifecycle;
 pub mod accounts;
 pub mod devices;
 pub mod error;
@@ -27,6 +28,9 @@ pub mod scheduled;
 pub mod security;
 pub mod updates;
 
+pub use account_lifecycle::{
+    ACCOUNT_DELETE_UNDO_DAYS, purge_due_deletions, reminder_stage, spawn_account_lifecycle_worker,
+};
 pub use error::ApiError;
 pub use hardening::{HardeningConfig, TokenBucketConfig};
 pub use health::{HealthResponse, HealthServices, health};
@@ -249,6 +253,30 @@ pub fn build_router(state: GatewayState) -> Router {
             post(accounts::rotate_lookup_handle),
         )
         .route("/v1/accounts/age-band", put(safety::set_age_band))
+        .route(
+            "/v1/accounts/delete-request",
+            post(account_lifecycle::request_delete),
+        )
+        .route(
+            "/v1/accounts/delete-cancel",
+            post(account_lifecycle::cancel_delete),
+        )
+        .route(
+            "/v1/accounts/deletion",
+            get(account_lifecycle::deletion_status),
+        )
+        .route(
+            "/v1/accounts/data-export",
+            post(account_lifecycle::request_data_export),
+        )
+        .route(
+            "/v1/accounts/inactivity",
+            get(account_lifecycle::get_inactivity).put(account_lifecycle::set_inactivity),
+        )
+        .route(
+            "/v1/accounts/inactivity/checkin",
+            post(account_lifecycle::inactivity_checkin),
+        )
         .route(
             "/v1/accounts/username",
             get(accounts::check_username).put(accounts::change_username),

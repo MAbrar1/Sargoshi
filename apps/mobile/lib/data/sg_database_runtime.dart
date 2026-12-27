@@ -226,6 +226,29 @@ class SgDatabaseRuntime {
         : SgDatabaseAlert.fromRow(alerts.first);
   }
 
+  /// Erases all local rows, rewrites the encrypted file and removes snapshots
+  /// and quarantine copies so no old chats remain after a remote wipe.
+  /// SG:ACC-16
+  Future<void> wipeLocalData() async {
+    final db = await database();
+    await db.wipeLocalData();
+    if (snapshotDirectory.existsSync()) {
+      for (final entity in snapshotDirectory.listSync()) {
+        if (entity is File) entity.deleteSync();
+      }
+    }
+    if (supportDirectory.existsSync()) {
+      for (final entity in supportDirectory.listSync()) {
+        if (entity is File &&
+            entity.uri.pathSegments.last.startsWith(
+              '$sgDatabaseFileName.corrupt-',
+            )) {
+          entity.deleteSync();
+        }
+      }
+    }
+  }
+
   /// Opens the database if needed and returns it.
   Future<SgDatabase> database() async {
     await start();
@@ -381,6 +404,33 @@ class SgDatabaseRuntime {
     final db = await database();
     final rows = await db.pendingSecurityAlerts();
     return rows.map(SgDatabaseAlert.fromRow).toList(growable: false);
+  }
+
+  /// Stores one security alert row for the Security centre and next-open sheet.
+  /// SG:ALR-01 SG:ALR-03 SG:ALR-04 SG:ALR-07 SG:ALR-12
+  Future<int> recordSecurityAlert({
+    required String alertId,
+    required String severity,
+    required String titleKey,
+    required String bodyKey,
+    String? detailJson,
+  }) async {
+    final db = await database();
+    return db.insertSecurityAlert(
+      alertId: alertId,
+      severity: severity,
+      titleKey: titleKey,
+      bodyKey: bodyKey,
+      detailJson: detailJson,
+      createdAtMs: clockMs(),
+    );
+  }
+
+  /// Acknowledges one alert row so it no longer shows on open.
+  Future<void> acknowledgeAlertById(int id) async {
+    final db = await database();
+    await db.acknowledgeSecurityAlert(id, nowMs: clockMs());
+    await _refreshPendingAlert();
   }
 
   /// Dismisses the current ALR-25 alert and loads the next pending one.

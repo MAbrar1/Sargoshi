@@ -74,13 +74,15 @@ class SgContactNotesSync {
     required this.seal,
     required this.open,
     this.blobId = sgContactNotesBlobId,
-  });
+    int Function()? clockMs,
+  }) : clockMs = clockMs ?? (() => DateTime.now().millisecondsSinceEpoch);
 
   final SgContactsStore store;
   final SgContactNotesBackupApi api;
   final SgSealContactNotes seal;
   final SgOpenContactNotes open;
   final String blobId;
+  final int Function() clockMs;
 
   /// Pulls and merges a remote ciphertext first, then uploads the merged
   /// encrypted notes. Returns the number of remote notes merged locally.
@@ -107,6 +109,9 @@ class SgContactNotesSync {
         if (username is! String) continue;
         final existing = local[username];
         if (existing == null) continue;
+        final updated = item['updated_at_ms'];
+        final updatedAtMs = updated is int && updated > 0 ? updated : 0;
+        if (updatedAtMs <= existing.notesUpdatedAtMs) continue;
         final nickname = item['nickname'];
         final note = item['note'];
         final cleanNickname = nickname is String && nickname.trim().isNotEmpty
@@ -115,14 +120,11 @@ class SgContactNotesSync {
         final cleanNote = note is String && note.trim().isNotEmpty
             ? note.trim()
             : null;
-        if (existing.nickname == cleanNickname &&
-            existing.privateNote == cleanNote) {
-          continue;
-        }
         await store.updateNotes(
           username: username,
           nickname: cleanNickname,
           privateNote: cleanNote,
+          nowMs: updatedAtMs,
         );
         merged++;
       }
@@ -133,12 +135,12 @@ class SgContactNotesSync {
         'v': 1,
         'notes': <Map<String, Object?>>[
           for (final contact in contacts)
-            if ((contact.nickname ?? '').trim().isNotEmpty ||
-                (contact.privateNote ?? '').trim().isNotEmpty)
+            if (contact.notesUpdatedAtMs > 0)
               <String, Object?>{
                 'username': contact.username,
                 'nickname': contact.nickname?.trim(),
                 'note': contact.privateNote?.trim(),
+                'updated_at_ms': contact.notesUpdatedAtMs,
               },
         ],
       }),

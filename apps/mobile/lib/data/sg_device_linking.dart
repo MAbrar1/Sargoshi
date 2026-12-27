@@ -252,6 +252,11 @@ abstract interface class SgDeviceLinkApi {
 
   Future<SgPendingWipe?> pendingWipe({required String accessToken});
 
+  Future<Map<String, String>> deviceBundles({
+    required String accessToken,
+    required String username,
+  });
+
   Future<void> acknowledgeWipe({
     required String accessToken,
     required String wipeId,
@@ -523,6 +528,34 @@ class SgGatewayDeviceLinkApi implements SgDeviceLinkApi {
   }
 
   @override
+  Future<Map<String, String>> deviceBundles({
+    required String accessToken,
+    required String username,
+  }) async {
+    final json = await _request(
+      'GET',
+      '/v1/keys/${Uri.encodeComponent(username)}',
+      token: accessToken,
+    );
+    final raw = json?['bundles'];
+    if (raw is! List) {
+      throw const SgDeviceLinkException(SgDeviceLinkErrorKind.invalidResponse);
+    }
+    final bundles = <String, String>{};
+    for (final item in raw.whereType<Map>()) {
+      final deviceId = _string(item.cast<String, Object?>(), 'device_id');
+      final bundle = _string(item.cast<String, Object?>(), 'upload_bundle');
+      if (deviceId == null || bundle == null) {
+        throw const SgDeviceLinkException(
+          SgDeviceLinkErrorKind.invalidResponse,
+        );
+      }
+      bundles[deviceId] = bundle;
+    }
+    return bundles;
+  }
+
+  @override
   Future<void> acknowledgeWipe({
     required String accessToken,
     required String wipeId,
@@ -630,6 +663,15 @@ abstract interface class SgDeviceLinkService {
   });
 
   Future<SgPendingWipe?> pendingWipe({required String accessToken});
+
+  /// Checks the target-side signature on a pending wipe command against the
+  /// requesting device's signing key from `/v1/keys/{username}`. SG:ACC-16
+  Future<bool> verifyWipeCommand({
+    required String accessToken,
+    required String username,
+    required String targetDeviceId,
+    required SgPendingWipe wipe,
+  });
 
   Future<String> acknowledgeWipe({
     required String accessToken,
@@ -850,6 +892,34 @@ class RuntimeSgDeviceLinkService implements SgDeviceLinkService {
   @override
   Future<SgPendingWipe?> pendingWipe({required String accessToken}) =>
       api.pendingWipe(accessToken: accessToken);
+
+  @override
+  Future<bool> verifyWipeCommand({
+    required String accessToken,
+    required String username,
+    required String targetDeviceId,
+    required SgPendingWipe wipe,
+  }) async {
+    try {
+      final bundles = await api.deviceBundles(
+        accessToken: accessToken,
+        username: username,
+      );
+      final bundle = bundles[wipe.requestedByDeviceId];
+      if (bundle == null) return false;
+      final signingKey = await crypto.bundleSigningKey(base64Decode(bundle));
+      final message = utf8.encode(
+        'Sargoshi/RemoteWipe/v1${wipe.wipeId}:$targetDeviceId:${wipe.requestedByDeviceId}',
+      );
+      return await crypto.verifyMessage(
+        publicKey: signingKey,
+        message: message,
+        signature: base64Decode(wipe.signature),
+      );
+    } on Object {
+      return false;
+    }
+  }
 
   @override
   Future<String> acknowledgeWipe({

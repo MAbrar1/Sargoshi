@@ -22,6 +22,7 @@ import '../../profile/application/sg_profile_providers.dart';
 /// Opens the account switcher. State stays in the sheet so loading and error
 /// states stay inside the sheet. SG:ACC-08 SG:SCR-019
 Future<void> showSgAccountSwitcher(BuildContext context, WidgetRef ref) async {
+  final l10n = SgLocalizations.of(context);
   await showModalBottomSheet<void>(
     context: context,
     isScrollControlled: true,
@@ -30,13 +31,22 @@ Future<void> showSgAccountSwitcher(BuildContext context, WidgetRef ref) async {
         Navigator.of(sheetContext).pop();
         final store = ref.read(sgAccountsStoreProvider);
         if (store == null) return;
-        await store.switchAccount(account.accountId);
-        await ref
-            .read(sgNotificationChannelsProvider)
-            .ensureAccountChannel(
-              channelId: sgAccountNotificationChannelId(account.accountId),
-              accountName: account.displayName,
+        try {
+          await store.switchAccount(account.accountId);
+          await ref
+              .read(sgNotificationChannelsProvider)
+              .ensureAccountChannel(
+                channelId: sgAccountNotificationChannelId(account.accountId),
+                accountName: account.displayName,
+                description: l10n.notificationChannelDescription,
+              );
+        } on Object {
+          if (context.mounted) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(content: SgBidiText(l10n.accountSwitcherLoadError)),
             );
+          }
+        }
       },
       onAdd: () {
         Navigator.of(sheetContext).pop();

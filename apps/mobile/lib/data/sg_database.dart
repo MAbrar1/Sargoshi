@@ -117,6 +117,11 @@ class SgDatabase extends _$SgDatabase {
           await customStatement(statement);
         }
       }
+      if (from < 9) {
+        for (final statement in sgMigrationV8ToV9Statements) {
+          await customStatement(statement);
+        }
+      }
     },
     beforeOpen: (details) async {
       await customStatement('PRAGMA foreign_keys = ON');
@@ -618,7 +623,9 @@ class SgDatabase extends _$SgDatabase {
     required String reservedUsername,
     required int reservedUntilMs,
   }) async {
-    await (update(localAccounts)..where((t) => t.id.equals(1))).write(
+    final active = await localAccount();
+    if (active == null) return;
+    await (update(localAccounts)..where((t) => t.id.equals(active.id))).write(
       LocalAccountsCompanion(
         username: Value(username),
         usernameChangedAtMs: Value(changedAtMs),
@@ -722,6 +729,7 @@ class SgDatabase extends _$SgDatabase {
     required String username,
     required String? nickname,
     required String? privateNote,
+    required int nowMs,
   }) async {
     final cleanNickname = nickname == null || nickname.trim().isEmpty
         ? null
@@ -735,6 +743,7 @@ class SgDatabase extends _$SgDatabase {
       ContactsCompanion(
         nickname: Value(cleanNickname),
         privateNote: Value(cleanNote),
+        notesUpdatedAtMs: Value(nowMs),
       ),
     );
   }
@@ -756,6 +765,9 @@ class SgDatabase extends _$SgDatabase {
       await delete(recoveryKeys).go();
       await delete(localAccounts).go();
     });
+    // Rewrite the encrypted file so erased rows do not stay in free pages.
+    await customStatement('VACUUM');
+    await customStatement('PRAGMA wal_checkpoint(TRUNCATE)');
   }
 
   /// Removes one saved contact. SG:ACC-02

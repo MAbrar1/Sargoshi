@@ -3971,6 +3971,18 @@ abstract class SgLocalizations {
   /// **'Notes could not sync now. Try again.'**
   String get contactsNotesSyncError;
 
+  /// No description provided for @contactsNotesSaveError.
+  ///
+  /// In en, this message translates to:
+  /// **'Notes could not be saved. Try again.'**
+  String get contactsNotesSaveError;
+
+  /// No description provided for @notificationChannelDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Sargoshi notifications for this account'**
+  String get notificationChannelDescription;
+
   /// No description provided for @contactsPublicName.
   ///
   /// In en, this message translates to:
@@ -3982,6 +3994,606 @@ abstract class SgLocalizations {
   /// In en, this message translates to:
   /// **'Close'**
   String get commonClose;
+
+  /// No description provided for @alr01Title.
+  ///
+  /// In en, this message translates to:
+  /// **'A new device was linked'**
+  String get alr01Title;
+
+  /// No description provided for @alr01Body.
+  ///
+  /// In en, this message translates to:
+  /// **'Check the new device now. If it was not you, lock it out.'**
+  String get alr01Body;
+
+  /// No description provided for @alr03Title.
+  ///
+  /// In en, this message translates to:
+  /// **'A sign-in code was requested'**
+  String get alr03Title;
+
+  /// No description provided for @alr03Body.
+  ///
+  /// In en, this message translates to:
+  /// **'Tell us if you asked for this code.'**
+  String get alr03Body;
+
+  /// No description provided for @alr04Title.
+  ///
+  /// In en, this message translates to:
+  /// **'Wrong Vault or app PIN 3 times'**
+  String get alr04Title;
+
+  /// No description provided for @alr04Body.
+  ///
+  /// In en, this message translates to:
+  /// **'Try later or reset your PIN.'**
+  String get alr04Body;
+
+  /// No description provided for @alr07Title.
+  ///
+  /// In en, this message translates to:
+  /// **'Registration lock or recovery key changed'**
+  String get alr07Title;
+
+  /// No description provided for @alr07Body.
+  ///
+  /// In en, this message translates to:
+  /// **'Review the change now. If it was not you, lock it out.'**
+  String get alr07Body;
+
+  /// No description provided for @alr12Title.
+  ///
+  /// In en, this message translates to:
+  /// **'Invite or call link about to expire'**
+  String get alr12Title;
+
+  /// No description provided for @alr12Body.
+  ///
+  /// In en, this message translates to:
+  /// **'Make a new link so your contact can still join.'**
+  String get alr12Body;
+
+  /// No description provided for @alrActionReviewDevice.
+  ///
+  /// In en, this message translates to:
+  /// **'Review device'**
+  String get alrActionReviewDevice;
+
+  /// No description provided for @alrActionThisWasntMe.
+  ///
+  /// In en, this message translates to:
+  /// **'This wasn\'t me'**
+  String get alrActionThisWasntMe;
+
+  /// No description provided for @alrActionThisWasMe.
+  ///
+  /// In en, this message translates to:
+  /// **'This was me'**
+  String get alrActionThisWasMe;
+
+  /// No description provided for @alrActionTryLater.
+  ///
+  /// In en, this message translates to:
+  /// **'Try later'**
+  String get alrActionTryLater;
+
+  /// No description provided for @alrActionReset.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset'**
+  String get alrActionReset;
+
+  /// No description provided for @alrActionReview.
+  ///
+  /// In en, this message translates to:
+  /// **'Review'**
+  String get alrActionReview;
+
+  /// No description provided for @alrActionMakeNewLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Make a new link'**
+  String get alrActionMakeNewLink;
+
+  /// No description provided for @alrThisWasMeDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Marked as expected.'**
+  String get alrThisWasMeDone;
+
+  /// No description provided for @alrThisWasntMeDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Review your devices and lock out anything you do not know.'**
+  String get alrThisWasntMeDone;
+
+  /// No description provided for @alrActionClosed.
+  ///
+  /// In en, this message translates to:
+  /// **'Alert closed.'**
+  String get alrActionClosed;
+
+  /// No description provided for @welcomeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Private chats, made for you'**
+  String get welcomeTitle;
+
+  /// No description provided for @welcomeBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Sargoshi keeps your chats, calls and Vault private.'**
+  String get welcomeBody;
+
+  /// No description provided for @welcomePage2Title.
+  ///
+  /// In en, this message translates to:
+  /// **'Only your devices hold the keys'**
+  String get welcomePage2Title;
+
+  /// No description provided for @welcomePage2Body.
+  ///
+  /// In en, this message translates to:
+  /// **'Your messages are sealed on your device. You choose who sees your profile.'**
+  String get welcomePage2Body;
+
+  /// No description provided for @welcomePage3Title.
+  ///
+  /// In en, this message translates to:
+  /// **'Safe when a phone is lost'**
+  String get welcomePage3Title;
+
+  /// No description provided for @welcomePage3Body.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out or wipe a lost phone from another device.'**
+  String get welcomePage3Body;
+
+  /// No description provided for @welcomeNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Next'**
+  String get welcomeNext;
+
+  /// No description provided for @welcomeBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Back'**
+  String get welcomeBack;
+
+  /// No description provided for @welcomeSkip.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip'**
+  String get welcomeSkip;
+
+  /// No description provided for @welcomeCreateAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Create account'**
+  String get welcomeCreateAccount;
+
+  /// No description provided for @welcomeSignIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in'**
+  String get welcomeSignIn;
+
+  /// No description provided for @setupTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Secure setup'**
+  String get setupTitle;
+
+  /// No description provided for @setupSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Three short steps protect your account.'**
+  String get setupSubtitle;
+
+  /// No description provided for @setupStepLockTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'App lock'**
+  String get setupStepLockTitle;
+
+  /// No description provided for @setupStepLockBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a PIN or biometrics so only you open Sargoshi.'**
+  String get setupStepLockBody;
+
+  /// No description provided for @setupStepRecoveryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Recovery key'**
+  String get setupStepRecoveryTitle;
+
+  /// No description provided for @setupStepRecoveryBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Save the 24-word key so you can sign in on a new device.'**
+  String get setupStepRecoveryBody;
+
+  /// No description provided for @setupStepVaultTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Vault'**
+  String get setupStepVaultTitle;
+
+  /// No description provided for @setupStepVaultBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Optional. Move important chats into an extra locked space.'**
+  String get setupStepVaultBody;
+
+  /// No description provided for @setupOpenLock.
+  ///
+  /// In en, this message translates to:
+  /// **'Set up app lock'**
+  String get setupOpenLock;
+
+  /// No description provided for @setupOpenRecovery.
+  ///
+  /// In en, this message translates to:
+  /// **'Show recovery key'**
+  String get setupOpenRecovery;
+
+  /// No description provided for @setupOpenVault.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Vault'**
+  String get setupOpenVault;
+
+  /// No description provided for @setupSkip.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip for now'**
+  String get setupSkip;
+
+  /// No description provided for @setupDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Finish setup'**
+  String get setupDone;
+
+  /// No description provided for @setupReminder.
+  ///
+  /// In en, this message translates to:
+  /// **'You can finish Secure setup later in Security centre.'**
+  String get setupReminder;
+
+  /// No description provided for @inactiveTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Inactive account'**
+  String get inactiveTitle;
+
+  /// No description provided for @inactiveBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this account after 6, 12 or 24 months without use. We remind you at 30, 7 and 1 day.'**
+  String get inactiveBody;
+
+  /// No description provided for @inactiveOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Off'**
+  String get inactiveOff;
+
+  /// No description provided for @inactiveMonths.
+  ///
+  /// In en, this message translates to:
+  /// **'{months} months'**
+  String inactiveMonths(int months);
+
+  /// No description provided for @inactiveSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save timer'**
+  String get inactiveSave;
+
+  /// No description provided for @inactiveSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Inactive account timer saved.'**
+  String get inactiveSaved;
+
+  /// No description provided for @inactiveStillHere.
+  ///
+  /// In en, this message translates to:
+  /// **'I am still here'**
+  String get inactiveStillHere;
+
+  /// No description provided for @inactiveCheckedIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Timer reset. We know you are still here.'**
+  String get inactiveCheckedIn;
+
+  /// No description provided for @inactiveDaysLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'{days} days left before deletion'**
+  String inactiveDaysLeft(int days);
+
+  /// No description provided for @inactiveReminder30.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminder: 30 days before deletion'**
+  String get inactiveReminder30;
+
+  /// No description provided for @inactiveReminder7.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminder: 7 days before deletion'**
+  String get inactiveReminder7;
+
+  /// No description provided for @inactiveReminder1.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminder: 1 day before deletion'**
+  String get inactiveReminder1;
+
+  /// No description provided for @inactiveError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load the inactive account timer.'**
+  String get inactiveError;
+
+  /// No description provided for @inactiveOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'You are offline. Connect to change the timer.'**
+  String get inactiveOffline;
+
+  /// No description provided for @inactivePermissionDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'This device cannot change the timer.'**
+  String get inactivePermissionDenied;
+
+  /// No description provided for @inactiveLoading.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading inactive account timer'**
+  String get inactiveLoading;
+
+  /// No description provided for @inactiveEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'The timer is off.'**
+  String get inactiveEmpty;
+
+  /// No description provided for @dataRequestTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Request my data'**
+  String get dataRequestTitle;
+
+  /// No description provided for @dataRequestBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Get a copy of the data our servers hold about you as an encrypted file.'**
+  String get dataRequestBody;
+
+  /// No description provided for @dataRequestProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'Building your encrypted copy'**
+  String get dataRequestProgress;
+
+  /// No description provided for @dataRequestNeedPhrase.
+  ///
+  /// In en, this message translates to:
+  /// **'Create a Recovery Kit first. The copy is encrypted with your recovery key.'**
+  String get dataRequestNeedPhrase;
+
+  /// No description provided for @dataRequestPhraseLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Recovery Kit phrase'**
+  String get dataRequestPhraseLabel;
+
+  /// No description provided for @dataRequestPhraseHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your 24 words'**
+  String get dataRequestPhraseHint;
+
+  /// No description provided for @dataRequestAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Request my data'**
+  String get dataRequestAction;
+
+  /// No description provided for @dataRequestDoneTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your copy is ready'**
+  String get dataRequestDoneTitle;
+
+  /// No description provided for @dataRequestSummaryDevices.
+  ///
+  /// In en, this message translates to:
+  /// **'Devices: {count}'**
+  String dataRequestSummaryDevices(int count);
+
+  /// No description provided for @dataRequestSummaryBackups.
+  ///
+  /// In en, this message translates to:
+  /// **'Backup files: {count}'**
+  String dataRequestSummaryBackups(int count);
+
+  /// No description provided for @dataRequestSummaryReports.
+  ///
+  /// In en, this message translates to:
+  /// **'Reports you sent: {count}'**
+  String dataRequestSummaryReports(int count);
+
+  /// No description provided for @dataRequestFileNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved as an encrypted file in this app. Only your recovery key opens it.'**
+  String get dataRequestFileNotice;
+
+  /// No description provided for @dataRequestError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not build your copy. Try again.'**
+  String get dataRequestError;
+
+  /// No description provided for @dataRequestOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'You are offline. Connect and try again.'**
+  String get dataRequestOffline;
+
+  /// No description provided for @dataRequestPermissionDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'Storage permission is needed to save the copy.'**
+  String get dataRequestPermissionDenied;
+
+  /// No description provided for @dataRequestLoading.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading data request'**
+  String get dataRequestLoading;
+
+  /// No description provided for @dataRequestEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No server data is ready yet.'**
+  String get dataRequestEmpty;
+
+  /// No description provided for @deleteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete account'**
+  String get deleteTitle;
+
+  /// No description provided for @deleteBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Review what disappears before you delete this account.'**
+  String get deleteBody;
+
+  /// No description provided for @deleteDisappearsServer.
+  ///
+  /// In en, this message translates to:
+  /// **'Account data on our servers'**
+  String get deleteDisappearsServer;
+
+  /// No description provided for @deleteDisappearsBackups.
+  ///
+  /// In en, this message translates to:
+  /// **'Encrypted backup files on our servers'**
+  String get deleteDisappearsBackups;
+
+  /// No description provided for @deleteDisappearsVault.
+  ///
+  /// In en, this message translates to:
+  /// **'Vault keys and Vault items'**
+  String get deleteDisappearsVault;
+
+  /// No description provided for @deleteExportFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Get a copy first'**
+  String get deleteExportFirst;
+
+  /// No description provided for @deleteConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this account?'**
+  String get deleteConfirmTitle;
+
+  /// No description provided for @deleteConfirmBody.
+  ///
+  /// In en, this message translates to:
+  /// **'We keep a 7-day undo window. After 7 days, deletion is final.'**
+  String get deleteConfirmBody;
+
+  /// No description provided for @deleteConfirmAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete account'**
+  String get deleteConfirmAction;
+
+  /// No description provided for @deleteScheduled.
+  ///
+  /// In en, this message translates to:
+  /// **'Deletion is scheduled. You have 7 days to undo.'**
+  String get deleteScheduled;
+
+  /// No description provided for @deleteUndoAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo deletion'**
+  String get deleteUndoAction;
+
+  /// No description provided for @deleteUndone.
+  ///
+  /// In en, this message translates to:
+  /// **'Deletion cancelled. Your account stays.'**
+  String get deleteUndone;
+
+  /// No description provided for @deleteError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not change deletion. Try again.'**
+  String get deleteError;
+
+  /// No description provided for @deleteOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'You are offline. Connect and try again.'**
+  String get deleteOffline;
+
+  /// No description provided for @deletePermissionDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'This device cannot delete the account.'**
+  String get deletePermissionDenied;
+
+  /// No description provided for @deleteLoading.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading deletion state'**
+  String get deleteLoading;
+
+  /// No description provided for @deleteEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No deletion is scheduled.'**
+  String get deleteEmpty;
+
+  /// No description provided for @deletePending.
+  ///
+  /// In en, this message translates to:
+  /// **'Deletion pending. Undo before the 7-day window ends.'**
+  String get deletePending;
+
+  /// No description provided for @profileRequestData.
+  ///
+  /// In en, this message translates to:
+  /// **'Request my data'**
+  String get profileRequestData;
+
+  /// No description provided for @profileDeleteAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete account'**
+  String get profileDeleteAccount;
+
+  /// No description provided for @securityInactiveEntry.
+  ///
+  /// In en, this message translates to:
+  /// **'Inactive account'**
+  String get securityInactiveEntry;
 }
 
 class _SgLocalizationsDelegate extends LocalizationsDelegate<SgLocalizations> {

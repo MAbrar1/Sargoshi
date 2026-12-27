@@ -30,6 +30,13 @@
 // SG:ACC-08 — account switch applies per-account lock settings and notification channels.
 // SG:ACC-16 — applies a pending remote wipe on the next connection.
 // SG:ALR-20 — shows the wiped notice sheet on the next open.
+// SG:SCR-001 — /welcome route opens the three-page welcome flow.
+// SG:SCR-006 — /setup route opens Secure setup.
+// SG:SCR-021 — /security/inactive route opens the inactive account manager.
+// SG:SCR-022 — /you/data-request route opens Request my data.
+// SG:SCR-023 — /you/delete route opens Delete account.
+// SG:ALR-04 — three wrong app PINs record a saved alert entry.
+// SG:JNY-01 — first-run welcome and secure setup routes.
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -71,6 +78,12 @@ import '../features/signup/presentation/username_screen.dart';
 import '../features/signup/presentation/verify_code_screen.dart';
 import '../features/safe_mode/safe_mode_screen.dart';
 import '../features/security/security_centre_screen.dart';
+import '../features/lifecycle/presentation/data_request_screen.dart';
+import '../features/lifecycle/presentation/delete_account_screen.dart';
+import '../features/lifecycle/presentation/inactive_account_screen.dart';
+import '../features/lifecycle/presentation/secure_setup_screen.dart';
+import '../features/lifecycle/presentation/welcome_screen.dart';
+import '../data/sg_lifecycle_alerts.dart';
 import '../l10n/generated/app_localizations.dart';
 import '../platform/sg_install_referrer.dart';
 import '../platform/sg_notification_channels.dart';
@@ -138,6 +151,11 @@ class _SargoshiAppState extends ConsumerState<SargoshiApp>
       deriver: ref.read(sgAppLockPinDeriverProvider),
       initialMode: SgAppLockModeWire.fromWire(initial.appLockMode),
       initialLockAfter: SgLockAfterWire.fromWire(initial.lockAfter),
+      onThirdFailure: () {
+        final runtime = widget.databaseRuntime;
+        if (runtime == null || !runtime.isStarted) return;
+        unawaited(sgRecordLifecycleAlert(runtime, 'ALR-04'));
+      },
     );
     _appLock.addListener(_onAppLockChanged);
     final runtime = widget.databaseRuntime;
@@ -202,30 +220,37 @@ class _SargoshiAppState extends ConsumerState<SargoshiApp>
     }
     _activeAccountId = account.accountId;
     try {
+      final l10n = await SgLocalizations.delegate.load(
+        ref.read(sgResolvedLocaleProvider),
+      );
       await ref
           .read(sgNotificationChannelsProvider)
           .ensureAccountChannel(
             channelId: sgAccountNotificationChannelId(account.accountId),
             accountName: account.displayName,
+            description: l10n.notificationChannelDescription,
           );
     } on Object {
       // Channel setup must not block the shell.
     }
-    if (_wipeCheckedAccountId != account.accountId) {
-      _wipeCheckedAccountId = account.accountId;
-      final applier = ref.read(sgRemoteWipeApplierProvider);
-      if (applier != null) {
-        unawaited(() async {
-          try {
-            final applied = await applier.applyIfPending(account);
-            if (applied && mounted) unawaited(_bootstrapWipedNotice());
-          } on Object {
-            // Offline or server errors retry on the next connection.
-          }
-        }());
-      }
-    }
+    await _maybeApplyRemoteWipe(account);
     unawaited(_maybeOpenPendingInvite());
+  }
+
+  /// Checks once per account activation; a failed check clears the marker so
+  /// the next resume or account load retries it. SG:ACC-16
+  Future<void> _maybeApplyRemoteWipe(SgLocalIdentity account) async {
+    if (_wipeCheckedAccountId == account.accountId) return;
+    final applier = ref.read(sgRemoteWipeApplierProvider);
+    if (applier == null) return;
+    try {
+      final applied = await applier.applyIfPending(account);
+      _wipeCheckedAccountId = account.accountId;
+      if (applied && mounted) unawaited(_bootstrapWipedNotice());
+    } on Object {
+      // Offline or server errors retry on the next connection or resume.
+      _wipeCheckedAccountId = null;
+    }
   }
 
   /// Shows ALR-20 once when the platform flag is pending and the app is
@@ -313,7 +338,15 @@ class _SargoshiAppState extends ConsumerState<SargoshiApp>
       if (navigator == null) return;
       _inviteRouteOpen = true;
       await bridge.writeSetting(SgSettingKeys.pendingInvite, 'none');
-      await navigator.pushNamed(sgRouteForInviteInput(input));
+      try {
+        await navigator.pushNamed(sgRouteForInviteInput(input));
+      } on Object {
+        await bridge.writeSetting(
+          SgSettingKeys.pendingInvite,
+          sgPendingInviteValue(input),
+        );
+        rethrow;
+      }
     } on Object {
       // Keep the pending invite if navigation could not open.
     } finally {
@@ -385,6 +418,11 @@ class _SargoshiAppState extends ConsumerState<SargoshiApp>
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     _appLock.handleLifecycle(state);
+    if (state == AppLifecycleState.resumed) {
+      _wipeCheckedAccountId = null;
+      final account = ref.read(sgLocalAccountProvider).asData?.value;
+      if (account != null) unawaited(_maybeApplyRemoteWipe(account));
+    }
   }
 
   @override
@@ -438,6 +476,26 @@ class _SargoshiAppState extends ConsumerState<SargoshiApp>
           '/repair': (_) => const SgRouteErrorBoundary(
             logEvent: 'repair',
             child: SgRepairScreen(),
+          ),
+          '/welcome': (_) => const SgRouteErrorBoundary(
+            logEvent: 'welcome',
+            child: SgWelcomeScreen(),
+          ),
+          '/setup': (_) => const SgRouteErrorBoundary(
+            logEvent: 'setup',
+            child: SgSecureSetupScreen(),
+          ),
+          '/security/inactive': (_) => const SgRouteErrorBoundary(
+            logEvent: 'security_inactive',
+            child: SgInactiveAccountScreen(),
+          ),
+          '/you/data-request': (_) => const SgRouteErrorBoundary(
+            logEvent: 'you_data_request',
+            child: SgDataRequestScreen(),
+          ),
+          '/you/delete': (_) => const SgRouteErrorBoundary(
+            logEvent: 'you_delete',
+            child: SgDeleteAccountScreen(),
           ),
           '/lock': (_) => SgRouteErrorBoundary(
             logEvent: 'lock',

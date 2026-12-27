@@ -9,8 +9,8 @@ use sg_gateway::logging::RedactingWriter;
 use sg_gateway::updates::config_from_env as updates_from_env;
 use sg_gateway::{
     AuthConfig, BackupConfig, ConfiguredOtpSender, GatewayState, HardeningConfig, OtpConfig,
-    OtpSender, PushConfig, bind_addr_from_env, build_router, spawn_approval_fallback_job,
-    spawn_media_retention, spawn_release_worker,
+    OtpSender, PushConfig, bind_addr_from_env, build_router, spawn_account_lifecycle_worker,
+    spawn_approval_fallback_job, spawn_media_retention, spawn_release_worker,
 };
 use sg_store::StoreConfig;
 use tokio::net::TcpListener;
@@ -46,6 +46,7 @@ async fn main() -> Result<(), Box<dyn Error>> {
         .with_backup_config(backup_config)
         .with_updates(updates);
     let _retention = spawn_media_retention(state.clone());
+    let _lifecycle = spawn_account_lifecycle_worker(state.clone());
     let _approval_fallback = spawn_approval_fallback_job(state.clone());
     let _release = spawn_release_worker(state.clone());
     let listener = TcpListener::bind(&address).await?;

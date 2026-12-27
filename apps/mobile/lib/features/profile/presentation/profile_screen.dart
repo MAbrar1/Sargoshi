@@ -578,6 +578,23 @@ class _SgProfileScreenState extends ConsumerState<SgProfileScreen> {
           icon: 'pencil-simple',
           onPressed: _openUsername,
         ),
+        // SG:STA-08 SG:STA-09 — Account and profile entries for data request and delete account.
+        SizedBox(height: SgTokens.space[2]),
+        SgTonalButton(
+          key: const Key('sg-profile-data-request-link'),
+          label: l10n.profileRequestData,
+          icon: 'seal-check',
+          onPressed: () =>
+              Navigator.of(context).pushNamed('/you/data-request'),
+        ),
+        SizedBox(height: SgTokens.space[2]),
+        SgTonalButton(
+          key: const Key('sg-profile-delete-account-link'),
+          variant: SgTonalButtonVariant.danger,
+          label: l10n.profileDeleteAccount,
+          icon: 'user-circle',
+          onPressed: () => Navigator.of(context).pushNamed('/you/delete'),
+        ),
       ],
     );
   }
