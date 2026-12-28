@@ -3,11 +3,13 @@
 // SG:MSG-09 — production outbox uses the real HTTP relay sender and sealed ratchet envelopes.
 // SG:NET-06 — queue controller provider for /chats/queue.
 // SG:SCR-027 SG:SCR-034 — controllers for the reaction picker and queue screens.
+// SG:PRF-04 SG:ORG-01 SG:ORG-02 SG:ORG-05 SG:ORG-07 SG:ORG-13 — chat list, folders and archived controllers.
 import 'dart:async';
 import 'dart:typed_data';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../data/sg_chat_list_repository.dart';
 import '../../../data/sg_database_providers.dart';
 import '../../../data/sg_messaging_models.dart';
 import '../../../data/sg_messaging_repository.dart';
@@ -17,6 +19,7 @@ import '../../../data/sg_transport.dart';
 import '../../../platform/sg_platform_bridge.dart';
 import '../../profile/application/sg_profile_providers.dart';
 import 'sg_chat_controller.dart';
+import 'sg_chat_list_controller.dart';
 
 /// Real messaging backend, or null before sign-in or database start.
 final sgChatBackendProvider = FutureProvider<SgChatBackend?>((ref) async {
@@ -57,6 +60,8 @@ final sgChatBackendProvider = FutureProvider<SgChatBackend?>((ref) async {
     },
     sealer: sealer,
     isWifi: () => true,
+    bridge: ref.watch(sgPlatformBridgeProvider),
+    selfUsername: account.username,
   );
   ref.onDispose(() {
     unawaited(repository.close());
@@ -90,6 +95,45 @@ final sgChatControllerProvider = FutureProvider.autoDispose
       ref.onDispose(controller.dispose);
       return controller;
     });
+
+/// Real chat list backend over the encrypted database. SG:PRF-04
+final sgChatListBackendProvider = FutureProvider<SgChatListBackend?>((ref) async {
+  final runtime = ref.watch(sgDatabaseRuntimeProvider);
+  final account = await ref.watch(sgLocalAccountProvider.future);
+  if (runtime == null || !runtime.isStarted || account == null) return null;
+  final repository = SgChatListRepository(openDatabase: runtime.database);
+  ref.onDispose(() {
+    unawaited(repository.close());
+  });
+  return repository;
+});
+
+/// Chat list controller for /chats. SG:PRF-04 SG:ORG-01 SG:ORG-02 SG:ORG-05 SG:ORG-07 SG:ORG-13
+final sgChatListControllerProvider = FutureProvider.autoDispose<SgChatListController?>((ref) async {
+  final backend = await ref.watch(sgChatListBackendProvider.future);
+  if (backend == null) return null;
+  final controller = SgChatListController(
+    backend: backend,
+    bridge: ref.watch(sgPlatformBridgeProvider),
+  );
+  await controller.load();
+  ref.onDispose(controller.dispose);
+  return controller;
+});
+
+/// Archived chats controller for /chats/archived. SG:SCR-036 ORG-01
+final sgArchivedChatsControllerProvider = FutureProvider.autoDispose<SgChatListController?>((ref) async {
+  final backend = await ref.watch(sgChatListBackendProvider.future);
+  if (backend == null) return null;
+  final controller = SgChatListController(
+    backend: backend,
+    bridge: ref.watch(sgPlatformBridgeProvider),
+    archivedMode: true,
+  );
+  await controller.load();
+  ref.onDispose(controller.dispose);
+  return controller;
+});
 
 /// Controller for the waiting-to-send queue /chats/queue. SG:NET-06
 final sgWaitingQueueProvider = FutureProvider.autoDispose<SgWaitingQueueController?>((ref) async {

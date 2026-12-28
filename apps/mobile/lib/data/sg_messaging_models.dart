@@ -8,6 +8,7 @@
 // SG:STG-07 — Waiting-to-send queue setting metadata.
 // SG:SCR-027 — reaction picker emoji data and search.
 // SG:SCR-034 — waiting-to-send queue item model.
+// SG:PRF-04 — message page model for cursor-paged, virtualised message lists.
 import 'dart:convert';
 import 'dart:typed_data';
 
@@ -296,6 +297,16 @@ class SgQueueItem {
 
 /// Payload size from which an item counts as large and waits for Wi-Fi. SG:MSG-09
 const int sgLargeItemBytes = 8192;
+
+/// Number of messages read per cursor page. SG:PRF-04
+const int sgMessagePageSize = 50;
+
+/// One cursor page of messages in time order with a has-more flag. SG:PRF-04
+class SgMessagePage {
+  const SgMessagePage({required this.rows, required this.hasMore});
+  final List<SgStoredMessage> rows;
+  final bool hasMore;
+}
 
 /// Default undo window in milliseconds. SG:MSG-18
 const int sgUndoSendWindowMs = 5000;

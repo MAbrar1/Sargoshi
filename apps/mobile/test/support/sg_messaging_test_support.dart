@@ -1,5 +1,5 @@
 // @summary Test doubles for messaging widget tests: in-memory chat backend, mention recency store and helpers.
-// SG:MSG-02 SG:MSG-03 SG:MSG-09 SG:MSG-18 SG:NET-06 SG:SCR-027 SG:SCR-034
+// SG:MSG-02 SG:MSG-03 SG:MSG-09 SG:MSG-18 SG:NET-06 SG:SCR-027 SG:SCR-034 SG:PRF-04
 import 'dart:typed_data';
 
 import 'package:sargoshi/data/sg_messaging_models.dart';
@@ -74,6 +74,33 @@ class FakeChatBackend implements SgChatBackend {
     final error = loadMessagesError;
     if (error != null) throw error;
     return rows.where((row) => row.chatId == chatId).toList(growable: false);
+  }
+
+  @override
+  Future<SgMessagePage> loadMessagePage(
+    String chatId, {
+    int? beforeCreatedAtMs,
+    String? beforeId,
+    int limit = sgMessagePageSize,
+  }) async {
+    final error = loadMessagesError;
+    if (error != null) throw error;
+    final all = rows.where((row) => row.chatId == chatId).toList()
+      ..sort((a, b) {
+        final byTime = a.createdAtMs.compareTo(b.createdAtMs);
+        return byTime != 0 ? byTime : a.id.compareTo(b.id);
+      });
+    final older = all.where((row) {
+      if (beforeCreatedAtMs == null || beforeId == null) return true;
+      return row.createdAtMs < beforeCreatedAtMs ||
+          (row.createdAtMs == beforeCreatedAtMs &&
+              row.id.compareTo(beforeId) < 0);
+    }).toList(growable: false);
+    final start = older.length > limit ? older.length - limit : 0;
+    return SgMessagePage(
+      rows: older.sublist(start),
+      hasMore: start > 0,
+    );
   }
 
   @override

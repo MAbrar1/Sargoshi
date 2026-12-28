@@ -10,6 +10,7 @@
 // SG:ACC-16 — wipeLocalData erases chats, keys, contacts and account rows in one transaction.
 // SG:MSG-02 SG:MSG-03 — messages keep body text, direction, kind, replies, targets and reaction actors inside SQLCipher.
 // SG:MSG-09 SG:NET-06 — outbox rows keep sort order, Wi-Fi-only and large-item flags; pendingOutbox orders by sort order.
+// SG:ORG-01 SG:ORG-02 SG:ORG-05 SG:ORG-07 SG:ORG-13 — schema v11 keeps chat list state, folders and Space density in SQLCipher.
 import 'dart:io';
 
 import 'package:drift/drift.dart';
@@ -70,6 +71,8 @@ QueryExecutor sgOpenEncryptedExecutor(File file, SgDatabaseKey key) {
     RecoveryKeys,
     Contacts,
     MessageSessions,
+    ChatFolders,
+    SpacePrefs,
   ],
 )
 class SgDatabase extends _$SgDatabase {
@@ -127,6 +130,11 @@ class SgDatabase extends _$SgDatabase {
       }
       if (from < 10) {
         for (final statement in sgMigrationV9ToV10Statements) {
+          await customStatement(statement);
+        }
+      }
+      if (from < 11) {
+        for (final statement in sgMigrationV10ToV11Statements) {
           await customStatement(statement);
         }
       }

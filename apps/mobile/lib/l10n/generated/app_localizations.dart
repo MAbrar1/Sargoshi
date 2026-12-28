@@ -4972,6 +4972,528 @@ abstract class SgLocalizations {
   /// In en, this message translates to:
   /// **'Not sent'**
   String get chatStatusCancelled;
+
+  /// No description provided for @chatsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Chats'**
+  String get chatsTitle;
+
+  /// No description provided for @chatsError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load chats. Try again.'**
+  String get chatsError;
+
+  /// No description provided for @chatsRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry'**
+  String get chatsRetry;
+
+  /// No description provided for @chatsOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'You are offline. Chats show what is saved on this device.'**
+  String get chatsOffline;
+
+  /// No description provided for @chatsPermissionDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in again to see your chats.'**
+  String get chatsPermissionDenied;
+
+  /// No description provided for @chatsEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No chats yet'**
+  String get chatsEmptyTitle;
+
+  /// No description provided for @chatsEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Start a chat from a contact to see it here.'**
+  String get chatsEmptyBody;
+
+  /// No description provided for @chatsAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get chatsAll;
+
+  /// No description provided for @chatsUnreadOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Unread only'**
+  String get chatsUnreadOnly;
+
+  /// No description provided for @chatsUnreadEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No unread chats'**
+  String get chatsUnreadEmptyTitle;
+
+  /// No description provided for @chatsUnreadEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'You are all caught up.'**
+  String get chatsUnreadEmptyBody;
+
+  /// No description provided for @chatsArchivedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Archived chats'**
+  String get chatsArchivedTitle;
+
+  /// No description provided for @chatsArchivedEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No archived chats'**
+  String get chatsArchivedEmptyTitle;
+
+  /// No description provided for @chatsArchivedEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Chats you archive appear here.'**
+  String get chatsArchivedEmptyBody;
+
+  /// No description provided for @chatsFoldersTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Folders'**
+  String get chatsFoldersTitle;
+
+  /// No description provided for @chatsFoldersAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Folders'**
+  String get chatsFoldersAction;
+
+  /// No description provided for @chatsArchivedAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Archived chats'**
+  String get chatsArchivedAction;
+
+  /// No description provided for @chatListOptions.
+  ///
+  /// In en, this message translates to:
+  /// **'Chat list options'**
+  String get chatListOptions;
+
+  /// No description provided for @densityLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Chat list density'**
+  String get densityLabel;
+
+  /// No description provided for @densityCompact.
+  ///
+  /// In en, this message translates to:
+  /// **'Compact'**
+  String get densityCompact;
+
+  /// No description provided for @densityComfortable.
+  ///
+  /// In en, this message translates to:
+  /// **'Comfortable'**
+  String get densityComfortable;
+
+  /// No description provided for @densityCards.
+  ///
+  /// In en, this message translates to:
+  /// **'Cards'**
+  String get densityCards;
+
+  /// No description provided for @densityLivePreview.
+  ///
+  /// In en, this message translates to:
+  /// **'Live preview'**
+  String get densityLivePreview;
+
+  /// No description provided for @ste30Label.
+  ///
+  /// In en, this message translates to:
+  /// **'Chat list density'**
+  String get ste30Label;
+
+  /// No description provided for @ste12Label.
+  ///
+  /// In en, this message translates to:
+  /// **'Archived chats'**
+  String get ste12Label;
+
+  /// No description provided for @ste13Label.
+  ///
+  /// In en, this message translates to:
+  /// **'Chat folders'**
+  String get ste13Label;
+
+  /// No description provided for @stf03Label.
+  ///
+  /// In en, this message translates to:
+  /// **'Mute'**
+  String get stf03Label;
+
+  /// No description provided for @archiveStay.
+  ///
+  /// In en, this message translates to:
+  /// **'Stay archived'**
+  String get archiveStay;
+
+  /// No description provided for @archiveUnarchiveOnMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Unarchive on new message'**
+  String get archiveUnarchiveOnMessage;
+
+  /// No description provided for @chatMuteOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Off'**
+  String get chatMuteOff;
+
+  /// No description provided for @chatMuteOneHour.
+  ///
+  /// In en, this message translates to:
+  /// **'1 hour'**
+  String get chatMuteOneHour;
+
+  /// No description provided for @chatMuteEightHours.
+  ///
+  /// In en, this message translates to:
+  /// **'8 hours'**
+  String get chatMuteEightHours;
+
+  /// No description provided for @chatMuteOneWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'1 week'**
+  String get chatMuteOneWeek;
+
+  /// No description provided for @chatMuteAlways.
+  ///
+  /// In en, this message translates to:
+  /// **'Always'**
+  String get chatMuteAlways;
+
+  /// No description provided for @chatMuteUntilRead.
+  ///
+  /// In en, this message translates to:
+  /// **'Until I read'**
+  String get chatMuteUntilRead;
+
+  /// No description provided for @chatMuteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Mute notifications'**
+  String get chatMuteTitle;
+
+  /// No description provided for @chatPin.
+  ///
+  /// In en, this message translates to:
+  /// **'Pin'**
+  String get chatPin;
+
+  /// No description provided for @chatUnpin.
+  ///
+  /// In en, this message translates to:
+  /// **'Unpin'**
+  String get chatUnpin;
+
+  /// No description provided for @chatArchive.
+  ///
+  /// In en, this message translates to:
+  /// **'Archive'**
+  String get chatArchive;
+
+  /// No description provided for @chatUnarchive.
+  ///
+  /// In en, this message translates to:
+  /// **'Unarchive'**
+  String get chatUnarchive;
+
+  /// No description provided for @chatMarkUnread.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark as unread'**
+  String get chatMarkUnread;
+
+  /// No description provided for @chatMarkRead.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark as read'**
+  String get chatMarkRead;
+
+  /// No description provided for @chatMoveToFolder.
+  ///
+  /// In en, this message translates to:
+  /// **'Move to folder'**
+  String get chatMoveToFolder;
+
+  /// No description provided for @chatLabelColor.
+  ///
+  /// In en, this message translates to:
+  /// **'Label colour'**
+  String get chatLabelColor;
+
+  /// No description provided for @chatActionsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Chat actions'**
+  String get chatActionsTitle;
+
+  /// No description provided for @chatPinnedLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Pinned'**
+  String get chatPinnedLabel;
+
+  /// No description provided for @pinLimitReached.
+  ///
+  /// In en, this message translates to:
+  /// **'You can pin up to 5 chats.'**
+  String get pinLimitReached;
+
+  /// No description provided for @folderNameLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Folder name'**
+  String get folderNameLabel;
+
+  /// No description provided for @folderNameHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Folder name'**
+  String get folderNameHint;
+
+  /// No description provided for @folderIconLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Icon'**
+  String get folderIconLabel;
+
+  /// No description provided for @folderColorLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Colour'**
+  String get folderColorLabel;
+
+  /// No description provided for @folderRuleLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Rule'**
+  String get folderRuleLabel;
+
+  /// No description provided for @folderRuleManual.
+  ///
+  /// In en, this message translates to:
+  /// **'Manual'**
+  String get folderRuleManual;
+
+  /// No description provided for @folderRuleUnread.
+  ///
+  /// In en, this message translates to:
+  /// **'Unread'**
+  String get folderRuleUnread;
+
+  /// No description provided for @folderRuleMuted.
+  ///
+  /// In en, this message translates to:
+  /// **'Muted'**
+  String get folderRuleMuted;
+
+  /// No description provided for @folderRulePinned.
+  ///
+  /// In en, this message translates to:
+  /// **'Pinned'**
+  String get folderRulePinned;
+
+  /// No description provided for @folderCreate.
+  ///
+  /// In en, this message translates to:
+  /// **'New folder'**
+  String get folderCreate;
+
+  /// No description provided for @folderEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit folder'**
+  String get folderEdit;
+
+  /// No description provided for @folderSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get folderSave;
+
+  /// No description provided for @folderCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get folderCancel;
+
+  /// No description provided for @folderDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get folderDelete;
+
+  /// No description provided for @folderDeleteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete folder?'**
+  String get folderDeleteTitle;
+
+  /// No description provided for @folderDeleteBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Chats in this folder stay in your chat list.'**
+  String get folderDeleteBody;
+
+  /// No description provided for @foldersEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No folders yet'**
+  String get foldersEmptyTitle;
+
+  /// No description provided for @foldersEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Create a folder to group chats by topic or rule.'**
+  String get foldersEmptyBody;
+
+  /// No description provided for @foldersError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load folders. Try again.'**
+  String get foldersError;
+
+  /// No description provided for @foldersUnreadCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 unread} other{{count} unread}}'**
+  String foldersUnreadCount(int count);
+
+  /// No description provided for @folderMoveUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Move up'**
+  String get folderMoveUp;
+
+  /// No description provided for @folderMoveDown.
+  ///
+  /// In en, this message translates to:
+  /// **'Move down'**
+  String get folderMoveDown;
+
+  /// No description provided for @swipeSettingsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Swipe actions'**
+  String get swipeSettingsTitle;
+
+  /// No description provided for @swipeRightLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Swipe right'**
+  String get swipeRightLabel;
+
+  /// No description provided for @swipeLeftLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Swipe left'**
+  String get swipeLeftLabel;
+
+  /// No description provided for @swipeArchive.
+  ///
+  /// In en, this message translates to:
+  /// **'Archive'**
+  String get swipeArchive;
+
+  /// No description provided for @swipePin.
+  ///
+  /// In en, this message translates to:
+  /// **'Pin'**
+  String get swipePin;
+
+  /// No description provided for @swipeMute.
+  ///
+  /// In en, this message translates to:
+  /// **'Mute'**
+  String get swipeMute;
+
+  /// No description provided for @swipeMarkUnread.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark as unread'**
+  String get swipeMarkUnread;
+
+  /// No description provided for @swipeNone.
+  ///
+  /// In en, this message translates to:
+  /// **'None'**
+  String get swipeNone;
+
+  /// No description provided for @swipePreviewTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Swipe actions'**
+  String get swipePreviewTitle;
+
+  /// No description provided for @swipePreviewBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Swipe right to {right}. Swipe left to {left}. You can change this later.'**
+  String swipePreviewBody(String right, String left);
+
+  /// No description provided for @swipePreviewOk.
+  ///
+  /// In en, this message translates to:
+  /// **'Got it'**
+  String get swipePreviewOk;
+
+  /// No description provided for @labelColorNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No colour'**
+  String get labelColorNone;
+
+  /// No description provided for @labelColorAccent.
+  ///
+  /// In en, this message translates to:
+  /// **'Accent'**
+  String get labelColorAccent;
+
+  /// No description provided for @labelColorInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'Sky'**
+  String get labelColorInfo;
+
+  /// No description provided for @labelColorSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Green'**
+  String get labelColorSuccess;
+
+  /// No description provided for @labelColorWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'Amber'**
+  String get labelColorWarning;
+
+  /// No description provided for @labelColorDanger.
+  ///
+  /// In en, this message translates to:
+  /// **'Red'**
+  String get labelColorDanger;
+
+  /// No description provided for @labelColorVault.
+  ///
+  /// In en, this message translates to:
+  /// **'Vault'**
+  String get labelColorVault;
 }
 
 class _SgLocalizationsDelegate extends LocalizationsDelegate<SgLocalizations> {

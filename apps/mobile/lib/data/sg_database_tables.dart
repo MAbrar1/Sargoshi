@@ -7,6 +7,11 @@
 // SG:MSG-03 — edit and delete control messages travel as message rows.
 // SG:MSG-09 — outbox rows keep retry order, Wi-Fi-only flags and large-item flags.
 // SG:NET-06 — queue rows keep a sort order for reorder, cancel and send-now.
+// SG:ORG-01 — chats keep pin order, mute presets and archive flags in SQLCipher.
+// SG:ORG-02 — chats keep their folder and Space; chat_folders keeps icons, colours and auto-rules.
+// SG:ORG-05 — the chat list keeps the remappable swipe action and first-use preview flags.
+// SG:ORG-07 — chats keep the unread mark, unread count and label colour for the unread dot.
+// SG:ORG-13 — space_prefs keeps the chat list density per Space.
 import 'package:drift/drift.dart';
 
 /// Chats known on this device. Only opaque identifiers and local timestamps are stored.
@@ -16,8 +21,56 @@ class Chats extends Table {
   IntColumn get createdAt => integer()();
   IntColumn get updatedAt => integer()();
 
+  // SG:ORG-01 — pin up to five chats, mute presets, mute until I read, archive.
+  IntColumn get pinnedAt => integer().nullable()();
+  IntColumn get pinOrder => integer().withDefault(const Constant(0))();
+  IntColumn get muteUntilMs => integer().withDefault(const Constant(0))();
+  BoolColumn get muteUntilRead => boolean().withDefault(const Constant(false))();
+  BoolColumn get archived => boolean().withDefault(const Constant(false))();
+
+  // SG:ORG-07 — mark as unread and label colour for the unread dot.
+  BoolColumn get markedUnread => boolean().withDefault(const Constant(false))();
+  IntColumn get unreadCount => integer().withDefault(const Constant(0))();
+  TextColumn get labelColor => text().nullable()();
+
+  // SG:ORG-02 — folder membership and Space membership.
+  TextColumn get folderId => text().nullable()();
+  TextColumn get spaceId => text().withDefault(const Constant('personal'))();
+
+  // SG:PRF-04 — preview and last activity for the paged chat list.
+  TextColumn get lastPreview => text().withDefault(const Constant(''))();
+  IntColumn get lastMessageAtMs => integer().withDefault(const Constant(0))();
+
   @override
   Set<Column<Object>> get primaryKey => {id};
+}
+
+/// Chat folders with an icon, a colour, an order and an optional auto-rule.
+/// SG:ORG-02 — folders show unread counts and live in the Space switcher.
+class ChatFolders extends Table {
+  TextColumn get id => text()();
+  TextColumn get name => text()();
+  TextColumn get icon => text()();
+  TextColumn get color => text()();
+  IntColumn get sortOrder => integer().withDefault(const Constant(0))();
+  TextColumn get autoRule => text().withDefault(const Constant('manual'))();
+  TextColumn get spaceId => text().withDefault(const Constant('personal'))();
+  IntColumn get createdAtMs => integer()();
+  IntColumn get updatedAtMs => integer()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}
+
+/// Per-Space chat list density. STE-30 allows a global default and a per-Space choice.
+/// SG:ORG-13
+class SpacePrefs extends Table {
+  TextColumn get spaceId => text()();
+  TextColumn get density => text()();
+  IntColumn get updatedAtMs => integer()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {spaceId};
 }
 
 /// Encrypted message records. Payload bytes stay ciphertext produced by the Rust core.

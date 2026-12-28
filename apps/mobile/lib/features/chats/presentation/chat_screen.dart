@@ -8,6 +8,7 @@
 // SG:STG-07 — Waiting-to-send queue action in chat settings opens the queue view.
 // SG:SCR-027 — double-tap opens the reaction picker sheet.
 // SG:SCR-034 — queue link opens the waiting-to-send queue.
+// SG:PRF-04 — the virtualised message list loads the next older page near the top.
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -584,18 +585,43 @@ class _ChatBodyState extends State<_ChatBody> {
                           ),
                         ),
                       )
-                    : ListView.builder(
-                        key: const ValueKey('sg-chat-messages'),
-                        padding: EdgeInsets.all(SgTokens.space[2]),
-                        itemCount: entries.length,
-                        itemBuilder: (context, index) => _MessageBubble(
-                          key: ValueKey('sg-message-${entries[index].id}'),
-                          entry: entries[index],
-                          controller: _controller,
-                          l10n: l10n,
-                          onOpenMenu: () => _openMessageMenu(entries[index]),
-                          onDoubleTap: () =>
-                              _openReactionPicker(entries[index]),
+                    : NotificationListener<ScrollNotification>(
+                        onNotification: (notification) {
+                          if (notification.metrics.pixels <= 120) {
+                            unawaited(_controller.loadOlder());
+                          }
+                          return false;
+                        },
+                        child: ListView.builder(
+                          key: const ValueKey('sg-chat-messages'),
+                          padding: EdgeInsets.all(SgTokens.space[2]),
+                          itemCount:
+                              entries.length +
+                              (_controller.hasOlder || _controller.loadingOlder
+                                  ? 1
+                                  : 0),
+                          itemBuilder: (context, index) {
+                            final older = _controller.hasOlder ||
+                                _controller.loadingOlder;
+                            if (older && index == 0) {
+                              return Padding(
+                                key: const ValueKey('sg-chat-older'),
+                                padding: EdgeInsets.all(SgTokens.space[2]),
+                                child: const SgSkeleton(
+                                  variant: SgSkeletonVariant.listRow,
+                                ),
+                              );
+                            }
+                            final entry = entries[index - (older ? 1 : 0)];
+                            return _MessageBubble(
+                              key: ValueKey('sg-message-${entry.id}'),
+                              entry: entry,
+                              controller: _controller,
+                              l10n: l10n,
+                              onOpenMenu: () => _openMessageMenu(entry),
+                              onDoubleTap: () => _openReactionPicker(entry),
+                            );
+                          },
                         ),
                       ),
               ),

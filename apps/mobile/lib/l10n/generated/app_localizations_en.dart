@@ -2708,4 +2708,277 @@ class SgLocalizationsEn extends SgLocalizations {
 
   @override
   String get chatStatusCancelled => 'Not sent';
+
+  @override
+  String get chatsTitle => 'Chats';
+
+  @override
+  String get chatsError => 'Could not load chats. Try again.';
+
+  @override
+  String get chatsRetry => 'Retry';
+
+  @override
+  String get chatsOffline =>
+      'You are offline. Chats show what is saved on this device.';
+
+  @override
+  String get chatsPermissionDenied => 'Sign in again to see your chats.';
+
+  @override
+  String get chatsEmptyTitle => 'No chats yet';
+
+  @override
+  String get chatsEmptyBody => 'Start a chat from a contact to see it here.';
+
+  @override
+  String get chatsAll => 'All';
+
+  @override
+  String get chatsUnreadOnly => 'Unread only';
+
+  @override
+  String get chatsUnreadEmptyTitle => 'No unread chats';
+
+  @override
+  String get chatsUnreadEmptyBody => 'You are all caught up.';
+
+  @override
+  String get chatsArchivedTitle => 'Archived chats';
+
+  @override
+  String get chatsArchivedEmptyTitle => 'No archived chats';
+
+  @override
+  String get chatsArchivedEmptyBody => 'Chats you archive appear here.';
+
+  @override
+  String get chatsFoldersTitle => 'Folders';
+
+  @override
+  String get chatsFoldersAction => 'Folders';
+
+  @override
+  String get chatsArchivedAction => 'Archived chats';
+
+  @override
+  String get chatListOptions => 'Chat list options';
+
+  @override
+  String get densityLabel => 'Chat list density';
+
+  @override
+  String get densityCompact => 'Compact';
+
+  @override
+  String get densityComfortable => 'Comfortable';
+
+  @override
+  String get densityCards => 'Cards';
+
+  @override
+  String get densityLivePreview => 'Live preview';
+
+  @override
+  String get ste30Label => 'Chat list density';
+
+  @override
+  String get ste12Label => 'Archived chats';
+
+  @override
+  String get ste13Label => 'Chat folders';
+
+  @override
+  String get stf03Label => 'Mute';
+
+  @override
+  String get archiveStay => 'Stay archived';
+
+  @override
+  String get archiveUnarchiveOnMessage => 'Unarchive on new message';
+
+  @override
+  String get chatMuteOff => 'Off';
+
+  @override
+  String get chatMuteOneHour => '1 hour';
+
+  @override
+  String get chatMuteEightHours => '8 hours';
+
+  @override
+  String get chatMuteOneWeek => '1 week';
+
+  @override
+  String get chatMuteAlways => 'Always';
+
+  @override
+  String get chatMuteUntilRead => 'Until I read';
+
+  @override
+  String get chatMuteTitle => 'Mute notifications';
+
+  @override
+  String get chatPin => 'Pin';
+
+  @override
+  String get chatUnpin => 'Unpin';
+
+  @override
+  String get chatArchive => 'Archive';
+
+  @override
+  String get chatUnarchive => 'Unarchive';
+
+  @override
+  String get chatMarkUnread => 'Mark as unread';
+
+  @override
+  String get chatMarkRead => 'Mark as read';
+
+  @override
+  String get chatMoveToFolder => 'Move to folder';
+
+  @override
+  String get chatLabelColor => 'Label colour';
+
+  @override
+  String get chatActionsTitle => 'Chat actions';
+
+  @override
+  String get chatPinnedLabel => 'Pinned';
+
+  @override
+  String get pinLimitReached => 'You can pin up to 5 chats.';
+
+  @override
+  String get folderNameLabel => 'Folder name';
+
+  @override
+  String get folderNameHint => 'Folder name';
+
+  @override
+  String get folderIconLabel => 'Icon';
+
+  @override
+  String get folderColorLabel => 'Colour';
+
+  @override
+  String get folderRuleLabel => 'Rule';
+
+  @override
+  String get folderRuleManual => 'Manual';
+
+  @override
+  String get folderRuleUnread => 'Unread';
+
+  @override
+  String get folderRuleMuted => 'Muted';
+
+  @override
+  String get folderRulePinned => 'Pinned';
+
+  @override
+  String get folderCreate => 'New folder';
+
+  @override
+  String get folderEdit => 'Edit folder';
+
+  @override
+  String get folderSave => 'Save';
+
+  @override
+  String get folderCancel => 'Cancel';
+
+  @override
+  String get folderDelete => 'Delete';
+
+  @override
+  String get folderDeleteTitle => 'Delete folder?';
+
+  @override
+  String get folderDeleteBody => 'Chats in this folder stay in your chat list.';
+
+  @override
+  String get foldersEmptyTitle => 'No folders yet';
+
+  @override
+  String get foldersEmptyBody =>
+      'Create a folder to group chats by topic or rule.';
+
+  @override
+  String get foldersError => 'Could not load folders. Try again.';
+
+  @override
+  String foldersUnreadCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count unread',
+      one: '1 unread',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get folderMoveUp => 'Move up';
+
+  @override
+  String get folderMoveDown => 'Move down';
+
+  @override
+  String get swipeSettingsTitle => 'Swipe actions';
+
+  @override
+  String get swipeRightLabel => 'Swipe right';
+
+  @override
+  String get swipeLeftLabel => 'Swipe left';
+
+  @override
+  String get swipeArchive => 'Archive';
+
+  @override
+  String get swipePin => 'Pin';
+
+  @override
+  String get swipeMute => 'Mute';
+
+  @override
+  String get swipeMarkUnread => 'Mark as unread';
+
+  @override
+  String get swipeNone => 'None';
+
+  @override
+  String get swipePreviewTitle => 'Swipe actions';
+
+  @override
+  String swipePreviewBody(String right, String left) {
+    return 'Swipe right to $right. Swipe left to $left. You can change this later.';
+  }
+
+  @override
+  String get swipePreviewOk => 'Got it';
+
+  @override
+  String get labelColorNone => 'No colour';
+
+  @override
+  String get labelColorAccent => 'Accent';
+
+  @override
+  String get labelColorInfo => 'Sky';
+
+  @override
+  String get labelColorSuccess => 'Green';
+
+  @override
+  String get labelColorWarning => 'Amber';
+
+  @override
+  String get labelColorDanger => 'Red';
+
+  @override
+  String get labelColorVault => 'Vault';
 }

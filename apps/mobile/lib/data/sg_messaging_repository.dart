@@ -4,11 +4,15 @@
 // SG:MSG-18 — optimistic rows wait in the undo state; commit writes the outbox entry, cancel removes it before any network request.
 // SG:MSG-09 — outbox entries retry with exponential backoff, large items default to Wi-Fi only and permanent failures stay Not sent.
 // SG:NET-06 — queue rows support reorder, cancel, manual retry, Wi-Fi toggle and send-now.
+// SG:PRF-04 — messages are read in cursor pages newest first for the virtualised message list.
+// SG:ORG-01 — incoming messages update the chat preview, unread count and archive rule.
 import 'dart:convert';
 import 'dart:math';
 
 import 'package:drift/drift.dart';
 
+import '../platform/sg_platform_bridge.dart';
+import 'sg_chat_list_models.dart';
 import 'sg_database.dart';
 import 'sg_messaging_models.dart';
 import 'sg_outbox_delivery.dart';
@@ -19,6 +23,12 @@ import 'sg_transport.dart';
 /// uses [SgMessagingRepository]; tests use their own double.
 abstract interface class SgChatBackend {
   Future<List<SgStoredMessage>> loadMessages(String chatId);
+  Future<SgMessagePage> loadMessagePage(
+    String chatId, {
+    int? beforeCreatedAtMs,
+    String? beforeId,
+    int limit,
+  });
   Future<void> insertOptimistic(SgStoredMessage message);
   Future<void> commitOutgoing(String messageId, {required int nowMs});
   Future<void> cancelOutgoing(String messageId);
@@ -51,6 +61,8 @@ class SgMessagingRepository implements SgChatBackend {
     this.backoff = const SgBackoffPolicy(),
     this.isWifi,
     this.random,
+    this.bridge,
+    this.selfUsername = '',
   }) : clockMs = clockMs ?? (() => DateTime.now().millisecondsSinceEpoch);
 
   final Future<SgDatabase> Function() openDatabase;
@@ -61,6 +73,12 @@ class SgMessagingRepository implements SgChatBackend {
   final SgBackoffPolicy backoff;
   final bool Function()? isWifi;
   final Random? random;
+
+  /// Bridge for the STE-12 archive rule; tests may omit it. SG:ORG-01
+  final SgPlatformBridge? bridge;
+
+  /// Local username used to detect mentions for archive unarchive. SG:ORG-01
+  final String selfUsername;
   Future<SgDatabase>? _dbFuture;
 
   Future<SgDatabase> _db() => _dbFuture ??= openDatabase();
@@ -137,6 +155,75 @@ class SgMessagingRepository implements SgChatBackend {
   }
 
   @override
+  Future<SgMessagePage> loadMessagePage(
+    String chatId, {
+    int? beforeCreatedAtMs,
+    String? beforeId,
+    int limit = sgMessagePageSize,
+  }) async {
+    final db = await _db();
+    final query = db.select(db.messages)
+      ..where((t) {
+        var clause = t.chatId.equals(chatId);
+        if (beforeCreatedAtMs != null && beforeId != null) {
+          clause =
+              clause &
+              (t.createdAt.isSmallerThanValue(beforeCreatedAtMs) |
+                  (t.createdAt.equals(beforeCreatedAtMs) &
+                      t.id.isSmallerThanValue(beforeId)));
+        }
+        return clause;
+      })
+      ..orderBy([
+        (t) => OrderingTerm.desc(t.createdAt),
+        (t) => OrderingTerm.desc(t.id),
+      ])
+      ..limit(limit + 1);
+    final rows = await query.get();
+    final hasMore = rows.length > limit;
+    final pageRows = hasMore ? rows.sublist(0, limit) : rows;
+    return SgMessagePage(
+      rows: pageRows.reversed.map(_fromRow).toList(growable: false),
+      hasMore: hasMore,
+    );
+  }
+
+  /// Keeps the chat list preview and update time current. SG:ORG-01 SG:PRF-04
+  Future<void> _touchChat(
+    SgDatabase db, {
+    required String chatId,
+    required String preview,
+    required int nowMs,
+    required bool incoming,
+    required String body,
+  }) async {
+    final existing =
+        await (db.select(db.chats)
+              ..where((t) => t.id.equals(chatId)))
+            .getSingleOrNull();
+    if (existing == null) return;
+    final mentions = sgBodyMentions(body, selfUsername);
+    var archived = existing.archived;
+    if (incoming && archived) {
+      final behavior = await sgReadArchiveBehavior(bridge);
+      if (mentions || behavior == SgArchiveBehavior.unarchiveOnMessage) {
+        archived = false;
+      }
+    }
+    await (db.update(db.chats)..where((t) => t.id.equals(chatId))).write(
+      ChatsCompanion(
+        lastPreview: Value(preview),
+        lastMessageAtMs: Value(nowMs),
+        updatedAt: Value(nowMs),
+        unreadCount: Value(
+          incoming ? existing.unreadCount + 1 : existing.unreadCount,
+        ),
+        archived: Value(archived),
+      ),
+    );
+  }
+
+  @override
   Future<void> insertOptimistic(SgStoredMessage message) async {
     final db = await _db();
     await db.transaction(() async {
@@ -161,6 +248,16 @@ class SgMessagingRepository implements SgChatBackend {
             ),
             mode: InsertMode.insertOrIgnore,
           );
+      if (message.kind == SgMessageKind.text) {
+        await _touchChat(
+          db,
+          chatId: message.chatId,
+          preview: message.body,
+          nowMs: message.createdAtMs,
+          incoming: message.direction == SgMessageDirection.incoming,
+          body: message.body,
+        );
+      }
     });
   }
 
@@ -417,6 +514,16 @@ class SgMessagingRepository implements SgChatBackend {
             ),
             mode: InsertMode.insertOrIgnore,
           );
+      if (message.kind == SgMessageKind.text) {
+        await _touchChat(
+          db,
+          chatId: chatId,
+          preview: message.body,
+          nowMs: message.createdAtMs,
+          incoming: true,
+          body: message.body,
+        );
+      }
     });
   }
 

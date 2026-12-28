@@ -6,6 +6,7 @@
 // SG:NET-06 — queue reorder, cancel, send-now and waiting count.
 // SG:SCR-027 — reaction picker state and favourites/recents.
 // SG:SCR-034 — waiting-to-send queue view states and actions.
+// SG:PRF-04 — messages load in cursor pages; older pages load on scroll near the top.
 import 'dart:async';
 import 'dart:math';
 
@@ -67,6 +68,10 @@ class SgChatController extends ChangeNotifier {
   SgChatStatus get status => _status;
 
   List<SgStoredMessage> _rows = <SgStoredMessage>[];
+  bool _hasOlder = false;
+  bool get hasOlder => _hasOlder;
+  bool _loadingOlder = false;
+  bool get loadingOlder => _loadingOlder;
   List<SgQueueItem> _queue = <SgQueueItem>[];
   List<SgTimelineEntry> get timeline => sgBuildTimeline(_rows);
   List<SgQueueItem> get queue => List<SgQueueItem>.unmodifiable(_queue);
@@ -155,7 +160,7 @@ class SgChatController extends ChangeNotifier {
       } on Object {
         // Stale undo rows stay in place and the next commit retries them.
       }
-      _rows = await backend.loadMessages(chatId);
+      await _loadLatestPage();
       _queue = await backend.loadQueue();
       _status = sgBuildTimeline(_rows).isEmpty
           ? SgChatStatus.empty
@@ -168,6 +173,48 @@ class SgChatController extends ChangeNotifier {
           : SgChatStatus.error;
     }
     _notify();
+  }
+
+  /// Loads the newest message page. SG:PRF-04
+  Future<void> _loadLatestPage() async {
+    final page = await backend.loadMessagePage(
+      chatId,
+      limit: sgMessagePageSize,
+    );
+    _rows = page.rows;
+    _hasOlder = page.hasMore;
+  }
+
+  /// Loads the next older page when the message list nears the top. SG:PRF-04
+  Future<void> loadOlder() async {
+    if (_loadingOlder || !_hasOlder || _rows.isEmpty) return;
+    _loadingOlder = true;
+    _notify();
+    try {
+      var oldest = _rows.first;
+      for (final row in _rows) {
+        final earlier = row.createdAtMs < oldest.createdAtMs ||
+            (row.createdAtMs == oldest.createdAtMs && row.id.compareTo(oldest.id) < 0);
+        if (earlier) oldest = row;
+      }
+      final page = await backend.loadMessagePage(
+        chatId,
+        beforeCreatedAtMs: oldest.createdAtMs,
+        beforeId: oldest.id,
+        limit: sgMessagePageSize,
+      );
+      final known = _rows.map((row) => row.id).toSet();
+      _rows = <SgStoredMessage>[
+        ...page.rows.where((row) => !known.contains(row.id)),
+        ..._rows,
+      ];
+      _hasOlder = page.hasMore;
+    } on Object catch (error) {
+      _applyError(error);
+    } finally {
+      _loadingOlder = false;
+      _notify();
+    }
   }
 
   /// Persists the STE-04 undo send choice. SG:STE-04
@@ -465,7 +512,24 @@ class SgChatController extends ChangeNotifier {
   }
 
   Future<void> _refresh() async {
-    _rows = await backend.loadMessages(chatId);
+    // Keep older pages the user already scrolled to; refresh only edits and
+    // states for rows that are already loaded.
+    final fresh = await backend.loadMessages(chatId);
+    final byId = <String, SgStoredMessage>{for (final row in fresh) row.id: row};
+    final merged = <SgStoredMessage>[];
+    for (final row in _rows) {
+      final updated = byId.remove(row.id);
+      if (updated != null) {
+        merged.add(updated);
+      } else if (row.state == SgMessageState.undo ||
+          row.state == SgMessageState.pending) {
+        merged.add(row);
+      }
+    }
+    for (final row in fresh) {
+      if (byId.containsKey(row.id)) merged.add(row);
+    }
+    _rows = merged;
     _queue = await backend.loadQueue();
     if (_status != SgChatStatus.loading) {
       _status = sgBuildTimeline(_rows).isEmpty

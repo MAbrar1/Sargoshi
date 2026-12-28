@@ -48,8 +48,175 @@ class $ChatsTable extends Chats with TableInfo<$ChatsTable, Chat> {
     type: DriftSqlType.int,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _pinnedAtMeta = const VerificationMeta(
+    'pinnedAt',
+  );
   @override
-  List<GeneratedColumn> get $columns => [id, title, createdAt, updatedAt];
+  late final GeneratedColumn<int> pinnedAt = GeneratedColumn<int>(
+    'pinned_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _pinOrderMeta = const VerificationMeta(
+    'pinOrder',
+  );
+  @override
+  late final GeneratedColumn<int> pinOrder = GeneratedColumn<int>(
+    'pin_order',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _muteUntilMsMeta = const VerificationMeta(
+    'muteUntilMs',
+  );
+  @override
+  late final GeneratedColumn<int> muteUntilMs = GeneratedColumn<int>(
+    'mute_until_ms',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _muteUntilReadMeta = const VerificationMeta(
+    'muteUntilRead',
+  );
+  @override
+  late final GeneratedColumn<bool> muteUntilRead = GeneratedColumn<bool>(
+    'mute_until_read',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("mute_until_read" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _archivedMeta = const VerificationMeta(
+    'archived',
+  );
+  @override
+  late final GeneratedColumn<bool> archived = GeneratedColumn<bool>(
+    'archived',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("archived" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _markedUnreadMeta = const VerificationMeta(
+    'markedUnread',
+  );
+  @override
+  late final GeneratedColumn<bool> markedUnread = GeneratedColumn<bool>(
+    'marked_unread',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("marked_unread" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _unreadCountMeta = const VerificationMeta(
+    'unreadCount',
+  );
+  @override
+  late final GeneratedColumn<int> unreadCount = GeneratedColumn<int>(
+    'unread_count',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _labelColorMeta = const VerificationMeta(
+    'labelColor',
+  );
+  @override
+  late final GeneratedColumn<String> labelColor = GeneratedColumn<String>(
+    'label_color',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _folderIdMeta = const VerificationMeta(
+    'folderId',
+  );
+  @override
+  late final GeneratedColumn<String> folderId = GeneratedColumn<String>(
+    'folder_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _spaceIdMeta = const VerificationMeta(
+    'spaceId',
+  );
+  @override
+  late final GeneratedColumn<String> spaceId = GeneratedColumn<String>(
+    'space_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('personal'),
+  );
+  static const VerificationMeta _lastPreviewMeta = const VerificationMeta(
+    'lastPreview',
+  );
+  @override
+  late final GeneratedColumn<String> lastPreview = GeneratedColumn<String>(
+    'last_preview',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
+  static const VerificationMeta _lastMessageAtMsMeta = const VerificationMeta(
+    'lastMessageAtMs',
+  );
+  @override
+  late final GeneratedColumn<int> lastMessageAtMs = GeneratedColumn<int>(
+    'last_message_at_ms',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    title,
+    createdAt,
+    updatedAt,
+    pinnedAt,
+    pinOrder,
+    muteUntilMs,
+    muteUntilRead,
+    archived,
+    markedUnread,
+    unreadCount,
+    labelColor,
+    folderId,
+    spaceId,
+    lastPreview,
+    lastMessageAtMs,
+  ];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
@@ -89,6 +256,96 @@ class $ChatsTable extends Chats with TableInfo<$ChatsTable, Chat> {
     } else if (isInserting) {
       context.missing(_updatedAtMeta);
     }
+    if (data.containsKey('pinned_at')) {
+      context.handle(
+        _pinnedAtMeta,
+        pinnedAt.isAcceptableOrUnknown(data['pinned_at']!, _pinnedAtMeta),
+      );
+    }
+    if (data.containsKey('pin_order')) {
+      context.handle(
+        _pinOrderMeta,
+        pinOrder.isAcceptableOrUnknown(data['pin_order']!, _pinOrderMeta),
+      );
+    }
+    if (data.containsKey('mute_until_ms')) {
+      context.handle(
+        _muteUntilMsMeta,
+        muteUntilMs.isAcceptableOrUnknown(
+          data['mute_until_ms']!,
+          _muteUntilMsMeta,
+        ),
+      );
+    }
+    if (data.containsKey('mute_until_read')) {
+      context.handle(
+        _muteUntilReadMeta,
+        muteUntilRead.isAcceptableOrUnknown(
+          data['mute_until_read']!,
+          _muteUntilReadMeta,
+        ),
+      );
+    }
+    if (data.containsKey('archived')) {
+      context.handle(
+        _archivedMeta,
+        archived.isAcceptableOrUnknown(data['archived']!, _archivedMeta),
+      );
+    }
+    if (data.containsKey('marked_unread')) {
+      context.handle(
+        _markedUnreadMeta,
+        markedUnread.isAcceptableOrUnknown(
+          data['marked_unread']!,
+          _markedUnreadMeta,
+        ),
+      );
+    }
+    if (data.containsKey('unread_count')) {
+      context.handle(
+        _unreadCountMeta,
+        unreadCount.isAcceptableOrUnknown(
+          data['unread_count']!,
+          _unreadCountMeta,
+        ),
+      );
+    }
+    if (data.containsKey('label_color')) {
+      context.handle(
+        _labelColorMeta,
+        labelColor.isAcceptableOrUnknown(data['label_color']!, _labelColorMeta),
+      );
+    }
+    if (data.containsKey('folder_id')) {
+      context.handle(
+        _folderIdMeta,
+        folderId.isAcceptableOrUnknown(data['folder_id']!, _folderIdMeta),
+      );
+    }
+    if (data.containsKey('space_id')) {
+      context.handle(
+        _spaceIdMeta,
+        spaceId.isAcceptableOrUnknown(data['space_id']!, _spaceIdMeta),
+      );
+    }
+    if (data.containsKey('last_preview')) {
+      context.handle(
+        _lastPreviewMeta,
+        lastPreview.isAcceptableOrUnknown(
+          data['last_preview']!,
+          _lastPreviewMeta,
+        ),
+      );
+    }
+    if (data.containsKey('last_message_at_ms')) {
+      context.handle(
+        _lastMessageAtMsMeta,
+        lastMessageAtMs.isAcceptableOrUnknown(
+          data['last_message_at_ms']!,
+          _lastMessageAtMsMeta,
+        ),
+      );
+    }
     return context;
   }
 
@@ -114,6 +371,54 @@ class $ChatsTable extends Chats with TableInfo<$ChatsTable, Chat> {
         DriftSqlType.int,
         data['${effectivePrefix}updated_at'],
       )!,
+      pinnedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}pinned_at'],
+      ),
+      pinOrder: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}pin_order'],
+      )!,
+      muteUntilMs: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}mute_until_ms'],
+      )!,
+      muteUntilRead: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}mute_until_read'],
+      )!,
+      archived: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}archived'],
+      )!,
+      markedUnread: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}marked_unread'],
+      )!,
+      unreadCount: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}unread_count'],
+      )!,
+      labelColor: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}label_color'],
+      ),
+      folderId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}folder_id'],
+      ),
+      spaceId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}space_id'],
+      )!,
+      lastPreview: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}last_preview'],
+      )!,
+      lastMessageAtMs: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}last_message_at_ms'],
+      )!,
     );
   }
 
@@ -128,11 +433,35 @@ class Chat extends DataClass implements Insertable<Chat> {
   final String? title;
   final int createdAt;
   final int updatedAt;
+  final int? pinnedAt;
+  final int pinOrder;
+  final int muteUntilMs;
+  final bool muteUntilRead;
+  final bool archived;
+  final bool markedUnread;
+  final int unreadCount;
+  final String? labelColor;
+  final String? folderId;
+  final String spaceId;
+  final String lastPreview;
+  final int lastMessageAtMs;
   const Chat({
     required this.id,
     this.title,
     required this.createdAt,
     required this.updatedAt,
+    this.pinnedAt,
+    required this.pinOrder,
+    required this.muteUntilMs,
+    required this.muteUntilRead,
+    required this.archived,
+    required this.markedUnread,
+    required this.unreadCount,
+    this.labelColor,
+    this.folderId,
+    required this.spaceId,
+    required this.lastPreview,
+    required this.lastMessageAtMs,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -143,6 +472,24 @@ class Chat extends DataClass implements Insertable<Chat> {
     }
     map['created_at'] = Variable<int>(createdAt);
     map['updated_at'] = Variable<int>(updatedAt);
+    if (!nullToAbsent || pinnedAt != null) {
+      map['pinned_at'] = Variable<int>(pinnedAt);
+    }
+    map['pin_order'] = Variable<int>(pinOrder);
+    map['mute_until_ms'] = Variable<int>(muteUntilMs);
+    map['mute_until_read'] = Variable<bool>(muteUntilRead);
+    map['archived'] = Variable<bool>(archived);
+    map['marked_unread'] = Variable<bool>(markedUnread);
+    map['unread_count'] = Variable<int>(unreadCount);
+    if (!nullToAbsent || labelColor != null) {
+      map['label_color'] = Variable<String>(labelColor);
+    }
+    if (!nullToAbsent || folderId != null) {
+      map['folder_id'] = Variable<String>(folderId);
+    }
+    map['space_id'] = Variable<String>(spaceId);
+    map['last_preview'] = Variable<String>(lastPreview);
+    map['last_message_at_ms'] = Variable<int>(lastMessageAtMs);
     return map;
   }
 
@@ -154,6 +501,24 @@ class Chat extends DataClass implements Insertable<Chat> {
           : Value(title),
       createdAt: Value(createdAt),
       updatedAt: Value(updatedAt),
+      pinnedAt: pinnedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(pinnedAt),
+      pinOrder: Value(pinOrder),
+      muteUntilMs: Value(muteUntilMs),
+      muteUntilRead: Value(muteUntilRead),
+      archived: Value(archived),
+      markedUnread: Value(markedUnread),
+      unreadCount: Value(unreadCount),
+      labelColor: labelColor == null && nullToAbsent
+          ? const Value.absent()
+          : Value(labelColor),
+      folderId: folderId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(folderId),
+      spaceId: Value(spaceId),
+      lastPreview: Value(lastPreview),
+      lastMessageAtMs: Value(lastMessageAtMs),
     );
   }
 
@@ -167,6 +532,18 @@ class Chat extends DataClass implements Insertable<Chat> {
       title: serializer.fromJson<String?>(json['title']),
       createdAt: serializer.fromJson<int>(json['createdAt']),
       updatedAt: serializer.fromJson<int>(json['updatedAt']),
+      pinnedAt: serializer.fromJson<int?>(json['pinnedAt']),
+      pinOrder: serializer.fromJson<int>(json['pinOrder']),
+      muteUntilMs: serializer.fromJson<int>(json['muteUntilMs']),
+      muteUntilRead: serializer.fromJson<bool>(json['muteUntilRead']),
+      archived: serializer.fromJson<bool>(json['archived']),
+      markedUnread: serializer.fromJson<bool>(json['markedUnread']),
+      unreadCount: serializer.fromJson<int>(json['unreadCount']),
+      labelColor: serializer.fromJson<String?>(json['labelColor']),
+      folderId: serializer.fromJson<String?>(json['folderId']),
+      spaceId: serializer.fromJson<String>(json['spaceId']),
+      lastPreview: serializer.fromJson<String>(json['lastPreview']),
+      lastMessageAtMs: serializer.fromJson<int>(json['lastMessageAtMs']),
     );
   }
   @override
@@ -177,6 +554,18 @@ class Chat extends DataClass implements Insertable<Chat> {
       'title': serializer.toJson<String?>(title),
       'createdAt': serializer.toJson<int>(createdAt),
       'updatedAt': serializer.toJson<int>(updatedAt),
+      'pinnedAt': serializer.toJson<int?>(pinnedAt),
+      'pinOrder': serializer.toJson<int>(pinOrder),
+      'muteUntilMs': serializer.toJson<int>(muteUntilMs),
+      'muteUntilRead': serializer.toJson<bool>(muteUntilRead),
+      'archived': serializer.toJson<bool>(archived),
+      'markedUnread': serializer.toJson<bool>(markedUnread),
+      'unreadCount': serializer.toJson<int>(unreadCount),
+      'labelColor': serializer.toJson<String?>(labelColor),
+      'folderId': serializer.toJson<String?>(folderId),
+      'spaceId': serializer.toJson<String>(spaceId),
+      'lastPreview': serializer.toJson<String>(lastPreview),
+      'lastMessageAtMs': serializer.toJson<int>(lastMessageAtMs),
     };
   }
 
@@ -185,11 +574,35 @@ class Chat extends DataClass implements Insertable<Chat> {
     Value<String?> title = const Value.absent(),
     int? createdAt,
     int? updatedAt,
+    Value<int?> pinnedAt = const Value.absent(),
+    int? pinOrder,
+    int? muteUntilMs,
+    bool? muteUntilRead,
+    bool? archived,
+    bool? markedUnread,
+    int? unreadCount,
+    Value<String?> labelColor = const Value.absent(),
+    Value<String?> folderId = const Value.absent(),
+    String? spaceId,
+    String? lastPreview,
+    int? lastMessageAtMs,
   }) => Chat(
     id: id ?? this.id,
     title: title.present ? title.value : this.title,
     createdAt: createdAt ?? this.createdAt,
     updatedAt: updatedAt ?? this.updatedAt,
+    pinnedAt: pinnedAt.present ? pinnedAt.value : this.pinnedAt,
+    pinOrder: pinOrder ?? this.pinOrder,
+    muteUntilMs: muteUntilMs ?? this.muteUntilMs,
+    muteUntilRead: muteUntilRead ?? this.muteUntilRead,
+    archived: archived ?? this.archived,
+    markedUnread: markedUnread ?? this.markedUnread,
+    unreadCount: unreadCount ?? this.unreadCount,
+    labelColor: labelColor.present ? labelColor.value : this.labelColor,
+    folderId: folderId.present ? folderId.value : this.folderId,
+    spaceId: spaceId ?? this.spaceId,
+    lastPreview: lastPreview ?? this.lastPreview,
+    lastMessageAtMs: lastMessageAtMs ?? this.lastMessageAtMs,
   );
   Chat copyWithCompanion(ChatsCompanion data) {
     return Chat(
@@ -197,6 +610,32 @@ class Chat extends DataClass implements Insertable<Chat> {
       title: data.title.present ? data.title.value : this.title,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
       updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      pinnedAt: data.pinnedAt.present ? data.pinnedAt.value : this.pinnedAt,
+      pinOrder: data.pinOrder.present ? data.pinOrder.value : this.pinOrder,
+      muteUntilMs: data.muteUntilMs.present
+          ? data.muteUntilMs.value
+          : this.muteUntilMs,
+      muteUntilRead: data.muteUntilRead.present
+          ? data.muteUntilRead.value
+          : this.muteUntilRead,
+      archived: data.archived.present ? data.archived.value : this.archived,
+      markedUnread: data.markedUnread.present
+          ? data.markedUnread.value
+          : this.markedUnread,
+      unreadCount: data.unreadCount.present
+          ? data.unreadCount.value
+          : this.unreadCount,
+      labelColor: data.labelColor.present
+          ? data.labelColor.value
+          : this.labelColor,
+      folderId: data.folderId.present ? data.folderId.value : this.folderId,
+      spaceId: data.spaceId.present ? data.spaceId.value : this.spaceId,
+      lastPreview: data.lastPreview.present
+          ? data.lastPreview.value
+          : this.lastPreview,
+      lastMessageAtMs: data.lastMessageAtMs.present
+          ? data.lastMessageAtMs.value
+          : this.lastMessageAtMs,
     );
   }
 
@@ -206,13 +645,42 @@ class Chat extends DataClass implements Insertable<Chat> {
           ..write('id: $id, ')
           ..write('title: $title, ')
           ..write('createdAt: $createdAt, ')
-          ..write('updatedAt: $updatedAt')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('pinnedAt: $pinnedAt, ')
+          ..write('pinOrder: $pinOrder, ')
+          ..write('muteUntilMs: $muteUntilMs, ')
+          ..write('muteUntilRead: $muteUntilRead, ')
+          ..write('archived: $archived, ')
+          ..write('markedUnread: $markedUnread, ')
+          ..write('unreadCount: $unreadCount, ')
+          ..write('labelColor: $labelColor, ')
+          ..write('folderId: $folderId, ')
+          ..write('spaceId: $spaceId, ')
+          ..write('lastPreview: $lastPreview, ')
+          ..write('lastMessageAtMs: $lastMessageAtMs')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode => Object.hash(id, title, createdAt, updatedAt);
+  int get hashCode => Object.hash(
+    id,
+    title,
+    createdAt,
+    updatedAt,
+    pinnedAt,
+    pinOrder,
+    muteUntilMs,
+    muteUntilRead,
+    archived,
+    markedUnread,
+    unreadCount,
+    labelColor,
+    folderId,
+    spaceId,
+    lastPreview,
+    lastMessageAtMs,
+  );
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -220,7 +688,19 @@ class Chat extends DataClass implements Insertable<Chat> {
           other.id == this.id &&
           other.title == this.title &&
           other.createdAt == this.createdAt &&
-          other.updatedAt == this.updatedAt);
+          other.updatedAt == this.updatedAt &&
+          other.pinnedAt == this.pinnedAt &&
+          other.pinOrder == this.pinOrder &&
+          other.muteUntilMs == this.muteUntilMs &&
+          other.muteUntilRead == this.muteUntilRead &&
+          other.archived == this.archived &&
+          other.markedUnread == this.markedUnread &&
+          other.unreadCount == this.unreadCount &&
+          other.labelColor == this.labelColor &&
+          other.folderId == this.folderId &&
+          other.spaceId == this.spaceId &&
+          other.lastPreview == this.lastPreview &&
+          other.lastMessageAtMs == this.lastMessageAtMs);
 }
 
 class ChatsCompanion extends UpdateCompanion<Chat> {
@@ -228,12 +708,36 @@ class ChatsCompanion extends UpdateCompanion<Chat> {
   final Value<String?> title;
   final Value<int> createdAt;
   final Value<int> updatedAt;
+  final Value<int?> pinnedAt;
+  final Value<int> pinOrder;
+  final Value<int> muteUntilMs;
+  final Value<bool> muteUntilRead;
+  final Value<bool> archived;
+  final Value<bool> markedUnread;
+  final Value<int> unreadCount;
+  final Value<String?> labelColor;
+  final Value<String?> folderId;
+  final Value<String> spaceId;
+  final Value<String> lastPreview;
+  final Value<int> lastMessageAtMs;
   final Value<int> rowid;
   const ChatsCompanion({
     this.id = const Value.absent(),
     this.title = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.updatedAt = const Value.absent(),
+    this.pinnedAt = const Value.absent(),
+    this.pinOrder = const Value.absent(),
+    this.muteUntilMs = const Value.absent(),
+    this.muteUntilRead = const Value.absent(),
+    this.archived = const Value.absent(),
+    this.markedUnread = const Value.absent(),
+    this.unreadCount = const Value.absent(),
+    this.labelColor = const Value.absent(),
+    this.folderId = const Value.absent(),
+    this.spaceId = const Value.absent(),
+    this.lastPreview = const Value.absent(),
+    this.lastMessageAtMs = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   ChatsCompanion.insert({
@@ -241,6 +745,18 @@ class ChatsCompanion extends UpdateCompanion<Chat> {
     this.title = const Value.absent(),
     required int createdAt,
     required int updatedAt,
+    this.pinnedAt = const Value.absent(),
+    this.pinOrder = const Value.absent(),
+    this.muteUntilMs = const Value.absent(),
+    this.muteUntilRead = const Value.absent(),
+    this.archived = const Value.absent(),
+    this.markedUnread = const Value.absent(),
+    this.unreadCount = const Value.absent(),
+    this.labelColor = const Value.absent(),
+    this.folderId = const Value.absent(),
+    this.spaceId = const Value.absent(),
+    this.lastPreview = const Value.absent(),
+    this.lastMessageAtMs = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        createdAt = Value(createdAt),
@@ -250,6 +766,18 @@ class ChatsCompanion extends UpdateCompanion<Chat> {
     Expression<String>? title,
     Expression<int>? createdAt,
     Expression<int>? updatedAt,
+    Expression<int>? pinnedAt,
+    Expression<int>? pinOrder,
+    Expression<int>? muteUntilMs,
+    Expression<bool>? muteUntilRead,
+    Expression<bool>? archived,
+    Expression<bool>? markedUnread,
+    Expression<int>? unreadCount,
+    Expression<String>? labelColor,
+    Expression<String>? folderId,
+    Expression<String>? spaceId,
+    Expression<String>? lastPreview,
+    Expression<int>? lastMessageAtMs,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -257,6 +785,18 @@ class ChatsCompanion extends UpdateCompanion<Chat> {
       if (title != null) 'title': title,
       if (createdAt != null) 'created_at': createdAt,
       if (updatedAt != null) 'updated_at': updatedAt,
+      if (pinnedAt != null) 'pinned_at': pinnedAt,
+      if (pinOrder != null) 'pin_order': pinOrder,
+      if (muteUntilMs != null) 'mute_until_ms': muteUntilMs,
+      if (muteUntilRead != null) 'mute_until_read': muteUntilRead,
+      if (archived != null) 'archived': archived,
+      if (markedUnread != null) 'marked_unread': markedUnread,
+      if (unreadCount != null) 'unread_count': unreadCount,
+      if (labelColor != null) 'label_color': labelColor,
+      if (folderId != null) 'folder_id': folderId,
+      if (spaceId != null) 'space_id': spaceId,
+      if (lastPreview != null) 'last_preview': lastPreview,
+      if (lastMessageAtMs != null) 'last_message_at_ms': lastMessageAtMs,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -266,6 +806,18 @@ class ChatsCompanion extends UpdateCompanion<Chat> {
     Value<String?>? title,
     Value<int>? createdAt,
     Value<int>? updatedAt,
+    Value<int?>? pinnedAt,
+    Value<int>? pinOrder,
+    Value<int>? muteUntilMs,
+    Value<bool>? muteUntilRead,
+    Value<bool>? archived,
+    Value<bool>? markedUnread,
+    Value<int>? unreadCount,
+    Value<String?>? labelColor,
+    Value<String?>? folderId,
+    Value<String>? spaceId,
+    Value<String>? lastPreview,
+    Value<int>? lastMessageAtMs,
     Value<int>? rowid,
   }) {
     return ChatsCompanion(
@@ -273,6 +825,18 @@ class ChatsCompanion extends UpdateCompanion<Chat> {
       title: title ?? this.title,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
+      pinnedAt: pinnedAt ?? this.pinnedAt,
+      pinOrder: pinOrder ?? this.pinOrder,
+      muteUntilMs: muteUntilMs ?? this.muteUntilMs,
+      muteUntilRead: muteUntilRead ?? this.muteUntilRead,
+      archived: archived ?? this.archived,
+      markedUnread: markedUnread ?? this.markedUnread,
+      unreadCount: unreadCount ?? this.unreadCount,
+      labelColor: labelColor ?? this.labelColor,
+      folderId: folderId ?? this.folderId,
+      spaceId: spaceId ?? this.spaceId,
+      lastPreview: lastPreview ?? this.lastPreview,
+      lastMessageAtMs: lastMessageAtMs ?? this.lastMessageAtMs,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -292,6 +856,42 @@ class ChatsCompanion extends UpdateCompanion<Chat> {
     if (updatedAt.present) {
       map['updated_at'] = Variable<int>(updatedAt.value);
     }
+    if (pinnedAt.present) {
+      map['pinned_at'] = Variable<int>(pinnedAt.value);
+    }
+    if (pinOrder.present) {
+      map['pin_order'] = Variable<int>(pinOrder.value);
+    }
+    if (muteUntilMs.present) {
+      map['mute_until_ms'] = Variable<int>(muteUntilMs.value);
+    }
+    if (muteUntilRead.present) {
+      map['mute_until_read'] = Variable<bool>(muteUntilRead.value);
+    }
+    if (archived.present) {
+      map['archived'] = Variable<bool>(archived.value);
+    }
+    if (markedUnread.present) {
+      map['marked_unread'] = Variable<bool>(markedUnread.value);
+    }
+    if (unreadCount.present) {
+      map['unread_count'] = Variable<int>(unreadCount.value);
+    }
+    if (labelColor.present) {
+      map['label_color'] = Variable<String>(labelColor.value);
+    }
+    if (folderId.present) {
+      map['folder_id'] = Variable<String>(folderId.value);
+    }
+    if (spaceId.present) {
+      map['space_id'] = Variable<String>(spaceId.value);
+    }
+    if (lastPreview.present) {
+      map['last_preview'] = Variable<String>(lastPreview.value);
+    }
+    if (lastMessageAtMs.present) {
+      map['last_message_at_ms'] = Variable<int>(lastMessageAtMs.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -305,6 +905,18 @@ class ChatsCompanion extends UpdateCompanion<Chat> {
           ..write('title: $title, ')
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt, ')
+          ..write('pinnedAt: $pinnedAt, ')
+          ..write('pinOrder: $pinOrder, ')
+          ..write('muteUntilMs: $muteUntilMs, ')
+          ..write('muteUntilRead: $muteUntilRead, ')
+          ..write('archived: $archived, ')
+          ..write('markedUnread: $markedUnread, ')
+          ..write('unreadCount: $unreadCount, ')
+          ..write('labelColor: $labelColor, ')
+          ..write('folderId: $folderId, ')
+          ..write('spaceId: $spaceId, ')
+          ..write('lastPreview: $lastPreview, ')
+          ..write('lastMessageAtMs: $lastMessageAtMs, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -6941,6 +7553,835 @@ class MessageSessionsCompanion extends UpdateCompanion<MessageSession> {
   }
 }
 
+class $ChatFoldersTable extends ChatFolders
+    with TableInfo<$ChatFoldersTable, ChatFolder> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $ChatFoldersTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _nameMeta = const VerificationMeta('name');
+  @override
+  late final GeneratedColumn<String> name = GeneratedColumn<String>(
+    'name',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _iconMeta = const VerificationMeta('icon');
+  @override
+  late final GeneratedColumn<String> icon = GeneratedColumn<String>(
+    'icon',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _colorMeta = const VerificationMeta('color');
+  @override
+  late final GeneratedColumn<String> color = GeneratedColumn<String>(
+    'color',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _sortOrderMeta = const VerificationMeta(
+    'sortOrder',
+  );
+  @override
+  late final GeneratedColumn<int> sortOrder = GeneratedColumn<int>(
+    'sort_order',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _autoRuleMeta = const VerificationMeta(
+    'autoRule',
+  );
+  @override
+  late final GeneratedColumn<String> autoRule = GeneratedColumn<String>(
+    'auto_rule',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('manual'),
+  );
+  static const VerificationMeta _spaceIdMeta = const VerificationMeta(
+    'spaceId',
+  );
+  @override
+  late final GeneratedColumn<String> spaceId = GeneratedColumn<String>(
+    'space_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('personal'),
+  );
+  static const VerificationMeta _createdAtMsMeta = const VerificationMeta(
+    'createdAtMs',
+  );
+  @override
+  late final GeneratedColumn<int> createdAtMs = GeneratedColumn<int>(
+    'created_at_ms',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _updatedAtMsMeta = const VerificationMeta(
+    'updatedAtMs',
+  );
+  @override
+  late final GeneratedColumn<int> updatedAtMs = GeneratedColumn<int>(
+    'updated_at_ms',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    name,
+    icon,
+    color,
+    sortOrder,
+    autoRule,
+    spaceId,
+    createdAtMs,
+    updatedAtMs,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'chat_folders';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<ChatFolder> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('name')) {
+      context.handle(
+        _nameMeta,
+        name.isAcceptableOrUnknown(data['name']!, _nameMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_nameMeta);
+    }
+    if (data.containsKey('icon')) {
+      context.handle(
+        _iconMeta,
+        icon.isAcceptableOrUnknown(data['icon']!, _iconMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_iconMeta);
+    }
+    if (data.containsKey('color')) {
+      context.handle(
+        _colorMeta,
+        color.isAcceptableOrUnknown(data['color']!, _colorMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_colorMeta);
+    }
+    if (data.containsKey('sort_order')) {
+      context.handle(
+        _sortOrderMeta,
+        sortOrder.isAcceptableOrUnknown(data['sort_order']!, _sortOrderMeta),
+      );
+    }
+    if (data.containsKey('auto_rule')) {
+      context.handle(
+        _autoRuleMeta,
+        autoRule.isAcceptableOrUnknown(data['auto_rule']!, _autoRuleMeta),
+      );
+    }
+    if (data.containsKey('space_id')) {
+      context.handle(
+        _spaceIdMeta,
+        spaceId.isAcceptableOrUnknown(data['space_id']!, _spaceIdMeta),
+      );
+    }
+    if (data.containsKey('created_at_ms')) {
+      context.handle(
+        _createdAtMsMeta,
+        createdAtMs.isAcceptableOrUnknown(
+          data['created_at_ms']!,
+          _createdAtMsMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtMsMeta);
+    }
+    if (data.containsKey('updated_at_ms')) {
+      context.handle(
+        _updatedAtMsMeta,
+        updatedAtMs.isAcceptableOrUnknown(
+          data['updated_at_ms']!,
+          _updatedAtMsMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_updatedAtMsMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  ChatFolder map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return ChatFolder(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      name: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}name'],
+      )!,
+      icon: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}icon'],
+      )!,
+      color: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}color'],
+      )!,
+      sortOrder: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}sort_order'],
+      )!,
+      autoRule: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}auto_rule'],
+      )!,
+      spaceId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}space_id'],
+      )!,
+      createdAtMs: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}created_at_ms'],
+      )!,
+      updatedAtMs: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}updated_at_ms'],
+      )!,
+    );
+  }
+
+  @override
+  $ChatFoldersTable createAlias(String alias) {
+    return $ChatFoldersTable(attachedDatabase, alias);
+  }
+}
+
+class ChatFolder extends DataClass implements Insertable<ChatFolder> {
+  final String id;
+  final String name;
+  final String icon;
+  final String color;
+  final int sortOrder;
+  final String autoRule;
+  final String spaceId;
+  final int createdAtMs;
+  final int updatedAtMs;
+  const ChatFolder({
+    required this.id,
+    required this.name,
+    required this.icon,
+    required this.color,
+    required this.sortOrder,
+    required this.autoRule,
+    required this.spaceId,
+    required this.createdAtMs,
+    required this.updatedAtMs,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['name'] = Variable<String>(name);
+    map['icon'] = Variable<String>(icon);
+    map['color'] = Variable<String>(color);
+    map['sort_order'] = Variable<int>(sortOrder);
+    map['auto_rule'] = Variable<String>(autoRule);
+    map['space_id'] = Variable<String>(spaceId);
+    map['created_at_ms'] = Variable<int>(createdAtMs);
+    map['updated_at_ms'] = Variable<int>(updatedAtMs);
+    return map;
+  }
+
+  ChatFoldersCompanion toCompanion(bool nullToAbsent) {
+    return ChatFoldersCompanion(
+      id: Value(id),
+      name: Value(name),
+      icon: Value(icon),
+      color: Value(color),
+      sortOrder: Value(sortOrder),
+      autoRule: Value(autoRule),
+      spaceId: Value(spaceId),
+      createdAtMs: Value(createdAtMs),
+      updatedAtMs: Value(updatedAtMs),
+    );
+  }
+
+  factory ChatFolder.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return ChatFolder(
+      id: serializer.fromJson<String>(json['id']),
+      name: serializer.fromJson<String>(json['name']),
+      icon: serializer.fromJson<String>(json['icon']),
+      color: serializer.fromJson<String>(json['color']),
+      sortOrder: serializer.fromJson<int>(json['sortOrder']),
+      autoRule: serializer.fromJson<String>(json['autoRule']),
+      spaceId: serializer.fromJson<String>(json['spaceId']),
+      createdAtMs: serializer.fromJson<int>(json['createdAtMs']),
+      updatedAtMs: serializer.fromJson<int>(json['updatedAtMs']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'name': serializer.toJson<String>(name),
+      'icon': serializer.toJson<String>(icon),
+      'color': serializer.toJson<String>(color),
+      'sortOrder': serializer.toJson<int>(sortOrder),
+      'autoRule': serializer.toJson<String>(autoRule),
+      'spaceId': serializer.toJson<String>(spaceId),
+      'createdAtMs': serializer.toJson<int>(createdAtMs),
+      'updatedAtMs': serializer.toJson<int>(updatedAtMs),
+    };
+  }
+
+  ChatFolder copyWith({
+    String? id,
+    String? name,
+    String? icon,
+    String? color,
+    int? sortOrder,
+    String? autoRule,
+    String? spaceId,
+    int? createdAtMs,
+    int? updatedAtMs,
+  }) => ChatFolder(
+    id: id ?? this.id,
+    name: name ?? this.name,
+    icon: icon ?? this.icon,
+    color: color ?? this.color,
+    sortOrder: sortOrder ?? this.sortOrder,
+    autoRule: autoRule ?? this.autoRule,
+    spaceId: spaceId ?? this.spaceId,
+    createdAtMs: createdAtMs ?? this.createdAtMs,
+    updatedAtMs: updatedAtMs ?? this.updatedAtMs,
+  );
+  ChatFolder copyWithCompanion(ChatFoldersCompanion data) {
+    return ChatFolder(
+      id: data.id.present ? data.id.value : this.id,
+      name: data.name.present ? data.name.value : this.name,
+      icon: data.icon.present ? data.icon.value : this.icon,
+      color: data.color.present ? data.color.value : this.color,
+      sortOrder: data.sortOrder.present ? data.sortOrder.value : this.sortOrder,
+      autoRule: data.autoRule.present ? data.autoRule.value : this.autoRule,
+      spaceId: data.spaceId.present ? data.spaceId.value : this.spaceId,
+      createdAtMs: data.createdAtMs.present
+          ? data.createdAtMs.value
+          : this.createdAtMs,
+      updatedAtMs: data.updatedAtMs.present
+          ? data.updatedAtMs.value
+          : this.updatedAtMs,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ChatFolder(')
+          ..write('id: $id, ')
+          ..write('name: $name, ')
+          ..write('icon: $icon, ')
+          ..write('color: $color, ')
+          ..write('sortOrder: $sortOrder, ')
+          ..write('autoRule: $autoRule, ')
+          ..write('spaceId: $spaceId, ')
+          ..write('createdAtMs: $createdAtMs, ')
+          ..write('updatedAtMs: $updatedAtMs')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    name,
+    icon,
+    color,
+    sortOrder,
+    autoRule,
+    spaceId,
+    createdAtMs,
+    updatedAtMs,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is ChatFolder &&
+          other.id == this.id &&
+          other.name == this.name &&
+          other.icon == this.icon &&
+          other.color == this.color &&
+          other.sortOrder == this.sortOrder &&
+          other.autoRule == this.autoRule &&
+          other.spaceId == this.spaceId &&
+          other.createdAtMs == this.createdAtMs &&
+          other.updatedAtMs == this.updatedAtMs);
+}
+
+class ChatFoldersCompanion extends UpdateCompanion<ChatFolder> {
+  final Value<String> id;
+  final Value<String> name;
+  final Value<String> icon;
+  final Value<String> color;
+  final Value<int> sortOrder;
+  final Value<String> autoRule;
+  final Value<String> spaceId;
+  final Value<int> createdAtMs;
+  final Value<int> updatedAtMs;
+  final Value<int> rowid;
+  const ChatFoldersCompanion({
+    this.id = const Value.absent(),
+    this.name = const Value.absent(),
+    this.icon = const Value.absent(),
+    this.color = const Value.absent(),
+    this.sortOrder = const Value.absent(),
+    this.autoRule = const Value.absent(),
+    this.spaceId = const Value.absent(),
+    this.createdAtMs = const Value.absent(),
+    this.updatedAtMs = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  ChatFoldersCompanion.insert({
+    required String id,
+    required String name,
+    required String icon,
+    required String color,
+    this.sortOrder = const Value.absent(),
+    this.autoRule = const Value.absent(),
+    this.spaceId = const Value.absent(),
+    required int createdAtMs,
+    required int updatedAtMs,
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       name = Value(name),
+       icon = Value(icon),
+       color = Value(color),
+       createdAtMs = Value(createdAtMs),
+       updatedAtMs = Value(updatedAtMs);
+  static Insertable<ChatFolder> custom({
+    Expression<String>? id,
+    Expression<String>? name,
+    Expression<String>? icon,
+    Expression<String>? color,
+    Expression<int>? sortOrder,
+    Expression<String>? autoRule,
+    Expression<String>? spaceId,
+    Expression<int>? createdAtMs,
+    Expression<int>? updatedAtMs,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (name != null) 'name': name,
+      if (icon != null) 'icon': icon,
+      if (color != null) 'color': color,
+      if (sortOrder != null) 'sort_order': sortOrder,
+      if (autoRule != null) 'auto_rule': autoRule,
+      if (spaceId != null) 'space_id': spaceId,
+      if (createdAtMs != null) 'created_at_ms': createdAtMs,
+      if (updatedAtMs != null) 'updated_at_ms': updatedAtMs,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  ChatFoldersCompanion copyWith({
+    Value<String>? id,
+    Value<String>? name,
+    Value<String>? icon,
+    Value<String>? color,
+    Value<int>? sortOrder,
+    Value<String>? autoRule,
+    Value<String>? spaceId,
+    Value<int>? createdAtMs,
+    Value<int>? updatedAtMs,
+    Value<int>? rowid,
+  }) {
+    return ChatFoldersCompanion(
+      id: id ?? this.id,
+      name: name ?? this.name,
+      icon: icon ?? this.icon,
+      color: color ?? this.color,
+      sortOrder: sortOrder ?? this.sortOrder,
+      autoRule: autoRule ?? this.autoRule,
+      spaceId: spaceId ?? this.spaceId,
+      createdAtMs: createdAtMs ?? this.createdAtMs,
+      updatedAtMs: updatedAtMs ?? this.updatedAtMs,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (name.present) {
+      map['name'] = Variable<String>(name.value);
+    }
+    if (icon.present) {
+      map['icon'] = Variable<String>(icon.value);
+    }
+    if (color.present) {
+      map['color'] = Variable<String>(color.value);
+    }
+    if (sortOrder.present) {
+      map['sort_order'] = Variable<int>(sortOrder.value);
+    }
+    if (autoRule.present) {
+      map['auto_rule'] = Variable<String>(autoRule.value);
+    }
+    if (spaceId.present) {
+      map['space_id'] = Variable<String>(spaceId.value);
+    }
+    if (createdAtMs.present) {
+      map['created_at_ms'] = Variable<int>(createdAtMs.value);
+    }
+    if (updatedAtMs.present) {
+      map['updated_at_ms'] = Variable<int>(updatedAtMs.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ChatFoldersCompanion(')
+          ..write('id: $id, ')
+          ..write('name: $name, ')
+          ..write('icon: $icon, ')
+          ..write('color: $color, ')
+          ..write('sortOrder: $sortOrder, ')
+          ..write('autoRule: $autoRule, ')
+          ..write('spaceId: $spaceId, ')
+          ..write('createdAtMs: $createdAtMs, ')
+          ..write('updatedAtMs: $updatedAtMs, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $SpacePrefsTable extends SpacePrefs
+    with TableInfo<$SpacePrefsTable, SpacePref> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $SpacePrefsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _spaceIdMeta = const VerificationMeta(
+    'spaceId',
+  );
+  @override
+  late final GeneratedColumn<String> spaceId = GeneratedColumn<String>(
+    'space_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _densityMeta = const VerificationMeta(
+    'density',
+  );
+  @override
+  late final GeneratedColumn<String> density = GeneratedColumn<String>(
+    'density',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _updatedAtMsMeta = const VerificationMeta(
+    'updatedAtMs',
+  );
+  @override
+  late final GeneratedColumn<int> updatedAtMs = GeneratedColumn<int>(
+    'updated_at_ms',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [spaceId, density, updatedAtMs];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'space_prefs';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<SpacePref> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('space_id')) {
+      context.handle(
+        _spaceIdMeta,
+        spaceId.isAcceptableOrUnknown(data['space_id']!, _spaceIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_spaceIdMeta);
+    }
+    if (data.containsKey('density')) {
+      context.handle(
+        _densityMeta,
+        density.isAcceptableOrUnknown(data['density']!, _densityMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_densityMeta);
+    }
+    if (data.containsKey('updated_at_ms')) {
+      context.handle(
+        _updatedAtMsMeta,
+        updatedAtMs.isAcceptableOrUnknown(
+          data['updated_at_ms']!,
+          _updatedAtMsMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_updatedAtMsMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {spaceId};
+  @override
+  SpacePref map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return SpacePref(
+      spaceId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}space_id'],
+      )!,
+      density: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}density'],
+      )!,
+      updatedAtMs: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}updated_at_ms'],
+      )!,
+    );
+  }
+
+  @override
+  $SpacePrefsTable createAlias(String alias) {
+    return $SpacePrefsTable(attachedDatabase, alias);
+  }
+}
+
+class SpacePref extends DataClass implements Insertable<SpacePref> {
+  final String spaceId;
+  final String density;
+  final int updatedAtMs;
+  const SpacePref({
+    required this.spaceId,
+    required this.density,
+    required this.updatedAtMs,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['space_id'] = Variable<String>(spaceId);
+    map['density'] = Variable<String>(density);
+    map['updated_at_ms'] = Variable<int>(updatedAtMs);
+    return map;
+  }
+
+  SpacePrefsCompanion toCompanion(bool nullToAbsent) {
+    return SpacePrefsCompanion(
+      spaceId: Value(spaceId),
+      density: Value(density),
+      updatedAtMs: Value(updatedAtMs),
+    );
+  }
+
+  factory SpacePref.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return SpacePref(
+      spaceId: serializer.fromJson<String>(json['spaceId']),
+      density: serializer.fromJson<String>(json['density']),
+      updatedAtMs: serializer.fromJson<int>(json['updatedAtMs']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'spaceId': serializer.toJson<String>(spaceId),
+      'density': serializer.toJson<String>(density),
+      'updatedAtMs': serializer.toJson<int>(updatedAtMs),
+    };
+  }
+
+  SpacePref copyWith({String? spaceId, String? density, int? updatedAtMs}) =>
+      SpacePref(
+        spaceId: spaceId ?? this.spaceId,
+        density: density ?? this.density,
+        updatedAtMs: updatedAtMs ?? this.updatedAtMs,
+      );
+  SpacePref copyWithCompanion(SpacePrefsCompanion data) {
+    return SpacePref(
+      spaceId: data.spaceId.present ? data.spaceId.value : this.spaceId,
+      density: data.density.present ? data.density.value : this.density,
+      updatedAtMs: data.updatedAtMs.present
+          ? data.updatedAtMs.value
+          : this.updatedAtMs,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SpacePref(')
+          ..write('spaceId: $spaceId, ')
+          ..write('density: $density, ')
+          ..write('updatedAtMs: $updatedAtMs')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(spaceId, density, updatedAtMs);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is SpacePref &&
+          other.spaceId == this.spaceId &&
+          other.density == this.density &&
+          other.updatedAtMs == this.updatedAtMs);
+}
+
+class SpacePrefsCompanion extends UpdateCompanion<SpacePref> {
+  final Value<String> spaceId;
+  final Value<String> density;
+  final Value<int> updatedAtMs;
+  final Value<int> rowid;
+  const SpacePrefsCompanion({
+    this.spaceId = const Value.absent(),
+    this.density = const Value.absent(),
+    this.updatedAtMs = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  SpacePrefsCompanion.insert({
+    required String spaceId,
+    required String density,
+    required int updatedAtMs,
+    this.rowid = const Value.absent(),
+  }) : spaceId = Value(spaceId),
+       density = Value(density),
+       updatedAtMs = Value(updatedAtMs);
+  static Insertable<SpacePref> custom({
+    Expression<String>? spaceId,
+    Expression<String>? density,
+    Expression<int>? updatedAtMs,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (spaceId != null) 'space_id': spaceId,
+      if (density != null) 'density': density,
+      if (updatedAtMs != null) 'updated_at_ms': updatedAtMs,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  SpacePrefsCompanion copyWith({
+    Value<String>? spaceId,
+    Value<String>? density,
+    Value<int>? updatedAtMs,
+    Value<int>? rowid,
+  }) {
+    return SpacePrefsCompanion(
+      spaceId: spaceId ?? this.spaceId,
+      density: density ?? this.density,
+      updatedAtMs: updatedAtMs ?? this.updatedAtMs,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (spaceId.present) {
+      map['space_id'] = Variable<String>(spaceId.value);
+    }
+    if (density.present) {
+      map['density'] = Variable<String>(density.value);
+    }
+    if (updatedAtMs.present) {
+      map['updated_at_ms'] = Variable<int>(updatedAtMs.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SpacePrefsCompanion(')
+          ..write('spaceId: $spaceId, ')
+          ..write('density: $density, ')
+          ..write('updatedAtMs: $updatedAtMs, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$SgDatabase extends GeneratedDatabase {
   _$SgDatabase(QueryExecutor e) : super(e);
   $SgDatabaseManager get managers => $SgDatabaseManager(this);
@@ -6962,6 +8403,8 @@ abstract class _$SgDatabase extends GeneratedDatabase {
   late final $MessageSessionsTable messageSessions = $MessageSessionsTable(
     this,
   );
+  late final $ChatFoldersTable chatFolders = $ChatFoldersTable(this);
+  late final $SpacePrefsTable spacePrefs = $SpacePrefsTable(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -6980,6 +8423,8 @@ abstract class _$SgDatabase extends GeneratedDatabase {
     recoveryKeys,
     contacts,
     messageSessions,
+    chatFolders,
+    spacePrefs,
   ];
   @override
   StreamQueryUpdateRules get streamUpdateRules => const StreamQueryUpdateRules([
@@ -7005,6 +8450,18 @@ typedef $$ChatsTableCreateCompanionBuilder = ChatsCompanion Function({
   Value<String?> title,
   required int createdAt,
   required int updatedAt,
+  Value<int?> pinnedAt,
+  Value<int> pinOrder,
+  Value<int> muteUntilMs,
+  Value<bool> muteUntilRead,
+  Value<bool> archived,
+  Value<bool> markedUnread,
+  Value<int> unreadCount,
+  Value<String?> labelColor,
+  Value<String?> folderId,
+  Value<String> spaceId,
+  Value<String> lastPreview,
+  Value<int> lastMessageAtMs,
   Value<int> rowid,
 });
 typedef $$ChatsTableUpdateCompanionBuilder = ChatsCompanion Function({
@@ -7012,6 +8469,18 @@ typedef $$ChatsTableUpdateCompanionBuilder = ChatsCompanion Function({
   Value<String?> title,
   Value<int> createdAt,
   Value<int> updatedAt,
+  Value<int?> pinnedAt,
+  Value<int> pinOrder,
+  Value<int> muteUntilMs,
+  Value<bool> muteUntilRead,
+  Value<bool> archived,
+  Value<bool> markedUnread,
+  Value<int> unreadCount,
+  Value<String?> labelColor,
+  Value<String?> folderId,
+  Value<String> spaceId,
+  Value<String> lastPreview,
+  Value<int> lastMessageAtMs,
   Value<int> rowid,
 });
 
@@ -7064,6 +8533,66 @@ class $$ChatsTableFilterComposer extends Composer<_$SgDatabase, $ChatsTable> {
 
   ColumnFilters<int> get updatedAt => $composableBuilder(
     column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get pinnedAt => $composableBuilder(
+    column: $table.pinnedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get pinOrder => $composableBuilder(
+    column: $table.pinOrder,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get muteUntilMs => $composableBuilder(
+    column: $table.muteUntilMs,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get muteUntilRead => $composableBuilder(
+    column: $table.muteUntilRead,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get archived => $composableBuilder(
+    column: $table.archived,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get markedUnread => $composableBuilder(
+    column: $table.markedUnread,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get unreadCount => $composableBuilder(
+    column: $table.unreadCount,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get labelColor => $composableBuilder(
+    column: $table.labelColor,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get folderId => $composableBuilder(
+    column: $table.folderId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get spaceId => $composableBuilder(
+    column: $table.spaceId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get lastPreview => $composableBuilder(
+    column: $table.lastPreview,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get lastMessageAtMs => $composableBuilder(
+    column: $table.lastMessageAtMs,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -7120,6 +8649,66 @@ class $$ChatsTableOrderingComposer extends Composer<_$SgDatabase, $ChatsTable> {
     column: $table.updatedAt,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<int> get pinnedAt => $composableBuilder(
+    column: $table.pinnedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get pinOrder => $composableBuilder(
+    column: $table.pinOrder,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get muteUntilMs => $composableBuilder(
+    column: $table.muteUntilMs,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get muteUntilRead => $composableBuilder(
+    column: $table.muteUntilRead,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get archived => $composableBuilder(
+    column: $table.archived,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get markedUnread => $composableBuilder(
+    column: $table.markedUnread,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get unreadCount => $composableBuilder(
+    column: $table.unreadCount,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get labelColor => $composableBuilder(
+    column: $table.labelColor,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get folderId => $composableBuilder(
+    column: $table.folderId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get spaceId => $composableBuilder(
+    column: $table.spaceId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get lastPreview => $composableBuilder(
+    column: $table.lastPreview,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get lastMessageAtMs => $composableBuilder(
+    column: $table.lastMessageAtMs,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$ChatsTableAnnotationComposer
@@ -7142,6 +8731,56 @@ class $$ChatsTableAnnotationComposer
 
   GeneratedColumn<int> get updatedAt =>
       $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  GeneratedColumn<int> get pinnedAt =>
+      $composableBuilder(column: $table.pinnedAt, builder: (column) => column);
+
+  GeneratedColumn<int> get pinOrder =>
+      $composableBuilder(column: $table.pinOrder, builder: (column) => column);
+
+  GeneratedColumn<int> get muteUntilMs => $composableBuilder(
+    column: $table.muteUntilMs,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get muteUntilRead => $composableBuilder(
+    column: $table.muteUntilRead,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get archived =>
+      $composableBuilder(column: $table.archived, builder: (column) => column);
+
+  GeneratedColumn<bool> get markedUnread => $composableBuilder(
+    column: $table.markedUnread,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get unreadCount => $composableBuilder(
+    column: $table.unreadCount,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get labelColor => $composableBuilder(
+    column: $table.labelColor,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get folderId =>
+      $composableBuilder(column: $table.folderId, builder: (column) => column);
+
+  GeneratedColumn<String> get spaceId =>
+      $composableBuilder(column: $table.spaceId, builder: (column) => column);
+
+  GeneratedColumn<String> get lastPreview => $composableBuilder(
+    column: $table.lastPreview,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get lastMessageAtMs => $composableBuilder(
+    column: $table.lastMessageAtMs,
+    builder: (column) => column,
+  );
 
   Expression<T> messagesRefs<T extends Object>(
     Expression<T> Function($$MessagesTableAnnotationComposer a) f,
@@ -7201,12 +8840,36 @@ class $$ChatsTableTableManager
                 Value<String?> title = const Value.absent(),
                 Value<int> createdAt = const Value.absent(),
                 Value<int> updatedAt = const Value.absent(),
+                Value<int?> pinnedAt = const Value.absent(),
+                Value<int> pinOrder = const Value.absent(),
+                Value<int> muteUntilMs = const Value.absent(),
+                Value<bool> muteUntilRead = const Value.absent(),
+                Value<bool> archived = const Value.absent(),
+                Value<bool> markedUnread = const Value.absent(),
+                Value<int> unreadCount = const Value.absent(),
+                Value<String?> labelColor = const Value.absent(),
+                Value<String?> folderId = const Value.absent(),
+                Value<String> spaceId = const Value.absent(),
+                Value<String> lastPreview = const Value.absent(),
+                Value<int> lastMessageAtMs = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => ChatsCompanion(
                 id: id,
                 title: title,
                 createdAt: createdAt,
                 updatedAt: updatedAt,
+                pinnedAt: pinnedAt,
+                pinOrder: pinOrder,
+                muteUntilMs: muteUntilMs,
+                muteUntilRead: muteUntilRead,
+                archived: archived,
+                markedUnread: markedUnread,
+                unreadCount: unreadCount,
+                labelColor: labelColor,
+                folderId: folderId,
+                spaceId: spaceId,
+                lastPreview: lastPreview,
+                lastMessageAtMs: lastMessageAtMs,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -7215,12 +8878,36 @@ class $$ChatsTableTableManager
                 Value<String?> title = const Value.absent(),
                 required int createdAt,
                 required int updatedAt,
+                Value<int?> pinnedAt = const Value.absent(),
+                Value<int> pinOrder = const Value.absent(),
+                Value<int> muteUntilMs = const Value.absent(),
+                Value<bool> muteUntilRead = const Value.absent(),
+                Value<bool> archived = const Value.absent(),
+                Value<bool> markedUnread = const Value.absent(),
+                Value<int> unreadCount = const Value.absent(),
+                Value<String?> labelColor = const Value.absent(),
+                Value<String?> folderId = const Value.absent(),
+                Value<String> spaceId = const Value.absent(),
+                Value<String> lastPreview = const Value.absent(),
+                Value<int> lastMessageAtMs = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => ChatsCompanion.insert(
                 id: id,
                 title: title,
                 createdAt: createdAt,
                 updatedAt: updatedAt,
+                pinnedAt: pinnedAt,
+                pinOrder: pinOrder,
+                muteUntilMs: muteUntilMs,
+                muteUntilRead: muteUntilRead,
+                archived: archived,
+                markedUnread: markedUnread,
+                unreadCount: unreadCount,
+                labelColor: labelColor,
+                folderId: folderId,
+                spaceId: spaceId,
+                lastPreview: lastPreview,
+                lastMessageAtMs: lastMessageAtMs,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
@@ -10960,6 +12647,460 @@ typedef $$MessageSessionsTableProcessedTableManager =
       MessageSession,
       PrefetchHooks Function()
     >;
+typedef $$ChatFoldersTableCreateCompanionBuilder =
+    ChatFoldersCompanion Function({
+      required String id,
+      required String name,
+      required String icon,
+      required String color,
+      Value<int> sortOrder,
+      Value<String> autoRule,
+      Value<String> spaceId,
+      required int createdAtMs,
+      required int updatedAtMs,
+      Value<int> rowid,
+    });
+typedef $$ChatFoldersTableUpdateCompanionBuilder =
+    ChatFoldersCompanion Function({
+      Value<String> id,
+      Value<String> name,
+      Value<String> icon,
+      Value<String> color,
+      Value<int> sortOrder,
+      Value<String> autoRule,
+      Value<String> spaceId,
+      Value<int> createdAtMs,
+      Value<int> updatedAtMs,
+      Value<int> rowid,
+    });
+
+class $$ChatFoldersTableFilterComposer
+    extends Composer<_$SgDatabase, $ChatFoldersTable> {
+  $$ChatFoldersTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get icon => $composableBuilder(
+    column: $table.icon,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get color => $composableBuilder(
+    column: $table.color,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get sortOrder => $composableBuilder(
+    column: $table.sortOrder,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get autoRule => $composableBuilder(
+    column: $table.autoRule,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get spaceId => $composableBuilder(
+    column: $table.spaceId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get createdAtMs => $composableBuilder(
+    column: $table.createdAtMs,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get updatedAtMs => $composableBuilder(
+    column: $table.updatedAtMs,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$ChatFoldersTableOrderingComposer
+    extends Composer<_$SgDatabase, $ChatFoldersTable> {
+  $$ChatFoldersTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get icon => $composableBuilder(
+    column: $table.icon,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get color => $composableBuilder(
+    column: $table.color,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get sortOrder => $composableBuilder(
+    column: $table.sortOrder,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get autoRule => $composableBuilder(
+    column: $table.autoRule,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get spaceId => $composableBuilder(
+    column: $table.spaceId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get createdAtMs => $composableBuilder(
+    column: $table.createdAtMs,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get updatedAtMs => $composableBuilder(
+    column: $table.updatedAtMs,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$ChatFoldersTableAnnotationComposer
+    extends Composer<_$SgDatabase, $ChatFoldersTable> {
+  $$ChatFoldersTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get name =>
+      $composableBuilder(column: $table.name, builder: (column) => column);
+
+  GeneratedColumn<String> get icon =>
+      $composableBuilder(column: $table.icon, builder: (column) => column);
+
+  GeneratedColumn<String> get color =>
+      $composableBuilder(column: $table.color, builder: (column) => column);
+
+  GeneratedColumn<int> get sortOrder =>
+      $composableBuilder(column: $table.sortOrder, builder: (column) => column);
+
+  GeneratedColumn<String> get autoRule =>
+      $composableBuilder(column: $table.autoRule, builder: (column) => column);
+
+  GeneratedColumn<String> get spaceId =>
+      $composableBuilder(column: $table.spaceId, builder: (column) => column);
+
+  GeneratedColumn<int> get createdAtMs => $composableBuilder(
+    column: $table.createdAtMs,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get updatedAtMs => $composableBuilder(
+    column: $table.updatedAtMs,
+    builder: (column) => column,
+  );
+}
+
+class $$ChatFoldersTableTableManager
+    extends
+        RootTableManager<
+          _$SgDatabase,
+          $ChatFoldersTable,
+          ChatFolder,
+          $$ChatFoldersTableFilterComposer,
+          $$ChatFoldersTableOrderingComposer,
+          $$ChatFoldersTableAnnotationComposer,
+          $$ChatFoldersTableCreateCompanionBuilder,
+          $$ChatFoldersTableUpdateCompanionBuilder,
+          (
+            ChatFolder,
+            BaseReferences<_$SgDatabase, $ChatFoldersTable, ChatFolder>,
+          ),
+          ChatFolder,
+          PrefetchHooks Function()
+        > {
+  $$ChatFoldersTableTableManager(_$SgDatabase db, $ChatFoldersTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$ChatFoldersTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$ChatFoldersTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$ChatFoldersTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> name = const Value.absent(),
+                Value<String> icon = const Value.absent(),
+                Value<String> color = const Value.absent(),
+                Value<int> sortOrder = const Value.absent(),
+                Value<String> autoRule = const Value.absent(),
+                Value<String> spaceId = const Value.absent(),
+                Value<int> createdAtMs = const Value.absent(),
+                Value<int> updatedAtMs = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => ChatFoldersCompanion(
+                id: id,
+                name: name,
+                icon: icon,
+                color: color,
+                sortOrder: sortOrder,
+                autoRule: autoRule,
+                spaceId: spaceId,
+                createdAtMs: createdAtMs,
+                updatedAtMs: updatedAtMs,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String name,
+                required String icon,
+                required String color,
+                Value<int> sortOrder = const Value.absent(),
+                Value<String> autoRule = const Value.absent(),
+                Value<String> spaceId = const Value.absent(),
+                required int createdAtMs,
+                required int updatedAtMs,
+                Value<int> rowid = const Value.absent(),
+              }) => ChatFoldersCompanion.insert(
+                id: id,
+                name: name,
+                icon: icon,
+                color: color,
+                sortOrder: sortOrder,
+                autoRule: autoRule,
+                spaceId: spaceId,
+                createdAtMs: createdAtMs,
+                updatedAtMs: updatedAtMs,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$ChatFoldersTable, ChatFolder>(table),
+                  BaseReferences<_$SgDatabase, $ChatFoldersTable, ChatFolder>(
+                    db,
+                    table,
+                    e,
+                  ),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$ChatFoldersTableProcessedTableManager =
+    ProcessedTableManager<
+      _$SgDatabase,
+      $ChatFoldersTable,
+      ChatFolder,
+      $$ChatFoldersTableFilterComposer,
+      $$ChatFoldersTableOrderingComposer,
+      $$ChatFoldersTableAnnotationComposer,
+      $$ChatFoldersTableCreateCompanionBuilder,
+      $$ChatFoldersTableUpdateCompanionBuilder,
+      (ChatFolder, BaseReferences<_$SgDatabase, $ChatFoldersTable, ChatFolder>),
+      ChatFolder,
+      PrefetchHooks Function()
+    >;
+typedef $$SpacePrefsTableCreateCompanionBuilder = SpacePrefsCompanion Function({
+  required String spaceId,
+  required String density,
+  required int updatedAtMs,
+  Value<int> rowid,
+});
+typedef $$SpacePrefsTableUpdateCompanionBuilder = SpacePrefsCompanion Function({
+  Value<String> spaceId,
+  Value<String> density,
+  Value<int> updatedAtMs,
+  Value<int> rowid,
+});
+
+class $$SpacePrefsTableFilterComposer
+    extends Composer<_$SgDatabase, $SpacePrefsTable> {
+  $$SpacePrefsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get spaceId => $composableBuilder(
+    column: $table.spaceId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get density => $composableBuilder(
+    column: $table.density,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get updatedAtMs => $composableBuilder(
+    column: $table.updatedAtMs,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$SpacePrefsTableOrderingComposer
+    extends Composer<_$SgDatabase, $SpacePrefsTable> {
+  $$SpacePrefsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get spaceId => $composableBuilder(
+    column: $table.spaceId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get density => $composableBuilder(
+    column: $table.density,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get updatedAtMs => $composableBuilder(
+    column: $table.updatedAtMs,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$SpacePrefsTableAnnotationComposer
+    extends Composer<_$SgDatabase, $SpacePrefsTable> {
+  $$SpacePrefsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get spaceId =>
+      $composableBuilder(column: $table.spaceId, builder: (column) => column);
+
+  GeneratedColumn<String> get density =>
+      $composableBuilder(column: $table.density, builder: (column) => column);
+
+  GeneratedColumn<int> get updatedAtMs => $composableBuilder(
+    column: $table.updatedAtMs,
+    builder: (column) => column,
+  );
+}
+
+class $$SpacePrefsTableTableManager
+    extends
+        RootTableManager<
+          _$SgDatabase,
+          $SpacePrefsTable,
+          SpacePref,
+          $$SpacePrefsTableFilterComposer,
+          $$SpacePrefsTableOrderingComposer,
+          $$SpacePrefsTableAnnotationComposer,
+          $$SpacePrefsTableCreateCompanionBuilder,
+          $$SpacePrefsTableUpdateCompanionBuilder,
+          (
+            SpacePref,
+            BaseReferences<_$SgDatabase, $SpacePrefsTable, SpacePref>,
+          ),
+          SpacePref,
+          PrefetchHooks Function()
+        > {
+  $$SpacePrefsTableTableManager(_$SgDatabase db, $SpacePrefsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$SpacePrefsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$SpacePrefsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$SpacePrefsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> spaceId = const Value.absent(),
+                Value<String> density = const Value.absent(),
+                Value<int> updatedAtMs = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => SpacePrefsCompanion(
+                spaceId: spaceId,
+                density: density,
+                updatedAtMs: updatedAtMs,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String spaceId,
+                required String density,
+                required int updatedAtMs,
+                Value<int> rowid = const Value.absent(),
+              }) => SpacePrefsCompanion.insert(
+                spaceId: spaceId,
+                density: density,
+                updatedAtMs: updatedAtMs,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$SpacePrefsTable, SpacePref>(table),
+                  BaseReferences<_$SgDatabase, $SpacePrefsTable, SpacePref>(
+                    db,
+                    table,
+                    e,
+                  ),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$SpacePrefsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$SgDatabase,
+      $SpacePrefsTable,
+      SpacePref,
+      $$SpacePrefsTableFilterComposer,
+      $$SpacePrefsTableOrderingComposer,
+      $$SpacePrefsTableAnnotationComposer,
+      $$SpacePrefsTableCreateCompanionBuilder,
+      $$SpacePrefsTableUpdateCompanionBuilder,
+      (SpacePref, BaseReferences<_$SgDatabase, $SpacePrefsTable, SpacePref>),
+      SpacePref,
+      PrefetchHooks Function()
+    >;
 
 class $SgDatabaseManager {
   final _$SgDatabase _db;
@@ -10990,4 +13131,8 @@ class $SgDatabaseManager {
       $$ContactsTableTableManager(_db, _db.contacts);
   $$MessageSessionsTableTableManager get messageSessions =>
       $$MessageSessionsTableTableManager(_db, _db.messageSessions);
+  $$ChatFoldersTableTableManager get chatFolders =>
+      $$ChatFoldersTableTableManager(_db, _db.chatFolders);
+  $$SpacePrefsTableTableManager get spacePrefs =>
+      $$SpacePrefsTableTableManager(_db, _db.spacePrefs);
 }

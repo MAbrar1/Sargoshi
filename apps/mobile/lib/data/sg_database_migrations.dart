@@ -11,9 +11,10 @@
 // SG:ACC-11 — schema v8 adds contact nickname and private note columns; schema v9 adds the notes update timestamp for conflict-free sync.
 // SG:MSG-02 SG:MSG-03 — schema v10 adds message direction, kind, body, reply, target, actor, hidden and edit stamps.
 // SG:MSG-09 SG:NET-06 — schema v10 adds queue sort order, Wi-Fi-only, large-item flags and message session rows.
+// SG:ORG-01 SG:ORG-02 SG:ORG-07 SG:ORG-13 — schema v11 adds chat pin, mute, archive, unread, folder, Space and density tables.
 
 /// Current schema version. Bump this and add a migration plus a new golden DB.
-const int sgDatabaseSchemaVersion = 10;
+const int sgDatabaseSchemaVersion = 11;
 
 /// Schema versions that have a frozen golden database under test/data/golden.
 const List<int> sgGoldenSchemaVersions = <int>[1, 2];
@@ -93,6 +94,24 @@ const List<String> sgMigrationV9ToV10Statements = <String>[
   'CREATE TABLE "message_sessions" ("peer_username" TEXT NOT NULL, "peer_device_id" TEXT NOT NULL, "session_blob" BLOB NOT NULL, "pending_handshake" BLOB NULL, "updated_at_ms" INTEGER NOT NULL, PRIMARY KEY ("peer_username", "peer_device_id"))',
 ];
 
+/// Forward migration from schema version 10 to version 11.
+const List<String> sgMigrationV10ToV11Statements = <String>[
+  'ALTER TABLE "chats" ADD COLUMN "pinned_at" INTEGER NULL',
+  'ALTER TABLE "chats" ADD COLUMN "pin_order" INTEGER NOT NULL DEFAULT 0',
+  'ALTER TABLE "chats" ADD COLUMN "mute_until_ms" INTEGER NOT NULL DEFAULT 0',
+  'ALTER TABLE "chats" ADD COLUMN "mute_until_read" INTEGER NOT NULL DEFAULT 0',
+  'ALTER TABLE "chats" ADD COLUMN "archived" INTEGER NOT NULL DEFAULT 0',
+  'ALTER TABLE "chats" ADD COLUMN "marked_unread" INTEGER NOT NULL DEFAULT 0',
+  'ALTER TABLE "chats" ADD COLUMN "unread_count" INTEGER NOT NULL DEFAULT 0',
+  'ALTER TABLE "chats" ADD COLUMN "label_color" TEXT NULL',
+  'ALTER TABLE "chats" ADD COLUMN "folder_id" TEXT NULL',
+  'ALTER TABLE "chats" ADD COLUMN "space_id" TEXT NOT NULL DEFAULT \'personal\'',
+  'ALTER TABLE "chats" ADD COLUMN "last_preview" TEXT NOT NULL DEFAULT \'\'',
+  'ALTER TABLE "chats" ADD COLUMN "last_message_at_ms" INTEGER NOT NULL DEFAULT 0',
+  'CREATE TABLE "chat_folders" ("id" TEXT NOT NULL, "name" TEXT NOT NULL, "icon" TEXT NOT NULL, "color" TEXT NOT NULL, "sort_order" INTEGER NOT NULL DEFAULT 0, "auto_rule" TEXT NOT NULL DEFAULT \'manual\', "space_id" TEXT NOT NULL DEFAULT \'personal\', "created_at_ms" INTEGER NOT NULL, "updated_at_ms" INTEGER NOT NULL, PRIMARY KEY ("id"))',
+  'CREATE TABLE "space_prefs" ("space_id" TEXT NOT NULL, "density" TEXT NOT NULL, "updated_at_ms" INTEGER NOT NULL, PRIMARY KEY ("space_id"))',
+];
+
 /// Fails loudly when a migration step is missing instead of opening a broken schema.
 void checkSupportedMigration(int from, int to) {
   if (from > to) {
@@ -106,7 +125,36 @@ void checkSupportedMigration(int from, int to) {
 /// Column names the current schema expects for every table. Golden migration
 /// tests compare the migrated schema with this map.
 const Map<String, Set<String>> sgExpectedSchemaColumns = <String, Set<String>>{
-  'chats': <String>{'id', 'title', 'created_at', 'updated_at'},
+  'chats': <String>{
+    'id',
+    'title',
+    'created_at',
+    'updated_at',
+    'pinned_at',
+    'pin_order',
+    'mute_until_ms',
+    'mute_until_read',
+    'archived',
+    'marked_unread',
+    'unread_count',
+    'label_color',
+    'folder_id',
+    'space_id',
+    'last_preview',
+    'last_message_at_ms',
+  },
+  'chat_folders': <String>{
+    'id',
+    'name',
+    'icon',
+    'color',
+    'sort_order',
+    'auto_rule',
+    'space_id',
+    'created_at_ms',
+    'updated_at_ms',
+  },
+  'space_prefs': <String>{'space_id', 'density', 'updated_at_ms'},
   'messages': <String>{
     'id',
     'chat_id',

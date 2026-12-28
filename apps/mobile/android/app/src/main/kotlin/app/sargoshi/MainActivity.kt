@@ -108,6 +108,8 @@ class MainActivity : FlutterActivity() {
         "recovery_kit_saved_at_ms", "recovery_quiz_passed_at_ms", "recovery_signin_allowed",
         "pending_invite", "wiped_notice", "remote_wipe_on_signout",
         "undo_send", "mention_recency",
+        "chat_list_density", "archived_chats", "chat_swipe_actions",
+        "chat_swipe_previewed", "chat_folders",
     )
     private val allowedLiteModes = setOf("auto", "on", "off")
     private val allowedTiers = setOf("", "t1", "t2", "t3")
@@ -680,6 +682,11 @@ class MainActivity : FlutterActivity() {
         "remote_wipe_on_signout" -> value == "ask" || value == "always" || value == "never"
         "undo_send" -> value == "off" || value == "5s"
         "mention_recency" -> value.isEmpty() || Regex("^[a-z0-9_,]{1,512}$").matches(value)
+        "chat_list_density" -> value == "compact" || value == "comfortable" || value == "cards"
+        "archived_chats" -> value == "stay_archived" || value == "unarchive_on_message"
+        "chat_swipe_actions" -> Regex("^[a-z_]+,[a-z_]+$").matches(value)
+        "chat_swipe_previewed" -> value == "true" || value == "false"
+        "chat_folders" -> value == "none" || value == "manual" || value == "auto_rules"
         else -> false
     }
 

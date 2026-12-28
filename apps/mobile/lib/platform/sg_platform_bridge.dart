@@ -38,6 +38,19 @@ class SgSettingKeys {
 
   /// Comma-separated recent mention usernames, newest first. SG:MSG-02
   static const String mentionRecency = 'mention_recency';
+
+  /// SG:ORG-13 — global chat list density (Compact, Comfortable, Cards).
+  static const String chatListDensity = 'chat_list_density';
+
+  /// SG:ORG-01 STE-12 — archive stays or unarchives on a new message.
+  static const String archivedChats = 'archived_chats';
+
+  /// SG:ORG-05 — remappable swipe actions for the chat list, first-use preview flag.
+  static const String chatSwipeActions = 'chat_swipe_actions';
+  static const String chatSwipePreviewed = 'chat_swipe_previewed';
+
+  /// SG:ORG-01 STE-13 — chat folders feature state from settings.csv.
+  static const String chatFolders = 'chat_folders';
 }
 
 /// Android PowerManager thermal status values 0..6.

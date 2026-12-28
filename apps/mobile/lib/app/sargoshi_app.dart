@@ -39,6 +39,9 @@
 // SG:JNY-01 — first-run welcome and secure setup routes.
 // SG:SCR-034 — /chats/queue route opens the waiting-to-send queue screen.
 // SG:SCR-027 — /chats/{chatId} route opens the chat with the reaction picker sheet.
+// SG:PRF-04 SG:ORG-01 SG:ORG-02 SG:ORG-05 SG:ORG-07 SG:ORG-13 — /chats opens the chat list.
+// SG:SCR-035 — /chats/folders route opens the folders manager.
+// SG:SCR-036 — /chats/archived route opens archived chats.
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -55,7 +58,10 @@ import '../data/sg_device_linking.dart';
 import '../data/sg_database_runtime.dart';
 import '../data/sg_identity_store.dart';
 import '../data/sg_safe_mode.dart';
+import '../features/chats/presentation/archived_screen.dart';
+import '../features/chats/presentation/chat_list_screen.dart';
 import '../features/chats/presentation/chat_screen.dart';
+import '../features/chats/presentation/folders_screen.dart';
 import '../features/chats/presentation/queue_screen.dart';
 import '../features/contacts/presentation/add_friend_screen.dart';
 import '../features/contacts/presentation/contact_links_screen.dart';
@@ -477,6 +483,18 @@ class _SargoshiAppState extends ConsumerState<SargoshiApp>
         onGenerateTitle: (context) => SgLocalizations.of(context).appTitle,
         navigatorKey: _navigatorKey,
         routes: <String, WidgetBuilder>{
+          '/chats': (_) => const SgRouteErrorBoundary(
+            logEvent: 'chats',
+            child: SgChatListScreen(),
+          ),
+          '/chats/folders': (_) => const SgRouteErrorBoundary(
+            logEvent: 'chats_folders',
+            child: SgFoldersScreen(),
+          ),
+          '/chats/archived': (_) => const SgRouteErrorBoundary(
+            logEvent: 'chats_archived',
+            child: SgArchivedScreen(),
+          ),
           '/chats/queue': (_) => const SgRouteErrorBoundary(
             logEvent: 'chats_queue',
             child: SgWaitingQueueScreen(),
@@ -619,7 +637,9 @@ class _SargoshiAppState extends ConsumerState<SargoshiApp>
           const chatPrefix = '/chats/';
           if (name.startsWith(chatPrefix) &&
               name.length > chatPrefix.length &&
-              name != '/chats/queue') {
+              name != '/chats/queue' &&
+              name != '/chats/folders' &&
+              name != '/chats/archived') {
             final chatId = Uri.decodeComponent(
               name.substring(chatPrefix.length),
             );

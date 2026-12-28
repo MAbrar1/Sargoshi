@@ -12,6 +12,7 @@
 // SG:SCR-201 — status chip opens the status picker sheet.
 // SG:ACC-01 — welcome/first-run card opens the sign-up route when no local account exists.
 // SG:ACC-08 — long press on the avatar opens the multi-account switcher sheet.
+// SG:PRF-04 — the Chats entry opens the cursor-paged chat list at /chats.
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -71,6 +72,16 @@ class SgShell extends ConsumerWidget {
                 ? const SizedBox.shrink()
                 : const SuperwallUpgradeButton(),
           ),
+          if (l10n != null)
+            IconButton(
+              key: const Key('sg-shell-chats-entry'),
+              tooltip: l10n.chatsTitle,
+              icon: SgIcon(
+                'chat-circle-dots',
+                semanticLabel: l10n.chatsTitle,
+              ),
+              onPressed: () => Navigator.of(context).pushNamed('/chats'),
+            ),
           if (l10n != null)
             IconButton(
               key: const Key('sg-shell-security-entry'),

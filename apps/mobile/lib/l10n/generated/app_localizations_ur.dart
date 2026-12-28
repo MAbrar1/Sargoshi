@@ -2706,4 +2706,280 @@ class SgLocalizationsUr extends SgLocalizations {
 
   @override
   String get chatStatusCancelled => 'نہیں بھیجا گیا';
+
+  @override
+  String get chatsTitle => 'چیٹس';
+
+  @override
+  String get chatsError => 'چیٹس لوڈ نہیں ہوئیں۔ دوبارہ کوشش کریں۔';
+
+  @override
+  String get chatsRetry => 'دوبارہ کوشش';
+
+  @override
+  String get chatsOffline =>
+      'آپ آف لائن ہیں۔ چیٹس وہی دکھاتی ہیں جو اس ڈیوائس پر محفوظ ہے۔';
+
+  @override
+  String get chatsPermissionDenied =>
+      'اپنی چیٹس دیکھنے کے لیے دوبارہ سائن ان کریں۔';
+
+  @override
+  String get chatsEmptyTitle => 'ابھی کوئی چیٹ نہیں';
+
+  @override
+  String get chatsEmptyBody =>
+      'کسی رابطے سے چیٹ شروع کریں تاکہ وہ یہاں نظر آئے۔';
+
+  @override
+  String get chatsAll => 'سب';
+
+  @override
+  String get chatsUnreadOnly => 'صرف نہ پڑھی ہوئی';
+
+  @override
+  String get chatsUnreadEmptyTitle => 'کوئی نہ پڑھی ہوئی چیٹ نہیں';
+
+  @override
+  String get chatsUnreadEmptyBody => 'آپ نے سب پڑھ لیا ہے۔';
+
+  @override
+  String get chatsArchivedTitle => 'محفوظ شدہ چیٹس';
+
+  @override
+  String get chatsArchivedEmptyTitle => 'کوئی محفوظ شدہ چیٹ نہیں';
+
+  @override
+  String get chatsArchivedEmptyBody =>
+      'آپ کی محفوظ کی گئی چیٹس یہاں نظر آتی ہیں۔';
+
+  @override
+  String get chatsFoldersTitle => 'فولڈرز';
+
+  @override
+  String get chatsFoldersAction => 'فولڈرز';
+
+  @override
+  String get chatsArchivedAction => 'محفوظ شدہ چیٹس';
+
+  @override
+  String get chatListOptions => 'چیٹ فہرست کے اختیارات';
+
+  @override
+  String get densityLabel => 'چیٹ فہرست کی کثافت';
+
+  @override
+  String get densityCompact => 'مختصر';
+
+  @override
+  String get densityComfortable => 'آرام دہ';
+
+  @override
+  String get densityCards => 'کارڈز';
+
+  @override
+  String get densityLivePreview => 'زندہ نمونہ';
+
+  @override
+  String get ste30Label => 'چیٹ فہرست کی کثافت';
+
+  @override
+  String get ste12Label => 'محفوظ شدہ چیٹس';
+
+  @override
+  String get ste13Label => 'چیٹ فولڈرز';
+
+  @override
+  String get stf03Label => 'خاموش کریں';
+
+  @override
+  String get archiveStay => 'محفوظ رہیں';
+
+  @override
+  String get archiveUnarchiveOnMessage => 'نئے پیغام پر بحال کریں';
+
+  @override
+  String get chatMuteOff => 'بند';
+
+  @override
+  String get chatMuteOneHour => '1 گھنٹہ';
+
+  @override
+  String get chatMuteEightHours => '8 گھنٹے';
+
+  @override
+  String get chatMuteOneWeek => '1 ہفتہ';
+
+  @override
+  String get chatMuteAlways => 'ہمیشہ';
+
+  @override
+  String get chatMuteUntilRead => 'جب تک میں پڑھوں';
+
+  @override
+  String get chatMuteTitle => 'اطلاعات خاموش کریں';
+
+  @override
+  String get chatPin => 'پن کریں';
+
+  @override
+  String get chatUnpin => 'پن ہٹائیں';
+
+  @override
+  String get chatArchive => 'محفوظ کریں';
+
+  @override
+  String get chatUnarchive => 'بحال کریں';
+
+  @override
+  String get chatMarkUnread => 'نہ پڑھی ہوئی نشان زد کریں';
+
+  @override
+  String get chatMarkRead => 'پڑھی ہوئی نشان زد کریں';
+
+  @override
+  String get chatMoveToFolder => 'فولڈر میں منتقل کریں';
+
+  @override
+  String get chatLabelColor => 'لیبل کا رنگ';
+
+  @override
+  String get chatActionsTitle => 'چیٹ کے اقدامات';
+
+  @override
+  String get chatPinnedLabel => 'پن شدہ';
+
+  @override
+  String get pinLimitReached => 'آپ 5 چیٹس تک پن کر سکتے ہیں۔';
+
+  @override
+  String get folderNameLabel => 'فولڈر کا نام';
+
+  @override
+  String get folderNameHint => 'فولڈر کا نام';
+
+  @override
+  String get folderIconLabel => 'آئیکن';
+
+  @override
+  String get folderColorLabel => 'رنگ';
+
+  @override
+  String get folderRuleLabel => 'اصول';
+
+  @override
+  String get folderRuleManual => 'دستی';
+
+  @override
+  String get folderRuleUnread => 'نہ پڑھی ہوئی';
+
+  @override
+  String get folderRuleMuted => 'خاموش';
+
+  @override
+  String get folderRulePinned => 'پن شدہ';
+
+  @override
+  String get folderCreate => 'نیا فولڈر';
+
+  @override
+  String get folderEdit => 'فولڈر میں تبدیلی';
+
+  @override
+  String get folderSave => 'محفوظ کریں';
+
+  @override
+  String get folderCancel => 'منسوخ کریں';
+
+  @override
+  String get folderDelete => 'حذف کریں';
+
+  @override
+  String get folderDeleteTitle => 'فولڈر حذف کریں؟';
+
+  @override
+  String get folderDeleteBody => 'اس فولڈر کی چیٹس آپ کی فہرست میں رہتی ہیں۔';
+
+  @override
+  String get foldersEmptyTitle => 'ابھی کوئی فولڈر نہیں';
+
+  @override
+  String get foldersEmptyBody =>
+      'موضوع یا اصول کے مطابق چیٹس گروپ کرنے کے لیے فولڈر بنائیں۔';
+
+  @override
+  String get foldersError => 'فولڈرز لوڈ نہیں ہوئے۔ دوبارہ کوشش کریں۔';
+
+  @override
+  String foldersUnreadCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count نہ پڑھی',
+      one: 'ایک نہ پڑھی',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get folderMoveUp => 'اوپر لے جائیں';
+
+  @override
+  String get folderMoveDown => 'نیچے لے جائیں';
+
+  @override
+  String get swipeSettingsTitle => 'سوائپ کے اقدامات';
+
+  @override
+  String get swipeRightLabel => 'دائیں سوائپ';
+
+  @override
+  String get swipeLeftLabel => 'بائیں سوائپ';
+
+  @override
+  String get swipeArchive => 'محفوظ کریں';
+
+  @override
+  String get swipePin => 'پن کریں';
+
+  @override
+  String get swipeMute => 'خاموش کریں';
+
+  @override
+  String get swipeMarkUnread => 'نہ پڑھی ہوئی نشان زد کریں';
+
+  @override
+  String get swipeNone => 'کچھ نہیں';
+
+  @override
+  String get swipePreviewTitle => 'سوائپ کے اقدامات';
+
+  @override
+  String swipePreviewBody(String right, String left) {
+    return 'دائیں سوائپ: $right۔ بائیں سوائپ: $left۔ آپ اسے بعد میں بدل سکتے ہیں۔';
+  }
+
+  @override
+  String get swipePreviewOk => 'سمجھ گیا';
+
+  @override
+  String get labelColorNone => 'بغیر رنگ';
+
+  @override
+  String get labelColorAccent => 'تاکید';
+
+  @override
+  String get labelColorInfo => 'آسمانی';
+
+  @override
+  String get labelColorSuccess => 'سبز';
+
+  @override
+  String get labelColorWarning => 'عنبری';
+
+  @override
+  String get labelColorDanger => 'سرخ';
+
+  @override
+  String get labelColorVault => 'والٹ';
 }
