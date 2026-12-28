@@ -8,6 +8,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:sargoshi/data/sg_database.dart';
 import 'package:sargoshi/data/sg_database_key_file.dart';
 import 'package:sargoshi/data/sg_database_runtime.dart';
+import 'package:sargoshi/data/sg_conversation_settings.dart';
 import 'package:sargoshi/data/sg_messaging_models.dart';
 import 'package:sargoshi/data/sg_messaging_repository.dart';
 import 'package:sargoshi/data/sg_outbox_delivery.dart';
@@ -152,6 +153,44 @@ class _HundredKBackend implements SgChatBackend {
 
   @override
   Future<void> finalizeExpiredUndo(int nowMs) async {}
+
+  @override
+  Future<SgStoredDraft?> loadDraft(String chatId) async => null;
+
+  @override
+  Future<void> saveDraft(SgStoredDraft draft) async {}
+
+  @override
+  Future<void> clearDraft(String chatId) async {}
+
+  @override
+  Future<SgConversationInfo> loadConversationInfo(String chatId) async =>
+      const SgConversationInfo();
+
+  @override
+  Future<bool> resolveConversationFlag(
+    SgConversationKey key, {
+    required bool globalValue,
+    String? chatId,
+    String? contactUsername,
+  }) async => globalValue;
+
+  @override
+  Future<void> saveConversationOverride({
+    required String scope,
+    required String targetId,
+    required SgConversationKey key,
+    required bool? value,
+  }) async {}
+
+  @override
+  Future<bool> sendTyping(String chatId, {required int nowMs}) async => true;
+
+  @override
+  Future<List<SgChatActivity>> loadActivity(
+    String chatId, {
+    required int nowMs,
+  }) async => const <SgChatActivity>[];
 
   @override
   Future<void> close() async {}

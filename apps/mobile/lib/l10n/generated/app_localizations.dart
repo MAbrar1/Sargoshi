@@ -5554,6 +5554,132 @@ abstract class SgLocalizations {
   /// In en, this message translates to:
   /// **'Vault'**
   String get labelColorVault;
+
+  /// No description provided for @chatDraftBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Draft'**
+  String get chatDraftBadge;
+
+  /// No description provided for @stb06Label.
+  ///
+  /// In en, this message translates to:
+  /// **'Read receipts'**
+  String get stb06Label;
+
+  /// No description provided for @stb07Label.
+  ///
+  /// In en, this message translates to:
+  /// **'Typing indicator'**
+  String get stb07Label;
+
+  /// No description provided for @stb08Label.
+  ///
+  /// In en, this message translates to:
+  /// **'Link previews'**
+  String get stb08Label;
+
+  /// No description provided for @stb25Typing.
+  ///
+  /// In en, this message translates to:
+  /// **'Typing'**
+  String get stb25Typing;
+
+  /// No description provided for @stb25Recording.
+  ///
+  /// In en, this message translates to:
+  /// **'Recording a voice note'**
+  String get stb25Recording;
+
+  /// No description provided for @stb25ChoosingMedia.
+  ///
+  /// In en, this message translates to:
+  /// **'Choosing a photo or video'**
+  String get stb25ChoosingMedia;
+
+  /// No description provided for @ste42Label.
+  ///
+  /// In en, this message translates to:
+  /// **'Show their local time'**
+  String get ste42Label;
+
+  /// No description provided for @receiptSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent'**
+  String get receiptSent;
+
+  /// No description provided for @receiptDelivered.
+  ///
+  /// In en, this message translates to:
+  /// **'Delivered'**
+  String get receiptDelivered;
+
+  /// No description provided for @receiptRead.
+  ///
+  /// In en, this message translates to:
+  /// **'Read'**
+  String get receiptRead;
+
+  /// No description provided for @receiptNotYet.
+  ///
+  /// In en, this message translates to:
+  /// **'Not yet'**
+  String get receiptNotYet;
+
+  /// No description provided for @receiptTimelineTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Message info'**
+  String get receiptTimelineTitle;
+
+  /// No description provided for @typingOne.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} is typing…'**
+  String typingOne(String name);
+
+  /// No description provided for @typingMany.
+  ///
+  /// In en, this message translates to:
+  /// **'{first} and {second} are typing…'**
+  String typingMany(String first, String second);
+
+  /// No description provided for @activityRecording.
+  ///
+  /// In en, this message translates to:
+  /// **'Recording a voice note…'**
+  String get activityRecording;
+
+  /// No description provided for @activityChoosingMedia.
+  ///
+  /// In en, this message translates to:
+  /// **'Choosing a photo or video…'**
+  String get activityChoosingMedia;
+
+  /// No description provided for @peerLocalTimeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Their time: {time}'**
+  String peerLocalTimeLabel(String time);
+
+  /// No description provided for @peerQuietHours.
+  ///
+  /// In en, this message translates to:
+  /// **'Quiet hours now'**
+  String get peerQuietHours;
+
+  /// No description provided for @linkPreviewUnsafe.
+  ///
+  /// In en, this message translates to:
+  /// **'Link hidden. Tap to show.'**
+  String get linkPreviewUnsafe;
+
+  /// No description provided for @linkPreviewShow.
+  ///
+  /// In en, this message translates to:
+  /// **'Show'**
+  String get linkPreviewShow;
 }
 
 class _SgLocalizationsDelegate extends LocalizationsDelegate<SgLocalizations> {

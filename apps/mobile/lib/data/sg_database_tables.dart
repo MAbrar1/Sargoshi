@@ -41,6 +41,19 @@ class Chats extends Table {
   TextColumn get lastPreview => text().withDefault(const Constant(''))();
   IntColumn get lastMessageAtMs => integer().withDefault(const Constant(0))();
 
+  // SG:MSG-05 — draft badge and the last state change passed to the sync merge.
+  BoolColumn get hasDraft => boolean().withDefault(const Constant(false))();
+  IntColumn get stateUpdatedAtMs => integer().withDefault(const Constant(0))();
+
+  // SG:MSG-06 SG:MSG-07 — per-chat receipt and typing switches.
+  BoolColumn get receiptsEnabled => boolean().withDefault(const Constant(true))();
+  BoolColumn get typingEnabled => boolean().withDefault(const Constant(true))();
+
+  // SG:MSG-37 — peer shared local time offset and quiet hours in minutes.
+  IntColumn get peerUtcOffsetMin => integer().nullable()();
+  IntColumn get peerQuietStartMin => integer().nullable()();
+  IntColumn get peerQuietEndMin => integer().nullable()();
+
   @override
   Set<Column<Object>> get primaryKey => {id};
 }
@@ -92,6 +105,10 @@ class Messages extends Table {
   TextColumn get targetId => text().nullable()();
   TextColumn get actor => text().withDefault(const Constant('self'))();
   BoolColumn get hidden => boolean().withDefault(const Constant(false))();
+
+  // SG:MSG-06 — delivery and read times for the receipt timeline.
+  IntColumn get deliveredAt => integer().nullable()();
+  IntColumn get readAt => integer().nullable()();
 
   @override
   Set<Column<Object>> get primaryKey => {id};
@@ -249,6 +266,52 @@ class ComposerJournals extends Table {
   TextColumn get replyToId => text().nullable()();
   TextColumn get attachmentsJson => text()();
   IntColumn get updatedAt => integer()();
+
+  // SG:MSG-05 — restored cursor and selection range.
+  IntColumn get cursorOffset => integer().withDefault(const Constant(0))();
+  IntColumn get selectionBase => integer().withDefault(const Constant(0))();
+  IntColumn get selectionExtent => integer().withDefault(const Constant(0))();
+
+  @override
+  Set<Column<Object>> get primaryKey => {chatId};
+}
+
+/// Per-chat or per-contact setting overrides, resolved as contact > chat > global.
+/// SG:MSG-06 SG:MSG-07 SG:MSG-33 SG:MSG-37
+class SettingOverrides extends Table {
+  TextColumn get scope => text()();
+  TextColumn get targetId => text()();
+  TextColumn get key => text()();
+  TextColumn get value => text()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {scope, targetId, key};
+}
+
+/// Cached link previews kept for offline use after the sender phone fetches them.
+/// SG:MSG-08
+class LinkPreviews extends Table {
+  TextColumn get urlKey => text()();
+  TextColumn get url => text()();
+  TextColumn get title => text()();
+  TextColumn get description => text()();
+  TextColumn get imageUrl => text().nullable()();
+  BoolColumn get safe => boolean().withDefault(const Constant(true))();
+  IntColumn get fetchedAtMs => integer()();
+  IntColumn get expiresAtMs => integer()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {urlKey};
+}
+
+/// Recent activity signal for a chat: typing, recording or choosing media.
+/// SG:MSG-07 SG:MSG-33
+class ChatActivities extends Table {
+  TextColumn get chatId => text()();
+  TextColumn get actor => text()();
+  TextColumn get kind => text().withDefault(const Constant('typing'))();
+  IntColumn get updatedAtMs => integer()();
+  IntColumn get expiresAtMs => integer()();
 
   @override
   Set<Column<Object>> get primaryKey => {chatId};

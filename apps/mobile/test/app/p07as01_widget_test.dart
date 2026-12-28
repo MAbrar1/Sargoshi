@@ -83,7 +83,7 @@ void main() {
     expect(backend.committedIds, <String>[id]);
     expect(backend.cancelledIds, isEmpty);
     expect(find.byKey(const ValueKey('sg-composer-undo-ring')), findsNothing);
-    expect(find.text('Sent'), findsOneWidget);
+    expect(find.byKey(ValueKey('sg-message-receipt-$id')), findsOneWidget);
   });
 
   testWidgets('MSG-18 undo cancels before any network request leaves', (

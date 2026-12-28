@@ -2,6 +2,7 @@
 // SG:MSG-02 SG:MSG-03 SG:MSG-09 SG:MSG-18 SG:NET-06 SG:SCR-027 SG:SCR-034 SG:PRF-04
 import 'dart:typed_data';
 
+import 'package:sargoshi/data/sg_conversation_settings.dart';
 import 'package:sargoshi/data/sg_messaging_models.dart';
 import 'package:sargoshi/data/sg_messaging_repository.dart';
 import 'package:sargoshi/data/sg_outbox_delivery.dart';
@@ -52,6 +53,11 @@ class FakeChatBackend implements SgChatBackend {
   final List<String> hiddenIds = <String>[];
   int deliverCalls = 0;
   int _order = 100;
+  final Map<String, SgStoredDraft> drafts = <String, SgStoredDraft>{};
+  final List<int> typingCalls = <int>[];
+  final Map<String, bool> overrides = <String, bool>{};
+  List<SgChatActivity> activities = <SgChatActivity>[];
+  SgConversationInfo conversationInfo = const SgConversationInfo();
 
   SgStoredMessage? _find(String id) {
     for (final row in rows) {
@@ -328,6 +334,66 @@ class FakeChatBackend implements SgChatBackend {
 
   @override
   Future<void> finalizeExpiredUndo(int nowMs) async {}
+
+  @override
+  Future<SgStoredDraft?> loadDraft(String chatId) async => drafts[chatId];
+
+  @override
+  Future<void> saveDraft(SgStoredDraft draft) async {
+    drafts[draft.chatId] = draft;
+  }
+
+  @override
+  Future<void> clearDraft(String chatId) async {
+    drafts.remove(chatId);
+  }
+
+  @override
+  Future<SgConversationInfo> loadConversationInfo(String chatId) async =>
+      conversationInfo;
+
+  @override
+  Future<bool> resolveConversationFlag(
+    SgConversationKey key, {
+    required bool globalValue,
+    String? chatId,
+    String? contactUsername,
+  }) async {
+    final contact = overrides['contact:$contactUsername:${key.platformKey}'];
+    if (contact != null) return contact;
+    final chat = overrides['chat:$chatId:${key.platformKey}'];
+    if (chat != null) return chat;
+    return globalValue;
+  }
+
+  @override
+  Future<void> saveConversationOverride({
+    required String scope,
+    required String targetId,
+    required SgConversationKey key,
+    required bool? value,
+  }) async {
+    final id = '$scope:$targetId:${key.platformKey}';
+    if (value == null) {
+      overrides.remove(id);
+    } else {
+      overrides[id] = value;
+    }
+  }
+
+  @override
+  Future<bool> sendTyping(String chatId, {required int nowMs}) async {
+    typingCalls.add(nowMs);
+    return true;
+  }
+
+  @override
+  Future<List<SgChatActivity>> loadActivity(
+    String chatId, {
+    required int nowMs,
+  }) async => activities
+      .where((activity) => activity.expiresAtMs > nowMs)
+      .toList(growable: false);
 
   @override
   Future<void> close() async {}

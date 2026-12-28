@@ -349,6 +349,13 @@ class SgChatSummary {
     this.labelColor,
     this.folderId,
     this.spaceId = sgDefaultSpaceId,
+    this.hasDraft = false,
+    this.stateUpdatedAtMs = 0,
+    this.receiptsEnabled = true,
+    this.typingEnabled = true,
+    this.peerUtcOffsetMin,
+    this.peerQuietStartMin,
+    this.peerQuietEndMin,
   });
 
   final String chatId;
@@ -366,6 +373,21 @@ class SgChatSummary {
   final String? labelColor;
   final String? folderId;
   final String spaceId;
+
+  /// SG:MSG-05 — unsent draft badge in the chat list.
+  final bool hasDraft;
+
+  /// SG:MSG-05 — last chat-state change moved to the server sync merge.
+  final int stateUpdatedAtMs;
+
+  /// SG:MSG-06 SG:MSG-07 — per-chat receipt and typing switches.
+  final bool receiptsEnabled;
+  final bool typingEnabled;
+
+  /// SG:MSG-37 — peer shared local time offset and quiet hours.
+  final int? peerUtcOffsetMin;
+  final int? peerQuietStartMin;
+  final int? peerQuietEndMin;
 
   bool get isPinned => pinnedAtMs != null;
   bool get isUnread => unreadCount > 0 || markedUnread;
@@ -388,6 +410,13 @@ class SgChatSummary {
     String? labelColor,
     String? folderId,
     bool clearFolder = false,
+    bool? hasDraft,
+    int? stateUpdatedAtMs,
+    bool? receiptsEnabled,
+    bool? typingEnabled,
+    int? peerUtcOffsetMin,
+    int? peerQuietStartMin,
+    int? peerQuietEndMin,
   }) => SgChatSummary(
     chatId: chatId,
     title: title,
@@ -404,7 +433,121 @@ class SgChatSummary {
     labelColor: labelColor ?? this.labelColor,
     folderId: clearFolder ? null : (folderId ?? this.folderId),
     spaceId: spaceId,
+    hasDraft: hasDraft ?? this.hasDraft,
+    stateUpdatedAtMs: stateUpdatedAtMs ?? this.stateUpdatedAtMs,
+    receiptsEnabled: receiptsEnabled ?? this.receiptsEnabled,
+    typingEnabled: typingEnabled ?? this.typingEnabled,
+    peerUtcOffsetMin: peerUtcOffsetMin ?? this.peerUtcOffsetMin,
+    peerQuietStartMin: peerQuietStartMin ?? this.peerQuietStartMin,
+    peerQuietEndMin: peerQuietEndMin ?? this.peerQuietEndMin,
   );
+}
+
+/// One chat-state row exchanged with the encrypted server sync.
+/// SG:ORG-01 SG:ORG-07
+class SgSyncedChatState {
+  const SgSyncedChatState({
+    required this.chatId,
+    required this.pinned,
+    required this.pinOrder,
+    required this.muteUntilMs,
+    required this.muteUntilRead,
+    required this.archived,
+    required this.markedUnread,
+    required this.updatedAtMs,
+  });
+
+  final String chatId;
+  final bool pinned;
+  final int pinOrder;
+  final int muteUntilMs;
+  final bool muteUntilRead;
+  final bool archived;
+  final bool markedUnread;
+  final int updatedAtMs;
+
+  Map<String, Object?> toJson() => <String, Object?>{
+    'chat_id': chatId,
+    'pinned': pinned,
+    'pin_order': pinOrder,
+    'mute_until_ms': muteUntilMs,
+    'mute_until_read': muteUntilRead,
+    'archived': archived,
+    'marked_unread': markedUnread,
+    'updated_at_ms': updatedAtMs,
+  };
+
+  static SgSyncedChatState? fromJson(Map<String, Object?> json) {
+    final chatId = json['chat_id'];
+    if (chatId is! String || chatId.isEmpty) return null;
+    bool readBool(String key) => json[key] == true;
+    int readInt(String key) => json[key] is int ? json[key]! as int : 0;
+    return SgSyncedChatState(
+      chatId: chatId,
+      pinned: readBool('pinned'),
+      pinOrder: readInt('pin_order'),
+      muteUntilMs: readInt('mute_until_ms'),
+      muteUntilRead: readBool('mute_until_read'),
+      archived: readBool('archived'),
+      markedUnread: readBool('marked_unread'),
+      updatedAtMs: readInt('updated_at_ms'),
+    );
+  }
+}
+
+/// One encrypted draft exchanged with the server sync. SG:MSG-05
+class SgSyncedDraft {
+  const SgSyncedDraft({
+    required this.chatId,
+    required this.text,
+    required this.replyToId,
+    required this.attachments,
+    required this.cursorOffset,
+    required this.selectionBase,
+    required this.selectionExtent,
+    required this.updatedAtMs,
+  });
+
+  final String chatId;
+  final String text;
+  final String? replyToId;
+  final List<String> attachments;
+  final int cursorOffset;
+  final int selectionBase;
+  final int selectionExtent;
+  final int updatedAtMs;
+
+  Map<String, Object?> toJson() => <String, Object?>{
+    'chat_id': chatId,
+    'text': text,
+    'reply_to_id': replyToId,
+    'attachments': attachments,
+    'cursor_offset': cursorOffset,
+    'selection_base': selectionBase,
+    'selection_extent': selectionExtent,
+    'updated_at_ms': updatedAtMs,
+  };
+
+  static SgSyncedDraft? fromJson(Map<String, Object?> json) {
+    final chatId = json['chat_id'];
+    final text = json['text'];
+    if (chatId is! String || chatId.isEmpty || text is! String) return null;
+    final reply = json['reply_to_id'];
+    final attachments = json['attachments'];
+    int readInt(String key) => json[key] is int ? json[key]! as int : 0;
+    return SgSyncedDraft(
+      chatId: chatId,
+      text: text,
+      replyToId: reply is String ? reply : null,
+      attachments: attachments is List
+          ? attachments.whereType<String>().toList(growable: false)
+          : const <String>[],
+      cursorOffset: readInt('cursor_offset'),
+      selectionBase: readInt('selection_base'),
+      selectionExtent: readInt('selection_extent'),
+      updatedAtMs: readInt('updated_at_ms'),
+    );
+  }
 }
 
 /// True when [body] mentions @[username] (direct chats use the peer username).

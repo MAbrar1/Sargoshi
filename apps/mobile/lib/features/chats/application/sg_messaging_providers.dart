@@ -4,12 +4,15 @@
 // SG:NET-06 — queue controller provider for /chats/queue.
 // SG:SCR-027 SG:SCR-034 — controllers for the reaction picker and queue screens.
 // SG:PRF-04 SG:ORG-01 SG:ORG-02 SG:ORG-05 SG:ORG-07 SG:ORG-13 — chat list, folders and archived controllers.
+// SG:MSG-05 SG:MSG-08 — encrypted chat state sync and sender-phone link previews in the chat controller.
 import 'dart:async';
 import 'dart:typed_data';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../data/sg_chat_list_repository.dart';
+import '../../../data/sg_chat_state_sync.dart';
+import '../../../data/sg_link_preview.dart';
 import '../../../data/sg_database_providers.dart';
 import '../../../data/sg_messaging_models.dart';
 import '../../../data/sg_messaging_repository.dart';
@@ -18,6 +21,7 @@ import '../../../data/sg_ratchet_sealer.dart';
 import '../../../data/sg_transport.dart';
 import '../../../platform/sg_platform_bridge.dart';
 import '../../profile/application/sg_profile_providers.dart';
+import '../../security/application/sg_account_security_providers.dart';
 import 'sg_chat_controller.dart';
 import 'sg_chat_list_controller.dart';
 
@@ -90,6 +94,11 @@ final sgChatControllerProvider = FutureProvider.autoDispose
         bridge: bridge,
         mentionStore: BridgeMentionRecencyStore(bridge),
         mentionCandidates: candidates,
+        linkPreviews:
+            runtime != null && runtime.isStarted
+            ? SgLinkPreviewService(openDatabase: runtime.database)
+            : null,
+        localUtcOffsetMin: DateTime.now().timeZoneOffset.inMinutes,
       );
       await controller.load();
       ref.onDispose(controller.dispose);
@@ -108,6 +117,38 @@ final sgChatListBackendProvider = FutureProvider<SgChatListBackend?>((ref) async
   return repository;
 });
 
+/// Encrypted chat-state sync over the existing backup blob endpoint, or null
+/// before sign-in. SG:ORG-01 SG:ORG-07 SG:MSG-05
+final sgChatStateSyncProvider = Provider<SgChatStateSync?>((ref) {
+  final runtime = ref.watch(sgDatabaseRuntimeProvider);
+  if (runtime == null || !runtime.isStarted) return null;
+  final api = SgGatewayChatStateApi();
+  ref.onDispose(api.close);
+  final recovery = ref.read(sgRecoveryKeyServiceProvider);
+  return SgChatStateSync(
+    openDatabase: runtime.database,
+    api: api,
+    seal: (phrase, payload) =>
+        recovery.sealArchive(phrase: phrase, payload: payload),
+    open: (phrase, archive) =>
+        recovery.openArchive(phrase: phrase, archive: archive),
+  );
+});
+
+Future<void> Function()? _chatSyncCallback(Ref ref) {
+  final runtime = ref.read(sgDatabaseRuntimeProvider);
+  final sync = ref.read(sgChatStateSyncProvider);
+  if (runtime == null || !runtime.isStarted || sync == null) return null;
+  return () async {
+    final account = await ref.read(sgLocalAccountProvider.future);
+    if (account == null) return;
+    final db = await runtime.database();
+    final phrase = await db.recoveryPhrase();
+    if (phrase == null || phrase.isEmpty) return;
+    await sync.sync(accessToken: account.accessToken, phrase: phrase);
+  };
+}
+
 /// Chat list controller for /chats. SG:PRF-04 SG:ORG-01 SG:ORG-02 SG:ORG-05 SG:ORG-07 SG:ORG-13
 final sgChatListControllerProvider = FutureProvider.autoDispose<SgChatListController?>((ref) async {
   final backend = await ref.watch(sgChatListBackendProvider.future);
@@ -115,6 +156,7 @@ final sgChatListControllerProvider = FutureProvider.autoDispose<SgChatListContro
   final controller = SgChatListController(
     backend: backend,
     bridge: ref.watch(sgPlatformBridgeProvider),
+    onSync: _chatSyncCallback(ref),
   );
   await controller.load();
   ref.onDispose(controller.dispose);
@@ -129,6 +171,7 @@ final sgArchivedChatsControllerProvider = FutureProvider.autoDispose<SgChatListC
     backend: backend,
     bridge: ref.watch(sgPlatformBridgeProvider),
     archivedMode: true,
+    onSync: _chatSyncCallback(ref),
   );
   await controller.load();
   ref.onDispose(controller.dispose);

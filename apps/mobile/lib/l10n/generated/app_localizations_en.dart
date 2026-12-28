@@ -3011,4 +3011,73 @@ class SgLocalizationsEn extends SgLocalizations {
 
   @override
   String get labelColorVault => 'Vault';
+
+  @override
+  String get chatDraftBadge => 'Draft';
+
+  @override
+  String get stb06Label => 'Read receipts';
+
+  @override
+  String get stb07Label => 'Typing indicator';
+
+  @override
+  String get stb08Label => 'Link previews';
+
+  @override
+  String get stb25Typing => 'Typing';
+
+  @override
+  String get stb25Recording => 'Recording a voice note';
+
+  @override
+  String get stb25ChoosingMedia => 'Choosing a photo or video';
+
+  @override
+  String get ste42Label => 'Show their local time';
+
+  @override
+  String get receiptSent => 'Sent';
+
+  @override
+  String get receiptDelivered => 'Delivered';
+
+  @override
+  String get receiptRead => 'Read';
+
+  @override
+  String get receiptNotYet => 'Not yet';
+
+  @override
+  String get receiptTimelineTitle => 'Message info';
+
+  @override
+  String typingOne(String name) {
+    return '$name is typing…';
+  }
+
+  @override
+  String typingMany(String first, String second) {
+    return '$first and $second are typing…';
+  }
+
+  @override
+  String get activityRecording => 'Recording a voice note…';
+
+  @override
+  String get activityChoosingMedia => 'Choosing a photo or video…';
+
+  @override
+  String peerLocalTimeLabel(String time) {
+    return 'Their time: $time';
+  }
+
+  @override
+  String get peerQuietHours => 'Quiet hours now';
+
+  @override
+  String get linkPreviewUnsafe => 'Link hidden. Tap to show.';
+
+  @override
+  String get linkPreviewShow => 'Show';
 }

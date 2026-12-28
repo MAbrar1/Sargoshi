@@ -73,6 +73,9 @@ QueryExecutor sgOpenEncryptedExecutor(File file, SgDatabaseKey key) {
     MessageSessions,
     ChatFolders,
     SpacePrefs,
+    SettingOverrides,
+    LinkPreviews,
+    ChatActivities,
   ],
 )
 class SgDatabase extends _$SgDatabase {
@@ -135,6 +138,11 @@ class SgDatabase extends _$SgDatabase {
       }
       if (from < 11) {
         for (final statement in sgMigrationV10ToV11Statements) {
+          await customStatement(statement);
+        }
+      }
+      if (from < 12) {
+        for (final statement in sgMigrationV11ToV12Statements) {
           await customStatement(statement);
         }
       }
@@ -322,24 +330,36 @@ class SgDatabase extends _$SgDatabase {
         .get();
   }
 
-  /// Writes or replaces the composer journal row for one chat.
-  /// SG:PRF-06
+  /// Writes or replaces the composer journal row for one chat and marks the
+  /// chat with a draft badge. SG:PRF-06 SG:MSG-05
   Future<void> saveComposerDraft({
     required String chatId,
     required String text,
     required String? replyToId,
     required String attachmentsJson,
     required int nowMs,
+    int cursorOffset = 0,
+    int selectionBase = 0,
+    int selectionExtent = 0,
   }) async {
-    await into(composerJournals).insertOnConflictUpdate(
-      ComposerJournalsCompanion.insert(
-        chatId: chatId,
-        body: text,
-        replyToId: Value(replyToId),
-        attachmentsJson: attachmentsJson,
-        updatedAt: nowMs,
-      ),
-    );
+    await transaction(() async {
+      await into(composerJournals).insertOnConflictUpdate(
+        ComposerJournalsCompanion.insert(
+          chatId: chatId,
+          body: text,
+          replyToId: Value(replyToId),
+          attachmentsJson: attachmentsJson,
+          updatedAt: nowMs,
+          cursorOffset: Value(cursorOffset),
+          selectionBase: Value(selectionBase),
+          selectionExtent: Value(selectionExtent),
+        ),
+      );
+      final hasText = text.trim().isNotEmpty;
+      await (update(chats)..where((t) => t.id.equals(chatId))).write(
+        ChatsCompanion(hasDraft: Value(hasText)),
+      );
+    });
   }
 
   /// Reads the saved composer draft for a chat, or null when none exists.
@@ -349,11 +369,61 @@ class SgDatabase extends _$SgDatabase {
         .getSingleOrNull();
   }
 
-  /// Removes the saved draft after it is sent or discarded.
-  /// SG:PRF-06
+  /// Removes the saved draft after it is sent or discarded. SG:PRF-06 SG:MSG-05
   Future<void> clearComposerDraft(String chatId) async {
-    await (delete(composerJournals)..where((t) => t.chatId.equals(chatId))).go();
+    await transaction(() async {
+      await (delete(composerJournals)..where((t) => t.chatId.equals(chatId))).go();
+      await (update(chats)..where((t) => t.id.equals(chatId))).write(
+        const ChatsCompanion(hasDraft: Value(false)),
+      );
+    });
   }
+
+  /// Reads a chat by id, or null when unknown.
+  Future<Chat?> chatById(String chatId) {
+    return (select(chats)..where((t) => t.id.equals(chatId))).getSingleOrNull();
+  }
+
+  /// Reads all setting overrides for one scope and target.
+  /// SG:MSG-06 SG:MSG-07 SG:MSG-33 SG:MSG-37
+  Future<Map<String, String>> settingOverridesFor(
+    String scope,
+    String targetId,
+  ) async {
+    final rows = await (select(settingOverrides)..where(
+          (t) => t.scope.equals(scope) & t.targetId.equals(targetId),
+        ))
+        .get();
+    return <String, String>{for (final row in rows) row.key: row.value};
+  }
+
+  /// Writes or replaces one setting override row.
+  Future<void> saveSettingOverride({
+    required String scope,
+    required String targetId,
+    required String key,
+    required String value,
+  }) => into(settingOverrides).insertOnConflictUpdate(
+    SettingOverridesCompanion.insert(
+      scope: scope,
+      targetId: targetId,
+      key: key,
+      value: value,
+    ),
+  );
+
+  /// Deletes one setting override so the higher scope applies again.
+  Future<void> clearSettingOverride({
+    required String scope,
+    required String targetId,
+    required String key,
+  }) => (delete(settingOverrides)..where(
+        (t) =>
+            t.scope.equals(scope) &
+            t.targetId.equals(targetId) &
+            t.key.equals(key),
+      ))
+      .go();
 
   /// Colour rings assigned to accounts in order. SG:ACC-08
   static const List<String> accountColorRings = <String>[

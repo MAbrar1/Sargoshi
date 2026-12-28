@@ -51,6 +51,23 @@ class SgSettingKeys {
 
   /// SG:ORG-01 STE-13 — chat folders feature state from settings.csv.
   static const String chatFolders = 'chat_folders';
+
+  /// SG:STB-08 — Link previews On or Off.
+  static const String linkPreviews = 'link_previews';
+
+  /// SG:MSG-06 STB-06 — read receipts On or Off.
+  static const String readReceipts = 'read_receipts';
+
+  /// SG:MSG-07 STB-07 — typing indicator On or Off.
+  static const String typingIndicator = 'typing_indicator';
+
+  /// SG:MSG-33 STB-25 — activity indicators On or Off.
+  static const String activityTyping = 'activity_typing';
+  static const String activityRecording = 'activity_recording';
+  static const String activityChoosingMedia = 'activity_choosing_media';
+
+  /// SG:MSG-37 STE-42 — show their local time On or Off.
+  static const String showLocalTime = 'show_local_time';
 }
 
 /// Android PowerManager thermal status values 0..6.

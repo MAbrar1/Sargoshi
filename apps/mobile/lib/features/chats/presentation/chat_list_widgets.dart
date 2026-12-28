@@ -426,6 +426,28 @@ class SgChatRow extends StatelessWidget {
                       ),
                   ],
                 ),
+                if (chat.hasDraft)
+                  Padding(
+                    padding: EdgeInsets.only(top: SgTokens.space[0] / 2),
+                    child: Row(
+                      key: ValueKey('sg-chat-draft-${chat.chatId}'),
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        SgIcon(
+                          'pencil-simple',
+                          size: SgTokens.space[3],
+                          color: theme.accentFill,
+                        ),
+                        SizedBox(width: SgTokens.space[0] / 2),
+                        SgBidiText(
+                          l10n.chatDraftBadge,
+                          style: Theme.of(context).textTheme.labelSmall
+                              ?.copyWith(color: theme.accentFill),
+                          direction: Directionality.of(context),
+                        ),
+                      ],
+                    ),
+                  ),
                 if (!compact && chat.lastPreview.isNotEmpty)
                   SgBidiText(
                     chat.lastPreview,

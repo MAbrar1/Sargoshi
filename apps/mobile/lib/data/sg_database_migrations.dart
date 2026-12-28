@@ -1,4 +1,4 @@
-// @summary Forward-only schema migrations (v1 to v11) and frozen SQL for every database version used by golden migration tests.
+// @summary Forward-only schema migrations (v1 to v12) and frozen SQL for every database version used by golden migration tests.
 // SG:ENG-27 — frozen golden databases and a migration test per schema version prove old installs upgrade without data loss.
 // SG:PRF-05 — migration SQL runs forward only; frozen v1 statements are never edited.
 // SG:PRF-06 — schema v3 adds the composer_journals table for unsent drafts.
@@ -12,9 +12,10 @@
 // SG:MSG-02 SG:MSG-03 — schema v10 adds message direction, kind, body, reply, target, actor, hidden and edit stamps.
 // SG:MSG-09 SG:NET-06 — schema v10 adds queue sort order, Wi-Fi-only, large-item flags and message session rows.
 // SG:ORG-01 SG:ORG-02 SG:ORG-07 SG:ORG-13 — schema v11 adds chat pin, mute, archive, unread, folder, Space and density tables.
+// SG:MSG-05 SG:MSG-06 SG:MSG-07 SG:MSG-08 SG:MSG-33 SG:MSG-37 — schema v12 adds draft cursor, receipt times, activity rows, link preview cache, setting overrides and peer time columns.
 
 /// Current schema version. Bump this and add a migration plus a new golden DB.
-const int sgDatabaseSchemaVersion = 11;
+const int sgDatabaseSchemaVersion = 12;
 
 /// Schema versions that have a frozen golden database under test/data/golden.
 const List<int> sgGoldenSchemaVersions = <int>[1, 2];
@@ -112,6 +113,25 @@ const List<String> sgMigrationV10ToV11Statements = <String>[
   'CREATE TABLE "space_prefs" ("space_id" TEXT NOT NULL, "density" TEXT NOT NULL, "updated_at_ms" INTEGER NOT NULL, PRIMARY KEY ("space_id"))',
 ];
 
+/// Forward migration from schema version 11 to version 12.
+const List<String> sgMigrationV11ToV12Statements = <String>[
+  'ALTER TABLE "chats" ADD COLUMN "has_draft" INTEGER NOT NULL DEFAULT 0',
+  'ALTER TABLE "chats" ADD COLUMN "state_updated_at_ms" INTEGER NOT NULL DEFAULT 0',
+  'ALTER TABLE "chats" ADD COLUMN "receipts_enabled" INTEGER NOT NULL DEFAULT 1',
+  'ALTER TABLE "chats" ADD COLUMN "typing_enabled" INTEGER NOT NULL DEFAULT 1',
+  'ALTER TABLE "chats" ADD COLUMN "peer_utc_offset_min" INTEGER NULL',
+  'ALTER TABLE "chats" ADD COLUMN "peer_quiet_start_min" INTEGER NULL',
+  'ALTER TABLE "chats" ADD COLUMN "peer_quiet_end_min" INTEGER NULL',
+  'ALTER TABLE "messages" ADD COLUMN "delivered_at" INTEGER NULL',
+  'ALTER TABLE "messages" ADD COLUMN "read_at" INTEGER NULL',
+  'ALTER TABLE "composer_journals" ADD COLUMN "cursor_offset" INTEGER NOT NULL DEFAULT 0',
+  'ALTER TABLE "composer_journals" ADD COLUMN "selection_base" INTEGER NOT NULL DEFAULT 0',
+  'ALTER TABLE "composer_journals" ADD COLUMN "selection_extent" INTEGER NOT NULL DEFAULT 0',
+  'CREATE TABLE "setting_overrides" ("scope" TEXT NOT NULL, "target_id" TEXT NOT NULL, "key" TEXT NOT NULL, "value" TEXT NOT NULL, PRIMARY KEY ("scope", "target_id", "key"))',
+  'CREATE TABLE "link_previews" ("url_key" TEXT NOT NULL, "url" TEXT NOT NULL, "title" TEXT NOT NULL, "description" TEXT NOT NULL, "image_url" TEXT NULL, "safe" INTEGER NOT NULL DEFAULT 1, "fetched_at_ms" INTEGER NOT NULL, "expires_at_ms" INTEGER NOT NULL, PRIMARY KEY ("url_key"))',
+  'CREATE TABLE "chat_activities" ("chat_id" TEXT NOT NULL, "actor" TEXT NOT NULL, "kind" TEXT NOT NULL DEFAULT \'typing\', "updated_at_ms" INTEGER NOT NULL, "expires_at_ms" INTEGER NOT NULL, PRIMARY KEY ("chat_id"))',
+];
+
 /// Fails loudly when a migration step is missing instead of opening a broken schema.
 void checkSupportedMigration(int from, int to) {
   if (from > to) {
@@ -142,6 +162,13 @@ const Map<String, Set<String>> sgExpectedSchemaColumns = <String, Set<String>>{
     'space_id',
     'last_preview',
     'last_message_at_ms',
+    'has_draft',
+    'state_updated_at_ms',
+    'receipts_enabled',
+    'typing_enabled',
+    'peer_utc_offset_min',
+    'peer_quiet_start_min',
+    'peer_quiet_end_min',
   },
   'chat_folders': <String>{
     'id',
@@ -169,6 +196,8 @@ const Map<String, Set<String>> sgExpectedSchemaColumns = <String, Set<String>>{
     'target_id',
     'actor',
     'hidden',
+    'delivered_at',
+    'read_at',
   },
   'outbox_entries': <String>{
     'message_id',
@@ -204,6 +233,27 @@ const Map<String, Set<String>> sgExpectedSchemaColumns = <String, Set<String>>{
     'reply_to_id',
     'attachments_json',
     'updated_at',
+    'cursor_offset',
+    'selection_base',
+    'selection_extent',
+  },
+  'setting_overrides': <String>{'scope', 'target_id', 'key', 'value'},
+  'link_previews': <String>{
+    'url_key',
+    'url',
+    'title',
+    'description',
+    'image_url',
+    'safe',
+    'fetched_at_ms',
+    'expires_at_ms',
+  },
+  'chat_activities': <String>{
+    'chat_id',
+    'actor',
+    'kind',
+    'updated_at_ms',
+    'expires_at_ms',
   },
   'local_accounts': <String>{
     'id',

@@ -39,11 +39,15 @@ class SgChatListController extends ChangeNotifier {
     int Function()? clockMs,
     this.archivedMode = false,
     this.pageSize = sgChatPageSize,
+    this.onSync,
     Random? random,
   }) : clockMs = clockMs ?? (() => DateTime.now().millisecondsSinceEpoch),
        _random = random ?? Random.secure();
 
   final SgChatListBackend backend;
+
+  /// Optional server chat-state sync (pull merge, then upload). SG:ORG-01 ORG-07
+  final Future<void> Function()? onSync;
   final SgPlatformBridge? bridge;
   final int Function() clockMs;
   final bool archivedMode;
@@ -119,6 +123,16 @@ class SgChatListController extends ChangeNotifier {
     return '$prefix-${nowMs.toRadixString(36)}-$suffix';
   }
 
+  Future<void> _pullSync() async {
+    final sync = onSync;
+    if (sync == null) return;
+    try {
+      await sync();
+    } on Object catch (error) {
+      _mapError(error);
+    }
+  }
+
   /// Loads settings, folders, counts and the first cursor page. SG:PRF-04
   Future<void> load() async {
     _status = SgChatListStatus.loading;
@@ -138,6 +152,7 @@ class SgChatListController extends ChangeNotifier {
         density = await backend.readSpaceDensity(spaceId) ??
             SgDensitySetting.defaultValue;
       }
+      await _pullSync();
       folders = await backend.listFolders(spaceId: spaceId);
       _syncFolderFilter();
       folderUnread = await backend.folderUnreadCounts(spaceId: spaceId);
@@ -166,6 +181,7 @@ class SgChatListController extends ChangeNotifier {
   /// Reloads the first page but keeps the current rows while it runs.
   Future<void> refresh() async {
     try {
+      await _pullSync();
       folders = await backend.listFolders(spaceId: spaceId);
       _syncFolderFilter();
       folderUnread = await backend.folderUnreadCounts(spaceId: spaceId);
@@ -222,6 +238,7 @@ class SgChatListController extends ChangeNotifier {
     _notify();
     try {
       await action();
+      await _pullSync();
       folders = await backend.listFolders(spaceId: spaceId);
       _syncFolderFilter();
       folderUnread = await backend.folderUnreadCounts(spaceId: spaceId);

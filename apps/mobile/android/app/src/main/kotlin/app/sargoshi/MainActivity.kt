@@ -110,6 +110,9 @@ class MainActivity : FlutterActivity() {
         "undo_send", "mention_recency",
         "chat_list_density", "archived_chats", "chat_swipe_actions",
         "chat_swipe_previewed", "chat_folders",
+        "link_previews", "read_receipts", "typing_indicator",
+        "activity_typing", "activity_recording", "activity_choosing_media",
+        "show_local_time",
     )
     private val allowedLiteModes = setOf("auto", "on", "off")
     private val allowedTiers = setOf("", "t1", "t2", "t3")
@@ -687,6 +690,9 @@ class MainActivity : FlutterActivity() {
         "chat_swipe_actions" -> Regex("^[a-z_]+,[a-z_]+$").matches(value)
         "chat_swipe_previewed" -> value == "true" || value == "false"
         "chat_folders" -> value == "none" || value == "manual" || value == "auto_rules"
+        "link_previews", "read_receipts", "typing_indicator", "activity_typing",
+        "activity_recording", "activity_choosing_media", "show_local_time" ->
+            value == "on" || value == "off"
         else -> false
     }
 

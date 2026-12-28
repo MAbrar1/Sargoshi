@@ -7,12 +7,20 @@
 // SG:SCR-027 — reaction picker state and favourites/recents.
 // SG:SCR-034 — waiting-to-send queue view states and actions.
 // SG:PRF-04 — messages load in cursor pages; older pages load on scroll near the top.
+// SG:MSG-05 — drafts restore text, cursor, selection and reply target and save on each change.
+// SG:MSG-06 — receipts show as one glyph with delivery and read times.
+// SG:MSG-07 — typing signals send at most once per three seconds.
+// SG:MSG-08 — link previews use the sender-phone service and the Link previews setting.
+// SG:MSG-33 — activity indicators follow the per-chat switches.
+// SG:MSG-37 — chat header shows the peer local time and quiet-hours hint.
 import 'dart:async';
 import 'dart:math';
 
 import 'package:flutter/foundation.dart';
 
+import '../../../data/sg_conversation_settings.dart';
 import '../../../data/sg_gateway_http.dart';
+import '../../../data/sg_link_preview.dart';
 import '../../../data/sg_messaging_models.dart';
 import '../../../data/sg_messaging_repository.dart';
 import '../../../data/sg_outbox_delivery.dart';
@@ -50,6 +58,11 @@ class SgChatController extends ChangeNotifier {
     List<String> mentionCandidates = const <String>[],
     int Function()? clockMs,
     this.undoWindowOverrideMs,
+    this.linkPreviews,
+    this.localUtcOffsetMin,
+    this.localQuietStartMin,
+    this.localQuietEndMin,
+    this.typingMinIntervalMs = 3000,
     Random? random,
   }) : mentionCandidates = List<String>.of(mentionCandidates),
        clockMs = clockMs ?? (() => DateTime.now().millisecondsSinceEpoch),
@@ -62,7 +75,90 @@ class SgChatController extends ChangeNotifier {
   final List<String> mentionCandidates;
   final int Function() clockMs;
   final int? undoWindowOverrideMs;
+  final SgLinkPreviewService? linkPreviews;
+  final int? localUtcOffsetMin;
+  final int? localQuietStartMin;
+  final int? localQuietEndMin;
+  final int typingMinIntervalMs;
   final Random _random;
+
+  // SG:MSG-05 — draft state restored into the composer.
+  SgStoredDraft? _draft;
+  String get draftText => _draft?.text ?? '';
+  String? get draftReplyToId => _draft?.replyToId;
+  List<String> get draftAttachments => _draft?.attachments ?? const <String>[];
+  int get draftCursorOffset => _draft?.cursorOffset ?? 0;
+  int get draftSelectionBase => _draft?.selectionBase ?? 0;
+  int get draftSelectionExtent => _draft?.selectionExtent ?? 0;
+  Future<void> _draftWrites = Future<void>.value();
+
+  // SG:MSG-06 SG:MSG-07 SG:MSG-08 SG:MSG-33 SG:MSG-37 — resolved switches.
+  bool linkPreviewsEnabled = true;
+  bool readReceiptsEnabled = true;
+  bool typingEnabled = true;
+  bool localTimeEnabled = true;
+  bool activityTypingEnabled = true;
+  bool activityRecordingEnabled = true;
+  bool activityChoosingMediaEnabled = true;
+  SgConversationInfo conversationInfo = const SgConversationInfo();
+  List<SgChatActivity> activities = const <SgChatActivity>[];
+  SgLinkPreview? linkPreview;
+  int _lastTypingSentMs = -1000000000;
+
+  /// True when the receipt glyph is shown for outgoing messages.
+  bool get showReceipts => readReceiptsEnabled && conversationInfo.receiptsEnabled;
+
+  /// Names of people typing now, max two for display. SG:MSG-07
+  List<String> typingNamesAt(int nowMs) {
+    if (!typingEnabled || !activityTypingEnabled) return const <String>[];
+    final names = <String>[];
+    for (final activity in activities) {
+      if (activity.kind != 'typing' || activity.expiresAtMs <= nowMs) continue;
+      if (!names.contains(activity.actor)) names.add(activity.actor);
+    }
+    return names.take(2).toList(growable: false);
+  }
+
+  List<String> get typingNames => typingNamesAt(clockMs());
+
+  /// Latest non-typing activity kind allowed by the switches. SG:MSG-33
+  String? activityKindAt(int nowMs) {
+    for (final activity in activities) {
+      if (activity.expiresAtMs <= nowMs) continue;
+      if (activity.kind == 'recording' && activityRecordingEnabled) {
+        return 'recording';
+      }
+      if (activity.kind == 'choosing_media' && activityChoosingMediaEnabled) {
+        return 'choosing_media';
+      }
+    }
+    return null;
+  }
+
+  String? get activityKind => activityKindAt(clockMs());
+
+  /// Peer local time label, or null when off or not shared. SG:MSG-37
+  String? peerLocalTimeLabel(int nowMs, {bool use24h = false}) {
+    final offset = conversationInfo.peerUtcOffsetMin;
+    if (!localTimeEnabled || offset == null) return null;
+    return sgPeerLocalTimeLabel(
+      nowMs: nowMs,
+      utcOffsetMin: offset,
+      use24h: use24h,
+    );
+  }
+
+  /// Quiet-hours hint flag from the peer share. SG:MSG-37
+  bool peerQuietNow(int nowMs) {
+    final offset = conversationInfo.peerUtcOffsetMin;
+    if (!localTimeEnabled || offset == null) return false;
+    return sgPeerInQuietHours(
+      nowMs: nowMs,
+      utcOffsetMin: offset,
+      quietStartMin: conversationInfo.peerQuietStartMin,
+      quietEndMin: conversationInfo.peerQuietEndMin,
+    );
+  }
 
   SgChatStatus _status = SgChatStatus.loading;
   SgChatStatus get status => _status;
@@ -155,6 +251,7 @@ class SgChatController extends ChangeNotifier {
       if (mentionStore != null) {
         _recency = await mentionStore!.load();
       }
+      await _loadConversationSettings();
       try {
         await backend.finalizeExpiredUndo(clockMs());
       } on Object {
@@ -162,6 +259,12 @@ class SgChatController extends ChangeNotifier {
       }
       await _loadLatestPage();
       _queue = await backend.loadQueue();
+      _draft = await backend.loadDraft(chatId);
+      if (_draft != null && _draft!.replyToId != null) {
+        _replyToId = _draft!.replyToId;
+      }
+      activities = await backend.loadActivity(chatId, nowMs: clockMs());
+      await _refreshLinkPreview();
       _status = sgBuildTimeline(_rows).isEmpty
           ? SgChatStatus.empty
           : SgChatStatus.ready;
@@ -174,6 +277,216 @@ class SgChatController extends ChangeNotifier {
     }
     _notify();
   }
+
+  Future<void> _loadConversationSettings() async {
+    conversationInfo = await backend.loadConversationInfo(chatId);
+    final globalLink = await sgReadConversationFlag(
+      bridge,
+      SgConversationKey.linkPreviews,
+    );
+    final globalReceipts = await sgReadConversationFlag(
+      bridge,
+      SgConversationKey.readReceipts,
+    );
+    final globalTyping = await sgReadConversationFlag(
+      bridge,
+      SgConversationKey.typing,
+    );
+    final globalTime = await sgReadConversationFlag(
+      bridge,
+      SgConversationKey.localTime,
+    );
+    final globalActivityTyping = await sgReadConversationFlag(
+      bridge,
+      SgConversationKey.activityTyping,
+    );
+    final globalActivityRecording = await sgReadConversationFlag(
+      bridge,
+      SgConversationKey.activityRecording,
+    );
+    final globalActivityMedia = await sgReadConversationFlag(
+      bridge,
+      SgConversationKey.activityChoosingMedia,
+    );
+    Future<bool> resolved(SgConversationKey key, bool global) =>
+        backend.resolveConversationFlag(
+          key,
+          globalValue: global,
+          chatId: chatId,
+          contactUsername: chatId,
+        );
+    linkPreviewsEnabled = await resolved(
+      SgConversationKey.linkPreviews,
+      globalLink,
+    );
+    readReceiptsEnabled = await resolved(
+      SgConversationKey.readReceipts,
+      globalReceipts,
+    );
+    typingEnabled = await resolved(SgConversationKey.typing, globalTyping);
+    localTimeEnabled = await resolved(SgConversationKey.localTime, globalTime);
+    activityTypingEnabled = await resolved(
+      SgConversationKey.activityTyping,
+      globalActivityTyping,
+    );
+    activityRecordingEnabled = await resolved(
+      SgConversationKey.activityRecording,
+      globalActivityRecording,
+    );
+    activityChoosingMediaEnabled = await resolved(
+      SgConversationKey.activityChoosingMedia,
+      globalActivityMedia,
+    );
+  }
+
+  /// Saves one per-chat setting switch through the real override store.
+  /// SG:MSG-06 SG:MSG-07 SG:MSG-33 SG:MSG-37 STB-08 STB-25 STE-42
+  Future<void> setConversationFlag(
+    SgConversationKey key,
+    bool value,
+  ) async {
+    switch (key) {
+      case SgConversationKey.linkPreviews:
+        linkPreviewsEnabled = value;
+      case SgConversationKey.readReceipts:
+        readReceiptsEnabled = value;
+      case SgConversationKey.typing:
+        typingEnabled = value;
+      case SgConversationKey.localTime:
+        localTimeEnabled = value;
+      case SgConversationKey.activityTyping:
+        activityTypingEnabled = value;
+      case SgConversationKey.activityRecording:
+        activityRecordingEnabled = value;
+      case SgConversationKey.activityChoosingMedia:
+        activityChoosingMediaEnabled = value;
+    }
+    _notify();
+    try {
+      await backend.saveConversationOverride(
+        scope: 'chat',
+        targetId: chatId,
+        key: key,
+        value: value,
+      );
+    } on Object catch (error) {
+      _applyError(error);
+      _notify();
+    }
+    if (key == SgConversationKey.linkPreviews) {
+      if (!value) {
+        linkPreview = null;
+        _notify();
+      } else {
+        await _refreshLinkPreview();
+      }
+    }
+  }
+
+  Future<void> _refreshLinkPreview() async {
+    final service = linkPreviews;
+    if (service == null) return;
+    if (!linkPreviewsEnabled) {
+      linkPreview = null;
+      return;
+    }
+    final entries = timeline;
+    String? candidate;
+    for (final entry in entries.reversed) {
+      if (!entry.isTombstone && sgFirstLink(entry.text) != null) {
+        candidate = entry.text;
+        break;
+      }
+    }
+    final source = candidate ?? _draft?.text ?? '';
+    if (sgFirstLink(source) == null) {
+      linkPreview = null;
+      return;
+    }
+    final preview = await service.previewFor(
+      source,
+      enabled: linkPreviewsEnabled,
+    );
+    linkPreview = preview;
+    _notify();
+  }
+
+  /// Refreshes the link preview for the composer text. SG:MSG-08
+  Future<void> refreshPreviewFor(String text) async {
+    final service = linkPreviews;
+    if (service == null) return;
+    if (!linkPreviewsEnabled) {
+      linkPreview = null;
+      _notify();
+      return;
+    }
+    if (sgFirstLink(text) == null) return;
+    final preview = await service.previewFor(
+      text,
+      enabled: linkPreviewsEnabled,
+    );
+    linkPreview = preview;
+    _notify();
+  }
+
+  /// Saves the draft with cursor and selection. SG:MSG-05
+  Future<void> onDraftChanged({
+    required String text,
+    required int cursorOffset,
+    required int selectionBase,
+    required int selectionExtent,
+    List<String> attachments = const <String>[],
+  }) {
+    final nowMs = clockMs();
+    final empty = text.trim().isEmpty && attachments.isEmpty;
+    _draft = empty
+        ? null
+        : SgStoredDraft(
+            chatId: chatId,
+            text: text,
+            replyToId: _replyToId,
+            attachments: attachments.isEmpty
+                ? (_draft?.attachments ?? const <String>[])
+                : attachments,
+            cursorOffset: cursorOffset,
+            selectionBase: selectionBase,
+            selectionExtent: selectionExtent,
+            updatedAtMs: nowMs,
+          );
+    final draft = _draft;
+    _draftWrites = _draftWrites.then((_) async {
+      try {
+        if (draft == null) {
+          await backend.clearDraft(chatId);
+        } else {
+          await backend.saveDraft(draft);
+        }
+      } on Object catch (error) {
+        _applyError(error);
+      }
+    });
+    return _draftWrites;
+  }
+
+  /// Waits for pending draft writes. SG:MSG-05
+  Future<void> flushDraft() => _draftWrites;
+
+  /// Sends one typing signal at most once per [typingMinIntervalMs].
+  /// SG:MSG-07
+  Future<void> notifyTyping() async {
+    if (!typingEnabled || !activityTypingEnabled) return;
+    final nowMs = clockMs();
+    if (nowMs - _lastTypingSentMs < typingMinIntervalMs) return;
+    _lastTypingSentMs = nowMs;
+    try {
+      await backend.sendTyping(chatId, nowMs: nowMs);
+    } on Object {
+      // Typing signals are best effort and never block typing.
+    }
+  }
+
+  /// Records the last typing send time for tests. SG:MSG-07
+  int get lastTypingSentMs => _lastTypingSentMs;
 
   /// Loads the newest message page. SG:PRF-04
   Future<void> _loadLatestPage() async {
@@ -255,6 +568,7 @@ class SgChatController extends ChangeNotifier {
       createdAtMs: now,
       replyToId: _replyToId,
       actor: 'self',
+      timeSharing: _timeShare(),
     );
     _rows = <SgStoredMessage>[..._rows, message];
     _replyToId = null;
@@ -262,6 +576,7 @@ class SgChatController extends ChangeNotifier {
     _notify();
     try {
       await backend.insertOptimistic(message);
+      await _clearDraft();
       if (window > 0) {
         _startUndo(id, now, window);
       } else {
@@ -273,6 +588,28 @@ class SgChatController extends ChangeNotifier {
       _applyError(error);
       _notify();
     }
+  }
+
+  Map<String, Object?> _timeShare() {
+    final offset = localUtcOffsetMin;
+    if (offset == null || !localTimeEnabled) return const <String, Object?>{};
+    return <String, Object?>{
+      'utc_offset_min': offset,
+      if (localQuietStartMin != null) 'quiet_start_min': localQuietStartMin,
+      if (localQuietEndMin != null) 'quiet_end_min': localQuietEndMin,
+    };
+  }
+
+  Future<void> _clearDraft() async {
+    _draft = null;
+    _draftWrites = _draftWrites.then((_) async {
+      try {
+        await backend.clearDraft(chatId);
+      } on Object catch (error) {
+        _applyError(error);
+      }
+    });
+    await _draftWrites;
   }
 
   void _setRowState(String id, SgMessageState state) {
@@ -400,6 +737,13 @@ class SgChatController extends ChangeNotifier {
 
   void cancelReply() {
     _replyToId = null;
+    _notify();
+  }
+
+  /// Reloads recent activity rows and the updated peer time share. SG:MSG-07 SG:MSG-37
+  Future<void> refreshSignals() async {
+    activities = await backend.loadActivity(chatId, nowMs: clockMs());
+    conversationInfo = await backend.loadConversationInfo(chatId);
     _notify();
   }
 

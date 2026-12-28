@@ -3012,4 +3012,73 @@ class SgLocalizationsUr extends SgLocalizations {
 
   @override
   String get labelColorVault => 'والٹ';
+
+  @override
+  String get chatDraftBadge => 'ڈرافٹ';
+
+  @override
+  String get stb06Label => 'پڑھنے کی اطلاع';
+
+  @override
+  String get stb07Label => 'لکھنے کا اشارہ';
+
+  @override
+  String get stb08Label => 'لنک کا پیش منظر';
+
+  @override
+  String get stb25Typing => 'لکھنا';
+
+  @override
+  String get stb25Recording => 'آواز کا نوٹ ریکارڈ کرنا';
+
+  @override
+  String get stb25ChoosingMedia => 'تصویر یا ویڈیو چننا';
+
+  @override
+  String get ste42Label => 'ان کا مقامی وقت دکھائیں';
+
+  @override
+  String get receiptSent => 'بھیج دیا';
+
+  @override
+  String get receiptDelivered => 'پہنچ گیا';
+
+  @override
+  String get receiptRead => 'پڑھ لیا';
+
+  @override
+  String get receiptNotYet => 'ابھی نہیں';
+
+  @override
+  String get receiptTimelineTitle => 'پیغام کی معلومات';
+
+  @override
+  String typingOne(String name) {
+    return '$name لکھ رہے ہیں…';
+  }
+
+  @override
+  String typingMany(String first, String second) {
+    return '$first اور $second لکھ رہے ہیں…';
+  }
+
+  @override
+  String get activityRecording => 'آواز کا نوٹ ریکارڈ ہو رہا ہے…';
+
+  @override
+  String get activityChoosingMedia => 'تصویر یا ویڈیو چنی جا رہی ہے…';
+
+  @override
+  String peerLocalTimeLabel(String time) {
+    return 'ان کا وقت: $time';
+  }
+
+  @override
+  String get peerQuietHours => 'ابھی خاموشی کے اوقات ہیں';
+
+  @override
+  String get linkPreviewUnsafe => 'لنک چھپا ہوا ہے۔ دکھانے کے لیے دبائیں۔';
+
+  @override
+  String get linkPreviewShow => 'دکھائیں';
 }

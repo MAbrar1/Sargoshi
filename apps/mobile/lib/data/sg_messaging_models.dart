@@ -16,7 +16,7 @@ import '../platform/sg_platform_bridge.dart';
 
 enum SgMessageDirection { outgoing, incoming }
 
-enum SgMessageKind { text, edit, delete, reaction }
+enum SgMessageKind { text, edit, delete, reaction, typing, receipt }
 
 enum SgMessageState { undo, pending, sent, delivered, read, failed, cancelled }
 
@@ -75,6 +75,9 @@ class SgStoredMessage {
     this.actor = 'self',
     this.hidden = false,
     this.payload = const <int>[],
+    this.deliveredAtMs,
+    this.readAtMs,
+    this.timeSharing = const <String, Object?>{},
   });
 
   final String id;
@@ -91,12 +94,21 @@ class SgStoredMessage {
   final bool hidden;
   final List<int> payload;
 
+  /// SG:MSG-06 — delivery and read times shown in the receipt timeline.
+  final int? deliveredAtMs;
+  final int? readAtMs;
+
+  /// SG:MSG-37 — optional peer time-zone share carried on the wire.
+  final Map<String, Object?> timeSharing;
+
   SgStoredMessage copyWith({
     SgMessageState? state,
     int? editedAtMs,
     bool? hidden,
     String? actor,
     List<int>? payload,
+    int? deliveredAtMs,
+    int? readAtMs,
   }) => SgStoredMessage(
     id: id,
     chatId: chatId,
@@ -111,6 +123,9 @@ class SgStoredMessage {
     actor: actor ?? this.actor,
     hidden: hidden ?? this.hidden,
     payload: payload ?? this.payload,
+    deliveredAtMs: deliveredAtMs ?? this.deliveredAtMs,
+    readAtMs: readAtMs ?? this.readAtMs,
+    timeSharing: timeSharing,
   );
 
   /// Plain message JSON sealed by the Rust ratchet before upload. SG:MSG-18
@@ -124,6 +139,7 @@ class SgStoredMessage {
     if (replyToId != null) 'reply_to': replyToId,
     if (targetId != null) 'target': targetId,
     'actor': actor,
+    ...timeSharing,
   };
 
   Uint8List toWireBytes() =>
@@ -148,12 +164,20 @@ class SgStoredMessage {
     final edited = json['edited_at'];
     final reply = json['reply_to'];
     final target = json['target'];
+    final delivered = json['delivered_at'];
+    final read = json['read_at'];
+    final sharing = <String, Object?>{
+      for (final key in const <String>[
+        'utc_offset_min',
+        'quiet_start_min',
+        'quiet_end_min',
+      ])
+        if (json[key] is int) key: json[key],
+    };
     return SgStoredMessage(
       id: id,
       chatId: chatId,
-      direction: kind == SgMessageKind.text
-          ? SgMessageDirection.incoming
-          : SgMessageDirection.incoming,
+      direction: SgMessageDirection.incoming,
       kind: kind,
       body: body,
       state: SgMessageState.delivered,
@@ -164,6 +188,9 @@ class SgStoredMessage {
       actor: actor is String && actor.isNotEmpty && actor != 'self'
           ? actor
           : senderUsername,
+      deliveredAtMs: delivered is int ? delivered : null,
+      readAtMs: read is int ? read : null,
+      timeSharing: sharing,
     );
   }
 }
@@ -183,6 +210,8 @@ class SgTimelineEntry {
     this.replyPreview,
     this.reactions = const <String, int>{},
     this.myReactions = const <String>{},
+    this.deliveredAtMs,
+    this.readAtMs,
   });
 
   final String id;
@@ -196,6 +225,10 @@ class SgTimelineEntry {
   final String? replyPreview;
   final Map<String, int> reactions;
   final Set<String> myReactions;
+
+  /// SG:MSG-06 — delivery and read times for the long-press timeline.
+  final int? deliveredAtMs;
+  final int? readAtMs;
 }
 
 /// Builds the visible timeline from stored rows sorted by time then id.
@@ -260,6 +293,8 @@ List<SgTimelineEntry> sgBuildTimeline(List<SgStoredMessage> rows) {
         replyPreview: isDeleted ? null : replyRow?.body,
         reactions: Map<String, int>.unmodifiable(reactionMap),
         myReactions: Set<String>.unmodifiable(mine),
+        deliveredAtMs: row.deliveredAtMs,
+        readAtMs: row.readAtMs,
       ),
     );
   }
@@ -618,6 +653,61 @@ class BridgeMentionRecencyStore implements SgMentionRecencyStore {
     ].take(_limit).toList(growable: false);
     await _bridge.writeSetting(SgSettingKeys.mentionRecency, next.join(','));
   }
+}
+
+/// Saved composer draft with cursor and selection. SG:MSG-05
+class SgStoredDraft {
+  const SgStoredDraft({
+    required this.chatId,
+    required this.text,
+    required this.replyToId,
+    required this.attachments,
+    required this.cursorOffset,
+    required this.selectionBase,
+    required this.selectionExtent,
+    required this.updatedAtMs,
+  });
+
+  final String chatId;
+  final String text;
+  final String? replyToId;
+  final List<String> attachments;
+  final int cursorOffset;
+  final int selectionBase;
+  final int selectionExtent;
+  final int updatedAtMs;
+}
+
+/// Recent activity or typing signal for a chat. SG:MSG-07 SG:MSG-33
+class SgChatActivity {
+  const SgChatActivity({
+    required this.actor,
+    required this.kind,
+    required this.updatedAtMs,
+    required this.expiresAtMs,
+  });
+
+  final String actor;
+  final String kind;
+  final int updatedAtMs;
+  final int expiresAtMs;
+}
+
+/// Chat-level switches and peer time-zone share used by P07A-S03.
+class SgConversationInfo {
+  const SgConversationInfo({
+    this.receiptsEnabled = true,
+    this.typingEnabled = true,
+    this.peerUtcOffsetMin,
+    this.peerQuietStartMin,
+    this.peerQuietEndMin,
+  });
+
+  final bool receiptsEnabled;
+  final bool typingEnabled;
+  final int? peerUtcOffsetMin;
+  final int? peerQuietStartMin;
+  final int? peerQuietEndMin;
 }
 
 /// Wire envelope sealed by the Rust ratchet: optional handshake and ciphertext.
