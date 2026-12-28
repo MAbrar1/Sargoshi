@@ -164,6 +164,7 @@ class _SgDataRequestScreenState extends ConsumerState<SgDataRequestScreen> {
         scaffoldKey: const Key('sg-data-request-scaffold'),
         title: l10n.dataRequestTitle,
         child: SgLifecycleProblemPanel(
+          title: l10n.dataRequestTitle,
           message: _problemMessage(l10n, _view),
           onRetry: _view == SgLifecycleViewState.permissionDenied ? null : _load,
         ),

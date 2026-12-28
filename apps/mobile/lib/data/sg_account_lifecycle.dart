@@ -290,7 +290,7 @@ class SgAccountLifecycleService {
     final sealed = await seal(phrase, payload);
     onProgress?.call(0.8);
     try {
-      if (!exportDirectory.existsSync()) {
+      if (!await exportDirectory.exists()) {
         await exportDirectory.create(recursive: true);
       }
       final file = File(

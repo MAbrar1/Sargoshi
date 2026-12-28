@@ -152,11 +152,11 @@ Files: 399. Without @summary: 0.
 - `public_profile_screen.dart` (184 lines) Public profile preview at /u/{username}: safe preview with display name and username, add-contact action and all profile states.
 
 ### `apps/mobile/lib/features/lifecycle/presentation/`
-- `data_request_screen.dart` (246 lines) Request my data screen SCR-022 at /you/data-request: shows progress, encrypts the server archive with the Recovery Kit key and lists a plain-language summary.
-- `delete_account_screen.dart` (293 lines) Delete account screen SCR-023 at /you/delete: lists what disappears, offers export first, confirms deletion and keeps the 7-day undo window.
-- `inactive_account_screen.dart` (293 lines) Inactive account manager screen SCR-021 at /security/inactive: choose Off, 6, 12 or 24 months, see the 30/7/1-day reminder stage and tap I am still here.
+- `data_request_screen.dart` (247 lines) Request my data screen SCR-022 at /you/data-request: shows progress, encrypts the server archive with the Recovery Kit key and lists a plain-language summary.
+- `delete_account_screen.dart` (294 lines) Delete account screen SCR-023 at /you/delete: lists what disappears, offers export first, confirms deletion and keeps the 7-day undo window.
+- `inactive_account_screen.dart` (294 lines) Inactive account manager screen SCR-021 at /security/inactive: choose Off, 6, 12 or 24 months, see the 30/7/1-day reminder stage and tap I am still here.
 - `secure_setup_screen.dart` (174 lines) Secure setup screen SCR-006 at /setup: three guided steps for app lock, recovery key and optional Vault, skippable with a reminder.
-- `sg_lifecycle_widgets.dart` (135 lines) Shared account lifecycle chrome and state helpers: screen scaffold with RTL title, loading skeleton, error, offline, permission denied and empty panels.
+- `sg_lifecycle_widgets.dart` (137 lines) Shared account lifecycle chrome and state helpers: screen scaffold with RTL title, loading skeleton, error, offline, permission denied and empty panels.
 - `welcome_screen.dart` (179 lines) Welcome screen SCR-001 at /welcome: three intro pages with Skip, Next, Back, Create account and Sign in actions for the first-run journey JNY-01.
 
 ### `apps/mobile/lib/features/lock/presentation/`
@@ -196,9 +196,9 @@ Files: 399. Without @summary: 0.
 - `device_link_screen.dart` (290 lines) Link-new-device screen at /you/devices/link: scans the new device QR payload, matches a pending approval, shows a progress ring and opens the approval sheet.
 - `devices_screen.dart` (558 lines) Trusted-device screen at /you/devices: lists linked devices with health, lists pending link requests with amber scam reasons, and opens details, approval sheet or QR linking.
 - `passkey_screen.dart` (750 lines) Passkeys and security keys screen SCR-018 at /security/passkeys: server-verified list, name, add, test, sign in and remove passkeys and FIDO2 keys with always-visible recovery and code fallback.
-- `recovery_key_screen.dart` (573 lines) Recovery key screen SCR-008 at /you/recovery: show the 24-word key, print or save the Recovery Kit, run the word quiz and set STC-05 recovery-key sign-in.
+- `recovery_key_screen.dart` (587 lines) Recovery key screen SCR-008 at /you/recovery: show the 24-word key, print or save the Recovery Kit, run the word quiz and set STC-05 recovery-key sign-in.
 - `recovery_signin_screen.dart` (591 lines) Recovery-key sign-in screen at /signin/recovery: identifier, phrase entry with word autocomplete and per-word checksum feedback, QR scan, real gateway sign-in and P06-S06 device linking with match code and approval polling.
-- `registration_lock_screen.dart` (517 lines) Registration lock screen SCR-017 at /security/reglock: set, change, re-enter and remove the registration lock PIN with hint-free copy, 14-day reminder and all states.
+- `registration_lock_screen.dart` (532 lines) Registration lock screen SCR-017 at /security/reglock: set, change, re-enter and remove the registration lock PIN with hint-free copy, 14-day reminder and all states.
 - `wiped_notice_sheet.dart` (95 lines) ALR-20 wiped notice: sheet shown on the next open after this device was signed out and wiped by the owner, with Sign in again and Learn more actions.
 
 ### `apps/mobile/lib/features/signup/application/`
@@ -508,8 +508,8 @@ Files: 399. Without @summary: 0.
 - `Cargo.toml` (43 lines) Package manifest for sg-gateway: axum REST and WebSocket gateway over real stores with hardening limits (SG:ENG-17, SG:ENG-18, SG:ENG-19, SG:ENG-20, SG:ENG-21).
 
 ### `server/crates/sg-gateway/src/`
-- `account_lifecycle.rs` (449 lines) Account lifecycle endpoints: 7-day deletion undo window, encrypted data export payload, inactive account manager with 30/7/1-day reminders and a due-deletion worker (SG:ACC-05, SG:ACC-15, SG:ACC-18).
-- `accounts.rs` (1536 lines) Auth, account, token, lookup-handle and verified key bundle endpoints with redacted DTOs and rate limits (SG:ENG-18, SG:ENG-19, SG:ENG-21).
+- `account_lifecycle.rs` (498 lines) Account lifecycle endpoints: 7-day deletion undo window, encrypted data export payload, inactive account manager with 30/7/1-day reminders and a due-deletion worker (SG:ACC-05, SG:ACC-15, SG:ACC-18).
+- `accounts.rs` (1574 lines) Auth, account, token, lookup-handle and verified key bundle endpoints with redacted DTOs and rate limits (SG:ENG-18, SG:ENG-19, SG:ENG-21).
 - `devices.rs` (320 lines) Linked device management endpoints: list devices with health, rename a device, revoke a device and coarse network classes (SG:ACC-03, SG:ACC-04, SG:STC-07, SG:SCR-011, SG:SCR-014).
 - `error.rs` (116 lines) Gateway API errors mapped to JSON responses without leaking secrets or backend details (SG:ENG-18, SG:ENG-19, SG:ENG-20).
 - `framing.rs` (192 lines) Binary WebSocket framing and compression hook design for lean transport PRF-11 (SG:ENG-20).
@@ -608,9 +608,9 @@ Files: 399. Without @summary: 0.
 | ACC-22 | `apps/mobile/android/app/src/main/kotlin/app/sargoshi/MainActivity.kt`, `apps/mobile/lib/data/sg_database.dart`, `apps/mobile/lib/data/sg_database_tables.dart`, `apps/mobile/lib/data/sg_identity_store.dart`, `apps/mobile/lib/data/sg_profile_models.dart`, `apps/mobile/lib/features/profile/application/sg_profile_providers.dart`, `apps/mobile/lib/features/profile/presentation/card_screen.dart`, `apps/mobile/lib/features/profile/presentation/profile_screen.dart`, `apps/mobile/lib/features/profile/presentation/sg_profile_widgets.dart`, `apps/mobile/lib/features/profile/presentation/sg_share_card.dart`, `apps/mobile/lib/platform/sg_identity_platform.dart` |
 | ADM-13 | `infra/scripts/handover-viewer.mjs` |
 | ALR-01 | `apps/mobile/lib/data/sg_database_runtime.dart`, `apps/mobile/lib/data/sg_lifecycle_alerts.dart`, `apps/mobile/lib/features/security/presentation/devices_screen.dart`, `apps/mobile/lib/features/security/security_centre_screen.dart` |
-| ALR-03 | `apps/mobile/lib/data/sg_database_runtime.dart`, `apps/mobile/lib/data/sg_lifecycle_alerts.dart`, `apps/mobile/lib/features/security/security_centre_screen.dart` |
+| ALR-03 | `apps/mobile/lib/data/sg_database_runtime.dart`, `apps/mobile/lib/data/sg_lifecycle_alerts.dart`, `apps/mobile/lib/features/security/security_centre_screen.dart`, `server/crates/sg-gateway/src/account_lifecycle.rs`, `server/crates/sg-gateway/src/accounts.rs` |
 | ALR-04 | `apps/mobile/lib/app/sargoshi_app.dart`, `apps/mobile/lib/data/sg_app_lock.dart`, `apps/mobile/lib/data/sg_database_runtime.dart`, `apps/mobile/lib/data/sg_lifecycle_alerts.dart`, `apps/mobile/lib/features/security/security_centre_screen.dart` |
-| ALR-07 | `apps/mobile/lib/data/sg_database_runtime.dart`, `apps/mobile/lib/data/sg_lifecycle_alerts.dart`, `apps/mobile/lib/features/security/security_centre_screen.dart` |
+| ALR-07 | `apps/mobile/lib/data/sg_database_runtime.dart`, `apps/mobile/lib/data/sg_lifecycle_alerts.dart`, `apps/mobile/lib/features/security/presentation/recovery_key_screen.dart`, `apps/mobile/lib/features/security/presentation/registration_lock_screen.dart`, `apps/mobile/lib/features/security/security_centre_screen.dart`, `server/crates/sg-gateway/src/account_lifecycle.rs`, `server/crates/sg-gateway/src/accounts.rs` |
 | ALR-12 | `apps/mobile/lib/data/sg_database_runtime.dart`, `apps/mobile/lib/data/sg_lifecycle_alerts.dart`, `apps/mobile/lib/features/contacts/presentation/contact_links_screen.dart`, `apps/mobile/lib/features/security/security_centre_screen.dart` |
 | ALR-18 | `apps/mobile/lib/data/sg_device_linking.dart`, `apps/mobile/lib/features/security/presentation/device_approval_sheet.dart`, `apps/mobile/lib/features/security/presentation/device_link_screen.dart`, `apps/mobile/lib/features/security/presentation/devices_screen.dart` |
 | ALR-20 | `apps/mobile/lib/app/sargoshi_app.dart`, `apps/mobile/lib/data/sg_remote_wipe.dart`, `apps/mobile/lib/features/security/presentation/wiped_notice_sheet.dart`, `apps/mobile/lib/platform/sg_platform_bridge.dart` |

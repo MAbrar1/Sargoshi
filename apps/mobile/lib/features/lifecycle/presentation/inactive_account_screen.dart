@@ -166,6 +166,7 @@ class _SgInactiveAccountScreenState
         scaffoldKey: const Key('sg-inactive-scaffold'),
         title: l10n.inactiveTitle,
         child: SgLifecycleProblemPanel(
+          title: l10n.inactiveTitle,
           message: _problemMessage(l10n, _view),
           onRetry: _load,
         ),

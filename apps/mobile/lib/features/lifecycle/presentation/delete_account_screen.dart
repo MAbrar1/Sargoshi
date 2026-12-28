@@ -188,6 +188,7 @@ class _SgDeleteAccountScreenState
         scaffoldKey: const Key('sg-delete-scaffold'),
         title: l10n.deleteTitle,
         child: SgLifecycleProblemPanel(
+          title: l10n.deleteTitle,
           message: _problemMessage(l10n, _view),
           onRetry: _load,
         ),
