@@ -368,8 +368,110 @@ class $MessagesTable extends Messages with TableInfo<$MessagesTable, Message> {
     type: DriftSqlType.int,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _directionMeta = const VerificationMeta(
+    'direction',
+  );
   @override
-  List<GeneratedColumn> get $columns => [id, chatId, payload, state, createdAt];
+  late final GeneratedColumn<String> direction = GeneratedColumn<String>(
+    'direction',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('outgoing'),
+  );
+  static const VerificationMeta _kindMeta = const VerificationMeta('kind');
+  @override
+  late final GeneratedColumn<String> kind = GeneratedColumn<String>(
+    'kind',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('text'),
+  );
+  static const VerificationMeta _bodyMeta = const VerificationMeta('body');
+  @override
+  late final GeneratedColumn<String> body = GeneratedColumn<String>(
+    'body',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
+  static const VerificationMeta _editedAtMeta = const VerificationMeta(
+    'editedAt',
+  );
+  @override
+  late final GeneratedColumn<int> editedAt = GeneratedColumn<int>(
+    'edited_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _replyToIdMeta = const VerificationMeta(
+    'replyToId',
+  );
+  @override
+  late final GeneratedColumn<String> replyToId = GeneratedColumn<String>(
+    'reply_to_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _targetIdMeta = const VerificationMeta(
+    'targetId',
+  );
+  @override
+  late final GeneratedColumn<String> targetId = GeneratedColumn<String>(
+    'target_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _actorMeta = const VerificationMeta('actor');
+  @override
+  late final GeneratedColumn<String> actor = GeneratedColumn<String>(
+    'actor',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('self'),
+  );
+  static const VerificationMeta _hiddenMeta = const VerificationMeta('hidden');
+  @override
+  late final GeneratedColumn<bool> hidden = GeneratedColumn<bool>(
+    'hidden',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("hidden" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    chatId,
+    payload,
+    state,
+    createdAt,
+    direction,
+    kind,
+    body,
+    editedAt,
+    replyToId,
+    targetId,
+    actor,
+    hidden,
+  ];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
@@ -419,6 +521,54 @@ class $MessagesTable extends Messages with TableInfo<$MessagesTable, Message> {
     } else if (isInserting) {
       context.missing(_createdAtMeta);
     }
+    if (data.containsKey('direction')) {
+      context.handle(
+        _directionMeta,
+        direction.isAcceptableOrUnknown(data['direction']!, _directionMeta),
+      );
+    }
+    if (data.containsKey('kind')) {
+      context.handle(
+        _kindMeta,
+        kind.isAcceptableOrUnknown(data['kind']!, _kindMeta),
+      );
+    }
+    if (data.containsKey('body')) {
+      context.handle(
+        _bodyMeta,
+        body.isAcceptableOrUnknown(data['body']!, _bodyMeta),
+      );
+    }
+    if (data.containsKey('edited_at')) {
+      context.handle(
+        _editedAtMeta,
+        editedAt.isAcceptableOrUnknown(data['edited_at']!, _editedAtMeta),
+      );
+    }
+    if (data.containsKey('reply_to_id')) {
+      context.handle(
+        _replyToIdMeta,
+        replyToId.isAcceptableOrUnknown(data['reply_to_id']!, _replyToIdMeta),
+      );
+    }
+    if (data.containsKey('target_id')) {
+      context.handle(
+        _targetIdMeta,
+        targetId.isAcceptableOrUnknown(data['target_id']!, _targetIdMeta),
+      );
+    }
+    if (data.containsKey('actor')) {
+      context.handle(
+        _actorMeta,
+        actor.isAcceptableOrUnknown(data['actor']!, _actorMeta),
+      );
+    }
+    if (data.containsKey('hidden')) {
+      context.handle(
+        _hiddenMeta,
+        hidden.isAcceptableOrUnknown(data['hidden']!, _hiddenMeta),
+      );
+    }
     return context;
   }
 
@@ -448,6 +598,38 @@ class $MessagesTable extends Messages with TableInfo<$MessagesTable, Message> {
         DriftSqlType.int,
         data['${effectivePrefix}created_at'],
       )!,
+      direction: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}direction'],
+      )!,
+      kind: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}kind'],
+      )!,
+      body: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}body'],
+      )!,
+      editedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}edited_at'],
+      ),
+      replyToId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}reply_to_id'],
+      ),
+      targetId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}target_id'],
+      ),
+      actor: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}actor'],
+      )!,
+      hidden: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}hidden'],
+      )!,
     );
   }
 
@@ -463,12 +645,28 @@ class Message extends DataClass implements Insertable<Message> {
   final Uint8List payload;
   final String state;
   final int createdAt;
+  final String direction;
+  final String kind;
+  final String body;
+  final int? editedAt;
+  final String? replyToId;
+  final String? targetId;
+  final String actor;
+  final bool hidden;
   const Message({
     required this.id,
     required this.chatId,
     required this.payload,
     required this.state,
     required this.createdAt,
+    required this.direction,
+    required this.kind,
+    required this.body,
+    this.editedAt,
+    this.replyToId,
+    this.targetId,
+    required this.actor,
+    required this.hidden,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -478,6 +676,20 @@ class Message extends DataClass implements Insertable<Message> {
     map['payload'] = Variable<Uint8List>(payload);
     map['state'] = Variable<String>(state);
     map['created_at'] = Variable<int>(createdAt);
+    map['direction'] = Variable<String>(direction);
+    map['kind'] = Variable<String>(kind);
+    map['body'] = Variable<String>(body);
+    if (!nullToAbsent || editedAt != null) {
+      map['edited_at'] = Variable<int>(editedAt);
+    }
+    if (!nullToAbsent || replyToId != null) {
+      map['reply_to_id'] = Variable<String>(replyToId);
+    }
+    if (!nullToAbsent || targetId != null) {
+      map['target_id'] = Variable<String>(targetId);
+    }
+    map['actor'] = Variable<String>(actor);
+    map['hidden'] = Variable<bool>(hidden);
     return map;
   }
 
@@ -488,6 +700,20 @@ class Message extends DataClass implements Insertable<Message> {
       payload: Value(payload),
       state: Value(state),
       createdAt: Value(createdAt),
+      direction: Value(direction),
+      kind: Value(kind),
+      body: Value(body),
+      editedAt: editedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(editedAt),
+      replyToId: replyToId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(replyToId),
+      targetId: targetId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(targetId),
+      actor: Value(actor),
+      hidden: Value(hidden),
     );
   }
 
@@ -502,6 +728,14 @@ class Message extends DataClass implements Insertable<Message> {
       payload: serializer.fromJson<Uint8List>(json['payload']),
       state: serializer.fromJson<String>(json['state']),
       createdAt: serializer.fromJson<int>(json['createdAt']),
+      direction: serializer.fromJson<String>(json['direction']),
+      kind: serializer.fromJson<String>(json['kind']),
+      body: serializer.fromJson<String>(json['body']),
+      editedAt: serializer.fromJson<int?>(json['editedAt']),
+      replyToId: serializer.fromJson<String?>(json['replyToId']),
+      targetId: serializer.fromJson<String?>(json['targetId']),
+      actor: serializer.fromJson<String>(json['actor']),
+      hidden: serializer.fromJson<bool>(json['hidden']),
     );
   }
   @override
@@ -513,6 +747,14 @@ class Message extends DataClass implements Insertable<Message> {
       'payload': serializer.toJson<Uint8List>(payload),
       'state': serializer.toJson<String>(state),
       'createdAt': serializer.toJson<int>(createdAt),
+      'direction': serializer.toJson<String>(direction),
+      'kind': serializer.toJson<String>(kind),
+      'body': serializer.toJson<String>(body),
+      'editedAt': serializer.toJson<int?>(editedAt),
+      'replyToId': serializer.toJson<String?>(replyToId),
+      'targetId': serializer.toJson<String?>(targetId),
+      'actor': serializer.toJson<String>(actor),
+      'hidden': serializer.toJson<bool>(hidden),
     };
   }
 
@@ -522,12 +764,28 @@ class Message extends DataClass implements Insertable<Message> {
     Uint8List? payload,
     String? state,
     int? createdAt,
+    String? direction,
+    String? kind,
+    String? body,
+    Value<int?> editedAt = const Value.absent(),
+    Value<String?> replyToId = const Value.absent(),
+    Value<String?> targetId = const Value.absent(),
+    String? actor,
+    bool? hidden,
   }) => Message(
     id: id ?? this.id,
     chatId: chatId ?? this.chatId,
     payload: payload ?? this.payload,
     state: state ?? this.state,
     createdAt: createdAt ?? this.createdAt,
+    direction: direction ?? this.direction,
+    kind: kind ?? this.kind,
+    body: body ?? this.body,
+    editedAt: editedAt.present ? editedAt.value : this.editedAt,
+    replyToId: replyToId.present ? replyToId.value : this.replyToId,
+    targetId: targetId.present ? targetId.value : this.targetId,
+    actor: actor ?? this.actor,
+    hidden: hidden ?? this.hidden,
   );
   Message copyWithCompanion(MessagesCompanion data) {
     return Message(
@@ -536,6 +794,14 @@ class Message extends DataClass implements Insertable<Message> {
       payload: data.payload.present ? data.payload.value : this.payload,
       state: data.state.present ? data.state.value : this.state,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      direction: data.direction.present ? data.direction.value : this.direction,
+      kind: data.kind.present ? data.kind.value : this.kind,
+      body: data.body.present ? data.body.value : this.body,
+      editedAt: data.editedAt.present ? data.editedAt.value : this.editedAt,
+      replyToId: data.replyToId.present ? data.replyToId.value : this.replyToId,
+      targetId: data.targetId.present ? data.targetId.value : this.targetId,
+      actor: data.actor.present ? data.actor.value : this.actor,
+      hidden: data.hidden.present ? data.hidden.value : this.hidden,
     );
   }
 
@@ -546,7 +812,15 @@ class Message extends DataClass implements Insertable<Message> {
           ..write('chatId: $chatId, ')
           ..write('payload: $payload, ')
           ..write('state: $state, ')
-          ..write('createdAt: $createdAt')
+          ..write('createdAt: $createdAt, ')
+          ..write('direction: $direction, ')
+          ..write('kind: $kind, ')
+          ..write('body: $body, ')
+          ..write('editedAt: $editedAt, ')
+          ..write('replyToId: $replyToId, ')
+          ..write('targetId: $targetId, ')
+          ..write('actor: $actor, ')
+          ..write('hidden: $hidden')
           ..write(')'))
         .toString();
   }
@@ -558,6 +832,14 @@ class Message extends DataClass implements Insertable<Message> {
     $driftBlobEquality.hash(payload),
     state,
     createdAt,
+    direction,
+    kind,
+    body,
+    editedAt,
+    replyToId,
+    targetId,
+    actor,
+    hidden,
   );
   @override
   bool operator ==(Object other) =>
@@ -567,7 +849,15 @@ class Message extends DataClass implements Insertable<Message> {
           other.chatId == this.chatId &&
           $driftBlobEquality.equals(other.payload, this.payload) &&
           other.state == this.state &&
-          other.createdAt == this.createdAt);
+          other.createdAt == this.createdAt &&
+          other.direction == this.direction &&
+          other.kind == this.kind &&
+          other.body == this.body &&
+          other.editedAt == this.editedAt &&
+          other.replyToId == this.replyToId &&
+          other.targetId == this.targetId &&
+          other.actor == this.actor &&
+          other.hidden == this.hidden);
 }
 
 class MessagesCompanion extends UpdateCompanion<Message> {
@@ -576,6 +866,14 @@ class MessagesCompanion extends UpdateCompanion<Message> {
   final Value<Uint8List> payload;
   final Value<String> state;
   final Value<int> createdAt;
+  final Value<String> direction;
+  final Value<String> kind;
+  final Value<String> body;
+  final Value<int?> editedAt;
+  final Value<String?> replyToId;
+  final Value<String?> targetId;
+  final Value<String> actor;
+  final Value<bool> hidden;
   final Value<int> rowid;
   const MessagesCompanion({
     this.id = const Value.absent(),
@@ -583,6 +881,14 @@ class MessagesCompanion extends UpdateCompanion<Message> {
     this.payload = const Value.absent(),
     this.state = const Value.absent(),
     this.createdAt = const Value.absent(),
+    this.direction = const Value.absent(),
+    this.kind = const Value.absent(),
+    this.body = const Value.absent(),
+    this.editedAt = const Value.absent(),
+    this.replyToId = const Value.absent(),
+    this.targetId = const Value.absent(),
+    this.actor = const Value.absent(),
+    this.hidden = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   MessagesCompanion.insert({
@@ -591,6 +897,14 @@ class MessagesCompanion extends UpdateCompanion<Message> {
     required Uint8List payload,
     required String state,
     required int createdAt,
+    this.direction = const Value.absent(),
+    this.kind = const Value.absent(),
+    this.body = const Value.absent(),
+    this.editedAt = const Value.absent(),
+    this.replyToId = const Value.absent(),
+    this.targetId = const Value.absent(),
+    this.actor = const Value.absent(),
+    this.hidden = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        chatId = Value(chatId),
@@ -603,6 +917,14 @@ class MessagesCompanion extends UpdateCompanion<Message> {
     Expression<Uint8List>? payload,
     Expression<String>? state,
     Expression<int>? createdAt,
+    Expression<String>? direction,
+    Expression<String>? kind,
+    Expression<String>? body,
+    Expression<int>? editedAt,
+    Expression<String>? replyToId,
+    Expression<String>? targetId,
+    Expression<String>? actor,
+    Expression<bool>? hidden,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -611,6 +933,14 @@ class MessagesCompanion extends UpdateCompanion<Message> {
       if (payload != null) 'payload': payload,
       if (state != null) 'state': state,
       if (createdAt != null) 'created_at': createdAt,
+      if (direction != null) 'direction': direction,
+      if (kind != null) 'kind': kind,
+      if (body != null) 'body': body,
+      if (editedAt != null) 'edited_at': editedAt,
+      if (replyToId != null) 'reply_to_id': replyToId,
+      if (targetId != null) 'target_id': targetId,
+      if (actor != null) 'actor': actor,
+      if (hidden != null) 'hidden': hidden,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -621,6 +951,14 @@ class MessagesCompanion extends UpdateCompanion<Message> {
     Value<Uint8List>? payload,
     Value<String>? state,
     Value<int>? createdAt,
+    Value<String>? direction,
+    Value<String>? kind,
+    Value<String>? body,
+    Value<int?>? editedAt,
+    Value<String?>? replyToId,
+    Value<String?>? targetId,
+    Value<String>? actor,
+    Value<bool>? hidden,
     Value<int>? rowid,
   }) {
     return MessagesCompanion(
@@ -629,6 +967,14 @@ class MessagesCompanion extends UpdateCompanion<Message> {
       payload: payload ?? this.payload,
       state: state ?? this.state,
       createdAt: createdAt ?? this.createdAt,
+      direction: direction ?? this.direction,
+      kind: kind ?? this.kind,
+      body: body ?? this.body,
+      editedAt: editedAt ?? this.editedAt,
+      replyToId: replyToId ?? this.replyToId,
+      targetId: targetId ?? this.targetId,
+      actor: actor ?? this.actor,
+      hidden: hidden ?? this.hidden,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -651,6 +997,30 @@ class MessagesCompanion extends UpdateCompanion<Message> {
     if (createdAt.present) {
       map['created_at'] = Variable<int>(createdAt.value);
     }
+    if (direction.present) {
+      map['direction'] = Variable<String>(direction.value);
+    }
+    if (kind.present) {
+      map['kind'] = Variable<String>(kind.value);
+    }
+    if (body.present) {
+      map['body'] = Variable<String>(body.value);
+    }
+    if (editedAt.present) {
+      map['edited_at'] = Variable<int>(editedAt.value);
+    }
+    if (replyToId.present) {
+      map['reply_to_id'] = Variable<String>(replyToId.value);
+    }
+    if (targetId.present) {
+      map['target_id'] = Variable<String>(targetId.value);
+    }
+    if (actor.present) {
+      map['actor'] = Variable<String>(actor.value);
+    }
+    if (hidden.present) {
+      map['hidden'] = Variable<bool>(hidden.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -665,6 +1035,14 @@ class MessagesCompanion extends UpdateCompanion<Message> {
           ..write('payload: $payload, ')
           ..write('state: $state, ')
           ..write('createdAt: $createdAt, ')
+          ..write('direction: $direction, ')
+          ..write('kind: $kind, ')
+          ..write('body: $body, ')
+          ..write('editedAt: $editedAt, ')
+          ..write('replyToId: $replyToId, ')
+          ..write('targetId: $targetId, ')
+          ..write('actor: $actor, ')
+          ..write('hidden: $hidden, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -745,6 +1123,48 @@ class $OutboxEntriesTable extends OutboxEntries
     type: DriftSqlType.int,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _sortOrderMeta = const VerificationMeta(
+    'sortOrder',
+  );
+  @override
+  late final GeneratedColumn<int> sortOrder = GeneratedColumn<int>(
+    'sort_order',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _wifiOnlyMeta = const VerificationMeta(
+    'wifiOnly',
+  );
+  @override
+  late final GeneratedColumn<bool> wifiOnly = GeneratedColumn<bool>(
+    'wifi_only',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("wifi_only" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _isLargeMeta = const VerificationMeta(
+    'isLarge',
+  );
+  @override
+  late final GeneratedColumn<bool> isLarge = GeneratedColumn<bool>(
+    'is_large',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("is_large" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
   @override
   List<GeneratedColumn> get $columns => [
     messageId,
@@ -753,6 +1173,9 @@ class $OutboxEntriesTable extends OutboxEntries
     attempts,
     nextAttemptAt,
     createdAt,
+    sortOrder,
+    wifiOnly,
+    isLarge,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -815,6 +1238,24 @@ class $OutboxEntriesTable extends OutboxEntries
     } else if (isInserting) {
       context.missing(_createdAtMeta);
     }
+    if (data.containsKey('sort_order')) {
+      context.handle(
+        _sortOrderMeta,
+        sortOrder.isAcceptableOrUnknown(data['sort_order']!, _sortOrderMeta),
+      );
+    }
+    if (data.containsKey('wifi_only')) {
+      context.handle(
+        _wifiOnlyMeta,
+        wifiOnly.isAcceptableOrUnknown(data['wifi_only']!, _wifiOnlyMeta),
+      );
+    }
+    if (data.containsKey('is_large')) {
+      context.handle(
+        _isLargeMeta,
+        isLarge.isAcceptableOrUnknown(data['is_large']!, _isLargeMeta),
+      );
+    }
     return context;
   }
 
@@ -848,6 +1289,18 @@ class $OutboxEntriesTable extends OutboxEntries
         DriftSqlType.int,
         data['${effectivePrefix}created_at'],
       )!,
+      sortOrder: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}sort_order'],
+      )!,
+      wifiOnly: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}wifi_only'],
+      )!,
+      isLarge: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}is_large'],
+      )!,
     );
   }
 
@@ -864,6 +1317,9 @@ class OutboxEntry extends DataClass implements Insertable<OutboxEntry> {
   final int attempts;
   final int nextAttemptAt;
   final int createdAt;
+  final int sortOrder;
+  final bool wifiOnly;
+  final bool isLarge;
   const OutboxEntry({
     required this.messageId,
     required this.chatId,
@@ -871,6 +1327,9 @@ class OutboxEntry extends DataClass implements Insertable<OutboxEntry> {
     required this.attempts,
     required this.nextAttemptAt,
     required this.createdAt,
+    required this.sortOrder,
+    required this.wifiOnly,
+    required this.isLarge,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -881,6 +1340,9 @@ class OutboxEntry extends DataClass implements Insertable<OutboxEntry> {
     map['attempts'] = Variable<int>(attempts);
     map['next_attempt_at'] = Variable<int>(nextAttemptAt);
     map['created_at'] = Variable<int>(createdAt);
+    map['sort_order'] = Variable<int>(sortOrder);
+    map['wifi_only'] = Variable<bool>(wifiOnly);
+    map['is_large'] = Variable<bool>(isLarge);
     return map;
   }
 
@@ -892,6 +1354,9 @@ class OutboxEntry extends DataClass implements Insertable<OutboxEntry> {
       attempts: Value(attempts),
       nextAttemptAt: Value(nextAttemptAt),
       createdAt: Value(createdAt),
+      sortOrder: Value(sortOrder),
+      wifiOnly: Value(wifiOnly),
+      isLarge: Value(isLarge),
     );
   }
 
@@ -907,6 +1372,9 @@ class OutboxEntry extends DataClass implements Insertable<OutboxEntry> {
       attempts: serializer.fromJson<int>(json['attempts']),
       nextAttemptAt: serializer.fromJson<int>(json['nextAttemptAt']),
       createdAt: serializer.fromJson<int>(json['createdAt']),
+      sortOrder: serializer.fromJson<int>(json['sortOrder']),
+      wifiOnly: serializer.fromJson<bool>(json['wifiOnly']),
+      isLarge: serializer.fromJson<bool>(json['isLarge']),
     );
   }
   @override
@@ -919,6 +1387,9 @@ class OutboxEntry extends DataClass implements Insertable<OutboxEntry> {
       'attempts': serializer.toJson<int>(attempts),
       'nextAttemptAt': serializer.toJson<int>(nextAttemptAt),
       'createdAt': serializer.toJson<int>(createdAt),
+      'sortOrder': serializer.toJson<int>(sortOrder),
+      'wifiOnly': serializer.toJson<bool>(wifiOnly),
+      'isLarge': serializer.toJson<bool>(isLarge),
     };
   }
 
@@ -929,6 +1400,9 @@ class OutboxEntry extends DataClass implements Insertable<OutboxEntry> {
     int? attempts,
     int? nextAttemptAt,
     int? createdAt,
+    int? sortOrder,
+    bool? wifiOnly,
+    bool? isLarge,
   }) => OutboxEntry(
     messageId: messageId ?? this.messageId,
     chatId: chatId ?? this.chatId,
@@ -936,6 +1410,9 @@ class OutboxEntry extends DataClass implements Insertable<OutboxEntry> {
     attempts: attempts ?? this.attempts,
     nextAttemptAt: nextAttemptAt ?? this.nextAttemptAt,
     createdAt: createdAt ?? this.createdAt,
+    sortOrder: sortOrder ?? this.sortOrder,
+    wifiOnly: wifiOnly ?? this.wifiOnly,
+    isLarge: isLarge ?? this.isLarge,
   );
   OutboxEntry copyWithCompanion(OutboxEntriesCompanion data) {
     return OutboxEntry(
@@ -947,6 +1424,9 @@ class OutboxEntry extends DataClass implements Insertable<OutboxEntry> {
           ? data.nextAttemptAt.value
           : this.nextAttemptAt,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      sortOrder: data.sortOrder.present ? data.sortOrder.value : this.sortOrder,
+      wifiOnly: data.wifiOnly.present ? data.wifiOnly.value : this.wifiOnly,
+      isLarge: data.isLarge.present ? data.isLarge.value : this.isLarge,
     );
   }
 
@@ -958,7 +1438,10 @@ class OutboxEntry extends DataClass implements Insertable<OutboxEntry> {
           ..write('payload: $payload, ')
           ..write('attempts: $attempts, ')
           ..write('nextAttemptAt: $nextAttemptAt, ')
-          ..write('createdAt: $createdAt')
+          ..write('createdAt: $createdAt, ')
+          ..write('sortOrder: $sortOrder, ')
+          ..write('wifiOnly: $wifiOnly, ')
+          ..write('isLarge: $isLarge')
           ..write(')'))
         .toString();
   }
@@ -971,6 +1454,9 @@ class OutboxEntry extends DataClass implements Insertable<OutboxEntry> {
     attempts,
     nextAttemptAt,
     createdAt,
+    sortOrder,
+    wifiOnly,
+    isLarge,
   );
   @override
   bool operator ==(Object other) =>
@@ -981,7 +1467,10 @@ class OutboxEntry extends DataClass implements Insertable<OutboxEntry> {
           $driftBlobEquality.equals(other.payload, this.payload) &&
           other.attempts == this.attempts &&
           other.nextAttemptAt == this.nextAttemptAt &&
-          other.createdAt == this.createdAt);
+          other.createdAt == this.createdAt &&
+          other.sortOrder == this.sortOrder &&
+          other.wifiOnly == this.wifiOnly &&
+          other.isLarge == this.isLarge);
 }
 
 class OutboxEntriesCompanion extends UpdateCompanion<OutboxEntry> {
@@ -991,6 +1480,9 @@ class OutboxEntriesCompanion extends UpdateCompanion<OutboxEntry> {
   final Value<int> attempts;
   final Value<int> nextAttemptAt;
   final Value<int> createdAt;
+  final Value<int> sortOrder;
+  final Value<bool> wifiOnly;
+  final Value<bool> isLarge;
   final Value<int> rowid;
   const OutboxEntriesCompanion({
     this.messageId = const Value.absent(),
@@ -999,6 +1491,9 @@ class OutboxEntriesCompanion extends UpdateCompanion<OutboxEntry> {
     this.attempts = const Value.absent(),
     this.nextAttemptAt = const Value.absent(),
     this.createdAt = const Value.absent(),
+    this.sortOrder = const Value.absent(),
+    this.wifiOnly = const Value.absent(),
+    this.isLarge = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   OutboxEntriesCompanion.insert({
@@ -1008,6 +1503,9 @@ class OutboxEntriesCompanion extends UpdateCompanion<OutboxEntry> {
     this.attempts = const Value.absent(),
     required int nextAttemptAt,
     required int createdAt,
+    this.sortOrder = const Value.absent(),
+    this.wifiOnly = const Value.absent(),
+    this.isLarge = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : messageId = Value(messageId),
        chatId = Value(chatId),
@@ -1021,6 +1519,9 @@ class OutboxEntriesCompanion extends UpdateCompanion<OutboxEntry> {
     Expression<int>? attempts,
     Expression<int>? nextAttemptAt,
     Expression<int>? createdAt,
+    Expression<int>? sortOrder,
+    Expression<bool>? wifiOnly,
+    Expression<bool>? isLarge,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -1030,6 +1531,9 @@ class OutboxEntriesCompanion extends UpdateCompanion<OutboxEntry> {
       if (attempts != null) 'attempts': attempts,
       if (nextAttemptAt != null) 'next_attempt_at': nextAttemptAt,
       if (createdAt != null) 'created_at': createdAt,
+      if (sortOrder != null) 'sort_order': sortOrder,
+      if (wifiOnly != null) 'wifi_only': wifiOnly,
+      if (isLarge != null) 'is_large': isLarge,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -1041,6 +1545,9 @@ class OutboxEntriesCompanion extends UpdateCompanion<OutboxEntry> {
     Value<int>? attempts,
     Value<int>? nextAttemptAt,
     Value<int>? createdAt,
+    Value<int>? sortOrder,
+    Value<bool>? wifiOnly,
+    Value<bool>? isLarge,
     Value<int>? rowid,
   }) {
     return OutboxEntriesCompanion(
@@ -1050,6 +1557,9 @@ class OutboxEntriesCompanion extends UpdateCompanion<OutboxEntry> {
       attempts: attempts ?? this.attempts,
       nextAttemptAt: nextAttemptAt ?? this.nextAttemptAt,
       createdAt: createdAt ?? this.createdAt,
+      sortOrder: sortOrder ?? this.sortOrder,
+      wifiOnly: wifiOnly ?? this.wifiOnly,
+      isLarge: isLarge ?? this.isLarge,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -1075,6 +1585,15 @@ class OutboxEntriesCompanion extends UpdateCompanion<OutboxEntry> {
     if (createdAt.present) {
       map['created_at'] = Variable<int>(createdAt.value);
     }
+    if (sortOrder.present) {
+      map['sort_order'] = Variable<int>(sortOrder.value);
+    }
+    if (wifiOnly.present) {
+      map['wifi_only'] = Variable<bool>(wifiOnly.value);
+    }
+    if (isLarge.present) {
+      map['is_large'] = Variable<bool>(isLarge.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -1090,6 +1609,9 @@ class OutboxEntriesCompanion extends UpdateCompanion<OutboxEntry> {
           ..write('attempts: $attempts, ')
           ..write('nextAttemptAt: $nextAttemptAt, ')
           ..write('createdAt: $createdAt, ')
+          ..write('sortOrder: $sortOrder, ')
+          ..write('wifiOnly: $wifiOnly, ')
+          ..write('isLarge: $isLarge, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -6011,6 +6533,414 @@ class ContactsCompanion extends UpdateCompanion<Contact> {
   }
 }
 
+class $MessageSessionsTable extends MessageSessions
+    with TableInfo<$MessageSessionsTable, MessageSession> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $MessageSessionsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _peerUsernameMeta = const VerificationMeta(
+    'peerUsername',
+  );
+  @override
+  late final GeneratedColumn<String> peerUsername = GeneratedColumn<String>(
+    'peer_username',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _peerDeviceIdMeta = const VerificationMeta(
+    'peerDeviceId',
+  );
+  @override
+  late final GeneratedColumn<String> peerDeviceId = GeneratedColumn<String>(
+    'peer_device_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _sessionBlobMeta = const VerificationMeta(
+    'sessionBlob',
+  );
+  @override
+  late final GeneratedColumn<Uint8List> sessionBlob =
+      GeneratedColumn<Uint8List>(
+        'session_blob',
+        aliasedName,
+        false,
+        type: DriftSqlType.blob,
+        requiredDuringInsert: true,
+      );
+  static const VerificationMeta _pendingHandshakeMeta = const VerificationMeta(
+    'pendingHandshake',
+  );
+  @override
+  late final GeneratedColumn<Uint8List> pendingHandshake =
+      GeneratedColumn<Uint8List>(
+        'pending_handshake',
+        aliasedName,
+        true,
+        type: DriftSqlType.blob,
+        requiredDuringInsert: false,
+      );
+  static const VerificationMeta _updatedAtMsMeta = const VerificationMeta(
+    'updatedAtMs',
+  );
+  @override
+  late final GeneratedColumn<int> updatedAtMs = GeneratedColumn<int>(
+    'updated_at_ms',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    peerUsername,
+    peerDeviceId,
+    sessionBlob,
+    pendingHandshake,
+    updatedAtMs,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'message_sessions';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<MessageSession> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('peer_username')) {
+      context.handle(
+        _peerUsernameMeta,
+        peerUsername.isAcceptableOrUnknown(
+          data['peer_username']!,
+          _peerUsernameMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_peerUsernameMeta);
+    }
+    if (data.containsKey('peer_device_id')) {
+      context.handle(
+        _peerDeviceIdMeta,
+        peerDeviceId.isAcceptableOrUnknown(
+          data['peer_device_id']!,
+          _peerDeviceIdMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_peerDeviceIdMeta);
+    }
+    if (data.containsKey('session_blob')) {
+      context.handle(
+        _sessionBlobMeta,
+        sessionBlob.isAcceptableOrUnknown(
+          data['session_blob']!,
+          _sessionBlobMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_sessionBlobMeta);
+    }
+    if (data.containsKey('pending_handshake')) {
+      context.handle(
+        _pendingHandshakeMeta,
+        pendingHandshake.isAcceptableOrUnknown(
+          data['pending_handshake']!,
+          _pendingHandshakeMeta,
+        ),
+      );
+    }
+    if (data.containsKey('updated_at_ms')) {
+      context.handle(
+        _updatedAtMsMeta,
+        updatedAtMs.isAcceptableOrUnknown(
+          data['updated_at_ms']!,
+          _updatedAtMsMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_updatedAtMsMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {peerUsername, peerDeviceId};
+  @override
+  MessageSession map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return MessageSession(
+      peerUsername: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}peer_username'],
+      )!,
+      peerDeviceId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}peer_device_id'],
+      )!,
+      sessionBlob: attachedDatabase.typeMapping.read(
+        DriftSqlType.blob,
+        data['${effectivePrefix}session_blob'],
+      )!,
+      pendingHandshake: attachedDatabase.typeMapping.read(
+        DriftSqlType.blob,
+        data['${effectivePrefix}pending_handshake'],
+      ),
+      updatedAtMs: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}updated_at_ms'],
+      )!,
+    );
+  }
+
+  @override
+  $MessageSessionsTable createAlias(String alias) {
+    return $MessageSessionsTable(attachedDatabase, alias);
+  }
+}
+
+class MessageSession extends DataClass implements Insertable<MessageSession> {
+  final String peerUsername;
+  final String peerDeviceId;
+  final Uint8List sessionBlob;
+  final Uint8List? pendingHandshake;
+  final int updatedAtMs;
+  const MessageSession({
+    required this.peerUsername,
+    required this.peerDeviceId,
+    required this.sessionBlob,
+    this.pendingHandshake,
+    required this.updatedAtMs,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['peer_username'] = Variable<String>(peerUsername);
+    map['peer_device_id'] = Variable<String>(peerDeviceId);
+    map['session_blob'] = Variable<Uint8List>(sessionBlob);
+    if (!nullToAbsent || pendingHandshake != null) {
+      map['pending_handshake'] = Variable<Uint8List>(pendingHandshake);
+    }
+    map['updated_at_ms'] = Variable<int>(updatedAtMs);
+    return map;
+  }
+
+  MessageSessionsCompanion toCompanion(bool nullToAbsent) {
+    return MessageSessionsCompanion(
+      peerUsername: Value(peerUsername),
+      peerDeviceId: Value(peerDeviceId),
+      sessionBlob: Value(sessionBlob),
+      pendingHandshake: pendingHandshake == null && nullToAbsent
+          ? const Value.absent()
+          : Value(pendingHandshake),
+      updatedAtMs: Value(updatedAtMs),
+    );
+  }
+
+  factory MessageSession.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return MessageSession(
+      peerUsername: serializer.fromJson<String>(json['peerUsername']),
+      peerDeviceId: serializer.fromJson<String>(json['peerDeviceId']),
+      sessionBlob: serializer.fromJson<Uint8List>(json['sessionBlob']),
+      pendingHandshake: serializer.fromJson<Uint8List?>(
+        json['pendingHandshake'],
+      ),
+      updatedAtMs: serializer.fromJson<int>(json['updatedAtMs']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'peerUsername': serializer.toJson<String>(peerUsername),
+      'peerDeviceId': serializer.toJson<String>(peerDeviceId),
+      'sessionBlob': serializer.toJson<Uint8List>(sessionBlob),
+      'pendingHandshake': serializer.toJson<Uint8List?>(pendingHandshake),
+      'updatedAtMs': serializer.toJson<int>(updatedAtMs),
+    };
+  }
+
+  MessageSession copyWith({
+    String? peerUsername,
+    String? peerDeviceId,
+    Uint8List? sessionBlob,
+    Value<Uint8List?> pendingHandshake = const Value.absent(),
+    int? updatedAtMs,
+  }) => MessageSession(
+    peerUsername: peerUsername ?? this.peerUsername,
+    peerDeviceId: peerDeviceId ?? this.peerDeviceId,
+    sessionBlob: sessionBlob ?? this.sessionBlob,
+    pendingHandshake: pendingHandshake.present
+        ? pendingHandshake.value
+        : this.pendingHandshake,
+    updatedAtMs: updatedAtMs ?? this.updatedAtMs,
+  );
+  MessageSession copyWithCompanion(MessageSessionsCompanion data) {
+    return MessageSession(
+      peerUsername: data.peerUsername.present
+          ? data.peerUsername.value
+          : this.peerUsername,
+      peerDeviceId: data.peerDeviceId.present
+          ? data.peerDeviceId.value
+          : this.peerDeviceId,
+      sessionBlob: data.sessionBlob.present
+          ? data.sessionBlob.value
+          : this.sessionBlob,
+      pendingHandshake: data.pendingHandshake.present
+          ? data.pendingHandshake.value
+          : this.pendingHandshake,
+      updatedAtMs: data.updatedAtMs.present
+          ? data.updatedAtMs.value
+          : this.updatedAtMs,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('MessageSession(')
+          ..write('peerUsername: $peerUsername, ')
+          ..write('peerDeviceId: $peerDeviceId, ')
+          ..write('sessionBlob: $sessionBlob, ')
+          ..write('pendingHandshake: $pendingHandshake, ')
+          ..write('updatedAtMs: $updatedAtMs')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    peerUsername,
+    peerDeviceId,
+    $driftBlobEquality.hash(sessionBlob),
+    $driftBlobEquality.hash(pendingHandshake),
+    updatedAtMs,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is MessageSession &&
+          other.peerUsername == this.peerUsername &&
+          other.peerDeviceId == this.peerDeviceId &&
+          $driftBlobEquality.equals(other.sessionBlob, this.sessionBlob) &&
+          $driftBlobEquality.equals(
+            other.pendingHandshake,
+            this.pendingHandshake,
+          ) &&
+          other.updatedAtMs == this.updatedAtMs);
+}
+
+class MessageSessionsCompanion extends UpdateCompanion<MessageSession> {
+  final Value<String> peerUsername;
+  final Value<String> peerDeviceId;
+  final Value<Uint8List> sessionBlob;
+  final Value<Uint8List?> pendingHandshake;
+  final Value<int> updatedAtMs;
+  final Value<int> rowid;
+  const MessageSessionsCompanion({
+    this.peerUsername = const Value.absent(),
+    this.peerDeviceId = const Value.absent(),
+    this.sessionBlob = const Value.absent(),
+    this.pendingHandshake = const Value.absent(),
+    this.updatedAtMs = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  MessageSessionsCompanion.insert({
+    required String peerUsername,
+    required String peerDeviceId,
+    required Uint8List sessionBlob,
+    this.pendingHandshake = const Value.absent(),
+    required int updatedAtMs,
+    this.rowid = const Value.absent(),
+  }) : peerUsername = Value(peerUsername),
+       peerDeviceId = Value(peerDeviceId),
+       sessionBlob = Value(sessionBlob),
+       updatedAtMs = Value(updatedAtMs);
+  static Insertable<MessageSession> custom({
+    Expression<String>? peerUsername,
+    Expression<String>? peerDeviceId,
+    Expression<Uint8List>? sessionBlob,
+    Expression<Uint8List>? pendingHandshake,
+    Expression<int>? updatedAtMs,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (peerUsername != null) 'peer_username': peerUsername,
+      if (peerDeviceId != null) 'peer_device_id': peerDeviceId,
+      if (sessionBlob != null) 'session_blob': sessionBlob,
+      if (pendingHandshake != null) 'pending_handshake': pendingHandshake,
+      if (updatedAtMs != null) 'updated_at_ms': updatedAtMs,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  MessageSessionsCompanion copyWith({
+    Value<String>? peerUsername,
+    Value<String>? peerDeviceId,
+    Value<Uint8List>? sessionBlob,
+    Value<Uint8List?>? pendingHandshake,
+    Value<int>? updatedAtMs,
+    Value<int>? rowid,
+  }) {
+    return MessageSessionsCompanion(
+      peerUsername: peerUsername ?? this.peerUsername,
+      peerDeviceId: peerDeviceId ?? this.peerDeviceId,
+      sessionBlob: sessionBlob ?? this.sessionBlob,
+      pendingHandshake: pendingHandshake ?? this.pendingHandshake,
+      updatedAtMs: updatedAtMs ?? this.updatedAtMs,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (peerUsername.present) {
+      map['peer_username'] = Variable<String>(peerUsername.value);
+    }
+    if (peerDeviceId.present) {
+      map['peer_device_id'] = Variable<String>(peerDeviceId.value);
+    }
+    if (sessionBlob.present) {
+      map['session_blob'] = Variable<Uint8List>(sessionBlob.value);
+    }
+    if (pendingHandshake.present) {
+      map['pending_handshake'] = Variable<Uint8List>(pendingHandshake.value);
+    }
+    if (updatedAtMs.present) {
+      map['updated_at_ms'] = Variable<int>(updatedAtMs.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('MessageSessionsCompanion(')
+          ..write('peerUsername: $peerUsername, ')
+          ..write('peerDeviceId: $peerDeviceId, ')
+          ..write('sessionBlob: $sessionBlob, ')
+          ..write('pendingHandshake: $pendingHandshake, ')
+          ..write('updatedAtMs: $updatedAtMs, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$SgDatabase extends GeneratedDatabase {
   _$SgDatabase(QueryExecutor e) : super(e);
   $SgDatabaseManager get managers => $SgDatabaseManager(this);
@@ -6029,6 +6959,9 @@ abstract class _$SgDatabase extends GeneratedDatabase {
   late final $StatusesTable statuses = $StatusesTable(this);
   late final $RecoveryKeysTable recoveryKeys = $RecoveryKeysTable(this);
   late final $ContactsTable contacts = $ContactsTable(this);
+  late final $MessageSessionsTable messageSessions = $MessageSessionsTable(
+    this,
+  );
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -6046,6 +6979,7 @@ abstract class _$SgDatabase extends GeneratedDatabase {
     statuses,
     recoveryKeys,
     contacts,
+    messageSessions,
   ];
   @override
   StreamQueryUpdateRules get streamUpdateRules => const StreamQueryUpdateRules([
@@ -6348,6 +7282,14 @@ typedef $$MessagesTableCreateCompanionBuilder = MessagesCompanion Function({
   required Uint8List payload,
   required String state,
   required int createdAt,
+  Value<String> direction,
+  Value<String> kind,
+  Value<String> body,
+  Value<int?> editedAt,
+  Value<String?> replyToId,
+  Value<String?> targetId,
+  Value<String> actor,
+  Value<bool> hidden,
   Value<int> rowid,
 });
 typedef $$MessagesTableUpdateCompanionBuilder = MessagesCompanion Function({
@@ -6356,6 +7298,14 @@ typedef $$MessagesTableUpdateCompanionBuilder = MessagesCompanion Function({
   Value<Uint8List> payload,
   Value<String> state,
   Value<int> createdAt,
+  Value<String> direction,
+  Value<String> kind,
+  Value<String> body,
+  Value<int?> editedAt,
+  Value<String?> replyToId,
+  Value<String?> targetId,
+  Value<String> actor,
+  Value<bool> hidden,
   Value<int> rowid,
 });
 
@@ -6425,6 +7375,46 @@ class $$MessagesTableFilterComposer
 
   ColumnFilters<int> get createdAt => $composableBuilder(
     column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get direction => $composableBuilder(
+    column: $table.direction,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get kind => $composableBuilder(
+    column: $table.kind,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get body => $composableBuilder(
+    column: $table.body,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get editedAt => $composableBuilder(
+    column: $table.editedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get replyToId => $composableBuilder(
+    column: $table.replyToId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get targetId => $composableBuilder(
+    column: $table.targetId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get actor => $composableBuilder(
+    column: $table.actor,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get hidden => $composableBuilder(
+    column: $table.hidden,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -6506,6 +7496,46 @@ class $$MessagesTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get direction => $composableBuilder(
+    column: $table.direction,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get kind => $composableBuilder(
+    column: $table.kind,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get body => $composableBuilder(
+    column: $table.body,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get editedAt => $composableBuilder(
+    column: $table.editedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get replyToId => $composableBuilder(
+    column: $table.replyToId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get targetId => $composableBuilder(
+    column: $table.targetId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get actor => $composableBuilder(
+    column: $table.actor,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get hidden => $composableBuilder(
+    column: $table.hidden,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   $$ChatsTableOrderingComposer get chatId {
     final $$ChatsTableOrderingComposer composer = $composerBuilder(
       composer: this,
@@ -6550,6 +7580,30 @@ class $$MessagesTableAnnotationComposer
 
   GeneratedColumn<int> get createdAt =>
       $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<String> get direction =>
+      $composableBuilder(column: $table.direction, builder: (column) => column);
+
+  GeneratedColumn<String> get kind =>
+      $composableBuilder(column: $table.kind, builder: (column) => column);
+
+  GeneratedColumn<String> get body =>
+      $composableBuilder(column: $table.body, builder: (column) => column);
+
+  GeneratedColumn<int> get editedAt =>
+      $composableBuilder(column: $table.editedAt, builder: (column) => column);
+
+  GeneratedColumn<String> get replyToId =>
+      $composableBuilder(column: $table.replyToId, builder: (column) => column);
+
+  GeneratedColumn<String> get targetId =>
+      $composableBuilder(column: $table.targetId, builder: (column) => column);
+
+  GeneratedColumn<String> get actor =>
+      $composableBuilder(column: $table.actor, builder: (column) => column);
+
+  GeneratedColumn<bool> get hidden =>
+      $composableBuilder(column: $table.hidden, builder: (column) => column);
 
   $$ChatsTableAnnotationComposer get chatId {
     final $$ChatsTableAnnotationComposer composer = $composerBuilder(
@@ -6633,6 +7687,14 @@ class $$MessagesTableTableManager
                 Value<Uint8List> payload = const Value.absent(),
                 Value<String> state = const Value.absent(),
                 Value<int> createdAt = const Value.absent(),
+                Value<String> direction = const Value.absent(),
+                Value<String> kind = const Value.absent(),
+                Value<String> body = const Value.absent(),
+                Value<int?> editedAt = const Value.absent(),
+                Value<String?> replyToId = const Value.absent(),
+                Value<String?> targetId = const Value.absent(),
+                Value<String> actor = const Value.absent(),
+                Value<bool> hidden = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => MessagesCompanion(
                 id: id,
@@ -6640,6 +7702,14 @@ class $$MessagesTableTableManager
                 payload: payload,
                 state: state,
                 createdAt: createdAt,
+                direction: direction,
+                kind: kind,
+                body: body,
+                editedAt: editedAt,
+                replyToId: replyToId,
+                targetId: targetId,
+                actor: actor,
+                hidden: hidden,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -6649,6 +7719,14 @@ class $$MessagesTableTableManager
                 required Uint8List payload,
                 required String state,
                 required int createdAt,
+                Value<String> direction = const Value.absent(),
+                Value<String> kind = const Value.absent(),
+                Value<String> body = const Value.absent(),
+                Value<int?> editedAt = const Value.absent(),
+                Value<String?> replyToId = const Value.absent(),
+                Value<String?> targetId = const Value.absent(),
+                Value<String> actor = const Value.absent(),
+                Value<bool> hidden = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => MessagesCompanion.insert(
                 id: id,
@@ -6656,6 +7734,14 @@ class $$MessagesTableTableManager
                 payload: payload,
                 state: state,
                 createdAt: createdAt,
+                direction: direction,
+                kind: kind,
+                body: body,
+                editedAt: editedAt,
+                replyToId: replyToId,
+                targetId: targetId,
+                actor: actor,
+                hidden: hidden,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
@@ -6754,6 +7840,9 @@ typedef $$OutboxEntriesTableCreateCompanionBuilder =
       Value<int> attempts,
       required int nextAttemptAt,
       required int createdAt,
+      Value<int> sortOrder,
+      Value<bool> wifiOnly,
+      Value<bool> isLarge,
       Value<int> rowid,
     });
 typedef $$OutboxEntriesTableUpdateCompanionBuilder =
@@ -6764,6 +7853,9 @@ typedef $$OutboxEntriesTableUpdateCompanionBuilder =
       Value<int> attempts,
       Value<int> nextAttemptAt,
       Value<int> createdAt,
+      Value<int> sortOrder,
+      Value<bool> wifiOnly,
+      Value<bool> isLarge,
       Value<int> rowid,
     });
 
@@ -6827,6 +7919,21 @@ class $$OutboxEntriesTableFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
+  ColumnFilters<int> get sortOrder => $composableBuilder(
+    column: $table.sortOrder,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get wifiOnly => $composableBuilder(
+    column: $table.wifiOnly,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get isLarge => $composableBuilder(
+    column: $table.isLarge,
+    builder: (column) => ColumnFilters(column),
+  );
+
   $$MessagesTableFilterComposer get messageId {
     final $$MessagesTableFilterComposer composer = $composerBuilder(
       composer: this,
@@ -6885,6 +7992,21 @@ class $$OutboxEntriesTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<int> get sortOrder => $composableBuilder(
+    column: $table.sortOrder,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get wifiOnly => $composableBuilder(
+    column: $table.wifiOnly,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get isLarge => $composableBuilder(
+    column: $table.isLarge,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   $$MessagesTableOrderingComposer get messageId {
     final $$MessagesTableOrderingComposer composer = $composerBuilder(
       composer: this,
@@ -6934,6 +8056,15 @@ class $$OutboxEntriesTableAnnotationComposer
 
   GeneratedColumn<int> get createdAt =>
       $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<int> get sortOrder =>
+      $composableBuilder(column: $table.sortOrder, builder: (column) => column);
+
+  GeneratedColumn<bool> get wifiOnly =>
+      $composableBuilder(column: $table.wifiOnly, builder: (column) => column);
+
+  GeneratedColumn<bool> get isLarge =>
+      $composableBuilder(column: $table.isLarge, builder: (column) => column);
 
   $$MessagesTableAnnotationComposer get messageId {
     final $$MessagesTableAnnotationComposer composer = $composerBuilder(
@@ -6993,6 +8124,9 @@ class $$OutboxEntriesTableTableManager
                 Value<int> attempts = const Value.absent(),
                 Value<int> nextAttemptAt = const Value.absent(),
                 Value<int> createdAt = const Value.absent(),
+                Value<int> sortOrder = const Value.absent(),
+                Value<bool> wifiOnly = const Value.absent(),
+                Value<bool> isLarge = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => OutboxEntriesCompanion(
                 messageId: messageId,
@@ -7001,6 +8135,9 @@ class $$OutboxEntriesTableTableManager
                 attempts: attempts,
                 nextAttemptAt: nextAttemptAt,
                 createdAt: createdAt,
+                sortOrder: sortOrder,
+                wifiOnly: wifiOnly,
+                isLarge: isLarge,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -7011,6 +8148,9 @@ class $$OutboxEntriesTableTableManager
                 Value<int> attempts = const Value.absent(),
                 required int nextAttemptAt,
                 required int createdAt,
+                Value<int> sortOrder = const Value.absent(),
+                Value<bool> wifiOnly = const Value.absent(),
+                Value<bool> isLarge = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => OutboxEntriesCompanion.insert(
                 messageId: messageId,
@@ -7019,6 +8159,9 @@ class $$OutboxEntriesTableTableManager
                 attempts: attempts,
                 nextAttemptAt: nextAttemptAt,
                 createdAt: createdAt,
+                sortOrder: sortOrder,
+                wifiOnly: wifiOnly,
+                isLarge: isLarge,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
@@ -9596,6 +10739,227 @@ typedef $$ContactsTableProcessedTableManager =
       Contact,
       PrefetchHooks Function()
     >;
+typedef $$MessageSessionsTableCreateCompanionBuilder =
+    MessageSessionsCompanion Function({
+      required String peerUsername,
+      required String peerDeviceId,
+      required Uint8List sessionBlob,
+      Value<Uint8List?> pendingHandshake,
+      required int updatedAtMs,
+      Value<int> rowid,
+    });
+typedef $$MessageSessionsTableUpdateCompanionBuilder =
+    MessageSessionsCompanion Function({
+      Value<String> peerUsername,
+      Value<String> peerDeviceId,
+      Value<Uint8List> sessionBlob,
+      Value<Uint8List?> pendingHandshake,
+      Value<int> updatedAtMs,
+      Value<int> rowid,
+    });
+
+class $$MessageSessionsTableFilterComposer
+    extends Composer<_$SgDatabase, $MessageSessionsTable> {
+  $$MessageSessionsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get peerUsername => $composableBuilder(
+    column: $table.peerUsername,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get peerDeviceId => $composableBuilder(
+    column: $table.peerDeviceId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<Uint8List> get sessionBlob => $composableBuilder(
+    column: $table.sessionBlob,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<Uint8List> get pendingHandshake => $composableBuilder(
+    column: $table.pendingHandshake,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get updatedAtMs => $composableBuilder(
+    column: $table.updatedAtMs,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$MessageSessionsTableOrderingComposer
+    extends Composer<_$SgDatabase, $MessageSessionsTable> {
+  $$MessageSessionsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get peerUsername => $composableBuilder(
+    column: $table.peerUsername,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get peerDeviceId => $composableBuilder(
+    column: $table.peerDeviceId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<Uint8List> get sessionBlob => $composableBuilder(
+    column: $table.sessionBlob,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<Uint8List> get pendingHandshake => $composableBuilder(
+    column: $table.pendingHandshake,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get updatedAtMs => $composableBuilder(
+    column: $table.updatedAtMs,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$MessageSessionsTableAnnotationComposer
+    extends Composer<_$SgDatabase, $MessageSessionsTable> {
+  $$MessageSessionsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get peerUsername => $composableBuilder(
+    column: $table.peerUsername,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get peerDeviceId => $composableBuilder(
+    column: $table.peerDeviceId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<Uint8List> get sessionBlob => $composableBuilder(
+    column: $table.sessionBlob,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<Uint8List> get pendingHandshake => $composableBuilder(
+    column: $table.pendingHandshake,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get updatedAtMs => $composableBuilder(
+    column: $table.updatedAtMs,
+    builder: (column) => column,
+  );
+}
+
+class $$MessageSessionsTableTableManager
+    extends
+        RootTableManager<
+          _$SgDatabase,
+          $MessageSessionsTable,
+          MessageSession,
+          $$MessageSessionsTableFilterComposer,
+          $$MessageSessionsTableOrderingComposer,
+          $$MessageSessionsTableAnnotationComposer,
+          $$MessageSessionsTableCreateCompanionBuilder,
+          $$MessageSessionsTableUpdateCompanionBuilder,
+          (
+            MessageSession,
+            BaseReferences<_$SgDatabase, $MessageSessionsTable, MessageSession>,
+          ),
+          MessageSession,
+          PrefetchHooks Function()
+        > {
+  $$MessageSessionsTableTableManager(
+    _$SgDatabase db,
+    $MessageSessionsTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$MessageSessionsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$MessageSessionsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$MessageSessionsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> peerUsername = const Value.absent(),
+                Value<String> peerDeviceId = const Value.absent(),
+                Value<Uint8List> sessionBlob = const Value.absent(),
+                Value<Uint8List?> pendingHandshake = const Value.absent(),
+                Value<int> updatedAtMs = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => MessageSessionsCompanion(
+                peerUsername: peerUsername,
+                peerDeviceId: peerDeviceId,
+                sessionBlob: sessionBlob,
+                pendingHandshake: pendingHandshake,
+                updatedAtMs: updatedAtMs,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String peerUsername,
+                required String peerDeviceId,
+                required Uint8List sessionBlob,
+                Value<Uint8List?> pendingHandshake = const Value.absent(),
+                required int updatedAtMs,
+                Value<int> rowid = const Value.absent(),
+              }) => MessageSessionsCompanion.insert(
+                peerUsername: peerUsername,
+                peerDeviceId: peerDeviceId,
+                sessionBlob: sessionBlob,
+                pendingHandshake: pendingHandshake,
+                updatedAtMs: updatedAtMs,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$MessageSessionsTable, MessageSession>(table),
+                  BaseReferences<
+                    _$SgDatabase,
+                    $MessageSessionsTable,
+                    MessageSession
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$MessageSessionsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$SgDatabase,
+      $MessageSessionsTable,
+      MessageSession,
+      $$MessageSessionsTableFilterComposer,
+      $$MessageSessionsTableOrderingComposer,
+      $$MessageSessionsTableAnnotationComposer,
+      $$MessageSessionsTableCreateCompanionBuilder,
+      $$MessageSessionsTableUpdateCompanionBuilder,
+      (
+        MessageSession,
+        BaseReferences<_$SgDatabase, $MessageSessionsTable, MessageSession>,
+      ),
+      MessageSession,
+      PrefetchHooks Function()
+    >;
 
 class $SgDatabaseManager {
   final _$SgDatabase _db;
@@ -9624,4 +10988,6 @@ class $SgDatabaseManager {
       $$RecoveryKeysTableTableManager(_db, _db.recoveryKeys);
   $$ContactsTableTableManager get contacts =>
       $$ContactsTableTableManager(_db, _db.contacts);
+  $$MessageSessionsTableTableManager get messageSessions =>
+      $$MessageSessionsTableTableManager(_db, _db.messageSessions);
 }

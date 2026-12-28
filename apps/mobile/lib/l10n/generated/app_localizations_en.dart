@@ -2505,4 +2505,207 @@ class SgLocalizationsEn extends SgLocalizations {
 
   @override
   String get securityInactiveEntry => 'Inactive account';
+
+  @override
+  String get ste04Label => 'Undo send';
+
+  @override
+  String get stg07Label => 'Waiting-to-send queue';
+
+  @override
+  String get stg07Action => 'View';
+
+  @override
+  String get reactionPickerTitle => 'Pick a reaction';
+
+  @override
+  String get reactionClose => 'Close';
+
+  @override
+  String get reactionQuickFavourites => 'Quick reactions';
+
+  @override
+  String get reactionRecents => 'Recent';
+
+  @override
+  String get reactionSearchHint => 'Search by meaning';
+
+  @override
+  String get reactionSearchEmpty => 'No reactions match that meaning.';
+
+  @override
+  String get reactionError => 'Could not load reactions. Try again.';
+
+  @override
+  String get reactionRetry => 'Retry';
+
+  @override
+  String get queueTitle => 'Waiting-to-send queue';
+
+  @override
+  String get queueError => 'Could not load the queue. Try again.';
+
+  @override
+  String get queueRetry => 'Retry';
+
+  @override
+  String get queuePermissionDenied => 'Sign in again to send waiting messages.';
+
+  @override
+  String get queueOffline =>
+      'You are offline. Messages wait in the queue and retry automatically.';
+
+  @override
+  String get queueEmptyTitle => 'Nothing is waiting';
+
+  @override
+  String get queueEmptyBody =>
+      'Messages you send offline appear here until they are delivered.';
+
+  @override
+  String queueWaitingCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count messages waiting',
+      one: '1 message waiting',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String queueStatusRetrying(int seconds) {
+    return 'Retrying in ${seconds}s';
+  }
+
+  @override
+  String get queueStatusWaiting => 'Waiting to send';
+
+  @override
+  String get queueStatusNotSent => 'Not sent';
+
+  @override
+  String get queueWaitingForWifi => 'Waiting for Wi-Fi';
+
+  @override
+  String get queueWifiOnlyHint => 'Large items wait for Wi-Fi.';
+
+  @override
+  String get queueSendLaterWifi => 'Send later on Wi-Fi';
+
+  @override
+  String get queueMoveUp => 'Move up';
+
+  @override
+  String get queueMoveDown => 'Move down';
+
+  @override
+  String get queueSendNow => 'Send now';
+
+  @override
+  String get queueCancel => 'Cancel';
+
+  @override
+  String get queueKindEdit => 'Edit';
+
+  @override
+  String get queueKindDelete => 'Delete';
+
+  @override
+  String get queueKindReaction => 'Reaction';
+
+  @override
+  String get chatPermissionDenied =>
+      'This device cannot send messages. Sign in again.';
+
+  @override
+  String get chatError => 'Could not load messages. Try again.';
+
+  @override
+  String get chatRetry => 'Retry';
+
+  @override
+  String get chatSettingsAction => 'Chat settings';
+
+  @override
+  String get chatSettingsTitle => 'Chat settings';
+
+  @override
+  String get chatMenuClose => 'Close';
+
+  @override
+  String get chatMenuTitle => 'Message actions';
+
+  @override
+  String get chatMenuReply => 'Reply';
+
+  @override
+  String get chatMenuEdit => 'Edit';
+
+  @override
+  String get chatMenuReact => 'React';
+
+  @override
+  String get chatMenuDelete => 'Delete for everyone';
+
+  @override
+  String get chatMentionLabel => 'Mention suggestions';
+
+  @override
+  String get chatOffline =>
+      'You are offline. Messages will retry automatically.';
+
+  @override
+  String get chatEmptyTitle => 'Say salam';
+
+  @override
+  String get chatEmptyBody => 'Send the first message in this chat.';
+
+  @override
+  String get chatInputHint => 'Type a message';
+
+  @override
+  String get chatSendLabel => 'Send';
+
+  @override
+  String get chatUndoLabel => 'Undo send';
+
+  @override
+  String get chatEditLabel => 'Editing message';
+
+  @override
+  String get chatReplyLabel => 'Replying to';
+
+  @override
+  String get chatCancelLabel => 'Cancel';
+
+  @override
+  String get chatMessageEdited => 'edited';
+
+  @override
+  String get chatMessageDeleted => 'This message was deleted';
+
+  @override
+  String get chatHideTombstone => 'Hide';
+
+  @override
+  String get chatStatusUndo => 'Undo available';
+
+  @override
+  String get chatStatusPending => 'Waiting to send';
+
+  @override
+  String get chatStatusSent => 'Sent';
+
+  @override
+  String get chatStatusDelivered => 'Delivered';
+
+  @override
+  String get chatStatusRead => 'Read';
+
+  @override
+  String get chatStatusFailed => 'Not sent';
+
+  @override
+  String get chatStatusCancelled => 'Not sent';
 }

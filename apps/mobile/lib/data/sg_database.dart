@@ -1,4 +1,4 @@
-// @summary Encrypted Drift database for local chats, messages, atomic outbox entries, security alerts, check state, composer journal, local account, age profile, profile, status and stable recovery phrase (schema v6).
+// @summary Encrypted Drift database for local chats, messages, atomic outbox entries, security alerts, check state, composer journal, local account, age profile, profile, status, recovery phrase and message sessions (schema v10).
 // SG:ENG-27 — SQLCipher key setup, WAL, forward-only migrations and integrity queries live in this database layer.
 // SG:PRF-05 — outgoing messages and outbox rows are written in one transaction; acknowledgements remove both atomically.
 // SG:PRF-06 — composer draft rows persist unsent text, reply target and attachment ids in the encrypted store.
@@ -8,6 +8,8 @@
 // SG:ACC-08 — schema v8 keeps multiple accounts with colour ring, lock settings and active row.
 // SG:ACC-11 SG:STA-07 — contacts keep an encrypted nickname and private note.
 // SG:ACC-16 — wipeLocalData erases chats, keys, contacts and account rows in one transaction.
+// SG:MSG-02 SG:MSG-03 — messages keep body text, direction, kind, replies, targets and reaction actors inside SQLCipher.
+// SG:MSG-09 SG:NET-06 — outbox rows keep sort order, Wi-Fi-only and large-item flags; pendingOutbox orders by sort order.
 import 'dart:io';
 
 import 'package:drift/drift.dart';
@@ -67,6 +69,7 @@ QueryExecutor sgOpenEncryptedExecutor(File file, SgDatabaseKey key) {
     Statuses,
     RecoveryKeys,
     Contacts,
+    MessageSessions,
   ],
 )
 class SgDatabase extends _$SgDatabase {
@@ -119,6 +122,11 @@ class SgDatabase extends _$SgDatabase {
       }
       if (from < 9) {
         for (final statement in sgMigrationV8ToV9Statements) {
+          await customStatement(statement);
+        }
+      }
+      if (from < 10) {
+        for (final statement in sgMigrationV9ToV10Statements) {
           await customStatement(statement);
         }
       }
@@ -204,6 +212,7 @@ class SgDatabase extends _$SgDatabase {
   Future<List<OutboxEntry>> pendingOutbox() {
     return (select(outboxEntries)..orderBy([
           (t) => OrderingTerm.asc(t.chatId),
+          (t) => OrderingTerm.asc(t.sortOrder),
           (t) => OrderingTerm.asc(t.createdAt),
           (t) => OrderingTerm.asc(t.messageId),
         ]))
@@ -763,6 +772,7 @@ class SgDatabase extends _$SgDatabase {
       await delete(profiles).go();
       await delete(ageProfiles).go();
       await delete(recoveryKeys).go();
+      await delete(messageSessions).go();
       await delete(localAccounts).go();
     });
     // Rewrite the encrypted file so erased rows do not stay in free pages.

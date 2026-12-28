@@ -37,6 +37,8 @@
 // SG:SCR-023 — /you/delete route opens Delete account.
 // SG:ALR-04 — three wrong app PINs record a saved alert entry.
 // SG:JNY-01 — first-run welcome and secure setup routes.
+// SG:SCR-034 — /chats/queue route opens the waiting-to-send queue screen.
+// SG:SCR-027 — /chats/{chatId} route opens the chat with the reaction picker sheet.
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -53,6 +55,8 @@ import '../data/sg_device_linking.dart';
 import '../data/sg_database_runtime.dart';
 import '../data/sg_identity_store.dart';
 import '../data/sg_safe_mode.dart';
+import '../features/chats/presentation/chat_screen.dart';
+import '../features/chats/presentation/queue_screen.dart';
 import '../features/contacts/presentation/add_friend_screen.dart';
 import '../features/contacts/presentation/contact_links_screen.dart';
 import '../features/contacts/presentation/public_profile_screen.dart';
@@ -473,6 +477,10 @@ class _SargoshiAppState extends ConsumerState<SargoshiApp>
         onGenerateTitle: (context) => SgLocalizations.of(context).appTitle,
         navigatorKey: _navigatorKey,
         routes: <String, WidgetBuilder>{
+          '/chats/queue': (_) => const SgRouteErrorBoundary(
+            logEvent: 'chats_queue',
+            child: SgWaitingQueueScreen(),
+          ),
           '/repair': (_) => const SgRouteErrorBoundary(
             logEvent: 'repair',
             child: SgRepairScreen(),
@@ -606,6 +614,19 @@ class _SargoshiAppState extends ConsumerState<SargoshiApp>
               settings: settings,
               logEvent: 'public_profile',
               builder: (_) => SgPublicProfileScreen(username: username),
+            );
+          }
+          const chatPrefix = '/chats/';
+          if (name.startsWith(chatPrefix) &&
+              name.length > chatPrefix.length &&
+              name != '/chats/queue') {
+            final chatId = Uri.decodeComponent(
+              name.substring(chatPrefix.length),
+            );
+            return SgErrorRoute<void>(
+              settings: settings,
+              logEvent: 'chat_thread',
+              builder: (_) => SgChatScreen(chatId: chatId),
             );
           }
           const prefix = '/you/devices/';

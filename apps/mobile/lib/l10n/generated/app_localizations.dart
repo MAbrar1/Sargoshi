@@ -4594,6 +4594,384 @@ abstract class SgLocalizations {
   /// In en, this message translates to:
   /// **'Inactive account'**
   String get securityInactiveEntry;
+
+  /// No description provided for @ste04Label.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo send'**
+  String get ste04Label;
+
+  /// No description provided for @stg07Label.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting-to-send queue'**
+  String get stg07Label;
+
+  /// No description provided for @stg07Action.
+  ///
+  /// In en, this message translates to:
+  /// **'View'**
+  String get stg07Action;
+
+  /// No description provided for @reactionPickerTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a reaction'**
+  String get reactionPickerTitle;
+
+  /// No description provided for @reactionClose.
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get reactionClose;
+
+  /// No description provided for @reactionQuickFavourites.
+  ///
+  /// In en, this message translates to:
+  /// **'Quick reactions'**
+  String get reactionQuickFavourites;
+
+  /// No description provided for @reactionRecents.
+  ///
+  /// In en, this message translates to:
+  /// **'Recent'**
+  String get reactionRecents;
+
+  /// No description provided for @reactionSearchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search by meaning'**
+  String get reactionSearchHint;
+
+  /// No description provided for @reactionSearchEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No reactions match that meaning.'**
+  String get reactionSearchEmpty;
+
+  /// No description provided for @reactionError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load reactions. Try again.'**
+  String get reactionError;
+
+  /// No description provided for @reactionRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry'**
+  String get reactionRetry;
+
+  /// No description provided for @queueTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting-to-send queue'**
+  String get queueTitle;
+
+  /// No description provided for @queueError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load the queue. Try again.'**
+  String get queueError;
+
+  /// No description provided for @queueRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry'**
+  String get queueRetry;
+
+  /// No description provided for @queuePermissionDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in again to send waiting messages.'**
+  String get queuePermissionDenied;
+
+  /// No description provided for @queueOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'You are offline. Messages wait in the queue and retry automatically.'**
+  String get queueOffline;
+
+  /// No description provided for @queueEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing is waiting'**
+  String get queueEmptyTitle;
+
+  /// No description provided for @queueEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Messages you send offline appear here until they are delivered.'**
+  String get queueEmptyBody;
+
+  /// No description provided for @queueWaitingCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 message waiting} other{{count} messages waiting}}'**
+  String queueWaitingCount(int count);
+
+  /// No description provided for @queueStatusRetrying.
+  ///
+  /// In en, this message translates to:
+  /// **'Retrying in {seconds}s'**
+  String queueStatusRetrying(int seconds);
+
+  /// No description provided for @queueStatusWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting to send'**
+  String get queueStatusWaiting;
+
+  /// No description provided for @queueStatusNotSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Not sent'**
+  String get queueStatusNotSent;
+
+  /// No description provided for @queueWaitingForWifi.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for Wi-Fi'**
+  String get queueWaitingForWifi;
+
+  /// No description provided for @queueWifiOnlyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Large items wait for Wi-Fi.'**
+  String get queueWifiOnlyHint;
+
+  /// No description provided for @queueSendLaterWifi.
+  ///
+  /// In en, this message translates to:
+  /// **'Send later on Wi-Fi'**
+  String get queueSendLaterWifi;
+
+  /// No description provided for @queueMoveUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Move up'**
+  String get queueMoveUp;
+
+  /// No description provided for @queueMoveDown.
+  ///
+  /// In en, this message translates to:
+  /// **'Move down'**
+  String get queueMoveDown;
+
+  /// No description provided for @queueSendNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Send now'**
+  String get queueSendNow;
+
+  /// No description provided for @queueCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get queueCancel;
+
+  /// No description provided for @queueKindEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit'**
+  String get queueKindEdit;
+
+  /// No description provided for @queueKindDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get queueKindDelete;
+
+  /// No description provided for @queueKindReaction.
+  ///
+  /// In en, this message translates to:
+  /// **'Reaction'**
+  String get queueKindReaction;
+
+  /// No description provided for @chatPermissionDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'This device cannot send messages. Sign in again.'**
+  String get chatPermissionDenied;
+
+  /// No description provided for @chatError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load messages. Try again.'**
+  String get chatError;
+
+  /// No description provided for @chatRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry'**
+  String get chatRetry;
+
+  /// No description provided for @chatSettingsAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Chat settings'**
+  String get chatSettingsAction;
+
+  /// No description provided for @chatSettingsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Chat settings'**
+  String get chatSettingsTitle;
+
+  /// No description provided for @chatMenuClose.
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get chatMenuClose;
+
+  /// No description provided for @chatMenuTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Message actions'**
+  String get chatMenuTitle;
+
+  /// No description provided for @chatMenuReply.
+  ///
+  /// In en, this message translates to:
+  /// **'Reply'**
+  String get chatMenuReply;
+
+  /// No description provided for @chatMenuEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit'**
+  String get chatMenuEdit;
+
+  /// No description provided for @chatMenuReact.
+  ///
+  /// In en, this message translates to:
+  /// **'React'**
+  String get chatMenuReact;
+
+  /// No description provided for @chatMenuDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete for everyone'**
+  String get chatMenuDelete;
+
+  /// No description provided for @chatMentionLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Mention suggestions'**
+  String get chatMentionLabel;
+
+  /// No description provided for @chatOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'You are offline. Messages will retry automatically.'**
+  String get chatOffline;
+
+  /// No description provided for @chatEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Say salam'**
+  String get chatEmptyTitle;
+
+  /// No description provided for @chatEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Send the first message in this chat.'**
+  String get chatEmptyBody;
+
+  /// No description provided for @chatInputHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Type a message'**
+  String get chatInputHint;
+
+  /// No description provided for @chatSendLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Send'**
+  String get chatSendLabel;
+
+  /// No description provided for @chatUndoLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo send'**
+  String get chatUndoLabel;
+
+  /// No description provided for @chatEditLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Editing message'**
+  String get chatEditLabel;
+
+  /// No description provided for @chatReplyLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Replying to'**
+  String get chatReplyLabel;
+
+  /// No description provided for @chatCancelLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get chatCancelLabel;
+
+  /// No description provided for @chatMessageEdited.
+  ///
+  /// In en, this message translates to:
+  /// **'edited'**
+  String get chatMessageEdited;
+
+  /// No description provided for @chatMessageDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'This message was deleted'**
+  String get chatMessageDeleted;
+
+  /// No description provided for @chatHideTombstone.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide'**
+  String get chatHideTombstone;
+
+  /// No description provided for @chatStatusUndo.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo available'**
+  String get chatStatusUndo;
+
+  /// No description provided for @chatStatusPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting to send'**
+  String get chatStatusPending;
+
+  /// No description provided for @chatStatusSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent'**
+  String get chatStatusSent;
+
+  /// No description provided for @chatStatusDelivered.
+  ///
+  /// In en, this message translates to:
+  /// **'Delivered'**
+  String get chatStatusDelivered;
+
+  /// No description provided for @chatStatusRead.
+  ///
+  /// In en, this message translates to:
+  /// **'Read'**
+  String get chatStatusRead;
+
+  /// No description provided for @chatStatusFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Not sent'**
+  String get chatStatusFailed;
+
+  /// No description provided for @chatStatusCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Not sent'**
+  String get chatStatusCancelled;
 }
 
 class _SgLocalizationsDelegate extends LocalizationsDelegate<SgLocalizations> {

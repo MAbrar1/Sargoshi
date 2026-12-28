@@ -3,6 +3,10 @@
 // SG:PRF-05 — outbox rows share a transaction with their message rows for atomic writes.
 // SG:PRF-06 — composer journal rows keep unsent text, reply target and attachments inside the encrypted database.
 // SG:ACC-02 — contacts added by username, QR or invite link stay in the encrypted local store.
+// SG:MSG-02 — reactions, replies and mention rows live in the encrypted message table.
+// SG:MSG-03 — edit and delete control messages travel as message rows.
+// SG:MSG-09 — outbox rows keep retry order, Wi-Fi-only flags and large-item flags.
+// SG:NET-06 — queue rows keep a sort order for reorder, cancel and send-now.
 import 'package:drift/drift.dart';
 
 /// Chats known on this device. Only opaque identifiers and local timestamps are stored.
@@ -17,6 +21,8 @@ class Chats extends Table {
 }
 
 /// Encrypted message records. Payload bytes stay ciphertext produced by the Rust core.
+/// SG:MSG-02 SG:MSG-03 — body, kind, reply target, actor and hidden flags describe
+/// text, edit, delete and reaction rows inside the SQLCipher database.
 class Messages extends Table {
   TextColumn get id => text()();
   TextColumn get chatId => text().references(Chats, #id, onDelete: KeyAction.cascade)();
@@ -24,11 +30,22 @@ class Messages extends Table {
   TextColumn get state => text()();
   IntColumn get createdAt => integer()();
 
+  // SG:MSG-02 — direction, body, replies and reaction actor.
+  TextColumn get direction => text().withDefault(const Constant('outgoing'))();
+  TextColumn get kind => text().withDefault(const Constant('text'))();
+  TextColumn get body => text().withDefault(const Constant(''))();
+  IntColumn get editedAt => integer().nullable()();
+  TextColumn get replyToId => text().nullable()();
+  TextColumn get targetId => text().nullable()();
+  TextColumn get actor => text().withDefault(const Constant('self'))();
+  BoolColumn get hidden => boolean().withDefault(const Constant(false))();
+
   @override
   Set<Column<Object>> get primaryKey => {id};
 }
 
 /// Durable outbox entries written atomically with their message row.
+/// SG:MSG-09 SG:NET-06 — sort order, Wi-Fi-only and large-item flags drive the queue view.
 class OutboxEntries extends Table {
   TextColumn get messageId => text().references(Messages, #id, onDelete: KeyAction.cascade)();
   TextColumn get chatId => text()();
@@ -36,9 +53,25 @@ class OutboxEntries extends Table {
   IntColumn get attempts => integer().withDefault(const Constant(0))();
   IntColumn get nextAttemptAt => integer()();
   IntColumn get createdAt => integer()();
+  IntColumn get sortOrder => integer().withDefault(const Constant(0))();
+  BoolColumn get wifiOnly => boolean().withDefault(const Constant(false))();
+  BoolColumn get isLarge => boolean().withDefault(const Constant(false))();
 
   @override
   Set<Column<Object>> get primaryKey => {messageId};
+}
+
+/// Ratchet session state per remote device inside SQLCipher.
+/// SG:MSG-18 — outgoing envelopes are sealed by the Rust core before upload.
+class MessageSessions extends Table {
+  TextColumn get peerUsername => text()();
+  TextColumn get peerDeviceId => text()();
+  BlobColumn get sessionBlob => blob()();
+  BlobColumn get pendingHandshake => blob().nullable()();
+  IntColumn get updatedAtMs => integer()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {peerUsername, peerDeviceId};
 }
 
 /// Security alert records shown in the alert sheet and later in the Security centre.

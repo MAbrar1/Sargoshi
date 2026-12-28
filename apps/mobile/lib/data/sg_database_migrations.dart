@@ -1,4 +1,4 @@
-// @summary Forward-only schema migrations (v1 to v6) and frozen SQL for every database version used by golden migration tests.
+// @summary Forward-only schema migrations (v1 to v10) and frozen SQL for every database version used by golden migration tests.
 // SG:ENG-27 — frozen golden databases and a migration test per schema version prove old installs upgrade without data loss.
 // SG:PRF-05 — migration SQL runs forward only; frozen v1 statements are never edited.
 // SG:PRF-06 — schema v3 adds the composer_journals table for unsent drafts.
@@ -9,9 +9,11 @@
 // SG:ACC-02 — schema v7 adds encrypted contacts.
 // SG:ACC-08 — schema v8 adds multi-account colour ring, per-account lock settings and active flag.
 // SG:ACC-11 — schema v8 adds contact nickname and private note columns; schema v9 adds the notes update timestamp for conflict-free sync.
+// SG:MSG-02 SG:MSG-03 — schema v10 adds message direction, kind, body, reply, target, actor, hidden and edit stamps.
+// SG:MSG-09 SG:NET-06 — schema v10 adds queue sort order, Wi-Fi-only, large-item flags and message session rows.
 
 /// Current schema version. Bump this and add a migration plus a new golden DB.
-const int sgDatabaseSchemaVersion = 9;
+const int sgDatabaseSchemaVersion = 10;
 
 /// Schema versions that have a frozen golden database under test/data/golden.
 const List<int> sgGoldenSchemaVersions = <int>[1, 2];
@@ -75,6 +77,22 @@ const List<String> sgMigrationV8ToV9Statements = <String>[
   'ALTER TABLE "contacts" ADD COLUMN "notes_updated_at_ms" INTEGER NOT NULL DEFAULT 0',
 ];
 
+/// Forward migration from schema version 9 to version 10.
+const List<String> sgMigrationV9ToV10Statements = <String>[
+  'ALTER TABLE "messages" ADD COLUMN "direction" TEXT NOT NULL DEFAULT \'outgoing\'',
+  'ALTER TABLE "messages" ADD COLUMN "kind" TEXT NOT NULL DEFAULT \'text\'',
+  'ALTER TABLE "messages" ADD COLUMN "body" TEXT NOT NULL DEFAULT \'\'',
+  'ALTER TABLE "messages" ADD COLUMN "edited_at" INTEGER NULL',
+  'ALTER TABLE "messages" ADD COLUMN "reply_to_id" TEXT NULL',
+  'ALTER TABLE "messages" ADD COLUMN "target_id" TEXT NULL',
+  'ALTER TABLE "messages" ADD COLUMN "actor" TEXT NOT NULL DEFAULT \'self\'',
+  'ALTER TABLE "messages" ADD COLUMN "hidden" INTEGER NOT NULL DEFAULT 0',
+  'ALTER TABLE "outbox_entries" ADD COLUMN "sort_order" INTEGER NOT NULL DEFAULT 0',
+  'ALTER TABLE "outbox_entries" ADD COLUMN "wifi_only" INTEGER NOT NULL DEFAULT 0',
+  'ALTER TABLE "outbox_entries" ADD COLUMN "is_large" INTEGER NOT NULL DEFAULT 0',
+  'CREATE TABLE "message_sessions" ("peer_username" TEXT NOT NULL, "peer_device_id" TEXT NOT NULL, "session_blob" BLOB NOT NULL, "pending_handshake" BLOB NULL, "updated_at_ms" INTEGER NOT NULL, PRIMARY KEY ("peer_username", "peer_device_id"))',
+];
+
 /// Fails loudly when a migration step is missing instead of opening a broken schema.
 void checkSupportedMigration(int from, int to) {
   if (from > to) {
@@ -89,7 +107,21 @@ void checkSupportedMigration(int from, int to) {
 /// tests compare the migrated schema with this map.
 const Map<String, Set<String>> sgExpectedSchemaColumns = <String, Set<String>>{
   'chats': <String>{'id', 'title', 'created_at', 'updated_at'},
-  'messages': <String>{'id', 'chat_id', 'payload', 'state', 'created_at'},
+  'messages': <String>{
+    'id',
+    'chat_id',
+    'payload',
+    'state',
+    'created_at',
+    'direction',
+    'kind',
+    'body',
+    'edited_at',
+    'reply_to_id',
+    'target_id',
+    'actor',
+    'hidden',
+  },
   'outbox_entries': <String>{
     'message_id',
     'chat_id',
@@ -97,6 +129,16 @@ const Map<String, Set<String>> sgExpectedSchemaColumns = <String, Set<String>>{
     'attempts',
     'next_attempt_at',
     'created_at',
+    'sort_order',
+    'wifi_only',
+    'is_large',
+  },
+  'message_sessions': <String>{
+    'peer_username',
+    'peer_device_id',
+    'session_blob',
+    'pending_handshake',
+    'updated_at_ms',
   },
   'security_alerts': <String>{
     'id',

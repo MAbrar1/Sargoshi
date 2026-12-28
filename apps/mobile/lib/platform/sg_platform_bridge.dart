@@ -32,6 +32,12 @@ class SgSettingKeys {
 
   /// STC-11 remote wipe on sign-out (`ask`, `always`, `never`). SG:STC-11
   static const String remoteWipeOnSignOut = 'remote_wipe_on_signout';
+
+  /// STE-04 undo send (`off`, `5s`). SG:STE-04
+  static const String undoSend = 'undo_send';
+
+  /// Comma-separated recent mention usernames, newest first. SG:MSG-02
+  static const String mentionRecency = 'mention_recency';
 }
 
 /// Android PowerManager thermal status values 0..6.

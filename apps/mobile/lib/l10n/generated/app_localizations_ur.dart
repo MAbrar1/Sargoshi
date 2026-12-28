@@ -2503,4 +2503,207 @@ class SgLocalizationsUr extends SgLocalizations {
 
   @override
   String get securityInactiveEntry => 'غیر فعال اکاؤنٹ';
+
+  @override
+  String get ste04Label => 'بھیجنے سے واپسی';
+
+  @override
+  String get stg07Label => 'بھیجنے کے انتظار کی فہرست';
+
+  @override
+  String get stg07Action => 'دیکھیں';
+
+  @override
+  String get reactionPickerTitle => 'ایک ردعمل منتخب کریں';
+
+  @override
+  String get reactionClose => 'بند کریں';
+
+  @override
+  String get reactionQuickFavourites => 'فوری ردعمل';
+
+  @override
+  String get reactionRecents => 'حالیہ';
+
+  @override
+  String get reactionSearchHint => 'مطلب سے تلاش کریں';
+
+  @override
+  String get reactionSearchEmpty => 'اس مطلب سے کوئی ردعمل نہیں ملا۔';
+
+  @override
+  String get reactionError => 'ردعمل لوڈ نہیں ہوئے۔ دوبارہ کوشش کریں۔';
+
+  @override
+  String get reactionRetry => 'دوبارہ کوشش';
+
+  @override
+  String get queueTitle => 'بھیجنے کے انتظار کی فہرست';
+
+  @override
+  String get queueError => 'فہرست لوڈ نہیں ہوئی۔ دوبارہ کوشش کریں۔';
+
+  @override
+  String get queueRetry => 'دوبارہ کوشش';
+
+  @override
+  String get queuePermissionDenied =>
+      'انتظار والے پیغامات بھیجنے کے لیے دوبارہ سائن ان کریں۔';
+
+  @override
+  String get queueOffline =>
+      'آپ آف لائن ہیں۔ پیغامات فہرست میں انتظار کرتے ہیں اور خود دوبارہ کوشش کرتے ہیں۔';
+
+  @override
+  String get queueEmptyTitle => 'کوئی پیغام منتظر نہیں';
+
+  @override
+  String get queueEmptyBody =>
+      'آف لائن بھیجے گئے پیغامات یہاں نظر آتے ہیں جب تک پہنچ نہ جائیں۔';
+
+  @override
+  String queueWaitingCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count پیغامات منتظر ہیں',
+      one: 'ایک پیغام منتظر ہے',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String queueStatusRetrying(int seconds) {
+    return '$seconds سیکنڈ میں دوبارہ کوشش';
+  }
+
+  @override
+  String get queueStatusWaiting => 'بھیجنے کا انتظار';
+
+  @override
+  String get queueStatusNotSent => 'نہیں بھیجا گیا';
+
+  @override
+  String get queueWaitingForWifi => 'وائی فائی کا انتظار';
+
+  @override
+  String get queueWifiOnlyHint => 'بڑی چیزیں وائی فائی کا انتظار کرتی ہیں۔';
+
+  @override
+  String get queueSendLaterWifi => 'وائی فائی پر بعد میں بھیجیں';
+
+  @override
+  String get queueMoveUp => 'اوپر لے جائیں';
+
+  @override
+  String get queueMoveDown => 'نیچے لے جائیں';
+
+  @override
+  String get queueSendNow => 'ابھی بھیجیں';
+
+  @override
+  String get queueCancel => 'منسوخ کریں';
+
+  @override
+  String get queueKindEdit => 'تبدیلی';
+
+  @override
+  String get queueKindDelete => 'حذف';
+
+  @override
+  String get queueKindReaction => 'ردعمل';
+
+  @override
+  String get chatPermissionDenied =>
+      'یہ ڈیوائس پیغام نہیں بھیج سکتی۔ دوبارہ سائن ان کریں۔';
+
+  @override
+  String get chatError => 'پیغامات لوڈ نہیں ہوئے۔ دوبارہ کوشش کریں۔';
+
+  @override
+  String get chatRetry => 'دوبارہ کوشش';
+
+  @override
+  String get chatSettingsAction => 'چیٹ کی ترتیبات';
+
+  @override
+  String get chatSettingsTitle => 'چیٹ کی ترتیبات';
+
+  @override
+  String get chatMenuClose => 'بند کریں';
+
+  @override
+  String get chatMenuTitle => 'پیغام کے اقدامات';
+
+  @override
+  String get chatMenuReply => 'جواب دیں';
+
+  @override
+  String get chatMenuEdit => 'تبدیلی کریں';
+
+  @override
+  String get chatMenuReact => 'ردعمل دیں';
+
+  @override
+  String get chatMenuDelete => 'سب کے لیے حذف کریں';
+
+  @override
+  String get chatMentionLabel => 'ذکر کی تجاویز';
+
+  @override
+  String get chatOffline => 'آپ آف لائن ہیں۔ پیغامات خود دوبارہ کوشش کریں گے۔';
+
+  @override
+  String get chatEmptyTitle => 'سلام کہیں';
+
+  @override
+  String get chatEmptyBody => 'اس چیٹ میں پہلا پیغام بھیجیں۔';
+
+  @override
+  String get chatInputHint => 'پیغام لکھیں';
+
+  @override
+  String get chatSendLabel => 'بھیجیں';
+
+  @override
+  String get chatUndoLabel => 'بھیجنے سے واپس';
+
+  @override
+  String get chatEditLabel => 'پیغام میں تبدیلی';
+
+  @override
+  String get chatReplyLabel => 'جواب';
+
+  @override
+  String get chatCancelLabel => 'منسوخ کریں';
+
+  @override
+  String get chatMessageEdited => 'تبدیل شدہ';
+
+  @override
+  String get chatMessageDeleted => 'یہ پیغام حذف ہو گیا';
+
+  @override
+  String get chatHideTombstone => 'چھپائیں';
+
+  @override
+  String get chatStatusUndo => 'واپسی ممکن ہے';
+
+  @override
+  String get chatStatusPending => 'بھیجنے کا انتظار';
+
+  @override
+  String get chatStatusSent => 'بھیج دیا';
+
+  @override
+  String get chatStatusDelivered => 'پہنچ گیا';
+
+  @override
+  String get chatStatusRead => 'پڑھ لیا';
+
+  @override
+  String get chatStatusFailed => 'نہیں بھیجا گیا';
+
+  @override
+  String get chatStatusCancelled => 'نہیں بھیجا گیا';
 }

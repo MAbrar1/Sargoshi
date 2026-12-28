@@ -107,6 +107,7 @@ class MainActivity : FlutterActivity() {
         "app_lock_next_attempt_ms", "reg_lock_enabled", "reg_lock_last_confirmed_ms",
         "recovery_kit_saved_at_ms", "recovery_quiz_passed_at_ms", "recovery_signin_allowed",
         "pending_invite", "wiped_notice", "remote_wipe_on_signout",
+        "undo_send", "mention_recency",
     )
     private val allowedLiteModes = setOf("auto", "on", "off")
     private val allowedTiers = setOf("", "t1", "t2", "t3")
@@ -677,6 +678,8 @@ class MainActivity : FlutterActivity() {
         "pending_invite" -> pendingInvitePattern.matches(value)
         "wiped_notice" -> value == "pending" || value == "none"
         "remote_wipe_on_signout" -> value == "ask" || value == "always" || value == "never"
+        "undo_send" -> value == "off" || value == "5s"
+        "mention_recency" -> value.isEmpty() || Regex("^[a-z0-9_,]{1,512}$").matches(value)
         else -> false
     }
 

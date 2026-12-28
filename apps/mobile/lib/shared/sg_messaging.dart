@@ -380,7 +380,14 @@ class SgComposer extends StatefulWidget {
     this.maxLines = 6,
     this.autofocus = false,
     this.onChanged,
+    this.undoProgress,
+    this.onUndo,
+    this.undoLabel,
   }) : assert(
+         (undoProgress == null) == (onUndo == null),
+         'Undo countdown needs a callback and progress',
+       ),
+       assert(
          maxLines >= 1 && maxLines <= 6,
          'The composer grows to six lines',
        ),
@@ -410,6 +417,12 @@ class SgComposer extends StatefulWidget {
   final int maxLines;
   final bool autofocus;
   final ValueChanged<String>? onChanged;
+
+  /// 0..1 remaining undo window shown as a circular countdown in the send
+  /// button itself; null shows the normal send button. SG:MSG-18
+  final double? undoProgress;
+  final VoidCallback? onUndo;
+  final String? undoLabel;
 
   @override
   State<SgComposer> createState() => _SgComposerState();
@@ -611,7 +624,8 @@ class _SgComposerState extends State<SgComposer> {
     final radius = BorderRadius.circular(SgTokens.radius['button']!);
     final textStyle = Theme.of(context).textTheme.bodyMedium
         ?.copyWith(color: theme.text);
-    final canSend = _controller.text.trim().isNotEmpty;
+    final undoing = widget.undoProgress != null;
+    final canSend = undoing || _controller.text.trim().isNotEmpty;
     final sendIcon = widget.variant == SgComposerVariant.edit
         ? 'pencil-simple'
         : 'paper-plane-tilt';
@@ -654,8 +668,12 @@ class _SgComposerState extends State<SgComposer> {
     );
     final sendButton = SgPressable(
       key: const ValueKey('sg-composer-send-target'),
-      onTap: canSend ? _handleSend : null,
-      semanticLabel: widget.sendLabel,
+      onTap: canSend
+          ? (undoing ? widget.onUndo : _handleSend)
+          : null,
+      semanticLabel: undoing
+          ? (widget.undoLabel ?? widget.sendLabel)
+          : widget.sendLabel,
       minWidth: SgTokens.target.min,
       minHeight: SgTokens.target.min,
       borderRadius: BorderRadius.circular(SgTokens.target.min),
@@ -700,11 +718,25 @@ class _SgComposerState extends State<SgComposer> {
                         ),
                       ),
                     ),
-                  SgIcon(
-                    sendIcon,
-                    size: SgTokens.space[5],
-                    color: theme.onVault,
-                  ),
+                  if (undoing)
+                    SizedBox.square(
+                      key: const ValueKey('sg-composer-undo-ring'),
+                      dimension: SgTokens.component.composerSendVisual,
+                      child: CircularProgressIndicator(
+                        value: widget.undoProgress,
+                        strokeWidth: SgTokens.component.focusRingWidth,
+                        color: theme.onVault,
+                        backgroundColor: theme.onVault.withValues(
+                          alpha: SgTokens.opacity.metaOnFill,
+                        ),
+                      ),
+                    )
+                  else
+                    SgIcon(
+                      sendIcon,
+                      size: SgTokens.space[5],
+                      color: theme.onVault,
+                    ),
                 ],
               ),
             ),
