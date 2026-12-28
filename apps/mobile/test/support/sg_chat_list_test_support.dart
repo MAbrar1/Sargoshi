@@ -185,7 +185,7 @@ class FakeChatListBackend implements SgChatListBackend {
     if (error != null) throw error;
     final pinned = chats.where((chat) => chat.isPinned).toList();
     if (pinned.any((chat) => chat.chatId == chatId)) return;
-    if (pinned.length >= sgPinLimit) throw StateError('Pin limit reached');
+    if (pinned.length >= sgPinLimit) throw const SgPinLimitException();
     var nextOrder = 0;
     for (final chat in pinned) {
       if (chat.pinOrder >= nextOrder) nextOrder = chat.pinOrder + 1;

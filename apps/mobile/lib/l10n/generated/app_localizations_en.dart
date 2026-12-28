@@ -2738,6 +2738,9 @@ class SgLocalizationsEn extends SgLocalizations {
   String get chatsUnreadOnly => 'Unread only';
 
   @override
+  String get chatsUnreadSemantic => 'Unread';
+
+  @override
   String get chatsUnreadEmptyTitle => 'No unread chats';
 
   @override
@@ -2778,6 +2781,12 @@ class SgLocalizationsEn extends SgLocalizations {
 
   @override
   String get densityLivePreview => 'Live preview';
+
+  @override
+  String get densityPreviewName => 'Sara Khan';
+
+  @override
+  String get densityPreviewMessage => 'Salam, how are you?';
 
   @override
   String get ste30Label => 'Chat list density';
@@ -2858,7 +2867,28 @@ class SgLocalizationsEn extends SgLocalizations {
   String get folderNameHint => 'Folder name';
 
   @override
+  String get folderNameRequired => 'Enter a folder name';
+
+  @override
   String get folderIconLabel => 'Icon';
+
+  @override
+  String get folderIconStar => 'Star';
+
+  @override
+  String get folderIconPin => 'Pin';
+
+  @override
+  String get folderIconPeople => 'People';
+
+  @override
+  String get folderIconMuted => 'Muted';
+
+  @override
+  String get folderIconChats => 'Chats';
+
+  @override
+  String get folderIconArchive => 'Archive';
 
   @override
   String get folderColorLabel => 'Colour';

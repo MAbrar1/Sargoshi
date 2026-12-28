@@ -83,6 +83,24 @@ String sgFolderRuleName(SgLocalizations l10n, SgFolderRule rule) {
   };
 }
 
+String sgFolderIconName(SgLocalizations l10n, String icon) {
+  return switch (icon) {
+    'star' => l10n.folderIconStar,
+    'push-pin' => l10n.folderIconPin,
+    'users-three' => l10n.folderIconPeople,
+    'bell-slash' => l10n.folderIconMuted,
+    'chat-circle-dots' => l10n.folderIconChats,
+    'archive' => l10n.folderIconArchive,
+    _ => icon,
+  };
+}
+
+String _chatInitial(String title) {
+  final trimmed = title.trim();
+  if (trimmed.isEmpty) return '?';
+  return String.fromCharCode(trimmed.runes.first).toUpperCase();
+}
+
 /// State panel shared by the chat list, folders and archived screens.
 class SgChatStatePanel extends StatelessWidget {
   const SgChatStatePanel({
@@ -161,6 +179,7 @@ class SgDensityPreview extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = SgTheme.of(context);
+    final l10n = SgLocalizations.of(context);
     final compact = density == SgChatDensity.compact;
     final cards = density == SgChatDensity.cards;
     final height = compact
@@ -177,7 +196,7 @@ class SgDensityPreview extends StatelessWidget {
             shape: BoxShape.circle,
           ),
           child: Text(
-            'S',
+            _chatInitial(l10n.densityPreviewName),
             style: Theme.of(
               context,
             ).textTheme.labelMedium?.copyWith(color: theme.accentInk),
@@ -190,7 +209,7 @@ class SgDensityPreview extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               SgBidiText(
-                'Sara Khan',
+                l10n.densityPreviewName,
                 style: Theme.of(
                   context,
                 ).textTheme.bodyMedium?.copyWith(color: theme.text),
@@ -199,7 +218,7 @@ class SgDensityPreview extends StatelessWidget {
               ),
               if (!compact)
                 SgBidiText(
-                  'Salam, how are you?',
+                  l10n.densityPreviewMessage,
                   style: Theme.of(
                     context,
                   ).textTheme.bodySmall?.copyWith(color: theme.text2),
@@ -346,7 +365,7 @@ class SgChatRow extends StatelessWidget {
               shape: BoxShape.circle,
             ),
             child: SgBidiText(
-              chat.displayTitle.substring(0, 1).toUpperCase(),
+              _chatInitial(chat.displayTitle),
               style: Theme.of(
                 context,
               ).textTheme.labelMedium?.copyWith(color: theme.accentInk),
@@ -380,7 +399,9 @@ class SgChatRow extends StatelessWidget {
                     ),
                     if (muted)
                       Padding(
-                        padding: EdgeInsets.only(left: SgTokens.space[1]),
+                        padding: EdgeInsetsDirectional.only(
+                          start: SgTokens.space[1],
+                        ),
                         child: SgIcon(
                           'bell-slash',
                           key: ValueKey('sg-chat-mute-${chat.chatId}'),
@@ -390,7 +411,9 @@ class SgChatRow extends StatelessWidget {
                       ),
                     if (chat.isUnread)
                       Padding(
-                        padding: EdgeInsets.only(left: SgTokens.space[1]),
+                        padding: EdgeInsetsDirectional.only(
+                          start: SgTokens.space[1],
+                        ),
                         child: Container(
                           key: ValueKey('sg-chat-unread-dot-${chat.chatId}'),
                           width: SgTokens.space[2],
@@ -467,7 +490,7 @@ class SgChatRow extends StatelessWidget {
       onTap: onTap,
       onLongPress: onLongPress,
       semanticLabel:
-          '${chat.displayTitle}${chat.isUnread ? ', ${l10n.chatsUnreadOnly}' : ''}',
+          '${chat.displayTitle}${chat.isUnread ? ', ${l10n.chatsUnreadSemantic}' : ''}',
       borderRadius: BorderRadius.circular(
         cards ? SgTokens.radius['card']! : SgTokens.radius['button']!,
       ),
@@ -598,8 +621,7 @@ Future<void> showSgChatActionsSheet(
                   .where((item) => item.chatId == chat.chatId)
                   .firstOrNull;
               final target = current ?? chat;
-              final nowMs = DateTime.now().millisecondsSinceEpoch;
-              final muted = target.isMutedAt(nowMs);
+              final nowMs = controller.clockMs();
               final sectionStyle = Theme.of(
                 context,
               ).textTheme.labelMedium?.copyWith(color: theme.text2);
@@ -634,17 +656,6 @@ Future<void> showSgChatActionsSheet(
                           unawaited(controller.togglePin(target));
                         },
                       ),
-                      SgTonalButton(
-                        key: const ValueKey('sg-chat-action-unread'),
-                        label: target.markedUnread
-                            ? l10n.chatMarkRead
-                            : l10n.chatMarkUnread,
-                        icon: 'chat-circle-dots',
-                        onPressed: () {
-                          Navigator.of(sheetContext).pop();
-                          unawaited(controller.toggleMarkUnread(target));
-                        },
-                      ),
                       if (target.isUnread)
                         SgTonalButton(
                           key: const ValueKey('sg-chat-action-read'),
@@ -653,6 +664,16 @@ Future<void> showSgChatActionsSheet(
                           onPressed: () {
                             Navigator.of(sheetContext).pop();
                             unawaited(controller.markRead(target));
+                          },
+                        )
+                      else
+                        SgTonalButton(
+                          key: const ValueKey('sg-chat-action-unread'),
+                          label: l10n.chatMarkUnread,
+                          icon: 'chat-circle-dots',
+                          onPressed: () {
+                            Navigator.of(sheetContext).pop();
+                            unawaited(controller.toggleMarkUnread(target));
                           },
                         ),
                     ],
@@ -677,9 +698,12 @@ Future<void> showSgChatActionsSheet(
                               : 'bell-slash',
                           variant: SgChipVariant.filter,
                           selected:
-                              choice == SgMuteChoice.off
-                              ? !muted
-                              : muted && choice != SgMuteChoice.off,
+                              sgMuteChoiceFor(
+                                target.muteUntilMs,
+                                target.muteUntilRead,
+                                nowMs: nowMs,
+                              ) ==
+                              choice,
                           onSelected: (_) {
                             Navigator.of(sheetContext).pop();
                             unawaited(controller.muteChat(target, choice));

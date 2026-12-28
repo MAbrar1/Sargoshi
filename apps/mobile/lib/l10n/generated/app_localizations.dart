@@ -5027,6 +5027,12 @@ abstract class SgLocalizations {
   /// **'Unread only'**
   String get chatsUnreadOnly;
 
+  /// No description provided for @chatsUnreadSemantic.
+  ///
+  /// In en, this message translates to:
+  /// **'Unread'**
+  String get chatsUnreadSemantic;
+
   /// No description provided for @chatsUnreadEmptyTitle.
   ///
   /// In en, this message translates to:
@@ -5110,6 +5116,18 @@ abstract class SgLocalizations {
   /// In en, this message translates to:
   /// **'Live preview'**
   String get densityLivePreview;
+
+  /// No description provided for @densityPreviewName.
+  ///
+  /// In en, this message translates to:
+  /// **'Sara Khan'**
+  String get densityPreviewName;
+
+  /// No description provided for @densityPreviewMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Salam, how are you?'**
+  String get densityPreviewMessage;
 
   /// No description provided for @ste30Label.
   ///
@@ -5267,11 +5285,53 @@ abstract class SgLocalizations {
   /// **'Folder name'**
   String get folderNameHint;
 
+  /// No description provided for @folderNameRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a folder name'**
+  String get folderNameRequired;
+
   /// No description provided for @folderIconLabel.
   ///
   /// In en, this message translates to:
   /// **'Icon'**
   String get folderIconLabel;
+
+  /// No description provided for @folderIconStar.
+  ///
+  /// In en, this message translates to:
+  /// **'Star'**
+  String get folderIconStar;
+
+  /// No description provided for @folderIconPin.
+  ///
+  /// In en, this message translates to:
+  /// **'Pin'**
+  String get folderIconPin;
+
+  /// No description provided for @folderIconPeople.
+  ///
+  /// In en, this message translates to:
+  /// **'People'**
+  String get folderIconPeople;
+
+  /// No description provided for @folderIconMuted.
+  ///
+  /// In en, this message translates to:
+  /// **'Muted'**
+  String get folderIconMuted;
+
+  /// No description provided for @folderIconChats.
+  ///
+  /// In en, this message translates to:
+  /// **'Chats'**
+  String get folderIconChats;
+
+  /// No description provided for @folderIconArchive.
+  ///
+  /// In en, this message translates to:
+  /// **'Archive'**
+  String get folderIconArchive;
 
   /// No description provided for @folderColorLabel.
   ///

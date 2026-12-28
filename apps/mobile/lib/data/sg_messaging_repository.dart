@@ -494,6 +494,11 @@ class SgMessagingRepository implements SgChatBackend {
     );
     final db = await _db();
     await db.transaction(() async {
+      // A redelivered envelope must not bump the unread count or preview again.
+      final existing = await (db.select(
+        db.messages,
+      )..where((t) => t.id.equals(message.id))).getSingleOrNull();
+      if (existing != null) return;
       await _ensureChat(db, chatId, message.createdAtMs);
       await db
           .into(db.messages)
@@ -545,14 +550,8 @@ class SgMessagingRepository implements SgChatBackend {
   @override
   Future<void> close() async {
     await sender.close();
-    final future = _dbFuture;
-    if (future != null) {
-      try {
-        final db = await future;
-        await db.close();
-      } on Object {
-        // Nothing to close when the database never opened.
-      }
-    }
+    // The runtime owns the shared database handle; only forget the cached
+    // future so a repaired database can be reopened on the next call.
+    _dbFuture = null;
   }
 }

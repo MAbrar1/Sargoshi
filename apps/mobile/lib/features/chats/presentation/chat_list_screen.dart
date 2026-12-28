@@ -171,6 +171,11 @@ class _ChatListBody extends StatelessWidget {
   Future<void> _openSettings(BuildContext context) =>
       showSgChatListSettingsSheet(context, controller);
 
+  Future<void> _openArchived(BuildContext context) async {
+    await Navigator.of(context).pushNamed('/chats/archived');
+    await controller.refresh();
+  }
+
   Widget _stateContent(
     BuildContext context,
     SgLocalizations l10n,
@@ -261,14 +266,14 @@ class _ChatListBody extends StatelessWidget {
       listenable: controller,
       builder: (context, _) {
         final status = controller.status;
-        final nowMs = DateTime.now().millisecondsSinceEpoch;
+        final nowMs = controller.clockMs();
         final ready = status == SgChatListStatus.ready;
         return _ChatListScaffold(
           l10n: l10n,
           unreadFilterOn: controller.unreadOnly,
           onUnreadFilter: () => unawaited(controller.toggleUnreadFilter()),
           onFolders: () => Navigator.of(context).pushNamed('/chats/folders'),
-          onArchived: () => Navigator.of(context).pushNamed('/chats/archived'),
+          onArchived: () => unawaited(_openArchived(context)),
           onSettings: () => unawaited(_openSettings(context)),
           child: Column(
             children: [

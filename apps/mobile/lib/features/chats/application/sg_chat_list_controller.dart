@@ -101,6 +101,19 @@ class SgChatListController extends ChangeNotifier {
     folderRule: folderRule,
   );
 
+  void _syncFolderFilter() {
+    final current = folderId;
+    if (current == null) return;
+    for (final folder in folders) {
+      if (folder.id == current) {
+        folderRule = folder.rule;
+        return;
+      }
+    }
+    folderId = null;
+    folderRule = null;
+  }
+
   String _newId(String prefix, int nowMs) {
     final suffix = _random.nextInt(1 << 20).toRadixString(36);
     return '$prefix-${nowMs.toRadixString(36)}-$suffix';
@@ -126,6 +139,7 @@ class SgChatListController extends ChangeNotifier {
             SgDensitySetting.defaultValue;
       }
       folders = await backend.listFolders(spaceId: spaceId);
+      _syncFolderFilter();
       folderUnread = await backend.folderUnreadCounts(spaceId: spaceId);
       await _loadFirstPage();
     } on Object catch (error) {
@@ -153,6 +167,7 @@ class SgChatListController extends ChangeNotifier {
   Future<void> refresh() async {
     try {
       folders = await backend.listFolders(spaceId: spaceId);
+      _syncFolderFilter();
       folderUnread = await backend.folderUnreadCounts(spaceId: spaceId);
       await _loadFirstPage();
       offlineBanner = false;
@@ -198,19 +213,27 @@ class SgChatListController extends ChangeNotifier {
     }
   }
 
-  Future<void> _run(Future<void> Function() action) async {
+  Future<void> _run(
+    Future<void> Function() action, {
+    void Function(Object error)? onError,
+  }) async {
     if (busy) return;
     busy = true;
     _notify();
     try {
       await action();
       folders = await backend.listFolders(spaceId: spaceId);
+      _syncFolderFilter();
       folderUnread = await backend.folderUnreadCounts(spaceId: spaceId);
       await _loadFirstPage();
       offlineBanner = false;
       permissionBanner = false;
     } on Object catch (error) {
-      _mapError(error);
+      if (onError != null) {
+        onError(error);
+      } else {
+        _mapError(error);
+      }
     } finally {
       busy = false;
       _notify();
@@ -260,6 +283,7 @@ class SgChatListController extends ChangeNotifier {
   /// Pins or unpins a chat; the pin limit is five. SG:ORG-01
   Future<void> togglePin(SgChatSummary chat) async {
     if (chat.isPinned) {
+      pinLimitReached = false;
       await _run(() => backend.unpinChat(chat.chatId));
       return;
     }
@@ -269,7 +293,16 @@ class SgChatListController extends ChangeNotifier {
       return;
     }
     pinLimitReached = false;
-    await _run(() => backend.pinChat(chat.chatId, nowMs: clockMs()));
+    await _run(
+      () => backend.pinChat(chat.chatId, nowMs: clockMs()),
+      onError: (error) {
+        if (error is SgPinLimitException) {
+          pinLimitReached = true;
+        } else {
+          _mapError(error);
+        }
+      },
+    );
   }
 
   /// Moves one pinned chat for drag-reorder. SG:ORG-01

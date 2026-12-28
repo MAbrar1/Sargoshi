@@ -1,4 +1,4 @@
-// @summary Forward-only schema migrations (v1 to v10) and frozen SQL for every database version used by golden migration tests.
+// @summary Forward-only schema migrations (v1 to v11) and frozen SQL for every database version used by golden migration tests.
 // SG:ENG-27 — frozen golden databases and a migration test per schema version prove old installs upgrade without data loss.
 // SG:PRF-05 — migration SQL runs forward only; frozen v1 statements are never edited.
 // SG:PRF-06 — schema v3 adds the composer_journals table for unsent drafts.

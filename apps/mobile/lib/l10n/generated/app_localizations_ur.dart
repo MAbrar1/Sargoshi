@@ -2738,6 +2738,9 @@ class SgLocalizationsUr extends SgLocalizations {
   String get chatsUnreadOnly => 'صرف نہ پڑھی ہوئی';
 
   @override
+  String get chatsUnreadSemantic => 'نہ پڑھی ہوئی';
+
+  @override
   String get chatsUnreadEmptyTitle => 'کوئی نہ پڑھی ہوئی چیٹ نہیں';
 
   @override
@@ -2779,6 +2782,12 @@ class SgLocalizationsUr extends SgLocalizations {
 
   @override
   String get densityLivePreview => 'زندہ نمونہ';
+
+  @override
+  String get densityPreviewName => 'سارہ خان';
+
+  @override
+  String get densityPreviewMessage => 'سلام، آپ کیسے ہیں؟';
 
   @override
   String get ste30Label => 'چیٹ فہرست کی کثافت';
@@ -2859,7 +2868,28 @@ class SgLocalizationsUr extends SgLocalizations {
   String get folderNameHint => 'فولڈر کا نام';
 
   @override
+  String get folderNameRequired => 'فولڈر کا نام لکھیں';
+
+  @override
   String get folderIconLabel => 'آئیکن';
+
+  @override
+  String get folderIconStar => 'ستارہ';
+
+  @override
+  String get folderIconPin => 'پن';
+
+  @override
+  String get folderIconPeople => 'لوگ';
+
+  @override
+  String get folderIconMuted => 'خاموش';
+
+  @override
+  String get folderIconChats => 'چیٹس';
+
+  @override
+  String get folderIconArchive => 'آرکائیو';
 
   @override
   String get folderColorLabel => 'رنگ';

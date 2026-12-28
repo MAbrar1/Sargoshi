@@ -92,8 +92,8 @@ Files: 411. Without @summary: 0.
 - `sg_account_security.dart` (811 lines) Account security ACC-13, ACC-20, ACC-07 and settings STC-05: recovery-key phrase checks, stable phrase vault, backup archive sealing, passkey records, server-verified passkey gateway client and real gateway recovery sign-in.
 - `sg_accounts_store.dart` (68 lines) Multi-account store ACC-08: lists local accounts, switches the active account in SQLCipher and wipes all local account data for ACC-16.
 - `sg_app_lock.dart` (582 lines) App lock PRV-14 and settings STC-01/STC-02: lock modes, lock-after presets, Argon2id PIN verifier, attempt delays and a persisted controller.
-- `sg_chat_list_models.dart` (570 lines) Chat list domain models for P07A-S02: density, pin, mute, archive, folder, Space, unread and swipe models with settings metadata and paging cursors.
-- `sg_chat_list_repository.dart` (420 lines) Chat list repository over the encrypted database: cursor-paged chats, pin, mute, archive, unread, folders, Spaces, unread counts and density.
+- `sg_chat_list_models.dart` (600 lines) Chat list domain models for P07A-S02: density, pin, mute, archive, folder, Space, unread and swipe models with settings metadata and paging cursors.
+- `sg_chat_list_repository.dart` (409 lines) Chat list repository over the encrypted database: cursor-paged chats, pin, mute, archive, unread, folders, Spaces, unread counts and density.
 - `sg_composer_journal.dart` (170 lines) Composer journal: persists unsent text, reply target and attachment ids to the encrypted database within 300 ms of every edit and restores them after a crash or kill.
 - `sg_contact_notes_sync.dart` (153 lines) Encrypted contact-notes sync ACC-11: seals nickname and note JSON with the Recovery Kit backup key, then stores the ciphertext as an opaque backup blob.
 - `sg_contacts.dart` (662 lines) Contacts, rotating contact links and invite helpers for P06-S05: parse username, QR, invite and contact-link inputs, fetch safe previews, store contacts encrypted and manage weekly, monthly or manual link rotation.
@@ -103,7 +103,7 @@ Files: 411. Without @summary: 0.
 - `sg_database_key.dart` (72 lines) Pure-Dart database key bytes: fixed 256-bit length, transient SQLCipher hex output and zeroize on release.
 - `sg_database_key_file.dart` (66 lines) Desktop file fallback for the database key store: owner-only key file in the app support directory, used where no Android Keystore exists.
 - `sg_database_key_rotation.dart` (281 lines) SQLCipher key rotation and recovery-key handoff: rekeys the open database and snapshots together, and exports/imports the database key under a recovery phrase.
-- `sg_database_migrations.dart` (283 lines) Forward-only schema migrations (v1 to v10) and frozen SQL for every database version used by golden migration tests.
+- `sg_database_migrations.dart` (283 lines) Forward-only schema migrations (v1 to v11) and frozen SQL for every database version used by golden migration tests.
 - `sg_database_providers.dart` (27 lines) Riverpod providers for the database runtime, repair state and pending ALR-25 alert used by app startup, /repair and future settings screens.
 - `sg_database_runtime.dart` (458 lines) Runtime owner for the encrypted local database: key custody, startup integrity check, repair progress, ALR-25 sheet state and backup checks.
 - `sg_database_tables.dart` (285 lines) Drift tables for the encrypted local store: chats, messages, outbox, security alerts, database check state, account, profile, status and stable recovery phrase.
@@ -115,7 +115,7 @@ Files: 411. Without @summary: 0.
 - `sg_instant_start.dart` (284 lines) Instant start engine PRF-03: cached shell snapshot, deferred post-first-frame hydration of platform facts, settings, database bootstrap and non-critical services, first-frame trace and release warm-up.
 - `sg_lifecycle_alerts.dart` (134 lines) Alert definitions and actions for account lifecycle alerts ALR-01, ALR-03, ALR-04, ALR-07 and ALR-12, plus the locked-device lost-phone actions for journeys JNY-05 and JNY-11.
 - `sg_messaging_models.dart` (655 lines) Messaging domain models, timeline builder, emoji meaning search, queue models, settings metadata and wire envelope for P07A-S01.
-- `sg_messaging_repository.dart` (559 lines) Messaging repository over the encrypted database and outbox: optimistic send, undo, edit, delete, reactions, replies, sealed delivery, incoming apply and queue operations.
+- `sg_messaging_repository.dart` (558 lines) Messaging repository over the encrypted database and outbox: optimistic send, undo, edit, delete, reactions, replies, sealed delivery, incoming apply and queue operations.
 - `sg_outbox_delivery.dart` (182 lines) Outbox delivery worker: strict per-chat FIFO send, idempotent retry with jittered backoff, permanent-failure handling and 30-day undelivered expiry.
 - `sg_profile_models.dart` (493 lines) Profile, status and share-card models: visibility rules, field validation, username look-alike warnings, status presets and expiry, and share URLs.
 - `sg_progressive_hydration.dart` (33 lines) Progressive chat-list hydration PRF-03: reads chats in small pages from the encrypted database after the cached shell paints and emits each page as soon as it is ready.
@@ -137,15 +137,15 @@ Files: 411. Without @summary: 0.
 - `sg_gallery_main.dart` (10 lines) Debug-only entry point for the Sargoshi component gallery; run with flutter run -t lib/debug/gallery/sg_gallery_main.dart. Never imported by the release app.
 
 ### `apps/mobile/lib/features/chats/application/`
-- `sg_chat_controller.dart` (716 lines) Chat and waiting-queue controllers for P07A-S01: optimistic send, undo countdown, edit, delete, reactions, replies, mentions, sealed delivery and queue actions.
-- `sg_chat_list_controller.dart` (431 lines) Chat list, folders and archived controllers for P07A-S02: cursor paging, density, pin, mute, archive, unread filter, folders, swipe preview and remap.
+- `sg_chat_controller.dart` (715 lines) Chat and waiting-queue controllers for P07A-S01: optimistic send, undo countdown, edit, delete, reactions, replies, mentions, sealed delivery and queue actions.
+- `sg_chat_list_controller.dart` (464 lines) Chat list, folders and archived controllers for P07A-S02: cursor paging, density, pin, mute, archive, unread filter, folders, swipe preview and remap.
 - `sg_messaging_providers.dart` (147 lines) Riverpod providers for messaging: real sealed outbox repository, chat controllers and waiting-queue controller.
 
 ### `apps/mobile/lib/features/chats/presentation/`
-- `archived_screen.dart` (187 lines) Archived chats screen SCR-036 at /chats/archived: archived chat list with unarchive actions and loading, empty, error, offline and permission states.
-- `chat_list_screen.dart` (636 lines) Chat list screen at /chats: cursor-paged virtualised list, density modes with live preview, Space and folder switcher, unread filter, pin, mute, archive, unread mark and swipe actions.
-- `chat_list_widgets.dart` (798 lines) Shared chat list widgets for P07A-S02: label colours, density preview, chat row with swipe and actions menu, mute presets, folder chips and state panels.
-- `chat_screen.dart` (855 lines) Chat conversation screen: optimistic bubbles, send/edit/delete/reply/reactions, undo countdown in the send button, mention autocomplete, queue link and chat settings.
+- `archived_screen.dart` (204 lines) Archived chats screen SCR-036 at /chats/archived: archived chat list with unarchive actions and loading, empty, error, offline and permission states.
+- `chat_list_screen.dart` (641 lines) Chat list screen at /chats: cursor-paged virtualised list, density modes with live preview, Space and folder switcher, unread filter, pin, mute, archive, unread mark and swipe actions.
+- `chat_list_widgets.dart` (822 lines) Shared chat list widgets for P07A-S02: label colours, density preview, chat row with swipe and actions menu, mute presets, folder chips and state panels.
+- `chat_screen.dart` (852 lines) Chat conversation screen: optimistic bubbles, send/edit/delete/reply/reactions, undo countdown in the send button, mention autocomplete, queue link and chat settings.
 - `folders_screen.dart` (595 lines) Folders manager screen SCR-035 at /chats/folders: list folders with icon, colour, rule and unread counts; create, edit, reorder and delete with loading, empty, error, offline and permission states.
 - `queue_screen.dart` (465 lines) Waiting-to-send queue screen SCR-034 at /chats/queue: waiting count, reorder, cancel, manual retry, Wi-Fi-only and send-now with loading, empty, error, offline and permission states.
 - `reaction_picker_sheet.dart` (335 lines) Reaction picker sheet SCR-027: quick bar of six favourites, full emoji picker with meaning search in English, Urdu and Roman Urdu, recents and all states.
@@ -222,8 +222,8 @@ Files: 411. Without @summary: 0.
 - `verify_code_screen.dart` (264 lines) Verify code screen SCR-003 at /signup/verify: 6-digit code entry, SMS Retriever autofill without SMS permission, 30 second resend back-off timer and all states.
 
 ### `apps/mobile/lib/l10n/`
-- `app_en.arb` (1305 lines) English ARB strings for Sargoshi, with placeholders and plural metadata.
-- `app_ur.arb` (966 lines) Urdu ARB strings for Sargoshi, machine-drafted and tagged for native review (D-10).
+- `app_en.arb` (1315 lines) English ARB strings for Sargoshi, with placeholders and plural metadata.
+- `app_ur.arb` (976 lines) Urdu ARB strings for Sargoshi, machine-drafted and tagged for native review (D-10).
 
 ### `apps/mobile/lib/platform/`
 - `sg_app_lock_platform.dart` (54 lines) App lock biometric platform boundary: availability check and BiometricPrompt authentication over the Android platform channel.
@@ -271,7 +271,7 @@ Files: 411. Without @summary: 0.
 - `p07as01_golden_test.dart` (174 lines) Golden tests for P07A-S01 new screens: reaction picker sheet, waiting-to-send queue and chat surface in dusk and amoled themes.
 - `p07as01_widget_test.dart` (838 lines) Widget tests for P07A-S01: optimistic send, edit, delete, replies, reactions picker, mentions, undo countdown, queue screen, settings and all states.
 - `p07as02_golden_test.dart` (187 lines) Golden tests for P07A-S02 new screens: chat list, folders manager and archived chats in dusk and amoled themes.
-- `p07as02_widget_test.dart` (797 lines) Widget tests for P07A-S02: paged chat list, density with live preview, pin limit and reorder, mute presets, archive swipe preview, remap and menu, unread filter, folders manager, archived chats, states, RTL and tap response.
+- `p07as02_widget_test.dart` (819 lines) Widget tests for P07A-S02: paged chat list, density with live preview, pin limit and reorder, mute presets, archive swipe preview, remap and menu, unread filter, folders manager, archived chats, states, RTL and tap response.
 - `profile_golden_test.dart` (178 lines) Golden tests for the profile, username, status picker and card screens in the Dusk and AMOLED themes, plus the share card in Light, Dark and Print styles.
 - `profile_screen_test.dart` (379 lines) Widget tests for the profile screen SCR-015: photo pick and remove, name and bio save, field visibility preview, name pronunciation audio, validation, states, navigation, RTL Urdu at 200 percent text, semantics and tap response under 100 ms.
 - `sargoshi_app_test.dart` (64 lines) Widget tests for the Sargoshi shell and generated token wiring.
@@ -314,7 +314,7 @@ Files: 411. Without @summary: 0.
 - `account_security_test.dart` (634 lines) Data tests for account security: metadata, FFI recovery key rules, bridge store and real loopback gateway recovery endpoints.
 - `app_lock_test.dart` (614 lines) Tests for app lock and registration lock: settings metadata, Argon2id PIN verifier, attempt delays, process-death persistence, lifecycle lock and the gateway client.
 - `chat_list_perf_test.dart` (325 lines) Performance test for PRF-04: a 100,000-message encrypted chat pages by cursor and a virtualised 100,000-message chat scrolls within the frame budget; numbers are printed for PERFORMANCE.md.
-- `chat_list_test.dart` (599 lines) Real-database tests for P07A-S02: schema v11, cursor paging, pin limit and reorder, mute presets with until-I-read, archive with mention and STE-12 unarchive, folders, unread counts, Space density, swipe prefs and settings metadata.
+- `chat_list_test.dart` (623 lines) Real-database tests for P07A-S02: schema v11, cursor paging, pin limit and reorder, mute presets with until-I-read, archive with mention and STE-12 unarchive, folders, unread counts, Space density, swipe prefs and settings metadata.
 - `composer_journal_test.dart` (172 lines) Tests for PRF-06 composer journal: edits commit within 300 ms to the encrypted database and restore text, reply target and attachments after a kill.
 - `contacts_test.dart` (236 lines) Data tests for P06-S05 contacts: input parsing, gateway profile preview and contact link requests over HTTP, and service contact add.
 - `database_bench_test.dart` (67 lines) Benchmark test for the encrypted database: open and integrity check latency plus atomic outbox write p95 against PERFORMANCE.md budgets.

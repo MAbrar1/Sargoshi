@@ -175,7 +175,7 @@ void main() {
     await _insertChat(device.db, 'f', updatedAt: now + 6);
     await expectLater(
       repo.pinChat('f', nowMs: now),
-      throwsA(isA<StateError>()),
+      throwsA(isA<SgPinLimitException>()),
     );
     final page = await repo.loadChats(const SgChatListFilter(), limit: 10);
     expect(page.pinned.map((c) => c.chatId).toList(), <String>[
@@ -473,6 +473,12 @@ void main() {
     expect(bob.unreadCount, 2);
     expect(bob.lastPreview, 'Kaisa hai?');
 
+    // A redelivered envelope does not count twice or change the preview.
+    await incoming('msg-in-0002', 'Kaisa hai?', 2);
+    bob = (await list.loadChats(const SgChatListFilter(), limit: 10)).items.single;
+    expect(bob.unreadCount, 2);
+    expect(bob.lastPreview, 'Kaisa hai?');
+
     // Default STE-12 Stay archived: a normal message stays archived.
     await list.archiveChat('bob', true, nowMs: now);
     await incoming('msg-in-0003', 'Hello there', 3);
@@ -586,6 +592,24 @@ void main() {
       SgArchiveBehavior.unarchiveOnMessage,
     );
     expect(bridge.writes[SgSettingKeys.archivedChats], 'unarchive_on_message');
+
+    // The stored mute deadline maps back to exactly one preset.
+    const base = 1700000000000;
+    expect(sgMuteChoiceFor(0, false, nowMs: base), SgMuteChoice.off);
+    expect(sgMuteChoiceFor(0, true, nowMs: base), SgMuteChoice.untilRead);
+    expect(sgMuteChoiceFor(-1, false, nowMs: base), SgMuteChoice.always);
+    expect(
+      sgMuteChoiceFor(base + 3600000, false, nowMs: base),
+      SgMuteChoice.oneHour,
+    );
+    expect(
+      sgMuteChoiceFor(base + 8 * 3600000, false, nowMs: base),
+      SgMuteChoice.eightHours,
+    );
+    expect(
+      sgMuteChoiceFor(base + 7 * 86400000, false, nowMs: base),
+      SgMuteChoice.oneWeek,
+    );
 
     // Mention detection keeps whole-word boundaries.
     expect(sgBodyMentions('Hi @alice!', 'alice'), isTrue);

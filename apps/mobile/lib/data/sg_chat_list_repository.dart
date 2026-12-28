@@ -245,27 +245,21 @@ class SgChatListRepository implements SgChatListBackend {
     final db = await _db();
     final folders = await listFolders(spaceId: spaceId);
     if (folders.isEmpty) return const <String, int>{};
-    final chats = await (db.select(
-      db.chats,
-    )..where((t) => t.archived.equals(false) & t.spaceId.equals(spaceId)))
-        .get();
-    final summaries = chats.map(_fromRow).toList(growable: false);
     final nowMs = clockMs();
     final counts = <String, int>{};
     for (final folder in folders) {
-      var count = 0;
-      for (final chat in summaries) {
-        if (!chat.isUnread) continue;
-        if (sgFolderMatches(
-          folder.rule,
-          chat,
-          nowMs: nowMs,
-          folderId: folder.id,
-        )) {
-          count++;
-        }
-      }
-      counts[folder.id] = count;
+      final counter = db.chats.id.count();
+      final filter = SgChatListFilter(
+        unreadOnly: true,
+        spaceId: spaceId,
+        folderId: folder.id,
+        folderRule: folder.rule,
+      );
+      final row = await (db.selectOnly(db.chats)
+            ..addColumns([counter])
+            ..where(_filterClause(db.chats, filter, nowMs: nowMs)))
+          .getSingle();
+      counts[folder.id] = row.read(counter) ?? 0;
     }
     return counts;
   }
@@ -279,7 +273,7 @@ class SgChatListRepository implements SgChatListBackend {
       )..where((t) => t.pinnedAt.isNotNull())).get();
       if (pinned.any((row) => row.id == chatId)) return;
       if (pinned.length >= sgPinLimit) {
-        throw StateError('Pin limit reached');
+        throw const SgPinLimitException();
       }
       var nextOrder = 0;
       for (final row in pinned) {
@@ -337,7 +331,7 @@ class SgChatListRepository implements SgChatListBackend {
   }) async {
     final db = await _db();
     await (db.update(db.chats)..where((t) => t.id.equals(chatId))).write(
-      ChatsCompanion(archived: Value(archived), updatedAt: Value(nowMs)),
+      ChatsCompanion(archived: Value(archived)),
     );
   }
 
@@ -407,13 +401,8 @@ class SgChatListRepository implements SgChatListBackend {
 
   @override
   Future<void> close() async {
-    final future = _dbFuture;
-    if (future == null) return;
-    try {
-      final db = await future;
-      await db.close();
-    } on Object {
-      // Nothing to close when the database never opened.
-    }
+    // The runtime owns the shared database handle; only forget the cached
+    // future so a repaired database can be reopened on the next call.
+    _dbFuture = null;
   }
 }

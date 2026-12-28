@@ -14,6 +14,14 @@ import '../platform/sg_platform_bridge.dart';
 /// Maximum number of pinned chats. SG:ORG-01
 const int sgPinLimit = 5;
 
+/// Thrown when a sixth chat is pinned. SG:ORG-01
+class SgPinLimitException implements Exception {
+  const SgPinLimitException();
+
+  @override
+  String toString() => 'SgPinLimitException';
+}
+
 /// Default number of chats read per page. SG:PRF-04
 const int sgChatPageSize = 30;
 
@@ -133,7 +141,7 @@ class SgChatMuteState {
   final bool muteUntilRead;
 
   bool isMutedAt(int nowMs) =>
-      muteUntilRead || muteUntilMs < 0 || (muteUntilMs > 0 && muteUntilMs > nowMs);
+      sgMuteActive(muteUntilMs, muteUntilRead, nowMs);
 }
 
 SgChatMuteState sgMuteStateFor(SgMuteChoice choice, {required int nowMs}) {
@@ -144,10 +152,32 @@ SgChatMuteState sgMuteStateFor(SgMuteChoice choice, {required int nowMs}) {
   if (choice == SgMuteChoice.always) {
     return const SgChatMuteState(muteUntilMs: -1, muteUntilRead: false);
   }
-  return SgChatMuteState(
+      return SgChatMuteState(
     muteUntilMs: nowMs + (choice.durationMs ?? 0),
     muteUntilRead: false,
   );
+}
+
+/// True when a mute is active at [nowMs]. SG:ORG-01
+bool sgMuteActive(int muteUntilMs, bool muteUntilRead, int nowMs) =>
+    muteUntilRead ||
+    muteUntilMs < 0 ||
+    (muteUntilMs > 0 && muteUntilMs > nowMs);
+
+/// Nearest mute preset for a stored mute deadline and until-I-read flag.
+/// SG:ORG-01 STF-03
+SgMuteChoice sgMuteChoiceFor(
+  int muteUntilMs,
+  bool muteUntilRead, {
+  required int nowMs,
+}) {
+  if (muteUntilRead) return SgMuteChoice.untilRead;
+  if (muteUntilMs < 0) return SgMuteChoice.always;
+  if (muteUntilMs <= nowMs) return SgMuteChoice.off;
+  final remaining = muteUntilMs - nowMs;
+  if (remaining <= 3600000) return SgMuteChoice.oneHour;
+  if (remaining <= 8 * 3600000) return SgMuteChoice.eightHours;
+  return SgMuteChoice.oneWeek;
 }
 
 /// Archive behaviour options from STE-12. SG:ORG-01
@@ -340,7 +370,7 @@ class SgChatSummary {
   bool get isPinned => pinnedAtMs != null;
   bool get isUnread => unreadCount > 0 || markedUnread;
   bool isMutedAt(int nowMs) =>
-      muteUntilRead || muteUntilMs < 0 || (muteUntilMs > 0 && muteUntilMs > nowMs);
+      sgMuteActive(muteUntilMs, muteUntilRead, nowMs);
   String get displayTitle => (title == null || title!.isEmpty) ? chatId : title!;
 
   SgChatSummary copyWith({

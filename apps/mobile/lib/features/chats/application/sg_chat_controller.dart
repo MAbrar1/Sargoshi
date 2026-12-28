@@ -512,24 +512,23 @@ class SgChatController extends ChangeNotifier {
   }
 
   Future<void> _refresh() async {
-    // Keep older pages the user already scrolled to; refresh only edits and
-    // states for rows that are already loaded.
-    final fresh = await backend.loadMessages(chatId);
+    // Reload only the loaded window plus one page, so a 100,000-message chat
+    // never loads the whole history on send or retry.
+    final page = await backend.loadMessagePage(
+      chatId,
+      limit: _rows.length + sgMessagePageSize,
+    );
+    final fresh = page.rows;
     final byId = <String, SgStoredMessage>{for (final row in fresh) row.id: row};
-    final merged = <SgStoredMessage>[];
-    for (final row in _rows) {
-      final updated = byId.remove(row.id);
-      if (updated != null) {
-        merged.add(updated);
-      } else if (row.state == SgMessageState.undo ||
-          row.state == SgMessageState.pending) {
-        merged.add(row);
-      }
-    }
+    final known = _rows.map((row) => row.id).toSet();
+    final merged = <SgStoredMessage>[
+      for (final row in _rows) byId.remove(row.id) ?? row,
+    ];
     for (final row in fresh) {
-      if (byId.containsKey(row.id)) merged.add(row);
+      if (!known.contains(row.id)) merged.add(row);
     }
     _rows = merged;
+    if (page.hasMore) _hasOlder = true;
     _queue = await backend.loadQueue();
     if (_status != SgChatStatus.loading) {
       _status = sgBuildTimeline(_rows).isEmpty

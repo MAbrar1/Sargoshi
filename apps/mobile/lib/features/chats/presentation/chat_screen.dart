@@ -597,12 +597,9 @@ class _ChatBodyState extends State<_ChatBody> {
                           padding: EdgeInsets.all(SgTokens.space[2]),
                           itemCount:
                               entries.length +
-                              (_controller.hasOlder || _controller.loadingOlder
-                                  ? 1
-                                  : 0),
+                              (_controller.loadingOlder ? 1 : 0),
                           itemBuilder: (context, index) {
-                            final older = _controller.hasOlder ||
-                                _controller.loadingOlder;
+                            final older = _controller.loadingOlder;
                             if (older && index == 0) {
                               return Padding(
                                 key: const ValueKey('sg-chat-older'),

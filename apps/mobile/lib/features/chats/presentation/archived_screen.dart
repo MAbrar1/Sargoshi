@@ -9,7 +9,6 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/theme/generated/sargoshi_tokens.g.dart';
 import '../../../core/theme/sg_theme.dart';
-import '../../../data/sg_chat_list_models.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../../shared/sg_bidi_text.dart';
 import '../../../shared/sg_indicators.dart';
@@ -145,38 +144,56 @@ class _ArchivedBody extends StatelessWidget {
             icon: 'archive',
           );
         } else {
-          final nowMs = DateTime.now().millisecondsSinceEpoch;
-          child = ListView.builder(
-            key: const ValueKey('sg-archived-list'),
-            padding: EdgeInsets.all(SgTokens.space[2]),
-            itemCount: controller.items.length + (controller.loadingMore ? 1 : 0),
-            itemBuilder: (context, index) {
-              if (index >= controller.items.length) {
-                return Padding(
-                  padding: EdgeInsets.all(SgTokens.space[2]),
-                  child: const SgSkeleton(variant: SgSkeletonVariant.listRow),
-                );
+          final nowMs = controller.clockMs();
+          child = NotificationListener<ScrollNotification>(
+            onNotification: (notification) {
+              if (notification.metrics.pixels >=
+                  notification.metrics.maxScrollExtent - 200) {
+                unawaited(controller.loadMore());
               }
-              final chat = controller.items[index];
-              return SgChatRow(
-                chat: chat,
-                density: SgChatDensity.comfortable,
-                nowMs: nowMs,
-                rightSwipe: controller.swipeMapping.startToEnd,
-                leftSwipe: controller.swipeMapping.endToStart,
-                actionLabel: l10n.chatUnarchive,
-                actionKey: ValueKey('sg-archived-unarchive-${chat.chatId}'),
-                onAction: () =>
-                    unawaited(controller.setArchived(chat, false)),
-                onTap: () => Navigator.of(
-                  context,
-                ).pushNamed('/chats/${Uri.encodeComponent(chat.chatId)}'),
-                onLongPress: () => unawaited(
-                  showSgChatActionsSheet(context, controller, chat),
-                ),
-                onSwipe: (action) => controller.applySwipe(chat, action),
-              );
+              return false;
             },
+            child: ListView.builder(
+              key: const ValueKey('sg-archived-list'),
+              padding: EdgeInsets.all(SgTokens.space[2]),
+              itemCount:
+                  controller.items.length + (controller.loadingMore ? 1 : 0),
+              itemBuilder: (context, index) {
+                if (index >= controller.items.length) {
+                  return Padding(
+                    padding: EdgeInsets.all(SgTokens.space[2]),
+                    child: const SgSkeleton(
+                      variant: SgSkeletonVariant.listRow,
+                    ),
+                  );
+                }
+                final chat = controller.items[index];
+                return SgChatRow(
+                  chat: chat,
+                  density: controller.density,
+                  nowMs: nowMs,
+                  rightSwipe: controller.swipeMapping.startToEnd,
+                  leftSwipe: controller.swipeMapping.endToStart,
+                  actionLabel: l10n.chatUnarchive,
+                  actionKey: ValueKey('sg-archived-unarchive-${chat.chatId}'),
+                  onAction: () =>
+                      unawaited(controller.setArchived(chat, false)),
+                  onTap: () => Navigator.of(
+                    context,
+                  ).pushNamed('/chats/${Uri.encodeComponent(chat.chatId)}'),
+                  onLongPress: () => unawaited(
+                    showSgChatActionsSheet(context, controller, chat),
+                  ),
+                  onSwipe: (action) async {
+                    if (!controller.swipePreviewed) {
+                      await showSgSwipePreviewSheet(context, controller);
+                      return;
+                    }
+                    await controller.applySwipe(chat, action);
+                  },
+                );
+              },
+            ),
           );
         }
         return _ArchivedScaffold(l10n: l10n, child: child);
