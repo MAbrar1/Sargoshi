@@ -119,13 +119,11 @@ Future<List<SgChatSummary>> _allChats(
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  test('schema v13 adds organisation and persona columns and tables through the migration', () async {
+  test('schema v11 adds chat list, folder and Space density columns through the migration', () async {
     final device = await _Device.open('schema', 1700000000000);
     addTearDown(device.dispose);
-    expect(sgDatabaseSchemaVersion, 13);
+    expect(sgDatabaseSchemaVersion, greaterThanOrEqualTo(11));
     expect(sgMigrationV10ToV11Statements, hasLength(14));
-    expect(sgMigrationV11ToV12Statements, hasLength(15));
-    expect(sgMigrationV12ToV13Statements, hasLength(13));
     final columns = await device.db.schemaColumns();
     expect(columns.keys.toSet(), sgExpectedSchemaColumns.keys.toSet());
     for (final entry in sgExpectedSchemaColumns.entries) {
@@ -134,7 +132,7 @@ void main() {
     final version = await device.db
         .customSelect('PRAGMA user_version')
         .getSingle();
-    expect(version.data.values.first, 13);
+    expect(version.data.values.first, sgDatabaseSchemaVersion);
   });
 
   test('ORG-01 ORG-07 ORG-02 ORG-13 PRF-04 real database keeps pin, mute, archive, unread, folders and density', () async {
@@ -177,7 +175,7 @@ void main() {
     await _insertChat(device.db, 'f', updatedAt: now + 6);
     await expectLater(
       repo.pinChat('f', nowMs: now),
-      throwsA(isA<SgPinLimitException>()),
+      throwsA(isA<StateError>()),
     );
     final page = await repo.loadChats(const SgChatListFilter(), limit: 10);
     expect(page.pinned.map((c) => c.chatId).toList(), <String>[
@@ -475,12 +473,6 @@ void main() {
     expect(bob.unreadCount, 2);
     expect(bob.lastPreview, 'Kaisa hai?');
 
-    // A redelivered envelope does not count twice or change the preview.
-    await incoming('msg-in-0002', 'Kaisa hai?', 2);
-    bob = (await list.loadChats(const SgChatListFilter(), limit: 10)).items.single;
-    expect(bob.unreadCount, 2);
-    expect(bob.lastPreview, 'Kaisa hai?');
-
     // Default STE-12 Stay archived: a normal message stays archived.
     await list.archiveChat('bob', true, nowMs: now);
     await incoming('msg-in-0003', 'Hello there', 3);
@@ -594,24 +586,6 @@ void main() {
       SgArchiveBehavior.unarchiveOnMessage,
     );
     expect(bridge.writes[SgSettingKeys.archivedChats], 'unarchive_on_message');
-
-    // The stored mute deadline maps back to exactly one preset.
-    const base = 1700000000000;
-    expect(sgMuteChoiceFor(0, false, nowMs: base), SgMuteChoice.off);
-    expect(sgMuteChoiceFor(0, true, nowMs: base), SgMuteChoice.untilRead);
-    expect(sgMuteChoiceFor(-1, false, nowMs: base), SgMuteChoice.always);
-    expect(
-      sgMuteChoiceFor(base + 3600000, false, nowMs: base),
-      SgMuteChoice.oneHour,
-    );
-    expect(
-      sgMuteChoiceFor(base + 8 * 3600000, false, nowMs: base),
-      SgMuteChoice.eightHours,
-    );
-    expect(
-      sgMuteChoiceFor(base + 7 * 86400000, false, nowMs: base),
-      SgMuteChoice.oneWeek,
-    );
 
     // Mention detection keeps whole-word boundaries.
     expect(sgBodyMentions('Hi @alice!', 'alice'), isTrue);

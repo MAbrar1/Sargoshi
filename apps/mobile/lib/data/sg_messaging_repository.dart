@@ -6,10 +6,13 @@
 // SG:NET-06 — queue rows support reorder, cancel, manual retry, Wi-Fi toggle and send-now.
 // SG:PRF-04 — messages are read in cursor pages newest first for the virtualised message list.
 // SG:ORG-01 — incoming messages update the chat preview, unread count and archive rule.
-// SG:MSG-05 — drafts with cursor, selection, reply target and attachments persist in the encrypted database.
-// SG:MSG-06 — incoming receipt controls update delivery and read times for the receipt timeline.
-// SG:MSG-07 — typing signals send directly without a queued row and store recent activity.
-// SG:MSG-37 — incoming peer time-zone share updates the chat header data.
+// SG:MSG-05 — drafts persist with cursor, selection, reply target and attachments per chat.
+// SG:MSG-06 — receipt switches resolve per chat, contact and global; delivery and read stamps drive the glyph timeline.
+// SG:MSG-07 SG:MSG-33 — typing, activity and presence controls travel as sealed control envelopes and stay out of the outbox.
+// SG:MSG-08 — link previews cache inside SQLCipher.
+// SG:MSG-14 SG:MSG-21 — quote context and the silent flag travel in sealed messages and stored columns.
+// SG:MSG-19 — contact cards travel as sealed contact messages.
+// SG:MSG-04 — forwarded messages insert straight into the outbox for each target chat.
 import 'dart:convert';
 import 'dart:math';
 
@@ -17,7 +20,8 @@ import 'package:drift/drift.dart';
 
 import '../platform/sg_platform_bridge.dart';
 import 'sg_chat_list_models.dart';
-import 'sg_conversation_settings.dart';
+import 'sg_composer_journal.dart';
+import 'sg_conversation_signals.dart';
 import 'sg_database.dart';
 import 'sg_messaging_models.dart';
 import 'sg_outbox_delivery.dart';
@@ -53,26 +57,54 @@ abstract interface class SgChatBackend {
     required Uint8List envelope,
   });
   Future<void> finalizeExpiredUndo(int nowMs);
-  Future<SgStoredDraft?> loadDraft(String chatId);
-  Future<void> saveDraft(SgStoredDraft draft);
-  Future<void> clearDraft(String chatId);
-  Future<SgConversationInfo> loadConversationInfo(String chatId);
-  Future<bool> resolveConversationFlag(
-    SgConversationKey key, {
-    required bool globalValue,
-    String? chatId,
-    String? contactUsername,
-  });
-  Future<void> saveConversationOverride({
-    required String scope,
-    required String targetId,
-    required SgConversationKey key,
-    required bool? value,
-  });
-  Future<bool> sendTyping(String chatId, {required int nowMs});
-  Future<List<SgChatActivity>> loadActivity(String chatId, {required int nowMs});
   Future<void> close();
+
+  // P07A-S03 conversation signals. SG:MSG-05 SG:MSG-06 SG:MSG-07 SG:MSG-08 SG:MSG-33 SG:MSG-37
+  Future<SgComposerDraft?> loadDraft(String chatId);
+  Future<void> saveDraft(SgComposerDraft draft);
+  Future<void> clearDraft(String chatId);
+  Future<SgSignalSettings> loadSignalSettings(String chatId);
+  /// Writes or clears one per-chat signal override (null clears). SG:MSG-07 SG:MSG-33 SG:STE-42
+  Future<void> saveSignalOverride(String chatId, String key, String? value);
+  Future<void> saveChatSignalSettings(
+    String chatId, {
+    bool? showDelivered,
+    bool? showRead,
+    bool clearDelivered = false,
+    bool clearRead = false,
+    bool? silentSend,
+    bool? forwardBlocked,
+    bool? shareLocalTime,
+    int? theirUtcOffsetMin,
+    int? theirQuietStartMin,
+    int? theirQuietEndMin,
+    bool? contactShowDelivered,
+    bool? contactShowRead,
+  });
+  Future<void> setReceiptState(
+    String messageId, {
+    required String state,
+    int? stampMs,
+  });
+  Future<void> markChatRead(String chatId);
+  Future<void> sendReceiptControl(
+    String chatId,
+    String messageId, {
+    required int nowMs,
+  });
+  Future<bool> sendEphemeralControl(SgStoredMessage control);
+  Future<List<SgStoredMessage>> recentControls(
+    String chatId, {
+    required int sinceMs,
+  });
+  Future<SgLinkPreview?> cachedLinkPreview(String url);
+  Future<void> cacheLinkPreview(SgLinkPreview preview);
+
+  // P07A-S04 message tools. SG:MSG-04
+  Future<void> forwardMessage(SgStoredMessage message, {required int nowMs});
 }
+
+const String _controlKindsIn = "('typing','activity')";
 
 class SgMessagingRepository implements SgChatBackend {
   SgMessagingRepository({
@@ -123,6 +155,11 @@ class SgMessagingRepository implements SgChatBackend {
     deliveredAtMs: row.deliveredAt,
     readAtMs: row.readAt,
     personaId: row.personaId,
+    quoteText: row.quoteText,
+    quoteId: row.quoteId,
+    quoteChatId: row.quoteChatId,
+    silent: row.silent,
+    opensAtMs: row.opensAtMs,
   );
 
   Future<void> _ensureChat(SgDatabase db, String chatId, int nowMs) =>
@@ -222,7 +259,6 @@ class SgMessagingRepository implements SgChatBackend {
     required int nowMs,
     required bool incoming,
     required String body,
-    Map<String, Object?> timeSharing = const <String, Object?>{},
   }) async {
     final existing =
         await (db.select(db.chats)
@@ -237,9 +273,6 @@ class SgMessagingRepository implements SgChatBackend {
         archived = false;
       }
     }
-    final offset = timeSharing['utc_offset_min'];
-    final quietStart = timeSharing['quiet_start_min'];
-    final quietEnd = timeSharing['quiet_end_min'];
     await (db.update(db.chats)..where((t) => t.id.equals(chatId))).write(
       ChatsCompanion(
         lastPreview: Value(preview),
@@ -249,13 +282,6 @@ class SgMessagingRepository implements SgChatBackend {
           incoming ? existing.unreadCount + 1 : existing.unreadCount,
         ),
         archived: Value(archived),
-        peerUtcOffsetMin: offset is int ? Value(offset) : const Value.absent(),
-        peerQuietStartMin: quietStart is int
-            ? Value(quietStart)
-            : const Value.absent(),
-        peerQuietEndMin: quietEnd is int
-            ? Value(quietEnd)
-            : const Value.absent(),
       ),
     );
   }
@@ -283,18 +309,25 @@ class SgMessagingRepository implements SgChatBackend {
               replyToId: Value(message.replyToId),
               actor: Value(message.actor),
               personaId: Value(message.personaId),
+              quoteText: Value(message.quoteText),
+              quoteId: Value(message.quoteId),
+              quoteChatId: Value(message.quoteChatId),
+              silent: Value(message.silent),
+              opensAtMs: Value(message.opensAtMs),
             ),
             mode: InsertMode.insertOrIgnore,
           );
-      if (message.kind == SgMessageKind.text) {
+      if (message.kind == SgMessageKind.text ||
+          message.kind == SgMessageKind.contact) {
         await _touchChat(
           db,
           chatId: message.chatId,
-          preview: message.body,
+          preview: message.kind == SgMessageKind.contact
+              ? sgContactPreviewMarker
+              : message.body,
           nowMs: message.createdAtMs,
           incoming: message.direction == SgMessageDirection.incoming,
           body: message.body,
-          timeSharing: message.timeSharing,
         );
       }
     });
@@ -360,6 +393,10 @@ class SgMessagingRepository implements SgChatBackend {
               targetId: Value(control.targetId),
               actor: Value(control.actor),
               personaId: Value(control.personaId),
+              quoteText: Value(control.quoteText),
+              quoteId: Value(control.quoteId),
+              quoteChatId: Value(control.quoteChatId),
+              silent: Value(control.silent),
             ),
             mode: InsertMode.insertOrIgnore,
           );
@@ -367,6 +404,46 @@ class SgMessagingRepository implements SgChatBackend {
         db.messages,
       )..where((t) => t.id.equals(control.id))).getSingleOrNull();
       if (row == null) return;
+      final target = control.targetId;
+      if (target != null) {
+        if (control.kind == SgMessageKind.edit) {
+          // Edit rows update the stored text so search and previews show the
+          // latest wording. The timeline still labels the message as edited.
+          await (db.update(db.messages)..where((t) => t.id.equals(target)))
+              .write(MessagesCompanion(body: Value(control.body)));
+        } else if (control.kind == SgMessageKind.delete) {
+          // Deleted text leaves the search index at once.
+          await (db.update(db.messages)..where((t) => t.id.equals(target)))
+              .write(const MessagesCompanion(body: Value('')));
+        }
+      }
+      if (control.kind == SgMessageKind.receipt ||
+          control.kind == SgMessageKind.typing ||
+          control.kind == SgMessageKind.activity) {
+        // Receipt and activity controls still travel through the outbox but
+        // never change the chat preview or unread count.
+        await _insertOutbox(
+          db,
+          row: row,
+          nowMs: nowMs,
+          large: false,
+          wifiOnly: false,
+        );
+        return;
+      }
+      if (control.kind == SgMessageKind.text ||
+          control.kind == SgMessageKind.contact) {
+        await _touchChat(
+          db,
+          chatId: control.chatId,
+          preview: control.kind == SgMessageKind.contact
+              ? sgContactPreviewMarker
+              : control.body,
+          nowMs: nowMs,
+          incoming: false,
+          body: control.body,
+        );
+      }
       await _insertOutbox(
         db,
         row: row,
@@ -507,7 +584,17 @@ class SgMessagingRepository implements SgChatBackend {
       isWifi: isWifi,
       random: random,
     );
-    return delivery.deliverDue();
+    final pass = await delivery.deliverDue();
+    if (pass.sent > 0) {
+      // Relay acceptance moves the message from Sent to Delivered once.
+      // SG:MSG-06
+      final now = clockMs();
+      await db.customStatement(
+        "UPDATE messages SET state = 'delivered', delivered_at = COALESCE(delivered_at, ?) WHERE state = 'sent' AND direction = 'outgoing'",
+        <Object>[now],
+      );
+    }
+    return pass;
   }
 
   @override
@@ -532,39 +619,40 @@ class SgMessagingRepository implements SgChatBackend {
       senderUsername: senderUsername,
       nowMs: clockMs(),
     );
+    final now = clockMs();
     final db = await _db();
-    final nowMs = clockMs();
-    if (message.kind == SgMessageKind.typing) {
-      // Typing signals are ephemeral activity rows, never message rows.
-      await _recordActivity(
-        db,
-        chatId: chatId,
-        actor: senderUsername,
-        kind: message.body.isEmpty ? 'typing' : message.body,
-        nowMs: nowMs,
-      );
-      return;
-    }
-    if (message.kind == SgMessageKind.receipt) {
-      final target = message.targetId;
-      if (target == null) return;
-      final isRead = message.body == 'read';
-      await (db.update(db.messages)..where((t) => t.id.equals(target))).write(
-        MessagesCompanion(
-          state: Value(isRead ? 'read' : 'delivered'),
-          deliveredAt: Value(message.deliveredAtMs ?? nowMs),
-          readAt: isRead ? Value(message.readAtMs ?? nowMs) : const Value.absent(),
-        ),
-      );
-      return;
-    }
     await db.transaction(() async {
-      // A redelivered envelope must not bump the unread count or preview again.
-      final existing = await (db.select(
-        db.messages,
-      )..where((t) => t.id.equals(message.id))).getSingleOrNull();
-      if (existing != null) return;
       await _ensureChat(db, chatId, message.createdAtMs);
+      if (message.kind == SgMessageKind.presence) {
+        // A shared local time updates the chat header and is not stored as a
+        // message. SG:MSG-37
+        final share = SgTimeShare.decode(message.body);
+        if (share != null) {
+          await (db.update(db.chats)..where((t) => t.id.equals(chatId))).write(
+            ChatsCompanion(
+              theirUtcOffsetMin: Value(share.utcOffsetMin),
+              theirQuietStartMin: Value(share.quietStartMin),
+              theirQuietEndMin: Value(share.quietEndMin),
+            ),
+          );
+        }
+        return;
+      }
+      if (message.kind == SgMessageKind.receipt) {
+        // A read receipt updates the target message and never touches previews.
+        final targetId = message.targetId;
+        if (targetId != null && message.body == 'read') {
+          await (db.update(db.messages)..where((t) => t.id.equals(targetId)))
+              .write(
+                MessagesCompanion(
+                  state: const Value('read'),
+                  readAt: Value(now),
+                ),
+              );
+          return;
+        }
+        return;
+      }
       await db
           .into(db.messages)
           .insert(
@@ -580,192 +668,49 @@ class SgMessagingRepository implements SgChatBackend {
               editedAt: Value(message.editedAtMs),
               replyToId: Value(message.replyToId),
               targetId: Value(message.targetId),
-              personaId: Value(message.personaId),
               actor: Value(message.actor),
-              deliveredAt: Value(message.deliveredAtMs),
-              readAt: Value(message.readAtMs),
+              personaId: Value(message.personaId),
+              quoteText: Value(message.quoteText),
+              quoteId: Value(message.quoteId),
+              quoteChatId: Value(message.quoteChatId),
+              silent: Value(message.silent),
+              opensAtMs: Value(message.opensAtMs),
             ),
             mode: InsertMode.insertOrIgnore,
           );
-      if (message.kind == SgMessageKind.text) {
+      if (message.kind == SgMessageKind.typing ||
+          message.kind == SgMessageKind.activity) {
+        // Activity rows are ephemeral: keep only the last hour. SG:MSG-07
+        await db.customStatement(
+          "DELETE FROM messages WHERE chat_id = ? AND kind IN $_controlKindsIn AND created_at < ?",
+          <Object>[chatId, now - 3600000],
+        );
+        return;
+      }
+      if (message.kind == SgMessageKind.text ||
+          message.kind == SgMessageKind.contact) {
         await _touchChat(
           db,
           chatId: chatId,
-          preview: message.body,
+          preview: message.kind == SgMessageKind.contact
+              ? sgContactPreviewMarker
+              : message.body,
           nowMs: message.createdAtMs,
           incoming: true,
           body: message.body,
-          timeSharing: message.timeSharing,
         );
+      } else if (message.kind == SgMessageKind.edit &&
+          message.targetId != null) {
+        await (db.update(db.messages)
+              ..where((t) => t.id.equals(message.targetId!)))
+            .write(MessagesCompanion(body: Value(message.body)));
+      } else if (message.kind == SgMessageKind.delete &&
+          message.targetId != null) {
+        await (db.update(db.messages)
+              ..where((t) => t.id.equals(message.targetId!)))
+            .write(const MessagesCompanion(body: Value('')));
       }
     });
-  }
-
-  Future<void> _recordActivity(
-    SgDatabase db, {
-    required String chatId,
-    required String actor,
-    required String kind,
-    required int nowMs,
-  }) async {
-    await db
-        .into(db.chatActivities)
-        .insertOnConflictUpdate(
-          ChatActivitiesCompanion.insert(
-            chatId: chatId,
-            actor: actor,
-            kind: Value(kind),
-            updatedAtMs: nowMs,
-            expiresAtMs: nowMs + 10000,
-          ),
-        );
-  }
-
-  @override
-  Future<bool> sendTyping(String chatId, {required int nowMs}) async {
-    final target = await targetResolver(chatId);
-    if (target == null) return false;
-    final id = 'typ-${nowMs.toRadixString(36)}';
-    final plain = utf8.encode(
-      jsonEncode(<String, Object?>{
-        'v': 1,
-        'id': id,
-        'kind': 'typing',
-        'body': 'typing',
-        'sent_at': nowMs,
-        'actor': 'self',
-      }),
-    );
-    final sealed = await sealer.seal(
-      peerUsername: target.username,
-      peerDeviceId: target.deviceId,
-      plaintext: Uint8List.fromList(plain),
-    );
-    await sender.sendEnvelope(
-      username: target.username,
-      deviceId: target.deviceId,
-      messageId: id,
-      payload: sealed,
-    );
-    return true;
-  }
-
-  @override
-  Future<List<SgChatActivity>> loadActivity(
-    String chatId, {
-    required int nowMs,
-  }) async {
-    final db = await _db();
-    final row =
-        await (db.select(db.chatActivities)
-              ..where((t) => t.chatId.equals(chatId)))
-            .getSingleOrNull();
-    if (row == null || row.expiresAtMs <= nowMs) {
-      return const <SgChatActivity>[];
-    }
-    return <SgChatActivity>[
-      SgChatActivity(
-        actor: row.actor,
-        kind: row.kind,
-        updatedAtMs: row.updatedAtMs,
-        expiresAtMs: row.expiresAtMs,
-      ),
-    ];
-  }
-
-  @override
-  Future<SgStoredDraft?> loadDraft(String chatId) async {
-    final db = await _db();
-    final row = await db.composerDraft(chatId);
-    if (row == null) return null;
-    List<String> attachments;
-    try {
-      final decoded = jsonDecode(row.attachmentsJson);
-      attachments = decoded is List
-          ? decoded.whereType<String>().toList(growable: false)
-          : const <String>[];
-    } on FormatException {
-      attachments = const <String>[];
-    }
-    return SgStoredDraft(
-      chatId: row.chatId,
-      text: row.body,
-      replyToId: row.replyToId,
-      attachments: attachments,
-      cursorOffset: row.cursorOffset,
-      selectionBase: row.selectionBase,
-      selectionExtent: row.selectionExtent,
-      updatedAtMs: row.updatedAt,
-    );
-  }
-
-  @override
-  Future<void> saveDraft(SgStoredDraft draft) async {
-    final db = await _db();
-    await db.saveComposerDraft(
-      chatId: draft.chatId,
-      text: draft.text,
-      replyToId: draft.replyToId,
-      attachmentsJson: jsonEncode(draft.attachments),
-      nowMs: draft.updatedAtMs,
-      cursorOffset: draft.cursorOffset,
-      selectionBase: draft.selectionBase,
-      selectionExtent: draft.selectionExtent,
-    );
-  }
-
-  @override
-  Future<void> clearDraft(String chatId) async {
-    final db = await _db();
-    await db.clearComposerDraft(chatId);
-  }
-
-  @override
-  Future<SgConversationInfo> loadConversationInfo(String chatId) async {
-    final db = await _db();
-    final row = await db.chatById(chatId);
-    if (row == null) return const SgConversationInfo();
-    return SgConversationInfo(
-      receiptsEnabled: row.receiptsEnabled,
-      typingEnabled: row.typingEnabled,
-      peerUtcOffsetMin: row.peerUtcOffsetMin,
-      peerQuietStartMin: row.peerQuietStartMin,
-      peerQuietEndMin: row.peerQuietEndMin,
-    );
-  }
-
-  @override
-  Future<bool> resolveConversationFlag(
-    SgConversationKey key, {
-    required bool globalValue,
-    String? chatId,
-    String? contactUsername,
-  }) async {
-    final db = await _db();
-    return sgResolveConversationFlag(
-      db: db,
-      key: key,
-      globalValue: globalValue,
-      chatId: chatId,
-      contactUsername: contactUsername,
-    );
-  }
-
-  @override
-  Future<void> saveConversationOverride({
-    required String scope,
-    required String targetId,
-    required SgConversationKey key,
-    required bool? value,
-  }) async {
-    final db = await _db();
-    await sgSaveConversationOverride(
-      db: db,
-      scope: scope,
-      targetId: targetId,
-      key: key,
-      value: value,
-    );
   }
 
   @override
@@ -784,10 +729,362 @@ class SgMessagingRepository implements SgChatBackend {
   }
 
   @override
+  Future<SgComposerDraft?> loadDraft(String chatId) async {
+    final db = await _db();
+    final row = await db.composerDraft(chatId);
+    return row == null ? null : SgComposerDraft.fromRow(row);
+  }
+
+  @override
+  Future<void> saveDraft(SgComposerDraft draft) async {
+    final db = await _db();
+    await db.saveComposerDraft(
+      chatId: draft.chatId,
+      text: draft.text,
+      replyToId: draft.replyToId,
+      attachmentsJson: jsonEncode(draft.attachments),
+      nowMs: draft.updatedAtMs,
+      selectionStart: draft.selectionStart,
+      selectionEnd: draft.selectionEnd,
+    );
+  }
+
+  @override
+  Future<void> clearDraft(String chatId) async {
+    final db = await _db();
+    await db.clearComposerDraft(chatId);
+  }
+
+  @override
+  Future<SgSignalSettings> loadSignalSettings(String chatId) async {
+    final db = await _db();
+    final chat = await (db.select(
+      db.chats,
+    )..where((t) => t.id.equals(chatId))).getSingleOrNull();
+    final contact = await (db.select(
+      db.contacts,
+    )..where((t) => t.username.equals(chatId))).getSingleOrNull();
+    final globalReceipts = await sgReadReadReceiptsGlobal(bridge);
+    final globalTyping = await sgReadTypingEnabled(bridge);
+    final globalLink = await sgReadLinkPreviewsEnabled(bridge);
+    final globalTime = await sgReadTheirTimeVisible(bridge);
+    final globalActivity = await sgReadActivityPrefs(bridge);
+    return SgSignalSettings(
+      globalReadReceipts: globalReceipts,
+      typingEnabled: await sgResolveConversationFlag(
+        db: db,
+        key: SgSettingKeys.typingIndicator,
+        globalValue: globalTyping,
+        chatId: chatId,
+        contactUsername: chatId,
+      ),
+      linkPreviewsEnabled: await sgResolveConversationFlag(
+        db: db,
+        key: SgSettingKeys.linkPreviews,
+        globalValue: globalLink,
+        chatId: chatId,
+        contactUsername: chatId,
+      ),
+      theirTimeVisible: await sgResolveConversationFlag(
+        db: db,
+        key: SgSettingKeys.showTheirTime,
+        globalValue: globalTime,
+        chatId: chatId,
+        contactUsername: chatId,
+      ),
+      activity: await sgResolveActivityPrefs(
+        db: db,
+        globalValue: globalActivity,
+        chatId: chatId,
+        contactUsername: chatId,
+      ),
+      chatShowDelivered: chat?.showDelivered,
+      chatShowRead: chat?.showRead,
+      contactShowDelivered: contact?.showDelivered,
+      contactShowRead: contact?.showRead,
+      silentSend: chat?.silentSend ?? false,
+      forwardBlocked: chat?.forwardBlocked ?? false,
+      shareLocalTime: chat?.shareLocalTime ?? false,
+      theirUtcOffsetMin: chat?.theirUtcOffsetMin,
+      theirQuietStartMin: chat?.theirQuietStartMin,
+      theirQuietEndMin: chat?.theirQuietEndMin,
+    );
+  }
+
+  @override
+  Future<void> saveSignalOverride(
+    String chatId,
+    String key,
+    String? value,
+  ) async {
+    final db = await _db();
+    await sgSaveConversationOverride(
+      db: db,
+      scope: sgOverrideScopeChat,
+      targetId: chatId,
+      key: key,
+      value: value,
+    );
+  }
+
+  @override
+  Future<void> saveChatSignalSettings(
+    String chatId, {
+    bool? showDelivered,
+    bool? showRead,
+    bool clearDelivered = false,
+    bool clearRead = false,
+    bool? silentSend,
+    bool? forwardBlocked,
+    bool? shareLocalTime,
+    int? theirUtcOffsetMin,
+    int? theirQuietStartMin,
+    int? theirQuietEndMin,
+    bool? contactShowDelivered,
+    bool? contactShowRead,
+  }) async {
+    final db = await _db();
+    await _ensureChat(db, chatId, clockMs());
+    await (db.update(db.chats)..where((t) => t.id.equals(chatId))).write(
+      ChatsCompanion(
+        showDelivered: clearDelivered
+            ? const Value(null)
+            : showDelivered == null
+            ? const Value.absent()
+            : Value(showDelivered),
+        showRead: clearRead
+            ? const Value(null)
+            : showRead == null
+            ? const Value.absent()
+            : Value(showRead),
+        silentSend: silentSend == null
+            ? const Value.absent()
+            : Value(silentSend),
+        forwardBlocked: forwardBlocked == null
+            ? const Value.absent()
+            : Value(forwardBlocked),
+        shareLocalTime: shareLocalTime == null
+            ? const Value.absent()
+            : Value(shareLocalTime),
+        theirUtcOffsetMin: theirUtcOffsetMin == null
+            ? const Value.absent()
+            : Value(theirUtcOffsetMin),
+        theirQuietStartMin: theirQuietStartMin == null
+            ? const Value.absent()
+            : Value(theirQuietStartMin),
+        theirQuietEndMin: theirQuietEndMin == null
+            ? const Value.absent()
+            : Value(theirQuietEndMin),
+      ),
+    );
+    if (contactShowDelivered != null || contactShowRead != null) {
+      await (db.update(db.contacts)..where((t) => t.username.equals(chatId)))
+          .write(
+            ContactsCompanion(
+              showDelivered: contactShowDelivered == null
+                  ? const Value.absent()
+                  : Value(contactShowDelivered),
+              showRead: contactShowRead == null
+                  ? const Value.absent()
+                  : Value(contactShowRead),
+            ),
+          );
+    }
+  }
+
+  @override
+  Future<void> setReceiptState(
+    String messageId, {
+    required String state,
+    int? stampMs,
+  }) async {
+    final db = await _db();
+    final stamp = stampMs ?? clockMs();
+    await (db.update(db.messages)..where((t) => t.id.equals(messageId))).write(
+      MessagesCompanion(
+        state: Value(state),
+        deliveredAt: state == 'delivered'
+            ? Value(stamp)
+            : const Value.absent(),
+        readAt: state == 'read' ? Value(stamp) : const Value.absent(),
+      ),
+    );
+  }
+
+  @override
+  Future<void> markChatRead(String chatId) async {
+    final db = await _db();
+    await (db.update(db.chats)..where((t) => t.id.equals(chatId))).write(
+      const ChatsCompanion(
+        unreadCount: Value(0),
+        markedUnread: Value(false),
+        muteUntilRead: Value(false),
+        muteUntilMs: Value(0),
+      ),
+    );
+  }
+
+  @override
+  Future<void> sendReceiptControl(
+    String chatId,
+    String messageId, {
+    required int nowMs,
+  }) async {
+    final control = SgStoredMessage(
+      id: 'rcpt-${nowMs.toRadixString(36)}-$messageId',
+      chatId: chatId,
+      direction: SgMessageDirection.outgoing,
+      kind: SgMessageKind.receipt,
+      body: 'read',
+      state: SgMessageState.pending,
+      createdAtMs: nowMs,
+      targetId: messageId,
+      actor: 'self',
+    );
+    await sendControl(control, nowMs: nowMs);
+  }
+
+  @override
+  Future<bool> sendEphemeralControl(SgStoredMessage control) async {
+    // Typing, activity and presence controls are best effort and never enter
+    // the outbox or the message table. SG:MSG-07 SG:MSG-33
+    try {
+      final target = await targetResolver(control.chatId);
+      if (target == null) return false;
+      final envelope = await sealer.seal(
+        peerUsername: target.username,
+        peerDeviceId: target.deviceId,
+        plaintext: control.toWireBytes(),
+      );
+      await sender.sendEnvelope(
+        username: target.username,
+        deviceId: target.deviceId,
+        messageId: control.id,
+        payload: envelope,
+      );
+      return true;
+    } on Object {
+      return false;
+    }
+  }
+
+  @override
+  Future<List<SgStoredMessage>> recentControls(
+    String chatId, {
+    required int sinceMs,
+  }) async {
+    final db = await _db();
+    final rows = await (db.select(db.messages)
+          ..where(
+            (t) =>
+                t.chatId.equals(chatId) &
+                t.createdAt.isBiggerOrEqualValue(sinceMs) &
+                t.kind.isIn(const <String>['typing', 'activity']),
+          )
+          ..orderBy([
+            (t) => OrderingTerm.asc(t.createdAt),
+            (t) => OrderingTerm.asc(t.id),
+          ]))
+        .get();
+    return rows.map(_fromRow).toList(growable: false);
+  }
+
+  @override
+  Future<SgLinkPreview?> cachedLinkPreview(String url) async {
+    final db = await _db();
+    final row = await (db.select(
+      db.linkPreviews,
+    )..where((t) => t.url.equals(url))).getSingleOrNull();
+    if (row == null) return null;
+    return SgLinkPreview(
+      url: row.url,
+      title: row.title,
+      description: row.description,
+      site: row.site,
+      unsafe: row.unsafe,
+      fetchedAtMs: row.fetchedAtMs,
+    );
+  }
+
+  @override
+  Future<void> cacheLinkPreview(SgLinkPreview preview) async {
+    final db = await _db();
+    await db
+        .into(db.linkPreviews)
+        .insertOnConflictUpdate(
+          LinkPreviewsCompanion.insert(
+            url: preview.url,
+            title: preview.title,
+            description: preview.description,
+            site: preview.site,
+            unsafe: Value(preview.unsafe),
+            fetchedAtMs: preview.fetchedAtMs,
+          ),
+        );
+  }
+
+  @override
+  Future<void> forwardMessage(SgStoredMessage message, {required int nowMs}) async {
+    final db = await _db();
+    await db.transaction(() async {
+      await _ensureChat(db, message.chatId, nowMs);
+      final payload = message.payload.isEmpty
+          ? message.toWireBytes()
+          : Uint8List.fromList(message.payload);
+      await db
+          .into(db.messages)
+          .insert(
+            MessagesCompanion.insert(
+              id: message.id,
+              chatId: message.chatId,
+              payload: payload,
+              state: 'pending',
+              createdAt: message.createdAtMs,
+              direction: Value(message.direction.wireValue),
+              kind: Value(message.kind.wireValue),
+              body: Value(message.body),
+              quoteText: Value(message.quoteText),
+              quoteId: Value(message.quoteId),
+              quoteChatId: Value(message.quoteChatId),
+              silent: Value(message.silent),
+              actor: Value(message.actor),
+              personaId: Value(message.personaId),
+            ),
+            mode: InsertMode.insertOrIgnore,
+          );
+      final row = await (db.select(
+        db.messages,
+      )..where((t) => t.id.equals(message.id))).getSingleOrNull();
+      if (row == null) return;
+      await _touchChat(
+        db,
+        chatId: message.chatId,
+        preview: message.body,
+        nowMs: nowMs,
+        incoming: false,
+        body: message.body,
+      );
+      await _insertOutbox(
+        db,
+        row: row,
+        nowMs: nowMs,
+        large: false,
+        wifiOnly: false,
+      );
+    });
+  }
+
+  @override
   Future<void> close() async {
     await sender.close();
-    // The runtime owns the shared database handle; only forget the cached
-    // future so a repaired database can be reopened on the next call.
-    _dbFuture = null;
+    final future = _dbFuture;
+    if (future != null) {
+      try {
+        final db = await future;
+        await db.close();
+      } on Object {
+        // Nothing to close when the database never opened.
+      }
+    }
   }
 }

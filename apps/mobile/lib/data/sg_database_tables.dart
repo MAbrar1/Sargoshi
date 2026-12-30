@@ -1,4 +1,4 @@
-// @summary Drift tables for the encrypted local store: chats, messages, outbox, security alerts, database check state, account, profile, status and stable recovery phrase.
+// @summary Drift tables for the encrypted local store: chats, messages, outbox, security alerts, database check state, account, profile, status, recovery phrase, scheduled messages, reminders and message receipts.
 // SG:ENG-27 — the local schema is versioned and migrated forward only.
 // SG:PRF-05 — outbox rows share a transaction with their message rows for atomic writes.
 // SG:PRF-06 — composer journal rows keep unsent text, reply target and attachments inside the encrypted database.
@@ -12,7 +12,10 @@
 // SG:ORG-05 — the chat list keeps the remappable swipe action and first-use preview flags.
 // SG:ORG-07 — chats keep the unread mark, unread count and label colour for the unread dot.
 // SG:ORG-13 — space_prefs keeps the chat list density per Space.
-// SG:ORG-03 SG:ORG-04 SG:ORG-06 SG:ORG-08 SG:PER-01 SG:PER-02 — schema v13 adds stars, pins, labels, saved notes, personas, chat personas and burner names.
+// SG:ORG-03 SG:ORG-04 SG:ORG-06 SG:ORG-08 SG:PER-01 SG:PER-02 — schema v15 adds stars, pins, labels, saved notes, personas, chat personas, burner names and link preview images.
+// SG:MSG-11 — scheduled_messages keeps sealed scheduled payloads and time capsules.
+// SG:MSG-12 — message_reminders keeps reminder times and states.
+// SG:MSG-13 — message_receipts keeps per-member delivery and read times.
 import 'package:drift/drift.dart';
 
 /// Chats known on this device. Only opaque identifiers and local timestamps are stored.
@@ -42,21 +45,25 @@ class Chats extends Table {
   TextColumn get lastPreview => text().withDefault(const Constant(''))();
   IntColumn get lastMessageAtMs => integer().withDefault(const Constant(0))();
 
-  // SG:MSG-05 — draft badge and the last state change passed to the sync merge.
-  BoolColumn get hasDraft => boolean().withDefault(const Constant(false))();
+  // SG:ORG-01 SG:ORG-07 — last pin, mute, archive or unread change for the encrypted state sync.
   IntColumn get stateUpdatedAtMs => integer().withDefault(const Constant(0))();
-
-  // SG:MSG-06 SG:MSG-07 — per-chat receipt and typing switches.
-  BoolColumn get receiptsEnabled => boolean().withDefault(const Constant(true))();
-  BoolColumn get typingEnabled => boolean().withDefault(const Constant(true))();
-
-  // SG:MSG-37 — peer shared local time offset and quiet hours in minutes.
-  IntColumn get peerUtcOffsetMin => integer().nullable()();
-  IntColumn get peerQuietStartMin => integer().nullable()();
-  IntColumn get peerQuietEndMin => integer().nullable()();
 
   // SG:PER-02 — chats started with a burner username archive when it expires.
   TextColumn get burnerUsername => text().nullable()();
+
+  // SG:MSG-06 — per-chat receipt switches; null follows the contact or global default.
+  BoolColumn get showDelivered => boolean().nullable()();
+  BoolColumn get showRead => boolean().nullable()();
+
+  // SG:MSG-21 — silent send remembered per chat. SG:MSG-04 — block forwarding.
+  BoolColumn get silentSend => boolean().withDefault(const Constant(false))();
+  BoolColumn get forwardBlocked => boolean().withDefault(const Constant(false))();
+
+  // SG:MSG-37 — contact shared local time and quiet hours in the chat header.
+  BoolColumn get shareLocalTime => boolean().withDefault(const Constant(false))();
+  IntColumn get theirUtcOffsetMin => integer().nullable()();
+  IntColumn get theirQuietStartMin => integer().nullable()();
+  IntColumn get theirQuietEndMin => integer().nullable()();
 
   @override
   Set<Column<Object>> get primaryKey => {id};
@@ -110,9 +117,18 @@ class Messages extends Table {
   TextColumn get actor => text().withDefault(const Constant('self'))();
   BoolColumn get hidden => boolean().withDefault(const Constant(false))();
 
-  // SG:MSG-06 — delivery and read times for the receipt timeline.
+  // SG:MSG-06 — receipt timestamps for the compact glyph timeline.
   IntColumn get deliveredAt => integer().nullable()();
   IntColumn get readAt => integer().nullable()();
+
+  // SG:MSG-14 — quote context keeps the original message link. SG:MSG-21 — silent send.
+  TextColumn get quoteText => text().nullable()();
+  TextColumn get quoteId => text().nullable()();
+  TextColumn get quoteChatId => text().nullable()();
+  BoolColumn get silent => boolean().withDefault(const Constant(false))();
+
+  // SG:MSG-11 — time capsule open time; null for a normal message.
+  IntColumn get opensAtMs => integer().nullable()();
 
   // SG:ORG-03 SG:ORG-06 SG:PER-01 — stars, pinned order and sending persona.
   IntColumn get starredAt => integer().nullable()();
@@ -277,17 +293,42 @@ class ComposerJournals extends Table {
   TextColumn get attachmentsJson => text()();
   IntColumn get updatedAt => integer()();
 
-  // SG:MSG-05 — restored cursor and selection range.
-  IntColumn get cursorOffset => integer().withDefault(const Constant(0))();
-  IntColumn get selectionBase => integer().withDefault(const Constant(0))();
-  IntColumn get selectionExtent => integer().withDefault(const Constant(0))();
+  // SG:MSG-05 — draft cursor and selection restore with the text.
+  IntColumn get selectionStart => integer().withDefault(const Constant(0))();
+  IntColumn get selectionEnd => integer().withDefault(const Constant(0))();
 
   @override
   Set<Column<Object>> get primaryKey => {chatId};
 }
 
-/// Per-chat or per-contact setting overrides, resolved as contact > chat > global.
-/// SG:MSG-06 SG:MSG-07 SG:MSG-33 SG:MSG-37
+/// Cached link previews fetched on the sender phone. Unsafe links keep a
+/// collapsed card and never hit the network. SG:MSG-08
+class LinkPreviews extends Table {
+  TextColumn get url => text()();
+  TextColumn get title => text()();
+  TextColumn get description => text()();
+  TextColumn get site => text()();
+  BoolColumn get unsafe => boolean().withDefault(const Constant(false))();
+  IntColumn get fetchedAtMs => integer()();
+
+  // SG:SCR-032 — optional preview image shown in the chat media gallery.
+  TextColumn get imageUrl => text().nullable()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {url};
+}
+
+/// Recent searches shown before typing in the search sheets. SG:MSG-10
+class RecentSearches extends Table {
+  TextColumn get query => text()();
+  IntColumn get searchedAtMs => integer()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {query};
+}
+
+/// Per-chat or per-contact setting overrides, resolved as contact over chat over
+/// global. SG:MSG-06 SG:MSG-07 SG:MSG-33 SG:STE-42
 class SettingOverrides extends Table {
   TextColumn get scope => text()();
   TextColumn get targetId => text()();
@@ -298,33 +339,50 @@ class SettingOverrides extends Table {
   Set<Column<Object>> get primaryKey => {scope, targetId, key};
 }
 
-/// Cached link previews kept for offline use after the sender phone fetches them.
-/// SG:MSG-08
-class LinkPreviews extends Table {
-  TextColumn get urlKey => text()();
-  TextColumn get url => text()();
-  TextColumn get title => text()();
-  TextColumn get description => text()();
-  TextColumn get imageUrl => text().nullable()();
-  BoolColumn get safe => boolean().withDefault(const Constant(true))();
-  IntColumn get fetchedAtMs => integer()();
-  IntColumn get expiresAtMs => integer()();
+/// Scheduled messages and time capsules waiting on the gateway. Payload bytes
+/// stay sealed ciphertext. SG:MSG-11
+class ScheduledMessages extends Table {
+  TextColumn get id => text()();
+  TextColumn get chatId => text()();
+  TextColumn get body => text()();
+  BlobColumn get payload => blob()();
+  IntColumn get releaseAtMs => integer()();
+  IntColumn get tzOffsetMin => integer().withDefault(const Constant(0))();
+  BoolColumn get capsule => boolean().withDefault(const Constant(false))();
+  IntColumn get opensAtMs => integer().nullable()();
+  TextColumn get serverId => text().nullable()();
+  TextColumn get state => text()();
+  IntColumn get createdAtMs => integer()();
 
   @override
-  Set<Column<Object>> get primaryKey => {urlKey};
+  Set<Column<Object>> get primaryKey => {id};
 }
 
-/// Recent activity signal for a chat: typing, recording or choosing media.
-/// SG:MSG-07 SG:MSG-33
-class ChatActivities extends Table {
+/// Reminders set on messages with their local notification schedule.
+/// SG:MSG-12
+class MessageReminders extends Table {
+  TextColumn get id => text()();
+  TextColumn get messageId => text()();
   TextColumn get chatId => text()();
-  TextColumn get actor => text()();
-  TextColumn get kind => text().withDefault(const Constant('typing'))();
+  TextColumn get preview => text().withDefault(const Constant(''))();
+  IntColumn get remindAtMs => integer()();
+  TextColumn get state => text()();
+  IntColumn get createdAtMs => integer()();
   IntColumn get updatedAtMs => integer()();
-  IntColumn get expiresAtMs => integer()();
 
   @override
-  Set<Column<Object>> get primaryKey => {chatId};
+  Set<Column<Object>> get primaryKey => {id};
+}
+
+/// Per-member delivery and read receipts for message info. SG:MSG-13
+class MessageReceipts extends Table {
+  TextColumn get messageId => text()();
+  TextColumn get memberId => text()();
+  IntColumn get deliveredAtMs => integer().nullable()();
+  IntColumn get readAtMs => integer().nullable()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {messageId, memberId};
 }
 
 /// Colour labels assignable to many chats. SG:ORG-08
@@ -424,6 +482,11 @@ class Contacts extends Table {
   TextColumn get privateNote => text().nullable()();
   IntColumn get notesUpdatedAtMs => integer().withDefault(const Constant(0))();
 
+  // SG:MSG-06 — per-contact receipt defaults (PRV-11).
+  BoolColumn get showDelivered => boolean().nullable()();
+  BoolColumn get showRead => boolean().nullable()();
+
   @override
   Set<Column<Object>> get primaryKey => {username};
 }
+

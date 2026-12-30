@@ -329,8 +329,12 @@ class _QueueTile extends StatelessWidget {
     SgMessageKind.edit => l10n.queueKindEdit,
     SgMessageKind.delete => l10n.queueKindDelete,
     SgMessageKind.reaction => l10n.queueKindReaction,
-    SgMessageKind.typing || SgMessageKind.receipt => '',
-    SgMessageKind.text => '',
+    SgMessageKind.contact => l10n.chatContactCard,
+    SgMessageKind.text ||
+    SgMessageKind.typing ||
+    SgMessageKind.activity ||
+    SgMessageKind.presence ||
+    SgMessageKind.receipt => '',
   };
 
   @override

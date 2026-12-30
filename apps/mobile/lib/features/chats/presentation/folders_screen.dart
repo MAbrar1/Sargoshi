@@ -454,7 +454,7 @@ class _FolderEditorSheetState extends State<_FolderEditorSheet> {
                 controller: _name,
                 hintText: l10n.folderNameHint,
                 semanticLabel: l10n.folderNameLabel,
-                errorText: _showNameError ? l10n.folderNameRequired : null,
+                errorText: _showNameError ? l10n.folderNameLabel : null,
                 onChanged: (_) {
                   if (_showNameError) setState(() => _showNameError = false);
                 },
@@ -476,7 +476,7 @@ class _FolderEditorSheetState extends State<_FolderEditorSheet> {
                       onTap: () => setState(() => _icon = icon),
                       minHeight: SgTokens.target.min,
                       minWidth: SgTokens.target.min,
-                      semanticLabel: sgFolderIconName(l10n, icon),
+                      semanticLabel: icon,
                       semanticSelected: _icon == icon,
                       borderRadius: BorderRadius.circular(
                         SgTokens.radius['button']!,

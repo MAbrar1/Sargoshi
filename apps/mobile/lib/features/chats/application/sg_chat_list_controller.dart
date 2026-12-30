@@ -45,10 +45,10 @@ class SgChatListController extends ChangeNotifier {
        _random = random ?? Random.secure();
 
   final SgChatListBackend backend;
-
-  /// Optional server chat-state sync (pull merge, then upload). SG:ORG-01 ORG-07
-  final Future<void> Function()? onSync;
   final SgPlatformBridge? bridge;
+
+  /// Optional encrypted chat-state sync (pull merge, then upload). SG:ORG-01 ORG-07 MSG-05
+  final Future<void> Function()? onSync;
   final int Function() clockMs;
   final bool archivedMode;
   final int pageSize;
@@ -105,32 +105,9 @@ class SgChatListController extends ChangeNotifier {
     folderRule: folderRule,
   );
 
-  void _syncFolderFilter() {
-    final current = folderId;
-    if (current == null) return;
-    for (final folder in folders) {
-      if (folder.id == current) {
-        folderRule = folder.rule;
-        return;
-      }
-    }
-    folderId = null;
-    folderRule = null;
-  }
-
   String _newId(String prefix, int nowMs) {
     final suffix = _random.nextInt(1 << 20).toRadixString(36);
     return '$prefix-${nowMs.toRadixString(36)}-$suffix';
-  }
-
-  Future<void> _pullSync() async {
-    final sync = onSync;
-    if (sync == null) return;
-    try {
-      await sync();
-    } on Object catch (error) {
-      _mapError(error);
-    }
   }
 
   /// Loads settings, folders, counts and the first cursor page. SG:PRF-04
@@ -152,9 +129,7 @@ class SgChatListController extends ChangeNotifier {
         density = await backend.readSpaceDensity(spaceId) ??
             SgDensitySetting.defaultValue;
       }
-      await _pullSync();
       folders = await backend.listFolders(spaceId: spaceId);
-      _syncFolderFilter();
       folderUnread = await backend.folderUnreadCounts(spaceId: spaceId);
       await _loadFirstPage();
     } on Object catch (error) {
@@ -181,9 +156,7 @@ class SgChatListController extends ChangeNotifier {
   /// Reloads the first page but keeps the current rows while it runs.
   Future<void> refresh() async {
     try {
-      await _pullSync();
       folders = await backend.listFolders(spaceId: spaceId);
-      _syncFolderFilter();
       folderUnread = await backend.folderUnreadCounts(spaceId: spaceId);
       await _loadFirstPage();
       offlineBanner = false;
@@ -229,10 +202,18 @@ class SgChatListController extends ChangeNotifier {
     }
   }
 
-  Future<void> _run(
-    Future<void> Function() action, {
-    void Function(Object error)? onError,
-  }) async {
+  /// Best-effort server sync after one state change. SG:ORG-01 ORG-07
+  Future<void> _pullSync() async {
+    final sync = onSync;
+    if (sync == null) return;
+    try {
+      await sync();
+    } on Object catch (error) {
+      _mapError(error);
+    }
+  }
+
+  Future<void> _run(Future<void> Function() action) async {
     if (busy) return;
     busy = true;
     _notify();
@@ -240,17 +221,12 @@ class SgChatListController extends ChangeNotifier {
       await action();
       await _pullSync();
       folders = await backend.listFolders(spaceId: spaceId);
-      _syncFolderFilter();
       folderUnread = await backend.folderUnreadCounts(spaceId: spaceId);
       await _loadFirstPage();
       offlineBanner = false;
       permissionBanner = false;
     } on Object catch (error) {
-      if (onError != null) {
-        onError(error);
-      } else {
-        _mapError(error);
-      }
+      _mapError(error);
     } finally {
       busy = false;
       _notify();
@@ -300,7 +276,6 @@ class SgChatListController extends ChangeNotifier {
   /// Pins or unpins a chat; the pin limit is five. SG:ORG-01
   Future<void> togglePin(SgChatSummary chat) async {
     if (chat.isPinned) {
-      pinLimitReached = false;
       await _run(() => backend.unpinChat(chat.chatId));
       return;
     }
@@ -310,16 +285,7 @@ class SgChatListController extends ChangeNotifier {
       return;
     }
     pinLimitReached = false;
-    await _run(
-      () => backend.pinChat(chat.chatId, nowMs: clockMs()),
-      onError: (error) {
-        if (error is SgPinLimitException) {
-          pinLimitReached = true;
-        } else {
-          _mapError(error);
-        }
-      },
-    );
+    await _run(() => backend.pinChat(chat.chatId, nowMs: clockMs()));
   }
 
   /// Moves one pinned chat for drag-reorder. SG:ORG-01

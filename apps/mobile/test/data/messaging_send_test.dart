@@ -270,7 +270,10 @@ void main() {
     expect(sender.sends, hasLength(1));
     expect(sender.sends.single.messageId, 'msg-undo-02');
     expect(utf8.decode(sender.sends.single.payload), contains('Commit me'));
-    expect((await repo.loadMessages('bob')).single.state, SgMessageState.sent);
+    expect(
+      (await repo.loadMessages('bob')).single.state,
+      SgMessageState.delivered,
+    );
     expect(await repo.loadQueue(), isEmpty);
   });
 
@@ -387,7 +390,7 @@ void main() {
       (await repo.loadMessages('bob'))
           .firstWhere((row) => row.id == 'msg-q-0004')
           .state,
-      SgMessageState.sent,
+      SgMessageState.delivered,
     );
 
     // Large item defaults to Wi-Fi only and waits when not on Wi-Fi.
@@ -607,7 +610,7 @@ void main() {
     expect(bobTimeline.first.edited, isTrue);
     expect(bobTimeline.first.reactions, <String, int>{'😊': 1});
     expect(bobTimeline.first.myReactions, isEmpty);
-    expect(bobTimeline.last.replyPreview, 'Salam');
+    expect(bobTimeline.last.replyPreview, 'Salam edited');
     expect(bobTimeline.last.text, 'Walaikum');
 
     // Delete travels as a sealed control message; tombstone hides locally.

@@ -83,7 +83,10 @@ void main() {
     expect(backend.committedIds, <String>[id]);
     expect(backend.cancelledIds, isEmpty);
     expect(find.byKey(const ValueKey('sg-composer-undo-ring')), findsNothing);
-    expect(find.byKey(ValueKey('sg-message-receipt-$id')), findsOneWidget);
+    expect(
+      backend.rows.firstWhere((row) => row.id == id).state,
+      SgMessageState.sent,
+    );
   });
 
   testWidgets('MSG-18 undo cancels before any network request leaves', (
@@ -371,7 +374,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    expect(sgLockText('2 messages waiting'), findsOneWidget);
+    expect(find.byKey(const ValueKey('sg-chat-queue-count')), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('sg-chat-queue-button')));
     await tester.pumpAndSettle();
     expect(pushed.last.name, '/chats/queue');

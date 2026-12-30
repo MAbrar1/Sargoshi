@@ -51,7 +51,10 @@ class SgChatListRepository implements SgChatListBackend {
 
   Future<SgDatabase> _db() => _dbFuture ??= openDatabase();
 
-  SgChatSummary _fromRow(Chat row, {List<String> labelColors = const <String>[]}) => SgChatSummary(
+  SgChatSummary _fromRow(
+    Chat row, {
+    List<String> labelColors = const <String>[],
+  }) => SgChatSummary(
     chatId: row.id,
     title: row.title,
     lastPreview: row.lastPreview,
@@ -67,15 +70,26 @@ class SgChatListRepository implements SgChatListBackend {
     labelColor: row.labelColor,
     folderId: row.folderId,
     spaceId: row.spaceId,
-    hasDraft: row.hasDraft,
-    stateUpdatedAtMs: row.stateUpdatedAtMs,
-    receiptsEnabled: row.receiptsEnabled,
-    typingEnabled: row.typingEnabled,
-    peerUtcOffsetMin: row.peerUtcOffsetMin,
-    peerQuietStartMin: row.peerQuietStartMin,
-    peerQuietEndMin: row.peerQuietEndMin,
+    forwardBlocked: row.forwardBlocked,
     labelColors: labelColors,
   );
+
+  /// Marks chats that have a saved encrypted draft. SG:MSG-05
+  Future<List<SgChatSummary>> _withDrafts(List<SgChatSummary> chats) async {
+    if (chats.isEmpty) return chats;
+    final db = await _db();
+    final journals = await db.select(db.composerJournals).get();
+    final drafts = <String>{
+      for (final journal in journals)
+        if (journal.body.trim().isNotEmpty) journal.chatId,
+    };
+    if (drafts.isEmpty) return chats;
+    return chats
+        .map((chat) => drafts.contains(chat.chatId)
+            ? chat.copyWith(hasDraft: true)
+            : chat)
+        .toList(growable: false);
+  }
 
   /// Loads label colour ids per chat for the visible page. SG:ORG-08
   Future<Map<String, List<String>>> _labelColorsFor(
@@ -167,14 +181,16 @@ class SgChatListRepository implements SgChatListBackend {
       db,
       pinnedRows.map((row) => row.id),
     );
-    final pinned = pinnedRows
-        .map(
-          (row) => _fromRow(
-            row,
-            labelColors: pinnedColors[row.id] ?? const <String>[],
-          ),
-        )
-        .toList(growable: false);
+    final pinned = await _withDrafts(
+      pinnedRows
+          .map(
+            (row) => _fromRow(
+              row,
+              labelColors: pinnedColors[row.id] ?? const <String>[],
+            ),
+          )
+          .toList(growable: false),
+    );
     if (filter.folderId != null &&
         filter.folderRule == SgFolderRule.pinned) {
       return SgChatPage(pinned: pinned);
@@ -204,14 +220,16 @@ class SgChatListRepository implements SgChatListBackend {
       db,
       pageRows.map((row) => row.id),
     );
-    final items = pageRows
-        .map(
-          (row) => _fromRow(
-            row,
-            labelColors: pageColors[row.id] ?? const <String>[],
-          ),
-        )
-        .toList(growable: false);
+    final items = await _withDrafts(
+      pageRows
+          .map(
+            (row) => _fromRow(
+              row,
+              labelColors: pageColors[row.id] ?? const <String>[],
+            ),
+          )
+          .toList(growable: false),
+    );
     final last = items.isEmpty ? null : items.last;
     return SgChatPage(
       pinned: pinned,
@@ -297,21 +315,27 @@ class SgChatListRepository implements SgChatListBackend {
     final db = await _db();
     final folders = await listFolders(spaceId: spaceId);
     if (folders.isEmpty) return const <String, int>{};
+    final chats = await (db.select(
+      db.chats,
+    )..where((t) => t.archived.equals(false) & t.spaceId.equals(spaceId)))
+        .get();
+    final summaries = chats.map(_fromRow).toList(growable: false);
     final nowMs = clockMs();
     final counts = <String, int>{};
     for (final folder in folders) {
-      final counter = db.chats.id.count();
-      final filter = SgChatListFilter(
-        unreadOnly: true,
-        spaceId: spaceId,
-        folderId: folder.id,
-        folderRule: folder.rule,
-      );
-      final row = await (db.selectOnly(db.chats)
-            ..addColumns([counter])
-            ..where(_filterClause(db.chats, filter, nowMs: nowMs)))
-          .getSingle();
-      counts[folder.id] = row.read(counter) ?? 0;
+      var count = 0;
+      for (final chat in summaries) {
+        if (!chat.isUnread) continue;
+        if (sgFolderMatches(
+          folder.rule,
+          chat,
+          nowMs: nowMs,
+          folderId: folder.id,
+        )) {
+          count++;
+        }
+      }
+      counts[folder.id] = count;
     }
     return counts;
   }
@@ -325,7 +349,7 @@ class SgChatListRepository implements SgChatListBackend {
       )..where((t) => t.pinnedAt.isNotNull())).get();
       if (pinned.any((row) => row.id == chatId)) return;
       if (pinned.length >= sgPinLimit) {
-        throw const SgPinLimitException();
+        throw StateError('Pin limit reached');
       }
       var nextOrder = 0;
       for (final row in pinned) {
@@ -344,11 +368,12 @@ class SgChatListRepository implements SgChatListBackend {
   @override
   Future<void> unpinChat(String chatId) async {
     final db = await _db();
+    final nowMs = clockMs();
     await (db.update(db.chats)..where((t) => t.id.equals(chatId))).write(
       ChatsCompanion(
         pinnedAt: const Value(null),
         pinOrder: const Value(0),
-        stateUpdatedAtMs: Value(clockMs()),
+        stateUpdatedAtMs: Value(nowMs),
       ),
     );
   }
@@ -398,6 +423,7 @@ class SgChatListRepository implements SgChatListBackend {
     await (db.update(db.chats)..where((t) => t.id.equals(chatId))).write(
       ChatsCompanion(
         archived: Value(archived),
+        updatedAt: Value(nowMs),
         stateUpdatedAtMs: Value(nowMs),
       ),
     );
@@ -473,8 +499,13 @@ class SgChatListRepository implements SgChatListBackend {
 
   @override
   Future<void> close() async {
-    // The runtime owns the shared database handle; only forget the cached
-    // future so a repaired database can be reopened on the next call.
-    _dbFuture = null;
+    final future = _dbFuture;
+    if (future == null) return;
+    try {
+      final db = await future;
+      await db.close();
+    } on Object {
+      // Nothing to close when the database never opened.
+    }
   }
 }

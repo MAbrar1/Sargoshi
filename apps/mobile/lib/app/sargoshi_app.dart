@@ -42,6 +42,8 @@
 // SG:PRF-04 SG:ORG-01 SG:ORG-02 SG:ORG-05 SG:ORG-07 SG:ORG-13 — /chats opens the chat list.
 // SG:SCR-035 — /chats/folders route opens the folders manager.
 // SG:SCR-036 — /chats/archived route opens archived chats.
+// SG:MSG-10 — /search route opens the global search overlay.
+// SG:SCR-030 — /search route opens the global search overlay.
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -68,6 +70,7 @@ import '../features/chats/presentation/saved_screen.dart';
 import '../features/chats/presentation/starred_screen.dart';
 import '../features/chats/presentation/folders_screen.dart';
 import '../features/chats/presentation/queue_screen.dart';
+import '../features/chats/presentation/search_screen.dart';
 import '../features/contacts/presentation/add_friend_screen.dart';
 import '../features/contacts/presentation/contact_links_screen.dart';
 import '../features/contacts/presentation/public_profile_screen.dart';
@@ -515,6 +518,10 @@ class _SargoshiAppState extends ConsumerState<SargoshiApp>
           '/you/personas': (_) => const SgRouteErrorBoundary(
             logEvent: 'you_personas',
             child: SgPersonasScreen(),
+          ),
+          '/search': (_) => const SgRouteErrorBoundary(
+            logEvent: 'search',
+            child: SgGlobalSearchScreen(),
           ),
           '/repair': (_) => const SgRouteErrorBoundary(
             logEvent: 'repair',

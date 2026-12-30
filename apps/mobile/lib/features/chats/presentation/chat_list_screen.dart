@@ -8,6 +8,7 @@
 // SG:ORG-07 — one-tap mark as unread and label colour for the unread dot.
 // SG:STE-12 — archive behaviour option in chat list options.
 // SG:STE-30 — density option in chat list options.
+// SG:MSG-10 — search entry opens the global search overlay (SCR-030).
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -46,6 +47,7 @@ class SgChatListScreen extends ConsumerWidget {
         onFolders: null,
         onArchived: null,
         onSettings: null,
+        onSearch: null,
         child: const _ChatListLoading(),
       ),
       error: (error, stack) => _ChatListScaffold(
@@ -54,6 +56,7 @@ class SgChatListScreen extends ConsumerWidget {
         onFolders: null,
         onArchived: null,
         onSettings: null,
+        onSearch: null,
         child: SgChatStatePanel(
           key: const ValueKey('sg-chatlist-error'),
           title: l10n.chatsError,
@@ -69,6 +72,7 @@ class SgChatListScreen extends ConsumerWidget {
             onFolders: null,
             onArchived: null,
             onSettings: null,
+            onSearch: null,
             child: SgChatStatePanel(
               key: const ValueKey('sg-chatlist-permission'),
               title: l10n.chatsPermissionDenied,
@@ -109,6 +113,7 @@ class _ChatListScaffold extends StatelessWidget {
     this.onFolders,
     this.onArchived,
     this.onSettings,
+    this.onSearch,
     this.unreadFilterOn = false,
   });
 
@@ -118,6 +123,7 @@ class _ChatListScaffold extends StatelessWidget {
   final VoidCallback? onFolders;
   final VoidCallback? onArchived;
   final VoidCallback? onSettings;
+  final VoidCallback? onSearch;
   final bool unreadFilterOn;
 
   @override
@@ -131,6 +137,12 @@ class _ChatListScaffold extends StatelessWidget {
         foregroundColor: theme.text,
         title: SgBidiText(l10n.chatsTitle),
         actions: [
+          SgIconButton(
+            key: const ValueKey('sg-chatlist-search'),
+            icon: 'magnifying-glass',
+            semanticLabel: l10n.searchGlobalTitle,
+            onPressed: onSearch,
+          ),
           SgIconButton(
             key: const ValueKey('sg-chatlist-unread-filter'),
             icon: 'funnel',
@@ -171,11 +183,6 @@ class _ChatListBody extends StatelessWidget {
 
   Future<void> _openSettings(BuildContext context) =>
       showSgChatListSettingsSheet(context, controller);
-
-  Future<void> _openArchived(BuildContext context) async {
-    await Navigator.of(context).pushNamed('/chats/archived');
-    await controller.refresh();
-  }
 
   Widget _stateContent(
     BuildContext context,
@@ -267,15 +274,16 @@ class _ChatListBody extends StatelessWidget {
       listenable: controller,
       builder: (context, _) {
         final status = controller.status;
-        final nowMs = controller.clockMs();
+        final nowMs = DateTime.now().millisecondsSinceEpoch;
         final ready = status == SgChatListStatus.ready;
         return _ChatListScaffold(
           l10n: l10n,
           unreadFilterOn: controller.unreadOnly,
           onUnreadFilter: () => unawaited(controller.toggleUnreadFilter()),
           onFolders: () => Navigator.of(context).pushNamed('/chats/folders'),
-          onArchived: () => unawaited(_openArchived(context)),
+          onArchived: () => Navigator.of(context).pushNamed('/chats/archived'),
           onSettings: () => unawaited(_openSettings(context)),
+          onSearch: () => Navigator.of(context).pushNamed('/search'),
           child: Column(
             children: [
               if (controller.offlineBanner)

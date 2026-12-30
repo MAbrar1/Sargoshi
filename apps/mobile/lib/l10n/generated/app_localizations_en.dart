@@ -2738,9 +2738,6 @@ class SgLocalizationsEn extends SgLocalizations {
   String get chatsUnreadOnly => 'Unread only';
 
   @override
-  String get chatsUnreadSemantic => 'Unread';
-
-  @override
   String get chatsUnreadEmptyTitle => 'No unread chats';
 
   @override
@@ -2781,12 +2778,6 @@ class SgLocalizationsEn extends SgLocalizations {
 
   @override
   String get densityLivePreview => 'Live preview';
-
-  @override
-  String get densityPreviewName => 'Sara Khan';
-
-  @override
-  String get densityPreviewMessage => 'Salam, how are you?';
 
   @override
   String get ste30Label => 'Chat list density';
@@ -2867,28 +2858,7 @@ class SgLocalizationsEn extends SgLocalizations {
   String get folderNameHint => 'Folder name';
 
   @override
-  String get folderNameRequired => 'Enter a folder name';
-
-  @override
   String get folderIconLabel => 'Icon';
-
-  @override
-  String get folderIconStar => 'Star';
-
-  @override
-  String get folderIconPin => 'Pin';
-
-  @override
-  String get folderIconPeople => 'People';
-
-  @override
-  String get folderIconMuted => 'Muted';
-
-  @override
-  String get folderIconChats => 'Chats';
-
-  @override
-  String get folderIconArchive => 'Archive';
 
   @override
   String get folderColorLabel => 'Colour';
@@ -3013,9 +2983,6 @@ class SgLocalizationsEn extends SgLocalizations {
   String get labelColorVault => 'Vault';
 
   @override
-  String get chatDraftBadge => 'Draft';
-
-  @override
   String get stb06Label => 'Read receipts';
 
   @override
@@ -3025,238 +2992,606 @@ class SgLocalizationsEn extends SgLocalizations {
   String get stb08Label => 'Link previews';
 
   @override
+  String get stb25Label => 'Activity indicators';
+
+  @override
   String get stb25Typing => 'Typing';
 
   @override
   String get stb25Recording => 'Recording a voice note';
 
   @override
-  String get stb25ChoosingMedia => 'Choosing a photo or video';
+  String get stb25Media => 'Choosing media';
 
   @override
   String get ste42Label => 'Show their local time';
 
   @override
-  String get receiptSent => 'Sent';
+  String get ste06Label => 'Rich text';
 
   @override
-  String get receiptDelivered => 'Delivered';
+  String get chatContactCard => 'Contact card';
 
   @override
-  String get receiptRead => 'Read';
+  String get chatDraftBadge => 'Draft';
 
   @override
-  String get receiptNotYet => 'Not yet';
-
-  @override
-  String get receiptTimelineTitle => 'Message info';
-
-  @override
-  String typingOne(String name) {
-    return '$name is typing…';
+  String chatDraftPreview(String text) {
+    return 'Draft: $text';
   }
 
   @override
-  String typingMany(String first, String second) {
-    return '$first and $second are typing…';
+  String get chatDraftDiscard => 'Discard draft';
+
+  @override
+  String get chatDeliveryTimelineTitle => 'Delivery details';
+
+  @override
+  String get chatReceiptSent => 'Sent';
+
+  @override
+  String get chatReceiptDelivered => 'Delivered';
+
+  @override
+  String get chatReceiptRead => 'Read';
+
+  @override
+  String get chatReceiptNotShown => 'Hidden by your receipt settings';
+
+  @override
+  String get chatSendDeliveredLabel => 'Delivered receipts';
+
+  @override
+  String get chatSendReadLabel => 'Read receipts';
+
+  @override
+  String get chatReceiptsResetDefault => 'Use contact default';
+
+  @override
+  String get chatReceiptsSaveContact => 'Save as contact default';
+
+  @override
+  String get chatTheirTimeLabel => 'Their local time';
+
+  @override
+  String get chatTheirTimeQuiet => 'Quiet hours now';
+
+  @override
+  String get chatShareLocalTime => 'Share my local time';
+
+  @override
+  String get chatForwardBlockLabel => 'Block forwarding';
+
+  @override
+  String chatTypingOne(String name) {
+    return '$name is typing';
   }
 
   @override
-  String get activityRecording => 'Recording a voice note…';
-
-  @override
-  String get activityChoosingMedia => 'Choosing a photo or video…';
-
-  @override
-  String peerLocalTimeLabel(String time) {
-    return 'Their time: $time';
+  String chatTypingTwo(String first, String second) {
+    return '$first and $second are typing';
   }
 
   @override
-  String get peerQuietHours => 'Quiet hours now';
+  String chatTypingMany(String first, String second, int count) {
+    return '$first, $second and $count more are typing';
+  }
 
   @override
-  String get linkPreviewUnsafe => 'Link hidden. Tap to show.';
+  String chatRecordingOne(String name) {
+    return '$name is recording a voice note';
+  }
 
   @override
-  String get linkPreviewShow => 'Show';
+  String chatRecordingTwo(String first, String second) {
+    return '$first and $second are recording a voice note';
+  }
 
   @override
-  String get orgError => 'Could not load this screen. Try again.';
+  String chatRecordingMany(String first, String second, int count) {
+    return '$first, $second and $count more are recording a voice note';
+  }
 
   @override
-  String get orgOffline =>
-      'You are offline. Saved items show from this device.';
+  String chatChoosingOne(String name) {
+    return '$name is choosing a photo or video';
+  }
 
   @override
-  String get starredTitle => 'Starred messages';
+  String chatChoosingTwo(String first, String second) {
+    return '$first and $second are choosing a photo or video';
+  }
 
   @override
-  String get starredSearchHint => 'Search starred messages';
+  String chatChoosingMany(String first, String second, int count) {
+    return '$first, $second and $count more are choosing a photo or video';
+  }
 
   @override
-  String starredSelectedCount(int count) {
+  String get chatLinkPreviewUnsafe =>
+      'This link looks unsafe. Tap to show the address.';
+
+  @override
+  String get chatLinkPreviewLoading => 'Loading link preview';
+
+  @override
+  String get chatLinkPreviewShow => 'Show link';
+
+  @override
+  String get chatMenuForward => 'Forward';
+
+  @override
+  String get chatMenuQuote => 'Quote part';
+
+  @override
+  String get chatMenuCopy => 'Copy text';
+
+  @override
+  String get chatMenuShareContact => 'Share a contact';
+
+  @override
+  String get chatMenuSilent => 'Send silently';
+
+  @override
+  String get chatCopied => 'Copied';
+
+  @override
+  String get chatSearchAction => 'Search in chat';
+
+  @override
+  String get chatSearchTitle => 'Search in chat';
+
+  @override
+  String get chatForwardedLabel => 'Forwarded';
+
+  @override
+  String get chatQuoteLabel => 'Quoted';
+
+  @override
+  String get chatQuoteSelectionTitle => 'Select text to quote';
+
+  @override
+  String get chatQuoteSelectionHint =>
+      'Long-press and drag the handles to choose the part.';
+
+  @override
+  String get chatQuoteAction => 'Quote';
+
+  @override
+  String get chatQuoteCancel => 'Cancel';
+
+  @override
+  String get chatQuoteLinkLabel => 'Original message';
+
+  @override
+  String get richTextLabel => 'Rich text';
+
+  @override
+  String get richBold => 'Bold';
+
+  @override
+  String get richItalic => 'Italic';
+
+  @override
+  String get richMonospace => 'Monospace';
+
+  @override
+  String get richStrikethrough => 'Strikethrough';
+
+  @override
+  String get richQuote => 'Quote block';
+
+  @override
+  String get richSpoiler => 'Spoiler';
+
+  @override
+  String get richSpoilerReveal => 'Tap to show spoiler';
+
+  @override
+  String get richSpoilerHide => 'Tap to hide spoiler';
+
+  @override
+  String get silentSendTitle => 'Silent send';
+
+  @override
+  String get silentSendLabel => 'Send without a notification';
+
+  @override
+  String get silentSendRemember => 'Remember for this chat';
+
+  @override
+  String get silentSendBadge => 'Silent';
+
+  @override
+  String get forwardPickerTitle => 'Forward to';
+
+  @override
+  String get forwardPickerSearch => 'Search chats';
+
+  @override
+  String get forwardPreviewTitle => 'What they will see';
+
+  @override
+  String get forwardNoTargets => 'Choose at least one chat.';
+
+  @override
+  String forwardBlockedTarget(String names) {
+    return 'Some chats block forwarding: $names';
+  }
+
+  @override
+  String forwardTooMany(int count) {
+    return 'You can forward to up to $count chats.';
+  }
+
+  @override
+  String get forwardSend => 'Forward';
+
+  @override
+  String get forwardEmptyTitle => 'No chats yet';
+
+  @override
+  String get forwardEmptyBody => 'Start a chat to forward messages.';
+
+  @override
+  String get forwardError => 'Could not load chats.';
+
+  @override
+  String get forwardBlockedChat => 'Forwarding blocked';
+
+  @override
+  String forwardRecipientCount(int count) {
     return '$count selected';
   }
 
   @override
-  String get starredBulkUnstar => 'Unstar';
+  String get forwardPreviewLabel => 'Forwarded message';
 
   @override
-  String get starredEmptyTitle => 'No starred messages';
+  String get contactShareTitle => 'Share a contact';
 
   @override
-  String get starredEmptyBody =>
-      'Star a message from its long-press menu to find it here.';
+  String get contactShareEmpty => 'No saved contacts yet.';
 
   @override
-  String get starredNoResults => 'No starred messages match your search';
+  String get contactShareFields => 'Fields to show';
 
   @override
-  String starredCount(int count) {
-    return '$count starred';
+  String get contactShareName => 'Display name';
+
+  @override
+  String get contactShareUsername => 'Username';
+
+  @override
+  String get contactShareBio => 'Bio';
+
+  @override
+  String get contactShareSend => 'Send card';
+
+  @override
+  String get contactCardScan => 'Scan to open profile';
+
+  @override
+  String get searchGlobalTitle => 'Search messages';
+
+  @override
+  String get searchHint => 'Search messages';
+
+  @override
+  String get searchRecentTitle => 'Recent searches';
+
+  @override
+  String get searchRecentClear => 'Clear';
+
+  @override
+  String get searchEmptyTitle => 'No messages found';
+
+  @override
+  String get searchEmptyBody => 'Try a shorter word or another spelling.';
+
+  @override
+  String get searchStartTitle => 'Type to search';
+
+  @override
+  String get searchStartBody => 'Results show from the first letter.';
+
+  @override
+  String get searchError => 'Search failed. Try again.';
+
+  @override
+  String get searchOffline =>
+      'You are offline. Local search needs the database.';
+
+  @override
+  String get searchPermissionDenied =>
+      'Search is locked. Unlock the app to search.';
+
+  @override
+  String get searchRetry => 'Try again';
+
+  @override
+  String searchResultCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count results',
+      one: '1 result',
+    );
+    return '$_temp0';
   }
 
   @override
-  String get starredSelect => 'Select message';
+  String get searchLoading => 'Searching';
 
   @override
-  String get starredFromYou => 'You';
+  String get searchOpenChat => 'Open chat';
 
   @override
-  String starredFromChat(String chat) {
-    return 'From $chat';
+  String get chatScheduleAction => 'Schedule message';
+
+  @override
+  String get scheduleSheetTitle => 'Schedule message';
+
+  @override
+  String get schedulePresetTonight => 'Tonight, 8:00 PM';
+
+  @override
+  String get schedulePresetTomorrowMorning => 'Tomorrow morning, 8:00 AM';
+
+  @override
+  String get schedulePresetAfterFajr => 'After Fajr, 5:00 AM';
+
+  @override
+  String get schedulePresetCustom => 'Pick date and time';
+
+  @override
+  String scheduleAtLabel(String dateTime) {
+    return 'Sends on $dateTime';
   }
 
   @override
-  String get starredUnstar => 'Unstar message';
+  String get scheduleCapsuleToggle => 'Time capsule';
 
   @override
-  String get savedTitle => 'Saved Messages';
+  String get scheduleCapsuleHint =>
+      'Delivers now and opens on the date you choose.';
 
   @override
-  String get savedInputHint => 'Write a note to yourself';
-
-  @override
-  String get savedTagsHint => 'Tags, separated by commas';
-
-  @override
-  String get savedAdd => 'Save note';
-
-  @override
-  String get savedDelete => 'Delete note';
-
-  @override
-  String get savedNoteRequired => 'Write something before saving.';
-
-  @override
-  String get savedEmptyTitle => 'Nothing saved yet';
-
-  @override
-  String get savedEmptyBody =>
-      'Save a thought, a link or a quick capture for later.';
-
-  @override
-  String get personasTitle => 'Personas and burner usernames';
-
-  @override
-  String get personasSection => 'Personas';
-
-  @override
-  String get personasEmptyTitle => 'No personas yet';
-
-  @override
-  String get personasEmptyBody =>
-      'Create a persona to speak with a different name and bio in one chat.';
-
-  @override
-  String get personaCreateTitle => 'New persona';
-
-  @override
-  String get personaEditTitle => 'Edit persona';
-
-  @override
-  String get personaNameHint => 'Persona name';
-
-  @override
-  String get personaBioHint => 'Short bio';
-
-  @override
-  String get personaRingLabel => 'Colour ring';
-
-  @override
-  String get personaSave => 'Save persona';
-
-  @override
-  String get personaDelete => 'Delete persona';
-
-  @override
-  String personaAssignedCount(int count) {
-    return 'Assigned to $count chats';
+  String scheduleCapsuleCover(String date) {
+    return 'Time capsule. Opens on $date';
   }
 
   @override
-  String get personaNone => 'No persona';
+  String get scheduleConfirm => 'Schedule';
 
   @override
-  String get personaSelf => 'You';
+  String get scheduleMessageHint => 'Type a message to schedule';
 
   @override
-  String personaSpeakingAs(String name) {
-    return 'Speaking as $name';
+  String get scheduleSending => 'Scheduling';
+
+  @override
+  String scheduleTimeZoneNote(String offset) {
+    return 'Times use this phone time zone ($offset).';
   }
 
   @override
-  String get personaSpeakingAsSelf => 'Speaking as yourself';
+  String get scheduleErrorOffline =>
+      'You are offline. Connect to schedule this message.';
 
   @override
-  String get burnersSection => 'Burner usernames';
+  String get scheduleErrorPermission =>
+      'You are not allowed to schedule messages.';
 
   @override
-  String get burnersEmptyTitle => 'No burner usernames';
+  String get scheduleErrorGeneric =>
+      'The message could not be scheduled. Try again.';
 
   @override
-  String get burnersEmptyBody =>
-      'Create a temporary username that ends on a date you choose.';
+  String get scheduleUpcomingNone => 'No scheduled messages in this chat.';
 
   @override
-  String get burnerCreateTitle => 'New burner username';
+  String get scheduleCancel => 'Cancel schedule';
 
   @override
-  String get burnerUsernameHint => 'Temporary username';
+  String get scheduleClose => 'Close';
 
   @override
-  String get burnerDurationLabel => 'Ends after';
+  String get chatMenuRemind => 'Remind me';
 
   @override
-  String burnerDays(int days) {
-    return '$days days';
+  String get reminderSheetTitle => 'Remind me';
+
+  @override
+  String get reminderPresetHour => 'In 1 hour';
+
+  @override
+  String get reminderPresetTonight => 'Tonight, 8:00 PM';
+
+  @override
+  String get reminderPresetTomorrow => 'Tomorrow morning, 8:00 AM';
+
+  @override
+  String get reminderPresetCustom => 'Pick date and time';
+
+  @override
+  String reminderAtLabel(String dateTime) {
+    return 'Reminds you on $dateTime';
   }
 
   @override
-  String get burnerCreateAction => 'Create burner username';
+  String reminderActiveNote(String dateTime) {
+    return 'Reminder set for $dateTime';
+  }
 
   @override
-  String get burnerUsernameTaken => 'That username is taken. Try another.';
+  String get reminderSave => 'Save reminder';
 
   @override
-  String get burnerCreateError =>
-      'Could not create the burner username. Try again.';
+  String get reminderCancel => 'Cancel reminder';
 
   @override
-  String get burnerRevoked => 'Revoked';
+  String get reminderSnooze => 'Snooze 10 minutes';
 
   @override
-  String get burnerExpired => 'Expired';
+  String get reminderEmpty => 'No reminders on this message yet.';
+
+  @override
+  String get reminderErrorOffline =>
+      'You are offline. The reminder is stored and will retry.';
+
+  @override
+  String get reminderErrorGeneric => 'The reminder could not be saved.';
+
+  @override
+  String get chatMenuInfo => 'Message info';
+
+  @override
+  String get ste15Label => 'Message info';
+
+  @override
+  String get msgInfoTitle => 'Message info';
+
+  @override
+  String get msgInfoTimelineTitle => 'Timeline';
+
+  @override
+  String msgInfoCounts(int delivered, int total, int read) {
+    return 'Delivered to $delivered of $total. Read by $read.';
+  }
+
+  @override
+  String msgInfoCountsOnly(int total) {
+    return 'This group has $total members. Above 50 members, only counts show.';
+  }
+
+  @override
+  String get msgInfoMembersTitle => 'Members';
+
+  @override
+  String msgInfoMemberDelivered(String time) {
+    return 'Delivered $time';
+  }
+
+  @override
+  String msgInfoMemberRead(String time) {
+    return 'Read $time';
+  }
+
+  @override
+  String get msgInfoMemberPending => 'Not delivered yet';
+
+  @override
+  String get msgInfoEmpty => 'No delivery details yet.';
+
+  @override
+  String get msgInfoLoading => 'Loading message info';
+
+  @override
+  String get msgInfoRetry => 'Try again';
+
+  @override
+  String get msgInfoError => 'Message info could not load.';
+
+  @override
+  String get msgInfoOffline =>
+      'You are offline. Message info needs the network.';
+
+  @override
+  String get msgInfoPermission => 'Message info is not allowed right now.';
+
+  @override
+  String get msgInfoDisabled =>
+      'Message info is off. Turn it on in Chat settings.';
+
+  @override
+  String get msgInfoClose => 'Close';
+
+  @override
+  String get ste14Label => 'Wallpaper and accent';
+
+  @override
+  String get appearanceTitle => 'Wallpaper and accent';
+
+  @override
+  String get appearancePerChat => 'Per-chat wallpaper and accent';
+
+  @override
+  String get appearancePerChatHint =>
+      'Off uses the theme default for this chat.';
+
+  @override
+  String get appearanceWallpaperTitle => 'Wallpaper';
+
+  @override
+  String get appearanceAccentTitle => 'Accent colour';
+
+  @override
+  String get appearanceReset => 'Reset to theme default';
+
+  @override
+  String get appearanceDefault => 'Theme default';
+
+  @override
+  String get appearanceStaticNote =>
+      'Wallpapers are static and tuned for Urdu text legibility.';
+
+  @override
+  String get appearanceClose => 'Close';
+
+  @override
+  String get wallpaperDuskBlur => 'Dusk blur';
+
+  @override
+  String get wallpaperHarborBlur => 'Harbor blur';
+
+  @override
+  String get wallpaperParchmentGrain => 'Parchment grain';
+
+  @override
+  String get wallpaperSabzMotif => 'Sabz motif';
+
+  @override
+  String get wallpaperAmoledDim => 'AMOLED dim';
+
+  @override
+  String get appearanceAccentDawn => 'Dawn';
+
+  @override
+  String get appearanceAccentEmber => 'Ember';
+
+  @override
+  String get appearanceAccentSaffron => 'Saffron';
+
+  @override
+  String get appearanceAccentRose => 'Rose';
+
+  @override
+  String get appearanceAccentOrchid => 'Orchid';
+
+  @override
+  String get appearanceAccentIndigo => 'Indigo';
+
+  @override
+  String get appearanceAccentOcean => 'Ocean';
+
+  @override
+  String get appearanceAccentTeal => 'Teal';
+
+  @override
+  String get appearanceAccentEmerald => 'Emerald';
+
+  @override
+  String get appearanceAccentForest => 'Forest';
+
+  @override
+  String get appearanceAccentSlate => 'Slate';
+
+  @override
+  String get appearanceAccentMono => 'Mono';
 
   @override
   String get burnerAutoExtend => 'Extend once';
-
-  @override
-  String get burnerExtendedOnce => 'Extended once';
-
-  @override
-  String get burnerRevoke => 'Revoke';
 
   @override
   String burnerCountdownDays(int days, int hours) {
@@ -3274,22 +3609,50 @@ class SgLocalizationsEn extends SgLocalizations {
   }
 
   @override
-  String get chatInfoTitle => 'Chat info';
+  String get burnerCreateAction => 'Create burner username';
 
   @override
-  String get chatInfoNotFound => 'Chat not found';
+  String get burnerCreateError =>
+      'Could not create the burner username. Try again.';
 
   @override
-  String get chatInfoNotFoundBody => 'This chat is not on this device.';
+  String get burnerCreateTitle => 'New burner username';
 
   @override
-  String get chatInfoMessages => 'Messages';
+  String burnerDays(int days) {
+    return '$days days';
+  }
 
   @override
-  String get chatInfoStarred => 'Starred';
+  String get burnerDurationLabel => 'Ends after';
 
   @override
-  String get chatInfoPinned => 'Pinned';
+  String get burnerExpired => 'Expired';
+
+  @override
+  String get burnerExtendedOnce => 'Extended once';
+
+  @override
+  String get burnerRevoke => 'Revoke';
+
+  @override
+  String get burnerRevoked => 'Revoked';
+
+  @override
+  String get burnerUsernameHint => 'Temporary username';
+
+  @override
+  String get burnerUsernameTaken => 'That username is taken. Try another.';
+
+  @override
+  String get burnersEmptyBody =>
+      'Create a temporary username that ends on a date you choose.';
+
+  @override
+  String get burnersEmptyTitle => 'No burner usernames';
+
+  @override
+  String get burnersSection => 'Burner usernames';
 
   @override
   String chatInfoBurner(String username) {
@@ -3300,33 +3663,114 @@ class SgLocalizationsEn extends SgLocalizations {
   String get chatInfoLabelsSection => 'Colour labels';
 
   @override
+  String get chatInfoMessages => 'Messages';
+
+  @override
   String get chatInfoNoLabels =>
       'No labels yet. Create labels to group chats in smart folders.';
+
+  @override
+  String get chatInfoNotFound => 'Chat not found';
+
+  @override
+  String get chatInfoNotFoundBody => 'This chat is not on this device.';
 
   @override
   String get chatInfoPersonaSection => 'Speaking as';
 
   @override
-  String get chatMediaTitle => 'Media gallery';
+  String get chatInfoPinned => 'Pinned';
 
   @override
-  String get chatMediaEmptyTitle => 'No media yet';
+  String get chatInfoStarred => 'Starred';
+
+  @override
+  String get chatInfoTitle => 'Chat info';
 
   @override
   String get chatMediaEmptyBody =>
       'Link images and media from this chat appear here.';
 
   @override
-  String get chatMenuStar => 'Star message';
+  String get chatMediaEmptyTitle => 'No media yet';
 
   @override
-  String get chatMenuUnstar => 'Unstar message';
+  String get chatMediaTitle => 'Media gallery';
 
   @override
   String get chatMenuPin => 'Pin message';
 
   @override
+  String get chatMenuStar => 'Star message';
+
+  @override
   String get chatMenuUnpin => 'Unpin message';
+
+  @override
+  String get chatMenuUnstar => 'Unstar message';
+
+  @override
+  String get linkPreviewShow => 'Show';
+
+  @override
+  String get orgError => 'Could not load this screen. Try again.';
+
+  @override
+  String get orgOffline =>
+      'You are offline. Saved items show from this device.';
+
+  @override
+  String personaAssignedCount(int count) {
+    return 'Assigned to $count chats';
+  }
+
+  @override
+  String get personaBioHint => 'Short bio';
+
+  @override
+  String get personaCreateTitle => 'New persona';
+
+  @override
+  String get personaDelete => 'Delete persona';
+
+  @override
+  String get personaEditTitle => 'Edit persona';
+
+  @override
+  String get personaNameHint => 'Persona name';
+
+  @override
+  String get personaNone => 'No persona';
+
+  @override
+  String get personaRingLabel => 'Colour ring';
+
+  @override
+  String get personaSave => 'Save persona';
+
+  @override
+  String get personaSelf => 'You';
+
+  @override
+  String personaSpeakingAs(String name) {
+    return 'Speaking as $name';
+  }
+
+  @override
+  String get personaSpeakingAsSelf => 'Speaking as yourself';
+
+  @override
+  String get personasEmptyBody =>
+      'Create a persona to speak with a different name and bio in one chat.';
+
+  @override
+  String get personasEmptyTitle => 'No personas yet';
+
+  @override
+  String get personasSection => 'Personas';
+
+  @override
+  String get personasTitle => 'Personas and burner usernames';
 
   @override
   String pinnedCount(int count) {
@@ -3338,4 +3782,72 @@ class SgLocalizationsEn extends SgLocalizations {
 
   @override
   String get pinnedUnpin => 'Unpin';
+
+  @override
+  String get savedAdd => 'Save note';
+
+  @override
+  String get savedDelete => 'Delete note';
+
+  @override
+  String get savedEmptyBody =>
+      'Save a thought, a link or a quick capture for later.';
+
+  @override
+  String get savedEmptyTitle => 'Nothing saved yet';
+
+  @override
+  String get savedInputHint => 'Write a note to yourself';
+
+  @override
+  String get savedNoteRequired => 'Write something before saving.';
+
+  @override
+  String get savedTagsHint => 'Tags, separated by commas';
+
+  @override
+  String get savedTitle => 'Saved Messages';
+
+  @override
+  String get starredBulkUnstar => 'Unstar';
+
+  @override
+  String starredCount(int count) {
+    return '$count starred';
+  }
+
+  @override
+  String get starredEmptyBody =>
+      'Star a message from its long-press menu to find it here.';
+
+  @override
+  String get starredEmptyTitle => 'No starred messages';
+
+  @override
+  String starredFromChat(String chat) {
+    return 'From $chat';
+  }
+
+  @override
+  String get starredFromYou => 'You';
+
+  @override
+  String get starredNoResults => 'No starred messages match your search';
+
+  @override
+  String get starredSearchHint => 'Search starred messages';
+
+  @override
+  String get starredSelect => 'Select message';
+
+  @override
+  String starredSelectedCount(int count) {
+    return '$count selected';
+  }
+
+  @override
+  String get starredTitle => 'Starred messages';
+
+  @override
+  String get starredUnstar => 'Unstar message';
 }

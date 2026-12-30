@@ -1078,7 +1078,11 @@
   "inactiveOff": "Off",
   "inactiveMonths": "{months} months",
   "@inactiveMonths": {
-    "placeholders": {"months": {"type": "int"}}
+    "placeholders": {
+      "months": {
+        "type": "int"
+      }
+    }
   },
   "inactiveSave": "Save timer",
   "inactiveSaved": "Inactive account timer saved.",
@@ -1086,7 +1090,11 @@
   "inactiveCheckedIn": "Timer reset. We know you are still here.",
   "inactiveDaysLeft": "{days} days left before deletion",
   "@inactiveDaysLeft": {
-    "placeholders": {"days": {"type": "int"}}
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
   },
   "inactiveReminder30": "Reminder: 30 days before deletion",
   "inactiveReminder7": "Reminder: 7 days before deletion",
@@ -1106,15 +1114,27 @@
   "dataRequestDoneTitle": "Your copy is ready",
   "dataRequestSummaryDevices": "Devices: {count}",
   "@dataRequestSummaryDevices": {
-    "placeholders": {"count": {"type": "int"}}
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   },
   "dataRequestSummaryBackups": "Backup files: {count}",
   "@dataRequestSummaryBackups": {
-    "placeholders": {"count": {"type": "int"}}
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   },
   "dataRequestSummaryReports": "Reports you sent: {count}",
   "@dataRequestSummaryReports": {
-    "placeholders": {"count": {"type": "int"}}
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   },
   "dataRequestFileNotice": "Saved as an encrypted file in this app. Only your recovery key opens it.",
   "dataRequestError": "Could not build your copy. Try again.",
@@ -1163,11 +1183,19 @@
   "queueEmptyBody": "Messages you send offline appear here until they are delivered.",
   "queueWaitingCount": "{count, plural, =1{1 message waiting} other{{count} messages waiting}}",
   "@queueWaitingCount": {
-    "placeholders": {"count": {"type": "int"}}
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   },
   "queueStatusRetrying": "Retrying in {seconds}s",
   "@queueStatusRetrying": {
-    "placeholders": {"seconds": {"type": "int"}}
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
   },
   "queueStatusWaiting": "Waiting to send",
   "queueStatusNotSent": "Not sent",
@@ -1221,7 +1249,6 @@
   "chatsEmptyBody": "Start a chat from a contact to see it here.",
   "chatsAll": "All",
   "chatsUnreadOnly": "Unread only",
-  "chatsUnreadSemantic": "Unread",
   "chatsUnreadEmptyTitle": "No unread chats",
   "chatsUnreadEmptyBody": "You are all caught up.",
   "chatsArchivedTitle": "Archived chats",
@@ -1236,8 +1263,6 @@
   "densityComfortable": "Comfortable",
   "densityCards": "Cards",
   "densityLivePreview": "Live preview",
-  "densityPreviewName": "Sara Khan",
-  "densityPreviewMessage": "Salam, how are you?",
   "ste30Label": "Chat list density",
   "ste12Label": "Archived chats",
   "ste13Label": "Chat folders",
@@ -1264,14 +1289,7 @@
   "pinLimitReached": "You can pin up to 5 chats.",
   "folderNameLabel": "Folder name",
   "folderNameHint": "Folder name",
-  "folderNameRequired": "Enter a folder name",
   "folderIconLabel": "Icon",
-  "folderIconStar": "Star",
-  "folderIconPin": "Pin",
-  "folderIconPeople": "People",
-  "folderIconMuted": "Muted",
-  "folderIconChats": "Chats",
-  "folderIconArchive": "Archive",
   "folderColorLabel": "Colour",
   "folderRuleLabel": "Rule",
   "folderRuleManual": "Manual",
@@ -1289,7 +1307,13 @@
   "foldersEmptyBody": "Create a folder to group chats by topic or rule.",
   "foldersError": "Could not load folders. Try again.",
   "foldersUnreadCount": "{count, plural, =1{1 unread} other{{count} unread}}",
-  "@foldersUnreadCount": {"placeholders": {"count": {"type": "int"}}},
+  "@foldersUnreadCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "folderMoveUp": "Move up",
   "folderMoveDown": "Move down",
   "swipeSettingsTitle": "Swipe actions",
@@ -1302,7 +1326,16 @@
   "swipeNone": "None",
   "swipePreviewTitle": "Swipe actions",
   "swipePreviewBody": "Swipe right to {right}. Swipe left to {left}. You can change this later.",
-  "@swipePreviewBody": {"placeholders": {"right": {"type": "String"}, "left": {"type": "String"}}},
+  "@swipePreviewBody": {
+    "placeholders": {
+      "right": {
+        "type": "String"
+      },
+      "left": {
+        "type": "String"
+      }
+    }
+  },
   "swipePreviewOk": "Got it",
   "labelColorNone": "No colour",
   "labelColorAccent": "Accent",
@@ -1311,115 +1344,539 @@
   "labelColorWarning": "Amber",
   "labelColorDanger": "Red",
   "labelColorVault": "Vault",
-  "chatDraftBadge": "Draft",
   "stb06Label": "Read receipts",
   "stb07Label": "Typing indicator",
   "stb08Label": "Link previews",
+  "stb25Label": "Activity indicators",
   "stb25Typing": "Typing",
   "stb25Recording": "Recording a voice note",
-  "stb25ChoosingMedia": "Choosing a photo or video",
+  "stb25Media": "Choosing media",
   "ste42Label": "Show their local time",
-  "receiptSent": "Sent",
-  "receiptDelivered": "Delivered",
-  "receiptRead": "Read",
-  "receiptNotYet": "Not yet",
-  "receiptTimelineTitle": "Message info",
-  "typingOne": "{name} is typing…",
-  "@typingOne": {"placeholders": {"name": {"type": "String"}}},
-  "typingMany": "{first} and {second} are typing…",
-  "@typingMany": {"placeholders": {"first": {"type": "String"}, "second": {"type": "String"}}},
-  "activityRecording": "Recording a voice note…",
-  "activityChoosingMedia": "Choosing a photo or video…",
-  "peerLocalTimeLabel": "Their time: {time}",
-  "@peerLocalTimeLabel": {"placeholders": {"time": {"type": "String"}}},
-  "peerQuietHours": "Quiet hours now",
-  "linkPreviewUnsafe": "Link hidden. Tap to show.",
+  "ste06Label": "Rich text",
+  "chatContactCard": "Contact card",
+  "chatDraftBadge": "Draft",
+  "chatDraftPreview": "Draft: {text}",
+  "@chatDraftPreview": {
+    "placeholders": {
+      "text": {
+        "type": "String"
+      }
+    }
+  },
+  "chatDraftDiscard": "Discard draft",
+  "chatDeliveryTimelineTitle": "Delivery details",
+  "chatReceiptSent": "Sent",
+  "chatReceiptDelivered": "Delivered",
+  "chatReceiptRead": "Read",
+  "chatReceiptNotShown": "Hidden by your receipt settings",
+  "chatSendDeliveredLabel": "Delivered receipts",
+  "chatSendReadLabel": "Read receipts",
+  "chatReceiptsResetDefault": "Use contact default",
+  "chatReceiptsSaveContact": "Save as contact default",
+  "chatTheirTimeLabel": "Their local time",
+  "chatTheirTimeQuiet": "Quiet hours now",
+  "chatShareLocalTime": "Share my local time",
+  "chatForwardBlockLabel": "Block forwarding",
+  "chatTypingOne": "{name} is typing",
+  "@chatTypingOne": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "chatTypingTwo": "{first} and {second} are typing",
+  "@chatTypingTwo": {
+    "placeholders": {
+      "first": {
+        "type": "String"
+      },
+      "second": {
+        "type": "String"
+      }
+    }
+  },
+  "chatTypingMany": "{first}, {second} and {count} more are typing",
+  "@chatTypingMany": {
+    "placeholders": {
+      "first": {
+        "type": "String"
+      },
+      "second": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "chatRecordingOne": "{name} is recording a voice note",
+  "@chatRecordingOne": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "chatRecordingTwo": "{first} and {second} are recording a voice note",
+  "@chatRecordingTwo": {
+    "placeholders": {
+      "first": {
+        "type": "String"
+      },
+      "second": {
+        "type": "String"
+      }
+    }
+  },
+  "chatRecordingMany": "{first}, {second} and {count} more are recording a voice note",
+  "@chatRecordingMany": {
+    "placeholders": {
+      "first": {
+        "type": "String"
+      },
+      "second": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "chatChoosingOne": "{name} is choosing a photo or video",
+  "@chatChoosingOne": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "chatChoosingTwo": "{first} and {second} are choosing a photo or video",
+  "@chatChoosingTwo": {
+    "placeholders": {
+      "first": {
+        "type": "String"
+      },
+      "second": {
+        "type": "String"
+      }
+    }
+  },
+  "chatChoosingMany": "{first}, {second} and {count} more are choosing a photo or video",
+  "@chatChoosingMany": {
+    "placeholders": {
+      "first": {
+        "type": "String"
+      },
+      "second": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "chatLinkPreviewUnsafe": "This link looks unsafe. Tap to show the address.",
+  "chatLinkPreviewLoading": "Loading link preview",
+  "chatLinkPreviewShow": "Show link",
+  "chatMenuForward": "Forward",
+  "chatMenuQuote": "Quote part",
+  "chatMenuCopy": "Copy text",
+  "chatMenuShareContact": "Share a contact",
+  "chatMenuSilent": "Send silently",
+  "chatCopied": "Copied",
+  "chatSearchAction": "Search in chat",
+  "chatSearchTitle": "Search in chat",
+  "chatForwardedLabel": "Forwarded",
+  "chatQuoteLabel": "Quoted",
+  "chatQuoteSelectionTitle": "Select text to quote",
+  "chatQuoteSelectionHint": "Long-press and drag the handles to choose the part.",
+  "chatQuoteAction": "Quote",
+  "chatQuoteCancel": "Cancel",
+  "chatQuoteLinkLabel": "Original message",
+  "richTextLabel": "Rich text",
+  "richBold": "Bold",
+  "richItalic": "Italic",
+  "richMonospace": "Monospace",
+  "richStrikethrough": "Strikethrough",
+  "richQuote": "Quote block",
+  "richSpoiler": "Spoiler",
+  "richSpoilerReveal": "Tap to show spoiler",
+  "richSpoilerHide": "Tap to hide spoiler",
+  "silentSendTitle": "Silent send",
+  "silentSendLabel": "Send without a notification",
+  "silentSendRemember": "Remember for this chat",
+  "silentSendBadge": "Silent",
+  "forwardPickerTitle": "Forward to",
+  "forwardPickerSearch": "Search chats",
+  "forwardPreviewTitle": "What they will see",
+  "forwardNoTargets": "Choose at least one chat.",
+  "forwardBlockedTarget": "Some chats block forwarding: {names}",
+  "@forwardBlockedTarget": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "forwardTooMany": "You can forward to up to {count} chats.",
+  "@forwardTooMany": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "forwardSend": "Forward",
+  "forwardEmptyTitle": "No chats yet",
+  "forwardEmptyBody": "Start a chat to forward messages.",
+  "forwardError": "Could not load chats.",
+  "forwardBlockedChat": "Forwarding blocked",
+  "forwardRecipientCount": "{count} selected",
+  "@forwardRecipientCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "forwardPreviewLabel": "Forwarded message",
+  "contactShareTitle": "Share a contact",
+  "contactShareEmpty": "No saved contacts yet.",
+  "contactShareFields": "Fields to show",
+  "contactShareName": "Display name",
+  "contactShareUsername": "Username",
+  "contactShareBio": "Bio",
+  "contactShareSend": "Send card",
+  "contactCardScan": "Scan to open profile",
+  "searchGlobalTitle": "Search messages",
+  "searchHint": "Search messages",
+  "searchRecentTitle": "Recent searches",
+  "searchRecentClear": "Clear",
+  "searchEmptyTitle": "No messages found",
+  "searchEmptyBody": "Try a shorter word or another spelling.",
+  "searchStartTitle": "Type to search",
+  "searchStartBody": "Results show from the first letter.",
+  "searchError": "Search failed. Try again.",
+  "searchOffline": "You are offline. Local search needs the database.",
+  "searchPermissionDenied": "Search is locked. Unlock the app to search.",
+  "searchRetry": "Try again",
+  "searchResultCount": "{count, plural, =1{1 result} other{{count} results}}",
+  "@searchResultCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "searchLoading": "Searching",
+  "searchOpenChat": "Open chat",
+  "chatScheduleAction": "Schedule message",
+  "scheduleSheetTitle": "Schedule message",
+  "schedulePresetTonight": "Tonight, 8:00 PM",
+  "schedulePresetTomorrowMorning": "Tomorrow morning, 8:00 AM",
+  "schedulePresetAfterFajr": "After Fajr, 5:00 AM",
+  "schedulePresetCustom": "Pick date and time",
+  "scheduleAtLabel": "Sends on {dateTime}",
+  "@scheduleAtLabel": {
+    "placeholders": {
+      "dateTime": {
+        "type": "String"
+      }
+    }
+  },
+  "scheduleCapsuleToggle": "Time capsule",
+  "scheduleCapsuleHint": "Delivers now and opens on the date you choose.",
+  "scheduleCapsuleCover": "Time capsule. Opens on {date}",
+  "@scheduleCapsuleCover": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "scheduleConfirm": "Schedule",
+  "scheduleMessageHint": "Type a message to schedule",
+  "scheduleSending": "Scheduling",
+  "scheduleTimeZoneNote": "Times use this phone time zone ({offset}).",
+  "@scheduleTimeZoneNote": {
+    "placeholders": {
+      "offset": {
+        "type": "String"
+      }
+    }
+  },
+  "scheduleErrorOffline": "You are offline. Connect to schedule this message.",
+  "scheduleErrorPermission": "You are not allowed to schedule messages.",
+  "scheduleErrorGeneric": "The message could not be scheduled. Try again.",
+  "scheduleUpcomingNone": "No scheduled messages in this chat.",
+  "scheduleCancel": "Cancel schedule",
+  "scheduleClose": "Close",
+  "chatMenuRemind": "Remind me",
+  "reminderSheetTitle": "Remind me",
+  "reminderPresetHour": "In 1 hour",
+  "reminderPresetTonight": "Tonight, 8:00 PM",
+  "reminderPresetTomorrow": "Tomorrow morning, 8:00 AM",
+  "reminderPresetCustom": "Pick date and time",
+  "reminderAtLabel": "Reminds you on {dateTime}",
+  "@reminderAtLabel": {
+    "placeholders": {
+      "dateTime": {
+        "type": "String"
+      }
+    }
+  },
+  "reminderActiveNote": "Reminder set for {dateTime}",
+  "@reminderActiveNote": {
+    "placeholders": {
+      "dateTime": {
+        "type": "String"
+      }
+    }
+  },
+  "reminderSave": "Save reminder",
+  "reminderCancel": "Cancel reminder",
+  "reminderSnooze": "Snooze 10 minutes",
+  "reminderEmpty": "No reminders on this message yet.",
+  "reminderErrorOffline": "You are offline. The reminder is stored and will retry.",
+  "reminderErrorGeneric": "The reminder could not be saved.",
+  "chatMenuInfo": "Message info",
+  "ste15Label": "Message info",
+  "msgInfoTitle": "Message info",
+  "msgInfoTimelineTitle": "Timeline",
+  "msgInfoCounts": "Delivered to {delivered} of {total}. Read by {read}.",
+  "@msgInfoCounts": {
+    "placeholders": {
+      "delivered": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      },
+      "read": {
+        "type": "int"
+      }
+    }
+  },
+  "msgInfoCountsOnly": "This group has {total} members. Above 50 members, only counts show.",
+  "@msgInfoCountsOnly": {
+    "placeholders": {
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "msgInfoMembersTitle": "Members",
+  "msgInfoMemberDelivered": "Delivered {time}",
+  "@msgInfoMemberDelivered": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "msgInfoMemberRead": "Read {time}",
+  "@msgInfoMemberRead": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "msgInfoMemberPending": "Not delivered yet",
+  "msgInfoEmpty": "No delivery details yet.",
+  "msgInfoLoading": "Loading message info",
+  "msgInfoRetry": "Try again",
+  "msgInfoError": "Message info could not load.",
+  "msgInfoOffline": "You are offline. Message info needs the network.",
+  "msgInfoPermission": "Message info is not allowed right now.",
+  "msgInfoDisabled": "Message info is off. Turn it on in Chat settings.",
+  "msgInfoClose": "Close",
+  "ste14Label": "Wallpaper and accent",
+  "appearanceTitle": "Wallpaper and accent",
+  "appearancePerChat": "Per-chat wallpaper and accent",
+  "appearancePerChatHint": "Off uses the theme default for this chat.",
+  "appearanceWallpaperTitle": "Wallpaper",
+  "appearanceAccentTitle": "Accent colour",
+  "appearanceReset": "Reset to theme default",
+  "appearanceDefault": "Theme default",
+  "appearanceStaticNote": "Wallpapers are static and tuned for Urdu text legibility.",
+  "appearanceClose": "Close",
+  "wallpaperDuskBlur": "Dusk blur",
+  "wallpaperHarborBlur": "Harbor blur",
+  "wallpaperParchmentGrain": "Parchment grain",
+  "wallpaperSabzMotif": "Sabz motif",
+  "wallpaperAmoledDim": "AMOLED dim",
+  "appearanceAccentDawn": "Dawn",
+  "appearanceAccentEmber": "Ember",
+  "appearanceAccentSaffron": "Saffron",
+  "appearanceAccentRose": "Rose",
+  "appearanceAccentOrchid": "Orchid",
+  "appearanceAccentIndigo": "Indigo",
+  "appearanceAccentOcean": "Ocean",
+  "appearanceAccentTeal": "Teal",
+  "appearanceAccentEmerald": "Emerald",
+  "appearanceAccentForest": "Forest",
+  "appearanceAccentSlate": "Slate",
+  "appearanceAccentMono": "Mono",
+  "@burnerCountdownDays": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      },
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "@burnerCountdownHours": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      },
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "@burnerCountdownMinutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "@burnerDays": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "@chatInfoBurner": {
+    "placeholders": {
+      "username": {
+        "type": "String"
+      }
+    }
+  },
+  "@personaAssignedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@personaSpeakingAs": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "@pinnedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@starredCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@starredFromChat": {
+    "placeholders": {
+      "chat": {
+        "type": "String"
+      }
+    }
+  },
+  "@starredSelectedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "burnerAutoExtend": "Extend once",
+  "burnerCountdownDays": "{days}d {hours}h left",
+  "burnerCountdownHours": "{hours}h {minutes}m left",
+  "burnerCountdownMinutes": "{minutes}m left",
+  "burnerCreateAction": "Create burner username",
+  "burnerCreateError": "Could not create the burner username. Try again.",
+  "burnerCreateTitle": "New burner username",
+  "burnerDays": "{days} days",
+  "burnerDurationLabel": "Ends after",
+  "burnerExpired": "Expired",
+  "burnerExtendedOnce": "Extended once",
+  "burnerRevoke": "Revoke",
+  "burnerRevoked": "Revoked",
+  "burnerUsernameHint": "Temporary username",
+  "burnerUsernameTaken": "That username is taken. Try another.",
+  "burnersEmptyBody": "Create a temporary username that ends on a date you choose.",
+  "burnersEmptyTitle": "No burner usernames",
+  "burnersSection": "Burner usernames",
+  "chatInfoBurner": "Started with burner @{username}",
+  "chatInfoLabelsSection": "Colour labels",
+  "chatInfoMessages": "Messages",
+  "chatInfoNoLabels": "No labels yet. Create labels to group chats in smart folders.",
+  "chatInfoNotFound": "Chat not found",
+  "chatInfoNotFoundBody": "This chat is not on this device.",
+  "chatInfoPersonaSection": "Speaking as",
+  "chatInfoPinned": "Pinned",
+  "chatInfoStarred": "Starred",
+  "chatInfoTitle": "Chat info",
+  "chatMediaEmptyBody": "Link images and media from this chat appear here.",
+  "chatMediaEmptyTitle": "No media yet",
+  "chatMediaTitle": "Media gallery",
+  "chatMenuPin": "Pin message",
+  "chatMenuStar": "Star message",
+  "chatMenuUnpin": "Unpin message",
+  "chatMenuUnstar": "Unstar message",
   "linkPreviewShow": "Show",
   "orgError": "Could not load this screen. Try again.",
   "orgOffline": "You are offline. Saved items show from this device.",
-  "starredTitle": "Starred messages",
-  "starredSearchHint": "Search starred messages",
-  "starredSelectedCount": "{count} selected",
-  "@starredSelectedCount": {"placeholders": {"count": {"type": "int"}}},
-  "starredBulkUnstar": "Unstar",
-  "starredEmptyTitle": "No starred messages",
-  "starredEmptyBody": "Star a message from its long-press menu to find it here.",
-  "starredNoResults": "No starred messages match your search",
-  "starredCount": "{count} starred",
-  "@starredCount": {"placeholders": {"count": {"type": "int"}}},
-  "starredSelect": "Select message",
-  "starredFromYou": "You",
-  "starredFromChat": "From {chat}",
-  "@starredFromChat": {"placeholders": {"chat": {"type": "String"}}},
-  "starredUnstar": "Unstar message",
-  "savedTitle": "Saved Messages",
-  "savedInputHint": "Write a note to yourself",
-  "savedTagsHint": "Tags, separated by commas",
-  "savedAdd": "Save note",
-  "savedDelete": "Delete note",
-  "savedNoteRequired": "Write something before saving.",
-  "savedEmptyTitle": "Nothing saved yet",
-  "savedEmptyBody": "Save a thought, a link or a quick capture for later.",
-  "personasTitle": "Personas and burner usernames",
-  "personasSection": "Personas",
-  "personasEmptyTitle": "No personas yet",
-  "personasEmptyBody": "Create a persona to speak with a different name and bio in one chat.",
+  "personaAssignedCount": "Assigned to {count} chats",
+  "personaBioHint": "Short bio",
   "personaCreateTitle": "New persona",
+  "personaDelete": "Delete persona",
   "personaEditTitle": "Edit persona",
   "personaNameHint": "Persona name",
-  "personaBioHint": "Short bio",
+  "personaNone": "No persona",
   "personaRingLabel": "Colour ring",
   "personaSave": "Save persona",
-  "personaDelete": "Delete persona",
-  "personaAssignedCount": "Assigned to {count} chats",
-  "@personaAssignedCount": {"placeholders": {"count": {"type": "int"}}},
-  "personaNone": "No persona",
   "personaSelf": "You",
   "personaSpeakingAs": "Speaking as {name}",
-  "@personaSpeakingAs": {"placeholders": {"name": {"type": "String"}}},
   "personaSpeakingAsSelf": "Speaking as yourself",
-  "burnersSection": "Burner usernames",
-  "burnersEmptyTitle": "No burner usernames",
-  "burnersEmptyBody": "Create a temporary username that ends on a date you choose.",
-  "burnerCreateTitle": "New burner username",
-  "burnerUsernameHint": "Temporary username",
-  "burnerDurationLabel": "Ends after",
-  "burnerDays": "{days} days",
-  "@burnerDays": {"placeholders": {"days": {"type": "int"}}},
-  "burnerCreateAction": "Create burner username",
-  "burnerUsernameTaken": "That username is taken. Try another.",
-  "burnerCreateError": "Could not create the burner username. Try again.",
-  "burnerRevoked": "Revoked",
-  "burnerExpired": "Expired",
-  "burnerAutoExtend": "Extend once",
-  "burnerExtendedOnce": "Extended once",
-  "burnerRevoke": "Revoke",
-  "burnerCountdownDays": "{days}d {hours}h left",
-  "@burnerCountdownDays": {"placeholders": {"days": {"type": "int"}, "hours": {"type": "int"}}},
-  "burnerCountdownHours": "{hours}h {minutes}m left",
-  "@burnerCountdownHours": {"placeholders": {"hours": {"type": "int"}, "minutes": {"type": "int"}}},
-  "burnerCountdownMinutes": "{minutes}m left",
-  "@burnerCountdownMinutes": {"placeholders": {"minutes": {"type": "int"}}},
-  "chatInfoTitle": "Chat info",
-  "chatInfoNotFound": "Chat not found",
-  "chatInfoNotFoundBody": "This chat is not on this device.",
-  "chatInfoMessages": "Messages",
-  "chatInfoStarred": "Starred",
-  "chatInfoPinned": "Pinned",
-  "chatInfoBurner": "Started with burner @{username}",
-  "@chatInfoBurner": {"placeholders": {"username": {"type": "String"}}},
-  "chatInfoLabelsSection": "Colour labels",
-  "chatInfoNoLabels": "No labels yet. Create labels to group chats in smart folders.",
-  "chatInfoPersonaSection": "Speaking as",
-  "chatMediaTitle": "Media gallery",
-  "chatMediaEmptyTitle": "No media yet",
-  "chatMediaEmptyBody": "Link images and media from this chat appear here.",
-  "chatMenuStar": "Star message",
-  "chatMenuUnstar": "Unstar message",
-  "chatMenuPin": "Pin message",
-  "chatMenuUnpin": "Unpin message",
+  "personasEmptyBody": "Create a persona to speak with a different name and bio in one chat.",
+  "personasEmptyTitle": "No personas yet",
+  "personasSection": "Personas",
+  "personasTitle": "Personas and burner usernames",
   "pinnedCount": "{count} pinned",
-  "@pinnedCount": {"placeholders": {"count": {"type": "int"}}},
   "pinnedListTitle": "Pinned messages",
-  "pinnedUnpin": "Unpin"
+  "pinnedUnpin": "Unpin",
+  "savedAdd": "Save note",
+  "savedDelete": "Delete note",
+  "savedEmptyBody": "Save a thought, a link or a quick capture for later.",
+  "savedEmptyTitle": "Nothing saved yet",
+  "savedInputHint": "Write a note to yourself",
+  "savedNoteRequired": "Write something before saving.",
+  "savedTagsHint": "Tags, separated by commas",
+  "savedTitle": "Saved Messages",
+  "starredBulkUnstar": "Unstar",
+  "starredCount": "{count} starred",
+  "starredEmptyBody": "Star a message from its long-press menu to find it here.",
+  "starredEmptyTitle": "No starred messages",
+  "starredFromChat": "From {chat}",
+  "starredFromYou": "You",
+  "starredNoResults": "No starred messages match your search",
+  "starredSearchHint": "Search starred messages",
+  "starredSelect": "Select message",
+  "starredSelectedCount": "{count} selected",
+  "starredTitle": "Starred messages",
+  "starredUnstar": "Unstar message"
 }

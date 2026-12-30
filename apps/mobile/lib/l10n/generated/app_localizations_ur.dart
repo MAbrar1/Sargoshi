@@ -2738,9 +2738,6 @@ class SgLocalizationsUr extends SgLocalizations {
   String get chatsUnreadOnly => 'صرف نہ پڑھی ہوئی';
 
   @override
-  String get chatsUnreadSemantic => 'نہ پڑھی ہوئی';
-
-  @override
   String get chatsUnreadEmptyTitle => 'کوئی نہ پڑھی ہوئی چیٹ نہیں';
 
   @override
@@ -2782,12 +2779,6 @@ class SgLocalizationsUr extends SgLocalizations {
 
   @override
   String get densityLivePreview => 'زندہ نمونہ';
-
-  @override
-  String get densityPreviewName => 'سارہ خان';
-
-  @override
-  String get densityPreviewMessage => 'سلام، آپ کیسے ہیں؟';
 
   @override
   String get ste30Label => 'چیٹ فہرست کی کثافت';
@@ -2868,28 +2859,7 @@ class SgLocalizationsUr extends SgLocalizations {
   String get folderNameHint => 'فولڈر کا نام';
 
   @override
-  String get folderNameRequired => 'فولڈر کا نام لکھیں';
-
-  @override
   String get folderIconLabel => 'آئیکن';
-
-  @override
-  String get folderIconStar => 'ستارہ';
-
-  @override
-  String get folderIconPin => 'پن';
-
-  @override
-  String get folderIconPeople => 'لوگ';
-
-  @override
-  String get folderIconMuted => 'خاموش';
-
-  @override
-  String get folderIconChats => 'چیٹس';
-
-  @override
-  String get folderIconArchive => 'آرکائیو';
 
   @override
   String get folderColorLabel => 'رنگ';
@@ -3014,251 +2984,607 @@ class SgLocalizationsUr extends SgLocalizations {
   String get labelColorVault => 'والٹ';
 
   @override
-  String get chatDraftBadge => 'ڈرافٹ';
-
-  @override
   String get stb06Label => 'پڑھنے کی اطلاع';
 
   @override
-  String get stb07Label => 'لکھنے کا اشارہ';
+  String get stb07Label => 'ٹائپنگ کا اشارہ';
 
   @override
   String get stb08Label => 'لنک کا پیش منظر';
 
   @override
-  String get stb25Typing => 'لکھنا';
+  String get stb25Label => 'سرگرمی کے اشارے';
 
   @override
-  String get stb25Recording => 'آواز کا نوٹ ریکارڈ کرنا';
+  String get stb25Typing => 'ٹائپنگ';
 
   @override
-  String get stb25ChoosingMedia => 'تصویر یا ویڈیو چننا';
+  String get stb25Recording => 'وائس نوٹ ریکارڈ کرنا';
+
+  @override
+  String get stb25Media => 'میڈیا چننا';
 
   @override
   String get ste42Label => 'ان کا مقامی وقت دکھائیں';
 
   @override
-  String get receiptSent => 'بھیج دیا';
+  String get ste06Label => 'رچ ٹیکسٹ';
 
   @override
-  String get receiptDelivered => 'پہنچ گیا';
+  String get chatContactCard => 'رابطہ کارڈ';
 
   @override
-  String get receiptRead => 'پڑھ لیا';
+  String get chatDraftBadge => 'مسودہ';
 
   @override
-  String get receiptNotYet => 'ابھی نہیں';
-
-  @override
-  String get receiptTimelineTitle => 'پیغام کی معلومات';
-
-  @override
-  String typingOne(String name) {
-    return '$name لکھ رہے ہیں…';
+  String chatDraftPreview(String text) {
+    return 'مسودہ: $text';
   }
 
   @override
-  String typingMany(String first, String second) {
-    return '$first اور $second لکھ رہے ہیں…';
+  String get chatDraftDiscard => 'مسودہ حذف کریں';
+
+  @override
+  String get chatDeliveryTimelineTitle => 'ترسیل کی تفصیل';
+
+  @override
+  String get chatReceiptSent => 'بھیجا گیا';
+
+  @override
+  String get chatReceiptDelivered => 'پہنچ گیا';
+
+  @override
+  String get chatReceiptRead => 'پڑھا گیا';
+
+  @override
+  String get chatReceiptNotShown => 'آپ کی ترتیب سے چھپا ہے';
+
+  @override
+  String get chatSendDeliveredLabel => 'ترسیل کی اطلاع';
+
+  @override
+  String get chatSendReadLabel => 'پڑھنے کی اطلاع';
+
+  @override
+  String get chatReceiptsResetDefault => 'رابطے کی طے شدہ ترتیب استعمال کریں';
+
+  @override
+  String get chatReceiptsSaveContact => 'رابطے کی طے شدہ ترتیب بنائیں';
+
+  @override
+  String get chatTheirTimeLabel => 'ان کا مقامی وقت';
+
+  @override
+  String get chatTheirTimeQuiet => 'ابھی پرسکون اوقات ہیں';
+
+  @override
+  String get chatShareLocalTime => 'میرا مقامی وقت شیئر کریں';
+
+  @override
+  String get chatForwardBlockLabel => 'آگے بھیجنا بند کریں';
+
+  @override
+  String chatTypingOne(String name) {
+    return '$name ٹائپ کر رہے ہیں';
   }
 
   @override
-  String get activityRecording => 'آواز کا نوٹ ریکارڈ ہو رہا ہے…';
-
-  @override
-  String get activityChoosingMedia => 'تصویر یا ویڈیو چنی جا رہی ہے…';
-
-  @override
-  String peerLocalTimeLabel(String time) {
-    return 'ان کا وقت: $time';
+  String chatTypingTwo(String first, String second) {
+    return '$first اور $second ٹائپ کر رہے ہیں';
   }
 
   @override
-  String get peerQuietHours => 'ابھی خاموشی کے اوقات ہیں';
+  String chatTypingMany(String first, String second, int count) {
+    return '$first، $second اور $count دیگر ٹائپ کر رہے ہیں';
+  }
 
   @override
-  String get linkPreviewUnsafe => 'لنک چھپا ہوا ہے۔ دکھانے کے لیے دبائیں۔';
+  String chatRecordingOne(String name) {
+    return '$name وائس نوٹ ریکارڈ کر رہے ہیں';
+  }
 
   @override
-  String get linkPreviewShow => 'دکھائیں';
+  String chatRecordingTwo(String first, String second) {
+    return '$first اور $second وائس نوٹ ریکارڈ کر رہے ہیں';
+  }
 
   @override
-  String get orgError => 'یہ اسکرین لوڈ نہیں ہو سکی۔ دوبارہ کوشش کریں۔';
+  String chatRecordingMany(String first, String second, int count) {
+    return '$first، $second اور $count دیگر وائس نوٹ ریکارڈ کر رہے ہیں';
+  }
 
   @override
-  String get orgOffline =>
-      'آپ آف لائن ہیں۔ محفوظ چیزیں اسی ڈیوائس سے دکھائی جاتی ہیں۔';
+  String chatChoosingOne(String name) {
+    return '$name تصویر یا ویڈیو چن رہے ہیں';
+  }
 
   @override
-  String get starredTitle => 'ستارہ زدہ پیغامات';
+  String chatChoosingTwo(String first, String second) {
+    return '$first اور $second تصویر یا ویڈیو چن رہے ہیں';
+  }
 
   @override
-  String get starredSearchHint => 'ستارہ زدہ پیغامات تلاش کریں';
+  String chatChoosingMany(String first, String second, int count) {
+    return '$first، $second اور $count دیگر تصویر یا ویڈیو چن رہے ہیں';
+  }
 
   @override
-  String starredSelectedCount(int count) {
+  String get chatLinkPreviewUnsafe =>
+      'یہ لنک غیر محفوظ لگتا ہے۔ پتہ دیکھنے کے لیے ٹیپ کریں۔';
+
+  @override
+  String get chatLinkPreviewLoading => 'لنک کا پیش منظر لوڈ ہو رہا ہے';
+
+  @override
+  String get chatLinkPreviewShow => 'لنک دکھائیں';
+
+  @override
+  String get chatMenuForward => 'آگے بھیجیں';
+
+  @override
+  String get chatMenuQuote => 'حصہ نقل کریں';
+
+  @override
+  String get chatMenuCopy => 'متن کاپی کریں';
+
+  @override
+  String get chatMenuShareContact => 'رابطہ شیئر کریں';
+
+  @override
+  String get chatMenuSilent => 'خاموشی سے بھیجیں';
+
+  @override
+  String get chatCopied => 'کاپی ہو گیا';
+
+  @override
+  String get chatSearchAction => 'چیٹ میں تلاش کریں';
+
+  @override
+  String get chatSearchTitle => 'چیٹ میں تلاش';
+
+  @override
+  String get chatForwardedLabel => 'آگے بھیجا گیا';
+
+  @override
+  String get chatQuoteLabel => 'نقل شدہ';
+
+  @override
+  String get chatQuoteSelectionTitle => 'نقل کرنے کے لیے متن چنیں';
+
+  @override
+  String get chatQuoteSelectionHint =>
+      'حصہ چننے کے لیے دبا کر رکھیں اور ہینڈل کھینچیں۔';
+
+  @override
+  String get chatQuoteAction => 'نقل کریں';
+
+  @override
+  String get chatQuoteCancel => 'منسوخ';
+
+  @override
+  String get chatQuoteLinkLabel => 'اصل پیغام';
+
+  @override
+  String get richTextLabel => 'رچ ٹیکسٹ';
+
+  @override
+  String get richBold => 'موٹا';
+
+  @override
+  String get richItalic => 'ترچھا';
+
+  @override
+  String get richMonospace => 'یکساں چوڑائی';
+
+  @override
+  String get richStrikethrough => 'قلم زد';
+
+  @override
+  String get richQuote => 'اقتباس';
+
+  @override
+  String get richSpoiler => 'چھپا متن';
+
+  @override
+  String get richSpoilerReveal => 'چھپا متن دیکھنے کے لیے ٹیپ کریں';
+
+  @override
+  String get richSpoilerHide => 'چھپا متن چھپانے کے لیے ٹیپ کریں';
+
+  @override
+  String get silentSendTitle => 'خاموش ترسیل';
+
+  @override
+  String get silentSendLabel => 'اطلاع کے بغیر بھیجیں';
+
+  @override
+  String get silentSendRemember => 'اس چیٹ کے لیے یاد رکھیں';
+
+  @override
+  String get silentSendBadge => 'خاموش';
+
+  @override
+  String get forwardPickerTitle => 'یہاں بھیجیں';
+
+  @override
+  String get forwardPickerSearch => 'چیٹس تلاش کریں';
+
+  @override
+  String get forwardPreviewTitle => 'انہیں کیا نظر آئے گا';
+
+  @override
+  String get forwardNoTargets => 'کم از کم ایک چیٹ چنیں۔';
+
+  @override
+  String forwardBlockedTarget(String names) {
+    return 'کچھ چیٹس آگے بھیجنا روکتی ہیں: $names';
+  }
+
+  @override
+  String forwardTooMany(int count) {
+    return 'آپ زیادہ سے زیادہ $count چیٹس میں آگے بھیج سکتے ہیں۔';
+  }
+
+  @override
+  String get forwardSend => 'آگے بھیجیں';
+
+  @override
+  String get forwardEmptyTitle => 'ابھی کوئی چیٹ نہیں';
+
+  @override
+  String get forwardEmptyBody => 'پیغام آگے بھیجنے کے لیے چیٹ شروع کریں۔';
+
+  @override
+  String get forwardError => 'چیٹس لوڈ نہیں ہوئیں۔';
+
+  @override
+  String get forwardBlockedChat => 'آگے بھیجنا بند ہے';
+
+  @override
+  String forwardRecipientCount(int count) {
     return '$count منتخب';
   }
 
   @override
-  String get starredBulkUnstar => 'ستارہ ہٹائیں';
+  String get forwardPreviewLabel => 'آگے بھیجا پیغام';
 
   @override
-  String get starredEmptyTitle => 'کوئی ستارہ زدہ پیغام نہیں';
+  String get contactShareTitle => 'رابطہ شیئر کریں';
 
   @override
-  String get starredEmptyBody =>
-      'پیغام کو دیر دبا کر اس کے مینو سے ستارہ لگائیں۔';
+  String get contactShareEmpty => 'ابھی کوئی محفوظ رابطہ نہیں۔';
 
   @override
-  String get starredNoResults => 'آپ کی تلاش سے کوئی ستارہ زدہ پیغام نہیں ملا';
+  String get contactShareFields => 'دکھانے کے خانے';
 
   @override
-  String starredCount(int count) {
-    return '$count ستارہ زدہ';
+  String get contactShareName => 'ظاہری نام';
+
+  @override
+  String get contactShareUsername => 'صارف نام';
+
+  @override
+  String get contactShareBio => 'تعارف';
+
+  @override
+  String get contactShareSend => 'کارڈ بھیجیں';
+
+  @override
+  String get contactCardScan => 'پروفائل کھولنے کے لیے اسکین کریں';
+
+  @override
+  String get searchGlobalTitle => 'پیغامات تلاش کریں';
+
+  @override
+  String get searchHint => 'پیغامات تلاش کریں';
+
+  @override
+  String get searchRecentTitle => 'حالیہ تلاش';
+
+  @override
+  String get searchRecentClear => 'صاف کریں';
+
+  @override
+  String get searchEmptyTitle => 'کوئی پیغام نہیں ملا';
+
+  @override
+  String get searchEmptyBody => 'چھوٹا لفظ یا دوسری ہجے آزمائیں۔';
+
+  @override
+  String get searchStartTitle => 'تلاش کے لیے لکھیں';
+
+  @override
+  String get searchStartBody => 'پہلے حرف سے نتائج دکھتے ہیں۔';
+
+  @override
+  String get searchError => 'تلاش ناکام ہوئی۔ دوبارہ کوشش کریں۔';
+
+  @override
+  String get searchOffline =>
+      'آپ آف لائن ہیں۔ مقامی تلاش کے لیے ڈیٹا بیس درکار ہے۔';
+
+  @override
+  String get searchPermissionDenied => 'تلاش مقفل ہے۔ تلاش کے لیے ایپ کھولیں۔';
+
+  @override
+  String get searchRetry => 'دوبارہ کوشش کریں';
+
+  @override
+  String searchResultCount(int count) {
+    return '$count نتائج';
   }
 
   @override
-  String get starredSelect => 'پیغام منتخب کریں';
+  String get searchLoading => 'تلاش جاری ہے';
 
   @override
-  String get starredFromYou => 'آپ';
+  String get searchOpenChat => 'چیٹ کھولیں';
 
   @override
-  String starredFromChat(String chat) {
-    return '$chat سے';
+  String get chatScheduleAction => 'پیغام شیڈول کریں';
+
+  @override
+  String get scheduleSheetTitle => 'پیغام شیڈول کریں';
+
+  @override
+  String get schedulePresetTonight => 'آج رات، 8:00 بجے';
+
+  @override
+  String get schedulePresetTomorrowMorning => 'کل صبح، 8:00 بجے';
+
+  @override
+  String get schedulePresetAfterFajr => 'فجر کے بعد، 5:00 بجے';
+
+  @override
+  String get schedulePresetCustom => 'تاریخ اور وقت چنیں';
+
+  @override
+  String scheduleAtLabel(String dateTime) {
+    return '$dateTime کو بھیجا جائے گا';
   }
 
   @override
-  String get starredUnstar => 'ستارہ ہٹائیں';
+  String get scheduleCapsuleToggle => 'ٹائم کیپسول';
 
   @override
-  String get savedTitle => 'محفوظ پیغامات';
+  String get scheduleCapsuleHint =>
+      'ابھی پہنچے گا اور آپ کی چنی ہوئی تاریخ کو کھلے گا۔';
 
   @override
-  String get savedInputHint => 'اپنے لیے ایک نوٹ لکھیں';
-
-  @override
-  String get savedTagsHint => 'ٹیگز، کوما سے الگ کریں';
-
-  @override
-  String get savedAdd => 'نوٹ محفوظ کریں';
-
-  @override
-  String get savedDelete => 'نوٹ حذف کریں';
-
-  @override
-  String get savedNoteRequired => 'محفوظ کرنے سے پہلے کچھ لکھیں۔';
-
-  @override
-  String get savedEmptyTitle => 'ابھی کچھ محفوظ نہیں';
-
-  @override
-  String get savedEmptyBody =>
-      'کوئی خیال، لنک یا فوری نوٹ بعد کے لیے محفوظ کریں۔';
-
-  @override
-  String get personasTitle => 'پرسونا اور عارضی صارف نام';
-
-  @override
-  String get personasSection => 'پرسونا';
-
-  @override
-  String get personasEmptyTitle => 'ابھی کوئی پرسونا نہیں';
-
-  @override
-  String get personasEmptyBody =>
-      'ایک چیٹ میں مختلف نام اور تعارف سے بات کرنے کے لیے پرسونا بنائیں۔';
-
-  @override
-  String get personaCreateTitle => 'نیا پرسونا';
-
-  @override
-  String get personaEditTitle => 'پرسونا میں ترمیم';
-
-  @override
-  String get personaNameHint => 'پرسونا کا نام';
-
-  @override
-  String get personaBioHint => 'مختصر تعارف';
-
-  @override
-  String get personaRingLabel => 'رنگین حلقہ';
-
-  @override
-  String get personaSave => 'پرسونا محفوظ کریں';
-
-  @override
-  String get personaDelete => 'پرسونا حذف کریں';
-
-  @override
-  String personaAssignedCount(int count) {
-    return '$count چیٹس میں مقرر';
+  String scheduleCapsuleCover(String date) {
+    return 'ٹائم کیپسول۔ $date کو کھلے گا';
   }
 
   @override
-  String get personaNone => 'کوئی پرسونا نہیں';
+  String get scheduleConfirm => 'شیڈول کریں';
 
   @override
-  String get personaSelf => 'آپ';
+  String get scheduleMessageHint => 'شیڈول کرنے کے لیے پیغام لکھیں';
 
   @override
-  String personaSpeakingAs(String name) {
-    return '$name کے طور پر بول رہے ہیں';
+  String get scheduleSending => 'شیڈول ہو رہا ہے';
+
+  @override
+  String scheduleTimeZoneNote(String offset) {
+    return 'اوقات اس فون کے ٹائم زون ($offset) کے مطابق ہیں۔';
   }
 
   @override
-  String get personaSpeakingAsSelf => 'اپنی ہی حیثیت سے بول رہے ہیں';
+  String get scheduleErrorOffline =>
+      'آپ آف لائن ہیں۔ شیڈول کرنے کے لیے انٹرنیٹ جوڑیں۔';
 
   @override
-  String get burnersSection => 'عارضی صارف نام';
+  String get scheduleErrorPermission => 'آپ کو پیغام شیڈول کرنے کی اجازت نہیں۔';
 
   @override
-  String get burnersEmptyTitle => 'کوئی عارضی صارف نام نہیں';
+  String get scheduleErrorGeneric =>
+      'پیغام شیڈول نہیں ہو سکا۔ دوبارہ کوشش کریں۔';
 
   @override
-  String get burnersEmptyBody =>
-      'ایک عارضی صارف نام بنائیں جو آپ کی چنی ہوئی تاریخ پر ختم ہو۔';
+  String get scheduleUpcomingNone => 'اس چیٹ میں کوئی شیڈول شدہ پیغام نہیں۔';
 
   @override
-  String get burnerCreateTitle => 'نیا عارضی صارف نام';
+  String get scheduleCancel => 'شیڈول منسوخ کریں';
 
   @override
-  String get burnerUsernameHint => 'عارضی صارف نام';
+  String get scheduleClose => 'بند کریں';
 
   @override
-  String get burnerDurationLabel => 'اتنے عرصے بعد ختم';
+  String get chatMenuRemind => 'مجھے یاد دلائیں';
 
   @override
-  String burnerDays(int days) {
-    return '$days دن';
+  String get reminderSheetTitle => 'مجھے یاد دلائیں';
+
+  @override
+  String get reminderPresetHour => '1 گھنٹے بعد';
+
+  @override
+  String get reminderPresetTonight => 'آج رات، 8:00 بجے';
+
+  @override
+  String get reminderPresetTomorrow => 'کل صبح، 8:00 بجے';
+
+  @override
+  String get reminderPresetCustom => 'تاریخ اور وقت چنیں';
+
+  @override
+  String reminderAtLabel(String dateTime) {
+    return '$dateTime کو یاد دلایا جائے گا';
   }
 
   @override
-  String get burnerCreateAction => 'عارضی صارف نام بنائیں';
+  String reminderActiveNote(String dateTime) {
+    return 'یاد دہانی $dateTime کے لیے مقرر ہے';
+  }
 
   @override
-  String get burnerUsernameTaken =>
-      'یہ صارف نام پہلے سے لیا ہوا ہے۔ دوسرا آزمائیں۔';
+  String get reminderSave => 'یاد دہانی محفوظ کریں';
 
   @override
-  String get burnerCreateError =>
-      'عارضی صارف نام نہیں بن سکا۔ دوبارہ کوشش کریں۔';
+  String get reminderCancel => 'یاد دہانی ہٹائیں';
 
   @override
-  String get burnerRevoked => 'منسوخ';
+  String get reminderSnooze => '10 منٹ کے لیے روکیں';
 
   @override
-  String get burnerExpired => 'ختم ہو گیا';
+  String get reminderEmpty => 'اس پیغام پر ابھی کوئی یاد دہانی نہیں۔';
+
+  @override
+  String get reminderErrorOffline =>
+      'آپ آف لائن ہیں۔ یاد دہانی محفوظ ہے اور دوبارہ کوشش کرے گی۔';
+
+  @override
+  String get reminderErrorGeneric => 'یاد دہانی محفوظ نہیں ہو سکی۔';
+
+  @override
+  String get chatMenuInfo => 'پیغام کی معلومات';
+
+  @override
+  String get ste15Label => 'پیغام کی معلومات';
+
+  @override
+  String get msgInfoTitle => 'پیغام کی معلومات';
+
+  @override
+  String get msgInfoTimelineTitle => 'ٹائم لائن';
+
+  @override
+  String msgInfoCounts(int delivered, int total, int read) {
+    return '$total میں سے $delivered کو پہنچا۔ $read نے پڑھا۔';
+  }
+
+  @override
+  String msgInfoCountsOnly(int total) {
+    return 'اس گروپ میں $total ارکان ہیں۔ 50 سے زیادہ پر صرف گنتا دکھتا ہے۔';
+  }
+
+  @override
+  String get msgInfoMembersTitle => 'ارکان';
+
+  @override
+  String msgInfoMemberDelivered(String time) {
+    return '$time کو پہنچا';
+  }
+
+  @override
+  String msgInfoMemberRead(String time) {
+    return '$time کو پڑھا';
+  }
+
+  @override
+  String get msgInfoMemberPending => 'ابھی نہیں پہنچا';
+
+  @override
+  String get msgInfoEmpty => 'ابھی ترسیل کی تفصیل نہیں۔';
+
+  @override
+  String get msgInfoLoading => 'پیغام کی معلومات لوڈ ہو رہی ہے';
+
+  @override
+  String get msgInfoRetry => 'دوبارہ کوشش کریں';
+
+  @override
+  String get msgInfoError => 'پیغام کی معلومات لوڈ نہیں ہو سکیں۔';
+
+  @override
+  String get msgInfoOffline =>
+      'آپ آف لائن ہیں۔ پیغام کی معلومات کے لیے نیٹ ورک درکار ہے۔';
+
+  @override
+  String get msgInfoPermission => 'پیغام کی معلومات ابھی اجازت شدہ نہیں۔';
+
+  @override
+  String get msgInfoDisabled =>
+      'پیغام کی معلومات بند ہے۔ چیٹ سیٹنگز میں آن کریں۔';
+
+  @override
+  String get msgInfoClose => 'بند کریں';
+
+  @override
+  String get ste14Label => 'وال پیپر اور رنگ';
+
+  @override
+  String get appearanceTitle => 'وال پیپر اور رنگ';
+
+  @override
+  String get appearancePerChat => 'ہر چیٹ کا اپنا وال پیپر اور رنگ';
+
+  @override
+  String get appearancePerChatHint =>
+      'بند ہو تو اس چیٹ کے لیے تھیم ڈیفالٹ لاگو ہوتا ہے۔';
+
+  @override
+  String get appearanceWallpaperTitle => 'وال پیپر';
+
+  @override
+  String get appearanceAccentTitle => 'رنگ';
+
+  @override
+  String get appearanceReset => 'تھیم ڈیفالٹ پر واپس';
+
+  @override
+  String get appearanceDefault => 'تھیم ڈیفالٹ';
+
+  @override
+  String get appearanceStaticNote =>
+      'وال پیپر ساکن ہیں اور اردو متن کی وضاحت کے لیے بنے ہیں۔';
+
+  @override
+  String get appearanceClose => 'بند کریں';
+
+  @override
+  String get wallpaperDuskBlur => 'ڈسک دھندلا';
+
+  @override
+  String get wallpaperHarborBlur => 'ہاربر دھندلا';
+
+  @override
+  String get wallpaperParchmentGrain => 'پارچمنٹ دانہ';
+
+  @override
+  String get wallpaperSabzMotif => 'سبز نقش';
+
+  @override
+  String get wallpaperAmoledDim => 'AMOLED مدھم';
+
+  @override
+  String get appearanceAccentDawn => 'صبح';
+
+  @override
+  String get appearanceAccentEmber => 'انگارہ';
+
+  @override
+  String get appearanceAccentSaffron => 'زعفران';
+
+  @override
+  String get appearanceAccentRose => 'گلاب';
+
+  @override
+  String get appearanceAccentOrchid => 'اورکڈ';
+
+  @override
+  String get appearanceAccentIndigo => 'نیل';
+
+  @override
+  String get appearanceAccentOcean => 'سمندر';
+
+  @override
+  String get appearanceAccentTeal => 'ہرے نیلے';
+
+  @override
+  String get appearanceAccentEmerald => 'زمرد';
+
+  @override
+  String get appearanceAccentForest => 'جنگل';
+
+  @override
+  String get appearanceAccentSlate => 'سلیٹ';
+
+  @override
+  String get appearanceAccentMono => 'مونو';
 
   @override
   String get burnerAutoExtend => 'ایک بار بڑھائیں';
-
-  @override
-  String get burnerExtendedOnce => 'ایک بار بڑھایا گیا';
-
-  @override
-  String get burnerRevoke => 'منسوخ کریں';
 
   @override
   String burnerCountdownDays(int days, int hours) {
@@ -3276,22 +3602,51 @@ class SgLocalizationsUr extends SgLocalizations {
   }
 
   @override
-  String get chatInfoTitle => 'چیٹ کی معلومات';
+  String get burnerCreateAction => 'عارضی صارف نام بنائیں';
 
   @override
-  String get chatInfoNotFound => 'چیٹ نہیں ملی';
+  String get burnerCreateError =>
+      'عارضی صارف نام نہیں بن سکا۔ دوبارہ کوشش کریں۔';
 
   @override
-  String get chatInfoNotFoundBody => 'یہ چیٹ اس ڈیوائس پر نہیں ہے۔';
+  String get burnerCreateTitle => 'نیا عارضی صارف نام';
 
   @override
-  String get chatInfoMessages => 'پیغامات';
+  String burnerDays(int days) {
+    return '$days دن';
+  }
 
   @override
-  String get chatInfoStarred => 'ستارہ زدہ';
+  String get burnerDurationLabel => 'اتنے عرصے بعد ختم';
 
   @override
-  String get chatInfoPinned => 'پن شدہ';
+  String get burnerExpired => 'ختم ہو گیا';
+
+  @override
+  String get burnerExtendedOnce => 'ایک بار بڑھایا گیا';
+
+  @override
+  String get burnerRevoke => 'منسوخ کریں';
+
+  @override
+  String get burnerRevoked => 'منسوخ';
+
+  @override
+  String get burnerUsernameHint => 'عارضی صارف نام';
+
+  @override
+  String get burnerUsernameTaken =>
+      'یہ صارف نام پہلے سے لیا ہوا ہے۔ دوسرا آزمائیں۔';
+
+  @override
+  String get burnersEmptyBody =>
+      'ایک عارضی صارف نام بنائیں جو آپ کی چنی ہوئی تاریخ پر ختم ہو۔';
+
+  @override
+  String get burnersEmptyTitle => 'کوئی عارضی صارف نام نہیں';
+
+  @override
+  String get burnersSection => 'عارضی صارف نام';
 
   @override
   String chatInfoBurner(String username) {
@@ -3302,33 +3657,114 @@ class SgLocalizationsUr extends SgLocalizations {
   String get chatInfoLabelsSection => 'رنگین لیبل';
 
   @override
+  String get chatInfoMessages => 'پیغامات';
+
+  @override
   String get chatInfoNoLabels =>
       'ابھی کوئی لیبل نہیں۔ سمارٹ فولڈرز کے لیے لیبل بنائیں۔';
+
+  @override
+  String get chatInfoNotFound => 'چیٹ نہیں ملی';
+
+  @override
+  String get chatInfoNotFoundBody => 'یہ چیٹ اس ڈیوائس پر نہیں ہے۔';
 
   @override
   String get chatInfoPersonaSection => 'بولنے والا پرسونا';
 
   @override
-  String get chatMediaTitle => 'میڈیا گیلری';
+  String get chatInfoPinned => 'پن شدہ';
 
   @override
-  String get chatMediaEmptyTitle => 'ابھی کوئی میڈیا نہیں';
+  String get chatInfoStarred => 'ستارہ زدہ';
+
+  @override
+  String get chatInfoTitle => 'چیٹ کی معلومات';
 
   @override
   String get chatMediaEmptyBody =>
       'اس چیٹ کے لنک کی تصویریں اور میڈیا یہاں آئیں گے۔';
 
   @override
-  String get chatMenuStar => 'پیغام کو ستارہ لگائیں';
+  String get chatMediaEmptyTitle => 'ابھی کوئی میڈیا نہیں';
 
   @override
-  String get chatMenuUnstar => 'ستارہ ہٹائیں';
+  String get chatMediaTitle => 'میڈیا گیلری';
 
   @override
   String get chatMenuPin => 'پیغام پن کریں';
 
   @override
+  String get chatMenuStar => 'پیغام کو ستارہ لگائیں';
+
+  @override
   String get chatMenuUnpin => 'پن ہٹائیں';
+
+  @override
+  String get chatMenuUnstar => 'ستارہ ہٹائیں';
+
+  @override
+  String get linkPreviewShow => 'دکھائیں';
+
+  @override
+  String get orgError => 'یہ اسکرین لوڈ نہیں ہو سکی۔ دوبارہ کوشش کریں۔';
+
+  @override
+  String get orgOffline =>
+      'آپ آف لائن ہیں۔ محفوظ چیزیں اسی ڈیوائس سے دکھائی جاتی ہیں۔';
+
+  @override
+  String personaAssignedCount(int count) {
+    return '$count چیٹس میں مقرر';
+  }
+
+  @override
+  String get personaBioHint => 'مختصر تعارف';
+
+  @override
+  String get personaCreateTitle => 'نیا پرسونا';
+
+  @override
+  String get personaDelete => 'پرسونا حذف کریں';
+
+  @override
+  String get personaEditTitle => 'پرسونا میں ترمیم';
+
+  @override
+  String get personaNameHint => 'پرسونا کا نام';
+
+  @override
+  String get personaNone => 'کوئی پرسونا نہیں';
+
+  @override
+  String get personaRingLabel => 'رنگین حلقہ';
+
+  @override
+  String get personaSave => 'پرسونا محفوظ کریں';
+
+  @override
+  String get personaSelf => 'آپ';
+
+  @override
+  String personaSpeakingAs(String name) {
+    return '$name کے طور پر بول رہے ہیں';
+  }
+
+  @override
+  String get personaSpeakingAsSelf => 'اپنی ہی حیثیت سے بول رہے ہیں';
+
+  @override
+  String get personasEmptyBody =>
+      'ایک چیٹ میں مختلف نام اور تعارف سے بات کرنے کے لیے پرسونا بنائیں۔';
+
+  @override
+  String get personasEmptyTitle => 'ابھی کوئی پرسونا نہیں';
+
+  @override
+  String get personasSection => 'پرسونا';
+
+  @override
+  String get personasTitle => 'پرسونا اور عارضی صارف نام';
 
   @override
   String pinnedCount(int count) {
@@ -3340,4 +3776,72 @@ class SgLocalizationsUr extends SgLocalizations {
 
   @override
   String get pinnedUnpin => 'پن ہٹائیں';
+
+  @override
+  String get savedAdd => 'نوٹ محفوظ کریں';
+
+  @override
+  String get savedDelete => 'نوٹ حذف کریں';
+
+  @override
+  String get savedEmptyBody =>
+      'کوئی خیال، لنک یا فوری نوٹ بعد کے لیے محفوظ کریں۔';
+
+  @override
+  String get savedEmptyTitle => 'ابھی کچھ محفوظ نہیں';
+
+  @override
+  String get savedInputHint => 'اپنے لیے ایک نوٹ لکھیں';
+
+  @override
+  String get savedNoteRequired => 'محفوظ کرنے سے پہلے کچھ لکھیں۔';
+
+  @override
+  String get savedTagsHint => 'ٹیگز، کوما سے الگ کریں';
+
+  @override
+  String get savedTitle => 'محفوظ پیغامات';
+
+  @override
+  String get starredBulkUnstar => 'ستارہ ہٹائیں';
+
+  @override
+  String starredCount(int count) {
+    return '$count ستارہ زدہ';
+  }
+
+  @override
+  String get starredEmptyBody =>
+      'پیغام کو دیر دبا کر اس کے مینو سے ستارہ لگائیں۔';
+
+  @override
+  String get starredEmptyTitle => 'کوئی ستارہ زدہ پیغام نہیں';
+
+  @override
+  String starredFromChat(String chat) {
+    return '$chat سے';
+  }
+
+  @override
+  String get starredFromYou => 'آپ';
+
+  @override
+  String get starredNoResults => 'آپ کی تلاش سے کوئی ستارہ زدہ پیغام نہیں ملا';
+
+  @override
+  String get starredSearchHint => 'ستارہ زدہ پیغامات تلاش کریں';
+
+  @override
+  String get starredSelect => 'پیغام منتخب کریں';
+
+  @override
+  String starredSelectedCount(int count) {
+    return '$count منتخب';
+  }
+
+  @override
+  String get starredTitle => 'ستارہ زدہ پیغامات';
+
+  @override
+  String get starredUnstar => 'ستارہ ہٹائیں';
 }

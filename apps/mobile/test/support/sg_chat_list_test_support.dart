@@ -185,7 +185,7 @@ class FakeChatListBackend implements SgChatListBackend {
     if (error != null) throw error;
     final pinned = chats.where((chat) => chat.isPinned).toList();
     if (pinned.any((chat) => chat.chatId == chatId)) return;
-    if (pinned.length >= sgPinLimit) throw const SgPinLimitException();
+    if (pinned.length >= sgPinLimit) throw StateError('Pin limit reached');
     var nextOrder = 0;
     for (final chat in pinned) {
       if (chat.pinOrder >= nextOrder) nextOrder = chat.pinOrder + 1;
@@ -320,7 +320,9 @@ SgChatSummary testChat(
   bool muteUntilRead = false,
   String? labelColor,
   String? folderId,
+  String spaceId = sgDefaultSpaceId,
   bool hasDraft = false,
+  bool forwardBlocked = false,
 }) => SgChatSummary(
   chatId: chatId,
   title: title ?? chatId,
@@ -336,5 +338,7 @@ SgChatSummary testChat(
   archived: archived,
   labelColor: labelColor,
   folderId: folderId,
+  spaceId: spaceId,
   hasDraft: hasDraft,
+  forwardBlocked: forwardBlocked,
 );

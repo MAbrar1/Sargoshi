@@ -433,13 +433,12 @@ void main() {
         .into(device.db.linkPreviews)
         .insert(
           LinkPreviewsCompanion.insert(
-            urlKey: 'https://example.com/news',
             url: 'https://example.com/news',
             title: 'Daily News',
             description: 'Headlines',
+            site: 'example.com',
             imageUrl: const Value('https://cdn.example.com/a.png'),
             fetchedAtMs: now,
-            expiresAtMs: now + 7 * 86400000,
           ),
         );
     final media = await repo.loadMedia('sara');

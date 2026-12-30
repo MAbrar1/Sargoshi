@@ -52,22 +52,29 @@ class SgSettingKeys {
   /// SG:ORG-01 STE-13 — chat folders feature state from settings.csv.
   static const String chatFolders = 'chat_folders';
 
-  /// SG:STB-08 — Link previews On or Off.
-  static const String linkPreviews = 'link_previews';
-
-  /// SG:MSG-06 STB-06 — read receipts On or Off.
+  /// SG:MSG-06 STB-06 — global read receipts default (`on`, `off`).
   static const String readReceipts = 'read_receipts';
 
-  /// SG:MSG-07 STB-07 — typing indicator On or Off.
+  /// SG:MSG-07 STB-07 — typing indicator master switch (`on`, `off`).
   static const String typingIndicator = 'typing_indicator';
 
-  /// SG:MSG-33 STB-25 — activity indicators On or Off.
-  static const String activityTyping = 'activity_typing';
-  static const String activityRecording = 'activity_recording';
-  static const String activityChoosingMedia = 'activity_choosing_media';
+  /// SG:MSG-08 STB-08 — link previews on the sender phone (`on`, `off`).
+  static const String linkPreviews = 'link_previews';
 
-  /// SG:MSG-37 STE-42 — show their local time On or Off.
-  static const String showLocalTime = 'show_local_time';
+  /// SG:MSG-33 STB-25 — activity indicators as `typing,recording,media` (`on`/`off`).
+  static const String activityIndicators = 'activity_indicators';
+
+  /// SG:MSG-37 STE-42 — show the contact local time in the chat header (`on`, `off`).
+  static const String showTheirTime = 'show_their_time';
+
+  /// SG:MSG-20 STE-06 — rich text on or off (`on`, `off`).
+  static const String richText = 'rich_text';
+
+  /// SG:MSG-04 — forward recipient limit while Message Rules arrive in P07B.
+  static const String forwardMaxRecipients = 'forward_max_recipients';
+
+  /// SG:MSG-13 STE-15 — global Message info switch (`on`, `off`, default `on`).
+  static const String messageInfo = 'message_info';
 }
 
 /// Android PowerManager thermal status values 0..6.

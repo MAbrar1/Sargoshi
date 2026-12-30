@@ -1,4 +1,4 @@
-// @summary Encrypted Drift database for local chats, messages, atomic outbox entries, security alerts, check state, composer journal, local account, age profile, profile, status, recovery phrase and message sessions (schema v10).
+// @summary Encrypted Drift database for local chats, messages, atomic outbox entries, security alerts, check state, composer journal, local account, age profile, profile, status, recovery phrase, message sessions, link preview cache, recent searches, setting overrides, scheduled messages, reminders, receipts and the search index (schema v14).
 // SG:ENG-27 — SQLCipher key setup, WAL, forward-only migrations and integrity queries live in this database layer.
 // SG:PRF-05 — outgoing messages and outbox rows are written in one transaction; acknowledgements remove both atomically.
 // SG:PRF-06 — composer draft rows persist unsent text, reply target and attachment ids in the encrypted store.
@@ -11,7 +11,10 @@
 // SG:MSG-02 SG:MSG-03 — messages keep body text, direction, kind, replies, targets and reaction actors inside SQLCipher.
 // SG:MSG-09 SG:NET-06 — outbox rows keep sort order, Wi-Fi-only and large-item flags; pendingOutbox orders by sort order.
 // SG:ORG-01 SG:ORG-02 SG:ORG-05 SG:ORG-07 SG:ORG-13 — schema v11 keeps chat list state, folders and Space density in SQLCipher.
-// SG:ORG-03 SG:ORG-04 SG:ORG-06 SG:ORG-08 SG:PER-01 SG:PER-02 — schema v13 keeps stars, pins, labels, saved notes, personas and burner names in SQLCipher.
+// SG:MSG-05 — composer drafts keep cursor and selection. SG:MSG-06 — receipt switches and timestamps stay per chat and per contact.
+// SG:MSG-08 — link previews cache inside SQLCipher. SG:MSG-10 — FTS5 search index stays in sync with message rows.
+// SG:MSG-14 SG:MSG-21 SG:MSG-37 — quote context, silent send and shared local time live on the chat and message rows.
+// SG:MSG-11 SG:MSG-12 SG:MSG-13 — schema v14 keeps scheduled messages, reminders, message receipts and the time capsule open stamp in SQLCipher.
 import 'dart:io';
 
 import 'package:drift/drift.dart';
@@ -74,9 +77,12 @@ QueryExecutor sgOpenEncryptedExecutor(File file, SgDatabaseKey key) {
     MessageSessions,
     ChatFolders,
     SpacePrefs,
-    SettingOverrides,
     LinkPreviews,
-    ChatActivities,
+    RecentSearches,
+    SettingOverrides,
+    ScheduledMessages,
+    MessageReminders,
+    MessageReceipts,
     ChatLabels,
     ChatLabelLinks,
     SavedNotes,
@@ -95,6 +101,9 @@ class SgDatabase extends _$SgDatabase {
   MigrationStrategy get migration => MigrationStrategy(
     onCreate: (migrator) async {
       await migrator.createAll();
+      for (final statement in sgMessageSearchStatements) {
+        await customStatement(statement);
+      }
     },
     onUpgrade: (migrator, from, to) async {
       checkSupportedMigration(from, to);
@@ -152,9 +161,22 @@ class SgDatabase extends _$SgDatabase {
         for (final statement in sgMigrationV11ToV12Statements) {
           await customStatement(statement);
         }
+        for (final statement in sgMessageSearchStatements) {
+          await customStatement(statement);
+        }
       }
       if (from < 13) {
         for (final statement in sgMigrationV12ToV13Statements) {
+          await customStatement(statement);
+        }
+      }
+      if (from < 14) {
+        for (final statement in sgMigrationV13ToV14Statements) {
+          await customStatement(statement);
+        }
+      }
+      if (from < 15) {
+        for (final statement in sgMigrationV14ToV15Statements) {
           await customStatement(statement);
         }
       }
@@ -163,7 +185,7 @@ class SgDatabase extends _$SgDatabase {
       await customStatement('PRAGMA foreign_keys = ON');
       // SG:PRF-04 — cursor pages and latest-page loads seek by chat and time.
       await customStatement(
-        'CREATE INDEX IF NOT EXISTS idx_messages_chat_created '
+        'CREATE INDEX IF NOT EXISTS idx_messages_chat_created_id '
         'ON messages(chat_id, created_at, id)',
       );
     },
@@ -347,36 +369,28 @@ class SgDatabase extends _$SgDatabase {
         .get();
   }
 
-  /// Writes or replaces the composer journal row for one chat and marks the
-  /// chat with a draft badge. SG:PRF-06 SG:MSG-05
+  /// Writes or replaces the composer journal row for one chat.
+  /// SG:PRF-06
   Future<void> saveComposerDraft({
     required String chatId,
     required String text,
     required String? replyToId,
     required String attachmentsJson,
     required int nowMs,
-    int cursorOffset = 0,
-    int selectionBase = 0,
-    int selectionExtent = 0,
+    int selectionStart = 0,
+    int selectionEnd = 0,
   }) async {
-    await transaction(() async {
-      await into(composerJournals).insertOnConflictUpdate(
-        ComposerJournalsCompanion.insert(
-          chatId: chatId,
-          body: text,
-          replyToId: Value(replyToId),
-          attachmentsJson: attachmentsJson,
-          updatedAt: nowMs,
-          cursorOffset: Value(cursorOffset),
-          selectionBase: Value(selectionBase),
-          selectionExtent: Value(selectionExtent),
-        ),
-      );
-      final hasText = text.trim().isNotEmpty;
-      await (update(chats)..where((t) => t.id.equals(chatId))).write(
-        ChatsCompanion(hasDraft: Value(hasText)),
-      );
-    });
+    await into(composerJournals).insertOnConflictUpdate(
+      ComposerJournalsCompanion.insert(
+        chatId: chatId,
+        body: text,
+        replyToId: Value(replyToId),
+        attachmentsJson: attachmentsJson,
+        updatedAt: nowMs,
+        selectionStart: Value(selectionStart),
+        selectionEnd: Value(selectionEnd),
+      ),
+    );
   }
 
   /// Reads the saved composer draft for a chat, or null when none exists.
@@ -386,23 +400,19 @@ class SgDatabase extends _$SgDatabase {
         .getSingleOrNull();
   }
 
-  /// Removes the saved draft after it is sent or discarded. SG:PRF-06 SG:MSG-05
+  /// Removes the saved draft after it is sent or discarded.
+  /// SG:PRF-06
   Future<void> clearComposerDraft(String chatId) async {
-    await transaction(() async {
-      await (delete(composerJournals)..where((t) => t.chatId.equals(chatId))).go();
-      await (update(chats)..where((t) => t.id.equals(chatId))).write(
-        const ChatsCompanion(hasDraft: Value(false)),
-      );
-    });
+    await (delete(composerJournals)..where((t) => t.chatId.equals(chatId))).go();
   }
 
-  /// Reads a chat by id, or null when unknown.
+  /// Reads a chat by id, or null when unknown. SG:ORG-01 SG:MSG-05
   Future<Chat?> chatById(String chatId) {
     return (select(chats)..where((t) => t.id.equals(chatId))).getSingleOrNull();
   }
 
   /// Reads all setting overrides for one scope and target.
-  /// SG:MSG-06 SG:MSG-07 SG:MSG-33 SG:MSG-37
+  /// SG:MSG-06 SG:MSG-07 SG:MSG-33 SG:STE-42
   Future<Map<String, String>> settingOverridesFor(
     String scope,
     String targetId,
@@ -773,7 +783,7 @@ class SgDatabase extends _$SgDatabase {
   /// Table and column names currently present in the SQLite schema.
   Future<Map<String, Set<String>>> schemaColumns() async {
     final tables = await customSelect(
-      "SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%'",
+      "SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%' AND name NOT LIKE 'message_search%'",
     ).get();
     final result = <String, Set<String>>{};
     for (final table in tables) {
@@ -859,6 +869,11 @@ class SgDatabase extends _$SgDatabase {
       await delete(outboxEntries).go();
       await delete(messages).go();
       await delete(composerJournals).go();
+      await delete(linkPreviews).go();
+      await delete(recentSearches).go();
+      await delete(scheduledMessages).go();
+      await delete(messageReminders).go();
+      await delete(messageReceipts).go();
       await delete(chats).go();
       await delete(securityAlerts).go();
       await delete(databaseCheckStates).go();

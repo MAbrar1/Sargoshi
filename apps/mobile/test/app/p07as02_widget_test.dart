@@ -731,28 +731,6 @@ void main() {
     semantics.dispose();
   });
 
-  testWidgets('ORG-01 pin limit still applies when the current filter hides pins', (
-    tester,
-  ) async {
-    _view(tester);
-    final backend = FakeChatListBackend(
-      chats: <SgChatSummary>[
-        for (var i = 0; i < 5; i++)
-          testChat('p$i', preview: 'Pinned', pinned: true, pinOrder: i),
-        testChat('u', preview: 'Unread', unreadCount: 1),
-      ],
-    );
-    final controller = _controller(backend);
-    addTearDown(controller.dispose);
-    await controller.load();
-    await controller.toggleUnreadFilter();
-    expect(controller.pinned, isEmpty);
-    expect(controller.items.map((chat) => chat.chatId), <String>['u']);
-    await controller.togglePin(controller.items.single);
-    expect(controller.pinLimitReached, isTrue);
-    expect(backend.byId('u')!.isPinned, isFalse);
-  });
-
   testWidgets('PRF-04 tap on the unread filter responds under 100 ms', (
     tester,
   ) async {

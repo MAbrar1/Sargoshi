@@ -5,10 +5,12 @@ import 'dart:io';
 import 'package:drift/drift.dart' hide isNotNull, isNull;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:sargoshi/data/sg_composer_journal.dart';
+import 'package:sargoshi/data/sg_conversation_signals.dart';
 import 'package:sargoshi/data/sg_database.dart';
 import 'package:sargoshi/data/sg_database_key_file.dart';
+import 'package:sargoshi/data/sg_database_migrations.dart';
 import 'package:sargoshi/data/sg_database_runtime.dart';
-import 'package:sargoshi/data/sg_conversation_settings.dart';
 import 'package:sargoshi/data/sg_messaging_models.dart';
 import 'package:sargoshi/data/sg_messaging_repository.dart';
 import 'package:sargoshi/data/sg_outbox_delivery.dart';
@@ -155,45 +157,82 @@ class _HundredKBackend implements SgChatBackend {
   Future<void> finalizeExpiredUndo(int nowMs) async {}
 
   @override
-  Future<SgStoredDraft?> loadDraft(String chatId) async => null;
+  Future<void> close() async {}
 
   @override
-  Future<void> saveDraft(SgStoredDraft draft) async {}
+  Future<SgComposerDraft?> loadDraft(String chatId) async => null;
+
+  @override
+  Future<void> saveDraft(SgComposerDraft draft) async {}
 
   @override
   Future<void> clearDraft(String chatId) async {}
 
   @override
-  Future<SgConversationInfo> loadConversationInfo(String chatId) async =>
-      const SgConversationInfo();
+  Future<SgSignalSettings> loadSignalSettings(String chatId) async =>
+      const SgSignalSettings();
 
   @override
-  Future<bool> resolveConversationFlag(
-    SgConversationKey key, {
-    required bool globalValue,
-    String? chatId,
-    String? contactUsername,
-  }) async => globalValue;
+  Future<void> saveSignalOverride(
+    String chatId,
+    String key,
+    String? value,
+  ) async {}
 
   @override
-  Future<void> saveConversationOverride({
-    required String scope,
-    required String targetId,
-    required SgConversationKey key,
-    required bool? value,
+  Future<void> saveChatSignalSettings(
+    String chatId, {
+    bool? showDelivered,
+    bool? showRead,
+    bool clearDelivered = false,
+    bool clearRead = false,
+    bool? silentSend,
+    bool? forwardBlocked,
+    bool? shareLocalTime,
+    int? theirUtcOffsetMin,
+    int? theirQuietStartMin,
+    int? theirQuietEndMin,
+    bool? contactShowDelivered,
+    bool? contactShowRead,
   }) async {}
 
   @override
-  Future<bool> sendTyping(String chatId, {required int nowMs}) async => true;
+  Future<void> setReceiptState(
+    String messageId, {
+    required String state,
+    int? stampMs,
+  }) async {}
 
   @override
-  Future<List<SgChatActivity>> loadActivity(
-    String chatId, {
+  Future<void> markChatRead(String chatId) async {}
+
+  @override
+  Future<void> sendReceiptControl(
+    String chatId,
+    String messageId, {
     required int nowMs,
-  }) async => const <SgChatActivity>[];
+  }) async {}
 
   @override
-  Future<void> close() async {}
+  Future<bool> sendEphemeralControl(SgStoredMessage control) async => false;
+
+  @override
+  Future<List<SgStoredMessage>> recentControls(
+    String chatId, {
+    required int sinceMs,
+  }) async => const <SgStoredMessage>[];
+
+  @override
+  Future<SgLinkPreview?> cachedLinkPreview(String url) async => null;
+
+  @override
+  Future<void> cacheLinkPreview(SgLinkPreview preview) async {}
+
+  @override
+  Future<void> forwardMessage(
+    SgStoredMessage message, {
+    required int nowMs,
+  }) async {}
 }
 
 double _median(List<int> values) {
@@ -241,6 +280,15 @@ void main() {
             ),
           );
       final payload = Uint8List.fromList(<int>[1, 2, 3, 4]);
+      // The search triggers are not under test here; bulk-build the FTS table
+      // once after seeding so test setup stays fast under a parallel suite.
+      for (final trigger in const <String>[
+        'messages_fts_ai',
+        'messages_fts_ad',
+        'messages_fts_au',
+      ]) {
+        await db.customStatement('DROP TRIGGER IF EXISTS $trigger');
+      }
       final seedWatch = Stopwatch()..start();
       for (var start = 0; start < 100000; start += 2000) {
         await db.batch((batch) {
@@ -258,6 +306,10 @@ void main() {
               ),
           ]);
         });
+      }
+      await db.customStatement('DELETE FROM message_search');
+      for (final statement in sgMessageSearchStatements) {
+        await db.customStatement(statement);
       }
       seedWatch.stop();
       final count = await db

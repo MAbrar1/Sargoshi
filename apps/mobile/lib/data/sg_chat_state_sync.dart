@@ -1,12 +1,11 @@
 // @summary Server-backed chat state sync: seals pin, mute, archive, mark-as-unread and drafts with the Recovery Kit key and stores the ciphertext as an opaque backup blob.
 // SG:ORG-01 — pin, mute and archive changes sync across devices and survive a server refresh.
 // SG:ORG-07 — mark-as-unread syncs across devices.
-// SG:MSG-05 — drafts with cursor, selection, reply target and attachments sync encrypted across devices.
+// SG:MSG-05 — drafts with selection range, reply target and attachments sync encrypted across devices.
 import 'dart:convert';
 
 import 'package:drift/drift.dart';
 
-import 'sg_chat_list_models.dart';
 import 'sg_database.dart';
 import 'sg_gateway_http.dart';
 
@@ -68,8 +67,114 @@ class SgGatewayChatStateApi implements SgChatStateBackupApi {
   void close() => _http.close();
 }
 
+/// One chat-state row exchanged with the encrypted server sync.
+/// SG:ORG-01 SG:ORG-07
+class SgSyncedChatState {
+  const SgSyncedChatState({
+    required this.chatId,
+    required this.pinned,
+    required this.pinOrder,
+    required this.muteUntilMs,
+    required this.muteUntilRead,
+    required this.archived,
+    required this.markedUnread,
+    required this.updatedAtMs,
+  });
+
+  final String chatId;
+  final bool pinned;
+  final int pinOrder;
+  final int muteUntilMs;
+  final bool muteUntilRead;
+  final bool archived;
+  final bool markedUnread;
+  final int updatedAtMs;
+
+  Map<String, Object?> toJson() => <String, Object?>{
+    'chat_id': chatId,
+    'pinned': pinned,
+    'pin_order': pinOrder,
+    'mute_until_ms': muteUntilMs,
+    'mute_until_read': muteUntilRead,
+    'archived': archived,
+    'marked_unread': markedUnread,
+    'updated_at_ms': updatedAtMs,
+  };
+
+  static SgSyncedChatState? fromJson(Map<String, Object?> json) {
+    final chatId = json['chat_id'];
+    if (chatId is! String || chatId.isEmpty) return null;
+    bool readBool(String key) => json[key] == true;
+    int readInt(String key) => json[key] is int ? json[key]! as int : 0;
+    return SgSyncedChatState(
+      chatId: chatId,
+      pinned: readBool('pinned'),
+      pinOrder: readInt('pin_order'),
+      muteUntilMs: readInt('mute_until_ms'),
+      muteUntilRead: readBool('mute_until_read'),
+      archived: readBool('archived'),
+      markedUnread: readBool('marked_unread'),
+      updatedAtMs: readInt('updated_at_ms'),
+    );
+  }
+}
+
+/// One encrypted draft exchanged with the server sync. SG:MSG-05
+class SgSyncedDraft {
+  const SgSyncedDraft({
+    required this.chatId,
+    required this.text,
+    required this.replyToId,
+    required this.attachments,
+    required this.selectionStart,
+    required this.selectionEnd,
+    required this.updatedAtMs,
+  });
+
+  final String chatId;
+  final String text;
+  final String? replyToId;
+  final List<String> attachments;
+  final int selectionStart;
+  final int selectionEnd;
+  final int updatedAtMs;
+
+  Map<String, Object?> toJson() => <String, Object?>{
+    'chat_id': chatId,
+    'text': text,
+    'reply_to_id': replyToId,
+    'attachments': attachments,
+    'selection_start': selectionStart,
+    'selection_end': selectionEnd,
+    'updated_at_ms': updatedAtMs,
+  };
+
+  static SgSyncedDraft? fromJson(Map<String, Object?> json) {
+    final chatId = json['chat_id'];
+    final text = json['text'];
+    if (chatId is! String || chatId.isEmpty || text is! String) return null;
+    final reply = json['reply_to_id'];
+    final rawAttachments = json['attachments'];
+    final attachments = rawAttachments is List
+        ? rawAttachments.whereType<String>().toList(growable: false)
+        : const <String>[];
+    int readInt(String key) => json[key] is int ? json[key]! as int : 0;
+    final max = text.length;
+    return SgSyncedDraft(
+      chatId: chatId,
+      text: text,
+      replyToId: reply is String && reply.isNotEmpty ? reply : null,
+      attachments: attachments,
+      selectionStart: readInt('selection_start').clamp(0, max),
+      selectionEnd: readInt('selection_end').clamp(0, max),
+      updatedAtMs: readInt('updated_at_ms'),
+    );
+  }
+}
+
 /// Pulls remote chat state and drafts, merges newer rows locally by
 /// `updated_at_ms`, then uploads the merged encrypted payload.
+/// SG:ORG-01 SG:ORG-07 SG:MSG-05
 class SgChatStateSync {
   SgChatStateSync({
     required this.openDatabase,
@@ -108,7 +213,9 @@ class SgChatStateSync {
       final rawStates = decoded['states'];
       if (rawStates is List) {
         for (final item in rawStates.whereType<Map>()) {
-          final entry = SgSyncedChatState.fromJson(item.cast<String, Object?>());
+          final entry = SgSyncedChatState.fromJson(
+            item.cast<String, Object?>(),
+          );
           if (entry != null) states.add(entry);
         }
       }
@@ -128,9 +235,7 @@ class SgChatStateSync {
           await (db.update(db.chats)..where((t) => t.id.equals(entry.chatId)))
               .write(
                 ChatsCompanion(
-                  pinnedAt: Value(
-                    entry.pinned ? entry.updatedAtMs : null,
-                  ),
+                  pinnedAt: Value(entry.pinned ? entry.updatedAtMs : null),
                   pinOrder: Value(entry.pinned ? entry.pinOrder : 0),
                   muteUntilMs: Value(entry.muteUntilMs),
                   muteUntilRead: Value(entry.muteUntilRead),
@@ -156,9 +261,8 @@ class SgChatStateSync {
               replyToId: entry.replyToId,
               attachmentsJson: jsonEncode(entry.attachments),
               nowMs: entry.updatedAtMs,
-              cursorOffset: entry.cursorOffset,
-              selectionBase: entry.selectionBase,
-              selectionExtent: entry.selectionExtent,
+              selectionStart: entry.selectionStart,
+              selectionEnd: entry.selectionEnd,
             );
           }
           merged++;
@@ -202,9 +306,8 @@ class SgChatStateSync {
               text: row.body,
               replyToId: row.replyToId,
               attachments: _decodeAttachments(row.attachmentsJson),
-              cursorOffset: row.cursorOffset,
-              selectionBase: row.selectionBase,
-              selectionExtent: row.selectionExtent,
+              selectionStart: row.selectionStart,
+              selectionEnd: row.selectionEnd,
               updatedAtMs: row.updatedAt,
             ).toJson(),
         ],

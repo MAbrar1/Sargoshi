@@ -18,7 +18,11 @@
 // SG:GRW-03 — Play Install Referrer is read once so invite links survive install.
 // SG:ACC-08 — creates one Android notification channel per account.
 // SG:ACC-16 — clearLocalKeys erases app-lock, registration-lock and recovery credentials on remote wipe.
+// SG:MSG-12 — schedules and cancels one device reminder alarm per reminder; STE-15 stores the Message info switch.
 package app.sargoshi
+
+import android.app.AlarmManager
+import android.app.PendingIntent
 
 import android.Manifest
 import android.app.KeyguardManager
@@ -93,6 +97,7 @@ import java.util.concurrent.Executor
 import java.util.concurrent.atomic.AtomicBoolean
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
+import io.flutter.plugin.common.MethodCall
 import io.flutter.plugin.common.MethodChannel
 
 class MainActivity : FlutterActivity() {
@@ -110,9 +115,9 @@ class MainActivity : FlutterActivity() {
         "undo_send", "mention_recency",
         "chat_list_density", "archived_chats", "chat_swipe_actions",
         "chat_swipe_previewed", "chat_folders",
-        "link_previews", "read_receipts", "typing_indicator",
-        "activity_typing", "activity_recording", "activity_choosing_media",
-        "show_local_time",
+        "read_receipts", "typing_indicator", "link_previews", "activity_indicators",
+        "show_their_time", "rich_text", "forward_max_recipients",
+        "message_info",
     )
     private val allowedLiteModes = setOf("auto", "on", "off")
     private val allowedTiers = setOf("", "t1", "t2", "t3")
@@ -235,6 +240,8 @@ class MainActivity : FlutterActivity() {
                         call.argument<String>("description"),
                         result,
                     )
+                    "scheduleReminder" -> scheduleReminder(call, result)
+                    "cancelReminder" -> cancelReminder(call, result)
                     "isBiometricAvailable" -> result.success(isBiometricAvailable())
                     "authenticateBiometric" -> authenticateBiometric(
                         call.argument<String>("reason") ?: "Unlock Sargoshi",
@@ -690,9 +697,12 @@ class MainActivity : FlutterActivity() {
         "chat_swipe_actions" -> Regex("^[a-z_]+,[a-z_]+$").matches(value)
         "chat_swipe_previewed" -> value == "true" || value == "false"
         "chat_folders" -> value == "none" || value == "manual" || value == "auto_rules"
-        "link_previews", "read_receipts", "typing_indicator", "activity_typing",
-        "activity_recording", "activity_choosing_media", "show_local_time" ->
+        "read_receipts", "typing_indicator", "link_previews", "show_their_time", "rich_text",
+        "message_info" ->
             value == "on" || value == "off"
+        "activity_indicators" -> Regex("^(on|off),(on|off),(on|off)$").matches(value)
+        "forward_max_recipients" -> value == "1" || value == "2" || value == "3" || value == "4" ||
+            value == "5" || value == "6" || value == "7" || value == "8" || value == "9" || value == "10"
         else -> false
     }
 
@@ -713,6 +723,63 @@ class MainActivity : FlutterActivity() {
         editor.putString("app_lock_mode", "off")
         editor.putString("lock_after", "1m")
         if (editor.commit()) result.success(null) else result.error("write_failed", "Could not clear local keys", null)
+    }
+
+    private fun scheduleReminder(call: MethodCall, result: MethodChannel.Result) {
+        val id = call.argument<Int>("id")
+        val atMs = call.argument<Number>("atMs")?.toLong()
+        val title = call.argument<String>("title")?.trim() ?: ""
+        val body = call.argument<String>("body")?.trim() ?: ""
+        if (id == null || id <= 0 || atMs == null || atMs <= 0) {
+            result.error("bad_value", "Reminder needs an id and a time", null)
+            return
+        }
+        if (body.isEmpty() || body.length > 180 || title.length > 80) {
+            result.error("bad_value", "Reminder text is invalid", null)
+            return
+        }
+        val intent = Intent(this, SgReminderReceiver::class.java).apply {
+            action = SgReminderReceiver.ACTION_FIRE
+            putExtra("id", id)
+            putExtra("title", title)
+            putExtra("body", body)
+        }
+        val pending = PendingIntent.getBroadcast(
+            this,
+            id,
+            intent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+        )
+        val alarms = getSystemService(Context.ALARM_SERVICE) as AlarmManager
+        // Inexact wake-up alarm: the OS may batch it in Doze, and Do Not Disturb
+        // or a Focus profile still decides whether the notification sounds. SG:MSG-12
+        alarms.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, atMs, pending)
+        result.success(null)
+    }
+
+    private fun cancelReminder(call: MethodCall, result: MethodChannel.Result) {
+        val id = call.argument<Int>("id")
+        if (id == null || id <= 0) {
+            result.error("bad_value", "Reminder id is invalid", null)
+            return
+        }
+        val intent = Intent(this, SgReminderReceiver::class.java).apply {
+            action = SgReminderReceiver.ACTION_FIRE
+        }
+        val pending = PendingIntent.getBroadcast(
+            this,
+            id,
+            intent,
+            PendingIntent.FLAG_NO_CREATE or PendingIntent.FLAG_IMMUTABLE,
+        )
+        if (pending != null) {
+            val alarms = getSystemService(Context.ALARM_SERVICE) as AlarmManager
+            alarms.cancel(pending)
+            pending.cancel()
+        }
+        val manager = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+        manager.cancel(id)
+        result.success(null)
     }
 
     private fun ensureAccountChannel(
