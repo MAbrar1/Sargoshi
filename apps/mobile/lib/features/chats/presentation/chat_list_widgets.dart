@@ -409,6 +409,23 @@ class SgChatRow extends StatelessWidget {
                           color: theme.text2,
                         ),
                       ),
+                    for (final colorId in chat.labelColors)
+                      Padding(
+                        padding: EdgeInsetsDirectional.only(
+                          start: SgTokens.space[1],
+                        ),
+                        child: Container(
+                          key: ValueKey(
+                            'sg-chat-label-dot-${chat.chatId}-$colorId',
+                          ),
+                          width: SgTokens.space[2],
+                          height: SgTokens.space[2],
+                          decoration: BoxDecoration(
+                            color: sgLabelColor(theme, colorId),
+                            shape: BoxShape.circle,
+                          ),
+                        ),
+                      ),
                     if (chat.isUnread)
                       Padding(
                         padding: EdgeInsetsDirectional.only(

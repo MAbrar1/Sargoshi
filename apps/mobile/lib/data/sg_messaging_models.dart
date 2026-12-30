@@ -77,6 +77,7 @@ class SgStoredMessage {
     this.payload = const <int>[],
     this.deliveredAtMs,
     this.readAtMs,
+    this.personaId,
     this.timeSharing = const <String, Object?>{},
   });
 
@@ -101,6 +102,9 @@ class SgStoredMessage {
   /// SG:MSG-37 — optional peer time-zone share carried on the wire.
   final Map<String, Object?> timeSharing;
 
+  /// SG:PER-01 — persona that sent this outgoing message, if any.
+  final String? personaId;
+
   SgStoredMessage copyWith({
     SgMessageState? state,
     int? editedAtMs,
@@ -109,6 +113,7 @@ class SgStoredMessage {
     List<int>? payload,
     int? deliveredAtMs,
     int? readAtMs,
+    String? personaId,
   }) => SgStoredMessage(
     id: id,
     chatId: chatId,
@@ -125,6 +130,7 @@ class SgStoredMessage {
     payload: payload ?? this.payload,
     deliveredAtMs: deliveredAtMs ?? this.deliveredAtMs,
     readAtMs: readAtMs ?? this.readAtMs,
+    personaId: personaId ?? this.personaId,
     timeSharing: timeSharing,
   );
 
@@ -138,6 +144,7 @@ class SgStoredMessage {
     if (editedAtMs != null) 'edited_at': editedAtMs,
     if (replyToId != null) 'reply_to': replyToId,
     if (targetId != null) 'target': targetId,
+    if (personaId != null) 'persona': personaId,
     'actor': actor,
     ...timeSharing,
   };

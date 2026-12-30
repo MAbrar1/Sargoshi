@@ -1,4 +1,5 @@
 // @summary Chat list screen at /chats: cursor-paged virtualised list, density modes with live preview, Space and folder switcher, unread filter, pin, mute, archive, unread mark and swipe actions.
+// SG:SCR-024 — chat list screen at /chats with label colour dots.
 // SG:PRF-04 — cursor pages load near the end of the virtualised chat list.
 // SG:ORG-13 — Compact, Comfortable and Cards density with a live preview in options.
 // SG:ORG-01 — pin up to five chats with drag-reorder, mute presets, archive.

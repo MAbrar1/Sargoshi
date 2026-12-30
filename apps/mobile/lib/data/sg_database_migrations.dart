@@ -13,9 +13,10 @@
 // SG:MSG-09 SG:NET-06 — schema v10 adds queue sort order, Wi-Fi-only, large-item flags and message session rows.
 // SG:ORG-01 SG:ORG-02 SG:ORG-07 SG:ORG-13 — schema v11 adds chat pin, mute, archive, unread, folder, Space and density tables.
 // SG:MSG-05 SG:MSG-06 SG:MSG-07 SG:MSG-08 SG:MSG-33 SG:MSG-37 — schema v12 adds draft cursor, receipt times, activity rows, link preview cache, setting overrides and peer time columns.
+// SG:ORG-03 SG:ORG-04 SG:ORG-06 SG:ORG-08 SG:PER-01 SG:PER-02 — schema v13 adds message stars and pins, chat labels, saved notes, personas and burner names.
 
 /// Current schema version. Bump this and add a migration plus a new golden DB.
-const int sgDatabaseSchemaVersion = 12;
+const int sgDatabaseSchemaVersion = 13;
 
 /// Schema versions that have a frozen golden database under test/data/golden.
 const List<int> sgGoldenSchemaVersions = <int>[1, 2];
@@ -132,6 +133,23 @@ const List<String> sgMigrationV11ToV12Statements = <String>[
   'CREATE TABLE "chat_activities" ("chat_id" TEXT NOT NULL, "actor" TEXT NOT NULL, "kind" TEXT NOT NULL DEFAULT \'typing\', "updated_at_ms" INTEGER NOT NULL, "expires_at_ms" INTEGER NOT NULL, PRIMARY KEY ("chat_id"))',
 ];
 
+/// Forward migration from schema version 12 to version 13.
+const List<String> sgMigrationV12ToV13Statements = <String>[
+  'ALTER TABLE "chats" ADD COLUMN "burner_username" TEXT NULL',
+  'ALTER TABLE "messages" ADD COLUMN "starred_at" INTEGER NULL',
+  'ALTER TABLE "messages" ADD COLUMN "pinned_at" INTEGER NULL',
+  'ALTER TABLE "messages" ADD COLUMN "pin_order" INTEGER NOT NULL DEFAULT 0',
+  'ALTER TABLE "messages" ADD COLUMN "persona_id" TEXT NULL',
+  'CREATE INDEX idx_messages_starred ON messages (starred_at)',
+  'CREATE INDEX idx_messages_pinned ON messages (chat_id, pinned_at)',
+  'CREATE TABLE "chat_labels" ("id" TEXT NOT NULL, "name" TEXT NOT NULL, "color" TEXT NOT NULL, "sort_order" INTEGER NOT NULL DEFAULT 0, "created_at_ms" INTEGER NOT NULL, "updated_at_ms" INTEGER NOT NULL, PRIMARY KEY ("id"))',
+  'CREATE TABLE "chat_label_links" ("chat_id" TEXT NOT NULL, "label_id" TEXT NOT NULL, PRIMARY KEY ("chat_id", "label_id"))',
+  'CREATE TABLE "saved_notes" ("id" TEXT NOT NULL, "body" TEXT NOT NULL, "tags_json" TEXT NOT NULL, "kind" TEXT NOT NULL DEFAULT \'text\', "attachment_name" TEXT NULL, "created_at_ms" INTEGER NOT NULL, "updated_at_ms" INTEGER NOT NULL, PRIMARY KEY ("id"))',
+  'CREATE TABLE "personas" ("id" TEXT NOT NULL, "name" TEXT NOT NULL, "bio" TEXT NOT NULL, "ring_color" TEXT NOT NULL, "photo" BLOB NULL, "created_at_ms" INTEGER NOT NULL, "updated_at_ms" INTEGER NOT NULL, PRIMARY KEY ("id"))',
+  'CREATE TABLE "chat_personas" ("chat_id" TEXT NOT NULL, "persona_id" TEXT NOT NULL, "updated_at_ms" INTEGER NOT NULL, PRIMARY KEY ("chat_id"))',
+  'CREATE TABLE "burner_names" ("username" TEXT NOT NULL, "end_at_ms" INTEGER NOT NULL, "auto_extended" INTEGER NOT NULL DEFAULT 0, "revoked_at_ms" INTEGER NULL, "created_at_ms" INTEGER NOT NULL, PRIMARY KEY ("username"))',
+];
+
 /// Fails loudly when a migration step is missing instead of opening a broken schema.
 void checkSupportedMigration(int from, int to) {
   if (from > to) {
@@ -169,6 +187,7 @@ const Map<String, Set<String>> sgExpectedSchemaColumns = <String, Set<String>>{
     'peer_utc_offset_min',
     'peer_quiet_start_min',
     'peer_quiet_end_min',
+    'burner_username',
   },
   'chat_folders': <String>{
     'id',
@@ -198,6 +217,10 @@ const Map<String, Set<String>> sgExpectedSchemaColumns = <String, Set<String>>{
     'hidden',
     'delivered_at',
     'read_at',
+    'starred_at',
+    'pinned_at',
+    'pin_order',
+    'persona_id',
   },
   'outbox_entries': <String>{
     'message_id',
@@ -254,6 +277,41 @@ const Map<String, Set<String>> sgExpectedSchemaColumns = <String, Set<String>>{
     'kind',
     'updated_at_ms',
     'expires_at_ms',
+  },
+  'chat_labels': <String>{
+    'id',
+    'name',
+    'color',
+    'sort_order',
+    'created_at_ms',
+    'updated_at_ms',
+  },
+  'chat_label_links': <String>{'chat_id', 'label_id'},
+  'saved_notes': <String>{
+    'id',
+    'body',
+    'tags_json',
+    'kind',
+    'attachment_name',
+    'created_at_ms',
+    'updated_at_ms',
+  },
+  'personas': <String>{
+    'id',
+    'name',
+    'bio',
+    'ring_color',
+    'photo',
+    'created_at_ms',
+    'updated_at_ms',
+  },
+  'chat_personas': <String>{'chat_id', 'persona_id', 'updated_at_ms'},
+  'burner_names': <String>{
+    'username',
+    'end_at_ms',
+    'auto_extended',
+    'revoked_at_ms',
+    'created_at_ms',
   },
   'local_accounts': <String>{
     'id',

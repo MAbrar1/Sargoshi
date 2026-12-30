@@ -181,11 +181,11 @@ void main() {
   // Let the real loopback HTTP servers in this suite accept connections.
   HttpOverrides.global = null;
 
-  test('MSG-05 schema v12 keeps draft cursor, selection, reply target and attachments plus the draft badge', () async {
+  test('MSG-05 schema v13 keeps draft cursor, selection, reply target and attachments plus the draft badge', () async {
     const now = 1700000000000;
     final device = await _Device.open('draft', now);
     addTearDown(device.dispose);
-    expect(sgDatabaseSchemaVersion, 12);
+    expect(sgDatabaseSchemaVersion, 13);
     expect(sgMigrationV11ToV12Statements, hasLength(15));
     await _insertChat(device.db, 'sara_k', nowMs: now);
     final repo = SgChatListRepository(

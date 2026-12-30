@@ -12,6 +12,7 @@
 // SG:ORG-05 — the chat list keeps the remappable swipe action and first-use preview flags.
 // SG:ORG-07 — chats keep the unread mark, unread count and label colour for the unread dot.
 // SG:ORG-13 — space_prefs keeps the chat list density per Space.
+// SG:ORG-03 SG:ORG-04 SG:ORG-06 SG:ORG-08 SG:PER-01 SG:PER-02 — schema v13 adds stars, pins, labels, saved notes, personas, chat personas and burner names.
 import 'package:drift/drift.dart';
 
 /// Chats known on this device. Only opaque identifiers and local timestamps are stored.
@@ -53,6 +54,9 @@ class Chats extends Table {
   IntColumn get peerUtcOffsetMin => integer().nullable()();
   IntColumn get peerQuietStartMin => integer().nullable()();
   IntColumn get peerQuietEndMin => integer().nullable()();
+
+  // SG:PER-02 — chats started with a burner username archive when it expires.
+  TextColumn get burnerUsername => text().nullable()();
 
   @override
   Set<Column<Object>> get primaryKey => {id};
@@ -109,6 +113,12 @@ class Messages extends Table {
   // SG:MSG-06 — delivery and read times for the receipt timeline.
   IntColumn get deliveredAt => integer().nullable()();
   IntColumn get readAt => integer().nullable()();
+
+  // SG:ORG-03 SG:ORG-06 SG:PER-01 — stars, pinned order and sending persona.
+  IntColumn get starredAt => integer().nullable()();
+  IntColumn get pinnedAt => integer().nullable()();
+  IntColumn get pinOrder => integer().withDefault(const Constant(0))();
+  TextColumn get personaId => text().nullable()();
 
   @override
   Set<Column<Object>> get primaryKey => {id};
@@ -315,6 +325,78 @@ class ChatActivities extends Table {
 
   @override
   Set<Column<Object>> get primaryKey => {chatId};
+}
+
+/// Colour labels assignable to many chats. SG:ORG-08
+class ChatLabels extends Table {
+  TextColumn get id => text()();
+  TextColumn get name => text()();
+  TextColumn get color => text()();
+  IntColumn get sortOrder => integer().withDefault(const Constant(0))();
+  IntColumn get createdAtMs => integer()();
+  IntColumn get updatedAtMs => integer()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}
+
+/// Many labels per chat. SG:ORG-08
+class ChatLabelLinks extends Table {
+  TextColumn get chatId => text()();
+  TextColumn get labelId => text()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {chatId, labelId};
+}
+
+/// Notes to self with tags and capture source. SG:ORG-04
+class SavedNotes extends Table {
+  TextColumn get id => text()();
+  TextColumn get body => text()();
+  TextColumn get tagsJson => text()();
+  TextColumn get kind => text().withDefault(const Constant('text'))();
+  TextColumn get attachmentName => text().nullable()();
+  IntColumn get createdAtMs => integer()();
+  IntColumn get updatedAtMs => integer()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}
+
+/// Per-chat personas with a name, bio, colour ring and optional photo. SG:PER-01
+class Personas extends Table {
+  TextColumn get id => text()();
+  TextColumn get name => text()();
+  TextColumn get bio => text()();
+  TextColumn get ringColor => text()();
+  BlobColumn get photo => blob().nullable()();
+  IntColumn get createdAtMs => integer()();
+  IntColumn get updatedAtMs => integer()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}
+
+/// Persona assigned to one chat. SG:PER-01
+class ChatPersonas extends Table {
+  TextColumn get chatId => text()();
+  TextColumn get personaId => text()();
+  IntColumn get updatedAtMs => integer()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {chatId};
+}
+
+/// Temporary burner usernames with end date and one auto-extend flag. SG:PER-02
+class BurnerNames extends Table {
+  TextColumn get username => text()();
+  IntColumn get endAtMs => integer()();
+  BoolColumn get autoExtended => boolean().withDefault(const Constant(false))();
+  IntColumn get revokedAtMs => integer().nullable()();
+  IntColumn get createdAtMs => integer()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {username};
 }
 
 /// Stable recovery phrase stored inside the encrypted database so the Recovery

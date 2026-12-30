@@ -51,7 +51,7 @@ class SgChatListRepository implements SgChatListBackend {
 
   Future<SgDatabase> _db() => _dbFuture ??= openDatabase();
 
-  SgChatSummary _fromRow(Chat row) => SgChatSummary(
+  SgChatSummary _fromRow(Chat row, {List<String> labelColors = const <String>[]}) => SgChatSummary(
     chatId: row.id,
     title: row.title,
     lastPreview: row.lastPreview,
@@ -74,7 +74,31 @@ class SgChatListRepository implements SgChatListBackend {
     peerUtcOffsetMin: row.peerUtcOffsetMin,
     peerQuietStartMin: row.peerQuietStartMin,
     peerQuietEndMin: row.peerQuietEndMin,
+    labelColors: labelColors,
   );
+
+  /// Loads label colour ids per chat for the visible page. SG:ORG-08
+  Future<Map<String, List<String>>> _labelColorsFor(
+    SgDatabase db,
+    Iterable<String> chatIds,
+  ) async {
+    final ids = chatIds.toSet();
+    if (ids.isEmpty) return const <String, List<String>>{};
+    final links = await db.select(db.chatLabelLinks).get();
+    final labels = await db.select(db.chatLabels).get();
+    final colorById = <String, String>{
+      for (final label in labels) label.id: label.color,
+    };
+    final result = <String, List<String>>{};
+    for (final link in links) {
+      if (!ids.contains(link.chatId)) continue;
+      final color = colorById[link.labelId];
+      if (color != null) {
+        result.putIfAbsent(link.chatId, () => <String>[]).add(color);
+      }
+    }
+    return result;
+  }
 
   SgChatFolder _folderFromRow(ChatFolder row) => SgChatFolder(
     id: row.id,
@@ -138,9 +162,19 @@ class SgChatListRepository implements SgChatListBackend {
         (t) => OrderingTerm.asc(t.id),
       ])
       ..limit(sgPinLimit);
-    final pinned = (await pinnedQuery.get()).map(_fromRow).toList(
-      growable: false,
+    final pinnedRows = await pinnedQuery.get();
+    final pinnedColors = await _labelColorsFor(
+      db,
+      pinnedRows.map((row) => row.id),
     );
+    final pinned = pinnedRows
+        .map(
+          (row) => _fromRow(
+            row,
+            labelColors: pinnedColors[row.id] ?? const <String>[],
+          ),
+        )
+        .toList(growable: false);
     if (filter.folderId != null &&
         filter.folderRule == SgFolderRule.pinned) {
       return SgChatPage(pinned: pinned);
@@ -166,7 +200,18 @@ class SgChatListRepository implements SgChatListBackend {
     final rows = await unpinnedQuery.get();
     final hasMore = rows.length > limit;
     final pageRows = hasMore ? rows.sublist(0, limit) : rows;
-    final items = pageRows.map(_fromRow).toList(growable: false);
+    final pageColors = await _labelColorsFor(
+      db,
+      pageRows.map((row) => row.id),
+    );
+    final items = pageRows
+        .map(
+          (row) => _fromRow(
+            row,
+            labelColors: pageColors[row.id] ?? const <String>[],
+          ),
+        )
+        .toList(growable: false);
     final last = items.isEmpty ? null : items.last;
     return SgChatPage(
       pinned: pinned,

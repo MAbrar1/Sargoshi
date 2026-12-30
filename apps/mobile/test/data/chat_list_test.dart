@@ -119,12 +119,13 @@ Future<List<SgChatSummary>> _allChats(
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  test('schema v12 adds chat list, signal, preview and override columns through the migration', () async {
+  test('schema v13 adds organisation and persona columns and tables through the migration', () async {
     final device = await _Device.open('schema', 1700000000000);
     addTearDown(device.dispose);
-    expect(sgDatabaseSchemaVersion, 12);
+    expect(sgDatabaseSchemaVersion, 13);
     expect(sgMigrationV10ToV11Statements, hasLength(14));
     expect(sgMigrationV11ToV12Statements, hasLength(15));
+    expect(sgMigrationV12ToV13Statements, hasLength(13));
     final columns = await device.db.schemaColumns();
     expect(columns.keys.toSet(), sgExpectedSchemaColumns.keys.toSet());
     for (final entry in sgExpectedSchemaColumns.entries) {
@@ -133,7 +134,7 @@ void main() {
     final version = await device.db
         .customSelect('PRAGMA user_version')
         .getSingle();
-    expect(version.data.values.first, 12);
+    expect(version.data.values.first, 13);
   });
 
   test('ORG-01 ORG-07 ORG-02 ORG-13 PRF-04 real database keeps pin, mute, archive, unread, folders and density', () async {

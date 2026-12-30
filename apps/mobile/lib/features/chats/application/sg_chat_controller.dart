@@ -1,4 +1,5 @@
 // @summary Chat and waiting-queue controllers for P07A-S01: optimistic send, undo countdown, edit, delete, reactions, replies, mentions, sealed delivery and queue actions.
+// SG:JNY-02 — send and receive journey: offline send, out-of-order and duplicate delivery, edit and delete after delivery.
 // SG:MSG-02 — replies, reactions and mention autocomplete ranked by recency.
 // SG:MSG-03 — edit and delete travel as messages; tombstone hide updates the local store.
 // SG:MSG-18 — optimistic bubble appears at once; undo cancels before the network request leaves.
@@ -63,6 +64,7 @@ class SgChatController extends ChangeNotifier {
     this.localQuietStartMin,
     this.localQuietEndMin,
     this.typingMinIntervalMs = 3000,
+    this.sendingPersonaId,
     Random? random,
   }) : mentionCandidates = List<String>.of(mentionCandidates),
        clockMs = clockMs ?? (() => DateTime.now().millisecondsSinceEpoch),
@@ -81,6 +83,9 @@ class SgChatController extends ChangeNotifier {
   final int? localQuietEndMin;
   final int typingMinIntervalMs;
   final Random _random;
+
+  /// SG:PER-01 — persona id attached to outgoing messages in this chat.
+  String? sendingPersonaId;
 
   // SG:MSG-05 — draft state restored into the composer.
   SgStoredDraft? _draft;
@@ -568,6 +573,7 @@ class SgChatController extends ChangeNotifier {
       createdAtMs: now,
       replyToId: _replyToId,
       actor: 'self',
+      personaId: sendingPersonaId,
       timeSharing: _timeShare(),
     );
     _rows = <SgStoredMessage>[..._rows, message];

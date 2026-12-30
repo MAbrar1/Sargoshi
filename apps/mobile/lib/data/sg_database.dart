@@ -11,6 +11,7 @@
 // SG:MSG-02 SG:MSG-03 — messages keep body text, direction, kind, replies, targets and reaction actors inside SQLCipher.
 // SG:MSG-09 SG:NET-06 — outbox rows keep sort order, Wi-Fi-only and large-item flags; pendingOutbox orders by sort order.
 // SG:ORG-01 SG:ORG-02 SG:ORG-05 SG:ORG-07 SG:ORG-13 — schema v11 keeps chat list state, folders and Space density in SQLCipher.
+// SG:ORG-03 SG:ORG-04 SG:ORG-06 SG:ORG-08 SG:PER-01 SG:PER-02 — schema v13 keeps stars, pins, labels, saved notes, personas and burner names in SQLCipher.
 import 'dart:io';
 
 import 'package:drift/drift.dart';
@@ -76,6 +77,12 @@ QueryExecutor sgOpenEncryptedExecutor(File file, SgDatabaseKey key) {
     SettingOverrides,
     LinkPreviews,
     ChatActivities,
+    ChatLabels,
+    ChatLabelLinks,
+    SavedNotes,
+    Personas,
+    ChatPersonas,
+    BurnerNames,
   ],
 )
 class SgDatabase extends _$SgDatabase {
@@ -146,9 +153,19 @@ class SgDatabase extends _$SgDatabase {
           await customStatement(statement);
         }
       }
+      if (from < 13) {
+        for (final statement in sgMigrationV12ToV13Statements) {
+          await customStatement(statement);
+        }
+      }
     },
     beforeOpen: (details) async {
       await customStatement('PRAGMA foreign_keys = ON');
+      // SG:PRF-04 — cursor pages and latest-page loads seek by chat and time.
+      await customStatement(
+        'CREATE INDEX IF NOT EXISTS idx_messages_chat_created '
+        'ON messages(chat_id, created_at, id)',
+      );
     },
   );
 

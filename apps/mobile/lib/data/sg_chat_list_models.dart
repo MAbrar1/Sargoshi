@@ -356,6 +356,7 @@ class SgChatSummary {
     this.peerUtcOffsetMin,
     this.peerQuietStartMin,
     this.peerQuietEndMin,
+    this.labelColors = const <String>[],
   });
 
   final String chatId;
@@ -389,6 +390,9 @@ class SgChatSummary {
   final int? peerQuietStartMin;
   final int? peerQuietEndMin;
 
+  /// SG:ORG-08 — colour ids of every label on this chat, shown as small dots.
+  final List<String> labelColors;
+
   bool get isPinned => pinnedAtMs != null;
   bool get isUnread => unreadCount > 0 || markedUnread;
   bool isMutedAt(int nowMs) =>
@@ -417,6 +421,7 @@ class SgChatSummary {
     int? peerUtcOffsetMin,
     int? peerQuietStartMin,
     int? peerQuietEndMin,
+    List<String>? labelColors,
   }) => SgChatSummary(
     chatId: chatId,
     title: title,
@@ -440,6 +445,7 @@ class SgChatSummary {
     peerUtcOffsetMin: peerUtcOffsetMin ?? this.peerUtcOffsetMin,
     peerQuietStartMin: peerQuietStartMin ?? this.peerQuietStartMin,
     peerQuietEndMin: peerQuietEndMin ?? this.peerQuietEndMin,
+    labelColors: labelColors ?? this.labelColors,
   );
 }
 

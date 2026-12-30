@@ -16,6 +16,7 @@ import '../../../data/sg_link_preview.dart';
 import '../../../data/sg_database_providers.dart';
 import '../../../data/sg_messaging_models.dart';
 import '../../../data/sg_messaging_repository.dart';
+import '../../../data/sg_organisation_repository.dart';
 import '../../../data/sg_outbox_delivery.dart';
 import '../../../data/sg_ratchet_sealer.dart';
 import '../../../data/sg_transport.dart';
@@ -24,6 +25,7 @@ import '../../profile/application/sg_profile_providers.dart';
 import '../../security/application/sg_account_security_providers.dart';
 import 'sg_chat_controller.dart';
 import 'sg_chat_list_controller.dart';
+import 'sg_organisation_controller.dart';
 
 /// Real messaging backend, or null before sign-in or database start.
 final sgChatBackendProvider = FutureProvider<SgChatBackend?>((ref) async {
@@ -101,6 +103,52 @@ final sgChatControllerProvider = FutureProvider.autoDispose
         localUtcOffsetMin: DateTime.now().timeZoneOffset.inMinutes,
       );
       await controller.load();
+      ref.onDispose(controller.dispose);
+      return controller;
+    });
+
+/// Real organisation backend over the encrypted database and burner gateway.
+/// SG:ORG-03 SG:ORG-04 SG:ORG-06 SG:ORG-08 SG:PER-01 SG:PER-02
+final sgOrganisationBackendProvider = FutureProvider<SgOrganisationBackend?>((
+  ref,
+) async {
+  final runtime = ref.watch(sgDatabaseRuntimeProvider);
+  final account = await ref.watch(sgLocalAccountProvider.future);
+  if (runtime == null || !runtime.isStarted || account == null) return null;
+  final client = SgGatewayBurnerNamesClient(accessToken: account.accessToken);
+  ref.onDispose(client.close);
+  return SgOrganisationRepository(
+    openDatabase: runtime.database,
+    burnerClient: client,
+  );
+});
+
+/// Controller shared by the S06 screens and chat add-ons. SG:ORG-03 SG:PER-01
+final sgOrganisationControllerProvider = FutureProvider.autoDispose
+    .family<SgOrganisationController?, String>((ref, tag) async {
+      final backend = await ref.watch(sgOrganisationBackendProvider.future);
+      if (backend == null) return null;
+      final controller = SgOrganisationController(backend: backend);
+      if (tag == 'starred') {
+        await controller.loadStarred();
+      } else if (tag == 'saved') {
+        await controller.loadSaved();
+      } else if (tag == 'personas') {
+        await controller.loadPersonas();
+        await controller.loadBurners();
+      } else if (tag == 'labels') {
+        await controller.loadLabels();
+      } else if (tag.startsWith('chatInfo:')) {
+        await controller.loadLabels();
+        await controller.loadPersonas();
+        await controller.loadChatInfo(tag.substring('chatInfo:'.length));
+      } else if (tag.startsWith('media:')) {
+        await controller.loadMedia(tag.substring('media:'.length));
+      } else if (tag.startsWith('chatAddons:')) {
+        final chatId = tag.substring('chatAddons:'.length);
+        await controller.loadPersonas();
+        await controller.loadPinned(chatId);
+      }
       ref.onDispose(controller.dispose);
       return controller;
     });

@@ -3080,4 +3080,262 @@ class SgLocalizationsEn extends SgLocalizations {
 
   @override
   String get linkPreviewShow => 'Show';
+
+  @override
+  String get orgError => 'Could not load this screen. Try again.';
+
+  @override
+  String get orgOffline =>
+      'You are offline. Saved items show from this device.';
+
+  @override
+  String get starredTitle => 'Starred messages';
+
+  @override
+  String get starredSearchHint => 'Search starred messages';
+
+  @override
+  String starredSelectedCount(int count) {
+    return '$count selected';
+  }
+
+  @override
+  String get starredBulkUnstar => 'Unstar';
+
+  @override
+  String get starredEmptyTitle => 'No starred messages';
+
+  @override
+  String get starredEmptyBody =>
+      'Star a message from its long-press menu to find it here.';
+
+  @override
+  String get starredNoResults => 'No starred messages match your search';
+
+  @override
+  String starredCount(int count) {
+    return '$count starred';
+  }
+
+  @override
+  String get starredSelect => 'Select message';
+
+  @override
+  String get starredFromYou => 'You';
+
+  @override
+  String starredFromChat(String chat) {
+    return 'From $chat';
+  }
+
+  @override
+  String get starredUnstar => 'Unstar message';
+
+  @override
+  String get savedTitle => 'Saved Messages';
+
+  @override
+  String get savedInputHint => 'Write a note to yourself';
+
+  @override
+  String get savedTagsHint => 'Tags, separated by commas';
+
+  @override
+  String get savedAdd => 'Save note';
+
+  @override
+  String get savedDelete => 'Delete note';
+
+  @override
+  String get savedNoteRequired => 'Write something before saving.';
+
+  @override
+  String get savedEmptyTitle => 'Nothing saved yet';
+
+  @override
+  String get savedEmptyBody =>
+      'Save a thought, a link or a quick capture for later.';
+
+  @override
+  String get personasTitle => 'Personas and burner usernames';
+
+  @override
+  String get personasSection => 'Personas';
+
+  @override
+  String get personasEmptyTitle => 'No personas yet';
+
+  @override
+  String get personasEmptyBody =>
+      'Create a persona to speak with a different name and bio in one chat.';
+
+  @override
+  String get personaCreateTitle => 'New persona';
+
+  @override
+  String get personaEditTitle => 'Edit persona';
+
+  @override
+  String get personaNameHint => 'Persona name';
+
+  @override
+  String get personaBioHint => 'Short bio';
+
+  @override
+  String get personaRingLabel => 'Colour ring';
+
+  @override
+  String get personaSave => 'Save persona';
+
+  @override
+  String get personaDelete => 'Delete persona';
+
+  @override
+  String personaAssignedCount(int count) {
+    return 'Assigned to $count chats';
+  }
+
+  @override
+  String get personaNone => 'No persona';
+
+  @override
+  String get personaSelf => 'You';
+
+  @override
+  String personaSpeakingAs(String name) {
+    return 'Speaking as $name';
+  }
+
+  @override
+  String get personaSpeakingAsSelf => 'Speaking as yourself';
+
+  @override
+  String get burnersSection => 'Burner usernames';
+
+  @override
+  String get burnersEmptyTitle => 'No burner usernames';
+
+  @override
+  String get burnersEmptyBody =>
+      'Create a temporary username that ends on a date you choose.';
+
+  @override
+  String get burnerCreateTitle => 'New burner username';
+
+  @override
+  String get burnerUsernameHint => 'Temporary username';
+
+  @override
+  String get burnerDurationLabel => 'Ends after';
+
+  @override
+  String burnerDays(int days) {
+    return '$days days';
+  }
+
+  @override
+  String get burnerCreateAction => 'Create burner username';
+
+  @override
+  String get burnerUsernameTaken => 'That username is taken. Try another.';
+
+  @override
+  String get burnerCreateError =>
+      'Could not create the burner username. Try again.';
+
+  @override
+  String get burnerRevoked => 'Revoked';
+
+  @override
+  String get burnerExpired => 'Expired';
+
+  @override
+  String get burnerAutoExtend => 'Extend once';
+
+  @override
+  String get burnerExtendedOnce => 'Extended once';
+
+  @override
+  String get burnerRevoke => 'Revoke';
+
+  @override
+  String burnerCountdownDays(int days, int hours) {
+    return '${days}d ${hours}h left';
+  }
+
+  @override
+  String burnerCountdownHours(int hours, int minutes) {
+    return '${hours}h ${minutes}m left';
+  }
+
+  @override
+  String burnerCountdownMinutes(int minutes) {
+    return '${minutes}m left';
+  }
+
+  @override
+  String get chatInfoTitle => 'Chat info';
+
+  @override
+  String get chatInfoNotFound => 'Chat not found';
+
+  @override
+  String get chatInfoNotFoundBody => 'This chat is not on this device.';
+
+  @override
+  String get chatInfoMessages => 'Messages';
+
+  @override
+  String get chatInfoStarred => 'Starred';
+
+  @override
+  String get chatInfoPinned => 'Pinned';
+
+  @override
+  String chatInfoBurner(String username) {
+    return 'Started with burner @$username';
+  }
+
+  @override
+  String get chatInfoLabelsSection => 'Colour labels';
+
+  @override
+  String get chatInfoNoLabels =>
+      'No labels yet. Create labels to group chats in smart folders.';
+
+  @override
+  String get chatInfoPersonaSection => 'Speaking as';
+
+  @override
+  String get chatMediaTitle => 'Media gallery';
+
+  @override
+  String get chatMediaEmptyTitle => 'No media yet';
+
+  @override
+  String get chatMediaEmptyBody =>
+      'Link images and media from this chat appear here.';
+
+  @override
+  String get chatMenuStar => 'Star message';
+
+  @override
+  String get chatMenuUnstar => 'Unstar message';
+
+  @override
+  String get chatMenuPin => 'Pin message';
+
+  @override
+  String get chatMenuUnpin => 'Unpin message';
+
+  @override
+  String pinnedCount(int count) {
+    return '$count pinned';
+  }
+
+  @override
+  String get pinnedListTitle => 'Pinned messages';
+
+  @override
+  String get pinnedUnpin => 'Unpin';
 }

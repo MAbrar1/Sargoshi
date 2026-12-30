@@ -122,6 +122,7 @@ class SgMessagingRepository implements SgChatBackend {
     payload: row.payload,
     deliveredAtMs: row.deliveredAt,
     readAtMs: row.readAt,
+    personaId: row.personaId,
   );
 
   Future<void> _ensureChat(SgDatabase db, String chatId, int nowMs) =>
@@ -281,6 +282,7 @@ class SgMessagingRepository implements SgChatBackend {
               body: Value(message.body),
               replyToId: Value(message.replyToId),
               actor: Value(message.actor),
+              personaId: Value(message.personaId),
             ),
             mode: InsertMode.insertOrIgnore,
           );
@@ -357,6 +359,7 @@ class SgMessagingRepository implements SgChatBackend {
               body: Value(control.body),
               targetId: Value(control.targetId),
               actor: Value(control.actor),
+              personaId: Value(control.personaId),
             ),
             mode: InsertMode.insertOrIgnore,
           );
@@ -577,6 +580,7 @@ class SgMessagingRepository implements SgChatBackend {
               editedAt: Value(message.editedAtMs),
               replyToId: Value(message.replyToId),
               targetId: Value(message.targetId),
+              personaId: Value(message.personaId),
               actor: Value(message.actor),
               deliveredAt: Value(message.deliveredAtMs),
               readAt: Value(message.readAtMs),

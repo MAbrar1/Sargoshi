@@ -59,8 +59,13 @@ import '../data/sg_database_runtime.dart';
 import '../data/sg_identity_store.dart';
 import '../data/sg_safe_mode.dart';
 import '../features/chats/presentation/archived_screen.dart';
+import '../features/chats/presentation/chat_info_screen.dart';
 import '../features/chats/presentation/chat_list_screen.dart';
+import '../features/chats/presentation/chat_media_screen.dart';
 import '../features/chats/presentation/chat_screen.dart';
+import '../features/chats/presentation/personas_screen.dart';
+import '../features/chats/presentation/saved_screen.dart';
+import '../features/chats/presentation/starred_screen.dart';
 import '../features/chats/presentation/folders_screen.dart';
 import '../features/chats/presentation/queue_screen.dart';
 import '../features/contacts/presentation/add_friend_screen.dart';
@@ -499,6 +504,18 @@ class _SargoshiAppState extends ConsumerState<SargoshiApp>
             logEvent: 'chats_queue',
             child: SgWaitingQueueScreen(),
           ),
+          '/chats/starred': (_) => const SgRouteErrorBoundary(
+            logEvent: 'chats_starred',
+            child: SgStarredScreen(),
+          ),
+          '/chats/saved': (_) => const SgRouteErrorBoundary(
+            logEvent: 'chats_saved',
+            child: SgSavedScreen(),
+          ),
+          '/you/personas': (_) => const SgRouteErrorBoundary(
+            logEvent: 'you_personas',
+            child: SgPersonasScreen(),
+          ),
           '/repair': (_) => const SgRouteErrorBoundary(
             logEvent: 'repair',
             child: SgRepairScreen(),
@@ -634,15 +651,39 @@ class _SargoshiAppState extends ConsumerState<SargoshiApp>
               builder: (_) => SgPublicProfileScreen(username: username),
             );
           }
+          if (name == '/chats/saved' || name.startsWith('/chats/saved?')) {
+            final text = Uri.parse(name).queryParameters['text'];
+            return SgErrorRoute<void>(
+              settings: settings,
+              logEvent: 'saved_quick_capture',
+              builder: (_) => SgSavedScreen(initialText: text),
+            );
+          }
           const chatPrefix = '/chats/';
           if (name.startsWith(chatPrefix) &&
               name.length > chatPrefix.length &&
               name != '/chats/queue' &&
               name != '/chats/folders' &&
-              name != '/chats/archived') {
-            final chatId = Uri.decodeComponent(
-              name.substring(chatPrefix.length),
-            );
+              name != '/chats/archived' &&
+              name != '/chats/starred' &&
+              name != '/chats/saved') {
+            final rest = name.substring(chatPrefix.length);
+            final parts = rest.split('/');
+            final chatId = Uri.decodeComponent(parts.first);
+            if (parts.length == 2 && parts[1] == 'info') {
+              return SgErrorRoute<void>(
+                settings: settings,
+                logEvent: 'chat_info',
+                builder: (_) => SgChatInfoScreen(chatId: chatId),
+              );
+            }
+            if (parts.length == 2 && parts[1] == 'media') {
+              return SgErrorRoute<void>(
+                settings: settings,
+                logEvent: 'chat_media',
+                builder: (_) => SgChatMediaScreen(chatId: chatId),
+              );
+            }
             return SgErrorRoute<void>(
               settings: settings,
               logEvent: 'chat_thread',

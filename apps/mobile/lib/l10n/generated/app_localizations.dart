@@ -5680,6 +5680,462 @@ abstract class SgLocalizations {
   /// In en, this message translates to:
   /// **'Show'**
   String get linkPreviewShow;
+
+  /// No description provided for @orgError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load this screen. Try again.'**
+  String get orgError;
+
+  /// No description provided for @orgOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'You are offline. Saved items show from this device.'**
+  String get orgOffline;
+
+  /// No description provided for @starredTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Starred messages'**
+  String get starredTitle;
+
+  /// No description provided for @starredSearchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search starred messages'**
+  String get starredSearchHint;
+
+  /// No description provided for @starredSelectedCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} selected'**
+  String starredSelectedCount(int count);
+
+  /// No description provided for @starredBulkUnstar.
+  ///
+  /// In en, this message translates to:
+  /// **'Unstar'**
+  String get starredBulkUnstar;
+
+  /// No description provided for @starredEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No starred messages'**
+  String get starredEmptyTitle;
+
+  /// No description provided for @starredEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Star a message from its long-press menu to find it here.'**
+  String get starredEmptyBody;
+
+  /// No description provided for @starredNoResults.
+  ///
+  /// In en, this message translates to:
+  /// **'No starred messages match your search'**
+  String get starredNoResults;
+
+  /// No description provided for @starredCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} starred'**
+  String starredCount(int count);
+
+  /// No description provided for @starredSelect.
+  ///
+  /// In en, this message translates to:
+  /// **'Select message'**
+  String get starredSelect;
+
+  /// No description provided for @starredFromYou.
+  ///
+  /// In en, this message translates to:
+  /// **'You'**
+  String get starredFromYou;
+
+  /// No description provided for @starredFromChat.
+  ///
+  /// In en, this message translates to:
+  /// **'From {chat}'**
+  String starredFromChat(String chat);
+
+  /// No description provided for @starredUnstar.
+  ///
+  /// In en, this message translates to:
+  /// **'Unstar message'**
+  String get starredUnstar;
+
+  /// No description provided for @savedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved Messages'**
+  String get savedTitle;
+
+  /// No description provided for @savedInputHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Write a note to yourself'**
+  String get savedInputHint;
+
+  /// No description provided for @savedTagsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tags, separated by commas'**
+  String get savedTagsHint;
+
+  /// No description provided for @savedAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Save note'**
+  String get savedAdd;
+
+  /// No description provided for @savedDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete note'**
+  String get savedDelete;
+
+  /// No description provided for @savedNoteRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Write something before saving.'**
+  String get savedNoteRequired;
+
+  /// No description provided for @savedEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing saved yet'**
+  String get savedEmptyTitle;
+
+  /// No description provided for @savedEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Save a thought, a link or a quick capture for later.'**
+  String get savedEmptyBody;
+
+  /// No description provided for @personasTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Personas and burner usernames'**
+  String get personasTitle;
+
+  /// No description provided for @personasSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Personas'**
+  String get personasSection;
+
+  /// No description provided for @personasEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No personas yet'**
+  String get personasEmptyTitle;
+
+  /// No description provided for @personasEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Create a persona to speak with a different name and bio in one chat.'**
+  String get personasEmptyBody;
+
+  /// No description provided for @personaCreateTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'New persona'**
+  String get personaCreateTitle;
+
+  /// No description provided for @personaEditTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit persona'**
+  String get personaEditTitle;
+
+  /// No description provided for @personaNameHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Persona name'**
+  String get personaNameHint;
+
+  /// No description provided for @personaBioHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Short bio'**
+  String get personaBioHint;
+
+  /// No description provided for @personaRingLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Colour ring'**
+  String get personaRingLabel;
+
+  /// No description provided for @personaSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save persona'**
+  String get personaSave;
+
+  /// No description provided for @personaDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete persona'**
+  String get personaDelete;
+
+  /// No description provided for @personaAssignedCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Assigned to {count} chats'**
+  String personaAssignedCount(int count);
+
+  /// No description provided for @personaNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No persona'**
+  String get personaNone;
+
+  /// No description provided for @personaSelf.
+  ///
+  /// In en, this message translates to:
+  /// **'You'**
+  String get personaSelf;
+
+  /// No description provided for @personaSpeakingAs.
+  ///
+  /// In en, this message translates to:
+  /// **'Speaking as {name}'**
+  String personaSpeakingAs(String name);
+
+  /// No description provided for @personaSpeakingAsSelf.
+  ///
+  /// In en, this message translates to:
+  /// **'Speaking as yourself'**
+  String get personaSpeakingAsSelf;
+
+  /// No description provided for @burnersSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Burner usernames'**
+  String get burnersSection;
+
+  /// No description provided for @burnersEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No burner usernames'**
+  String get burnersEmptyTitle;
+
+  /// No description provided for @burnersEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Create a temporary username that ends on a date you choose.'**
+  String get burnersEmptyBody;
+
+  /// No description provided for @burnerCreateTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'New burner username'**
+  String get burnerCreateTitle;
+
+  /// No description provided for @burnerUsernameHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Temporary username'**
+  String get burnerUsernameHint;
+
+  /// No description provided for @burnerDurationLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Ends after'**
+  String get burnerDurationLabel;
+
+  /// No description provided for @burnerDays.
+  ///
+  /// In en, this message translates to:
+  /// **'{days} days'**
+  String burnerDays(int days);
+
+  /// No description provided for @burnerCreateAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Create burner username'**
+  String get burnerCreateAction;
+
+  /// No description provided for @burnerUsernameTaken.
+  ///
+  /// In en, this message translates to:
+  /// **'That username is taken. Try another.'**
+  String get burnerUsernameTaken;
+
+  /// No description provided for @burnerCreateError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not create the burner username. Try again.'**
+  String get burnerCreateError;
+
+  /// No description provided for @burnerRevoked.
+  ///
+  /// In en, this message translates to:
+  /// **'Revoked'**
+  String get burnerRevoked;
+
+  /// No description provided for @burnerExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'Expired'**
+  String get burnerExpired;
+
+  /// No description provided for @burnerAutoExtend.
+  ///
+  /// In en, this message translates to:
+  /// **'Extend once'**
+  String get burnerAutoExtend;
+
+  /// No description provided for @burnerExtendedOnce.
+  ///
+  /// In en, this message translates to:
+  /// **'Extended once'**
+  String get burnerExtendedOnce;
+
+  /// No description provided for @burnerRevoke.
+  ///
+  /// In en, this message translates to:
+  /// **'Revoke'**
+  String get burnerRevoke;
+
+  /// No description provided for @burnerCountdownDays.
+  ///
+  /// In en, this message translates to:
+  /// **'{days}d {hours}h left'**
+  String burnerCountdownDays(int days, int hours);
+
+  /// No description provided for @burnerCountdownHours.
+  ///
+  /// In en, this message translates to:
+  /// **'{hours}h {minutes}m left'**
+  String burnerCountdownHours(int hours, int minutes);
+
+  /// No description provided for @burnerCountdownMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'{minutes}m left'**
+  String burnerCountdownMinutes(int minutes);
+
+  /// No description provided for @chatInfoTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Chat info'**
+  String get chatInfoTitle;
+
+  /// No description provided for @chatInfoNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'Chat not found'**
+  String get chatInfoNotFound;
+
+  /// No description provided for @chatInfoNotFoundBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This chat is not on this device.'**
+  String get chatInfoNotFoundBody;
+
+  /// No description provided for @chatInfoMessages.
+  ///
+  /// In en, this message translates to:
+  /// **'Messages'**
+  String get chatInfoMessages;
+
+  /// No description provided for @chatInfoStarred.
+  ///
+  /// In en, this message translates to:
+  /// **'Starred'**
+  String get chatInfoStarred;
+
+  /// No description provided for @chatInfoPinned.
+  ///
+  /// In en, this message translates to:
+  /// **'Pinned'**
+  String get chatInfoPinned;
+
+  /// No description provided for @chatInfoBurner.
+  ///
+  /// In en, this message translates to:
+  /// **'Started with burner @{username}'**
+  String chatInfoBurner(String username);
+
+  /// No description provided for @chatInfoLabelsSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Colour labels'**
+  String get chatInfoLabelsSection;
+
+  /// No description provided for @chatInfoNoLabels.
+  ///
+  /// In en, this message translates to:
+  /// **'No labels yet. Create labels to group chats in smart folders.'**
+  String get chatInfoNoLabels;
+
+  /// No description provided for @chatInfoPersonaSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Speaking as'**
+  String get chatInfoPersonaSection;
+
+  /// No description provided for @chatMediaTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Media gallery'**
+  String get chatMediaTitle;
+
+  /// No description provided for @chatMediaEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No media yet'**
+  String get chatMediaEmptyTitle;
+
+  /// No description provided for @chatMediaEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Link images and media from this chat appear here.'**
+  String get chatMediaEmptyBody;
+
+  /// No description provided for @chatMenuStar.
+  ///
+  /// In en, this message translates to:
+  /// **'Star message'**
+  String get chatMenuStar;
+
+  /// No description provided for @chatMenuUnstar.
+  ///
+  /// In en, this message translates to:
+  /// **'Unstar message'**
+  String get chatMenuUnstar;
+
+  /// No description provided for @chatMenuPin.
+  ///
+  /// In en, this message translates to:
+  /// **'Pin message'**
+  String get chatMenuPin;
+
+  /// No description provided for @chatMenuUnpin.
+  ///
+  /// In en, this message translates to:
+  /// **'Unpin message'**
+  String get chatMenuUnpin;
+
+  /// No description provided for @pinnedCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} pinned'**
+  String pinnedCount(int count);
+
+  /// No description provided for @pinnedListTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Pinned messages'**
+  String get pinnedListTitle;
+
+  /// No description provided for @pinnedUnpin.
+  ///
+  /// In en, this message translates to:
+  /// **'Unpin'**
+  String get pinnedUnpin;
 }
 
 class _SgLocalizationsDelegate extends LocalizationsDelegate<SgLocalizations> {

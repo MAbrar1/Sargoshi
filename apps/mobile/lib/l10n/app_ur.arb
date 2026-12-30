@@ -756,13 +756,25 @@
   "inactiveBody": "۶، ۱۲ یا ۲۴ ماہ بغیر استعمال کے بعد اکاؤنٹ حذف کریں۔ یاد دہانی ۳۰، ۷ اور ۱ دن پہلے ملتی ہے۔",
   "inactiveOff": "بند",
   "inactiveMonths": "{months} ماہ",
-  "@inactiveMonths": {"placeholders": {"months": {"type": "int"}}},
+  "@inactiveMonths": {
+    "placeholders": {
+      "months": {
+        "type": "int"
+      }
+    }
+  },
   "inactiveSave": "ٹائمر محفوظ کریں",
   "inactiveSaved": "غیر فعال اکاؤنٹ ٹائمر محفوظ ہو گیا۔",
   "inactiveStillHere": "میں ابھی یہیں ہوں",
   "inactiveCheckedIn": "ٹائمر دوبارہ شروع۔ ہمیں معلوم ہے آپ یہیں ہیں۔",
   "inactiveDaysLeft": "حذف ہونے میں {days} دن باقی",
-  "@inactiveDaysLeft": {"placeholders": {"days": {"type": "int"}}},
+  "@inactiveDaysLeft": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
   "inactiveReminder30": "یاد دہانی: حذف ہونے سے ۳۰ دن پہلے",
   "inactiveReminder7": "یاد دہانی: حذف ہونے سے ۷ دن پہلے",
   "inactiveReminder1": "یاد دہانی: حذف ہونے سے ۱ دن پہلے",
@@ -780,11 +792,29 @@
   "dataRequestAction": "میرا ڈیٹا طلب کریں",
   "dataRequestDoneTitle": "آپ کی کاپی تیار ہے",
   "dataRequestSummaryDevices": "ڈیوائسز: {count}",
-  "@dataRequestSummaryDevices": {"placeholders": {"count": {"type": "int"}}},
+  "@dataRequestSummaryDevices": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "dataRequestSummaryBackups": "بیک اپ فائلیں: {count}",
-  "@dataRequestSummaryBackups": {"placeholders": {"count": {"type": "int"}}},
+  "@dataRequestSummaryBackups": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "dataRequestSummaryReports": "آپ کی بھیجی رپورٹیں: {count}",
-  "@dataRequestSummaryReports": {"placeholders": {"count": {"type": "int"}}},
+  "@dataRequestSummaryReports": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "dataRequestFileNotice": "اس ایپ میں مرموز فائل کے طور پر محفوظ۔ صرف آپ کی ریکوری چابی کھولتی ہے۔",
   "dataRequestError": "آپ کی کاپی نہیں بن سکی۔ دوبارہ کوشش کریں۔",
   "dataRequestOffline": "آپ آف لائن ہیں۔ کنیکٹ کر کے دوبارہ کوشش کریں۔",
@@ -992,5 +1022,81 @@
   "peerLocalTimeLabel": "ان کا وقت: {time}",
   "peerQuietHours": "ابھی خاموشی کے اوقات ہیں",
   "linkPreviewUnsafe": "لنک چھپا ہوا ہے۔ دکھانے کے لیے دبائیں۔",
-  "linkPreviewShow": "دکھائیں"
+  "linkPreviewShow": "دکھائیں",
+  "orgError": "یہ اسکرین لوڈ نہیں ہو سکی۔ دوبارہ کوشش کریں۔",
+  "orgOffline": "آپ آف لائن ہیں۔ محفوظ چیزیں اسی ڈیوائس سے دکھائی جاتی ہیں۔",
+  "starredTitle": "ستارہ زدہ پیغامات",
+  "starredSearchHint": "ستارہ زدہ پیغامات تلاش کریں",
+  "starredSelectedCount": "{count} منتخب",
+  "starredBulkUnstar": "ستارہ ہٹائیں",
+  "starredEmptyTitle": "کوئی ستارہ زدہ پیغام نہیں",
+  "starredEmptyBody": "پیغام کو دیر دبا کر اس کے مینو سے ستارہ لگائیں۔",
+  "starredNoResults": "آپ کی تلاش سے کوئی ستارہ زدہ پیغام نہیں ملا",
+  "starredCount": "{count} ستارہ زدہ",
+  "starredSelect": "پیغام منتخب کریں",
+  "starredFromYou": "آپ",
+  "starredFromChat": "{chat} سے",
+  "starredUnstar": "ستارہ ہٹائیں",
+  "savedTitle": "محفوظ پیغامات",
+  "savedInputHint": "اپنے لیے ایک نوٹ لکھیں",
+  "savedTagsHint": "ٹیگز، کوما سے الگ کریں",
+  "savedAdd": "نوٹ محفوظ کریں",
+  "savedDelete": "نوٹ حذف کریں",
+  "savedNoteRequired": "محفوظ کرنے سے پہلے کچھ لکھیں۔",
+  "savedEmptyTitle": "ابھی کچھ محفوظ نہیں",
+  "savedEmptyBody": "کوئی خیال، لنک یا فوری نوٹ بعد کے لیے محفوظ کریں۔",
+  "personasTitle": "پرسونا اور عارضی صارف نام",
+  "personasSection": "پرسونا",
+  "personasEmptyTitle": "ابھی کوئی پرسونا نہیں",
+  "personasEmptyBody": "ایک چیٹ میں مختلف نام اور تعارف سے بات کرنے کے لیے پرسونا بنائیں۔",
+  "personaCreateTitle": "نیا پرسونا",
+  "personaEditTitle": "پرسونا میں ترمیم",
+  "personaNameHint": "پرسونا کا نام",
+  "personaBioHint": "مختصر تعارف",
+  "personaRingLabel": "رنگین حلقہ",
+  "personaSave": "پرسونا محفوظ کریں",
+  "personaDelete": "پرسونا حذف کریں",
+  "personaAssignedCount": "{count} چیٹس میں مقرر",
+  "personaNone": "کوئی پرسونا نہیں",
+  "personaSelf": "آپ",
+  "personaSpeakingAs": "{name} کے طور پر بول رہے ہیں",
+  "personaSpeakingAsSelf": "اپنی ہی حیثیت سے بول رہے ہیں",
+  "burnersSection": "عارضی صارف نام",
+  "burnersEmptyTitle": "کوئی عارضی صارف نام نہیں",
+  "burnersEmptyBody": "ایک عارضی صارف نام بنائیں جو آپ کی چنی ہوئی تاریخ پر ختم ہو۔",
+  "burnerCreateTitle": "نیا عارضی صارف نام",
+  "burnerUsernameHint": "عارضی صارف نام",
+  "burnerDurationLabel": "اتنے عرصے بعد ختم",
+  "burnerDays": "{days} دن",
+  "burnerCreateAction": "عارضی صارف نام بنائیں",
+  "burnerUsernameTaken": "یہ صارف نام پہلے سے لیا ہوا ہے۔ دوسرا آزمائیں۔",
+  "burnerCreateError": "عارضی صارف نام نہیں بن سکا۔ دوبارہ کوشش کریں۔",
+  "burnerRevoked": "منسوخ",
+  "burnerExpired": "ختم ہو گیا",
+  "burnerAutoExtend": "ایک بار بڑھائیں",
+  "burnerExtendedOnce": "ایک بار بڑھایا گیا",
+  "burnerRevoke": "منسوخ کریں",
+  "burnerCountdownDays": "{days} دن {hours} گھنٹے باقی",
+  "burnerCountdownHours": "{hours} گھنٹے {minutes} منٹ باقی",
+  "burnerCountdownMinutes": "{minutes} منٹ باقی",
+  "chatInfoTitle": "چیٹ کی معلومات",
+  "chatInfoNotFound": "چیٹ نہیں ملی",
+  "chatInfoNotFoundBody": "یہ چیٹ اس ڈیوائس پر نہیں ہے۔",
+  "chatInfoMessages": "پیغامات",
+  "chatInfoStarred": "ستارہ زدہ",
+  "chatInfoPinned": "پن شدہ",
+  "chatInfoBurner": "عارضی @{username} سے شروع",
+  "chatInfoLabelsSection": "رنگین لیبل",
+  "chatInfoNoLabels": "ابھی کوئی لیبل نہیں۔ سمارٹ فولڈرز کے لیے لیبل بنائیں۔",
+  "chatInfoPersonaSection": "بولنے والا پرسونا",
+  "chatMediaTitle": "میڈیا گیلری",
+  "chatMediaEmptyTitle": "ابھی کوئی میڈیا نہیں",
+  "chatMediaEmptyBody": "اس چیٹ کے لنک کی تصویریں اور میڈیا یہاں آئیں گے۔",
+  "chatMenuStar": "پیغام کو ستارہ لگائیں",
+  "chatMenuUnstar": "ستارہ ہٹائیں",
+  "chatMenuPin": "پیغام پن کریں",
+  "chatMenuUnpin": "پن ہٹائیں",
+  "pinnedCount": "{count} پن شدہ",
+  "pinnedListTitle": "پن شدہ پیغامات",
+  "pinnedUnpin": "پن ہٹائیں"
 }
