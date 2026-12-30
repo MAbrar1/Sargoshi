@@ -59,7 +59,7 @@ Files: 462. Without @summary: 0.
 - `AndroidManifest.xml` (9 lines) Profile manifest: INTERNET permission for Flutter tooling only. -->
 
 ### `apps/mobile/lib/`
-- `main.dart` (92 lines) Sargoshi app entry point: paints the cached shell from the startup cache on the first frame, then hydrates platform facts, settings, Superwall, the crash-loop gate and the encrypted database bootstrap after first paint.
+- `main.dart` (92 lines) Sargoshi app entry point: configures Superwall, paints the cached shell from the startup cache on the first frame, then hydrates platform facts, settings, the crash-loop gate and the encrypted database bootstrap after first paint.
 - `superwall_setup.dart` (75 lines) Superwall paywall bootstrap: configures the SDK from build-time public keys, tracks verified readiness and exposes the Upgrade button that opens the campaign_trigger paywall.
 
 ### `apps/mobile/lib/app/`
@@ -249,7 +249,7 @@ Files: 462. Without @summary: 0.
 - `sg_signup_state.dart` (5 lines) Sign-up screen view states shared by the four onboarding screens, covering loading, empty, error with retry, offline and permission denied.
 
 ### `apps/mobile/lib/features/signup/presentation/`
-- `age_gate_screen.dart` (368 lines) Age gate screen SCR-005 at /signup/age: friendly day, month and year wheel picker, age band with defaults and parent route explanation, no ID upload, local save and server band upload.
+- `age_gate_screen.dart` (384 lines) Age gate screen SCR-005 at /signup/age: friendly day, month and year wheel picker, age band with defaults and parent route explanation, no ID upload, local save and server band upload.
 - `sg_signup_widgets.dart` (216 lines) Shared sign-up chrome and state panels: skeleton loading, empty hint, error with retry, offline and permission-denied cards using tokens.
 - `signup_screen.dart` (201 lines) Sign-up screen SCR-002 at /signup: welcome, phone or email choice, identifier validation, SMS or voice or email code request with loading, empty, error, offline and permission states.
 - `username_screen.dart` (224 lines) Choose username screen SCR-004 at /signup/username: live local username rules, unique-name errors, real device registration and encrypted local account save.

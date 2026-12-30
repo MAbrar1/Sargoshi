@@ -7,6 +7,7 @@ import 'dart:math' as math;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:superwallkit_flutter/superwallkit_flutter.dart';
 
 import '../../../core/theme/generated/sargoshi_tokens.g.dart';
 import '../../../core/theme/sg_theme.dart';
@@ -15,6 +16,7 @@ import '../../../l10n/generated/app_localizations.dart';
 import '../../../shared/sg_bidi_text.dart';
 import '../../../shared/sg_buttons.dart';
 import '../../../shared/sg_feedback.dart';
+import '../../../superwall_setup.dart';
 import '../application/sg_signup_providers.dart';
 import '../domain/sg_signup_state.dart';
 import 'sg_signup_widgets.dart';
@@ -141,6 +143,9 @@ class _SgAgeGateScreenState extends ConsumerState<SgAgeGateScreen> {
       );
       if (store == null) throw StateError('No local store');
       await store.saveAgeProfile(profile);
+      if (superwallReady.value) {
+        unawaited(_recordOnboardingCompleted());
+      }
       if (!mounted) return;
       setState(() {
         _status = SgSignupViewStatus.ready;
@@ -162,6 +167,17 @@ class _SgAgeGateScreenState extends ConsumerState<SgAgeGateScreen> {
         _status = SgSignupViewStatus.error;
         _errorMessage = l10n.signupErrorAge;
       });
+    }
+  }
+
+  Future<void> _recordOnboardingCompleted() async {
+    try {
+      final result = await Superwall.shared.getPresentationResult('app_metric_onboarding_completed');
+      if (result is PlacementNotFoundPresentationResult) {
+        await Superwall.shared.registerPlacement('app_metric_onboarding_completed');
+      }
+    } catch (_) {
+      // Analytics must not affect the completed onboarding action.
     }
   }
 

@@ -1,4 +1,4 @@
-// @summary Sargoshi app entry point: paints the cached shell from the startup cache on the first frame, then hydrates platform facts, settings, Superwall, the crash-loop gate and the encrypted database bootstrap after first paint.
+// @summary Sargoshi app entry point: configures Superwall, paints the cached shell from the startup cache on the first frame, then hydrates platform facts, settings, the crash-loop gate and the encrypted database bootstrap after first paint.
 // SG:ENG-03
 // SG:ENG-06 — device facts are hydrated after the cached first frame and update providers.
 // SG:STG-06 — persisted settings come from the startup cache first and refresh after paint.
@@ -24,6 +24,7 @@ import 'superwall_setup.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  configureSuperwall();
   const bridge = MethodChannelSgPlatformBridge();
   final supportDirectory = await getApplicationSupportDirectory();
   final cache = SgStartupCache(supportDirectory);
@@ -66,7 +67,6 @@ Future<void> main() async {
       safeModeNotifier: safeMode,
     );
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      configureSuperwall();
       unawaited(_hydrateStartup(controller, trace.firstFrameMs));
     });
   });
