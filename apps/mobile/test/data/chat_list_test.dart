@@ -122,7 +122,7 @@ void main() {
   test('schema v11 adds chat list, folder and Space density columns through the migration', () async {
     final device = await _Device.open('schema', 1700000000000);
     addTearDown(device.dispose);
-    expect(sgDatabaseSchemaVersion, 13);
+    expect(sgDatabaseSchemaVersion, greaterThanOrEqualTo(11));
     expect(sgMigrationV10ToV11Statements, hasLength(14));
     final columns = await device.db.schemaColumns();
     expect(columns.keys.toSet(), sgExpectedSchemaColumns.keys.toSet());
@@ -132,7 +132,7 @@ void main() {
     final version = await device.db
         .customSelect('PRAGMA user_version')
         .getSingle();
-    expect(version.data.values.first, 13);
+    expect(version.data.values.first, sgDatabaseSchemaVersion);
   });
 
   test('ORG-01 ORG-07 ORG-02 ORG-13 PRF-04 real database keeps pin, mute, archive, unread, folders and density', () async {

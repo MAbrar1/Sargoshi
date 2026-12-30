@@ -1,4 +1,4 @@
-// @summary Forward-only schema migrations (v1 to v13) and frozen SQL for every database version used by golden migration tests.
+// @summary Forward-only schema migrations (v1 to v14) and frozen SQL for every database version used by golden migration tests.
 // SG:ENG-27 — frozen golden databases and a migration test per schema version prove old installs upgrade without data loss.
 // SG:PRF-05 — migration SQL runs forward only; frozen v1 statements are never edited.
 // SG:PRF-06 — schema v3 adds the composer_journals table for unsent drafts.
@@ -14,9 +14,10 @@
 // SG:ORG-01 SG:ORG-02 SG:ORG-07 SG:ORG-13 — schema v11 adds chat pin, mute, archive, unread, folder, Space and density tables.
 // SG:MSG-05 SG:MSG-06 SG:MSG-08 SG:MSG-10 SG:MSG-14 SG:MSG-21 SG:MSG-37 — schema v12 adds draft selection, receipts, quotes, silent send, shared local time, link preview cache, recent searches and the message search index.
 // SG:ORG-01 SG:ORG-07 SG:MSG-05 — schema v13 adds the chat state sync stamp and per-chat or per-contact setting overrides.
+// SG:MSG-11 SG:MSG-12 SG:MSG-13 — schema v14 adds scheduled messages, message reminders, message receipts and the capsule open stamp on messages.
 
 /// Current schema version. Bump this and add a migration plus a new golden DB.
-const int sgDatabaseSchemaVersion = 13;
+const int sgDatabaseSchemaVersion = 14;
 
 /// Schema versions that have a frozen golden database under test/data/golden.
 const List<int> sgGoldenSchemaVersions = <int>[1, 2];
@@ -142,6 +143,14 @@ const List<String> sgMigrationV11ToV12Statements = <String>[
 const List<String> sgMigrationV12ToV13Statements = <String>[
   'ALTER TABLE "chats" ADD COLUMN "state_updated_at_ms" INTEGER NOT NULL DEFAULT 0',
   'CREATE TABLE "setting_overrides" ("scope" TEXT NOT NULL, "target_id" TEXT NOT NULL, "key" TEXT NOT NULL, "value" TEXT NOT NULL, PRIMARY KEY ("scope", "target_id", "key"))',
+];
+
+/// Forward migration from schema version 13 to version 14. SG:MSG-11 SG:MSG-12 SG:MSG-13
+const List<String> sgMigrationV13ToV14Statements = <String>[
+  'ALTER TABLE "messages" ADD COLUMN "opens_at_ms" INTEGER NULL',
+  'CREATE TABLE "scheduled_messages" ("id" TEXT NOT NULL, "chat_id" TEXT NOT NULL, "body" TEXT NOT NULL, "payload" BLOB NOT NULL, "release_at_ms" INTEGER NOT NULL, "tz_offset_min" INTEGER NOT NULL DEFAULT 0, "capsule" INTEGER NOT NULL DEFAULT 0, "opens_at_ms" INTEGER NULL, "server_id" TEXT NULL, "state" TEXT NOT NULL, "created_at_ms" INTEGER NOT NULL, PRIMARY KEY ("id"))',
+  'CREATE TABLE "message_reminders" ("id" TEXT NOT NULL, "message_id" TEXT NOT NULL, "chat_id" TEXT NOT NULL, "preview" TEXT NOT NULL DEFAULT \'\', "remind_at_ms" INTEGER NOT NULL, "state" TEXT NOT NULL, "created_at_ms" INTEGER NOT NULL, "updated_at_ms" INTEGER NOT NULL, PRIMARY KEY ("id"))',
+  'CREATE TABLE "message_receipts" ("message_id" TEXT NOT NULL, "member_id" TEXT NOT NULL, "delivered_at_ms" INTEGER NULL, "read_at_ms" INTEGER NULL, PRIMARY KEY ("message_id", "member_id"))',
 ];
 
 /// SQL expression that normalizes Arabic and Urdu letter variants and digits
@@ -290,6 +299,36 @@ const Map<String, Set<String>> sgExpectedSchemaColumns = <String, Set<String>>{
     'quote_id',
     'quote_chat_id',
     'silent',
+    'opens_at_ms',
+  },
+  'scheduled_messages': <String>{
+    'id',
+    'chat_id',
+    'body',
+    'payload',
+    'release_at_ms',
+    'tz_offset_min',
+    'capsule',
+    'opens_at_ms',
+    'server_id',
+    'state',
+    'created_at_ms',
+  },
+  'message_reminders': <String>{
+    'id',
+    'message_id',
+    'chat_id',
+    'preview',
+    'remind_at_ms',
+    'state',
+    'created_at_ms',
+    'updated_at_ms',
+  },
+  'message_receipts': <String>{
+    'message_id',
+    'member_id',
+    'delivered_at_ms',
+    'read_at_ms',
   },
   'outbox_entries': <String>{
     'message_id',

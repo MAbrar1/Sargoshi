@@ -127,7 +127,7 @@ void main() {
     const now = 1700000000000;
     final device = await _Device.open('schema', now);
     addTearDown(device.dispose);
-    expect(sgDatabaseSchemaVersion, 13);
+    expect(sgDatabaseSchemaVersion, greaterThanOrEqualTo(13));
     final columns = await device.db.schemaColumns();
     expect(columns.keys.toSet(), sgExpectedSchemaColumns.keys.toSet());
     for (final entry in sgExpectedSchemaColumns.entries) {
@@ -141,7 +141,7 @@ void main() {
     final version = await device.db
         .customSelect('PRAGMA user_version')
         .getSingle();
-    expect(version.data.values.first, 13);
+    expect(version.data.values.first, sgDatabaseSchemaVersion);
   });
 
   test(

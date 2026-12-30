@@ -1570,5 +1570,153 @@
     }
   },
   "searchLoading": "Searching",
-  "searchOpenChat": "Open chat"
+  "searchOpenChat": "Open chat",
+  "chatScheduleAction": "Schedule message",
+  "scheduleSheetTitle": "Schedule message",
+  "schedulePresetTonight": "Tonight, 8:00 PM",
+  "schedulePresetTomorrowMorning": "Tomorrow morning, 8:00 AM",
+  "schedulePresetAfterFajr": "After Fajr, 5:00 AM",
+  "schedulePresetCustom": "Pick date and time",
+  "scheduleAtLabel": "Sends on {dateTime}",
+  "@scheduleAtLabel": {
+    "placeholders": {
+      "dateTime": {
+        "type": "String"
+      }
+    }
+  },
+  "scheduleCapsuleToggle": "Time capsule",
+  "scheduleCapsuleHint": "Delivers now and opens on the date you choose.",
+  "scheduleCapsuleCover": "Time capsule. Opens on {date}",
+  "@scheduleCapsuleCover": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "scheduleConfirm": "Schedule",
+  "scheduleMessageHint": "Type a message to schedule",
+  "scheduleSending": "Scheduling",
+  "scheduleTimeZoneNote": "Times use this phone time zone ({offset}).",
+  "@scheduleTimeZoneNote": {
+    "placeholders": {
+      "offset": {
+        "type": "String"
+      }
+    }
+  },
+  "scheduleErrorOffline": "You are offline. Connect to schedule this message.",
+  "scheduleErrorPermission": "You are not allowed to schedule messages.",
+  "scheduleErrorGeneric": "The message could not be scheduled. Try again.",
+  "scheduleUpcomingNone": "No scheduled messages in this chat.",
+  "scheduleCancel": "Cancel schedule",
+  "scheduleClose": "Close",
+  "chatMenuRemind": "Remind me",
+  "reminderSheetTitle": "Remind me",
+  "reminderPresetHour": "In 1 hour",
+  "reminderPresetTonight": "Tonight, 8:00 PM",
+  "reminderPresetTomorrow": "Tomorrow morning, 8:00 AM",
+  "reminderPresetCustom": "Pick date and time",
+  "reminderAtLabel": "Reminds you on {dateTime}",
+  "@reminderAtLabel": {
+    "placeholders": {
+      "dateTime": {
+        "type": "String"
+      }
+    }
+  },
+  "reminderActiveNote": "Reminder set for {dateTime}",
+  "@reminderActiveNote": {
+    "placeholders": {
+      "dateTime": {
+        "type": "String"
+      }
+    }
+  },
+  "reminderSave": "Save reminder",
+  "reminderCancel": "Cancel reminder",
+  "reminderSnooze": "Snooze 10 minutes",
+  "reminderEmpty": "No reminders on this message yet.",
+  "reminderErrorOffline": "You are offline. The reminder is stored and will retry.",
+  "reminderErrorGeneric": "The reminder could not be saved.",
+  "chatMenuInfo": "Message info",
+  "ste15Label": "Message info",
+  "msgInfoTitle": "Message info",
+  "msgInfoTimelineTitle": "Timeline",
+  "msgInfoCounts": "Delivered to {delivered} of {total}. Read by {read}.",
+  "@msgInfoCounts": {
+    "placeholders": {
+      "delivered": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      },
+      "read": {
+        "type": "int"
+      }
+    }
+  },
+  "msgInfoCountsOnly": "This group has {total} members. Above 50 members, only counts show.",
+  "@msgInfoCountsOnly": {
+    "placeholders": {
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "msgInfoMembersTitle": "Members",
+  "msgInfoMemberDelivered": "Delivered {time}",
+  "@msgInfoMemberDelivered": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "msgInfoMemberRead": "Read {time}",
+  "@msgInfoMemberRead": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "msgInfoMemberPending": "Not delivered yet",
+  "msgInfoEmpty": "No delivery details yet.",
+  "msgInfoLoading": "Loading message info",
+  "msgInfoRetry": "Try again",
+  "msgInfoError": "Message info could not load.",
+  "msgInfoOffline": "You are offline. Message info needs the network.",
+  "msgInfoPermission": "Message info is not allowed right now.",
+  "msgInfoDisabled": "Message info is off. Turn it on in Chat settings.",
+  "msgInfoClose": "Close",
+  "ste14Label": "Wallpaper and accent",
+  "appearanceTitle": "Wallpaper and accent",
+  "appearancePerChat": "Per-chat wallpaper and accent",
+  "appearancePerChatHint": "Off uses the theme default for this chat.",
+  "appearanceWallpaperTitle": "Wallpaper",
+  "appearanceAccentTitle": "Accent colour",
+  "appearanceReset": "Reset to theme default",
+  "appearanceDefault": "Theme default",
+  "appearanceStaticNote": "Wallpapers are static and tuned for Urdu text legibility.",
+  "appearanceClose": "Close",
+  "wallpaperDuskBlur": "Dusk blur",
+  "wallpaperHarborBlur": "Harbor blur",
+  "wallpaperParchmentGrain": "Parchment grain",
+  "wallpaperSabzMotif": "Sabz motif",
+  "wallpaperAmoledDim": "AMOLED dim",
+  "appearanceAccentDawn": "Dawn",
+  "appearanceAccentEmber": "Ember",
+  "appearanceAccentSaffron": "Saffron",
+  "appearanceAccentRose": "Rose",
+  "appearanceAccentOrchid": "Orchid",
+  "appearanceAccentIndigo": "Indigo",
+  "appearanceAccentOcean": "Ocean",
+  "appearanceAccentTeal": "Teal",
+  "appearanceAccentEmerald": "Emerald",
+  "appearanceAccentForest": "Forest",
+  "appearanceAccentSlate": "Slate",
+  "appearanceAccentMono": "Mono"
 }

@@ -3325,4 +3325,268 @@ class SgLocalizationsEn extends SgLocalizations {
 
   @override
   String get searchOpenChat => 'Open chat';
+
+  @override
+  String get chatScheduleAction => 'Schedule message';
+
+  @override
+  String get scheduleSheetTitle => 'Schedule message';
+
+  @override
+  String get schedulePresetTonight => 'Tonight, 8:00 PM';
+
+  @override
+  String get schedulePresetTomorrowMorning => 'Tomorrow morning, 8:00 AM';
+
+  @override
+  String get schedulePresetAfterFajr => 'After Fajr, 5:00 AM';
+
+  @override
+  String get schedulePresetCustom => 'Pick date and time';
+
+  @override
+  String scheduleAtLabel(String dateTime) {
+    return 'Sends on $dateTime';
+  }
+
+  @override
+  String get scheduleCapsuleToggle => 'Time capsule';
+
+  @override
+  String get scheduleCapsuleHint =>
+      'Delivers now and opens on the date you choose.';
+
+  @override
+  String scheduleCapsuleCover(String date) {
+    return 'Time capsule. Opens on $date';
+  }
+
+  @override
+  String get scheduleConfirm => 'Schedule';
+
+  @override
+  String get scheduleMessageHint => 'Type a message to schedule';
+
+  @override
+  String get scheduleSending => 'Scheduling';
+
+  @override
+  String scheduleTimeZoneNote(String offset) {
+    return 'Times use this phone time zone ($offset).';
+  }
+
+  @override
+  String get scheduleErrorOffline =>
+      'You are offline. Connect to schedule this message.';
+
+  @override
+  String get scheduleErrorPermission =>
+      'You are not allowed to schedule messages.';
+
+  @override
+  String get scheduleErrorGeneric =>
+      'The message could not be scheduled. Try again.';
+
+  @override
+  String get scheduleUpcomingNone => 'No scheduled messages in this chat.';
+
+  @override
+  String get scheduleCancel => 'Cancel schedule';
+
+  @override
+  String get scheduleClose => 'Close';
+
+  @override
+  String get chatMenuRemind => 'Remind me';
+
+  @override
+  String get reminderSheetTitle => 'Remind me';
+
+  @override
+  String get reminderPresetHour => 'In 1 hour';
+
+  @override
+  String get reminderPresetTonight => 'Tonight, 8:00 PM';
+
+  @override
+  String get reminderPresetTomorrow => 'Tomorrow morning, 8:00 AM';
+
+  @override
+  String get reminderPresetCustom => 'Pick date and time';
+
+  @override
+  String reminderAtLabel(String dateTime) {
+    return 'Reminds you on $dateTime';
+  }
+
+  @override
+  String reminderActiveNote(String dateTime) {
+    return 'Reminder set for $dateTime';
+  }
+
+  @override
+  String get reminderSave => 'Save reminder';
+
+  @override
+  String get reminderCancel => 'Cancel reminder';
+
+  @override
+  String get reminderSnooze => 'Snooze 10 minutes';
+
+  @override
+  String get reminderEmpty => 'No reminders on this message yet.';
+
+  @override
+  String get reminderErrorOffline =>
+      'You are offline. The reminder is stored and will retry.';
+
+  @override
+  String get reminderErrorGeneric => 'The reminder could not be saved.';
+
+  @override
+  String get chatMenuInfo => 'Message info';
+
+  @override
+  String get ste15Label => 'Message info';
+
+  @override
+  String get msgInfoTitle => 'Message info';
+
+  @override
+  String get msgInfoTimelineTitle => 'Timeline';
+
+  @override
+  String msgInfoCounts(int delivered, int total, int read) {
+    return 'Delivered to $delivered of $total. Read by $read.';
+  }
+
+  @override
+  String msgInfoCountsOnly(int total) {
+    return 'This group has $total members. Above 50 members, only counts show.';
+  }
+
+  @override
+  String get msgInfoMembersTitle => 'Members';
+
+  @override
+  String msgInfoMemberDelivered(String time) {
+    return 'Delivered $time';
+  }
+
+  @override
+  String msgInfoMemberRead(String time) {
+    return 'Read $time';
+  }
+
+  @override
+  String get msgInfoMemberPending => 'Not delivered yet';
+
+  @override
+  String get msgInfoEmpty => 'No delivery details yet.';
+
+  @override
+  String get msgInfoLoading => 'Loading message info';
+
+  @override
+  String get msgInfoRetry => 'Try again';
+
+  @override
+  String get msgInfoError => 'Message info could not load.';
+
+  @override
+  String get msgInfoOffline =>
+      'You are offline. Message info needs the network.';
+
+  @override
+  String get msgInfoPermission => 'Message info is not allowed right now.';
+
+  @override
+  String get msgInfoDisabled =>
+      'Message info is off. Turn it on in Chat settings.';
+
+  @override
+  String get msgInfoClose => 'Close';
+
+  @override
+  String get ste14Label => 'Wallpaper and accent';
+
+  @override
+  String get appearanceTitle => 'Wallpaper and accent';
+
+  @override
+  String get appearancePerChat => 'Per-chat wallpaper and accent';
+
+  @override
+  String get appearancePerChatHint =>
+      'Off uses the theme default for this chat.';
+
+  @override
+  String get appearanceWallpaperTitle => 'Wallpaper';
+
+  @override
+  String get appearanceAccentTitle => 'Accent colour';
+
+  @override
+  String get appearanceReset => 'Reset to theme default';
+
+  @override
+  String get appearanceDefault => 'Theme default';
+
+  @override
+  String get appearanceStaticNote =>
+      'Wallpapers are static and tuned for Urdu text legibility.';
+
+  @override
+  String get appearanceClose => 'Close';
+
+  @override
+  String get wallpaperDuskBlur => 'Dusk blur';
+
+  @override
+  String get wallpaperHarborBlur => 'Harbor blur';
+
+  @override
+  String get wallpaperParchmentGrain => 'Parchment grain';
+
+  @override
+  String get wallpaperSabzMotif => 'Sabz motif';
+
+  @override
+  String get wallpaperAmoledDim => 'AMOLED dim';
+
+  @override
+  String get appearanceAccentDawn => 'Dawn';
+
+  @override
+  String get appearanceAccentEmber => 'Ember';
+
+  @override
+  String get appearanceAccentSaffron => 'Saffron';
+
+  @override
+  String get appearanceAccentRose => 'Rose';
+
+  @override
+  String get appearanceAccentOrchid => 'Orchid';
+
+  @override
+  String get appearanceAccentIndigo => 'Indigo';
+
+  @override
+  String get appearanceAccentOcean => 'Ocean';
+
+  @override
+  String get appearanceAccentTeal => 'Teal';
+
+  @override
+  String get appearanceAccentEmerald => 'Emerald';
+
+  @override
+  String get appearanceAccentForest => 'Forest';
+
+  @override
+  String get appearanceAccentSlate => 'Slate';
+
+  @override
+  String get appearanceAccentMono => 'Mono';
 }

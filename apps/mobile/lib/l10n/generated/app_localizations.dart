@@ -6106,6 +6106,480 @@ abstract class SgLocalizations {
   /// In en, this message translates to:
   /// **'Open chat'**
   String get searchOpenChat;
+
+  /// No description provided for @chatScheduleAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Schedule message'**
+  String get chatScheduleAction;
+
+  /// No description provided for @scheduleSheetTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Schedule message'**
+  String get scheduleSheetTitle;
+
+  /// No description provided for @schedulePresetTonight.
+  ///
+  /// In en, this message translates to:
+  /// **'Tonight, 8:00 PM'**
+  String get schedulePresetTonight;
+
+  /// No description provided for @schedulePresetTomorrowMorning.
+  ///
+  /// In en, this message translates to:
+  /// **'Tomorrow morning, 8:00 AM'**
+  String get schedulePresetTomorrowMorning;
+
+  /// No description provided for @schedulePresetAfterFajr.
+  ///
+  /// In en, this message translates to:
+  /// **'After Fajr, 5:00 AM'**
+  String get schedulePresetAfterFajr;
+
+  /// No description provided for @schedulePresetCustom.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick date and time'**
+  String get schedulePresetCustom;
+
+  /// No description provided for @scheduleAtLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Sends on {dateTime}'**
+  String scheduleAtLabel(String dateTime);
+
+  /// No description provided for @scheduleCapsuleToggle.
+  ///
+  /// In en, this message translates to:
+  /// **'Time capsule'**
+  String get scheduleCapsuleToggle;
+
+  /// No description provided for @scheduleCapsuleHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Delivers now and opens on the date you choose.'**
+  String get scheduleCapsuleHint;
+
+  /// No description provided for @scheduleCapsuleCover.
+  ///
+  /// In en, this message translates to:
+  /// **'Time capsule. Opens on {date}'**
+  String scheduleCapsuleCover(String date);
+
+  /// No description provided for @scheduleConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Schedule'**
+  String get scheduleConfirm;
+
+  /// No description provided for @scheduleMessageHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Type a message to schedule'**
+  String get scheduleMessageHint;
+
+  /// No description provided for @scheduleSending.
+  ///
+  /// In en, this message translates to:
+  /// **'Scheduling'**
+  String get scheduleSending;
+
+  /// No description provided for @scheduleTimeZoneNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Times use this phone time zone ({offset}).'**
+  String scheduleTimeZoneNote(String offset);
+
+  /// No description provided for @scheduleErrorOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'You are offline. Connect to schedule this message.'**
+  String get scheduleErrorOffline;
+
+  /// No description provided for @scheduleErrorPermission.
+  ///
+  /// In en, this message translates to:
+  /// **'You are not allowed to schedule messages.'**
+  String get scheduleErrorPermission;
+
+  /// No description provided for @scheduleErrorGeneric.
+  ///
+  /// In en, this message translates to:
+  /// **'The message could not be scheduled. Try again.'**
+  String get scheduleErrorGeneric;
+
+  /// No description provided for @scheduleUpcomingNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No scheduled messages in this chat.'**
+  String get scheduleUpcomingNone;
+
+  /// No description provided for @scheduleCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel schedule'**
+  String get scheduleCancel;
+
+  /// No description provided for @scheduleClose.
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get scheduleClose;
+
+  /// No description provided for @chatMenuRemind.
+  ///
+  /// In en, this message translates to:
+  /// **'Remind me'**
+  String get chatMenuRemind;
+
+  /// No description provided for @reminderSheetTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Remind me'**
+  String get reminderSheetTitle;
+
+  /// No description provided for @reminderPresetHour.
+  ///
+  /// In en, this message translates to:
+  /// **'In 1 hour'**
+  String get reminderPresetHour;
+
+  /// No description provided for @reminderPresetTonight.
+  ///
+  /// In en, this message translates to:
+  /// **'Tonight, 8:00 PM'**
+  String get reminderPresetTonight;
+
+  /// No description provided for @reminderPresetTomorrow.
+  ///
+  /// In en, this message translates to:
+  /// **'Tomorrow morning, 8:00 AM'**
+  String get reminderPresetTomorrow;
+
+  /// No description provided for @reminderPresetCustom.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick date and time'**
+  String get reminderPresetCustom;
+
+  /// No description provided for @reminderAtLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminds you on {dateTime}'**
+  String reminderAtLabel(String dateTime);
+
+  /// No description provided for @reminderActiveNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminder set for {dateTime}'**
+  String reminderActiveNote(String dateTime);
+
+  /// No description provided for @reminderSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save reminder'**
+  String get reminderSave;
+
+  /// No description provided for @reminderCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel reminder'**
+  String get reminderCancel;
+
+  /// No description provided for @reminderSnooze.
+  ///
+  /// In en, this message translates to:
+  /// **'Snooze 10 minutes'**
+  String get reminderSnooze;
+
+  /// No description provided for @reminderEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No reminders on this message yet.'**
+  String get reminderEmpty;
+
+  /// No description provided for @reminderErrorOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'You are offline. The reminder is stored and will retry.'**
+  String get reminderErrorOffline;
+
+  /// No description provided for @reminderErrorGeneric.
+  ///
+  /// In en, this message translates to:
+  /// **'The reminder could not be saved.'**
+  String get reminderErrorGeneric;
+
+  /// No description provided for @chatMenuInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'Message info'**
+  String get chatMenuInfo;
+
+  /// No description provided for @ste15Label.
+  ///
+  /// In en, this message translates to:
+  /// **'Message info'**
+  String get ste15Label;
+
+  /// No description provided for @msgInfoTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Message info'**
+  String get msgInfoTitle;
+
+  /// No description provided for @msgInfoTimelineTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Timeline'**
+  String get msgInfoTimelineTitle;
+
+  /// No description provided for @msgInfoCounts.
+  ///
+  /// In en, this message translates to:
+  /// **'Delivered to {delivered} of {total}. Read by {read}.'**
+  String msgInfoCounts(int delivered, int total, int read);
+
+  /// No description provided for @msgInfoCountsOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'This group has {total} members. Above 50 members, only counts show.'**
+  String msgInfoCountsOnly(int total);
+
+  /// No description provided for @msgInfoMembersTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Members'**
+  String get msgInfoMembersTitle;
+
+  /// No description provided for @msgInfoMemberDelivered.
+  ///
+  /// In en, this message translates to:
+  /// **'Delivered {time}'**
+  String msgInfoMemberDelivered(String time);
+
+  /// No description provided for @msgInfoMemberRead.
+  ///
+  /// In en, this message translates to:
+  /// **'Read {time}'**
+  String msgInfoMemberRead(String time);
+
+  /// No description provided for @msgInfoMemberPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Not delivered yet'**
+  String get msgInfoMemberPending;
+
+  /// No description provided for @msgInfoEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No delivery details yet.'**
+  String get msgInfoEmpty;
+
+  /// No description provided for @msgInfoLoading.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading message info'**
+  String get msgInfoLoading;
+
+  /// No description provided for @msgInfoRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get msgInfoRetry;
+
+  /// No description provided for @msgInfoError.
+  ///
+  /// In en, this message translates to:
+  /// **'Message info could not load.'**
+  String get msgInfoError;
+
+  /// No description provided for @msgInfoOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'You are offline. Message info needs the network.'**
+  String get msgInfoOffline;
+
+  /// No description provided for @msgInfoPermission.
+  ///
+  /// In en, this message translates to:
+  /// **'Message info is not allowed right now.'**
+  String get msgInfoPermission;
+
+  /// No description provided for @msgInfoDisabled.
+  ///
+  /// In en, this message translates to:
+  /// **'Message info is off. Turn it on in Chat settings.'**
+  String get msgInfoDisabled;
+
+  /// No description provided for @msgInfoClose.
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get msgInfoClose;
+
+  /// No description provided for @ste14Label.
+  ///
+  /// In en, this message translates to:
+  /// **'Wallpaper and accent'**
+  String get ste14Label;
+
+  /// No description provided for @appearanceTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Wallpaper and accent'**
+  String get appearanceTitle;
+
+  /// No description provided for @appearancePerChat.
+  ///
+  /// In en, this message translates to:
+  /// **'Per-chat wallpaper and accent'**
+  String get appearancePerChat;
+
+  /// No description provided for @appearancePerChatHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Off uses the theme default for this chat.'**
+  String get appearancePerChatHint;
+
+  /// No description provided for @appearanceWallpaperTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Wallpaper'**
+  String get appearanceWallpaperTitle;
+
+  /// No description provided for @appearanceAccentTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Accent colour'**
+  String get appearanceAccentTitle;
+
+  /// No description provided for @appearanceReset.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset to theme default'**
+  String get appearanceReset;
+
+  /// No description provided for @appearanceDefault.
+  ///
+  /// In en, this message translates to:
+  /// **'Theme default'**
+  String get appearanceDefault;
+
+  /// No description provided for @appearanceStaticNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Wallpapers are static and tuned for Urdu text legibility.'**
+  String get appearanceStaticNote;
+
+  /// No description provided for @appearanceClose.
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get appearanceClose;
+
+  /// No description provided for @wallpaperDuskBlur.
+  ///
+  /// In en, this message translates to:
+  /// **'Dusk blur'**
+  String get wallpaperDuskBlur;
+
+  /// No description provided for @wallpaperHarborBlur.
+  ///
+  /// In en, this message translates to:
+  /// **'Harbor blur'**
+  String get wallpaperHarborBlur;
+
+  /// No description provided for @wallpaperParchmentGrain.
+  ///
+  /// In en, this message translates to:
+  /// **'Parchment grain'**
+  String get wallpaperParchmentGrain;
+
+  /// No description provided for @wallpaperSabzMotif.
+  ///
+  /// In en, this message translates to:
+  /// **'Sabz motif'**
+  String get wallpaperSabzMotif;
+
+  /// No description provided for @wallpaperAmoledDim.
+  ///
+  /// In en, this message translates to:
+  /// **'AMOLED dim'**
+  String get wallpaperAmoledDim;
+
+  /// No description provided for @appearanceAccentDawn.
+  ///
+  /// In en, this message translates to:
+  /// **'Dawn'**
+  String get appearanceAccentDawn;
+
+  /// No description provided for @appearanceAccentEmber.
+  ///
+  /// In en, this message translates to:
+  /// **'Ember'**
+  String get appearanceAccentEmber;
+
+  /// No description provided for @appearanceAccentSaffron.
+  ///
+  /// In en, this message translates to:
+  /// **'Saffron'**
+  String get appearanceAccentSaffron;
+
+  /// No description provided for @appearanceAccentRose.
+  ///
+  /// In en, this message translates to:
+  /// **'Rose'**
+  String get appearanceAccentRose;
+
+  /// No description provided for @appearanceAccentOrchid.
+  ///
+  /// In en, this message translates to:
+  /// **'Orchid'**
+  String get appearanceAccentOrchid;
+
+  /// No description provided for @appearanceAccentIndigo.
+  ///
+  /// In en, this message translates to:
+  /// **'Indigo'**
+  String get appearanceAccentIndigo;
+
+  /// No description provided for @appearanceAccentOcean.
+  ///
+  /// In en, this message translates to:
+  /// **'Ocean'**
+  String get appearanceAccentOcean;
+
+  /// No description provided for @appearanceAccentTeal.
+  ///
+  /// In en, this message translates to:
+  /// **'Teal'**
+  String get appearanceAccentTeal;
+
+  /// No description provided for @appearanceAccentEmerald.
+  ///
+  /// In en, this message translates to:
+  /// **'Emerald'**
+  String get appearanceAccentEmerald;
+
+  /// No description provided for @appearanceAccentForest.
+  ///
+  /// In en, this message translates to:
+  /// **'Forest'**
+  String get appearanceAccentForest;
+
+  /// No description provided for @appearanceAccentSlate.
+  ///
+  /// In en, this message translates to:
+  /// **'Slate'**
+  String get appearanceAccentSlate;
+
+  /// No description provided for @appearanceAccentMono.
+  ///
+  /// In en, this message translates to:
+  /// **'Mono'**
+  String get appearanceAccentMono;
 }
 
 class _SgLocalizationsDelegate extends LocalizationsDelegate<SgLocalizations> {

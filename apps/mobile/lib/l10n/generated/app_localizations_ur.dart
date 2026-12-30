@@ -3319,4 +3319,267 @@ class SgLocalizationsUr extends SgLocalizations {
 
   @override
   String get searchOpenChat => 'چیٹ کھولیں';
+
+  @override
+  String get chatScheduleAction => 'پیغام شیڈول کریں';
+
+  @override
+  String get scheduleSheetTitle => 'پیغام شیڈول کریں';
+
+  @override
+  String get schedulePresetTonight => 'آج رات، 8:00 بجے';
+
+  @override
+  String get schedulePresetTomorrowMorning => 'کل صبح، 8:00 بجے';
+
+  @override
+  String get schedulePresetAfterFajr => 'فجر کے بعد، 5:00 بجے';
+
+  @override
+  String get schedulePresetCustom => 'تاریخ اور وقت چنیں';
+
+  @override
+  String scheduleAtLabel(String dateTime) {
+    return '$dateTime کو بھیجا جائے گا';
+  }
+
+  @override
+  String get scheduleCapsuleToggle => 'ٹائم کیپسول';
+
+  @override
+  String get scheduleCapsuleHint =>
+      'ابھی پہنچے گا اور آپ کی چنی ہوئی تاریخ کو کھلے گا۔';
+
+  @override
+  String scheduleCapsuleCover(String date) {
+    return 'ٹائم کیپسول۔ $date کو کھلے گا';
+  }
+
+  @override
+  String get scheduleConfirm => 'شیڈول کریں';
+
+  @override
+  String get scheduleMessageHint => 'شیڈول کرنے کے لیے پیغام لکھیں';
+
+  @override
+  String get scheduleSending => 'شیڈول ہو رہا ہے';
+
+  @override
+  String scheduleTimeZoneNote(String offset) {
+    return 'اوقات اس فون کے ٹائم زون ($offset) کے مطابق ہیں۔';
+  }
+
+  @override
+  String get scheduleErrorOffline =>
+      'آپ آف لائن ہیں۔ شیڈول کرنے کے لیے انٹرنیٹ جوڑیں۔';
+
+  @override
+  String get scheduleErrorPermission => 'آپ کو پیغام شیڈول کرنے کی اجازت نہیں۔';
+
+  @override
+  String get scheduleErrorGeneric =>
+      'پیغام شیڈول نہیں ہو سکا۔ دوبارہ کوشش کریں۔';
+
+  @override
+  String get scheduleUpcomingNone => 'اس چیٹ میں کوئی شیڈول شدہ پیغام نہیں۔';
+
+  @override
+  String get scheduleCancel => 'شیڈول منسوخ کریں';
+
+  @override
+  String get scheduleClose => 'بند کریں';
+
+  @override
+  String get chatMenuRemind => 'مجھے یاد دلائیں';
+
+  @override
+  String get reminderSheetTitle => 'مجھے یاد دلائیں';
+
+  @override
+  String get reminderPresetHour => '1 گھنٹے بعد';
+
+  @override
+  String get reminderPresetTonight => 'آج رات، 8:00 بجے';
+
+  @override
+  String get reminderPresetTomorrow => 'کل صبح، 8:00 بجے';
+
+  @override
+  String get reminderPresetCustom => 'تاریخ اور وقت چنیں';
+
+  @override
+  String reminderAtLabel(String dateTime) {
+    return '$dateTime کو یاد دلایا جائے گا';
+  }
+
+  @override
+  String reminderActiveNote(String dateTime) {
+    return 'یاد دہانی $dateTime کے لیے مقرر ہے';
+  }
+
+  @override
+  String get reminderSave => 'یاد دہانی محفوظ کریں';
+
+  @override
+  String get reminderCancel => 'یاد دہانی ہٹائیں';
+
+  @override
+  String get reminderSnooze => '10 منٹ کے لیے روکیں';
+
+  @override
+  String get reminderEmpty => 'اس پیغام پر ابھی کوئی یاد دہانی نہیں۔';
+
+  @override
+  String get reminderErrorOffline =>
+      'آپ آف لائن ہیں۔ یاد دہانی محفوظ ہے اور دوبارہ کوشش کرے گی۔';
+
+  @override
+  String get reminderErrorGeneric => 'یاد دہانی محفوظ نہیں ہو سکی۔';
+
+  @override
+  String get chatMenuInfo => 'پیغام کی معلومات';
+
+  @override
+  String get ste15Label => 'پیغام کی معلومات';
+
+  @override
+  String get msgInfoTitle => 'پیغام کی معلومات';
+
+  @override
+  String get msgInfoTimelineTitle => 'ٹائم لائن';
+
+  @override
+  String msgInfoCounts(int delivered, int total, int read) {
+    return '$total میں سے $delivered کو پہنچا۔ $read نے پڑھا۔';
+  }
+
+  @override
+  String msgInfoCountsOnly(int total) {
+    return 'اس گروپ میں $total ارکان ہیں۔ 50 سے زیادہ پر صرف گنتا دکھتا ہے۔';
+  }
+
+  @override
+  String get msgInfoMembersTitle => 'ارکان';
+
+  @override
+  String msgInfoMemberDelivered(String time) {
+    return '$time کو پہنچا';
+  }
+
+  @override
+  String msgInfoMemberRead(String time) {
+    return '$time کو پڑھا';
+  }
+
+  @override
+  String get msgInfoMemberPending => 'ابھی نہیں پہنچا';
+
+  @override
+  String get msgInfoEmpty => 'ابھی ترسیل کی تفصیل نہیں۔';
+
+  @override
+  String get msgInfoLoading => 'پیغام کی معلومات لوڈ ہو رہی ہے';
+
+  @override
+  String get msgInfoRetry => 'دوبارہ کوشش کریں';
+
+  @override
+  String get msgInfoError => 'پیغام کی معلومات لوڈ نہیں ہو سکیں۔';
+
+  @override
+  String get msgInfoOffline =>
+      'آپ آف لائن ہیں۔ پیغام کی معلومات کے لیے نیٹ ورک درکار ہے۔';
+
+  @override
+  String get msgInfoPermission => 'پیغام کی معلومات ابھی اجازت شدہ نہیں۔';
+
+  @override
+  String get msgInfoDisabled =>
+      'پیغام کی معلومات بند ہے۔ چیٹ سیٹنگز میں آن کریں۔';
+
+  @override
+  String get msgInfoClose => 'بند کریں';
+
+  @override
+  String get ste14Label => 'وال پیپر اور رنگ';
+
+  @override
+  String get appearanceTitle => 'وال پیپر اور رنگ';
+
+  @override
+  String get appearancePerChat => 'ہر چیٹ کا اپنا وال پیپر اور رنگ';
+
+  @override
+  String get appearancePerChatHint =>
+      'بند ہو تو اس چیٹ کے لیے تھیم ڈیفالٹ لاگو ہوتا ہے۔';
+
+  @override
+  String get appearanceWallpaperTitle => 'وال پیپر';
+
+  @override
+  String get appearanceAccentTitle => 'رنگ';
+
+  @override
+  String get appearanceReset => 'تھیم ڈیفالٹ پر واپس';
+
+  @override
+  String get appearanceDefault => 'تھیم ڈیفالٹ';
+
+  @override
+  String get appearanceStaticNote =>
+      'وال پیپر ساکن ہیں اور اردو متن کی وضاحت کے لیے بنے ہیں۔';
+
+  @override
+  String get appearanceClose => 'بند کریں';
+
+  @override
+  String get wallpaperDuskBlur => 'ڈسک دھندلا';
+
+  @override
+  String get wallpaperHarborBlur => 'ہاربر دھندلا';
+
+  @override
+  String get wallpaperParchmentGrain => 'پارچمنٹ دانہ';
+
+  @override
+  String get wallpaperSabzMotif => 'سبز نقش';
+
+  @override
+  String get wallpaperAmoledDim => 'AMOLED مدھم';
+
+  @override
+  String get appearanceAccentDawn => 'صبح';
+
+  @override
+  String get appearanceAccentEmber => 'انگارہ';
+
+  @override
+  String get appearanceAccentSaffron => 'زعفران';
+
+  @override
+  String get appearanceAccentRose => 'گلاب';
+
+  @override
+  String get appearanceAccentOrchid => 'اورکڈ';
+
+  @override
+  String get appearanceAccentIndigo => 'نیل';
+
+  @override
+  String get appearanceAccentOcean => 'سمندر';
+
+  @override
+  String get appearanceAccentTeal => 'ہرے نیلے';
+
+  @override
+  String get appearanceAccentEmerald => 'زمرد';
+
+  @override
+  String get appearanceAccentForest => 'جنگل';
+
+  @override
+  String get appearanceAccentSlate => 'سلیٹ';
+
+  @override
+  String get appearanceAccentMono => 'مونو';
 }

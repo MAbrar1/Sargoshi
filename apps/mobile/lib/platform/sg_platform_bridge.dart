@@ -72,6 +72,9 @@ class SgSettingKeys {
 
   /// SG:MSG-04 — forward recipient limit while Message Rules arrive in P07B.
   static const String forwardMaxRecipients = 'forward_max_recipients';
+
+  /// SG:MSG-13 STE-15 — global Message info switch (`on`, `off`, default `on`).
+  static const String messageInfo = 'message_info';
 }
 
 /// Android PowerManager thermal status values 0..6.

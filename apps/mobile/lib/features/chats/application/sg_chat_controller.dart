@@ -17,6 +17,10 @@
 // SG:MSG-14 — quote part of a message; quotes keep the original context link.
 // SG:MSG-19 — send a contact card with only the chosen fields.
 // SG:MSG-20 — rich text setting gates the parser. SG:MSG-21 — silent send toggle for the next message.
+// SG:MSG-11 — scheduled send and time capsules through the scheduling backend.
+// SG:MSG-12 — reminders saved with local notification scheduling and snooze.
+// SG:MSG-13 — message info loaded per message for SCR-033; STE-15 switch gates the action.
+// SG:MSG-15 STE-14 — per-chat wallpaper and accent appearance.
 import 'dart:async';
 import 'dart:math';
 
@@ -29,7 +33,11 @@ import '../../../data/sg_gateway_http.dart';
 import '../../../data/sg_message_tools.dart';
 import '../../../data/sg_messaging_models.dart';
 import '../../../data/sg_messaging_repository.dart';
+import '../../../data/sg_message_info.dart';
 import '../../../data/sg_outbox_delivery.dart';
+import '../../../data/sg_scheduling.dart';
+import '../../../data/sg_scheduling_repository.dart';
+import '../../../data/sg_wallpapers.dart';
 import '../../../data/sg_transport.dart';
 import '../../../platform/sg_platform_bridge.dart';
 
@@ -68,6 +76,7 @@ class SgChatController extends ChangeNotifier {
     this.previewFetcher,
     this.activityWindowMs = sgActivityVisibleMs,
     this.searchBackend,
+    this.scheduling,
   }) : mentionCandidates = List<String>.of(mentionCandidates),
        clockMs = clockMs ?? (() => DateTime.now().millisecondsSinceEpoch),
        _random = random ?? Random.secure();
@@ -85,6 +94,21 @@ class SgChatController extends ChangeNotifier {
 
   /// Optional local search backend used by the in-chat search sheet.
   final SgSearchBackend? searchBackend;
+
+  /// Scheduling, reminder, message info and appearance backend. SG:MSG-11 SG:MSG-12 SG:MSG-13 SG:MSG-15
+  final SgSchedulingBackend? scheduling;
+
+  SgChatAppearance _appearance = const SgChatAppearance();
+  SgChatAppearance get appearance => _appearance;
+  bool _messageInfoEnabled = SgMessageInfoSetting.defaultValue;
+  bool get messageInfoEnabled => _messageInfoEnabled;
+  List<SgScheduledMessage> _scheduled = const <SgScheduledMessage>[];
+  List<SgScheduledMessage> get scheduled =>
+      List<SgScheduledMessage>.unmodifiable(_scheduled);
+  List<SgReminder> _reminders = const <SgReminder>[];
+  List<SgReminder> get reminders => List<SgReminder>.unmodifiable(_reminders);
+  bool _schedulingBusy = false;
+  bool get schedulingBusy => _schedulingBusy;
 
   SgSignalSettings _signals = const SgSignalSettings();
   SgSignalSettings get signals => _signals;
@@ -212,6 +236,13 @@ class SgChatController extends ChangeNotifier {
       }
       _signals = await backend.loadSignalSettings(chatId);
       _richTextEnabled = await sgReadRichTextEnabled(bridge);
+      final extras = scheduling;
+      if (extras != null) {
+        _appearance = await extras.loadAppearance(chatId);
+        _messageInfoEnabled = await extras.messageInfoEnabled();
+        _scheduled = await extras.loadScheduled(chatId);
+        _reminders = await extras.loadReminders(chatId);
+      }
       await reloadActivity();
       unawaited(_loadPreviews());
       _status = sgBuildTimeline(_rows).isEmpty
@@ -619,6 +650,173 @@ class SgChatController extends ChangeNotifier {
   /// Applies the global read receipts switch after the screen writes it. SG:MSG-06
   void applyGlobalReceipts(bool value) {
     _signals = _signals.copyWith(globalReadReceipts: value);
+    _notify();
+  }
+
+  Future<void> _reloadSchedulingExtras() async {
+    final extras = scheduling;
+    if (extras == null) return;
+    _scheduled = await extras.loadScheduled(chatId);
+    _reminders = await extras.loadReminders(chatId);
+  }
+
+  /// Schedules a text message or a time capsule that opens at [releaseAtMs].
+  /// Returns true when the gateway accepted it. SG:MSG-11
+  Future<bool> scheduleMessage(
+    String text, {
+    required int releaseAtMs,
+    required int tzOffsetMin,
+    bool capsule = false,
+  }) async {
+    final trimmed = text.trim();
+    final extras = scheduling;
+    if (trimmed.isEmpty || extras == null) return false;
+    _schedulingBusy = true;
+    _offline = false;
+    _permissionDenied = false;
+    _notify();
+    var ok = false;
+    try {
+      final saved = await extras.scheduleMessage(
+        chatId: chatId,
+        body: trimmed,
+        releaseAtMs: releaseAtMs,
+        tzOffsetMin: tzOffsetMin,
+        opensAtMs: capsule ? releaseAtMs : null,
+        nowMs: clockMs(),
+      );
+      ok = saved.state == SgScheduleState.scheduled;
+      await _reloadSchedulingExtras();
+    } on Object catch (error) {
+      _applyError(error);
+      await _reloadSchedulingExtras();
+    }
+    _schedulingBusy = false;
+    _notify();
+    return ok;
+  }
+
+  /// Cancels one scheduled message on the gateway. SG:MSG-11
+  Future<void> cancelScheduled(String scheduledId) async {
+    final extras = scheduling;
+    if (extras == null) return;
+    _schedulingBusy = true;
+    _offline = false;
+    _permissionDenied = false;
+    _notify();
+    try {
+      await extras.cancelScheduled(scheduledId);
+      await _reloadSchedulingExtras();
+    } on Object catch (error) {
+      _applyError(error);
+    }
+    _schedulingBusy = false;
+    _notify();
+  }
+
+  /// Saves a local notification reminder on one message. SG:MSG-12
+  Future<void> addReminder(SgTimelineEntry entry, int remindAtMs) async {
+    final extras = scheduling;
+    if (extras == null) return;
+    _schedulingBusy = true;
+    _notify();
+    try {
+      await extras.saveReminder(
+        messageId: entry.id,
+        chatId: chatId,
+        preview: entry.text,
+        remindAtMs: remindAtMs,
+        nowMs: clockMs(),
+      );
+      await _reloadSchedulingExtras();
+    } on Object catch (error) {
+      _applyError(error);
+    }
+    _schedulingBusy = false;
+    _notify();
+  }
+
+  /// Moves one reminder forward and reschedules its notification. SG:MSG-12
+  Future<void> snoozeReminder(String reminderId, int untilMs) async {
+    final extras = scheduling;
+    if (extras == null) return;
+    try {
+      await extras.snoozeReminder(
+        reminderId,
+        untilMs: untilMs,
+        nowMs: clockMs(),
+      );
+      await _reloadSchedulingExtras();
+    } on Object catch (error) {
+      _applyError(error);
+    }
+    _notify();
+  }
+
+  /// Removes one reminder and cancels its notification. SG:MSG-12
+  Future<void> cancelReminder(String reminderId) async {
+    final extras = scheduling;
+    if (extras == null) return;
+    try {
+      await extras.cancelReminder(reminderId, nowMs: clockMs());
+      await _reloadSchedulingExtras();
+    } on Object catch (error) {
+      _applyError(error);
+    }
+    _notify();
+  }
+
+  /// Most recent active reminder for a message, if any. SG:MSG-12
+  SgReminder? reminderFor(String messageId) {
+    for (final reminder in _reminders.reversed) {
+      if (reminder.messageId == messageId &&
+          reminder.state != SgReminderState.done) {
+        return reminder;
+      }
+    }
+    return null;
+  }
+
+  /// Loads message info for one outgoing message. SG:MSG-13 SCR-033
+  Future<SgMessageInfo> loadMessageInfo(SgTimelineEntry entry) async {
+    final extras = scheduling;
+    if (extras == null) return SgMessageInfo.empty(entry.id);
+    return extras.loadMessageInfo(entry.id);
+  }
+
+  /// Saves the per-chat wallpaper and accent (STE-14); perChat false resets
+  /// to the theme default. SG:MSG-15 STE-14
+  Future<void> setAppearance({
+    required bool perChat,
+    String? wallpaperId,
+    String? accentId,
+  }) async {
+    final extras = scheduling;
+    if (extras == null) return;
+    try {
+      await extras.saveAppearance(
+        chatId,
+        perChat: perChat,
+        wallpaperId: wallpaperId,
+        accentId: accentId,
+      );
+      _appearance = await extras.loadAppearance(chatId);
+    } on Object catch (error) {
+      _applyError(error);
+    }
+    _notify();
+  }
+
+  /// Writes the global STE-15 Message info switch. SG:MSG-13
+  Future<void> setMessageInfoEnabled(bool value) async {
+    final extras = scheduling;
+    if (extras == null) return;
+    try {
+      await extras.setMessageInfoEnabled(value);
+      _messageInfoEnabled = await extras.messageInfoEnabled();
+    } on Object catch (error) {
+      _applyError(error);
+    }
     _notify();
   }
 

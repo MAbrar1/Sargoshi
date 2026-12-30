@@ -20,6 +20,10 @@
 // SG:MSG-19 — share a contact card with chosen fields and QR.
 // SG:MSG-20 — rich text render, floating toolbar and keyboard shortcuts; clean plain text copy.
 // SG:MSG-21 — silent send sheet on send button long-press.
+// SG:MSG-11 — schedule action opens the Schedule message sheet; time capsule bubbles stay covered until their open date.
+// SG:MSG-12 — Remind me action in the message menu opens the reminder sheet.
+// SG:MSG-13 — Message info action (SCR-033) for outgoing messages; STE-15 switch in chat settings.
+// SG:MSG-15 STE-14 — chat wallpaper surface and per-chat accent from the Wallpaper and accent sheet.
 import 'dart:async';
 
 import 'package:flutter/services.dart';
@@ -33,6 +37,8 @@ import '../../../data/sg_conversation_signals.dart';
 import '../../../data/sg_database_providers.dart';
 import '../../../data/sg_message_tools.dart';
 import '../../../data/sg_messaging_models.dart';
+import '../../../data/sg_scheduling.dart';
+import '../../../data/sg_wallpapers.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../../shared/sg_bidi_text.dart';
 import '../../../shared/sg_buttons.dart';
@@ -46,9 +52,12 @@ import '../../../shared/sg_pressable.dart';
 import '../application/sg_chat_controller.dart';
 import '../application/sg_messaging_providers.dart';
 import '../application/sg_search_controller.dart';
+import 'chat_appearance_widgets.dart';
 import 'chat_tools_widgets.dart';
 import 'forward_picker_sheet.dart';
+import 'message_info_sheet.dart';
 import 'reaction_picker_sheet.dart';
+import 'schedule_sheet.dart';
 import 'search_screen.dart';
 
 class SgChatScreen extends ConsumerStatefulWidget {
@@ -119,7 +128,9 @@ class _ChatScaffold extends StatelessWidget {
     required this.onQueue,
     required this.onSettings,
     required this.onSearch,
+    this.onSchedule,
     required this.child,
+    this.wallpaperId = sgWallpaperDefaultId,
     this.theirTimeLine,
     this.quietNow = false,
   });
@@ -129,6 +140,8 @@ class _ChatScaffold extends StatelessWidget {
   final VoidCallback? onQueue;
   final VoidCallback? onSettings;
   final VoidCallback? onSearch;
+  final VoidCallback? onSchedule;
+  final String wallpaperId;
   final Widget child;
   final String? theirTimeLine;
   final bool quietNow;
@@ -194,6 +207,13 @@ class _ChatScaffold extends StatelessWidget {
           ],
         ),
         actions: [
+          if (onSchedule != null)
+            SgIconButton(
+              key: const ValueKey('sg-chat-schedule-button'),
+              icon: 'calendar-dots',
+              semanticLabel: l10n.chatScheduleAction,
+              onPressed: onSchedule,
+            ),
           if (onSearch != null)
             SgIconButton(
               key: const ValueKey('sg-chat-search-button'),
@@ -232,7 +252,10 @@ class _ChatScaffold extends StatelessWidget {
           ),
         ],
       ),
-      body: SafeArea(child: child),
+      body: SgChatWallpaper(
+        wallpaperId: wallpaperId,
+        child: SafeArea(child: child),
+      ),
     );
   }
 }
@@ -548,6 +571,34 @@ class _ChatBodyState extends ConsumerState<_ChatBody> {
     _controller.selectQuote(entry, selected);
   }
 
+  Future<void> _openSchedule() async {
+    await showSgScheduleSheet(
+      context,
+      _controller,
+      initialText: _composer.text,
+    );
+  }
+
+  Future<void> _openReminder(SgTimelineEntry entry) async {
+    await showSgReminderSheet(
+      context,
+      entry: entry,
+      controller: _controller,
+    );
+  }
+
+  Future<void> _openMessageInfo(SgTimelineEntry entry) async {
+    await showSgMessageInfo(
+      context,
+      entry: entry,
+      controller: _controller,
+    );
+  }
+
+  Future<void> _openAppearance() async {
+    await showSgAppearanceSheet(context, _controller);
+  }
+
   Future<void> _openSettings() async {
     final l10n = SgLocalizations.of(context);
     final theme = SgTheme.of(context);
@@ -747,6 +798,23 @@ class _ChatBodyState extends ConsumerState<_ChatBody> {
                       onChanged: (value) =>
                           unawaited(_controller.setForwardBlocked(value)),
                     ),
+                    SgToggle(
+                      key: const ValueKey('sg-chat-message-info-toggle'),
+                      value: _controller.messageInfoEnabled,
+                      explanation: l10n.ste15Label,
+                      semanticLabel: l10n.ste15Label,
+                      onChanged: (value) =>
+                          unawaited(_controller.setMessageInfoEnabled(value)),
+                    ),
+                    SgTonalButton(
+                      key: const ValueKey('sg-chat-appearance-button'),
+                      icon: 'palette',
+                      label: l10n.ste14Label,
+                      onPressed: () {
+                        Navigator.of(sheetContext).pop();
+                        unawaited(_openAppearance());
+                      },
+                    ),
                   ],
                 ),
               );
@@ -838,6 +906,22 @@ class _ChatBodyState extends ConsumerState<_ChatBody> {
               ],
               if (!entry.isTombstone)
                 _menuItem(
+                  keyName: 'sg-chat-menu-remind',
+                  icon: 'bell',
+                  label: l10n.chatMenuRemind,
+                  color: theme.text,
+                  onTap: () => Navigator.of(sheetContext).pop('remind'),
+                ),
+              if (canEdit && _controller.messageInfoEnabled)
+                _menuItem(
+                  keyName: 'sg-chat-menu-info',
+                  icon: 'identification-card',
+                  label: l10n.chatMenuInfo,
+                  color: theme.text,
+                  onTap: () => Navigator.of(sheetContext).pop('info'),
+                ),
+              if (!entry.isTombstone)
+                _menuItem(
                   keyName: 'sg-chat-menu-delete',
                   icon: 'trash',
                   label: l10n.chatMenuDelete,
@@ -867,6 +951,10 @@ class _ChatBodyState extends ConsumerState<_ChatBody> {
         unawaited(_copyPlainText(entry));
       case 'contact':
         unawaited(_openContactCardPicker());
+      case 'remind':
+        unawaited(_openReminder(entry));
+      case 'info':
+        unawaited(_openMessageInfo(entry));
     }
   }
 
@@ -1275,15 +1363,28 @@ class _ChatBodyState extends ConsumerState<_ChatBody> {
             ],
           );
         }
-        return _ChatScaffold(
+        final theme = SgTheme.of(context);
+        final appearance = _controller.appearance;
+        final accentId = appearance.effectiveAccentId;
+        final scaffold = _ChatScaffold(
           chatId: widget.chatId,
           waitingCount: _controller.waitingCount,
+          wallpaperId: appearance.effectiveWallpaperId,
           theirTimeLine: theirTimeLine,
           quietNow: quietNow,
           onQueue: () => unawaited(_openQueue()),
           onSettings: () => unawaited(_openSettings()),
           onSearch: () => unawaited(_openSearch()),
+          onSchedule: () => unawaited(_openSchedule()),
           child: content,
+        );
+        if (accentId == null || accentId == theme.accentId) return scaffold;
+        return Theme(
+          data: SgThemeData.resolve(
+            themeId: theme.themeId,
+            accentId: accentId,
+          ).themeData,
+          child: scaffold,
         );
       },
     );
@@ -1336,7 +1437,20 @@ class _MessageBubble extends StatelessWidget {
         : outgoing
         ? SgChatBubbleKind.outgoing
         : SgChatBubbleKind.incoming;
-    final text = entry.isTombstone ? l10n.chatMessageDeleted : entry.text;
+    final covered = sgCapsuleCovered(
+      entry.opensAtMs,
+      controller.clockMs(),
+    );
+    final capsuleLabel = covered
+        ? l10n.scheduleCapsuleCover(
+            MaterialLocalizations.of(
+              context,
+            ).formatMediumDate(DateTime.fromMillisecondsSinceEpoch(entry.opensAtMs!)),
+          )
+        : null;
+    final text = entry.isTombstone
+        ? l10n.chatMessageDeleted
+        : (capsuleLabel ?? entry.text);
     final reactions = entry.reactions.entries.toList(growable: false);
     final glyph = sgReceiptGlyphFor(
       entry.state.wireValue,
@@ -1423,12 +1537,36 @@ class _MessageBubble extends StatelessWidget {
                 kind: bubbleKind,
                 semanticLabel: entry.isContactCard
                     ? l10n.chatContactCard
+                    : covered
+                    ? capsuleLabel!
                     : sgPlainTextOf(
                         text,
                         enabled: controller.richTextEnabled,
                       ),
                 body: entry.isTombstone
                     ? null
+                    : covered
+                    ? Row(
+                        key: ValueKey('sg-capsule-cover-${entry.id}'),
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          SgIcon(
+                            'hourglass',
+                            size: SgTokens.component.bubbleIcon,
+                            color: outgoing
+                                ? theme.onVault
+                                : theme.onBubbleIn,
+                          ),
+                          SizedBox(width: SgTokens.space[0]),
+                          Flexible(
+                            child: SgBidiText(
+                              capsuleLabel!,
+                              style: outgoingTextStyle,
+                              direction: Directionality.of(context),
+                            ),
+                          ),
+                        ],
+                      )
                     : entry.isContactCard
                     ? SgContactCardBubble(
                         messageId: entry.id,

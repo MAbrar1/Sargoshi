@@ -13,6 +13,7 @@
 // SG:MSG-07 SG:MSG-33 — typing, activity and presence control rows share the sealed message envelope.
 // SG:MSG-14 SG:MSG-21 — quote context and the silent flag travel in the sealed message JSON.
 // SG:MSG-19 — contact cards travel as sealed contact messages.
+// SG:MSG-11 — time capsules travel as sealed text messages with an open stamp.
 import 'dart:convert';
 import 'dart:typed_data';
 
@@ -95,6 +96,7 @@ class SgStoredMessage {
     this.quoteId,
     this.quoteChatId,
     this.silent = false,
+    this.opensAtMs,
   });
 
   final String id;
@@ -116,6 +118,9 @@ class SgStoredMessage {
   final String? quoteId;
   final String? quoteChatId;
   final bool silent;
+
+  /// Open time of a time capsule; null for a normal message. SG:MSG-11
+  final int? opensAtMs;
 
   SgStoredMessage copyWith({
     SgMessageState? state,
@@ -145,6 +150,7 @@ class SgStoredMessage {
     quoteId: quoteId,
     quoteChatId: quoteChatId,
     silent: silent,
+    opensAtMs: opensAtMs,
   );
 
   /// Plain message JSON sealed by the Rust ratchet before upload. SG:MSG-18
@@ -164,6 +170,7 @@ class SgStoredMessage {
         'text': quoteText,
       },
     if (silent) 'silent': true,
+    if (opensAtMs != null) 'opens_at': opensAtMs,
     'actor': actor,
   };
 
@@ -190,6 +197,7 @@ class SgStoredMessage {
     final reply = json['reply_to'];
     final target = json['target'];
     final quote = json['quote'];
+    final opensAt = json['opens_at'];
     String? quoteText;
     String? quoteId;
     String? quoteChatId;
@@ -218,6 +226,7 @@ class SgStoredMessage {
       quoteId: quoteId,
       quoteChatId: quoteChatId,
       silent: json['silent'] == true,
+      opensAtMs: opensAt is int && opensAt > 0 ? opensAt : null,
       actor: actor is String && actor.isNotEmpty && actor != 'self'
           ? actor
           : senderUsername,
@@ -247,6 +256,7 @@ class SgTimelineEntry {
     this.silent = false,
     this.deliveredAtMs,
     this.readAtMs,
+    this.opensAtMs,
   });
 
   final String id;
@@ -267,6 +277,9 @@ class SgTimelineEntry {
   final bool silent;
   final int? deliveredAtMs;
   final int? readAtMs;
+
+  /// Open time of a time capsule; null for a normal message. SG:MSG-11
+  final int? opensAtMs;
 
   /// True for contact card messages. SG:MSG-19
   bool get isContactCard => kind == SgMessageKind.contact;
@@ -343,6 +356,7 @@ List<SgTimelineEntry> sgBuildTimeline(List<SgStoredMessage> rows) {
         silent: row.silent,
         deliveredAtMs: isDeleted ? null : row.deliveredAtMs,
         readAtMs: isDeleted ? null : row.readAtMs,
+        opensAtMs: isDeleted ? null : row.opensAtMs,
       ),
     );
   }

@@ -1,4 +1,4 @@
-// @summary Drift tables for the encrypted local store: chats, messages, outbox, security alerts, database check state, account, profile, status and stable recovery phrase.
+// @summary Drift tables for the encrypted local store: chats, messages, outbox, security alerts, database check state, account, profile, status, recovery phrase, scheduled messages, reminders and message receipts.
 // SG:ENG-27 — the local schema is versioned and migrated forward only.
 // SG:PRF-05 — outbox rows share a transaction with their message rows for atomic writes.
 // SG:PRF-06 — composer journal rows keep unsent text, reply target and attachments inside the encrypted database.
@@ -12,6 +12,9 @@
 // SG:ORG-05 — the chat list keeps the remappable swipe action and first-use preview flags.
 // SG:ORG-07 — chats keep the unread mark, unread count and label colour for the unread dot.
 // SG:ORG-13 — space_prefs keeps the chat list density per Space.
+// SG:MSG-11 — scheduled_messages keeps sealed scheduled payloads and time capsules.
+// SG:MSG-12 — message_reminders keeps reminder times and states.
+// SG:MSG-13 — message_receipts keeps per-member delivery and read times.
 import 'package:drift/drift.dart';
 
 /// Chats known on this device. Only opaque identifiers and local timestamps are stored.
@@ -119,6 +122,9 @@ class Messages extends Table {
   TextColumn get quoteId => text().nullable()();
   TextColumn get quoteChatId => text().nullable()();
   BoolColumn get silent => boolean().withDefault(const Constant(false))();
+
+  // SG:MSG-11 — time capsule open time; null for a normal message.
+  IntColumn get opensAtMs => integer().nullable()();
 
   @override
   Set<Column<Object>> get primaryKey => {id};
@@ -320,6 +326,52 @@ class SettingOverrides extends Table {
   Set<Column<Object>> get primaryKey => {scope, targetId, key};
 }
 
+/// Scheduled messages and time capsules waiting on the gateway. Payload bytes
+/// stay sealed ciphertext. SG:MSG-11
+class ScheduledMessages extends Table {
+  TextColumn get id => text()();
+  TextColumn get chatId => text()();
+  TextColumn get body => text()();
+  BlobColumn get payload => blob()();
+  IntColumn get releaseAtMs => integer()();
+  IntColumn get tzOffsetMin => integer().withDefault(const Constant(0))();
+  BoolColumn get capsule => boolean().withDefault(const Constant(false))();
+  IntColumn get opensAtMs => integer().nullable()();
+  TextColumn get serverId => text().nullable()();
+  TextColumn get state => text()();
+  IntColumn get createdAtMs => integer()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}
+
+/// Reminders set on messages with their local notification schedule.
+/// SG:MSG-12
+class MessageReminders extends Table {
+  TextColumn get id => text()();
+  TextColumn get messageId => text()();
+  TextColumn get chatId => text()();
+  TextColumn get preview => text().withDefault(const Constant(''))();
+  IntColumn get remindAtMs => integer()();
+  TextColumn get state => text()();
+  IntColumn get createdAtMs => integer()();
+  IntColumn get updatedAtMs => integer()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}
+
+/// Per-member delivery and read receipts for message info. SG:MSG-13
+class MessageReceipts extends Table {
+  TextColumn get messageId => text()();
+  TextColumn get memberId => text()();
+  IntColumn get deliveredAtMs => integer().nullable()();
+  IntColumn get readAtMs => integer().nullable()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {messageId, memberId};
+}
+
 /// Stable recovery phrase stored inside the encrypted database so the Recovery
 /// Kit words stay the same on every visit.
 /// SG:BKP-04 SG:ENG-32
@@ -352,3 +404,4 @@ class Contacts extends Table {
   @override
   Set<Column<Object>> get primaryKey => {username};
 }
+

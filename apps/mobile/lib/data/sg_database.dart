@@ -1,4 +1,4 @@
-// @summary Encrypted Drift database for local chats, messages, atomic outbox entries, security alerts, check state, composer journal, local account, age profile, profile, status, recovery phrase, message sessions, link preview cache, recent searches, setting overrides and the search index (schema v13).
+// @summary Encrypted Drift database for local chats, messages, atomic outbox entries, security alerts, check state, composer journal, local account, age profile, profile, status, recovery phrase, message sessions, link preview cache, recent searches, setting overrides, scheduled messages, reminders, receipts and the search index (schema v14).
 // SG:ENG-27 — SQLCipher key setup, WAL, forward-only migrations and integrity queries live in this database layer.
 // SG:PRF-05 — outgoing messages and outbox rows are written in one transaction; acknowledgements remove both atomically.
 // SG:PRF-06 — composer draft rows persist unsent text, reply target and attachment ids in the encrypted store.
@@ -14,6 +14,7 @@
 // SG:MSG-05 — composer drafts keep cursor and selection. SG:MSG-06 — receipt switches and timestamps stay per chat and per contact.
 // SG:MSG-08 — link previews cache inside SQLCipher. SG:MSG-10 — FTS5 search index stays in sync with message rows.
 // SG:MSG-14 SG:MSG-21 SG:MSG-37 — quote context, silent send and shared local time live on the chat and message rows.
+// SG:MSG-11 SG:MSG-12 SG:MSG-13 — schema v14 keeps scheduled messages, reminders, message receipts and the time capsule open stamp in SQLCipher.
 import 'dart:io';
 
 import 'package:drift/drift.dart';
@@ -79,6 +80,9 @@ QueryExecutor sgOpenEncryptedExecutor(File file, SgDatabaseKey key) {
     LinkPreviews,
     RecentSearches,
     SettingOverrides,
+    ScheduledMessages,
+    MessageReminders,
+    MessageReceipts,
   ],
 )
 class SgDatabase extends _$SgDatabase {
@@ -157,6 +161,11 @@ class SgDatabase extends _$SgDatabase {
       }
       if (from < 13) {
         for (final statement in sgMigrationV12ToV13Statements) {
+          await customStatement(statement);
+        }
+      }
+      if (from < 14) {
+        for (final statement in sgMigrationV13ToV14Statements) {
           await customStatement(statement);
         }
       }
@@ -846,6 +855,9 @@ class SgDatabase extends _$SgDatabase {
       await delete(composerJournals).go();
       await delete(linkPreviews).go();
       await delete(recentSearches).go();
+      await delete(scheduledMessages).go();
+      await delete(messageReminders).go();
+      await delete(messageReceipts).go();
       await delete(chats).go();
       await delete(securityAlerts).go();
       await delete(databaseCheckStates).go();
