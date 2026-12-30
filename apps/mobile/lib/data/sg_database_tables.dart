@@ -41,6 +41,9 @@ class Chats extends Table {
   TextColumn get lastPreview => text().withDefault(const Constant(''))();
   IntColumn get lastMessageAtMs => integer().withDefault(const Constant(0))();
 
+  // SG:ORG-01 SG:ORG-07 — last pin, mute, archive or unread change for the encrypted state sync.
+  IntColumn get stateUpdatedAtMs => integer().withDefault(const Constant(0))();
+
   // SG:MSG-06 — per-chat receipt switches; null follows the contact or global default.
   BoolColumn get showDelivered => boolean().nullable()();
   BoolColumn get showRead => boolean().nullable()();
@@ -303,6 +306,18 @@ class RecentSearches extends Table {
 
   @override
   Set<Column<Object>> get primaryKey => {query};
+}
+
+/// Per-chat or per-contact setting overrides, resolved as contact over chat over
+/// global. SG:MSG-06 SG:MSG-07 SG:MSG-33 SG:STE-42
+class SettingOverrides extends Table {
+  TextColumn get scope => text()();
+  TextColumn get targetId => text()();
+  TextColumn get key => text()();
+  TextColumn get value => text()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {scope, targetId, key};
 }
 
 /// Stable recovery phrase stored inside the encrypted database so the Recovery

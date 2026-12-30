@@ -306,7 +306,11 @@ class SgChatListRepository implements SgChatListBackend {
         if (row.pinOrder >= nextOrder) nextOrder = row.pinOrder + 1;
       }
       await (db.update(db.chats)..where((t) => t.id.equals(chatId))).write(
-        ChatsCompanion(pinnedAt: Value(nowMs), pinOrder: Value(nextOrder)),
+        ChatsCompanion(
+          pinnedAt: Value(nowMs),
+          pinOrder: Value(nextOrder),
+          stateUpdatedAtMs: Value(nowMs),
+        ),
       );
     });
   }
@@ -314,20 +318,29 @@ class SgChatListRepository implements SgChatListBackend {
   @override
   Future<void> unpinChat(String chatId) async {
     final db = await _db();
+    final nowMs = clockMs();
     await (db.update(db.chats)..where((t) => t.id.equals(chatId))).write(
-      const ChatsCompanion(pinnedAt: Value(null), pinOrder: Value(0)),
+      ChatsCompanion(
+        pinnedAt: const Value(null),
+        pinOrder: const Value(0),
+        stateUpdatedAtMs: Value(nowMs),
+      ),
     );
   }
 
   @override
   Future<void> reorderPins(List<String> chatIds) async {
     final db = await _db();
+    final nowMs = clockMs();
     await db.transaction(() async {
       for (var index = 0; index < chatIds.length; index++) {
         await (db.update(
           db.chats,
         )..where((t) => t.id.equals(chatIds[index]))).write(
-          ChatsCompanion(pinOrder: Value(index)),
+          ChatsCompanion(
+            pinOrder: Value(index),
+            stateUpdatedAtMs: Value(nowMs),
+          ),
         );
       }
     });
@@ -345,6 +358,7 @@ class SgChatListRepository implements SgChatListBackend {
       ChatsCompanion(
         muteUntilMs: Value(state.muteUntilMs),
         muteUntilRead: Value(state.muteUntilRead),
+        stateUpdatedAtMs: Value(nowMs),
       ),
     );
   }
@@ -357,7 +371,11 @@ class SgChatListRepository implements SgChatListBackend {
   }) async {
     final db = await _db();
     await (db.update(db.chats)..where((t) => t.id.equals(chatId))).write(
-      ChatsCompanion(archived: Value(archived), updatedAt: Value(nowMs)),
+      ChatsCompanion(
+        archived: Value(archived),
+        updatedAt: Value(nowMs),
+        stateUpdatedAtMs: Value(nowMs),
+      ),
     );
   }
 
@@ -365,7 +383,10 @@ class SgChatListRepository implements SgChatListBackend {
   Future<void> markUnread(String chatId, {required bool unread}) async {
     final db = await _db();
     await (db.update(db.chats)..where((t) => t.id.equals(chatId))).write(
-      ChatsCompanion(markedUnread: Value(unread)),
+      ChatsCompanion(
+        markedUnread: Value(unread),
+        stateUpdatedAtMs: Value(clockMs()),
+      ),
     );
   }
 
@@ -373,10 +394,11 @@ class SgChatListRepository implements SgChatListBackend {
   Future<void> markRead(String chatId) async {
     final db = await _db();
     await (db.update(db.chats)..where((t) => t.id.equals(chatId))).write(
-      const ChatsCompanion(
-        unreadCount: Value(0),
-        markedUnread: Value(false),
-        muteUntilRead: Value(false),
+      ChatsCompanion(
+        unreadCount: const Value(0),
+        markedUnread: const Value(false),
+        muteUntilRead: const Value(false),
+        stateUpdatedAtMs: Value(clockMs()),
       ),
     );
   }

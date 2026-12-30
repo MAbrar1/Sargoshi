@@ -172,6 +172,13 @@ class _HundredKBackend implements SgChatBackend {
       const SgSignalSettings();
 
   @override
+  Future<void> saveSignalOverride(
+    String chatId,
+    String key,
+    String? value,
+  ) async {}
+
+  @override
   Future<void> saveChatSignalSettings(
     String chatId, {
     bool? showDelivered,

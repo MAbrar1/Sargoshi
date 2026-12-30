@@ -198,6 +198,18 @@ class $ChatsTable extends Chats with TableInfo<$ChatsTable, Chat> {
     requiredDuringInsert: false,
     defaultValue: const Constant(0),
   );
+  static const VerificationMeta _stateUpdatedAtMsMeta = const VerificationMeta(
+    'stateUpdatedAtMs',
+  );
+  @override
+  late final GeneratedColumn<int> stateUpdatedAtMs = GeneratedColumn<int>(
+    'state_updated_at_ms',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
   static const VerificationMeta _showDeliveredMeta = const VerificationMeta(
     'showDelivered',
   );
@@ -321,6 +333,7 @@ class $ChatsTable extends Chats with TableInfo<$ChatsTable, Chat> {
     spaceId,
     lastPreview,
     lastMessageAtMs,
+    stateUpdatedAtMs,
     showDelivered,
     showRead,
     silentSend,
@@ -456,6 +469,15 @@ class $ChatsTable extends Chats with TableInfo<$ChatsTable, Chat> {
         lastMessageAtMs.isAcceptableOrUnknown(
           data['last_message_at_ms']!,
           _lastMessageAtMsMeta,
+        ),
+      );
+    }
+    if (data.containsKey('state_updated_at_ms')) {
+      context.handle(
+        _stateUpdatedAtMsMeta,
+        stateUpdatedAtMs.isAcceptableOrUnknown(
+          data['state_updated_at_ms']!,
+          _stateUpdatedAtMsMeta,
         ),
       );
     }
@@ -598,6 +620,10 @@ class $ChatsTable extends Chats with TableInfo<$ChatsTable, Chat> {
         DriftSqlType.int,
         data['${effectivePrefix}last_message_at_ms'],
       )!,
+      stateUpdatedAtMs: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}state_updated_at_ms'],
+      )!,
       showDelivered: attachedDatabase.typeMapping.read(
         DriftSqlType.bool,
         data['${effectivePrefix}show_delivered'],
@@ -656,6 +682,7 @@ class Chat extends DataClass implements Insertable<Chat> {
   final String spaceId;
   final String lastPreview;
   final int lastMessageAtMs;
+  final int stateUpdatedAtMs;
   final bool? showDelivered;
   final bool? showRead;
   final bool silentSend;
@@ -681,6 +708,7 @@ class Chat extends DataClass implements Insertable<Chat> {
     required this.spaceId,
     required this.lastPreview,
     required this.lastMessageAtMs,
+    required this.stateUpdatedAtMs,
     this.showDelivered,
     this.showRead,
     required this.silentSend,
@@ -717,6 +745,7 @@ class Chat extends DataClass implements Insertable<Chat> {
     map['space_id'] = Variable<String>(spaceId);
     map['last_preview'] = Variable<String>(lastPreview);
     map['last_message_at_ms'] = Variable<int>(lastMessageAtMs);
+    map['state_updated_at_ms'] = Variable<int>(stateUpdatedAtMs);
     if (!nullToAbsent || showDelivered != null) {
       map['show_delivered'] = Variable<bool>(showDelivered);
     }
@@ -764,6 +793,7 @@ class Chat extends DataClass implements Insertable<Chat> {
       spaceId: Value(spaceId),
       lastPreview: Value(lastPreview),
       lastMessageAtMs: Value(lastMessageAtMs),
+      stateUpdatedAtMs: Value(stateUpdatedAtMs),
       showDelivered: showDelivered == null && nullToAbsent
           ? const Value.absent()
           : Value(showDelivered),
@@ -807,6 +837,7 @@ class Chat extends DataClass implements Insertable<Chat> {
       spaceId: serializer.fromJson<String>(json['spaceId']),
       lastPreview: serializer.fromJson<String>(json['lastPreview']),
       lastMessageAtMs: serializer.fromJson<int>(json['lastMessageAtMs']),
+      stateUpdatedAtMs: serializer.fromJson<int>(json['stateUpdatedAtMs']),
       showDelivered: serializer.fromJson<bool?>(json['showDelivered']),
       showRead: serializer.fromJson<bool?>(json['showRead']),
       silentSend: serializer.fromJson<bool>(json['silentSend']),
@@ -837,6 +868,7 @@ class Chat extends DataClass implements Insertable<Chat> {
       'spaceId': serializer.toJson<String>(spaceId),
       'lastPreview': serializer.toJson<String>(lastPreview),
       'lastMessageAtMs': serializer.toJson<int>(lastMessageAtMs),
+      'stateUpdatedAtMs': serializer.toJson<int>(stateUpdatedAtMs),
       'showDelivered': serializer.toJson<bool?>(showDelivered),
       'showRead': serializer.toJson<bool?>(showRead),
       'silentSend': serializer.toJson<bool>(silentSend),
@@ -865,6 +897,7 @@ class Chat extends DataClass implements Insertable<Chat> {
     String? spaceId,
     String? lastPreview,
     int? lastMessageAtMs,
+    int? stateUpdatedAtMs,
     Value<bool?> showDelivered = const Value.absent(),
     Value<bool?> showRead = const Value.absent(),
     bool? silentSend,
@@ -890,6 +923,7 @@ class Chat extends DataClass implements Insertable<Chat> {
     spaceId: spaceId ?? this.spaceId,
     lastPreview: lastPreview ?? this.lastPreview,
     lastMessageAtMs: lastMessageAtMs ?? this.lastMessageAtMs,
+    stateUpdatedAtMs: stateUpdatedAtMs ?? this.stateUpdatedAtMs,
     showDelivered: showDelivered.present
         ? showDelivered.value
         : this.showDelivered,
@@ -939,6 +973,9 @@ class Chat extends DataClass implements Insertable<Chat> {
       lastMessageAtMs: data.lastMessageAtMs.present
           ? data.lastMessageAtMs.value
           : this.lastMessageAtMs,
+      stateUpdatedAtMs: data.stateUpdatedAtMs.present
+          ? data.stateUpdatedAtMs.value
+          : this.stateUpdatedAtMs,
       showDelivered: data.showDelivered.present
           ? data.showDelivered.value
           : this.showDelivered,
@@ -983,6 +1020,7 @@ class Chat extends DataClass implements Insertable<Chat> {
           ..write('spaceId: $spaceId, ')
           ..write('lastPreview: $lastPreview, ')
           ..write('lastMessageAtMs: $lastMessageAtMs, ')
+          ..write('stateUpdatedAtMs: $stateUpdatedAtMs, ')
           ..write('showDelivered: $showDelivered, ')
           ..write('showRead: $showRead, ')
           ..write('silentSend: $silentSend, ')
@@ -1013,6 +1051,7 @@ class Chat extends DataClass implements Insertable<Chat> {
     spaceId,
     lastPreview,
     lastMessageAtMs,
+    stateUpdatedAtMs,
     showDelivered,
     showRead,
     silentSend,
@@ -1042,6 +1081,7 @@ class Chat extends DataClass implements Insertable<Chat> {
           other.spaceId == this.spaceId &&
           other.lastPreview == this.lastPreview &&
           other.lastMessageAtMs == this.lastMessageAtMs &&
+          other.stateUpdatedAtMs == this.stateUpdatedAtMs &&
           other.showDelivered == this.showDelivered &&
           other.showRead == this.showRead &&
           other.silentSend == this.silentSend &&
@@ -1069,6 +1109,7 @@ class ChatsCompanion extends UpdateCompanion<Chat> {
   final Value<String> spaceId;
   final Value<String> lastPreview;
   final Value<int> lastMessageAtMs;
+  final Value<int> stateUpdatedAtMs;
   final Value<bool?> showDelivered;
   final Value<bool?> showRead;
   final Value<bool> silentSend;
@@ -1095,6 +1136,7 @@ class ChatsCompanion extends UpdateCompanion<Chat> {
     this.spaceId = const Value.absent(),
     this.lastPreview = const Value.absent(),
     this.lastMessageAtMs = const Value.absent(),
+    this.stateUpdatedAtMs = const Value.absent(),
     this.showDelivered = const Value.absent(),
     this.showRead = const Value.absent(),
     this.silentSend = const Value.absent(),
@@ -1122,6 +1164,7 @@ class ChatsCompanion extends UpdateCompanion<Chat> {
     this.spaceId = const Value.absent(),
     this.lastPreview = const Value.absent(),
     this.lastMessageAtMs = const Value.absent(),
+    this.stateUpdatedAtMs = const Value.absent(),
     this.showDelivered = const Value.absent(),
     this.showRead = const Value.absent(),
     this.silentSend = const Value.absent(),
@@ -1151,6 +1194,7 @@ class ChatsCompanion extends UpdateCompanion<Chat> {
     Expression<String>? spaceId,
     Expression<String>? lastPreview,
     Expression<int>? lastMessageAtMs,
+    Expression<int>? stateUpdatedAtMs,
     Expression<bool>? showDelivered,
     Expression<bool>? showRead,
     Expression<bool>? silentSend,
@@ -1178,6 +1222,7 @@ class ChatsCompanion extends UpdateCompanion<Chat> {
       if (spaceId != null) 'space_id': spaceId,
       if (lastPreview != null) 'last_preview': lastPreview,
       if (lastMessageAtMs != null) 'last_message_at_ms': lastMessageAtMs,
+      if (stateUpdatedAtMs != null) 'state_updated_at_ms': stateUpdatedAtMs,
       if (showDelivered != null) 'show_delivered': showDelivered,
       if (showRead != null) 'show_read': showRead,
       if (silentSend != null) 'silent_send': silentSend,
@@ -1208,6 +1253,7 @@ class ChatsCompanion extends UpdateCompanion<Chat> {
     Value<String>? spaceId,
     Value<String>? lastPreview,
     Value<int>? lastMessageAtMs,
+    Value<int>? stateUpdatedAtMs,
     Value<bool?>? showDelivered,
     Value<bool?>? showRead,
     Value<bool>? silentSend,
@@ -1235,6 +1281,7 @@ class ChatsCompanion extends UpdateCompanion<Chat> {
       spaceId: spaceId ?? this.spaceId,
       lastPreview: lastPreview ?? this.lastPreview,
       lastMessageAtMs: lastMessageAtMs ?? this.lastMessageAtMs,
+      stateUpdatedAtMs: stateUpdatedAtMs ?? this.stateUpdatedAtMs,
       showDelivered: showDelivered ?? this.showDelivered,
       showRead: showRead ?? this.showRead,
       silentSend: silentSend ?? this.silentSend,
@@ -1298,6 +1345,9 @@ class ChatsCompanion extends UpdateCompanion<Chat> {
     if (lastMessageAtMs.present) {
       map['last_message_at_ms'] = Variable<int>(lastMessageAtMs.value);
     }
+    if (stateUpdatedAtMs.present) {
+      map['state_updated_at_ms'] = Variable<int>(stateUpdatedAtMs.value);
+    }
     if (showDelivered.present) {
       map['show_delivered'] = Variable<bool>(showDelivered.value);
     }
@@ -1347,6 +1397,7 @@ class ChatsCompanion extends UpdateCompanion<Chat> {
           ..write('spaceId: $spaceId, ')
           ..write('lastPreview: $lastPreview, ')
           ..write('lastMessageAtMs: $lastMessageAtMs, ')
+          ..write('stateUpdatedAtMs: $stateUpdatedAtMs, ')
           ..write('showDelivered: $showDelivered, ')
           ..write('showRead: $showRead, ')
           ..write('silentSend: $silentSend, ')
@@ -9976,6 +10027,315 @@ class RecentSearchesCompanion extends UpdateCompanion<RecentSearche> {
   }
 }
 
+class $SettingOverridesTable extends SettingOverrides
+    with TableInfo<$SettingOverridesTable, SettingOverride> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $SettingOverridesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _scopeMeta = const VerificationMeta('scope');
+  @override
+  late final GeneratedColumn<String> scope = GeneratedColumn<String>(
+    'scope',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _targetIdMeta = const VerificationMeta(
+    'targetId',
+  );
+  @override
+  late final GeneratedColumn<String> targetId = GeneratedColumn<String>(
+    'target_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _keyMeta = const VerificationMeta('key');
+  @override
+  late final GeneratedColumn<String> key = GeneratedColumn<String>(
+    'key',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _valueMeta = const VerificationMeta('value');
+  @override
+  late final GeneratedColumn<String> value = GeneratedColumn<String>(
+    'value',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [scope, targetId, key, value];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'setting_overrides';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<SettingOverride> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('scope')) {
+      context.handle(
+        _scopeMeta,
+        scope.isAcceptableOrUnknown(data['scope']!, _scopeMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_scopeMeta);
+    }
+    if (data.containsKey('target_id')) {
+      context.handle(
+        _targetIdMeta,
+        targetId.isAcceptableOrUnknown(data['target_id']!, _targetIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_targetIdMeta);
+    }
+    if (data.containsKey('key')) {
+      context.handle(
+        _keyMeta,
+        key.isAcceptableOrUnknown(data['key']!, _keyMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_keyMeta);
+    }
+    if (data.containsKey('value')) {
+      context.handle(
+        _valueMeta,
+        value.isAcceptableOrUnknown(data['value']!, _valueMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_valueMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {scope, targetId, key};
+  @override
+  SettingOverride map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return SettingOverride(
+      scope: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}scope'],
+      )!,
+      targetId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}target_id'],
+      )!,
+      key: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}key'],
+      )!,
+      value: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}value'],
+      )!,
+    );
+  }
+
+  @override
+  $SettingOverridesTable createAlias(String alias) {
+    return $SettingOverridesTable(attachedDatabase, alias);
+  }
+}
+
+class SettingOverride extends DataClass implements Insertable<SettingOverride> {
+  final String scope;
+  final String targetId;
+  final String key;
+  final String value;
+  const SettingOverride({
+    required this.scope,
+    required this.targetId,
+    required this.key,
+    required this.value,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['scope'] = Variable<String>(scope);
+    map['target_id'] = Variable<String>(targetId);
+    map['key'] = Variable<String>(key);
+    map['value'] = Variable<String>(value);
+    return map;
+  }
+
+  SettingOverridesCompanion toCompanion(bool nullToAbsent) {
+    return SettingOverridesCompanion(
+      scope: Value(scope),
+      targetId: Value(targetId),
+      key: Value(key),
+      value: Value(value),
+    );
+  }
+
+  factory SettingOverride.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return SettingOverride(
+      scope: serializer.fromJson<String>(json['scope']),
+      targetId: serializer.fromJson<String>(json['targetId']),
+      key: serializer.fromJson<String>(json['key']),
+      value: serializer.fromJson<String>(json['value']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'scope': serializer.toJson<String>(scope),
+      'targetId': serializer.toJson<String>(targetId),
+      'key': serializer.toJson<String>(key),
+      'value': serializer.toJson<String>(value),
+    };
+  }
+
+  SettingOverride copyWith({
+    String? scope,
+    String? targetId,
+    String? key,
+    String? value,
+  }) => SettingOverride(
+    scope: scope ?? this.scope,
+    targetId: targetId ?? this.targetId,
+    key: key ?? this.key,
+    value: value ?? this.value,
+  );
+  SettingOverride copyWithCompanion(SettingOverridesCompanion data) {
+    return SettingOverride(
+      scope: data.scope.present ? data.scope.value : this.scope,
+      targetId: data.targetId.present ? data.targetId.value : this.targetId,
+      key: data.key.present ? data.key.value : this.key,
+      value: data.value.present ? data.value.value : this.value,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SettingOverride(')
+          ..write('scope: $scope, ')
+          ..write('targetId: $targetId, ')
+          ..write('key: $key, ')
+          ..write('value: $value')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(scope, targetId, key, value);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is SettingOverride &&
+          other.scope == this.scope &&
+          other.targetId == this.targetId &&
+          other.key == this.key &&
+          other.value == this.value);
+}
+
+class SettingOverridesCompanion extends UpdateCompanion<SettingOverride> {
+  final Value<String> scope;
+  final Value<String> targetId;
+  final Value<String> key;
+  final Value<String> value;
+  final Value<int> rowid;
+  const SettingOverridesCompanion({
+    this.scope = const Value.absent(),
+    this.targetId = const Value.absent(),
+    this.key = const Value.absent(),
+    this.value = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  SettingOverridesCompanion.insert({
+    required String scope,
+    required String targetId,
+    required String key,
+    required String value,
+    this.rowid = const Value.absent(),
+  }) : scope = Value(scope),
+       targetId = Value(targetId),
+       key = Value(key),
+       value = Value(value);
+  static Insertable<SettingOverride> custom({
+    Expression<String>? scope,
+    Expression<String>? targetId,
+    Expression<String>? key,
+    Expression<String>? value,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (scope != null) 'scope': scope,
+      if (targetId != null) 'target_id': targetId,
+      if (key != null) 'key': key,
+      if (value != null) 'value': value,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  SettingOverridesCompanion copyWith({
+    Value<String>? scope,
+    Value<String>? targetId,
+    Value<String>? key,
+    Value<String>? value,
+    Value<int>? rowid,
+  }) {
+    return SettingOverridesCompanion(
+      scope: scope ?? this.scope,
+      targetId: targetId ?? this.targetId,
+      key: key ?? this.key,
+      value: value ?? this.value,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (scope.present) {
+      map['scope'] = Variable<String>(scope.value);
+    }
+    if (targetId.present) {
+      map['target_id'] = Variable<String>(targetId.value);
+    }
+    if (key.present) {
+      map['key'] = Variable<String>(key.value);
+    }
+    if (value.present) {
+      map['value'] = Variable<String>(value.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SettingOverridesCompanion(')
+          ..write('scope: $scope, ')
+          ..write('targetId: $targetId, ')
+          ..write('key: $key, ')
+          ..write('value: $value, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$SgDatabase extends GeneratedDatabase {
   _$SgDatabase(QueryExecutor e) : super(e);
   $SgDatabaseManager get managers => $SgDatabaseManager(this);
@@ -10001,6 +10361,9 @@ abstract class _$SgDatabase extends GeneratedDatabase {
   late final $SpacePrefsTable spacePrefs = $SpacePrefsTable(this);
   late final $LinkPreviewsTable linkPreviews = $LinkPreviewsTable(this);
   late final $RecentSearchesTable recentSearches = $RecentSearchesTable(this);
+  late final $SettingOverridesTable settingOverrides = $SettingOverridesTable(
+    this,
+  );
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -10023,6 +10386,7 @@ abstract class _$SgDatabase extends GeneratedDatabase {
     spacePrefs,
     linkPreviews,
     recentSearches,
+    settingOverrides,
   ];
   @override
   StreamQueryUpdateRules get streamUpdateRules => const StreamQueryUpdateRules([
@@ -10060,6 +10424,7 @@ typedef $$ChatsTableCreateCompanionBuilder = ChatsCompanion Function({
   Value<String> spaceId,
   Value<String> lastPreview,
   Value<int> lastMessageAtMs,
+  Value<int> stateUpdatedAtMs,
   Value<bool?> showDelivered,
   Value<bool?> showRead,
   Value<bool> silentSend,
@@ -10087,6 +10452,7 @@ typedef $$ChatsTableUpdateCompanionBuilder = ChatsCompanion Function({
   Value<String> spaceId,
   Value<String> lastPreview,
   Value<int> lastMessageAtMs,
+  Value<int> stateUpdatedAtMs,
   Value<bool?> showDelivered,
   Value<bool?> showRead,
   Value<bool> silentSend,
@@ -10207,6 +10573,11 @@ class $$ChatsTableFilterComposer extends Composer<_$SgDatabase, $ChatsTable> {
 
   ColumnFilters<int> get lastMessageAtMs => $composableBuilder(
     column: $table.lastMessageAtMs,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get stateUpdatedAtMs => $composableBuilder(
+    column: $table.stateUpdatedAtMs,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -10364,6 +10735,11 @@ class $$ChatsTableOrderingComposer extends Composer<_$SgDatabase, $ChatsTable> {
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<int> get stateUpdatedAtMs => $composableBuilder(
+    column: $table.stateUpdatedAtMs,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<bool> get showDelivered => $composableBuilder(
     column: $table.showDelivered,
     builder: (column) => ColumnOrderings(column),
@@ -10476,6 +10852,11 @@ class $$ChatsTableAnnotationComposer
     builder: (column) => column,
   );
 
+  GeneratedColumn<int> get stateUpdatedAtMs => $composableBuilder(
+    column: $table.stateUpdatedAtMs,
+    builder: (column) => column,
+  );
+
   GeneratedColumn<bool> get showDelivered => $composableBuilder(
     column: $table.showDelivered,
     builder: (column) => column,
@@ -10584,6 +10965,7 @@ class $$ChatsTableTableManager
                 Value<String> spaceId = const Value.absent(),
                 Value<String> lastPreview = const Value.absent(),
                 Value<int> lastMessageAtMs = const Value.absent(),
+                Value<int> stateUpdatedAtMs = const Value.absent(),
                 Value<bool?> showDelivered = const Value.absent(),
                 Value<bool?> showRead = const Value.absent(),
                 Value<bool> silentSend = const Value.absent(),
@@ -10610,6 +10992,7 @@ class $$ChatsTableTableManager
                 spaceId: spaceId,
                 lastPreview: lastPreview,
                 lastMessageAtMs: lastMessageAtMs,
+                stateUpdatedAtMs: stateUpdatedAtMs,
                 showDelivered: showDelivered,
                 showRead: showRead,
                 silentSend: silentSend,
@@ -10638,6 +11021,7 @@ class $$ChatsTableTableManager
                 Value<String> spaceId = const Value.absent(),
                 Value<String> lastPreview = const Value.absent(),
                 Value<int> lastMessageAtMs = const Value.absent(),
+                Value<int> stateUpdatedAtMs = const Value.absent(),
                 Value<bool?> showDelivered = const Value.absent(),
                 Value<bool?> showRead = const Value.absent(),
                 Value<bool> silentSend = const Value.absent(),
@@ -10664,6 +11048,7 @@ class $$ChatsTableTableManager
                 spaceId: spaceId,
                 lastPreview: lastPreview,
                 lastMessageAtMs: lastMessageAtMs,
+                stateUpdatedAtMs: stateUpdatedAtMs,
                 showDelivered: showDelivered,
                 showRead: showRead,
                 silentSend: silentSend,
@@ -15451,6 +15836,202 @@ typedef $$RecentSearchesTableProcessedTableManager =
       RecentSearche,
       PrefetchHooks Function()
     >;
+typedef $$SettingOverridesTableCreateCompanionBuilder =
+    SettingOverridesCompanion Function({
+      required String scope,
+      required String targetId,
+      required String key,
+      required String value,
+      Value<int> rowid,
+    });
+typedef $$SettingOverridesTableUpdateCompanionBuilder =
+    SettingOverridesCompanion Function({
+      Value<String> scope,
+      Value<String> targetId,
+      Value<String> key,
+      Value<String> value,
+      Value<int> rowid,
+    });
+
+class $$SettingOverridesTableFilterComposer
+    extends Composer<_$SgDatabase, $SettingOverridesTable> {
+  $$SettingOverridesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get scope => $composableBuilder(
+    column: $table.scope,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get targetId => $composableBuilder(
+    column: $table.targetId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get key => $composableBuilder(
+    column: $table.key,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get value => $composableBuilder(
+    column: $table.value,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$SettingOverridesTableOrderingComposer
+    extends Composer<_$SgDatabase, $SettingOverridesTable> {
+  $$SettingOverridesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get scope => $composableBuilder(
+    column: $table.scope,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get targetId => $composableBuilder(
+    column: $table.targetId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get key => $composableBuilder(
+    column: $table.key,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get value => $composableBuilder(
+    column: $table.value,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$SettingOverridesTableAnnotationComposer
+    extends Composer<_$SgDatabase, $SettingOverridesTable> {
+  $$SettingOverridesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get scope =>
+      $composableBuilder(column: $table.scope, builder: (column) => column);
+
+  GeneratedColumn<String> get targetId =>
+      $composableBuilder(column: $table.targetId, builder: (column) => column);
+
+  GeneratedColumn<String> get key =>
+      $composableBuilder(column: $table.key, builder: (column) => column);
+
+  GeneratedColumn<String> get value =>
+      $composableBuilder(column: $table.value, builder: (column) => column);
+}
+
+class $$SettingOverridesTableTableManager
+    extends
+        RootTableManager<
+          _$SgDatabase,
+          $SettingOverridesTable,
+          SettingOverride,
+          $$SettingOverridesTableFilterComposer,
+          $$SettingOverridesTableOrderingComposer,
+          $$SettingOverridesTableAnnotationComposer,
+          $$SettingOverridesTableCreateCompanionBuilder,
+          $$SettingOverridesTableUpdateCompanionBuilder,
+          (
+            SettingOverride,
+            BaseReferences<
+              _$SgDatabase,
+              $SettingOverridesTable,
+              SettingOverride
+            >,
+          ),
+          SettingOverride,
+          PrefetchHooks Function()
+        > {
+  $$SettingOverridesTableTableManager(
+    _$SgDatabase db,
+    $SettingOverridesTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$SettingOverridesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$SettingOverridesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$SettingOverridesTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> scope = const Value.absent(),
+                Value<String> targetId = const Value.absent(),
+                Value<String> key = const Value.absent(),
+                Value<String> value = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => SettingOverridesCompanion(
+                scope: scope,
+                targetId: targetId,
+                key: key,
+                value: value,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String scope,
+                required String targetId,
+                required String key,
+                required String value,
+                Value<int> rowid = const Value.absent(),
+              }) => SettingOverridesCompanion.insert(
+                scope: scope,
+                targetId: targetId,
+                key: key,
+                value: value,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$SettingOverridesTable, SettingOverride>(table),
+                  BaseReferences<
+                    _$SgDatabase,
+                    $SettingOverridesTable,
+                    SettingOverride
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$SettingOverridesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$SgDatabase,
+      $SettingOverridesTable,
+      SettingOverride,
+      $$SettingOverridesTableFilterComposer,
+      $$SettingOverridesTableOrderingComposer,
+      $$SettingOverridesTableAnnotationComposer,
+      $$SettingOverridesTableCreateCompanionBuilder,
+      $$SettingOverridesTableUpdateCompanionBuilder,
+      (
+        SettingOverride,
+        BaseReferences<_$SgDatabase, $SettingOverridesTable, SettingOverride>,
+      ),
+      SettingOverride,
+      PrefetchHooks Function()
+    >;
 
 class $SgDatabaseManager {
   final _$SgDatabase _db;
@@ -15489,4 +16070,6 @@ class $SgDatabaseManager {
       $$LinkPreviewsTableTableManager(_db, _db.linkPreviews);
   $$RecentSearchesTableTableManager get recentSearches =>
       $$RecentSearchesTableTableManager(_db, _db.recentSearches);
+  $$SettingOverridesTableTableManager get settingOverrides =>
+      $$SettingOverridesTableTableManager(_db, _db.settingOverrides);
 }

@@ -39,12 +39,16 @@ class SgChatListController extends ChangeNotifier {
     int Function()? clockMs,
     this.archivedMode = false,
     this.pageSize = sgChatPageSize,
+    this.onSync,
     Random? random,
   }) : clockMs = clockMs ?? (() => DateTime.now().millisecondsSinceEpoch),
        _random = random ?? Random.secure();
 
   final SgChatListBackend backend;
   final SgPlatformBridge? bridge;
+
+  /// Optional encrypted chat-state sync (pull merge, then upload). SG:ORG-01 ORG-07 MSG-05
+  final Future<void> Function()? onSync;
   final int Function() clockMs;
   final bool archivedMode;
   final int pageSize;
@@ -198,12 +202,24 @@ class SgChatListController extends ChangeNotifier {
     }
   }
 
+  /// Best-effort server sync after one state change. SG:ORG-01 ORG-07
+  Future<void> _pullSync() async {
+    final sync = onSync;
+    if (sync == null) return;
+    try {
+      await sync();
+    } on Object catch (error) {
+      _mapError(error);
+    }
+  }
+
   Future<void> _run(Future<void> Function() action) async {
     if (busy) return;
     busy = true;
     _notify();
     try {
       await action();
+      await _pullSync();
       folders = await backend.listFolders(spaceId: spaceId);
       folderUnread = await backend.folderUnreadCounts(spaceId: spaceId);
       await _loadFirstPage();

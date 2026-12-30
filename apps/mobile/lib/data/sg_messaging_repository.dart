@@ -64,6 +64,8 @@ abstract interface class SgChatBackend {
   Future<void> saveDraft(SgComposerDraft draft);
   Future<void> clearDraft(String chatId);
   Future<SgSignalSettings> loadSignalSettings(String chatId);
+  /// Writes or clears one per-chat signal override (null clears). SG:MSG-07 SG:MSG-33 SG:STE-42
+  Future<void> saveSignalOverride(String chatId, String key, String? value);
   Future<void> saveChatSignalSettings(
     String chatId, {
     bool? showDelivered,
@@ -756,12 +758,39 @@ class SgMessagingRepository implements SgChatBackend {
       db.contacts,
     )..where((t) => t.username.equals(chatId))).getSingleOrNull();
     final globalReceipts = await sgReadReadReceiptsGlobal(bridge);
+    final globalTyping = await sgReadTypingEnabled(bridge);
+    final globalLink = await sgReadLinkPreviewsEnabled(bridge);
+    final globalTime = await sgReadTheirTimeVisible(bridge);
+    final globalActivity = await sgReadActivityPrefs(bridge);
     return SgSignalSettings(
       globalReadReceipts: globalReceipts,
-      typingEnabled: await sgReadTypingEnabled(bridge),
-      linkPreviewsEnabled: await sgReadLinkPreviewsEnabled(bridge),
-      theirTimeVisible: await sgReadTheirTimeVisible(bridge),
-      activity: await sgReadActivityPrefs(bridge),
+      typingEnabled: await sgResolveConversationFlag(
+        db: db,
+        key: SgSettingKeys.typingIndicator,
+        globalValue: globalTyping,
+        chatId: chatId,
+        contactUsername: chatId,
+      ),
+      linkPreviewsEnabled: await sgResolveConversationFlag(
+        db: db,
+        key: SgSettingKeys.linkPreviews,
+        globalValue: globalLink,
+        chatId: chatId,
+        contactUsername: chatId,
+      ),
+      theirTimeVisible: await sgResolveConversationFlag(
+        db: db,
+        key: SgSettingKeys.showTheirTime,
+        globalValue: globalTime,
+        chatId: chatId,
+        contactUsername: chatId,
+      ),
+      activity: await sgResolveActivityPrefs(
+        db: db,
+        globalValue: globalActivity,
+        chatId: chatId,
+        contactUsername: chatId,
+      ),
       chatShowDelivered: chat?.showDelivered,
       chatShowRead: chat?.showRead,
       contactShowDelivered: contact?.showDelivered,
@@ -772,6 +801,22 @@ class SgMessagingRepository implements SgChatBackend {
       theirUtcOffsetMin: chat?.theirUtcOffsetMin,
       theirQuietStartMin: chat?.theirQuietStartMin,
       theirQuietEndMin: chat?.theirQuietEndMin,
+    );
+  }
+
+  @override
+  Future<void> saveSignalOverride(
+    String chatId,
+    String key,
+    String? value,
+  ) async {
+    final db = await _db();
+    await sgSaveConversationOverride(
+      db: db,
+      scope: sgOverrideScopeChat,
+      targetId: chatId,
+      key: key,
+      value: value,
     );
   }
 

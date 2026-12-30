@@ -676,15 +676,16 @@ class _ChatBodyState extends ConsumerState<_ChatBody> {
                       explanation: l10n.ste42Label,
                       semanticLabel: l10n.ste42Label,
                       onChanged: (value) =>
-                          unawaited(_controller.setTheirTimeVisible(value)),
+                          unawaited(_controller.setChatTheirTimeOverride(value)),
                     ),
                     SgToggle(
                       key: const ValueKey('sg-chat-link-previews'),
                       value: settings.linkPreviewsEnabled,
                       explanation: l10n.stb08Label,
                       semanticLabel: l10n.stb08Label,
-                      onChanged: (value) =>
-                          unawaited(_controller.setLinkPreviewsEnabled(value)),
+                      onChanged: (value) => unawaited(
+                        _controller.setChatLinkPreviewsOverride(value),
+                      ),
                     ),
                     SgToggle(
                       key: const ValueKey('sg-chat-rich-text'),
@@ -700,7 +701,7 @@ class _ChatBodyState extends ConsumerState<_ChatBody> {
                       explanation: l10n.stb07Label,
                       semanticLabel: l10n.stb07Label,
                       onChanged: (value) =>
-                          unawaited(_controller.setTypingEnabled(value)),
+                          unawaited(_controller.setChatTypingOverride(value)),
                     ),
                     SgToggle(
                       key: const ValueKey('sg-chat-activity-typing'),
@@ -708,7 +709,7 @@ class _ChatBodyState extends ConsumerState<_ChatBody> {
                       explanation: l10n.stb25Typing,
                       semanticLabel: l10n.stb25Typing,
                       onChanged: (value) => unawaited(
-                        _controller.setActivityEnabled(
+                        _controller.setChatActivityOverride(
                           SgActivityKind.typing,
                           value,
                         ),
@@ -720,7 +721,7 @@ class _ChatBodyState extends ConsumerState<_ChatBody> {
                       explanation: l10n.stb25Recording,
                       semanticLabel: l10n.stb25Recording,
                       onChanged: (value) => unawaited(
-                        _controller.setActivityEnabled(
+                        _controller.setChatActivityOverride(
                           SgActivityKind.recording,
                           value,
                         ),
@@ -732,7 +733,7 @@ class _ChatBodyState extends ConsumerState<_ChatBody> {
                       explanation: l10n.stb25Media,
                       semanticLabel: l10n.stb25Media,
                       onChanged: (value) => unawaited(
-                        _controller.setActivityEnabled(
+                        _controller.setChatActivityOverride(
                           SgActivityKind.choosingMedia,
                           value,
                         ),

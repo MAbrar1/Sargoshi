@@ -10,6 +10,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import '../platform/sg_platform_bridge.dart';
+import 'sg_database.dart';
 
 /// Five-second budget for a link preview fetch. SG:MSG-08
 const Duration sgLinkPreviewBudget = Duration(seconds: 5);
@@ -339,6 +340,104 @@ Future<int> sgReadForwardMaxRecipients(SgPlatformBridge? bridge) async {
     return 5;
   }
 }
+
+/// Scope names for per-chat and per-contact setting overrides. SG:MSG-06
+const String sgOverrideScopeChat = 'chat';
+const String sgOverrideScopeContact = 'contact';
+
+/// Raw override value for one setting: contact first, then chat, then null.
+/// SG:MSG-06 SG:MSG-07 SG:MSG-33 SG:STE-42
+Future<String?> sgResolveOverrideValue({
+  required SgDatabase db,
+  required String key,
+  String? chatId,
+  String? contactUsername,
+}) async {
+  if (contactUsername != null && contactUsername.isNotEmpty) {
+    final contact = await db.settingOverridesFor(
+      sgOverrideScopeContact,
+      contactUsername,
+    );
+    final raw = contact[key];
+    if (raw != null) return raw;
+  }
+  if (chatId != null && chatId.isNotEmpty) {
+    final chat = await db.settingOverridesFor(sgOverrideScopeChat, chatId);
+    final raw = chat[key];
+    if (raw != null) return raw;
+  }
+  return null;
+}
+
+/// Effective on/off flag: contact override, then chat override, then global.
+/// SG:MSG-06 SG:MSG-07 SG:MSG-33 SG:STE-42
+Future<bool> sgResolveConversationFlag({
+  required SgDatabase db,
+  required String key,
+  required bool globalValue,
+  String? chatId,
+  String? contactUsername,
+}) async {
+  final raw = await sgResolveOverrideValue(
+    db: db,
+    key: key,
+    chatId: chatId,
+    contactUsername: contactUsername,
+  );
+  if (raw == 'on') return true;
+  if (raw == 'off') return false;
+  return globalValue;
+}
+
+/// Effective activity switches: contact override, then chat override, then
+/// the global preference. SG:MSG-33 STB-25
+Future<SgActivityPrefs> sgResolveActivityPrefs({
+  required SgDatabase db,
+  required SgActivityPrefs globalValue,
+  String? chatId,
+  String? contactUsername,
+}) async {
+  final raw = await sgResolveOverrideValue(
+    db: db,
+    key: SgSettingKeys.activityIndicators,
+    chatId: chatId,
+    contactUsername: contactUsername,
+  );
+  return raw == null ? globalValue : SgActivityPrefs.decode(raw);
+}
+
+/// Writes one per-chat or per-contact override; null clears it.
+/// SG:MSG-06 SG:MSG-07 SG:MSG-33 SG:STE-42
+Future<void> sgSaveConversationOverride({
+  required SgDatabase db,
+  required String scope,
+  required String targetId,
+  required String key,
+  required String? value,
+}) async {
+  if (value == null) {
+    await db.clearSettingOverride(
+      scope: scope,
+      targetId: targetId,
+      key: key,
+    );
+    return;
+  }
+  await db.saveSettingOverride(
+    scope: scope,
+    targetId: targetId,
+    key: key,
+    value: value,
+  );
+}
+
+/// Removes one override so the higher scope applies again.
+Future<void> sgDeleteConversationOverride({
+  required SgDatabase db,
+  required String scope,
+  required String targetId,
+  required String key,
+}) => db.clearSettingOverride(scope: scope, targetId: targetId, key: key);
 
 /// Compact receipt glyph state after applying the optional switches. SG:MSG-06
 enum SgReceiptGlyph { undo, pending, sent, delivered, read, failed, cancelled }

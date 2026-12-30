@@ -10,6 +10,7 @@ Commands:
 | Date | Slice | Ids | Command | Result | Output tail |
 |---|---|---|---|---|---|
 <!-- LOG -->
+| 2026-12-30 | P07A-S03 | note | INFO | Full node tools/gate.mjs --phase P07A: 19 of 20 steps PASS (tree, reality, prompts, workflows, status, codemap, verification, fuzz, ui isolate lint, gen-* checks, ffi host build, flutter analyze, flutter test 800 PASS, cargo fmt, cargo clippy, cargo test, cargo deny). registry FAIL only with 24 open P07A rows NOT_STARTED (P07A-S05 7 + P07A-S06 17). |
 | 2026-12-30 | P07A-S04 | `node tools/gate.mjs` | PASS | ids: MSG-10 MSG-04 MSG-14 MSG-20 MSG-21 MSG-19 STE-06 SCR-028 SCR-029 SCR-030. / GATE PASSED / Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.27s (out#dfa9ff3ca0) |
 | 2026-12-30 | P07A-S03 | `node tools/gate.mjs` | PASS | ids: MSG-05 MSG-06 MSG-07 MSG-33 MSG-37 MSG-08 STB-08 STB-25 STE-42. / GATE PASSED / Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.23s (out#33fca1b794) |
 | 2026-12-30 | P07A-S03 | `node tools/gate.mjs` | FAIL | ids: MSG-05 MSG-06 MSG-07 MSG-33 MSG-37 MSG-08 STB-08 STB-25 STE-42. Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.14s / / GATE FAILED: 1 step(s). Fix them. Do not claim completion. (out#5357632492) |

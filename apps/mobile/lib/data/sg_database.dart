@@ -1,4 +1,4 @@
-// @summary Encrypted Drift database for local chats, messages, atomic outbox entries, security alerts, check state, composer journal, local account, age profile, profile, status, recovery phrase, message sessions, link preview cache, recent searches and the search index (schema v12).
+// @summary Encrypted Drift database for local chats, messages, atomic outbox entries, security alerts, check state, composer journal, local account, age profile, profile, status, recovery phrase, message sessions, link preview cache, recent searches, setting overrides and the search index (schema v13).
 // SG:ENG-27 — SQLCipher key setup, WAL, forward-only migrations and integrity queries live in this database layer.
 // SG:PRF-05 — outgoing messages and outbox rows are written in one transaction; acknowledgements remove both atomically.
 // SG:PRF-06 — composer draft rows persist unsent text, reply target and attachment ids in the encrypted store.
@@ -78,6 +78,7 @@ QueryExecutor sgOpenEncryptedExecutor(File file, SgDatabaseKey key) {
     SpacePrefs,
     LinkPreviews,
     RecentSearches,
+    SettingOverrides,
   ],
 )
 class SgDatabase extends _$SgDatabase {
@@ -151,6 +152,11 @@ class SgDatabase extends _$SgDatabase {
           await customStatement(statement);
         }
         for (final statement in sgMessageSearchStatements) {
+          await customStatement(statement);
+        }
+      }
+      if (from < 13) {
+        for (final statement in sgMigrationV12ToV13Statements) {
           await customStatement(statement);
         }
       }
@@ -374,6 +380,52 @@ class SgDatabase extends _$SgDatabase {
   Future<void> clearComposerDraft(String chatId) async {
     await (delete(composerJournals)..where((t) => t.chatId.equals(chatId))).go();
   }
+
+  /// Reads a chat by id, or null when unknown. SG:ORG-01 SG:MSG-05
+  Future<Chat?> chatById(String chatId) {
+    return (select(chats)..where((t) => t.id.equals(chatId))).getSingleOrNull();
+  }
+
+  /// Reads all setting overrides for one scope and target.
+  /// SG:MSG-06 SG:MSG-07 SG:MSG-33 SG:STE-42
+  Future<Map<String, String>> settingOverridesFor(
+    String scope,
+    String targetId,
+  ) async {
+    final rows = await (select(settingOverrides)..where(
+          (t) => t.scope.equals(scope) & t.targetId.equals(targetId),
+        ))
+        .get();
+    return <String, String>{for (final row in rows) row.key: row.value};
+  }
+
+  /// Writes or replaces one setting override row.
+  Future<void> saveSettingOverride({
+    required String scope,
+    required String targetId,
+    required String key,
+    required String value,
+  }) => into(settingOverrides).insertOnConflictUpdate(
+    SettingOverridesCompanion.insert(
+      scope: scope,
+      targetId: targetId,
+      key: key,
+      value: value,
+    ),
+  );
+
+  /// Deletes one setting override so the higher scope applies again.
+  Future<void> clearSettingOverride({
+    required String scope,
+    required String targetId,
+    required String key,
+  }) => (delete(settingOverrides)..where(
+        (t) =>
+            t.scope.equals(scope) &
+            t.targetId.equals(targetId) &
+            t.key.equals(key),
+      ))
+      .go();
 
   /// Colour rings assigned to accounts in order. SG:ACC-08
   static const List<String> accountColorRings = <String>[

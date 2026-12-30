@@ -1,4 +1,4 @@
-// @summary Forward-only schema migrations (v1 to v10) and frozen SQL for every database version used by golden migration tests.
+// @summary Forward-only schema migrations (v1 to v13) and frozen SQL for every database version used by golden migration tests.
 // SG:ENG-27 — frozen golden databases and a migration test per schema version prove old installs upgrade without data loss.
 // SG:PRF-05 — migration SQL runs forward only; frozen v1 statements are never edited.
 // SG:PRF-06 — schema v3 adds the composer_journals table for unsent drafts.
@@ -13,9 +13,10 @@
 // SG:MSG-09 SG:NET-06 — schema v10 adds queue sort order, Wi-Fi-only, large-item flags and message session rows.
 // SG:ORG-01 SG:ORG-02 SG:ORG-07 SG:ORG-13 — schema v11 adds chat pin, mute, archive, unread, folder, Space and density tables.
 // SG:MSG-05 SG:MSG-06 SG:MSG-08 SG:MSG-10 SG:MSG-14 SG:MSG-21 SG:MSG-37 — schema v12 adds draft selection, receipts, quotes, silent send, shared local time, link preview cache, recent searches and the message search index.
+// SG:ORG-01 SG:ORG-07 SG:MSG-05 — schema v13 adds the chat state sync stamp and per-chat or per-contact setting overrides.
 
 /// Current schema version. Bump this and add a migration plus a new golden DB.
-const int sgDatabaseSchemaVersion = 12;
+const int sgDatabaseSchemaVersion = 13;
 
 /// Schema versions that have a frozen golden database under test/data/golden.
 const List<int> sgGoldenSchemaVersions = <int>[1, 2];
@@ -137,6 +138,12 @@ const List<String> sgMigrationV11ToV12Statements = <String>[
   'CREATE TABLE "recent_searches" ("query" TEXT NOT NULL, "searched_at_ms" INTEGER NOT NULL, PRIMARY KEY ("query"))',
 ];
 
+/// Forward migration from schema version 12 to version 13. SG:ORG-01 SG:ORG-07
+const List<String> sgMigrationV12ToV13Statements = <String>[
+  'ALTER TABLE "chats" ADD COLUMN "state_updated_at_ms" INTEGER NOT NULL DEFAULT 0',
+  'CREATE TABLE "setting_overrides" ("scope" TEXT NOT NULL, "target_id" TEXT NOT NULL, "key" TEXT NOT NULL, "value" TEXT NOT NULL, PRIMARY KEY ("scope", "target_id", "key"))',
+];
+
 /// SQL expression that normalizes Arabic and Urdu letter variants and digits
 /// before indexing so searches match both spellings. SG:MSG-10
 String sgSearchNormalizeSql(String column) {
@@ -239,7 +246,9 @@ const Map<String, Set<String>> sgExpectedSchemaColumns = <String, Set<String>>{
     'their_utc_offset_min',
     'their_quiet_start_min',
     'their_quiet_end_min',
+    'state_updated_at_ms',
   },
+  'setting_overrides': <String>{'scope', 'target_id', 'key', 'value'},
   'link_previews': <String>{
     'url',
     'title',

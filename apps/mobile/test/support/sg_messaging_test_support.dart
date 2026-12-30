@@ -7,6 +7,7 @@ import 'package:sargoshi/data/sg_conversation_signals.dart';
 import 'package:sargoshi/data/sg_messaging_models.dart';
 import 'package:sargoshi/data/sg_messaging_repository.dart';
 import 'package:sargoshi/data/sg_outbox_delivery.dart';
+import 'package:sargoshi/platform/sg_platform_bridge.dart';
 
 class FakeMentionRecencyStore implements SgMentionRecencyStore {
   FakeMentionRecencyStore([List<String>? initial])
@@ -359,9 +360,47 @@ class FakeChatBackend implements SgChatBackend {
     drafts.remove(chatId);
   }
 
+  final Map<String, Map<String, String>> signalOverrides =
+      <String, Map<String, String>>{};
+
   @override
-  Future<SgSignalSettings> loadSignalSettings(String chatId) async =>
-      signalSettings[chatId] ?? const SgSignalSettings();
+  Future<SgSignalSettings> loadSignalSettings(String chatId) async {
+    var settings = signalSettings[chatId] ?? const SgSignalSettings();
+    final overrides = signalOverrides[chatId];
+    if (overrides != null) {
+      final typing = overrides[SgSettingKeys.typingIndicator];
+      if (typing != null) {
+        settings = settings.copyWith(typingEnabled: typing == 'on');
+      }
+      final link = overrides[SgSettingKeys.linkPreviews];
+      if (link != null) {
+        settings = settings.copyWith(linkPreviewsEnabled: link == 'on');
+      }
+      final time = overrides[SgSettingKeys.showTheirTime];
+      if (time != null) {
+        settings = settings.copyWith(theirTimeVisible: time == 'on');
+      }
+      final activity = overrides[SgSettingKeys.activityIndicators];
+      if (activity != null) {
+        settings = settings.copyWith(activity: SgActivityPrefs.decode(activity));
+      }
+    }
+    return settings;
+  }
+
+  @override
+  Future<void> saveSignalOverride(
+    String chatId,
+    String key,
+    String? value,
+  ) async {
+    final overrides = signalOverrides.putIfAbsent(chatId, () => {});
+    if (value == null) {
+      overrides.remove(key);
+    } else {
+      overrides[key] = value;
+    }
+  }
 
   @override
   Future<void> saveChatSignalSettings(

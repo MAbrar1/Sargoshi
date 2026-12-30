@@ -787,6 +787,78 @@ class SgChatController extends ChangeNotifier {
     _notify();
   }
 
+  /// Writes or clears one per-chat signal override. SG:MSG-07 SG:MSG-33 SG:STE-42
+  Future<void> _saveChatOverride(String key, String? value) async {
+    try {
+      await backend.saveSignalOverride(chatId, key, value);
+      _signals = await backend.loadSignalSettings(chatId);
+      _notify();
+    } on Object catch (error) {
+      _applyError(error);
+      _notify();
+    }
+  }
+
+  /// Per-chat typing override over the global STB-07 switch. SG:MSG-07
+  Future<void> setChatTypingOverride(bool value) async {
+    await _saveChatOverride(
+      SgSettingKeys.typingIndicator,
+      value ? 'on' : 'off',
+    );
+    if (!value) await stopComposerActivity(SgActivityKind.typing);
+  }
+
+  /// Per-chat link preview override over the global STB-08 switch. SG:MSG-08
+  Future<void> setChatLinkPreviewsOverride(bool value) async {
+    await _saveChatOverride(SgSettingKeys.linkPreviews, value ? 'on' : 'off');
+    if (value) unawaited(_loadPreviews());
+  }
+
+  /// Per-chat local time override over the global STE-42 switch. SG:MSG-37
+  Future<void> setChatTheirTimeOverride(bool value) =>
+      _saveChatOverride(SgSettingKeys.showTheirTime, value ? 'on' : 'off');
+
+  /// Per-chat activity override over the global STB-25 switches. SG:MSG-33
+  Future<void> setChatActivityOverride(
+    SgActivityKind kind,
+    bool value,
+  ) async {
+    final next = switch (kind) {
+      SgActivityKind.typing => _signals.activity.copyWith(typing: value),
+      SgActivityKind.recording => _signals.activity.copyWith(recording: value),
+      SgActivityKind.choosingMedia => _signals.activity.copyWith(
+        choosingMedia: value,
+      ),
+    };
+    await _saveChatOverride(
+      SgSettingKeys.activityIndicators,
+      next.encode(),
+    );
+    if (kind == SgActivityKind.typing && !value) {
+      await stopComposerActivity(SgActivityKind.typing);
+    }
+  }
+
+  /// Clears per-chat signal overrides so global settings apply again.
+  /// SG:MSG-07 SG:MSG-08 SG:MSG-33 SG:STE-42
+  Future<void> clearChatSignalOverrides() async {
+    try {
+      for (final key in <String>[
+        SgSettingKeys.typingIndicator,
+        SgSettingKeys.linkPreviews,
+        SgSettingKeys.showTheirTime,
+        SgSettingKeys.activityIndicators,
+      ]) {
+        await backend.saveSignalOverride(chatId, key, null);
+      }
+      _signals = await backend.loadSignalSettings(chatId);
+      _notify();
+    } on Object catch (error) {
+      _applyError(error);
+      _notify();
+    }
+  }
+
   Future<void> setActivityEnabled(SgActivityKind kind, bool value) async {
     final next = switch (kind) {
       SgActivityKind.typing => _signals.activity.copyWith(typing: value),
