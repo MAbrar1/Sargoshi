@@ -2982,4 +2982,341 @@ class SgLocalizationsUr extends SgLocalizations {
 
   @override
   String get labelColorVault => 'والٹ';
+
+  @override
+  String get stb06Label => 'پڑھنے کی اطلاع';
+
+  @override
+  String get stb07Label => 'ٹائپنگ کا اشارہ';
+
+  @override
+  String get stb08Label => 'لنک کا پیش منظر';
+
+  @override
+  String get stb25Label => 'سرگرمی کے اشارے';
+
+  @override
+  String get stb25Typing => 'ٹائپنگ';
+
+  @override
+  String get stb25Recording => 'وائس نوٹ ریکارڈ کرنا';
+
+  @override
+  String get stb25Media => 'میڈیا چننا';
+
+  @override
+  String get ste42Label => 'ان کا مقامی وقت دکھائیں';
+
+  @override
+  String get ste06Label => 'رچ ٹیکسٹ';
+
+  @override
+  String get chatContactCard => 'رابطہ کارڈ';
+
+  @override
+  String get chatDraftBadge => 'مسودہ';
+
+  @override
+  String chatDraftPreview(String text) {
+    return 'مسودہ: $text';
+  }
+
+  @override
+  String get chatDraftDiscard => 'مسودہ حذف کریں';
+
+  @override
+  String get chatDeliveryTimelineTitle => 'ترسیل کی تفصیل';
+
+  @override
+  String get chatReceiptSent => 'بھیجا گیا';
+
+  @override
+  String get chatReceiptDelivered => 'پہنچ گیا';
+
+  @override
+  String get chatReceiptRead => 'پڑھا گیا';
+
+  @override
+  String get chatReceiptNotShown => 'آپ کی ترتیب سے چھپا ہے';
+
+  @override
+  String get chatSendDeliveredLabel => 'ترسیل کی اطلاع';
+
+  @override
+  String get chatSendReadLabel => 'پڑھنے کی اطلاع';
+
+  @override
+  String get chatReceiptsResetDefault => 'رابطے کی طے شدہ ترتیب استعمال کریں';
+
+  @override
+  String get chatReceiptsSaveContact => 'رابطے کی طے شدہ ترتیب بنائیں';
+
+  @override
+  String get chatTheirTimeLabel => 'ان کا مقامی وقت';
+
+  @override
+  String get chatTheirTimeQuiet => 'ابھی پرسکون اوقات ہیں';
+
+  @override
+  String get chatShareLocalTime => 'میرا مقامی وقت شیئر کریں';
+
+  @override
+  String get chatForwardBlockLabel => 'آگے بھیجنا بند کریں';
+
+  @override
+  String chatTypingOne(String name) {
+    return '$name ٹائپ کر رہے ہیں';
+  }
+
+  @override
+  String chatTypingTwo(String first, String second) {
+    return '$first اور $second ٹائپ کر رہے ہیں';
+  }
+
+  @override
+  String chatTypingMany(String first, String second, int count) {
+    return '$first، $second اور $count دیگر ٹائپ کر رہے ہیں';
+  }
+
+  @override
+  String chatRecordingOne(String name) {
+    return '$name وائس نوٹ ریکارڈ کر رہے ہیں';
+  }
+
+  @override
+  String chatRecordingTwo(String first, String second) {
+    return '$first اور $second وائس نوٹ ریکارڈ کر رہے ہیں';
+  }
+
+  @override
+  String chatRecordingMany(String first, String second, int count) {
+    return '$first، $second اور $count دیگر وائس نوٹ ریکارڈ کر رہے ہیں';
+  }
+
+  @override
+  String chatChoosingOne(String name) {
+    return '$name تصویر یا ویڈیو چن رہے ہیں';
+  }
+
+  @override
+  String chatChoosingTwo(String first, String second) {
+    return '$first اور $second تصویر یا ویڈیو چن رہے ہیں';
+  }
+
+  @override
+  String chatChoosingMany(String first, String second, int count) {
+    return '$first، $second اور $count دیگر تصویر یا ویڈیو چن رہے ہیں';
+  }
+
+  @override
+  String get chatLinkPreviewUnsafe =>
+      'یہ لنک غیر محفوظ لگتا ہے۔ پتہ دیکھنے کے لیے ٹیپ کریں۔';
+
+  @override
+  String get chatLinkPreviewLoading => 'لنک کا پیش منظر لوڈ ہو رہا ہے';
+
+  @override
+  String get chatLinkPreviewShow => 'لنک دکھائیں';
+
+  @override
+  String get chatMenuForward => 'آگے بھیجیں';
+
+  @override
+  String get chatMenuQuote => 'حصہ نقل کریں';
+
+  @override
+  String get chatMenuCopy => 'متن کاپی کریں';
+
+  @override
+  String get chatMenuShareContact => 'رابطہ شیئر کریں';
+
+  @override
+  String get chatMenuSilent => 'خاموشی سے بھیجیں';
+
+  @override
+  String get chatCopied => 'کاپی ہو گیا';
+
+  @override
+  String get chatSearchAction => 'چیٹ میں تلاش کریں';
+
+  @override
+  String get chatSearchTitle => 'چیٹ میں تلاش';
+
+  @override
+  String get chatForwardedLabel => 'آگے بھیجا گیا';
+
+  @override
+  String get chatQuoteLabel => 'نقل شدہ';
+
+  @override
+  String get chatQuoteSelectionTitle => 'نقل کرنے کے لیے متن چنیں';
+
+  @override
+  String get chatQuoteSelectionHint =>
+      'حصہ چننے کے لیے دبا کر رکھیں اور ہینڈل کھینچیں۔';
+
+  @override
+  String get chatQuoteAction => 'نقل کریں';
+
+  @override
+  String get chatQuoteCancel => 'منسوخ';
+
+  @override
+  String get chatQuoteLinkLabel => 'اصل پیغام';
+
+  @override
+  String get richTextLabel => 'رچ ٹیکسٹ';
+
+  @override
+  String get richBold => 'موٹا';
+
+  @override
+  String get richItalic => 'ترچھا';
+
+  @override
+  String get richMonospace => 'یکساں چوڑائی';
+
+  @override
+  String get richStrikethrough => 'قلم زد';
+
+  @override
+  String get richQuote => 'اقتباس';
+
+  @override
+  String get richSpoiler => 'چھپا متن';
+
+  @override
+  String get richSpoilerReveal => 'چھپا متن دیکھنے کے لیے ٹیپ کریں';
+
+  @override
+  String get richSpoilerHide => 'چھپا متن چھپانے کے لیے ٹیپ کریں';
+
+  @override
+  String get silentSendTitle => 'خاموش ترسیل';
+
+  @override
+  String get silentSendLabel => 'اطلاع کے بغیر بھیجیں';
+
+  @override
+  String get silentSendRemember => 'اس چیٹ کے لیے یاد رکھیں';
+
+  @override
+  String get silentSendBadge => 'خاموش';
+
+  @override
+  String get forwardPickerTitle => 'یہاں بھیجیں';
+
+  @override
+  String get forwardPickerSearch => 'چیٹس تلاش کریں';
+
+  @override
+  String get forwardPreviewTitle => 'انہیں کیا نظر آئے گا';
+
+  @override
+  String get forwardNoTargets => 'کم از کم ایک چیٹ چنیں۔';
+
+  @override
+  String forwardBlockedTarget(String names) {
+    return 'کچھ چیٹس آگے بھیجنا روکتی ہیں: $names';
+  }
+
+  @override
+  String forwardTooMany(int count) {
+    return 'آپ زیادہ سے زیادہ $count چیٹس میں آگے بھیج سکتے ہیں۔';
+  }
+
+  @override
+  String get forwardSend => 'آگے بھیجیں';
+
+  @override
+  String get forwardEmptyTitle => 'ابھی کوئی چیٹ نہیں';
+
+  @override
+  String get forwardEmptyBody => 'پیغام آگے بھیجنے کے لیے چیٹ شروع کریں۔';
+
+  @override
+  String get forwardError => 'چیٹس لوڈ نہیں ہوئیں۔';
+
+  @override
+  String get forwardBlockedChat => 'آگے بھیجنا بند ہے';
+
+  @override
+  String forwardRecipientCount(int count) {
+    return '$count منتخب';
+  }
+
+  @override
+  String get forwardPreviewLabel => 'آگے بھیجا پیغام';
+
+  @override
+  String get contactShareTitle => 'رابطہ شیئر کریں';
+
+  @override
+  String get contactShareEmpty => 'ابھی کوئی محفوظ رابطہ نہیں۔';
+
+  @override
+  String get contactShareFields => 'دکھانے کے خانے';
+
+  @override
+  String get contactShareName => 'ظاہری نام';
+
+  @override
+  String get contactShareUsername => 'صارف نام';
+
+  @override
+  String get contactShareBio => 'تعارف';
+
+  @override
+  String get contactShareSend => 'کارڈ بھیجیں';
+
+  @override
+  String get contactCardScan => 'پروفائل کھولنے کے لیے اسکین کریں';
+
+  @override
+  String get searchGlobalTitle => 'پیغامات تلاش کریں';
+
+  @override
+  String get searchHint => 'پیغامات تلاش کریں';
+
+  @override
+  String get searchRecentTitle => 'حالیہ تلاش';
+
+  @override
+  String get searchRecentClear => 'صاف کریں';
+
+  @override
+  String get searchEmptyTitle => 'کوئی پیغام نہیں ملا';
+
+  @override
+  String get searchEmptyBody => 'چھوٹا لفظ یا دوسری ہجے آزمائیں۔';
+
+  @override
+  String get searchStartTitle => 'تلاش کے لیے لکھیں';
+
+  @override
+  String get searchStartBody => 'پہلے حرف سے نتائج دکھتے ہیں۔';
+
+  @override
+  String get searchError => 'تلاش ناکام ہوئی۔ دوبارہ کوشش کریں۔';
+
+  @override
+  String get searchOffline =>
+      'آپ آف لائن ہیں۔ مقامی تلاش کے لیے ڈیٹا بیس درکار ہے۔';
+
+  @override
+  String get searchPermissionDenied => 'تلاش مقفل ہے۔ تلاش کے لیے ایپ کھولیں۔';
+
+  @override
+  String get searchRetry => 'دوبارہ کوشش کریں';
+
+  @override
+  String searchResultCount(int count) {
+    return '$count نتائج';
+  }
+
+  @override
+  String get searchLoading => 'تلاش جاری ہے';
+
+  @override
+  String get searchOpenChat => 'چیٹ کھولیں';
 }

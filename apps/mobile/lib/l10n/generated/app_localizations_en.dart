@@ -2981,4 +2981,348 @@ class SgLocalizationsEn extends SgLocalizations {
 
   @override
   String get labelColorVault => 'Vault';
+
+  @override
+  String get stb06Label => 'Read receipts';
+
+  @override
+  String get stb07Label => 'Typing indicator';
+
+  @override
+  String get stb08Label => 'Link previews';
+
+  @override
+  String get stb25Label => 'Activity indicators';
+
+  @override
+  String get stb25Typing => 'Typing';
+
+  @override
+  String get stb25Recording => 'Recording a voice note';
+
+  @override
+  String get stb25Media => 'Choosing media';
+
+  @override
+  String get ste42Label => 'Show their local time';
+
+  @override
+  String get ste06Label => 'Rich text';
+
+  @override
+  String get chatContactCard => 'Contact card';
+
+  @override
+  String get chatDraftBadge => 'Draft';
+
+  @override
+  String chatDraftPreview(String text) {
+    return 'Draft: $text';
+  }
+
+  @override
+  String get chatDraftDiscard => 'Discard draft';
+
+  @override
+  String get chatDeliveryTimelineTitle => 'Delivery details';
+
+  @override
+  String get chatReceiptSent => 'Sent';
+
+  @override
+  String get chatReceiptDelivered => 'Delivered';
+
+  @override
+  String get chatReceiptRead => 'Read';
+
+  @override
+  String get chatReceiptNotShown => 'Hidden by your receipt settings';
+
+  @override
+  String get chatSendDeliveredLabel => 'Delivered receipts';
+
+  @override
+  String get chatSendReadLabel => 'Read receipts';
+
+  @override
+  String get chatReceiptsResetDefault => 'Use contact default';
+
+  @override
+  String get chatReceiptsSaveContact => 'Save as contact default';
+
+  @override
+  String get chatTheirTimeLabel => 'Their local time';
+
+  @override
+  String get chatTheirTimeQuiet => 'Quiet hours now';
+
+  @override
+  String get chatShareLocalTime => 'Share my local time';
+
+  @override
+  String get chatForwardBlockLabel => 'Block forwarding';
+
+  @override
+  String chatTypingOne(String name) {
+    return '$name is typing';
+  }
+
+  @override
+  String chatTypingTwo(String first, String second) {
+    return '$first and $second are typing';
+  }
+
+  @override
+  String chatTypingMany(String first, String second, int count) {
+    return '$first, $second and $count more are typing';
+  }
+
+  @override
+  String chatRecordingOne(String name) {
+    return '$name is recording a voice note';
+  }
+
+  @override
+  String chatRecordingTwo(String first, String second) {
+    return '$first and $second are recording a voice note';
+  }
+
+  @override
+  String chatRecordingMany(String first, String second, int count) {
+    return '$first, $second and $count more are recording a voice note';
+  }
+
+  @override
+  String chatChoosingOne(String name) {
+    return '$name is choosing a photo or video';
+  }
+
+  @override
+  String chatChoosingTwo(String first, String second) {
+    return '$first and $second are choosing a photo or video';
+  }
+
+  @override
+  String chatChoosingMany(String first, String second, int count) {
+    return '$first, $second and $count more are choosing a photo or video';
+  }
+
+  @override
+  String get chatLinkPreviewUnsafe =>
+      'This link looks unsafe. Tap to show the address.';
+
+  @override
+  String get chatLinkPreviewLoading => 'Loading link preview';
+
+  @override
+  String get chatLinkPreviewShow => 'Show link';
+
+  @override
+  String get chatMenuForward => 'Forward';
+
+  @override
+  String get chatMenuQuote => 'Quote part';
+
+  @override
+  String get chatMenuCopy => 'Copy text';
+
+  @override
+  String get chatMenuShareContact => 'Share a contact';
+
+  @override
+  String get chatMenuSilent => 'Send silently';
+
+  @override
+  String get chatCopied => 'Copied';
+
+  @override
+  String get chatSearchAction => 'Search in chat';
+
+  @override
+  String get chatSearchTitle => 'Search in chat';
+
+  @override
+  String get chatForwardedLabel => 'Forwarded';
+
+  @override
+  String get chatQuoteLabel => 'Quoted';
+
+  @override
+  String get chatQuoteSelectionTitle => 'Select text to quote';
+
+  @override
+  String get chatQuoteSelectionHint =>
+      'Long-press and drag the handles to choose the part.';
+
+  @override
+  String get chatQuoteAction => 'Quote';
+
+  @override
+  String get chatQuoteCancel => 'Cancel';
+
+  @override
+  String get chatQuoteLinkLabel => 'Original message';
+
+  @override
+  String get richTextLabel => 'Rich text';
+
+  @override
+  String get richBold => 'Bold';
+
+  @override
+  String get richItalic => 'Italic';
+
+  @override
+  String get richMonospace => 'Monospace';
+
+  @override
+  String get richStrikethrough => 'Strikethrough';
+
+  @override
+  String get richQuote => 'Quote block';
+
+  @override
+  String get richSpoiler => 'Spoiler';
+
+  @override
+  String get richSpoilerReveal => 'Tap to show spoiler';
+
+  @override
+  String get richSpoilerHide => 'Tap to hide spoiler';
+
+  @override
+  String get silentSendTitle => 'Silent send';
+
+  @override
+  String get silentSendLabel => 'Send without a notification';
+
+  @override
+  String get silentSendRemember => 'Remember for this chat';
+
+  @override
+  String get silentSendBadge => 'Silent';
+
+  @override
+  String get forwardPickerTitle => 'Forward to';
+
+  @override
+  String get forwardPickerSearch => 'Search chats';
+
+  @override
+  String get forwardPreviewTitle => 'What they will see';
+
+  @override
+  String get forwardNoTargets => 'Choose at least one chat.';
+
+  @override
+  String forwardBlockedTarget(String names) {
+    return 'Some chats block forwarding: $names';
+  }
+
+  @override
+  String forwardTooMany(int count) {
+    return 'You can forward to up to $count chats.';
+  }
+
+  @override
+  String get forwardSend => 'Forward';
+
+  @override
+  String get forwardEmptyTitle => 'No chats yet';
+
+  @override
+  String get forwardEmptyBody => 'Start a chat to forward messages.';
+
+  @override
+  String get forwardError => 'Could not load chats.';
+
+  @override
+  String get forwardBlockedChat => 'Forwarding blocked';
+
+  @override
+  String forwardRecipientCount(int count) {
+    return '$count selected';
+  }
+
+  @override
+  String get forwardPreviewLabel => 'Forwarded message';
+
+  @override
+  String get contactShareTitle => 'Share a contact';
+
+  @override
+  String get contactShareEmpty => 'No saved contacts yet.';
+
+  @override
+  String get contactShareFields => 'Fields to show';
+
+  @override
+  String get contactShareName => 'Display name';
+
+  @override
+  String get contactShareUsername => 'Username';
+
+  @override
+  String get contactShareBio => 'Bio';
+
+  @override
+  String get contactShareSend => 'Send card';
+
+  @override
+  String get contactCardScan => 'Scan to open profile';
+
+  @override
+  String get searchGlobalTitle => 'Search messages';
+
+  @override
+  String get searchHint => 'Search messages';
+
+  @override
+  String get searchRecentTitle => 'Recent searches';
+
+  @override
+  String get searchRecentClear => 'Clear';
+
+  @override
+  String get searchEmptyTitle => 'No messages found';
+
+  @override
+  String get searchEmptyBody => 'Try a shorter word or another spelling.';
+
+  @override
+  String get searchStartTitle => 'Type to search';
+
+  @override
+  String get searchStartBody => 'Results show from the first letter.';
+
+  @override
+  String get searchError => 'Search failed. Try again.';
+
+  @override
+  String get searchOffline =>
+      'You are offline. Local search needs the database.';
+
+  @override
+  String get searchPermissionDenied =>
+      'Search is locked. Unlock the app to search.';
+
+  @override
+  String get searchRetry => 'Try again';
+
+  @override
+  String searchResultCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count results',
+      one: '1 result',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get searchLoading => 'Searching';
+
+  @override
+  String get searchOpenChat => 'Open chat';
 }

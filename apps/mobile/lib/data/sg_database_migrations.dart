@@ -12,9 +12,10 @@
 // SG:MSG-02 SG:MSG-03 — schema v10 adds message direction, kind, body, reply, target, actor, hidden and edit stamps.
 // SG:MSG-09 SG:NET-06 — schema v10 adds queue sort order, Wi-Fi-only, large-item flags and message session rows.
 // SG:ORG-01 SG:ORG-02 SG:ORG-07 SG:ORG-13 — schema v11 adds chat pin, mute, archive, unread, folder, Space and density tables.
+// SG:MSG-05 SG:MSG-06 SG:MSG-08 SG:MSG-10 SG:MSG-14 SG:MSG-21 SG:MSG-37 — schema v12 adds draft selection, receipts, quotes, silent send, shared local time, link preview cache, recent searches and the message search index.
 
 /// Current schema version. Bump this and add a migration plus a new golden DB.
-const int sgDatabaseSchemaVersion = 11;
+const int sgDatabaseSchemaVersion = 12;
 
 /// Schema versions that have a frozen golden database under test/data/golden.
 const List<int> sgGoldenSchemaVersions = <int>[1, 2];
@@ -112,6 +113,94 @@ const List<String> sgMigrationV10ToV11Statements = <String>[
   'CREATE TABLE "space_prefs" ("space_id" TEXT NOT NULL, "density" TEXT NOT NULL, "updated_at_ms" INTEGER NOT NULL, PRIMARY KEY ("space_id"))',
 ];
 
+/// Forward migration from schema version 11 to version 12.
+const List<String> sgMigrationV11ToV12Statements = <String>[
+  'ALTER TABLE "chats" ADD COLUMN "show_delivered" INTEGER NULL',
+  'ALTER TABLE "chats" ADD COLUMN "show_read" INTEGER NULL',
+  'ALTER TABLE "chats" ADD COLUMN "silent_send" INTEGER NOT NULL DEFAULT 0',
+  'ALTER TABLE "chats" ADD COLUMN "forward_blocked" INTEGER NOT NULL DEFAULT 0',
+  'ALTER TABLE "chats" ADD COLUMN "share_local_time" INTEGER NOT NULL DEFAULT 0',
+  'ALTER TABLE "chats" ADD COLUMN "their_utc_offset_min" INTEGER NULL',
+  'ALTER TABLE "chats" ADD COLUMN "their_quiet_start_min" INTEGER NULL',
+  'ALTER TABLE "chats" ADD COLUMN "their_quiet_end_min" INTEGER NULL',
+  'ALTER TABLE "messages" ADD COLUMN "delivered_at" INTEGER NULL',
+  'ALTER TABLE "messages" ADD COLUMN "read_at" INTEGER NULL',
+  'ALTER TABLE "messages" ADD COLUMN "quote_text" TEXT NULL',
+  'ALTER TABLE "messages" ADD COLUMN "quote_id" TEXT NULL',
+  'ALTER TABLE "messages" ADD COLUMN "quote_chat_id" TEXT NULL',
+  'ALTER TABLE "messages" ADD COLUMN "silent" INTEGER NOT NULL DEFAULT 0',
+  'ALTER TABLE "composer_journals" ADD COLUMN "selection_start" INTEGER NOT NULL DEFAULT 0',
+  'ALTER TABLE "composer_journals" ADD COLUMN "selection_end" INTEGER NOT NULL DEFAULT 0',
+  'ALTER TABLE "contacts" ADD COLUMN "show_delivered" INTEGER NULL',
+  'ALTER TABLE "contacts" ADD COLUMN "show_read" INTEGER NULL',
+  'CREATE TABLE "link_previews" ("url" TEXT NOT NULL, "title" TEXT NOT NULL, "description" TEXT NOT NULL, "site" TEXT NOT NULL, "unsafe" INTEGER NOT NULL DEFAULT 0, "fetched_at_ms" INTEGER NOT NULL, PRIMARY KEY ("url"))',
+  'CREATE TABLE "recent_searches" ("query" TEXT NOT NULL, "searched_at_ms" INTEGER NOT NULL, PRIMARY KEY ("query"))',
+];
+
+/// SQL expression that normalizes Arabic and Urdu letter variants and digits
+/// before indexing so searches match both spellings. SG:MSG-10
+String sgSearchNormalizeSql(String column) {
+  var expr = column;
+  const replacements = <String, String>{
+    'ي': 'ی',
+    'ى': 'ی',
+    'ئ': 'ی',
+    'ك': 'ک',
+    'ة': 'ہ',
+    'ۀ': 'ہ',
+    'أ': 'ا',
+    'إ': 'ا',
+    'آ': 'ا',
+    'ؤ': 'و',
+    '٠': '0',
+    '١': '1',
+    '٢': '2',
+    '٣': '3',
+    '٤': '4',
+    '٥': '5',
+    '٦': '6',
+    '٧': '7',
+    '٨': '8',
+    '٩': '9',
+    '۰': '0',
+    '۱': '1',
+    '۲': '2',
+    '۳': '3',
+    '۴': '4',
+    '۵': '5',
+    '۶': '6',
+    '۷': '7',
+    '۸': '8',
+    '۹': '9',
+  };
+  for (final entry in replacements.entries) {
+    final from = entry.key.replaceAll("'", "''");
+    final to = entry.value.replaceAll("'", "''");
+    expr = "replace($expr,'$from','$to')";
+  }
+  // Plain ASCII text needs no variant normalization; skipping the nested
+  // replaces keeps bulk inserts and message search indexing fast.
+  return "CASE WHEN $column GLOB '*[^ -~]*' THEN $expr ELSE $column END";
+}
+
+/// FTS5 message search index kept in sync by triggers on the messages table.
+/// SG:MSG-10 — search works from the first character with prefix queries,
+/// removes diacritics through the unicode61 tokenizer and normalizes Arabic
+/// and Urdu letter variants and digits in the triggers.
+final List<String> sgMessageSearchStatements = _buildMessageSearchStatements();
+
+List<String> _buildMessageSearchStatements() {
+  final normalized = sgSearchNormalizeSql('new.body');
+  final rebuilt = sgSearchNormalizeSql('body');
+  return <String>[
+    'CREATE VIRTUAL TABLE IF NOT EXISTS "message_search" USING fts5(message_id UNINDEXED, body, tokenize=\'unicode61 remove_diacritics 2\')',
+    'CREATE TRIGGER IF NOT EXISTS messages_fts_ai AFTER INSERT ON messages BEGIN INSERT INTO message_search(message_id, body) VALUES (new.id, $normalized); END',
+    'CREATE TRIGGER IF NOT EXISTS messages_fts_ad AFTER DELETE ON messages BEGIN DELETE FROM message_search WHERE message_id = old.id; END',
+    'CREATE TRIGGER IF NOT EXISTS messages_fts_au AFTER UPDATE OF body ON messages BEGIN DELETE FROM message_search WHERE message_id = old.id; INSERT INTO message_search(message_id, body) VALUES (new.id, $normalized); END',
+    'INSERT INTO message_search(message_id, body) SELECT id, $rebuilt FROM messages',
+  ];
+}
+
 /// Fails loudly when a migration step is missing instead of opening a broken schema.
 void checkSupportedMigration(int from, int to) {
   if (from > to) {
@@ -142,7 +231,24 @@ const Map<String, Set<String>> sgExpectedSchemaColumns = <String, Set<String>>{
     'space_id',
     'last_preview',
     'last_message_at_ms',
+    'show_delivered',
+    'show_read',
+    'silent_send',
+    'forward_blocked',
+    'share_local_time',
+    'their_utc_offset_min',
+    'their_quiet_start_min',
+    'their_quiet_end_min',
   },
+  'link_previews': <String>{
+    'url',
+    'title',
+    'description',
+    'site',
+    'unsafe',
+    'fetched_at_ms',
+  },
+  'recent_searches': <String>{'query', 'searched_at_ms'},
   'chat_folders': <String>{
     'id',
     'name',
@@ -169,6 +275,12 @@ const Map<String, Set<String>> sgExpectedSchemaColumns = <String, Set<String>>{
     'target_id',
     'actor',
     'hidden',
+    'delivered_at',
+    'read_at',
+    'quote_text',
+    'quote_id',
+    'quote_chat_id',
+    'silent',
   },
   'outbox_entries': <String>{
     'message_id',
@@ -204,6 +316,8 @@ const Map<String, Set<String>> sgExpectedSchemaColumns = <String, Set<String>>{
     'reply_to_id',
     'attachments_json',
     'updated_at',
+    'selection_start',
+    'selection_end',
   },
   'local_accounts': <String>{
     'id',
@@ -268,6 +382,8 @@ const Map<String, Set<String>> sgExpectedSchemaColumns = <String, Set<String>>{
     'nickname',
     'private_note',
     'notes_updated_at_ms',
+    'show_delivered',
+    'show_read',
   },
   'database_check_states': <String>{
     'id',

@@ -7,12 +7,26 @@
 // SG:SCR-027 — reaction picker state and favourites/recents.
 // SG:SCR-034 — waiting-to-send queue view states and actions.
 // SG:PRF-04 — messages load in cursor pages; older pages load on scroll near the top.
+// SG:MSG-05 — drafts save per chat and restore text, cursor, selection and reply target.
+// SG:MSG-06 — receipt switches and a compact glyph timeline; reading a chat sends an optional read receipt.
+// SG:MSG-07 SG:MSG-33 — typing and activity indicators send at most once per 3 seconds and show received activity.
+// SG:MSG-08 — link previews fetch on the sender phone, cache offline and show a collapsed card for unsafe links.
+// SG:MSG-37 — shared local time from a presence control drives the chat header.
+// SG:MSG-10 — jump to a search hit by loading older pages until the message is in view.
+// SG:MSG-04 — forward a message to chosen chats with the original quote context.
+// SG:MSG-14 — quote part of a message; quotes keep the original context link.
+// SG:MSG-19 — send a contact card with only the chosen fields.
+// SG:MSG-20 — rich text setting gates the parser. SG:MSG-21 — silent send toggle for the next message.
 import 'dart:async';
 import 'dart:math';
 
 import 'package:flutter/foundation.dart';
 
+import '../../../data/sg_composer_journal.dart';
+import '../../../data/sg_search_repository.dart';
+import '../../../data/sg_conversation_signals.dart';
 import '../../../data/sg_gateway_http.dart';
+import '../../../data/sg_message_tools.dart';
 import '../../../data/sg_messaging_models.dart';
 import '../../../data/sg_messaging_repository.dart';
 import '../../../data/sg_outbox_delivery.dart';
@@ -51,6 +65,9 @@ class SgChatController extends ChangeNotifier {
     int Function()? clockMs,
     this.undoWindowOverrideMs,
     Random? random,
+    this.previewFetcher,
+    this.activityWindowMs = sgActivityVisibleMs,
+    this.searchBackend,
   }) : mentionCandidates = List<String>.of(mentionCandidates),
        clockMs = clockMs ?? (() => DateTime.now().millisecondsSinceEpoch),
        _random = random ?? Random.secure();
@@ -63,6 +80,32 @@ class SgChatController extends ChangeNotifier {
   final int Function() clockMs;
   final int? undoWindowOverrideMs;
   final Random _random;
+  final SgLinkPreviewFetcher? previewFetcher;
+  final int activityWindowMs;
+
+  /// Optional local search backend used by the in-chat search sheet.
+  final SgSearchBackend? searchBackend;
+
+  SgSignalSettings _signals = const SgSignalSettings();
+  SgSignalSettings get signals => _signals;
+  bool _richTextEnabled = SgRichTextSetting.defaultValue;
+  bool get richTextEnabled => _richTextEnabled;
+  SgComposerDraft? _draft;
+  SgComposerDraft? get draft => _draft;
+  SgQuoteContext? _quote;
+  SgQuoteContext? get quote => _quote;
+  bool _silentNext = false;
+  bool get silentNext => _silentNext;
+  final SgTypingThrottle _throttle = SgTypingThrottle();
+  List<SgActiveActivity> _activeActivities = <SgActiveActivity>[];
+  List<SgActiveActivity> get activeActivities =>
+      List<SgActiveActivity>.unmodifiable(_activeActivities);
+  final Map<String, SgLinkPreview> _previews = <String, SgLinkPreview>{};
+  final Set<String> _previewLoading = <String>{};
+  String? _highlightedId;
+  String? get highlightedId => _highlightedId;
+  final Set<String> _receiptsSent = <String>{};
+  Timer? _activityTimer;
 
   SgChatStatus _status = SgChatStatus.loading;
   SgChatStatus get status => _status;
@@ -137,6 +180,7 @@ class SgChatController extends ChangeNotifier {
   void dispose() {
     _disposed = true;
     _undoTicker?.cancel();
+    _activityTimer?.cancel();
     super.dispose();
   }
 
@@ -162,6 +206,14 @@ class SgChatController extends ChangeNotifier {
       }
       await _loadLatestPage();
       _queue = await backend.loadQueue();
+      _draft = await backend.loadDraft(chatId);
+      if ((_draft?.text ?? '').isNotEmpty && _draft?.replyToId != null) {
+        _replyToId = _draft!.replyToId;
+      }
+      _signals = await backend.loadSignalSettings(chatId);
+      _richTextEnabled = await sgReadRichTextEnabled(bridge);
+      await reloadActivity();
+      unawaited(_loadPreviews());
       _status = sgBuildTimeline(_rows).isEmpty
           ? SgChatStatus.empty
           : SgChatStatus.ready;
@@ -245,6 +297,8 @@ class SgChatController extends ChangeNotifier {
     final choice = _undoChoice;
     final window = _windowFor(choice);
     final state = window > 0 ? SgMessageState.undo : SgMessageState.pending;
+    final quote = _quote;
+    final silent = _silentNext || _signals.silentSend;
     final message = SgStoredMessage(
       id: id,
       chatId: chatId,
@@ -255,9 +309,18 @@ class SgChatController extends ChangeNotifier {
       createdAtMs: now,
       replyToId: _replyToId,
       actor: 'self',
+      quoteText: quote?.text,
+      quoteId: quote?.messageId,
+      quoteChatId: quote?.chatId,
+      silent: silent,
     );
     _rows = <SgStoredMessage>[..._rows, message];
     _replyToId = null;
+    _quote = null;
+    _silentNext = false;
+    _draft = null;
+    unawaited(_clearDraft());
+    unawaited(stopComposerActivity(SgActivityKind.typing));
     if (_status != SgChatStatus.ready) _status = SgChatStatus.ready;
     _notify();
     try {
@@ -395,6 +458,7 @@ class SgChatController extends ChangeNotifier {
   void selectReply(SgTimelineEntry entry) {
     _replyToId = entry.id;
     _editingId = null;
+    _quote = null;
     _notify();
   }
 
@@ -416,6 +480,8 @@ class SgChatController extends ChangeNotifier {
     required SgMessageKind kind,
     required String targetId,
     required String body,
+    SgQuoteContext? quote,
+    bool silent = false,
   }) async {
     final now = clockMs();
     final control = SgStoredMessage(
@@ -428,6 +494,10 @@ class SgChatController extends ChangeNotifier {
       createdAtMs: now,
       targetId: targetId,
       actor: 'self',
+      quoteText: quote?.text,
+      quoteId: quote?.messageId,
+      quoteChatId: quote?.chatId,
+      silent: silent,
     );
     _rows = <SgStoredMessage>[..._rows, control];
     _notify();
@@ -544,6 +614,435 @@ class SgChatController extends ChangeNotifier {
     _offline = false;
     _permissionDenied = false;
     await _deliverAndRefresh();
+  }
+
+  /// Applies the global read receipts switch after the screen writes it. SG:MSG-06
+  void applyGlobalReceipts(bool value) {
+    _signals = _signals.copyWith(globalReadReceipts: value);
+    _notify();
+  }
+
+  /// Saves the composer draft with cursor and selection. SG:MSG-05
+  void onComposerChanged(
+    String text, {
+    int selectionStart = 0,
+    int selectionEnd = 0,
+  }) {
+    final start = selectionStart.clamp(0, text.length);
+    _draft = SgComposerDraft(
+      chatId: chatId,
+      text: text,
+      replyToId: _replyToId,
+      updatedAtMs: clockMs(),
+      selectionStart: start,
+      selectionEnd: selectionEnd.clamp(start, text.length),
+    );
+    final draft = _draft!;
+    if (draft.text.trim().isEmpty) {
+      unawaited(_clearDraft());
+    } else {
+      unawaited(_saveDraft(draft));
+    }
+  }
+
+  Future<void> _saveDraft(SgComposerDraft draft) async {
+    try {
+      await backend.saveDraft(draft);
+    } on Object {
+      // Draft persistence is best effort and never blocks typing.
+    }
+  }
+
+  Future<void> _clearDraft() async {
+    try {
+      await backend.clearDraft(chatId);
+    } on Object {
+      // A stale draft row is replaced by the next edit.
+    }
+  }
+
+  /// Discards the saved draft. SG:MSG-05
+  Future<void> discardDraft() async {
+    _draft = null;
+    _notify();
+    await _clearDraft();
+  }
+
+  /// Sets or clears the quote for the next message. SG:MSG-14
+  void selectQuote(SgTimelineEntry entry, String selectedText) {
+    final clean = selectedText.trim();
+    if (clean.isEmpty) return;
+    _quote = SgQuoteContext(chatId: chatId, messageId: entry.id, text: clean);
+    _replyToId = null;
+    _notify();
+  }
+
+  void cancelQuote() {
+    _quote = null;
+    _notify();
+  }
+
+  /// Toggles silent send for the next message. SG:MSG-21
+  void setSilentNext(bool value) {
+    _silentNext = value;
+    _notify();
+  }
+
+  /// Remembers silent send for every message in this chat. SG:MSG-21
+  Future<void> setSilentSendRemembered(bool value) async {
+    _signals = _signals.copyWith(silentSend: value);
+    _notify();
+    await _saveSignals(silentSend: value);
+  }
+
+  Future<void> _saveSignals({
+    bool? showDelivered,
+    bool? showRead,
+    bool clearDelivered = false,
+    bool clearRead = false,
+    bool? silentSend,
+    bool? forwardBlocked,
+    bool? shareLocalTime,
+    bool? contactShowDelivered,
+    bool? contactShowRead,
+  }) async {
+    try {
+      await backend.saveChatSignalSettings(
+        chatId,
+        showDelivered: showDelivered,
+        showRead: showRead,
+        clearDelivered: clearDelivered,
+        clearRead: clearRead,
+        silentSend: silentSend,
+        forwardBlocked: forwardBlocked,
+        shareLocalTime: shareLocalTime,
+        contactShowDelivered: contactShowDelivered,
+        contactShowRead: contactShowRead,
+      );
+      _signals = await backend.loadSignalSettings(chatId);
+      _notify();
+    } on Object catch (error) {
+      _applyError(error);
+      _notify();
+    }
+  }
+
+  /// Per-chat receipt switches. SG:MSG-06
+  Future<void> setShowDelivered(bool value) =>
+      _saveSignals(showDelivered: value);
+
+  Future<void> setShowRead(bool value) => _saveSignals(showRead: value);
+
+  /// Clears chat overrides so the contact or global default applies. SG:MSG-06
+  Future<void> clearReceiptOverrides() =>
+      _saveSignals(clearDelivered: true, clearRead: true);
+
+  /// Stores contact-level receipt defaults (PRV-11). SG:MSG-06
+  Future<void> setContactReceiptDefault({
+    bool? delivered,
+    bool? read,
+  }) => _saveSignals(
+    contactShowDelivered: delivered,
+    contactShowRead: read,
+  );
+
+  /// Blocks forwarding for this chat. SG:MSG-04
+  Future<void> setForwardBlocked(bool value) =>
+      _saveSignals(forwardBlocked: value);
+
+  /// Shares the device local time and quiet hours with the contact. SG:MSG-37
+  Future<void> setShareLocalTime(bool value) async {
+    await _saveSignals(shareLocalTime: value);
+    if (!value) return;
+    final share = sgTimeShareFor(
+      utcOffset: DateTime.now().timeZoneOffset,
+      quietStartMin: _signals.theirQuietStartMin,
+      quietEndMin: _signals.theirQuietEndMin,
+    );
+    final control = SgStoredMessage(
+      id: _nextId(clockMs()),
+      chatId: chatId,
+      direction: SgMessageDirection.outgoing,
+      kind: SgMessageKind.presence,
+      body: share.encode(),
+      state: SgMessageState.pending,
+      createdAtMs: clockMs(),
+      actor: 'self',
+    );
+    await backend.sendEphemeralControl(control);
+  }
+
+  /// Global signal switches. SG:MSG-07 SG:MSG-08 SG:MSG-20 SG:MSG-33 SG:MSG-37
+  Future<void> setLinkPreviewsEnabled(bool value) async {
+    if (bridge != null) await sgWriteLinkPreviewsEnabled(bridge!, value);
+    _signals = _signals.copyWith(linkPreviewsEnabled: value);
+    _notify();
+    if (value) unawaited(_loadPreviews());
+  }
+
+  Future<void> setTypingEnabled(bool value) async {
+    if (bridge != null) await sgWriteTypingEnabled(bridge!, value);
+    _signals = _signals.copyWith(typingEnabled: value);
+    if (!value) await stopComposerActivity(SgActivityKind.typing);
+    _notify();
+  }
+
+  Future<void> setActivityEnabled(SgActivityKind kind, bool value) async {
+    final next = switch (kind) {
+      SgActivityKind.typing => _signals.activity.copyWith(typing: value),
+      SgActivityKind.recording => _signals.activity.copyWith(recording: value),
+      SgActivityKind.choosingMedia => _signals.activity.copyWith(
+        choosingMedia: value,
+      ),
+    };
+    if (bridge != null) await sgWriteActivityPrefs(bridge!, next);
+    _signals = _signals.copyWith(activity: next);
+    _notify();
+  }
+
+  Future<void> setTheirTimeVisible(bool value) async {
+    if (bridge != null) await sgWriteTheirTimeVisible(bridge!, value);
+    _signals = _signals.copyWith(theirTimeVisible: value);
+    _notify();
+  }
+
+  Future<void> setRichTextEnabled(bool value) async {
+    if (bridge != null) await sgWriteRichTextEnabled(bridge!, value);
+    _richTextEnabled = value;
+    _notify();
+  }
+
+  /// Marks the chat read and sends one read receipt when enabled. SG:MSG-06
+  Future<void> markRead() async {
+    try {
+      await backend.markChatRead(chatId);
+      if (!_signals.showRead) return;
+      String? latestIncoming;
+      for (final row in _rows) {
+        if (row.direction == SgMessageDirection.incoming &&
+            row.kind == SgMessageKind.text &&
+            !_receiptsSent.contains(row.id)) {
+          latestIncoming = row.id;
+        }
+      }
+      if (latestIncoming == null) return;
+      _receiptsSent.add(latestIncoming);
+      await backend.sendReceiptControl(
+        chatId,
+        latestIncoming,
+        nowMs: clockMs(),
+      );
+    } on Object catch (error) {
+      _applyError(error);
+      _notify();
+    }
+  }
+
+  /// Recomputes active indicators from recent sealed control rows. SG:MSG-07 SG:MSG-33
+  Future<void> reloadActivity() async {
+    try {
+      final rows = await backend.recentControls(
+        chatId,
+        sinceMs: clockMs() - activityWindowMs,
+      );
+      _activeActivities = sgActiveActivitiesFrom(
+        <Map<String, Object?>>[
+          for (final row in rows)
+            <String, Object?>{
+              'id': row.id,
+              'actor': row.actor,
+              'kind': row.kind.wireValue,
+              'body': row.body,
+              'createdAtMs': row.createdAtMs,
+            },
+        ],
+        nowMs: clockMs(),
+        windowMs: activityWindowMs,
+      );
+      _notify();
+      _activityTimer?.cancel();
+      if (_activeActivities.isNotEmpty && !_disposed) {
+        _activityTimer = Timer(const Duration(seconds: 1), () {
+          unawaited(reloadActivity());
+        });
+      }
+    } on Object {
+      // Activity indicators are best effort.
+    }
+  }
+
+  /// Sends a typing or activity start at most once per 3 seconds. SG:MSG-07
+  void onComposerActivity(SgActivityKind kind) {
+    if (!_signals.typingEnabled || !_signals.activity.enabled(kind)) return;
+    if (!_throttle.tryStart(kind, clockMs())) return;
+    unawaited(_sendActivity(kind, 'start'));
+  }
+
+  /// Sends the matching stop event once the start was sent. SG:MSG-07
+  Future<void> stopComposerActivity(SgActivityKind kind) async {
+    if (!_throttle.needStop(kind)) return;
+    await _sendActivity(kind, 'stop');
+  }
+
+  Future<void> _sendActivity(SgActivityKind kind, String action) async {
+    final now = clockMs();
+    final control = SgStoredMessage(
+      id: _nextId(now),
+      chatId: chatId,
+      direction: SgMessageDirection.outgoing,
+      kind: kind == SgActivityKind.typing
+          ? SgMessageKind.typing
+          : SgMessageKind.activity,
+      body: kind == SgActivityKind.typing
+          ? action
+          : '${kind.wireValue}:$action',
+      state: SgMessageState.pending,
+      createdAtMs: now,
+      actor: 'self',
+    );
+    await backend.sendEphemeralControl(control);
+  }
+
+  /// Cached, loading or fetched link preview for one message. SG:MSG-08
+  SgLinkPreview? previewFor(String entryId) => _previews[entryId];
+
+  bool isPreviewLoading(String entryId) => _previewLoading.contains(entryId);
+
+  Future<void> _loadPreviews() async {
+    if (!_signals.linkPreviewsEnabled) return;
+    for (final entry in timeline) {
+      if (entry.isTombstone || entry.kind != SgMessageKind.text) continue;
+      final url = sgFirstLinkUrl(entry.text);
+      if (url == null) continue;
+      unawaited(_loadPreviewFor(entry.id, url));
+    }
+  }
+
+  Future<void> _loadPreviewFor(String entryId, String url) async {
+    if (_previews.containsKey(entryId) || _previewLoading.contains(entryId)) {
+      return;
+    }
+    _previewLoading.add(entryId);
+    _notify();
+    try {
+      if (sgIsUnsafeLink(url)) {
+        final unsafe = sgUnsafeLinkPreview(url, nowMs: clockMs());
+        await backend.cacheLinkPreview(unsafe);
+        _previews[entryId] = unsafe;
+        return;
+      }
+      final cleanUrl = sgStripTrackingParams(url);
+      final cached = await backend.cachedLinkPreview(cleanUrl);
+      if (cached != null) {
+        _previews[entryId] = cached;
+        return;
+      }
+      final fetcher = previewFetcher;
+      if (fetcher == null) {
+        _previews[entryId] = SgLinkPreview(
+          url: cleanUrl,
+          title: '',
+          description: '',
+          site: Uri.tryParse(cleanUrl)?.host ?? '',
+          unsafe: false,
+          fetchedAtMs: clockMs(),
+        );
+        return;
+      }
+      final fetched = await fetcher.fetch(cleanUrl);
+      if (fetched != null) {
+        await backend.cacheLinkPreview(fetched);
+        _previews[entryId] = fetched;
+      }
+    } on Object {
+      // A failed preview keeps the plain text message.
+    } finally {
+      _previewLoading.remove(entryId);
+      _notify();
+    }
+  }
+
+  /// Loads older pages until [messageId] is on screen. SG:MSG-10
+  Future<bool> jumpToMessage(String messageId) async {
+    _highlightedId = messageId;
+    _notify();
+    for (var page = 0; page < 20; page++) {
+      if (_rows.any((row) => row.id == messageId)) return true;
+      if (!_hasOlder) break;
+      await loadOlder();
+    }
+    return _rows.any((row) => row.id == messageId);
+  }
+
+  /// Forwards one message to each target chat with its quote context. SG:MSG-04 SG:MSG-14
+  Future<int> forwardEntry(
+    SgTimelineEntry entry,
+    List<String> targetChatIds,
+  ) async {
+    if (entry.isTombstone || targetChatIds.isEmpty) return 0;
+    final targets = targetChatIds.toSet().where((t) => t != chatId).toList();
+    if (targets.isEmpty) return 0;
+    final blocked = await blockedForwardTargets(targets);
+    final decision = sgCheckForwardRules(
+      targetChatIds: targets,
+      blockedChatIds: blocked.toSet(),
+      maxRecipients: await sgReadForwardMaxRecipients(bridge),
+    );
+    if (!decision.allowed) return 0;
+    final body = entry.text;
+    var sent = 0;
+    for (final target in targets) {
+      final now = clockMs();
+      final forwarded = SgStoredMessage(
+        id: _nextId(now),
+        chatId: target,
+        direction: SgMessageDirection.outgoing,
+        kind: entry.kind,
+        body: body,
+        state: SgMessageState.pending,
+        createdAtMs: now,
+        actor: 'self',
+        quoteText: entry.quoteText,
+        quoteId: entry.quoteId,
+        quoteChatId: entry.quoteChatId,
+      );
+      try {
+        await backend.forwardMessage(forwarded, nowMs: now);
+        sent++;
+      } on Object catch (error) {
+        _applyError(error);
+      }
+    }
+    _notify();
+    return sent;
+  }
+
+  /// Sends a contact card as a sealed contact message. SG:MSG-19
+  Future<void> sendContactCard(SgContactCard card) async {
+    if (!card.isValid) return;
+    await _sendControl(
+      kind: SgMessageKind.contact,
+      targetId: '',
+      body: card.encode(),
+      silent: _silentNext || _signals.silentSend,
+    );
+    _silentNext = false;
+    _notify();
+  }
+
+  /// Number of blocked targets for a forward. SG:MSG-04
+  Future<List<String>> blockedForwardTargets(List<String> targets) async {
+    if (targets.isEmpty) return const <String>[];
+    final blocked = <String>[];
+    for (final target in targets.toSet()) {
+      try {
+        final settings = await backend.loadSignalSettings(target);
+        if (settings.forwardBlocked) blocked.add(target);
+      } on Object {
+        // Unknown targets are checked by the normal rule check only.
+      }
+    }
+    return blocked;
   }
 }
 

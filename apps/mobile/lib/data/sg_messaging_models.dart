@@ -9,6 +9,10 @@
 // SG:SCR-027 — reaction picker emoji data and search.
 // SG:SCR-034 — waiting-to-send queue item model.
 // SG:PRF-04 — message page model for cursor-paged, virtualised message lists.
+// SG:MSG-06 — receipt timestamps and switches feed the compact glyph timeline.
+// SG:MSG-07 SG:MSG-33 — typing, activity and presence control rows share the sealed message envelope.
+// SG:MSG-14 SG:MSG-21 — quote context and the silent flag travel in the sealed message JSON.
+// SG:MSG-19 — contact cards travel as sealed contact messages.
 import 'dart:convert';
 import 'dart:typed_data';
 
@@ -16,7 +20,17 @@ import '../platform/sg_platform_bridge.dart';
 
 enum SgMessageDirection { outgoing, incoming }
 
-enum SgMessageKind { text, edit, delete, reaction }
+enum SgMessageKind {
+  text,
+  edit,
+  delete,
+  reaction,
+  contact,
+  typing,
+  activity,
+  presence,
+  receipt,
+}
 
 enum SgMessageState { undo, pending, sent, delivered, read, failed, cancelled }
 
@@ -75,6 +89,12 @@ class SgStoredMessage {
     this.actor = 'self',
     this.hidden = false,
     this.payload = const <int>[],
+    this.deliveredAtMs,
+    this.readAtMs,
+    this.quoteText,
+    this.quoteId,
+    this.quoteChatId,
+    this.silent = false,
   });
 
   final String id;
@@ -90,6 +110,12 @@ class SgStoredMessage {
   final String actor;
   final bool hidden;
   final List<int> payload;
+  final int? deliveredAtMs;
+  final int? readAtMs;
+  final String? quoteText;
+  final String? quoteId;
+  final String? quoteChatId;
+  final bool silent;
 
   SgStoredMessage copyWith({
     SgMessageState? state,
@@ -97,6 +123,8 @@ class SgStoredMessage {
     bool? hidden,
     String? actor,
     List<int>? payload,
+    int? deliveredAtMs,
+    int? readAtMs,
   }) => SgStoredMessage(
     id: id,
     chatId: chatId,
@@ -111,6 +139,12 @@ class SgStoredMessage {
     actor: actor ?? this.actor,
     hidden: hidden ?? this.hidden,
     payload: payload ?? this.payload,
+    deliveredAtMs: deliveredAtMs ?? this.deliveredAtMs,
+    readAtMs: readAtMs ?? this.readAtMs,
+    quoteText: quoteText,
+    quoteId: quoteId,
+    quoteChatId: quoteChatId,
+    silent: silent,
   );
 
   /// Plain message JSON sealed by the Rust ratchet before upload. SG:MSG-18
@@ -123,6 +157,13 @@ class SgStoredMessage {
     if (editedAtMs != null) 'edited_at': editedAtMs,
     if (replyToId != null) 'reply_to': replyToId,
     if (targetId != null) 'target': targetId,
+    if (quoteText != null && quoteId != null)
+      'quote': <String, Object?>{
+        'chat_id': quoteChatId ?? chatId,
+        'message_id': quoteId,
+        'text': quoteText,
+      },
+    if (silent) 'silent': true,
     'actor': actor,
   };
 
@@ -148,12 +189,24 @@ class SgStoredMessage {
     final edited = json['edited_at'];
     final reply = json['reply_to'];
     final target = json['target'];
+    final quote = json['quote'];
+    String? quoteText;
+    String? quoteId;
+    String? quoteChatId;
+    if (quote is Map) {
+      final qText = quote['text'];
+      final qId = quote['message_id'];
+      final qChat = quote['chat_id'];
+      if (qText is String && qId is String && qText.trim().isNotEmpty) {
+        quoteText = qText.trim();
+        quoteId = qId;
+        quoteChatId = qChat is String ? qChat : chatId;
+      }
+    }
     return SgStoredMessage(
       id: id,
       chatId: chatId,
-      direction: kind == SgMessageKind.text
-          ? SgMessageDirection.incoming
-          : SgMessageDirection.incoming,
+      direction: SgMessageDirection.incoming,
       kind: kind,
       body: body,
       state: SgMessageState.delivered,
@@ -161,6 +214,10 @@ class SgStoredMessage {
       editedAtMs: edited is int ? edited : null,
       replyToId: reply is String ? reply : null,
       targetId: target is String ? target : null,
+      quoteText: quoteText,
+      quoteId: quoteId,
+      quoteChatId: quoteChatId,
+      silent: json['silent'] == true,
       actor: actor is String && actor.isNotEmpty && actor != 'self'
           ? actor
           : senderUsername,
@@ -183,6 +240,13 @@ class SgTimelineEntry {
     this.replyPreview,
     this.reactions = const <String, int>{},
     this.myReactions = const <String>{},
+    this.kind = SgMessageKind.text,
+    this.quoteText,
+    this.quoteId,
+    this.quoteChatId,
+    this.silent = false,
+    this.deliveredAtMs,
+    this.readAtMs,
   });
 
   final String id;
@@ -196,6 +260,16 @@ class SgTimelineEntry {
   final String? replyPreview;
   final Map<String, int> reactions;
   final Set<String> myReactions;
+  final SgMessageKind kind;
+  final String? quoteText;
+  final String? quoteId;
+  final String? quoteChatId;
+  final bool silent;
+  final int? deliveredAtMs;
+  final int? readAtMs;
+
+  /// True for contact card messages. SG:MSG-19
+  bool get isContactCard => kind == SgMessageKind.contact;
 }
 
 /// Builds the visible timeline from stored rows sorted by time then id.
@@ -211,7 +285,7 @@ List<SgTimelineEntry> sgBuildTimeline(List<SgStoredMessage> rows) {
   final deleted = <String>{};
   final reactions = <String, Map<String, Set<String>>>{};
   for (final row in ordered) {
-    if (row.kind == SgMessageKind.text) {
+    if (row.kind == SgMessageKind.text || row.kind == SgMessageKind.contact) {
       bases[row.id] = row;
     }
   }
@@ -233,7 +307,9 @@ List<SgTimelineEntry> sgBuildTimeline(List<SgStoredMessage> rows) {
   }
   final result = <SgTimelineEntry>[];
   for (final row in ordered) {
-    if (row.kind != SgMessageKind.text) continue;
+    if (row.kind != SgMessageKind.text && row.kind != SgMessageKind.contact) {
+      continue;
+    }
     if (row.hidden) continue;
     final isDeleted = deleted.contains(row.id);
     final reactionMap = <String, int>{};
@@ -242,7 +318,7 @@ List<SgTimelineEntry> sgBuildTimeline(List<SgStoredMessage> rows) {
     if (perEmoji != null) {
       for (final entry in perEmoji.entries) {
         if (entry.value.isEmpty) continue;
-        reactionMap[entry.value.isEmpty ? '' : entry.key] = entry.value.length;
+        reactionMap[entry.key] = entry.value.length;
         if (entry.value.contains('self')) mine.add(entry.key);
       }
     }
@@ -260,6 +336,13 @@ List<SgTimelineEntry> sgBuildTimeline(List<SgStoredMessage> rows) {
         replyPreview: isDeleted ? null : replyRow?.body,
         reactions: Map<String, int>.unmodifiable(reactionMap),
         myReactions: Set<String>.unmodifiable(mine),
+        kind: row.kind,
+        quoteText: isDeleted ? null : row.quoteText,
+        quoteId: isDeleted ? null : row.quoteId,
+        quoteChatId: isDeleted ? null : row.quoteChatId,
+        silent: row.silent,
+        deliveredAtMs: isDeleted ? null : row.deliveredAtMs,
+        readAtMs: isDeleted ? null : row.readAtMs,
       ),
     );
   }
@@ -300,6 +383,9 @@ const int sgLargeItemBytes = 8192;
 
 /// Number of messages read per cursor page. SG:PRF-04
 const int sgMessagePageSize = 50;
+
+/// Chat list preview marker for a contact card message. SG:MSG-19
+const String sgContactPreviewMarker = '\u0001contact';
 
 /// One cursor page of messages in time order with a has-more flag. SG:PRF-04
 class SgMessagePage {

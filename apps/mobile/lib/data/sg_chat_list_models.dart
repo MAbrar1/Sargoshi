@@ -319,6 +319,8 @@ class SgChatSummary {
     this.labelColor,
     this.folderId,
     this.spaceId = sgDefaultSpaceId,
+    this.hasDraft = false,
+    this.forwardBlocked = false,
   });
 
   final String chatId;
@@ -336,6 +338,12 @@ class SgChatSummary {
   final String? labelColor;
   final String? folderId;
   final String spaceId;
+
+  /// True when the composer has an unsent draft for this chat. SG:MSG-05
+  final bool hasDraft;
+
+  /// True when this chat blocks forwarding. SG:MSG-04
+  final bool forwardBlocked;
 
   bool get isPinned => pinnedAtMs != null;
   bool get isUnread => unreadCount > 0 || markedUnread;
@@ -358,6 +366,8 @@ class SgChatSummary {
     String? labelColor,
     String? folderId,
     bool clearFolder = false,
+    bool? hasDraft,
+    bool? forwardBlocked,
   }) => SgChatSummary(
     chatId: chatId,
     title: title,
@@ -374,6 +384,8 @@ class SgChatSummary {
     labelColor: labelColor ?? this.labelColor,
     folderId: clearFolder ? null : (folderId ?? this.folderId),
     spaceId: spaceId,
+    hasDraft: hasDraft ?? this.hasDraft,
+    forwardBlocked: forwardBlocked ?? this.forwardBlocked,
   );
 }
 

@@ -1078,7 +1078,11 @@
   "inactiveOff": "Off",
   "inactiveMonths": "{months} months",
   "@inactiveMonths": {
-    "placeholders": {"months": {"type": "int"}}
+    "placeholders": {
+      "months": {
+        "type": "int"
+      }
+    }
   },
   "inactiveSave": "Save timer",
   "inactiveSaved": "Inactive account timer saved.",
@@ -1086,7 +1090,11 @@
   "inactiveCheckedIn": "Timer reset. We know you are still here.",
   "inactiveDaysLeft": "{days} days left before deletion",
   "@inactiveDaysLeft": {
-    "placeholders": {"days": {"type": "int"}}
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
   },
   "inactiveReminder30": "Reminder: 30 days before deletion",
   "inactiveReminder7": "Reminder: 7 days before deletion",
@@ -1106,15 +1114,27 @@
   "dataRequestDoneTitle": "Your copy is ready",
   "dataRequestSummaryDevices": "Devices: {count}",
   "@dataRequestSummaryDevices": {
-    "placeholders": {"count": {"type": "int"}}
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   },
   "dataRequestSummaryBackups": "Backup files: {count}",
   "@dataRequestSummaryBackups": {
-    "placeholders": {"count": {"type": "int"}}
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   },
   "dataRequestSummaryReports": "Reports you sent: {count}",
   "@dataRequestSummaryReports": {
-    "placeholders": {"count": {"type": "int"}}
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   },
   "dataRequestFileNotice": "Saved as an encrypted file in this app. Only your recovery key opens it.",
   "dataRequestError": "Could not build your copy. Try again.",
@@ -1163,11 +1183,19 @@
   "queueEmptyBody": "Messages you send offline appear here until they are delivered.",
   "queueWaitingCount": "{count, plural, =1{1 message waiting} other{{count} messages waiting}}",
   "@queueWaitingCount": {
-    "placeholders": {"count": {"type": "int"}}
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   },
   "queueStatusRetrying": "Retrying in {seconds}s",
   "@queueStatusRetrying": {
-    "placeholders": {"seconds": {"type": "int"}}
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
   },
   "queueStatusWaiting": "Waiting to send",
   "queueStatusNotSent": "Not sent",
@@ -1279,7 +1307,13 @@
   "foldersEmptyBody": "Create a folder to group chats by topic or rule.",
   "foldersError": "Could not load folders. Try again.",
   "foldersUnreadCount": "{count, plural, =1{1 unread} other{{count} unread}}",
-  "@foldersUnreadCount": {"placeholders": {"count": {"type": "int"}}},
+  "@foldersUnreadCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "folderMoveUp": "Move up",
   "folderMoveDown": "Move down",
   "swipeSettingsTitle": "Swipe actions",
@@ -1292,7 +1326,16 @@
   "swipeNone": "None",
   "swipePreviewTitle": "Swipe actions",
   "swipePreviewBody": "Swipe right to {right}. Swipe left to {left}. You can change this later.",
-  "@swipePreviewBody": {"placeholders": {"right": {"type": "String"}, "left": {"type": "String"}}},
+  "@swipePreviewBody": {
+    "placeholders": {
+      "right": {
+        "type": "String"
+      },
+      "left": {
+        "type": "String"
+      }
+    }
+  },
   "swipePreviewOk": "Got it",
   "labelColorNone": "No colour",
   "labelColorAccent": "Accent",
@@ -1300,5 +1343,232 @@
   "labelColorSuccess": "Green",
   "labelColorWarning": "Amber",
   "labelColorDanger": "Red",
-  "labelColorVault": "Vault"
+  "labelColorVault": "Vault",
+  "stb06Label": "Read receipts",
+  "stb07Label": "Typing indicator",
+  "stb08Label": "Link previews",
+  "stb25Label": "Activity indicators",
+  "stb25Typing": "Typing",
+  "stb25Recording": "Recording a voice note",
+  "stb25Media": "Choosing media",
+  "ste42Label": "Show their local time",
+  "ste06Label": "Rich text",
+  "chatContactCard": "Contact card",
+  "chatDraftBadge": "Draft",
+  "chatDraftPreview": "Draft: {text}",
+  "@chatDraftPreview": {
+    "placeholders": {
+      "text": {
+        "type": "String"
+      }
+    }
+  },
+  "chatDraftDiscard": "Discard draft",
+  "chatDeliveryTimelineTitle": "Delivery details",
+  "chatReceiptSent": "Sent",
+  "chatReceiptDelivered": "Delivered",
+  "chatReceiptRead": "Read",
+  "chatReceiptNotShown": "Hidden by your receipt settings",
+  "chatSendDeliveredLabel": "Delivered receipts",
+  "chatSendReadLabel": "Read receipts",
+  "chatReceiptsResetDefault": "Use contact default",
+  "chatReceiptsSaveContact": "Save as contact default",
+  "chatTheirTimeLabel": "Their local time",
+  "chatTheirTimeQuiet": "Quiet hours now",
+  "chatShareLocalTime": "Share my local time",
+  "chatForwardBlockLabel": "Block forwarding",
+  "chatTypingOne": "{name} is typing",
+  "@chatTypingOne": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "chatTypingTwo": "{first} and {second} are typing",
+  "@chatTypingTwo": {
+    "placeholders": {
+      "first": {
+        "type": "String"
+      },
+      "second": {
+        "type": "String"
+      }
+    }
+  },
+  "chatTypingMany": "{first}, {second} and {count} more are typing",
+  "@chatTypingMany": {
+    "placeholders": {
+      "first": {
+        "type": "String"
+      },
+      "second": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "chatRecordingOne": "{name} is recording a voice note",
+  "@chatRecordingOne": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "chatRecordingTwo": "{first} and {second} are recording a voice note",
+  "@chatRecordingTwo": {
+    "placeholders": {
+      "first": {
+        "type": "String"
+      },
+      "second": {
+        "type": "String"
+      }
+    }
+  },
+  "chatRecordingMany": "{first}, {second} and {count} more are recording a voice note",
+  "@chatRecordingMany": {
+    "placeholders": {
+      "first": {
+        "type": "String"
+      },
+      "second": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "chatChoosingOne": "{name} is choosing a photo or video",
+  "@chatChoosingOne": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "chatChoosingTwo": "{first} and {second} are choosing a photo or video",
+  "@chatChoosingTwo": {
+    "placeholders": {
+      "first": {
+        "type": "String"
+      },
+      "second": {
+        "type": "String"
+      }
+    }
+  },
+  "chatChoosingMany": "{first}, {second} and {count} more are choosing a photo or video",
+  "@chatChoosingMany": {
+    "placeholders": {
+      "first": {
+        "type": "String"
+      },
+      "second": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "chatLinkPreviewUnsafe": "This link looks unsafe. Tap to show the address.",
+  "chatLinkPreviewLoading": "Loading link preview",
+  "chatLinkPreviewShow": "Show link",
+  "chatMenuForward": "Forward",
+  "chatMenuQuote": "Quote part",
+  "chatMenuCopy": "Copy text",
+  "chatMenuShareContact": "Share a contact",
+  "chatMenuSilent": "Send silently",
+  "chatCopied": "Copied",
+  "chatSearchAction": "Search in chat",
+  "chatSearchTitle": "Search in chat",
+  "chatForwardedLabel": "Forwarded",
+  "chatQuoteLabel": "Quoted",
+  "chatQuoteSelectionTitle": "Select text to quote",
+  "chatQuoteSelectionHint": "Long-press and drag the handles to choose the part.",
+  "chatQuoteAction": "Quote",
+  "chatQuoteCancel": "Cancel",
+  "chatQuoteLinkLabel": "Original message",
+  "richTextLabel": "Rich text",
+  "richBold": "Bold",
+  "richItalic": "Italic",
+  "richMonospace": "Monospace",
+  "richStrikethrough": "Strikethrough",
+  "richQuote": "Quote block",
+  "richSpoiler": "Spoiler",
+  "richSpoilerReveal": "Tap to show spoiler",
+  "richSpoilerHide": "Tap to hide spoiler",
+  "silentSendTitle": "Silent send",
+  "silentSendLabel": "Send without a notification",
+  "silentSendRemember": "Remember for this chat",
+  "silentSendBadge": "Silent",
+  "forwardPickerTitle": "Forward to",
+  "forwardPickerSearch": "Search chats",
+  "forwardPreviewTitle": "What they will see",
+  "forwardNoTargets": "Choose at least one chat.",
+  "forwardBlockedTarget": "Some chats block forwarding: {names}",
+  "@forwardBlockedTarget": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "forwardTooMany": "You can forward to up to {count} chats.",
+  "@forwardTooMany": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "forwardSend": "Forward",
+  "forwardEmptyTitle": "No chats yet",
+  "forwardEmptyBody": "Start a chat to forward messages.",
+  "forwardError": "Could not load chats.",
+  "forwardBlockedChat": "Forwarding blocked",
+  "forwardRecipientCount": "{count} selected",
+  "@forwardRecipientCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "forwardPreviewLabel": "Forwarded message",
+  "contactShareTitle": "Share a contact",
+  "contactShareEmpty": "No saved contacts yet.",
+  "contactShareFields": "Fields to show",
+  "contactShareName": "Display name",
+  "contactShareUsername": "Username",
+  "contactShareBio": "Bio",
+  "contactShareSend": "Send card",
+  "contactCardScan": "Scan to open profile",
+  "searchGlobalTitle": "Search messages",
+  "searchHint": "Search messages",
+  "searchRecentTitle": "Recent searches",
+  "searchRecentClear": "Clear",
+  "searchEmptyTitle": "No messages found",
+  "searchEmptyBody": "Try a shorter word or another spelling.",
+  "searchStartTitle": "Type to search",
+  "searchStartBody": "Results show from the first letter.",
+  "searchError": "Search failed. Try again.",
+  "searchOffline": "You are offline. Local search needs the database.",
+  "searchPermissionDenied": "Search is locked. Unlock the app to search.",
+  "searchRetry": "Try again",
+  "searchResultCount": "{count, plural, =1{1 result} other{{count} results}}",
+  "@searchResultCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "searchLoading": "Searching",
+  "searchOpenChat": "Open chat"
 }

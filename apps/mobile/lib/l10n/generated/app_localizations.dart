@@ -5494,6 +5494,618 @@ abstract class SgLocalizations {
   /// In en, this message translates to:
   /// **'Vault'**
   String get labelColorVault;
+
+  /// No description provided for @stb06Label.
+  ///
+  /// In en, this message translates to:
+  /// **'Read receipts'**
+  String get stb06Label;
+
+  /// No description provided for @stb07Label.
+  ///
+  /// In en, this message translates to:
+  /// **'Typing indicator'**
+  String get stb07Label;
+
+  /// No description provided for @stb08Label.
+  ///
+  /// In en, this message translates to:
+  /// **'Link previews'**
+  String get stb08Label;
+
+  /// No description provided for @stb25Label.
+  ///
+  /// In en, this message translates to:
+  /// **'Activity indicators'**
+  String get stb25Label;
+
+  /// No description provided for @stb25Typing.
+  ///
+  /// In en, this message translates to:
+  /// **'Typing'**
+  String get stb25Typing;
+
+  /// No description provided for @stb25Recording.
+  ///
+  /// In en, this message translates to:
+  /// **'Recording a voice note'**
+  String get stb25Recording;
+
+  /// No description provided for @stb25Media.
+  ///
+  /// In en, this message translates to:
+  /// **'Choosing media'**
+  String get stb25Media;
+
+  /// No description provided for @ste42Label.
+  ///
+  /// In en, this message translates to:
+  /// **'Show their local time'**
+  String get ste42Label;
+
+  /// No description provided for @ste06Label.
+  ///
+  /// In en, this message translates to:
+  /// **'Rich text'**
+  String get ste06Label;
+
+  /// No description provided for @chatContactCard.
+  ///
+  /// In en, this message translates to:
+  /// **'Contact card'**
+  String get chatContactCard;
+
+  /// No description provided for @chatDraftBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Draft'**
+  String get chatDraftBadge;
+
+  /// No description provided for @chatDraftPreview.
+  ///
+  /// In en, this message translates to:
+  /// **'Draft: {text}'**
+  String chatDraftPreview(String text);
+
+  /// No description provided for @chatDraftDiscard.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard draft'**
+  String get chatDraftDiscard;
+
+  /// No description provided for @chatDeliveryTimelineTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delivery details'**
+  String get chatDeliveryTimelineTitle;
+
+  /// No description provided for @chatReceiptSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent'**
+  String get chatReceiptSent;
+
+  /// No description provided for @chatReceiptDelivered.
+  ///
+  /// In en, this message translates to:
+  /// **'Delivered'**
+  String get chatReceiptDelivered;
+
+  /// No description provided for @chatReceiptRead.
+  ///
+  /// In en, this message translates to:
+  /// **'Read'**
+  String get chatReceiptRead;
+
+  /// No description provided for @chatReceiptNotShown.
+  ///
+  /// In en, this message translates to:
+  /// **'Hidden by your receipt settings'**
+  String get chatReceiptNotShown;
+
+  /// No description provided for @chatSendDeliveredLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Delivered receipts'**
+  String get chatSendDeliveredLabel;
+
+  /// No description provided for @chatSendReadLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Read receipts'**
+  String get chatSendReadLabel;
+
+  /// No description provided for @chatReceiptsResetDefault.
+  ///
+  /// In en, this message translates to:
+  /// **'Use contact default'**
+  String get chatReceiptsResetDefault;
+
+  /// No description provided for @chatReceiptsSaveContact.
+  ///
+  /// In en, this message translates to:
+  /// **'Save as contact default'**
+  String get chatReceiptsSaveContact;
+
+  /// No description provided for @chatTheirTimeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Their local time'**
+  String get chatTheirTimeLabel;
+
+  /// No description provided for @chatTheirTimeQuiet.
+  ///
+  /// In en, this message translates to:
+  /// **'Quiet hours now'**
+  String get chatTheirTimeQuiet;
+
+  /// No description provided for @chatShareLocalTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Share my local time'**
+  String get chatShareLocalTime;
+
+  /// No description provided for @chatForwardBlockLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Block forwarding'**
+  String get chatForwardBlockLabel;
+
+  /// No description provided for @chatTypingOne.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} is typing'**
+  String chatTypingOne(String name);
+
+  /// No description provided for @chatTypingTwo.
+  ///
+  /// In en, this message translates to:
+  /// **'{first} and {second} are typing'**
+  String chatTypingTwo(String first, String second);
+
+  /// No description provided for @chatTypingMany.
+  ///
+  /// In en, this message translates to:
+  /// **'{first}, {second} and {count} more are typing'**
+  String chatTypingMany(String first, String second, int count);
+
+  /// No description provided for @chatRecordingOne.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} is recording a voice note'**
+  String chatRecordingOne(String name);
+
+  /// No description provided for @chatRecordingTwo.
+  ///
+  /// In en, this message translates to:
+  /// **'{first} and {second} are recording a voice note'**
+  String chatRecordingTwo(String first, String second);
+
+  /// No description provided for @chatRecordingMany.
+  ///
+  /// In en, this message translates to:
+  /// **'{first}, {second} and {count} more are recording a voice note'**
+  String chatRecordingMany(String first, String second, int count);
+
+  /// No description provided for @chatChoosingOne.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} is choosing a photo or video'**
+  String chatChoosingOne(String name);
+
+  /// No description provided for @chatChoosingTwo.
+  ///
+  /// In en, this message translates to:
+  /// **'{first} and {second} are choosing a photo or video'**
+  String chatChoosingTwo(String first, String second);
+
+  /// No description provided for @chatChoosingMany.
+  ///
+  /// In en, this message translates to:
+  /// **'{first}, {second} and {count} more are choosing a photo or video'**
+  String chatChoosingMany(String first, String second, int count);
+
+  /// No description provided for @chatLinkPreviewUnsafe.
+  ///
+  /// In en, this message translates to:
+  /// **'This link looks unsafe. Tap to show the address.'**
+  String get chatLinkPreviewUnsafe;
+
+  /// No description provided for @chatLinkPreviewLoading.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading link preview'**
+  String get chatLinkPreviewLoading;
+
+  /// No description provided for @chatLinkPreviewShow.
+  ///
+  /// In en, this message translates to:
+  /// **'Show link'**
+  String get chatLinkPreviewShow;
+
+  /// No description provided for @chatMenuForward.
+  ///
+  /// In en, this message translates to:
+  /// **'Forward'**
+  String get chatMenuForward;
+
+  /// No description provided for @chatMenuQuote.
+  ///
+  /// In en, this message translates to:
+  /// **'Quote part'**
+  String get chatMenuQuote;
+
+  /// No description provided for @chatMenuCopy.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy text'**
+  String get chatMenuCopy;
+
+  /// No description provided for @chatMenuShareContact.
+  ///
+  /// In en, this message translates to:
+  /// **'Share a contact'**
+  String get chatMenuShareContact;
+
+  /// No description provided for @chatMenuSilent.
+  ///
+  /// In en, this message translates to:
+  /// **'Send silently'**
+  String get chatMenuSilent;
+
+  /// No description provided for @chatCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Copied'**
+  String get chatCopied;
+
+  /// No description provided for @chatSearchAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Search in chat'**
+  String get chatSearchAction;
+
+  /// No description provided for @chatSearchTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Search in chat'**
+  String get chatSearchTitle;
+
+  /// No description provided for @chatForwardedLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Forwarded'**
+  String get chatForwardedLabel;
+
+  /// No description provided for @chatQuoteLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Quoted'**
+  String get chatQuoteLabel;
+
+  /// No description provided for @chatQuoteSelectionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Select text to quote'**
+  String get chatQuoteSelectionTitle;
+
+  /// No description provided for @chatQuoteSelectionHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Long-press and drag the handles to choose the part.'**
+  String get chatQuoteSelectionHint;
+
+  /// No description provided for @chatQuoteAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Quote'**
+  String get chatQuoteAction;
+
+  /// No description provided for @chatQuoteCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get chatQuoteCancel;
+
+  /// No description provided for @chatQuoteLinkLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Original message'**
+  String get chatQuoteLinkLabel;
+
+  /// No description provided for @richTextLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Rich text'**
+  String get richTextLabel;
+
+  /// No description provided for @richBold.
+  ///
+  /// In en, this message translates to:
+  /// **'Bold'**
+  String get richBold;
+
+  /// No description provided for @richItalic.
+  ///
+  /// In en, this message translates to:
+  /// **'Italic'**
+  String get richItalic;
+
+  /// No description provided for @richMonospace.
+  ///
+  /// In en, this message translates to:
+  /// **'Monospace'**
+  String get richMonospace;
+
+  /// No description provided for @richStrikethrough.
+  ///
+  /// In en, this message translates to:
+  /// **'Strikethrough'**
+  String get richStrikethrough;
+
+  /// No description provided for @richQuote.
+  ///
+  /// In en, this message translates to:
+  /// **'Quote block'**
+  String get richQuote;
+
+  /// No description provided for @richSpoiler.
+  ///
+  /// In en, this message translates to:
+  /// **'Spoiler'**
+  String get richSpoiler;
+
+  /// No description provided for @richSpoilerReveal.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap to show spoiler'**
+  String get richSpoilerReveal;
+
+  /// No description provided for @richSpoilerHide.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap to hide spoiler'**
+  String get richSpoilerHide;
+
+  /// No description provided for @silentSendTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Silent send'**
+  String get silentSendTitle;
+
+  /// No description provided for @silentSendLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Send without a notification'**
+  String get silentSendLabel;
+
+  /// No description provided for @silentSendRemember.
+  ///
+  /// In en, this message translates to:
+  /// **'Remember for this chat'**
+  String get silentSendRemember;
+
+  /// No description provided for @silentSendBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Silent'**
+  String get silentSendBadge;
+
+  /// No description provided for @forwardPickerTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Forward to'**
+  String get forwardPickerTitle;
+
+  /// No description provided for @forwardPickerSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Search chats'**
+  String get forwardPickerSearch;
+
+  /// No description provided for @forwardPreviewTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'What they will see'**
+  String get forwardPreviewTitle;
+
+  /// No description provided for @forwardNoTargets.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose at least one chat.'**
+  String get forwardNoTargets;
+
+  /// No description provided for @forwardBlockedTarget.
+  ///
+  /// In en, this message translates to:
+  /// **'Some chats block forwarding: {names}'**
+  String forwardBlockedTarget(String names);
+
+  /// No description provided for @forwardTooMany.
+  ///
+  /// In en, this message translates to:
+  /// **'You can forward to up to {count} chats.'**
+  String forwardTooMany(int count);
+
+  /// No description provided for @forwardSend.
+  ///
+  /// In en, this message translates to:
+  /// **'Forward'**
+  String get forwardSend;
+
+  /// No description provided for @forwardEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No chats yet'**
+  String get forwardEmptyTitle;
+
+  /// No description provided for @forwardEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Start a chat to forward messages.'**
+  String get forwardEmptyBody;
+
+  /// No description provided for @forwardError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load chats.'**
+  String get forwardError;
+
+  /// No description provided for @forwardBlockedChat.
+  ///
+  /// In en, this message translates to:
+  /// **'Forwarding blocked'**
+  String get forwardBlockedChat;
+
+  /// No description provided for @forwardRecipientCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} selected'**
+  String forwardRecipientCount(int count);
+
+  /// No description provided for @forwardPreviewLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Forwarded message'**
+  String get forwardPreviewLabel;
+
+  /// No description provided for @contactShareTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Share a contact'**
+  String get contactShareTitle;
+
+  /// No description provided for @contactShareEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No saved contacts yet.'**
+  String get contactShareEmpty;
+
+  /// No description provided for @contactShareFields.
+  ///
+  /// In en, this message translates to:
+  /// **'Fields to show'**
+  String get contactShareFields;
+
+  /// No description provided for @contactShareName.
+  ///
+  /// In en, this message translates to:
+  /// **'Display name'**
+  String get contactShareName;
+
+  /// No description provided for @contactShareUsername.
+  ///
+  /// In en, this message translates to:
+  /// **'Username'**
+  String get contactShareUsername;
+
+  /// No description provided for @contactShareBio.
+  ///
+  /// In en, this message translates to:
+  /// **'Bio'**
+  String get contactShareBio;
+
+  /// No description provided for @contactShareSend.
+  ///
+  /// In en, this message translates to:
+  /// **'Send card'**
+  String get contactShareSend;
+
+  /// No description provided for @contactCardScan.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan to open profile'**
+  String get contactCardScan;
+
+  /// No description provided for @searchGlobalTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Search messages'**
+  String get searchGlobalTitle;
+
+  /// No description provided for @searchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search messages'**
+  String get searchHint;
+
+  /// No description provided for @searchRecentTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Recent searches'**
+  String get searchRecentTitle;
+
+  /// No description provided for @searchRecentClear.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear'**
+  String get searchRecentClear;
+
+  /// No description provided for @searchEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No messages found'**
+  String get searchEmptyTitle;
+
+  /// No description provided for @searchEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Try a shorter word or another spelling.'**
+  String get searchEmptyBody;
+
+  /// No description provided for @searchStartTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Type to search'**
+  String get searchStartTitle;
+
+  /// No description provided for @searchStartBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Results show from the first letter.'**
+  String get searchStartBody;
+
+  /// No description provided for @searchError.
+  ///
+  /// In en, this message translates to:
+  /// **'Search failed. Try again.'**
+  String get searchError;
+
+  /// No description provided for @searchOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'You are offline. Local search needs the database.'**
+  String get searchOffline;
+
+  /// No description provided for @searchPermissionDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'Search is locked. Unlock the app to search.'**
+  String get searchPermissionDenied;
+
+  /// No description provided for @searchRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get searchRetry;
+
+  /// No description provided for @searchResultCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 result} other{{count} results}}'**
+  String searchResultCount(int count);
+
+  /// No description provided for @searchLoading.
+  ///
+  /// In en, this message translates to:
+  /// **'Searching'**
+  String get searchLoading;
+
+  /// No description provided for @searchOpenChat.
+  ///
+  /// In en, this message translates to:
+  /// **'Open chat'**
+  String get searchOpenChat;
 }
 
 class _SgLocalizationsDelegate extends LocalizationsDelegate<SgLocalizations> {

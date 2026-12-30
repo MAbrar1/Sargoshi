@@ -320,6 +320,9 @@ SgChatSummary testChat(
   bool muteUntilRead = false,
   String? labelColor,
   String? folderId,
+  String spaceId = sgDefaultSpaceId,
+  bool hasDraft = false,
+  bool forwardBlocked = false,
 }) => SgChatSummary(
   chatId: chatId,
   title: title ?? chatId,
@@ -335,4 +338,7 @@ SgChatSummary testChat(
   archived: archived,
   labelColor: labelColor,
   folderId: folderId,
+  spaceId: spaceId,
+  hasDraft: hasDraft,
+  forwardBlocked: forwardBlocked,
 );

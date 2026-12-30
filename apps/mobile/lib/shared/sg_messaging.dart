@@ -31,8 +31,11 @@ class SgChatBubble extends StatelessWidget {
     this.whisperLabel,
     this.badgeIcon = 'eye-slash',
     this.semanticLabel,
+    this.body,
   });
 
+  /// Rich body that replaces the plain [text] when provided. SG:MSG-20
+  final Widget? body;
   final String text;
   final String time;
   final SgChatBubbleKind kind;
@@ -115,12 +118,13 @@ class SgChatBubble extends StatelessWidget {
                     child: badge,
                   ),
                 ),
-              SgBidiText(
-                text,
-                style: bodyStyle,
-                textAlign: isSystem ? TextAlign.center : TextAlign.start,
-                direction: Directionality.of(context),
-              ),
+              body ??
+                  SgBidiText(
+                    text,
+                    style: bodyStyle,
+                    textAlign: isSystem ? TextAlign.center : TextAlign.start,
+                    direction: Directionality.of(context),
+                  ),
               SizedBox(height: SgTokens.space[0] / 2),
               Align(
                 alignment: isSystem
@@ -383,6 +387,7 @@ class SgComposer extends StatefulWidget {
     this.undoProgress,
     this.onUndo,
     this.undoLabel,
+    this.onSendLongPress,
   }) : assert(
          (undoProgress == null) == (onUndo == null),
          'Undo countdown needs a callback and progress',
@@ -423,6 +428,9 @@ class SgComposer extends StatefulWidget {
   final double? undoProgress;
   final VoidCallback? onUndo;
   final String? undoLabel;
+
+  /// Long-press on the send button opens the silent-send quick toggle. SG:MSG-21
+  final VoidCallback? onSendLongPress;
 
   @override
   State<SgComposer> createState() => _SgComposerState();
@@ -744,6 +752,14 @@ class _SgComposerState extends State<SgComposer> {
         );
       },
     );
+    final sendTarget = widget.onSendLongPress == null
+        ? sendButton
+        : GestureDetector(
+            key: const ValueKey('sg-composer-send-long-press'),
+            // Long-press opens the silent send sheet even before typing starts.
+            onLongPress: undoing ? null : widget.onSendLongPress,
+            child: sendButton,
+          );
     final attach = widget.attachLabel != null && widget.onAttach != null
         ? SgIconButton(
             icon: widget.attachIcon,
@@ -757,7 +773,7 @@ class _SgComposerState extends State<SgComposer> {
         Expanded(child: field),
         SizedBox(width: SgTokens.space[0]),
         if (attach != null) ...[attach, SizedBox(width: SgTokens.space[0])],
-        sendButton,
+        sendTarget,
       ],
     );
   }

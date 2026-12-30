@@ -1,7 +1,9 @@
 // @summary Test doubles for messaging widget tests: in-memory chat backend, mention recency store and helpers.
-// SG:MSG-02 SG:MSG-03 SG:MSG-09 SG:MSG-18 SG:NET-06 SG:SCR-027 SG:SCR-034 SG:PRF-04
+// SG:MSG-02 SG:MSG-03 SG:MSG-09 SG:MSG-18 SG:NET-06 SG:SCR-027 SG:SCR-034 SG:PRF-04 SG:MSG-04 SG:MSG-05 SG:MSG-06 SG:MSG-07 SG:MSG-08 SG:MSG-14 SG:MSG-19 SG:MSG-20 SG:MSG-21 SG:MSG-33 SG:MSG-37
 import 'dart:typed_data';
 
+import 'package:sargoshi/data/sg_composer_journal.dart';
+import 'package:sargoshi/data/sg_conversation_signals.dart';
 import 'package:sargoshi/data/sg_messaging_models.dart';
 import 'package:sargoshi/data/sg_messaging_repository.dart';
 import 'package:sargoshi/data/sg_outbox_delivery.dart';
@@ -331,5 +333,140 @@ class FakeChatBackend implements SgChatBackend {
 
   @override
   Future<void> close() async {}
+
+  // P07A-S03 signal doubles.
+  final Map<String, SgComposerDraft> drafts = <String, SgComposerDraft>{};
+  final Map<String, SgSignalSettings> signalSettings =
+      <String, SgSignalSettings>{};
+  final Map<String, SgLinkPreview> previews = <String, SgLinkPreview>{};
+  final List<SgStoredMessage> ephemeralControls = <SgStoredMessage>[];
+  final List<SgStoredMessage> receiptControls = <SgStoredMessage>[];
+  final List<String> markedReadChats = <String>[];
+  final List<SgStoredMessage> forwarded = <SgStoredMessage>[];
+  final Map<String, List<SgStoredMessage>> controlRows =
+      <String, List<SgStoredMessage>>{};
+
+  @override
+  Future<SgComposerDraft?> loadDraft(String chatId) async => drafts[chatId];
+
+  @override
+  Future<void> saveDraft(SgComposerDraft draft) async {
+    drafts[draft.chatId] = draft;
+  }
+
+  @override
+  Future<void> clearDraft(String chatId) async {
+    drafts.remove(chatId);
+  }
+
+  @override
+  Future<SgSignalSettings> loadSignalSettings(String chatId) async =>
+      signalSettings[chatId] ?? const SgSignalSettings();
+
+  @override
+  Future<void> saveChatSignalSettings(
+    String chatId, {
+    bool? showDelivered,
+    bool? showRead,
+    bool clearDelivered = false,
+    bool clearRead = false,
+    bool? silentSend,
+    bool? forwardBlocked,
+    bool? shareLocalTime,
+    int? theirUtcOffsetMin,
+    int? theirQuietStartMin,
+    int? theirQuietEndMin,
+    bool? contactShowDelivered,
+    bool? contactShowRead,
+  }) async {
+    var next = signalSettings[chatId] ?? const SgSignalSettings();
+    next = next.copyWith(
+      chatShowDelivered: showDelivered,
+      chatShowRead: showRead,
+      silentSend: silentSend,
+      forwardBlocked: forwardBlocked,
+      shareLocalTime: shareLocalTime,
+      theirUtcOffsetMin: theirUtcOffsetMin,
+      contactShowDelivered: contactShowDelivered,
+      contactShowRead: contactShowRead,
+    );
+    if (clearDelivered) next = next.copyWith(clearChatShowDelivered: true);
+    if (clearRead) next = next.copyWith(clearChatShowRead: true);
+    signalSettings[chatId] = next;
+  }
+
+  @override
+  Future<void> setReceiptState(
+    String messageId, {
+    required String state,
+    int? stampMs,
+  }) async {
+    final row = _find(messageId);
+    if (row == null) return;
+    _replaceRow(
+      row.copyWith(
+        state: SgMessageStateWire.fromWire(state),
+        deliveredAtMs: state == 'delivered' ? stampMs : null,
+        readAtMs: state == 'read' ? stampMs : null,
+      ),
+    );
+  }
+
+  @override
+  Future<void> markChatRead(String chatId) async {
+    markedReadChats.add(chatId);
+  }
+
+  @override
+  Future<void> sendReceiptControl(
+    String chatId,
+    String messageId, {
+    required int nowMs,
+  }) async {
+    receiptControls.add(
+      SgStoredMessage(
+        id: 'rcpt-$messageId',
+        chatId: chatId,
+        direction: SgMessageDirection.outgoing,
+        kind: SgMessageKind.receipt,
+        body: 'read',
+        state: SgMessageState.pending,
+        createdAtMs: nowMs,
+        targetId: messageId,
+      ),
+    );
+  }
+
+  @override
+  Future<bool> sendEphemeralControl(SgStoredMessage control) async {
+    ephemeralControls.add(control);
+    return true;
+  }
+
+  @override
+  Future<List<SgStoredMessage>> recentControls(
+    String chatId, {
+    required int sinceMs,
+  }) async => (controlRows[chatId] ?? const <SgStoredMessage>[])
+      .where((row) => row.createdAtMs >= sinceMs)
+      .toList(growable: false);
+
+  @override
+  Future<SgLinkPreview?> cachedLinkPreview(String url) async => previews[url];
+
+  @override
+  Future<void> cacheLinkPreview(SgLinkPreview preview) async {
+    previews[preview.url] = preview;
+  }
+
+  @override
+  Future<void> forwardMessage(
+    SgStoredMessage message, {
+    required int nowMs,
+  }) async {
+    forwarded.add(message);
+    rows.add(message);
+    queue.add(_queueFor(message));
+  }
 }
 

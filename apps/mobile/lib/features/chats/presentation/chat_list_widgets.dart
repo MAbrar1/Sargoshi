@@ -6,6 +6,8 @@
 // SG:ORG-05 — swipe action row with first-use preview and the accessible actions menu.
 // SG:ORG-07 — unread dot colour follows the chat label colour.
 // SG:STF-03 — mute presets from settings.csv.
+// SG:MSG-05 — draft badge and draft preview in the chat list.
+// SG:MSG-19 — contact card preview marker.
 import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
@@ -13,6 +15,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/theme/generated/sargoshi_tokens.g.dart';
 import '../../../core/theme/sg_theme.dart';
 import '../../../data/sg_chat_list_models.dart';
+import '../../../data/sg_messaging_models.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../../shared/sg_bidi_text.dart';
 import '../../../shared/sg_buttons.dart';
@@ -268,6 +271,18 @@ class SgChatRow extends StatelessWidget {
   final Key? actionKey;
   final VoidCallback? onAction;
 
+  String _previewText(SgLocalizations l10n, SgChatSummary chat) {
+    final preview = chat.lastPreview == sgContactPreviewMarker
+        ? l10n.chatContactCard
+        : chat.lastPreview;
+    if (chat.hasDraft) {
+      return preview.isEmpty
+          ? l10n.chatDraftBadge
+          : l10n.chatDraftPreview(preview);
+    }
+    return preview;
+  }
+
   String _timeLabel(BuildContext context) {
     if (chat.lastMessageAtMs <= 0) return '';
     final localizations = MaterialLocalizations.of(context);
@@ -388,6 +403,19 @@ class SgChatRow extends StatelessWidget {
                           color: theme.text2,
                         ),
                       ),
+                    if (chat.hasDraft)
+                      Padding(
+                        padding: EdgeInsets.only(left: SgTokens.space[1]),
+                        child: SgBidiText(
+                          l10n.chatDraftBadge,
+                          key: ValueKey('sg-chat-draft-${chat.chatId}'),
+                          style: Theme.of(context).textTheme.labelSmall
+                              ?.copyWith(
+                                color: theme.accentFill,
+                                fontWeight: FontWeight.w700,
+                              ),
+                        ),
+                      ),
                     if (chat.isUnread)
                       Padding(
                         padding: EdgeInsets.only(left: SgTokens.space[1]),
@@ -403,9 +431,11 @@ class SgChatRow extends StatelessWidget {
                       ),
                   ],
                 ),
-                if (!compact && chat.lastPreview.isNotEmpty)
+                if (!compact &&
+                    (chat.hasDraft || chat.lastPreview.isNotEmpty))
                   SgBidiText(
-                    chat.lastPreview,
+                    _previewText(l10n, chat),
+                    key: ValueKey('sg-chat-preview-${chat.chatId}'),
                     style: previewStyle,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,

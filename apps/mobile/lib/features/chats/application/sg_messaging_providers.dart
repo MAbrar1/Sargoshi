@@ -4,22 +4,27 @@
 // SG:NET-06 — queue controller provider for /chats/queue.
 // SG:SCR-027 SG:SCR-034 — controllers for the reaction picker and queue screens.
 // SG:PRF-04 SG:ORG-01 SG:ORG-02 SG:ORG-05 SG:ORG-07 SG:ORG-13 — chat list, folders and archived controllers.
+// SG:MSG-08 — chat controllers use the real HTTP link preview fetcher on the sender phone.
+// SG:MSG-10 — search backend and controllers for the in-chat sheet and the global search overlay.
 import 'dart:async';
 import 'dart:typed_data';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../data/sg_chat_list_repository.dart';
+import '../../../data/sg_conversation_signals.dart';
 import '../../../data/sg_database_providers.dart';
 import '../../../data/sg_messaging_models.dart';
 import '../../../data/sg_messaging_repository.dart';
 import '../../../data/sg_outbox_delivery.dart';
 import '../../../data/sg_ratchet_sealer.dart';
+import '../../../data/sg_search_repository.dart';
 import '../../../data/sg_transport.dart';
 import '../../../platform/sg_platform_bridge.dart';
 import '../../profile/application/sg_profile_providers.dart';
 import 'sg_chat_controller.dart';
 import 'sg_chat_list_controller.dart';
+import 'sg_search_controller.dart';
 
 /// Real messaging backend, or null before sign-in or database start.
 final sgChatBackendProvider = FutureProvider<SgChatBackend?>((ref) async {
@@ -90,6 +95,7 @@ final sgChatControllerProvider = FutureProvider.autoDispose
         bridge: bridge,
         mentionStore: BridgeMentionRecencyStore(bridge),
         mentionCandidates: candidates,
+        previewFetcher: HttpLinkPreviewFetcher(),
       );
       await controller.load();
       ref.onDispose(controller.dispose);
@@ -134,6 +140,39 @@ final sgArchivedChatsControllerProvider = FutureProvider.autoDispose<SgChatListC
   ref.onDispose(controller.dispose);
   return controller;
 });
+
+/// Real local FTS5 search backend over the encrypted database. SG:MSG-10
+final sgSearchBackendProvider = FutureProvider<SgSearchBackend?>((ref) async {
+  final runtime = ref.watch(sgDatabaseRuntimeProvider);
+  final account = await ref.watch(sgLocalAccountProvider.future);
+  if (runtime == null || !runtime.isStarted || account == null) return null;
+  final repository = SgSearchRepository(openDatabase: runtime.database);
+  ref.onDispose(() {
+    unawaited(repository.close());
+  });
+  return repository;
+});
+
+/// Global search controller for /search. SG:MSG-10 SG:SCR-030
+final sgGlobalSearchControllerProvider = FutureProvider.autoDispose<SgSearchController?>((ref) async {
+  final backend = await ref.watch(sgSearchBackendProvider.future);
+  if (backend == null) return null;
+  final controller = SgSearchController(backend: backend);
+  await controller.load();
+  ref.onDispose(controller.dispose);
+  return controller;
+});
+
+/// In-chat search controller for SCR-029. SG:MSG-10 SG:SCR-029
+final sgChatSearchControllerProvider = FutureProvider.autoDispose
+    .family<SgSearchController?, String>((ref, chatId) async {
+      final backend = await ref.watch(sgSearchBackendProvider.future);
+      if (backend == null) return null;
+      final controller = SgSearchController(backend: backend, chatId: chatId);
+      await controller.load();
+      ref.onDispose(controller.dispose);
+      return controller;
+    });
 
 /// Controller for the waiting-to-send queue /chats/queue. SG:NET-06
 final sgWaitingQueueProvider = FutureProvider.autoDispose<SgWaitingQueueController?>((ref) async {

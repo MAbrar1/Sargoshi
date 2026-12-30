@@ -756,13 +756,25 @@
   "inactiveBody": "۶، ۱۲ یا ۲۴ ماہ بغیر استعمال کے بعد اکاؤنٹ حذف کریں۔ یاد دہانی ۳۰، ۷ اور ۱ دن پہلے ملتی ہے۔",
   "inactiveOff": "بند",
   "inactiveMonths": "{months} ماہ",
-  "@inactiveMonths": {"placeholders": {"months": {"type": "int"}}},
+  "@inactiveMonths": {
+    "placeholders": {
+      "months": {
+        "type": "int"
+      }
+    }
+  },
   "inactiveSave": "ٹائمر محفوظ کریں",
   "inactiveSaved": "غیر فعال اکاؤنٹ ٹائمر محفوظ ہو گیا۔",
   "inactiveStillHere": "میں ابھی یہیں ہوں",
   "inactiveCheckedIn": "ٹائمر دوبارہ شروع۔ ہمیں معلوم ہے آپ یہیں ہیں۔",
   "inactiveDaysLeft": "حذف ہونے میں {days} دن باقی",
-  "@inactiveDaysLeft": {"placeholders": {"days": {"type": "int"}}},
+  "@inactiveDaysLeft": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
   "inactiveReminder30": "یاد دہانی: حذف ہونے سے ۳۰ دن پہلے",
   "inactiveReminder7": "یاد دہانی: حذف ہونے سے ۷ دن پہلے",
   "inactiveReminder1": "یاد دہانی: حذف ہونے سے ۱ دن پہلے",
@@ -780,11 +792,29 @@
   "dataRequestAction": "میرا ڈیٹا طلب کریں",
   "dataRequestDoneTitle": "آپ کی کاپی تیار ہے",
   "dataRequestSummaryDevices": "ڈیوائسز: {count}",
-  "@dataRequestSummaryDevices": {"placeholders": {"count": {"type": "int"}}},
+  "@dataRequestSummaryDevices": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "dataRequestSummaryBackups": "بیک اپ فائلیں: {count}",
-  "@dataRequestSummaryBackups": {"placeholders": {"count": {"type": "int"}}},
+  "@dataRequestSummaryBackups": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "dataRequestSummaryReports": "آپ کی بھیجی رپورٹیں: {count}",
-  "@dataRequestSummaryReports": {"placeholders": {"count": {"type": "int"}}},
+  "@dataRequestSummaryReports": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "dataRequestFileNotice": "اس ایپ میں مرموز فائل کے طور پر محفوظ۔ صرف آپ کی ریکوری چابی کھولتی ہے۔",
   "dataRequestError": "آپ کی کاپی نہیں بن سکی۔ دوبارہ کوشش کریں۔",
   "dataRequestOffline": "آپ آف لائن ہیں۔ کنیکٹ کر کے دوبارہ کوشش کریں۔",
@@ -961,5 +991,107 @@
   "labelColorSuccess": "سبز",
   "labelColorWarning": "عنبری",
   "labelColorDanger": "سرخ",
-  "labelColorVault": "والٹ"
+  "labelColorVault": "والٹ",
+  "stb06Label": "پڑھنے کی اطلاع",
+  "stb07Label": "ٹائپنگ کا اشارہ",
+  "stb08Label": "لنک کا پیش منظر",
+  "stb25Label": "سرگرمی کے اشارے",
+  "stb25Typing": "ٹائپنگ",
+  "stb25Recording": "وائس نوٹ ریکارڈ کرنا",
+  "stb25Media": "میڈیا چننا",
+  "ste42Label": "ان کا مقامی وقت دکھائیں",
+  "ste06Label": "رچ ٹیکسٹ",
+  "chatContactCard": "رابطہ کارڈ",
+  "chatDraftBadge": "مسودہ",
+  "chatDraftPreview": "مسودہ: {text}",
+  "chatDraftDiscard": "مسودہ حذف کریں",
+  "chatDeliveryTimelineTitle": "ترسیل کی تفصیل",
+  "chatReceiptSent": "بھیجا گیا",
+  "chatReceiptDelivered": "پہنچ گیا",
+  "chatReceiptRead": "پڑھا گیا",
+  "chatReceiptNotShown": "آپ کی ترتیب سے چھپا ہے",
+  "chatSendDeliveredLabel": "ترسیل کی اطلاع",
+  "chatSendReadLabel": "پڑھنے کی اطلاع",
+  "chatReceiptsResetDefault": "رابطے کی طے شدہ ترتیب استعمال کریں",
+  "chatReceiptsSaveContact": "رابطے کی طے شدہ ترتیب بنائیں",
+  "chatTheirTimeLabel": "ان کا مقامی وقت",
+  "chatTheirTimeQuiet": "ابھی پرسکون اوقات ہیں",
+  "chatShareLocalTime": "میرا مقامی وقت شیئر کریں",
+  "chatForwardBlockLabel": "آگے بھیجنا بند کریں",
+  "chatTypingOne": "{name} ٹائپ کر رہے ہیں",
+  "chatTypingTwo": "{first} اور {second} ٹائپ کر رہے ہیں",
+  "chatTypingMany": "{first}، {second} اور {count} دیگر ٹائپ کر رہے ہیں",
+  "chatRecordingOne": "{name} وائس نوٹ ریکارڈ کر رہے ہیں",
+  "chatRecordingTwo": "{first} اور {second} وائس نوٹ ریکارڈ کر رہے ہیں",
+  "chatRecordingMany": "{first}، {second} اور {count} دیگر وائس نوٹ ریکارڈ کر رہے ہیں",
+  "chatChoosingOne": "{name} تصویر یا ویڈیو چن رہے ہیں",
+  "chatChoosingTwo": "{first} اور {second} تصویر یا ویڈیو چن رہے ہیں",
+  "chatChoosingMany": "{first}، {second} اور {count} دیگر تصویر یا ویڈیو چن رہے ہیں",
+  "chatLinkPreviewUnsafe": "یہ لنک غیر محفوظ لگتا ہے۔ پتہ دیکھنے کے لیے ٹیپ کریں۔",
+  "chatLinkPreviewLoading": "لنک کا پیش منظر لوڈ ہو رہا ہے",
+  "chatLinkPreviewShow": "لنک دکھائیں",
+  "chatMenuForward": "آگے بھیجیں",
+  "chatMenuQuote": "حصہ نقل کریں",
+  "chatMenuCopy": "متن کاپی کریں",
+  "chatMenuShareContact": "رابطہ شیئر کریں",
+  "chatMenuSilent": "خاموشی سے بھیجیں",
+  "chatCopied": "کاپی ہو گیا",
+  "chatSearchAction": "چیٹ میں تلاش کریں",
+  "chatSearchTitle": "چیٹ میں تلاش",
+  "chatForwardedLabel": "آگے بھیجا گیا",
+  "chatQuoteLabel": "نقل شدہ",
+  "chatQuoteSelectionTitle": "نقل کرنے کے لیے متن چنیں",
+  "chatQuoteSelectionHint": "حصہ چننے کے لیے دبا کر رکھیں اور ہینڈل کھینچیں۔",
+  "chatQuoteAction": "نقل کریں",
+  "chatQuoteCancel": "منسوخ",
+  "chatQuoteLinkLabel": "اصل پیغام",
+  "richTextLabel": "رچ ٹیکسٹ",
+  "richBold": "موٹا",
+  "richItalic": "ترچھا",
+  "richMonospace": "یکساں چوڑائی",
+  "richStrikethrough": "قلم زد",
+  "richQuote": "اقتباس",
+  "richSpoiler": "چھپا متن",
+  "richSpoilerReveal": "چھپا متن دیکھنے کے لیے ٹیپ کریں",
+  "richSpoilerHide": "چھپا متن چھپانے کے لیے ٹیپ کریں",
+  "silentSendTitle": "خاموش ترسیل",
+  "silentSendLabel": "اطلاع کے بغیر بھیجیں",
+  "silentSendRemember": "اس چیٹ کے لیے یاد رکھیں",
+  "silentSendBadge": "خاموش",
+  "forwardPickerTitle": "یہاں بھیجیں",
+  "forwardPickerSearch": "چیٹس تلاش کریں",
+  "forwardPreviewTitle": "انہیں کیا نظر آئے گا",
+  "forwardNoTargets": "کم از کم ایک چیٹ چنیں۔",
+  "forwardBlockedTarget": "کچھ چیٹس آگے بھیجنا روکتی ہیں: {names}",
+  "forwardTooMany": "آپ زیادہ سے زیادہ {count} چیٹس میں آگے بھیج سکتے ہیں۔",
+  "forwardSend": "آگے بھیجیں",
+  "forwardEmptyTitle": "ابھی کوئی چیٹ نہیں",
+  "forwardEmptyBody": "پیغام آگے بھیجنے کے لیے چیٹ شروع کریں۔",
+  "forwardError": "چیٹس لوڈ نہیں ہوئیں۔",
+  "forwardBlockedChat": "آگے بھیجنا بند ہے",
+  "forwardRecipientCount": "{count} منتخب",
+  "forwardPreviewLabel": "آگے بھیجا پیغام",
+  "contactShareTitle": "رابطہ شیئر کریں",
+  "contactShareEmpty": "ابھی کوئی محفوظ رابطہ نہیں۔",
+  "contactShareFields": "دکھانے کے خانے",
+  "contactShareName": "ظاہری نام",
+  "contactShareUsername": "صارف نام",
+  "contactShareBio": "تعارف",
+  "contactShareSend": "کارڈ بھیجیں",
+  "contactCardScan": "پروفائل کھولنے کے لیے اسکین کریں",
+  "searchGlobalTitle": "پیغامات تلاش کریں",
+  "searchHint": "پیغامات تلاش کریں",
+  "searchRecentTitle": "حالیہ تلاش",
+  "searchRecentClear": "صاف کریں",
+  "searchEmptyTitle": "کوئی پیغام نہیں ملا",
+  "searchEmptyBody": "چھوٹا لفظ یا دوسری ہجے آزمائیں۔",
+  "searchStartTitle": "تلاش کے لیے لکھیں",
+  "searchStartBody": "پہلے حرف سے نتائج دکھتے ہیں۔",
+  "searchError": "تلاش ناکام ہوئی۔ دوبارہ کوشش کریں۔",
+  "searchOffline": "آپ آف لائن ہیں۔ مقامی تلاش کے لیے ڈیٹا بیس درکار ہے۔",
+  "searchPermissionDenied": "تلاش مقفل ہے۔ تلاش کے لیے ایپ کھولیں۔",
+  "searchRetry": "دوبارہ کوشش کریں",
+  "searchResultCount": "{count} نتائج",
+  "searchLoading": "تلاش جاری ہے",
+  "searchOpenChat": "چیٹ کھولیں"
 }

@@ -1,4 +1,4 @@
-// @summary Encrypted Drift database for local chats, messages, atomic outbox entries, security alerts, check state, composer journal, local account, age profile, profile, status, recovery phrase and message sessions (schema v10).
+// @summary Encrypted Drift database for local chats, messages, atomic outbox entries, security alerts, check state, composer journal, local account, age profile, profile, status, recovery phrase, message sessions, link preview cache, recent searches and the search index (schema v12).
 // SG:ENG-27 — SQLCipher key setup, WAL, forward-only migrations and integrity queries live in this database layer.
 // SG:PRF-05 — outgoing messages and outbox rows are written in one transaction; acknowledgements remove both atomically.
 // SG:PRF-06 — composer draft rows persist unsent text, reply target and attachment ids in the encrypted store.
@@ -11,6 +11,9 @@
 // SG:MSG-02 SG:MSG-03 — messages keep body text, direction, kind, replies, targets and reaction actors inside SQLCipher.
 // SG:MSG-09 SG:NET-06 — outbox rows keep sort order, Wi-Fi-only and large-item flags; pendingOutbox orders by sort order.
 // SG:ORG-01 SG:ORG-02 SG:ORG-05 SG:ORG-07 SG:ORG-13 — schema v11 keeps chat list state, folders and Space density in SQLCipher.
+// SG:MSG-05 — composer drafts keep cursor and selection. SG:MSG-06 — receipt switches and timestamps stay per chat and per contact.
+// SG:MSG-08 — link previews cache inside SQLCipher. SG:MSG-10 — FTS5 search index stays in sync with message rows.
+// SG:MSG-14 SG:MSG-21 SG:MSG-37 — quote context, silent send and shared local time live on the chat and message rows.
 import 'dart:io';
 
 import 'package:drift/drift.dart';
@@ -73,6 +76,8 @@ QueryExecutor sgOpenEncryptedExecutor(File file, SgDatabaseKey key) {
     MessageSessions,
     ChatFolders,
     SpacePrefs,
+    LinkPreviews,
+    RecentSearches,
   ],
 )
 class SgDatabase extends _$SgDatabase {
@@ -85,6 +90,9 @@ class SgDatabase extends _$SgDatabase {
   MigrationStrategy get migration => MigrationStrategy(
     onCreate: (migrator) async {
       await migrator.createAll();
+      for (final statement in sgMessageSearchStatements) {
+        await customStatement(statement);
+      }
     },
     onUpgrade: (migrator, from, to) async {
       checkSupportedMigration(from, to);
@@ -135,6 +143,14 @@ class SgDatabase extends _$SgDatabase {
       }
       if (from < 11) {
         for (final statement in sgMigrationV10ToV11Statements) {
+          await customStatement(statement);
+        }
+      }
+      if (from < 12) {
+        for (final statement in sgMigrationV11ToV12Statements) {
+          await customStatement(statement);
+        }
+        for (final statement in sgMessageSearchStatements) {
           await customStatement(statement);
         }
       }
@@ -330,6 +346,8 @@ class SgDatabase extends _$SgDatabase {
     required String? replyToId,
     required String attachmentsJson,
     required int nowMs,
+    int selectionStart = 0,
+    int selectionEnd = 0,
   }) async {
     await into(composerJournals).insertOnConflictUpdate(
       ComposerJournalsCompanion.insert(
@@ -338,6 +356,8 @@ class SgDatabase extends _$SgDatabase {
         replyToId: Value(replyToId),
         attachmentsJson: attachmentsJson,
         updatedAt: nowMs,
+        selectionStart: Value(selectionStart),
+        selectionEnd: Value(selectionEnd),
       ),
     );
   }
@@ -686,7 +706,7 @@ class SgDatabase extends _$SgDatabase {
   /// Table and column names currently present in the SQLite schema.
   Future<Map<String, Set<String>>> schemaColumns() async {
     final tables = await customSelect(
-      "SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%'",
+      "SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%' AND name NOT LIKE 'message_search%'",
     ).get();
     final result = <String, Set<String>>{};
     for (final table in tables) {
@@ -772,6 +792,8 @@ class SgDatabase extends _$SgDatabase {
       await delete(outboxEntries).go();
       await delete(messages).go();
       await delete(composerJournals).go();
+      await delete(linkPreviews).go();
+      await delete(recentSearches).go();
       await delete(chats).go();
       await delete(securityAlerts).go();
       await delete(databaseCheckStates).go();

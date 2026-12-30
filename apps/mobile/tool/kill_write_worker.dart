@@ -30,9 +30,16 @@ Future<void> main(List<String> args) async {
   final key = SgDatabaseKey(keyBytes);
   final db = SgDatabase(sgOpenEncryptedExecutor(File(path), key));
   await db.cipherVersion();
+  final payload = Uint8List.fromList(<int>[1, 2, 3, 4, 5, 6, 7, 8]);
+  // One committed baseline row so kills always land during later writes.
+  await db.writeOutgoingMessage(
+    id: '$worker-base',
+    chatId: 'chat-$worker',
+    payload: payload,
+    nowMs: DateTime.now().millisecondsSinceEpoch,
+  );
   stdout.writeln('ready');
   await stdout.flush();
-  final payload = Uint8List.fromList(<int>[1, 2, 3, 4, 5, 6, 7, 8]);
   var index = 0;
   while (true) {
     final id = '$worker-$index';

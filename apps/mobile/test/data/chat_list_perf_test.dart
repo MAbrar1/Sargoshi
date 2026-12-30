@@ -5,6 +5,8 @@ import 'dart:io';
 import 'package:drift/drift.dart' hide isNotNull, isNull;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:sargoshi/data/sg_composer_journal.dart';
+import 'package:sargoshi/data/sg_conversation_signals.dart';
 import 'package:sargoshi/data/sg_database.dart';
 import 'package:sargoshi/data/sg_database_key_file.dart';
 import 'package:sargoshi/data/sg_database_runtime.dart';
@@ -155,6 +157,74 @@ class _HundredKBackend implements SgChatBackend {
 
   @override
   Future<void> close() async {}
+
+  @override
+  Future<SgComposerDraft?> loadDraft(String chatId) async => null;
+
+  @override
+  Future<void> saveDraft(SgComposerDraft draft) async {}
+
+  @override
+  Future<void> clearDraft(String chatId) async {}
+
+  @override
+  Future<SgSignalSettings> loadSignalSettings(String chatId) async =>
+      const SgSignalSettings();
+
+  @override
+  Future<void> saveChatSignalSettings(
+    String chatId, {
+    bool? showDelivered,
+    bool? showRead,
+    bool clearDelivered = false,
+    bool clearRead = false,
+    bool? silentSend,
+    bool? forwardBlocked,
+    bool? shareLocalTime,
+    int? theirUtcOffsetMin,
+    int? theirQuietStartMin,
+    int? theirQuietEndMin,
+    bool? contactShowDelivered,
+    bool? contactShowRead,
+  }) async {}
+
+  @override
+  Future<void> setReceiptState(
+    String messageId, {
+    required String state,
+    int? stampMs,
+  }) async {}
+
+  @override
+  Future<void> markChatRead(String chatId) async {}
+
+  @override
+  Future<void> sendReceiptControl(
+    String chatId,
+    String messageId, {
+    required int nowMs,
+  }) async {}
+
+  @override
+  Future<bool> sendEphemeralControl(SgStoredMessage control) async => false;
+
+  @override
+  Future<List<SgStoredMessage>> recentControls(
+    String chatId, {
+    required int sinceMs,
+  }) async => const <SgStoredMessage>[];
+
+  @override
+  Future<SgLinkPreview?> cachedLinkPreview(String url) async => null;
+
+  @override
+  Future<void> cacheLinkPreview(SgLinkPreview preview) async {}
+
+  @override
+  Future<void> forwardMessage(
+    SgStoredMessage message, {
+    required int nowMs,
+  }) async {}
 }
 
 double _median(List<int> values) {

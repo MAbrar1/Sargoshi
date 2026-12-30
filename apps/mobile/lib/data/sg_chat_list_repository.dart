@@ -67,7 +67,25 @@ class SgChatListRepository implements SgChatListBackend {
     labelColor: row.labelColor,
     folderId: row.folderId,
     spaceId: row.spaceId,
+    forwardBlocked: row.forwardBlocked,
   );
+
+  /// Marks chats that have a saved encrypted draft. SG:MSG-05
+  Future<List<SgChatSummary>> _withDrafts(List<SgChatSummary> chats) async {
+    if (chats.isEmpty) return chats;
+    final db = await _db();
+    final journals = await db.select(db.composerJournals).get();
+    final drafts = <String>{
+      for (final journal in journals)
+        if (journal.body.trim().isNotEmpty) journal.chatId,
+    };
+    if (drafts.isEmpty) return chats;
+    return chats
+        .map((chat) => drafts.contains(chat.chatId)
+            ? chat.copyWith(hasDraft: true)
+            : chat)
+        .toList(growable: false);
+  }
 
   SgChatFolder _folderFromRow(ChatFolder row) => SgChatFolder(
     id: row.id,
@@ -131,8 +149,8 @@ class SgChatListRepository implements SgChatListBackend {
         (t) => OrderingTerm.asc(t.id),
       ])
       ..limit(sgPinLimit);
-    final pinned = (await pinnedQuery.get()).map(_fromRow).toList(
-      growable: false,
+    final pinned = await _withDrafts(
+      (await pinnedQuery.get()).map(_fromRow).toList(growable: false),
     );
     if (filter.folderId != null &&
         filter.folderRule == SgFolderRule.pinned) {
@@ -159,7 +177,9 @@ class SgChatListRepository implements SgChatListBackend {
     final rows = await unpinnedQuery.get();
     final hasMore = rows.length > limit;
     final pageRows = hasMore ? rows.sublist(0, limit) : rows;
-    final items = pageRows.map(_fromRow).toList(growable: false);
+    final items = await _withDrafts(
+      pageRows.map(_fromRow).toList(growable: false),
+    );
     final last = items.isEmpty ? null : items.last;
     return SgChatPage(
       pinned: pinned,

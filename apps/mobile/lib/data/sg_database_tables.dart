@@ -41,6 +41,20 @@ class Chats extends Table {
   TextColumn get lastPreview => text().withDefault(const Constant(''))();
   IntColumn get lastMessageAtMs => integer().withDefault(const Constant(0))();
 
+  // SG:MSG-06 — per-chat receipt switches; null follows the contact or global default.
+  BoolColumn get showDelivered => boolean().nullable()();
+  BoolColumn get showRead => boolean().nullable()();
+
+  // SG:MSG-21 — silent send remembered per chat. SG:MSG-04 — block forwarding.
+  BoolColumn get silentSend => boolean().withDefault(const Constant(false))();
+  BoolColumn get forwardBlocked => boolean().withDefault(const Constant(false))();
+
+  // SG:MSG-37 — contact shared local time and quiet hours in the chat header.
+  BoolColumn get shareLocalTime => boolean().withDefault(const Constant(false))();
+  IntColumn get theirUtcOffsetMin => integer().nullable()();
+  IntColumn get theirQuietStartMin => integer().nullable()();
+  IntColumn get theirQuietEndMin => integer().nullable()();
+
   @override
   Set<Column<Object>> get primaryKey => {id};
 }
@@ -92,6 +106,16 @@ class Messages extends Table {
   TextColumn get targetId => text().nullable()();
   TextColumn get actor => text().withDefault(const Constant('self'))();
   BoolColumn get hidden => boolean().withDefault(const Constant(false))();
+
+  // SG:MSG-06 — receipt timestamps for the compact glyph timeline.
+  IntColumn get deliveredAt => integer().nullable()();
+  IntColumn get readAt => integer().nullable()();
+
+  // SG:MSG-14 — quote context keeps the original message link. SG:MSG-21 — silent send.
+  TextColumn get quoteText => text().nullable()();
+  TextColumn get quoteId => text().nullable()();
+  TextColumn get quoteChatId => text().nullable()();
+  BoolColumn get silent => boolean().withDefault(const Constant(false))();
 
   @override
   Set<Column<Object>> get primaryKey => {id};
@@ -250,8 +274,35 @@ class ComposerJournals extends Table {
   TextColumn get attachmentsJson => text()();
   IntColumn get updatedAt => integer()();
 
+  // SG:MSG-05 — draft cursor and selection restore with the text.
+  IntColumn get selectionStart => integer().withDefault(const Constant(0))();
+  IntColumn get selectionEnd => integer().withDefault(const Constant(0))();
+
   @override
   Set<Column<Object>> get primaryKey => {chatId};
+}
+
+/// Cached link previews fetched on the sender phone. Unsafe links keep a
+/// collapsed card and never hit the network. SG:MSG-08
+class LinkPreviews extends Table {
+  TextColumn get url => text()();
+  TextColumn get title => text()();
+  TextColumn get description => text()();
+  TextColumn get site => text()();
+  BoolColumn get unsafe => boolean().withDefault(const Constant(false))();
+  IntColumn get fetchedAtMs => integer()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {url};
+}
+
+/// Recent searches shown before typing in the search sheets. SG:MSG-10
+class RecentSearches extends Table {
+  TextColumn get query => text()();
+  IntColumn get searchedAtMs => integer()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {query};
 }
 
 /// Stable recovery phrase stored inside the encrypted database so the Recovery
@@ -278,6 +329,10 @@ class Contacts extends Table {
   TextColumn get nickname => text().nullable()();
   TextColumn get privateNote => text().nullable()();
   IntColumn get notesUpdatedAtMs => integer().withDefault(const Constant(0))();
+
+  // SG:MSG-06 — per-contact receipt defaults (PRV-11).
+  BoolColumn get showDelivered => boolean().nullable()();
+  BoolColumn get showRead => boolean().nullable()();
 
   @override
   Set<Column<Object>> get primaryKey => {username};
