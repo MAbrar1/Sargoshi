@@ -15,6 +15,7 @@
 // SG:MSG-08 — link previews cache inside SQLCipher. SG:MSG-10 — FTS5 search index stays in sync with message rows.
 // SG:MSG-14 SG:MSG-21 SG:MSG-37 — quote context, silent send and shared local time live on the chat and message rows.
 // SG:MSG-11 SG:MSG-12 SG:MSG-13 — schema v14 keeps scheduled messages, reminders, message receipts and the time capsule open stamp in SQLCipher.
+// SG:RSL-01 SG:RSL-02 SG:RSL-04 — schema v16 keeps message rules, chat rules and rule templates in SQLCipher.
 import 'dart:io';
 
 import 'package:drift/drift.dart';
@@ -89,6 +90,9 @@ QueryExecutor sgOpenEncryptedExecutor(File file, SgDatabaseKey key) {
     Personas,
     ChatPersonas,
     BurnerNames,
+    MessageRules,
+    ChatRules,
+    RuleTemplates,
   ],
 )
 class SgDatabase extends _$SgDatabase {
@@ -177,6 +181,11 @@ class SgDatabase extends _$SgDatabase {
       }
       if (from < 15) {
         for (final statement in sgMigrationV14ToV15Statements) {
+          await customStatement(statement);
+        }
+      }
+      if (from < 16) {
+        for (final statement in sgMigrationV15ToV16Statements) {
           await customStatement(statement);
         }
       }

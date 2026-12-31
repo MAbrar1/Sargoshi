@@ -7042,6 +7042,594 @@ abstract class SgLocalizations {
   /// In en, this message translates to:
   /// **'Unstar message'**
   String get starredUnstar;
+
+  /// No description provided for @rulesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Message rules'**
+  String get rulesTitle;
+
+  /// No description provided for @rulesChatSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Chat rules'**
+  String get rulesChatSection;
+
+  /// No description provided for @rulesMessageSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Message rules'**
+  String get rulesMessageSection;
+
+  /// No description provided for @rulesTemplatesSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Rule templates'**
+  String get rulesTemplatesSection;
+
+  /// No description provided for @rulesDefaultTemplate.
+  ///
+  /// In en, this message translates to:
+  /// **'Default rule template for new chats'**
+  String get rulesDefaultTemplate;
+
+  /// No description provided for @rulesDefaultTemplateNone.
+  ///
+  /// In en, this message translates to:
+  /// **'None'**
+  String get rulesDefaultTemplateNone;
+
+  /// No description provided for @rulesPinChipCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} rules'**
+  String rulesPinChipCount(int count);
+
+  /// No description provided for @rulesMutualAgreement.
+  ///
+  /// In en, this message translates to:
+  /// **'Require both sides to agree'**
+  String get rulesMutualAgreement;
+
+  /// No description provided for @rulesMutualAgreementHint.
+  ///
+  /// In en, this message translates to:
+  /// **'New restrictions wait for the other side to agree.'**
+  String get rulesMutualAgreementHint;
+
+  /// No description provided for @rulesMutualAgreementNeeded.
+  ///
+  /// In en, this message translates to:
+  /// **'Both sides must agree before tightening this rule.'**
+  String get rulesMutualAgreementNeeded;
+
+  /// No description provided for @rulesAgreedByOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Other side agreed'**
+  String get rulesAgreedByOther;
+
+  /// No description provided for @rulesHonestyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'What this does and does not stop'**
+  String get rulesHonestyTitle;
+
+  /// No description provided for @rulesHonestyButton.
+  ///
+  /// In en, this message translates to:
+  /// **'What this does and does not stop'**
+  String get rulesHonestyButton;
+
+  /// No description provided for @rulesHonestyStops.
+  ///
+  /// In en, this message translates to:
+  /// **'Stops'**
+  String get rulesHonestyStops;
+
+  /// No description provided for @rulesHonestyDoesNotStop.
+  ///
+  /// In en, this message translates to:
+  /// **'Does not stop'**
+  String get rulesHonestyDoesNotStop;
+
+  /// No description provided for @rulesHonestyExample.
+  ///
+  /// In en, this message translates to:
+  /// **'Example'**
+  String get rulesHonestyExample;
+
+  /// No description provided for @rulesPresets.
+  ///
+  /// In en, this message translates to:
+  /// **'Presets'**
+  String get rulesPresets;
+
+  /// No description provided for @rulesAllowForward.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow forwarding'**
+  String get rulesAllowForward;
+
+  /// No description provided for @rulesAllowCopy.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow copying'**
+  String get rulesAllowCopy;
+
+  /// No description provided for @rulesHideFromSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide from search'**
+  String get rulesHideFromSearch;
+
+  /// No description provided for @rulesHideFromAi.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide from AI'**
+  String get rulesHideFromAi;
+
+  /// No description provided for @rulesExpireAfter.
+  ///
+  /// In en, this message translates to:
+  /// **'Expire after'**
+  String get rulesExpireAfter;
+
+  /// No description provided for @rulesExpireOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Off'**
+  String get rulesExpireOff;
+
+  /// No description provided for @ruleExpiry30s.
+  ///
+  /// In en, this message translates to:
+  /// **'30 seconds'**
+  String get ruleExpiry30s;
+
+  /// No description provided for @ruleExpiry5m.
+  ///
+  /// In en, this message translates to:
+  /// **'5 minutes'**
+  String get ruleExpiry5m;
+
+  /// No description provided for @ruleExpiry1h.
+  ///
+  /// In en, this message translates to:
+  /// **'1 hour'**
+  String get ruleExpiry1h;
+
+  /// No description provided for @ruleExpiry1d.
+  ///
+  /// In en, this message translates to:
+  /// **'1 day'**
+  String get ruleExpiry1d;
+
+  /// No description provided for @ruleExpiry1w.
+  ///
+  /// In en, this message translates to:
+  /// **'1 week'**
+  String get ruleExpiry1w;
+
+  /// No description provided for @ruleExpiry4w.
+  ///
+  /// In en, this message translates to:
+  /// **'4 weeks'**
+  String get ruleExpiry4w;
+
+  /// No description provided for @rulesDeleteAfterRead.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete after read'**
+  String get rulesDeleteAfterRead;
+
+  /// No description provided for @rulesRequireUnlock.
+  ///
+  /// In en, this message translates to:
+  /// **'Require unlock to open'**
+  String get rulesRequireUnlock;
+
+  /// No description provided for @rulesBlockExport.
+  ///
+  /// In en, this message translates to:
+  /// **'Block export'**
+  String get rulesBlockExport;
+
+  /// No description provided for @rulesBlockAutoDownload.
+  ///
+  /// In en, this message translates to:
+  /// **'Block auto-download'**
+  String get rulesBlockAutoDownload;
+
+  /// No description provided for @rulesBlockAi.
+  ///
+  /// In en, this message translates to:
+  /// **'Block AI processing'**
+  String get rulesBlockAi;
+
+  /// No description provided for @rulesBlockForwarding.
+  ///
+  /// In en, this message translates to:
+  /// **'Block forwarding'**
+  String get rulesBlockForwarding;
+
+  /// No description provided for @ruleStopForward.
+  ///
+  /// In en, this message translates to:
+  /// **'Stops forwarding in Sargoshi. Does not stop screenshots or a camera.'**
+  String get ruleStopForward;
+
+  /// No description provided for @ruleStopCopy.
+  ///
+  /// In en, this message translates to:
+  /// **'Stops copying text in Sargoshi. Does not stop screenshots or a camera.'**
+  String get ruleStopCopy;
+
+  /// No description provided for @ruleStopSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Hides it from search in Sargoshi. Does not stop a screenshot.'**
+  String get ruleStopSearch;
+
+  /// No description provided for @ruleStopAi.
+  ///
+  /// In en, this message translates to:
+  /// **'Hides it from AI in Sargoshi. Does not stop a screenshot.'**
+  String get ruleStopAi;
+
+  /// No description provided for @ruleStopExpiry.
+  ///
+  /// In en, this message translates to:
+  /// **'Hides it on this device after the time. Does not stop a screenshot before then.'**
+  String get ruleStopExpiry;
+
+  /// No description provided for @ruleStopDeleteAfterRead.
+  ///
+  /// In en, this message translates to:
+  /// **'Hides it after it is read. Does not stop a screenshot before reading.'**
+  String get ruleStopDeleteAfterRead;
+
+  /// No description provided for @ruleStopUnlock.
+  ///
+  /// In en, this message translates to:
+  /// **'Asks for unlock to open. Does not stop a screenshot after unlock.'**
+  String get ruleStopUnlock;
+
+  /// No description provided for @ruleStopExport.
+  ///
+  /// In en, this message translates to:
+  /// **'Stops chat export. Does not stop screenshots or a camera.'**
+  String get ruleStopExport;
+
+  /// No description provided for @ruleStopAutoDownload.
+  ///
+  /// In en, this message translates to:
+  /// **'Stops auto-download. Does not stop a manual save or screenshot.'**
+  String get ruleStopAutoDownload;
+
+  /// No description provided for @ruleStopAiChat.
+  ///
+  /// In en, this message translates to:
+  /// **'Stops AI processing for this chat. Does not stop a screenshot.'**
+  String get ruleStopAiChat;
+
+  /// No description provided for @ruleStopForwardChat.
+  ///
+  /// In en, this message translates to:
+  /// **'Stops forwarding from this chat. Does not stop a screenshot or camera.'**
+  String get ruleStopForwardChat;
+
+  /// No description provided for @rulesTemplatesEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit template'**
+  String get rulesTemplatesEdit;
+
+  /// No description provided for @rulesTemplatesName.
+  ///
+  /// In en, this message translates to:
+  /// **'Template name'**
+  String get rulesTemplatesName;
+
+  /// No description provided for @rulesTemplatesSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save template'**
+  String get rulesTemplatesSave;
+
+  /// No description provided for @rulesTemplatesShare.
+  ///
+  /// In en, this message translates to:
+  /// **'Share template file'**
+  String get rulesTemplatesShare;
+
+  /// No description provided for @rulesTemplatesImport.
+  ///
+  /// In en, this message translates to:
+  /// **'Import template file'**
+  String get rulesTemplatesImport;
+
+  /// No description provided for @rulesTemplatesImportHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Paste a template file'**
+  String get rulesTemplatesImportHint;
+
+  /// No description provided for @rulesTemplatesInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'This is not a valid template file.'**
+  String get rulesTemplatesInvalid;
+
+  /// No description provided for @rulesTemplatesAssignSpace.
+  ///
+  /// In en, this message translates to:
+  /// **'Assign to Space'**
+  String get rulesTemplatesAssignSpace;
+
+  /// No description provided for @rulesTemplatesSpaceNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No Space'**
+  String get rulesTemplatesSpaceNone;
+
+  /// No description provided for @rulesTemplatesApply.
+  ///
+  /// In en, this message translates to:
+  /// **'Apply template'**
+  String get rulesTemplatesApply;
+
+  /// No description provided for @rulesTemplatesApplied.
+  ///
+  /// In en, this message translates to:
+  /// **'Template applied'**
+  String get rulesTemplatesApplied;
+
+  /// No description provided for @rulesTemplatesDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete template'**
+  String get rulesTemplatesDelete;
+
+  /// No description provided for @rulesTemplateSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Template saved'**
+  String get rulesTemplateSaved;
+
+  /// No description provided for @rulesUnlock.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlock'**
+  String get rulesUnlock;
+
+  /// No description provided for @rulesUnlockTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Message locked'**
+  String get rulesUnlockTitle;
+
+  /// No description provided for @rulesUnlockBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap Unlock to open this message.'**
+  String get rulesUnlockBody;
+
+  /// No description provided for @rulesLockedMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Locked message'**
+  String get rulesLockedMessage;
+
+  /// No description provided for @rulesBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Rule'**
+  String get rulesBadge;
+
+  /// No description provided for @rulesBadgeNew.
+  ///
+  /// In en, this message translates to:
+  /// **'New rule'**
+  String get rulesBadgeNew;
+
+  /// No description provided for @rulesBadgeCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} rules'**
+  String rulesBadgeCount(int count);
+
+  /// No description provided for @rulesEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No rules on this chat'**
+  String get rulesEmptyTitle;
+
+  /// No description provided for @rulesEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a template or turn on a rule.'**
+  String get rulesEmptyBody;
+
+  /// No description provided for @rulesError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load rules. Try again.'**
+  String get rulesError;
+
+  /// No description provided for @rulesOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'You are offline. Rules stay on this device.'**
+  String get rulesOffline;
+
+  /// No description provided for @rulesPermissionDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in again to change rules.'**
+  String get rulesPermissionDenied;
+
+  /// No description provided for @chatMenuRules.
+  ///
+  /// In en, this message translates to:
+  /// **'Rules'**
+  String get chatMenuRules;
+
+  /// No description provided for @ruleHonestyForwardStops.
+  ///
+  /// In en, this message translates to:
+  /// **'Stops the Forward action for this message inside Sargoshi.'**
+  String get ruleHonestyForwardStops;
+
+  /// No description provided for @ruleHonestyForwardDoesNotStop.
+  ///
+  /// In en, this message translates to:
+  /// **'Screenshots, screen recording, a camera or a second phone.'**
+  String get ruleHonestyForwardDoesNotStop;
+
+  /// No description provided for @ruleHonestyForwardExample.
+  ///
+  /// In en, this message translates to:
+  /// **'A secret note cannot be forwarded to another chat.'**
+  String get ruleHonestyForwardExample;
+
+  /// No description provided for @ruleHonestyCopyStops.
+  ///
+  /// In en, this message translates to:
+  /// **'Stops copying the message text inside Sargoshi.'**
+  String get ruleHonestyCopyStops;
+
+  /// No description provided for @ruleHonestyCopyDoesNotStop.
+  ///
+  /// In en, this message translates to:
+  /// **'Screenshots, screen recording or typing it by hand.'**
+  String get ruleHonestyCopyDoesNotStop;
+
+  /// No description provided for @ruleHonestyCopyExample.
+  ///
+  /// In en, this message translates to:
+  /// **'The Copy action is hidden for this message.'**
+  String get ruleHonestyCopyExample;
+
+  /// No description provided for @ruleHonestySearchAiStops.
+  ///
+  /// In en, this message translates to:
+  /// **'Stops the message appearing in search and AI tools in Sargoshi.'**
+  String get ruleHonestySearchAiStops;
+
+  /// No description provided for @ruleHonestySearchAiDoesNotStop.
+  ///
+  /// In en, this message translates to:
+  /// **'What the other person already read or saved.'**
+  String get ruleHonestySearchAiDoesNotStop;
+
+  /// No description provided for @ruleHonestySearchAiExample.
+  ///
+  /// In en, this message translates to:
+  /// **'Searching this chat will not find the hidden message.'**
+  String get ruleHonestySearchAiExample;
+
+  /// No description provided for @ruleHonestyExpiryStops.
+  ///
+  /// In en, this message translates to:
+  /// **'Hides the message after the chosen time on this device.'**
+  String get ruleHonestyExpiryStops;
+
+  /// No description provided for @ruleHonestyExpiryDoesNotStop.
+  ///
+  /// In en, this message translates to:
+  /// **'A screenshot taken before the time ends.'**
+  String get ruleHonestyExpiryDoesNotStop;
+
+  /// No description provided for @ruleHonestyExpiryExample.
+  ///
+  /// In en, this message translates to:
+  /// **'A 30-second message disappears after 30 seconds.'**
+  String get ruleHonestyExpiryExample;
+
+  /// No description provided for @ruleHonestyUnlockStops.
+  ///
+  /// In en, this message translates to:
+  /// **'Locks the message until you unlock it in Sargoshi.'**
+  String get ruleHonestyUnlockStops;
+
+  /// No description provided for @ruleHonestyUnlockDoesNotStop.
+  ///
+  /// In en, this message translates to:
+  /// **'Someone who knows your unlock PIN or has your open phone.'**
+  String get ruleHonestyUnlockDoesNotStop;
+
+  /// No description provided for @ruleHonestyUnlockExample.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap the locked message and unlock to read it.'**
+  String get ruleHonestyUnlockExample;
+
+  /// No description provided for @ruleHonestyScreenshotStops.
+  ///
+  /// In en, this message translates to:
+  /// **'Where the phone blocks screenshots, Sargoshi can ask; it cannot promise a block on all devices.'**
+  String get ruleHonestyScreenshotStops;
+
+  /// No description provided for @ruleHonestyScreenshotDoesNotStop.
+  ///
+  /// In en, this message translates to:
+  /// **'Every screenshot or screen recording on every phone.'**
+  String get ruleHonestyScreenshotDoesNotStop;
+
+  /// No description provided for @ruleHonestyScreenshotExample.
+  ///
+  /// In en, this message translates to:
+  /// **'A rule says \"Stops forward\". It never promises to stop screenshots.'**
+  String get ruleHonestyScreenshotExample;
+
+  /// No description provided for @ruleHonestyCameraStops.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing in Sargoshi stops another camera pointed at your screen.'**
+  String get ruleHonestyCameraStops;
+
+  /// No description provided for @ruleHonestyCameraDoesNotStop.
+  ///
+  /// In en, this message translates to:
+  /// **'A second phone, a camera or a screen recorder outside the app.'**
+  String get ruleHonestyCameraDoesNotStop;
+
+  /// No description provided for @ruleHonestyCameraExample.
+  ///
+  /// In en, this message translates to:
+  /// **'The honesty sheet always shows this limit.'**
+  String get ruleHonestyCameraExample;
+
+  /// No description provided for @ruleTemplateWhisper.
+  ///
+  /// In en, this message translates to:
+  /// **'Whisper'**
+  String get ruleTemplateWhisper;
+
+  /// No description provided for @ruleTemplateConfidential.
+  ///
+  /// In en, this message translates to:
+  /// **'Confidential'**
+  String get ruleTemplateConfidential;
+
+  /// No description provided for @ruleTemplateEphemeral.
+  ///
+  /// In en, this message translates to:
+  /// **'Ephemeral'**
+  String get ruleTemplateEphemeral;
+
+  /// No description provided for @ruleTemplateCustom.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom'**
+  String get ruleTemplateCustom;
+
+  /// No description provided for @ruleBadgeSeen.
+  ///
+  /// In en, this message translates to:
+  /// **'Seen'**
+  String get ruleBadgeSeen;
 }
 
 class _SgLocalizationsDelegate extends LocalizationsDelegate<SgLocalizations> {

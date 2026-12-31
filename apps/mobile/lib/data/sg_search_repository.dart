@@ -1,5 +1,6 @@
 // @summary Local message search repository over the encrypted FTS5 index: as-you-type prefix queries, chat filter, cross-script terms, highlight ranges and recent searches.
 // SG:MSG-10 — FTS5 search from the first character with highlights, recent searches and cross-script matching.
+// SG:RSL-01 — messages with hide from search stay out of every search result.
 // SG:SCR-029 SG:SCR-030 — data for the in-chat search sheet and the global search overlay.
 import 'package:drift/drift.dart';
 
@@ -80,7 +81,9 @@ class SgSearchRepository implements SgSearchBackend {
       "m.created_at AS created_at, c.title AS title "
       'FROM message_search JOIN messages m ON m.id = message_search.message_id '
       'LEFT JOIN chats c ON c.id = m.chat_id '
+      'LEFT JOIN message_rules mr ON mr.message_id = m.id '
       "WHERE message_search MATCH ? AND m.kind = 'text' AND m.hidden = 0 "
+      'AND COALESCE(mr.hide_from_search, 0) = 0 '
       '$chatClause '
       'ORDER BY bm25(message_search), m.created_at DESC LIMIT ?',
       variables: variables,

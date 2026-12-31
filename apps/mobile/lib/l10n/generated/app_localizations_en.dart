@@ -3850,4 +3850,336 @@ class SgLocalizationsEn extends SgLocalizations {
 
   @override
   String get starredUnstar => 'Unstar message';
+
+  @override
+  String get rulesTitle => 'Message rules';
+
+  @override
+  String get rulesChatSection => 'Chat rules';
+
+  @override
+  String get rulesMessageSection => 'Message rules';
+
+  @override
+  String get rulesTemplatesSection => 'Rule templates';
+
+  @override
+  String get rulesDefaultTemplate => 'Default rule template for new chats';
+
+  @override
+  String get rulesDefaultTemplateNone => 'None';
+
+  @override
+  String rulesPinChipCount(int count) {
+    return '$count rules';
+  }
+
+  @override
+  String get rulesMutualAgreement => 'Require both sides to agree';
+
+  @override
+  String get rulesMutualAgreementHint =>
+      'New restrictions wait for the other side to agree.';
+
+  @override
+  String get rulesMutualAgreementNeeded =>
+      'Both sides must agree before tightening this rule.';
+
+  @override
+  String get rulesAgreedByOther => 'Other side agreed';
+
+  @override
+  String get rulesHonestyTitle => 'What this does and does not stop';
+
+  @override
+  String get rulesHonestyButton => 'What this does and does not stop';
+
+  @override
+  String get rulesHonestyStops => 'Stops';
+
+  @override
+  String get rulesHonestyDoesNotStop => 'Does not stop';
+
+  @override
+  String get rulesHonestyExample => 'Example';
+
+  @override
+  String get rulesPresets => 'Presets';
+
+  @override
+  String get rulesAllowForward => 'Allow forwarding';
+
+  @override
+  String get rulesAllowCopy => 'Allow copying';
+
+  @override
+  String get rulesHideFromSearch => 'Hide from search';
+
+  @override
+  String get rulesHideFromAi => 'Hide from AI';
+
+  @override
+  String get rulesExpireAfter => 'Expire after';
+
+  @override
+  String get rulesExpireOff => 'Off';
+
+  @override
+  String get ruleExpiry30s => '30 seconds';
+
+  @override
+  String get ruleExpiry5m => '5 minutes';
+
+  @override
+  String get ruleExpiry1h => '1 hour';
+
+  @override
+  String get ruleExpiry1d => '1 day';
+
+  @override
+  String get ruleExpiry1w => '1 week';
+
+  @override
+  String get ruleExpiry4w => '4 weeks';
+
+  @override
+  String get rulesDeleteAfterRead => 'Delete after read';
+
+  @override
+  String get rulesRequireUnlock => 'Require unlock to open';
+
+  @override
+  String get rulesBlockExport => 'Block export';
+
+  @override
+  String get rulesBlockAutoDownload => 'Block auto-download';
+
+  @override
+  String get rulesBlockAi => 'Block AI processing';
+
+  @override
+  String get rulesBlockForwarding => 'Block forwarding';
+
+  @override
+  String get ruleStopForward =>
+      'Stops forwarding in Sargoshi. Does not stop screenshots or a camera.';
+
+  @override
+  String get ruleStopCopy =>
+      'Stops copying text in Sargoshi. Does not stop screenshots or a camera.';
+
+  @override
+  String get ruleStopSearch =>
+      'Hides it from search in Sargoshi. Does not stop a screenshot.';
+
+  @override
+  String get ruleStopAi =>
+      'Hides it from AI in Sargoshi. Does not stop a screenshot.';
+
+  @override
+  String get ruleStopExpiry =>
+      'Hides it on this device after the time. Does not stop a screenshot before then.';
+
+  @override
+  String get ruleStopDeleteAfterRead =>
+      'Hides it after it is read. Does not stop a screenshot before reading.';
+
+  @override
+  String get ruleStopUnlock =>
+      'Asks for unlock to open. Does not stop a screenshot after unlock.';
+
+  @override
+  String get ruleStopExport =>
+      'Stops chat export. Does not stop screenshots or a camera.';
+
+  @override
+  String get ruleStopAutoDownload =>
+      'Stops auto-download. Does not stop a manual save or screenshot.';
+
+  @override
+  String get ruleStopAiChat =>
+      'Stops AI processing for this chat. Does not stop a screenshot.';
+
+  @override
+  String get ruleStopForwardChat =>
+      'Stops forwarding from this chat. Does not stop a screenshot or camera.';
+
+  @override
+  String get rulesTemplatesEdit => 'Edit template';
+
+  @override
+  String get rulesTemplatesName => 'Template name';
+
+  @override
+  String get rulesTemplatesSave => 'Save template';
+
+  @override
+  String get rulesTemplatesShare => 'Share template file';
+
+  @override
+  String get rulesTemplatesImport => 'Import template file';
+
+  @override
+  String get rulesTemplatesImportHint => 'Paste a template file';
+
+  @override
+  String get rulesTemplatesInvalid => 'This is not a valid template file.';
+
+  @override
+  String get rulesTemplatesAssignSpace => 'Assign to Space';
+
+  @override
+  String get rulesTemplatesSpaceNone => 'No Space';
+
+  @override
+  String get rulesTemplatesApply => 'Apply template';
+
+  @override
+  String get rulesTemplatesApplied => 'Template applied';
+
+  @override
+  String get rulesTemplatesDelete => 'Delete template';
+
+  @override
+  String get rulesTemplateSaved => 'Template saved';
+
+  @override
+  String get rulesUnlock => 'Unlock';
+
+  @override
+  String get rulesUnlockTitle => 'Message locked';
+
+  @override
+  String get rulesUnlockBody => 'Tap Unlock to open this message.';
+
+  @override
+  String get rulesLockedMessage => 'Locked message';
+
+  @override
+  String get rulesBadge => 'Rule';
+
+  @override
+  String get rulesBadgeNew => 'New rule';
+
+  @override
+  String rulesBadgeCount(int count) {
+    return '$count rules';
+  }
+
+  @override
+  String get rulesEmptyTitle => 'No rules on this chat';
+
+  @override
+  String get rulesEmptyBody => 'Choose a template or turn on a rule.';
+
+  @override
+  String get rulesError => 'Could not load rules. Try again.';
+
+  @override
+  String get rulesOffline => 'You are offline. Rules stay on this device.';
+
+  @override
+  String get rulesPermissionDenied => 'Sign in again to change rules.';
+
+  @override
+  String get chatMenuRules => 'Rules';
+
+  @override
+  String get ruleHonestyForwardStops =>
+      'Stops the Forward action for this message inside Sargoshi.';
+
+  @override
+  String get ruleHonestyForwardDoesNotStop =>
+      'Screenshots, screen recording, a camera or a second phone.';
+
+  @override
+  String get ruleHonestyForwardExample =>
+      'A secret note cannot be forwarded to another chat.';
+
+  @override
+  String get ruleHonestyCopyStops =>
+      'Stops copying the message text inside Sargoshi.';
+
+  @override
+  String get ruleHonestyCopyDoesNotStop =>
+      'Screenshots, screen recording or typing it by hand.';
+
+  @override
+  String get ruleHonestyCopyExample =>
+      'The Copy action is hidden for this message.';
+
+  @override
+  String get ruleHonestySearchAiStops =>
+      'Stops the message appearing in search and AI tools in Sargoshi.';
+
+  @override
+  String get ruleHonestySearchAiDoesNotStop =>
+      'What the other person already read or saved.';
+
+  @override
+  String get ruleHonestySearchAiExample =>
+      'Searching this chat will not find the hidden message.';
+
+  @override
+  String get ruleHonestyExpiryStops =>
+      'Hides the message after the chosen time on this device.';
+
+  @override
+  String get ruleHonestyExpiryDoesNotStop =>
+      'A screenshot taken before the time ends.';
+
+  @override
+  String get ruleHonestyExpiryExample =>
+      'A 30-second message disappears after 30 seconds.';
+
+  @override
+  String get ruleHonestyUnlockStops =>
+      'Locks the message until you unlock it in Sargoshi.';
+
+  @override
+  String get ruleHonestyUnlockDoesNotStop =>
+      'Someone who knows your unlock PIN or has your open phone.';
+
+  @override
+  String get ruleHonestyUnlockExample =>
+      'Tap the locked message and unlock to read it.';
+
+  @override
+  String get ruleHonestyScreenshotStops =>
+      'Where the phone blocks screenshots, Sargoshi can ask; it cannot promise a block on all devices.';
+
+  @override
+  String get ruleHonestyScreenshotDoesNotStop =>
+      'Every screenshot or screen recording on every phone.';
+
+  @override
+  String get ruleHonestyScreenshotExample =>
+      'A rule says \"Stops forward\". It never promises to stop screenshots.';
+
+  @override
+  String get ruleHonestyCameraStops =>
+      'Nothing in Sargoshi stops another camera pointed at your screen.';
+
+  @override
+  String get ruleHonestyCameraDoesNotStop =>
+      'A second phone, a camera or a screen recorder outside the app.';
+
+  @override
+  String get ruleHonestyCameraExample =>
+      'The honesty sheet always shows this limit.';
+
+  @override
+  String get ruleTemplateWhisper => 'Whisper';
+
+  @override
+  String get ruleTemplateConfidential => 'Confidential';
+
+  @override
+  String get ruleTemplateEphemeral => 'Ephemeral';
+
+  @override
+  String get ruleTemplateCustom => 'Custom';
+
+  @override
+  String get ruleBadgeSeen => 'Seen';
 }

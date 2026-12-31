@@ -14,6 +14,7 @@
 // SG:ORG-13 — space_prefs keeps the chat list density per Space.
 // SG:ORG-03 SG:ORG-04 SG:ORG-06 SG:ORG-08 SG:PER-01 SG:PER-02 — schema v15 adds stars, pins, labels, saved notes, personas, chat personas, burner names and link preview images.
 // SG:MSG-11 — scheduled_messages keeps sealed scheduled payloads and time capsules.
+// SG:RSL-01 SG:RSL-02 SG:RSL-04 — schema v16 adds per-message rules, per-chat rules and rule templates.
 // SG:MSG-12 — message_reminders keeps reminder times and states.
 // SG:MSG-13 — message_receipts keeps per-member delivery and read times.
 import 'package:drift/drift.dart';
@@ -455,6 +456,70 @@ class BurnerNames extends Table {
 
   @override
   Set<Column<Object>> get primaryKey => {username};
+}
+
+/// Per-message rules: allow forward, allow copy, hide from search and AI, expire
+/// after, delete after read and require unlock to open. SG:RSL-01
+class MessageRules extends Table {
+  TextColumn get messageId => text()();
+  TextColumn get chatId => text()();
+  BoolColumn get allowForward => boolean().withDefault(const Constant(true))();
+  BoolColumn get allowCopy => boolean().withDefault(const Constant(true))();
+  BoolColumn get hideFromSearch => boolean().withDefault(const Constant(false))();
+  BoolColumn get hideFromAi => boolean().withDefault(const Constant(false))();
+  IntColumn get expireAfterSeconds => integer().nullable()();
+  BoolColumn get deleteAfterRead => boolean().withDefault(const Constant(false))();
+  BoolColumn get requireUnlock => boolean().withDefault(const Constant(false))();
+  TextColumn get templateId => text().nullable()();
+  BoolColumn get badgeSeen => boolean().withDefault(const Constant(false))();
+  IntColumn get createdAtMs => integer()();
+  IntColumn get updatedAtMs => integer()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {messageId};
+}
+
+/// Per-chat rules for everything in a chat plus the mutual-agreement gate.
+/// SG:RSL-02
+class ChatRules extends Table {
+  TextColumn get chatId => text()();
+  BoolColumn get blockExport => boolean().withDefault(const Constant(false))();
+  BoolColumn get blockAutoDownload => boolean().withDefault(const Constant(false))();
+  BoolColumn get blockAi => boolean().withDefault(const Constant(false))();
+  BoolColumn get blockForwarding => boolean().withDefault(const Constant(false))();
+  BoolColumn get mutualAgreement => boolean().withDefault(const Constant(false))();
+  BoolColumn get agreedByOther => boolean().withDefault(const Constant(false))();
+  TextColumn get templateId => text().nullable()();
+  BoolColumn get badgeSeen => boolean().withDefault(const Constant(false))();
+  IntColumn get updatedAtMs => integer()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {chatId};
+}
+
+/// Editable, nameable rule templates (Whisper, Confidential, Ephemeral, Custom)
+/// that can be shared as a theme-style file and assigned per Space. SG:RSL-04
+class RuleTemplates extends Table {
+  TextColumn get id => text()();
+  TextColumn get name => text()();
+  BoolColumn get allowForward => boolean().withDefault(const Constant(true))();
+  BoolColumn get allowCopy => boolean().withDefault(const Constant(true))();
+  BoolColumn get hideFromSearch => boolean().withDefault(const Constant(false))();
+  BoolColumn get hideFromAi => boolean().withDefault(const Constant(false))();
+  IntColumn get expireAfterSeconds => integer().nullable()();
+  BoolColumn get deleteAfterRead => boolean().withDefault(const Constant(false))();
+  BoolColumn get requireUnlock => boolean().withDefault(const Constant(false))();
+  BoolColumn get blockExport => boolean().withDefault(const Constant(false))();
+  BoolColumn get blockAutoDownload => boolean().withDefault(const Constant(false))();
+  BoolColumn get blockAi => boolean().withDefault(const Constant(false))();
+  BoolColumn get blockForwarding => boolean().withDefault(const Constant(false))();
+  BoolColumn get builtin => boolean().withDefault(const Constant(false))();
+  TextColumn get spaceId => text().nullable()();
+  IntColumn get createdAtMs => integer()();
+  IntColumn get updatedAtMs => integer()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
 }
 
 /// Stable recovery phrase stored inside the encrypted database so the Recovery

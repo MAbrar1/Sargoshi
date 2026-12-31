@@ -57,8 +57,11 @@ import '../../../shared/sg_messaging.dart';
 import '../../../shared/sg_pressable.dart';
 import '../application/sg_chat_controller.dart';
 import '../application/sg_messaging_providers.dart';
+import '../../../data/sg_rules_models.dart';
 import '../application/sg_organisation_controller.dart';
+import '../application/sg_rules_controller.dart';
 import '../application/sg_search_controller.dart';
+import 'rules_widgets.dart';
 import 'chat_appearance_widgets.dart';
 import 'chat_list_widgets.dart';
 import 'chat_tools_widgets.dart';
@@ -74,11 +77,13 @@ class SgChatScreen extends ConsumerStatefulWidget {
     required this.chatId,
     this.controller,
     this.organisationController,
+    this.rulesController,
   });
 
   final String chatId;
   final SgChatController? controller;
   final SgOrganisationController? organisationController;
+  final SgRulesController? rulesController;
 
   @override
   ConsumerState<SgChatScreen> createState() => _SgChatScreenState();
@@ -95,11 +100,17 @@ class _SgChatScreenState extends ConsumerState<SgChatScreen> {
           )
         : null;
     final org = explicitOrg ?? orgAsync?.asData?.value;
+    final explicitRules = widget.rulesController;
+    final rulesAsync = explicitRules == null && widget.controller == null
+        ? ref.watch(sgRulesControllerProvider('rules:${widget.chatId}'))
+        : null;
+    final rules = explicitRules ?? rulesAsync?.asData?.value;
     if (widget.controller != null) {
       return _ChatBody(
         chatId: widget.chatId,
         controller: widget.controller!,
         organisation: org,
+        rules: rules,
       );
     }
     final async = ref.watch(sgChatControllerProvider(widget.chatId));
@@ -144,6 +155,7 @@ class _SgChatScreenState extends ConsumerState<SgChatScreen> {
           chatId: widget.chatId,
           controller: controller,
           organisation: org,
+          rules: rules,
         );
       },
     );
@@ -162,6 +174,8 @@ class _ChatScaffold extends StatelessWidget {
     this.wallpaperId = sgWallpaperDefaultId,
     this.theirTimeLine,
     this.quietNow = false,
+    this.onRules,
+    this.ruleCount = 0,
   });
 
   final String chatId;
@@ -170,6 +184,8 @@ class _ChatScaffold extends StatelessWidget {
   final VoidCallback? onSettings;
   final VoidCallback? onSearch;
   final VoidCallback? onSchedule;
+  final VoidCallback? onRules;
+  final int ruleCount;
   final String wallpaperId;
   final Widget child;
   final String? theirTimeLine;
@@ -232,6 +248,17 @@ class _ChatScaffold extends StatelessWidget {
                     ),
                   ],
                 ],
+              ),
+            if (ruleCount > 0 && onRules != null)
+              Padding(
+                padding: EdgeInsets.only(top: SgTokens.space[0]),
+                child: SgChip(
+                  key: const ValueKey('sg-chat-rules-chip'),
+                  label: l10n.rulesPinChipCount(ruleCount),
+                  variant: SgChipVariant.assist,
+                  icon: 'shield-check',
+                  onPressed: onRules,
+                ),
               ),
           ],
         ),
@@ -364,11 +391,13 @@ class _ChatBody extends ConsumerStatefulWidget {
     required this.chatId,
     required this.controller,
     this.organisation,
+    this.rules,
   });
 
   final String chatId;
   final SgChatController controller;
   final SgOrganisationController? organisation;
+  final SgRulesController? rules;
 
   @override
   ConsumerState<_ChatBody> createState() => _ChatBodyState();
@@ -380,6 +409,7 @@ class _ChatBodyState extends ConsumerState<_ChatBody> {
   String? _lastEditingId;
 
   SgChatController get _controller => widget.controller;
+  SgRulesController? get _rules => widget.rules;
 
   @override
   void initState() {
@@ -388,6 +418,7 @@ class _ChatBodyState extends ConsumerState<_ChatBody> {
     _controller.addListener(_onComposerStateChanged);
     _composer.addListener(_onComposerControllerChanged);
     widget.organisation?.addListener(_onOrgChanged);
+    widget.rules?.addListener(_onRulesChanged);
     _syncPersona();
     _lastEditingId = _controller.editingId;
     final draft = _controller.draft;
@@ -401,6 +432,7 @@ class _ChatBodyState extends ConsumerState<_ChatBody> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       unawaited(_controller.markRead());
+      unawaited(_rules?.runEnforcement());
     });
   }
 
@@ -411,6 +443,10 @@ class _ChatBodyState extends ConsumerState<_ChatBody> {
       oldWidget.organisation?.removeListener(_onOrgChanged);
       widget.organisation?.addListener(_onOrgChanged);
       _syncPersona();
+    }
+    if (oldWidget.rules != widget.rules) {
+      oldWidget.rules?.removeListener(_onRulesChanged);
+      widget.rules?.addListener(_onRulesChanged);
     }
   }
 
@@ -425,9 +461,15 @@ class _ChatBodyState extends ConsumerState<_ChatBody> {
     setState(() {});
   }
 
+  void _onRulesChanged() {
+    if (!mounted) return;
+    setState(() {});
+  }
+
   @override
   void dispose() {
     widget.organisation?.removeListener(_onOrgChanged);
+    widget.rules?.removeListener(_onRulesChanged);
     _controller.removeListener(_onControllerChanged);
     _controller.removeListener(_onComposerStateChanged);
     _composer.removeListener(_onComposerControllerChanged);
@@ -514,6 +556,16 @@ class _ChatBodyState extends ConsumerState<_ChatBody> {
   }
 
   Future<void> _openForwardPicker(SgTimelineEntry entry) async {
+    final rules = _rules;
+    if (rules != null && !await rules.backend.canForwardMessage(entry.id)) {
+      if (mounted) {
+        ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+          SnackBar(content: Text(SgLocalizations.of(context).ruleStopForward)),
+        );
+      }
+      return;
+    }
+    if (!mounted) return;
     final l10n = SgLocalizations.of(context);
     List<SgChatSummary> chats = const <SgChatSummary>[];
     var error = false;
@@ -591,6 +643,16 @@ class _ChatBodyState extends ConsumerState<_ChatBody> {
   }
 
   Future<void> _copyPlainText(SgTimelineEntry entry) async {
+    final rules = _rules;
+    if (rules != null && !await rules.backend.canCopyMessage(entry.id)) {
+      if (mounted) {
+        ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+          SnackBar(content: Text(SgLocalizations.of(context).ruleStopCopy)),
+        );
+      }
+      return;
+    }
+    if (!mounted) return;
     final l10n = SgLocalizations.of(context);
     await Clipboard.setData(
       ClipboardData(
@@ -926,6 +988,13 @@ class _ChatBodyState extends ConsumerState<_ChatBody> {
     final org = widget.organisation;
     final starred = org == null ? false : await org.isStarredMessage(entry.id);
     final pinned = org == null ? false : await org.isPinnedMessage(entry.id);
+    final rules = _rules;
+    final canForward = rules == null
+        ? true
+        : await rules.backend.canForwardMessage(entry.id);
+    final canCopy = rules == null
+        ? true
+        : await rules.backend.canCopyMessage(entry.id);
     if (!mounted) return;
     final action = await showModalBottomSheet<String>(
       context: context,
@@ -993,20 +1062,22 @@ class _ChatBodyState extends ConsumerState<_ChatBody> {
                   color: theme.text,
                   onTap: () => Navigator.of(sheetContext).pop('quote'),
                 ),
-                _menuItem(
-                  keyName: 'sg-chat-menu-forward',
-                  icon: 'share-network',
-                  label: l10n.chatMenuForward,
-                  color: theme.text,
-                  onTap: () => Navigator.of(sheetContext).pop('forward'),
-                ),
-                _menuItem(
-                  keyName: 'sg-chat-menu-copy',
-                  icon: 'note-pencil',
-                  label: l10n.chatMenuCopy,
-                  color: theme.text,
-                  onTap: () => Navigator.of(sheetContext).pop('copy'),
-                ),
+                if (canForward)
+                  _menuItem(
+                    keyName: 'sg-chat-menu-forward',
+                    icon: 'share-network',
+                    label: l10n.chatMenuForward,
+                    color: theme.text,
+                    onTap: () => Navigator.of(sheetContext).pop('forward'),
+                  ),
+                if (canCopy)
+                  _menuItem(
+                    keyName: 'sg-chat-menu-copy',
+                    icon: 'note-pencil',
+                    label: l10n.chatMenuCopy,
+                    color: theme.text,
+                    onTap: () => Navigator.of(sheetContext).pop('copy'),
+                  ),
                 if (entry.kind == SgMessageKind.text)
                   _menuItem(
                     keyName: 'sg-chat-menu-share-contact',
@@ -1023,6 +1094,14 @@ class _ChatBodyState extends ConsumerState<_ChatBody> {
                   label: l10n.chatMenuRemind,
                   color: theme.text,
                   onTap: () => Navigator.of(sheetContext).pop('remind'),
+                ),
+              if (rules != null && !entry.isTombstone)
+                _menuItem(
+                  keyName: 'sg-chat-menu-rules',
+                  icon: 'shield-check',
+                  label: l10n.chatMenuRules,
+                  color: theme.text,
+                  onTap: () => Navigator.of(sheetContext).pop('rules'),
                 ),
               if (canEdit && _controller.messageInfoEnabled)
                 _menuItem(
@@ -1071,6 +1150,15 @@ class _ChatBodyState extends ConsumerState<_ChatBody> {
         unawaited(_openReminder(entry));
       case 'info':
         unawaited(_openMessageInfo(entry));
+      case 'rules':
+        unawaited(
+          showSgMessageRulesSheet(
+            context,
+            controller: rules!,
+            chatId: widget.chatId,
+            messageId: entry.id,
+          ),
+        );
     }
   }
 
@@ -1614,6 +1702,9 @@ class _ChatBodyState extends ConsumerState<_ChatBody> {
                                     !entry.isTombstone
                                 ? sgFirstLinkUrl(entry.text)
                                 : null;
+                            final rule = _rules?.chatMessageRules[entry.id];
+                            final locked = rule?.requireUnlock == true &&
+                                !(_rules?.isUnlocked(entry.id) ?? false);
                             return _MessageBubble(
                               key: ValueKey('sg-message-${entry.id}'),
                               entry: entry,
@@ -1627,6 +1718,15 @@ class _ChatBodyState extends ConsumerState<_ChatBody> {
                               ),
                               highlighted:
                                   _controller.highlightedId == entry.id,
+                              rule: rule,
+                              onUnlock: locked
+                                  ? () => _rules?.unlockMessage(entry.id)
+                                  : null,
+                              onBadgeSeen: _rules == null
+                                  ? null
+                                  : () => unawaited(
+                                      _rules!.markMessageBadgeSeen(entry.id),
+                                    ),
                               onOpenMenu: () => _openMessageMenu(entry),
                               onDoubleTap: () => _openReactionPicker(entry),
                             );
@@ -1731,6 +1831,16 @@ class _ChatBodyState extends ConsumerState<_ChatBody> {
           onSettings: () => unawaited(_openSettings()),
           onSearch: () => unawaited(_openSearch()),
           onSchedule: () => unawaited(_openSchedule()),
+          ruleCount: _rules?.chatRule?.activeCount ?? 0,
+          onRules: () {
+            final rules = _rules;
+            if (rules != null) unawaited(rules.markChatBadgeSeen());
+            unawaited(
+              Navigator.of(context).pushNamed(
+                '/chats/${Uri.encodeComponent(widget.chatId)}/rules',
+              ),
+            );
+          },
           child: content,
         );
         if (accentId == null || accentId == theme.accentId) return scaffold;
@@ -1759,6 +1869,9 @@ class _MessageBubble extends StatelessWidget {
     this.preview,
     this.previewLoading = false,
     this.highlighted = false,
+    this.rule,
+    this.onUnlock,
+    this.onBadgeSeen,
   });
 
   final SgTimelineEntry entry;
@@ -1769,6 +1882,9 @@ class _MessageBubble extends StatelessWidget {
   final SgLinkPreview? preview;
   final bool previewLoading;
   final bool highlighted;
+  final SgMessageRule? rule;
+  final VoidCallback? onUnlock;
+  final VoidCallback? onBadgeSeen;
   final VoidCallback onOpenMenu;
   final VoidCallback onDoubleTap;
 
@@ -1796,6 +1912,7 @@ class _MessageBubble extends StatelessWidget {
       entry.opensAtMs,
       controller.clockMs(),
     );
+    final locked = rule?.requireUnlock == true && onUnlock != null;
     final capsuleLabel = covered
         ? l10n.scheduleCapsuleCover(
             MaterialLocalizations.of(
@@ -1890,7 +2007,9 @@ class _MessageBubble extends StatelessWidget {
                 text: text,
                 time: _timeLabel(context),
                 kind: bubbleKind,
-                semanticLabel: entry.isContactCard
+                semanticLabel: locked
+                    ? l10n.rulesLockedMessage
+                    : entry.isContactCard
                     ? l10n.chatContactCard
                     : covered
                     ? capsuleLabel!
@@ -1900,6 +2019,34 @@ class _MessageBubble extends StatelessWidget {
                       ),
                 body: entry.isTombstone
                     ? null
+                    : locked
+                    ? Row(
+                        key: ValueKey('sg-message-locked-${entry.id}'),
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          SgIcon(
+                            'lock-key',
+                            size: SgTokens.component.bubbleIcon,
+                            color: outgoing
+                                ? theme.onVault
+                                : theme.onBubbleIn,
+                          ),
+                          SizedBox(width: SgTokens.space[0]),
+                          Flexible(
+                            child: SgBidiText(
+                              l10n.rulesLockedMessage,
+                              style: outgoingTextStyle,
+                              direction: Directionality.of(context),
+                            ),
+                          ),
+                          SizedBox(width: SgTokens.space[0]),
+                          SgTonalButton(
+                            key: ValueKey('sg-message-unlock-${entry.id}'),
+                            label: l10n.rulesUnlock,
+                            onPressed: onUnlock!,
+                          ),
+                        ],
+                      )
                     : covered
                     ? Row(
                         key: ValueKey('sg-capsule-cover-${entry.id}'),
@@ -1997,6 +2144,17 @@ class _MessageBubble extends StatelessWidget {
               key: ValueKey('sg-message-tombstone-hide-${entry.id}'),
               label: l10n.chatHideTombstone,
               onPressed: () => unawaited(controller.hideTombstone(entry)),
+            ),
+          if (rule != null && rule!.hasRules)
+            Padding(
+              padding: EdgeInsets.only(top: SgTokens.space[0]),
+              child: SgRuleBadge(
+                key: ValueKey('sg-message-rule-badge-${entry.id}'),
+                label: l10n.rulesBadge,
+                icon: 'shield-check',
+                seen: rule!.badgeSeen,
+                onSeen: onBadgeSeen,
+              ),
             ),
           if (reactions.isNotEmpty)
             Padding(

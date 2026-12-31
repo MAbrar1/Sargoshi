@@ -16,9 +16,10 @@
 // SG:ORG-01 SG:ORG-07 SG:MSG-05 — schema v13 adds the chat state sync stamp and per-chat or per-contact setting overrides.
 // SG:MSG-11 SG:MSG-12 SG:MSG-13 — schema v14 adds scheduled messages, message reminders, message receipts and the capsule open stamp on messages.
 // SG:ORG-03 SG:ORG-04 SG:ORG-06 SG:ORG-08 SG:PER-01 SG:PER-02 SG:SCR-032 — schema v15 adds message stars and pins, chat labels, saved notes, personas, chat personas, burner names and link preview images.
+// SG:RSL-01 SG:RSL-02 SG:RSL-04 — schema v16 adds per-message rules, per-chat rules and rule templates.
 
 /// Current schema version. Bump this and add a migration plus a new golden DB.
-const int sgDatabaseSchemaVersion = 15;
+const int sgDatabaseSchemaVersion = 16;
 
 /// Schema versions that have a frozen golden database under test/data/golden.
 const List<int> sgGoldenSchemaVersions = <int>[1, 2];
@@ -170,6 +171,13 @@ const List<String> sgMigrationV14ToV15Statements = <String>[
   'CREATE TABLE "personas" ("id" TEXT NOT NULL, "name" TEXT NOT NULL, "bio" TEXT NOT NULL, "ring_color" TEXT NOT NULL, "photo" BLOB NULL, "created_at_ms" INTEGER NOT NULL, "updated_at_ms" INTEGER NOT NULL, PRIMARY KEY ("id"))',
   'CREATE TABLE "chat_personas" ("chat_id" TEXT NOT NULL, "persona_id" TEXT NOT NULL, "updated_at_ms" INTEGER NOT NULL, PRIMARY KEY ("chat_id"))',
   'CREATE TABLE "burner_names" ("username" TEXT NOT NULL, "end_at_ms" INTEGER NOT NULL, "auto_extended" INTEGER NOT NULL DEFAULT 0, "revoked_at_ms" INTEGER NULL, "created_at_ms" INTEGER NOT NULL, PRIMARY KEY ("username"))',
+];
+
+/// Forward migration from schema version 15 to version 16. SG:RSL-01 SG:RSL-02 SG:RSL-04
+const List<String> sgMigrationV15ToV16Statements = <String>[
+  'CREATE TABLE "message_rules" ("message_id" TEXT NOT NULL, "chat_id" TEXT NOT NULL, "allow_forward" INTEGER NOT NULL DEFAULT 1, "allow_copy" INTEGER NOT NULL DEFAULT 1, "hide_from_search" INTEGER NOT NULL DEFAULT 0, "hide_from_ai" INTEGER NOT NULL DEFAULT 0, "expire_after_seconds" INTEGER NULL, "delete_after_read" INTEGER NOT NULL DEFAULT 0, "require_unlock" INTEGER NOT NULL DEFAULT 0, "template_id" TEXT NULL, "badge_seen" INTEGER NOT NULL DEFAULT 0, "created_at_ms" INTEGER NOT NULL, "updated_at_ms" INTEGER NOT NULL, PRIMARY KEY ("message_id"))',
+  'CREATE TABLE "chat_rules" ("chat_id" TEXT NOT NULL, "block_export" INTEGER NOT NULL DEFAULT 0, "block_auto_download" INTEGER NOT NULL DEFAULT 0, "block_ai" INTEGER NOT NULL DEFAULT 0, "block_forwarding" INTEGER NOT NULL DEFAULT 0, "mutual_agreement" INTEGER NOT NULL DEFAULT 0, "agreed_by_other" INTEGER NOT NULL DEFAULT 0, "template_id" TEXT NULL, "badge_seen" INTEGER NOT NULL DEFAULT 0, "updated_at_ms" INTEGER NOT NULL, PRIMARY KEY ("chat_id"))',
+  'CREATE TABLE "rule_templates" ("id" TEXT NOT NULL, "name" TEXT NOT NULL, "allow_forward" INTEGER NOT NULL DEFAULT 1, "allow_copy" INTEGER NOT NULL DEFAULT 1, "hide_from_search" INTEGER NOT NULL DEFAULT 0, "hide_from_ai" INTEGER NOT NULL DEFAULT 0, "expire_after_seconds" INTEGER NULL, "delete_after_read" INTEGER NOT NULL DEFAULT 0, "require_unlock" INTEGER NOT NULL DEFAULT 0, "block_export" INTEGER NOT NULL DEFAULT 0, "block_auto_download" INTEGER NOT NULL DEFAULT 0, "block_ai" INTEGER NOT NULL DEFAULT 0, "block_forwarding" INTEGER NOT NULL DEFAULT 0, "builtin" INTEGER NOT NULL DEFAULT 0, "space_id" TEXT NULL, "created_at_ms" INTEGER NOT NULL, "updated_at_ms" INTEGER NOT NULL, PRIMARY KEY ("id"))',
 ];
 
 /// SQL expression that normalizes Arabic and Urdu letter variants and digits
@@ -426,6 +434,52 @@ const Map<String, Set<String>> sgExpectedSchemaColumns = <String, Set<String>>{
     'auto_extended',
     'revoked_at_ms',
     'created_at_ms',
+  },
+  'message_rules': <String>{
+    'message_id',
+    'chat_id',
+    'allow_forward',
+    'allow_copy',
+    'hide_from_search',
+    'hide_from_ai',
+    'expire_after_seconds',
+    'delete_after_read',
+    'require_unlock',
+    'template_id',
+    'badge_seen',
+    'created_at_ms',
+    'updated_at_ms',
+  },
+  'chat_rules': <String>{
+    'chat_id',
+    'block_export',
+    'block_auto_download',
+    'block_ai',
+    'block_forwarding',
+    'mutual_agreement',
+    'agreed_by_other',
+    'template_id',
+    'badge_seen',
+    'updated_at_ms',
+  },
+  'rule_templates': <String>{
+    'id',
+    'name',
+    'allow_forward',
+    'allow_copy',
+    'hide_from_search',
+    'hide_from_ai',
+    'expire_after_seconds',
+    'delete_after_read',
+    'require_unlock',
+    'block_export',
+    'block_auto_download',
+    'block_ai',
+    'block_forwarding',
+    'builtin',
+    'space_id',
+    'created_at_ms',
+    'updated_at_ms',
   },
   'local_accounts': <String>{
     'id',

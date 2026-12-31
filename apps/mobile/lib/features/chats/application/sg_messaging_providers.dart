@@ -19,6 +19,7 @@ import '../../../data/sg_database_providers.dart';
 import '../../../data/sg_messaging_models.dart';
 import '../../../data/sg_messaging_repository.dart';
 import '../../../data/sg_organisation_repository.dart';
+import '../../../data/sg_rules_repository.dart';
 import '../../../data/sg_outbox_delivery.dart';
 import '../../../data/sg_ratchet_sealer.dart';
 import '../../../data/sg_search_repository.dart';
@@ -29,6 +30,7 @@ import '../../security/application/sg_account_security_providers.dart';
 import 'sg_chat_controller.dart';
 import 'sg_chat_list_controller.dart';
 import 'sg_organisation_controller.dart';
+import 'sg_rules_controller.dart';
 import 'sg_search_controller.dart';
 
 /// Real messaging backend, or null before sign-in or database start.
@@ -265,6 +267,28 @@ final sgWaitingQueueProvider = FutureProvider.autoDispose<SgWaitingQueueControll
       if (backend == null) return null;
       final controller = SgWaitingQueueController(backend: backend);
       await controller.load();
+      ref.onDispose(controller.dispose);
+      return controller;
+    });
+
+/// Real rules backend over the encrypted database. SG:RSL-01 SG:RSL-02 SG:RSL-04
+final sgRulesBackendProvider = FutureProvider<SgRulesBackend?>((ref) async {
+  final runtime = ref.watch(sgDatabaseRuntimeProvider);
+  final account = await ref.watch(sgLocalAccountProvider.future);
+  if (runtime == null || !runtime.isStarted || account == null) return null;
+  return SgRulesRepository(openDatabase: runtime.database);
+});
+
+/// Rules controller for SCR-040 and the message rules sheet.
+/// SG:RSL-01 SG:RSL-02 SG:RSL-03 SG:RSL-04 STE-02 STE-03 SCR-040 SCR-041
+final sgRulesControllerProvider = FutureProvider.autoDispose
+    .family<SgRulesController?, String>((ref, tag) async {
+      final backend = await ref.watch(sgRulesBackendProvider.future);
+      if (backend == null) return null;
+      final controller = SgRulesController(backend: backend);
+      if (tag.startsWith('rules:')) {
+        await controller.load(chat: tag.substring('rules:'.length));
+      }
       ref.onDispose(controller.dispose);
       return controller;
     });

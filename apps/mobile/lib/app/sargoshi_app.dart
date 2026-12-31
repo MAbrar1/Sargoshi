@@ -44,6 +44,7 @@
 // SG:SCR-036 — /chats/archived route opens archived chats.
 // SG:MSG-10 — /search route opens the global search overlay.
 // SG:SCR-030 — /search route opens the global search overlay.
+// SG:SCR-040 — /chats/{chatId}/rules route opens the message rules screen.
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -64,6 +65,7 @@ import '../features/chats/presentation/archived_screen.dart';
 import '../features/chats/presentation/chat_info_screen.dart';
 import '../features/chats/presentation/chat_list_screen.dart';
 import '../features/chats/presentation/chat_media_screen.dart';
+import '../features/chats/presentation/message_rules_screen.dart';
 import '../features/chats/presentation/chat_screen.dart';
 import '../features/chats/presentation/personas_screen.dart';
 import '../features/chats/presentation/saved_screen.dart';
@@ -689,6 +691,13 @@ class _SargoshiAppState extends ConsumerState<SargoshiApp>
                 settings: settings,
                 logEvent: 'chat_media',
                 builder: (_) => SgChatMediaScreen(chatId: chatId),
+              );
+            }
+            if (parts.length == 2 && parts[1] == 'rules') {
+              return SgErrorRoute<void>(
+                settings: settings,
+                logEvent: 'chat_rules',
+                builder: (_) => SgMessageRulesScreen(chatId: chatId),
               );
             }
             return SgErrorRoute<void>(

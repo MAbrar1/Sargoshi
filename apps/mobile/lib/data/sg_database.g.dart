@@ -14426,6 +14426,2477 @@ class BurnerNamesCompanion extends UpdateCompanion<BurnerName> {
   }
 }
 
+class $MessageRulesTable extends MessageRules
+    with TableInfo<$MessageRulesTable, MessageRule> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $MessageRulesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _messageIdMeta = const VerificationMeta(
+    'messageId',
+  );
+  @override
+  late final GeneratedColumn<String> messageId = GeneratedColumn<String>(
+    'message_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _chatIdMeta = const VerificationMeta('chatId');
+  @override
+  late final GeneratedColumn<String> chatId = GeneratedColumn<String>(
+    'chat_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _allowForwardMeta = const VerificationMeta(
+    'allowForward',
+  );
+  @override
+  late final GeneratedColumn<bool> allowForward = GeneratedColumn<bool>(
+    'allow_forward',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("allow_forward" IN (0, 1))',
+    ),
+    defaultValue: const Constant(true),
+  );
+  static const VerificationMeta _allowCopyMeta = const VerificationMeta(
+    'allowCopy',
+  );
+  @override
+  late final GeneratedColumn<bool> allowCopy = GeneratedColumn<bool>(
+    'allow_copy',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("allow_copy" IN (0, 1))',
+    ),
+    defaultValue: const Constant(true),
+  );
+  static const VerificationMeta _hideFromSearchMeta = const VerificationMeta(
+    'hideFromSearch',
+  );
+  @override
+  late final GeneratedColumn<bool> hideFromSearch = GeneratedColumn<bool>(
+    'hide_from_search',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("hide_from_search" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _hideFromAiMeta = const VerificationMeta(
+    'hideFromAi',
+  );
+  @override
+  late final GeneratedColumn<bool> hideFromAi = GeneratedColumn<bool>(
+    'hide_from_ai',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("hide_from_ai" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _expireAfterSecondsMeta =
+      const VerificationMeta('expireAfterSeconds');
+  @override
+  late final GeneratedColumn<int> expireAfterSeconds = GeneratedColumn<int>(
+    'expire_after_seconds',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _deleteAfterReadMeta = const VerificationMeta(
+    'deleteAfterRead',
+  );
+  @override
+  late final GeneratedColumn<bool> deleteAfterRead = GeneratedColumn<bool>(
+    'delete_after_read',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("delete_after_read" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _requireUnlockMeta = const VerificationMeta(
+    'requireUnlock',
+  );
+  @override
+  late final GeneratedColumn<bool> requireUnlock = GeneratedColumn<bool>(
+    'require_unlock',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("require_unlock" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _templateIdMeta = const VerificationMeta(
+    'templateId',
+  );
+  @override
+  late final GeneratedColumn<String> templateId = GeneratedColumn<String>(
+    'template_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _badgeSeenMeta = const VerificationMeta(
+    'badgeSeen',
+  );
+  @override
+  late final GeneratedColumn<bool> badgeSeen = GeneratedColumn<bool>(
+    'badge_seen',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("badge_seen" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _createdAtMsMeta = const VerificationMeta(
+    'createdAtMs',
+  );
+  @override
+  late final GeneratedColumn<int> createdAtMs = GeneratedColumn<int>(
+    'created_at_ms',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _updatedAtMsMeta = const VerificationMeta(
+    'updatedAtMs',
+  );
+  @override
+  late final GeneratedColumn<int> updatedAtMs = GeneratedColumn<int>(
+    'updated_at_ms',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    messageId,
+    chatId,
+    allowForward,
+    allowCopy,
+    hideFromSearch,
+    hideFromAi,
+    expireAfterSeconds,
+    deleteAfterRead,
+    requireUnlock,
+    templateId,
+    badgeSeen,
+    createdAtMs,
+    updatedAtMs,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'message_rules';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<MessageRule> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('message_id')) {
+      context.handle(
+        _messageIdMeta,
+        messageId.isAcceptableOrUnknown(data['message_id']!, _messageIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_messageIdMeta);
+    }
+    if (data.containsKey('chat_id')) {
+      context.handle(
+        _chatIdMeta,
+        chatId.isAcceptableOrUnknown(data['chat_id']!, _chatIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_chatIdMeta);
+    }
+    if (data.containsKey('allow_forward')) {
+      context.handle(
+        _allowForwardMeta,
+        allowForward.isAcceptableOrUnknown(
+          data['allow_forward']!,
+          _allowForwardMeta,
+        ),
+      );
+    }
+    if (data.containsKey('allow_copy')) {
+      context.handle(
+        _allowCopyMeta,
+        allowCopy.isAcceptableOrUnknown(data['allow_copy']!, _allowCopyMeta),
+      );
+    }
+    if (data.containsKey('hide_from_search')) {
+      context.handle(
+        _hideFromSearchMeta,
+        hideFromSearch.isAcceptableOrUnknown(
+          data['hide_from_search']!,
+          _hideFromSearchMeta,
+        ),
+      );
+    }
+    if (data.containsKey('hide_from_ai')) {
+      context.handle(
+        _hideFromAiMeta,
+        hideFromAi.isAcceptableOrUnknown(
+          data['hide_from_ai']!,
+          _hideFromAiMeta,
+        ),
+      );
+    }
+    if (data.containsKey('expire_after_seconds')) {
+      context.handle(
+        _expireAfterSecondsMeta,
+        expireAfterSeconds.isAcceptableOrUnknown(
+          data['expire_after_seconds']!,
+          _expireAfterSecondsMeta,
+        ),
+      );
+    }
+    if (data.containsKey('delete_after_read')) {
+      context.handle(
+        _deleteAfterReadMeta,
+        deleteAfterRead.isAcceptableOrUnknown(
+          data['delete_after_read']!,
+          _deleteAfterReadMeta,
+        ),
+      );
+    }
+    if (data.containsKey('require_unlock')) {
+      context.handle(
+        _requireUnlockMeta,
+        requireUnlock.isAcceptableOrUnknown(
+          data['require_unlock']!,
+          _requireUnlockMeta,
+        ),
+      );
+    }
+    if (data.containsKey('template_id')) {
+      context.handle(
+        _templateIdMeta,
+        templateId.isAcceptableOrUnknown(data['template_id']!, _templateIdMeta),
+      );
+    }
+    if (data.containsKey('badge_seen')) {
+      context.handle(
+        _badgeSeenMeta,
+        badgeSeen.isAcceptableOrUnknown(data['badge_seen']!, _badgeSeenMeta),
+      );
+    }
+    if (data.containsKey('created_at_ms')) {
+      context.handle(
+        _createdAtMsMeta,
+        createdAtMs.isAcceptableOrUnknown(
+          data['created_at_ms']!,
+          _createdAtMsMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtMsMeta);
+    }
+    if (data.containsKey('updated_at_ms')) {
+      context.handle(
+        _updatedAtMsMeta,
+        updatedAtMs.isAcceptableOrUnknown(
+          data['updated_at_ms']!,
+          _updatedAtMsMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_updatedAtMsMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {messageId};
+  @override
+  MessageRule map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return MessageRule(
+      messageId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}message_id'],
+      )!,
+      chatId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}chat_id'],
+      )!,
+      allowForward: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}allow_forward'],
+      )!,
+      allowCopy: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}allow_copy'],
+      )!,
+      hideFromSearch: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}hide_from_search'],
+      )!,
+      hideFromAi: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}hide_from_ai'],
+      )!,
+      expireAfterSeconds: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}expire_after_seconds'],
+      ),
+      deleteAfterRead: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}delete_after_read'],
+      )!,
+      requireUnlock: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}require_unlock'],
+      )!,
+      templateId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}template_id'],
+      ),
+      badgeSeen: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}badge_seen'],
+      )!,
+      createdAtMs: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}created_at_ms'],
+      )!,
+      updatedAtMs: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}updated_at_ms'],
+      )!,
+    );
+  }
+
+  @override
+  $MessageRulesTable createAlias(String alias) {
+    return $MessageRulesTable(attachedDatabase, alias);
+  }
+}
+
+class MessageRule extends DataClass implements Insertable<MessageRule> {
+  final String messageId;
+  final String chatId;
+  final bool allowForward;
+  final bool allowCopy;
+  final bool hideFromSearch;
+  final bool hideFromAi;
+  final int? expireAfterSeconds;
+  final bool deleteAfterRead;
+  final bool requireUnlock;
+  final String? templateId;
+  final bool badgeSeen;
+  final int createdAtMs;
+  final int updatedAtMs;
+  const MessageRule({
+    required this.messageId,
+    required this.chatId,
+    required this.allowForward,
+    required this.allowCopy,
+    required this.hideFromSearch,
+    required this.hideFromAi,
+    this.expireAfterSeconds,
+    required this.deleteAfterRead,
+    required this.requireUnlock,
+    this.templateId,
+    required this.badgeSeen,
+    required this.createdAtMs,
+    required this.updatedAtMs,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['message_id'] = Variable<String>(messageId);
+    map['chat_id'] = Variable<String>(chatId);
+    map['allow_forward'] = Variable<bool>(allowForward);
+    map['allow_copy'] = Variable<bool>(allowCopy);
+    map['hide_from_search'] = Variable<bool>(hideFromSearch);
+    map['hide_from_ai'] = Variable<bool>(hideFromAi);
+    if (!nullToAbsent || expireAfterSeconds != null) {
+      map['expire_after_seconds'] = Variable<int>(expireAfterSeconds);
+    }
+    map['delete_after_read'] = Variable<bool>(deleteAfterRead);
+    map['require_unlock'] = Variable<bool>(requireUnlock);
+    if (!nullToAbsent || templateId != null) {
+      map['template_id'] = Variable<String>(templateId);
+    }
+    map['badge_seen'] = Variable<bool>(badgeSeen);
+    map['created_at_ms'] = Variable<int>(createdAtMs);
+    map['updated_at_ms'] = Variable<int>(updatedAtMs);
+    return map;
+  }
+
+  MessageRulesCompanion toCompanion(bool nullToAbsent) {
+    return MessageRulesCompanion(
+      messageId: Value(messageId),
+      chatId: Value(chatId),
+      allowForward: Value(allowForward),
+      allowCopy: Value(allowCopy),
+      hideFromSearch: Value(hideFromSearch),
+      hideFromAi: Value(hideFromAi),
+      expireAfterSeconds: expireAfterSeconds == null && nullToAbsent
+          ? const Value.absent()
+          : Value(expireAfterSeconds),
+      deleteAfterRead: Value(deleteAfterRead),
+      requireUnlock: Value(requireUnlock),
+      templateId: templateId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(templateId),
+      badgeSeen: Value(badgeSeen),
+      createdAtMs: Value(createdAtMs),
+      updatedAtMs: Value(updatedAtMs),
+    );
+  }
+
+  factory MessageRule.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return MessageRule(
+      messageId: serializer.fromJson<String>(json['messageId']),
+      chatId: serializer.fromJson<String>(json['chatId']),
+      allowForward: serializer.fromJson<bool>(json['allowForward']),
+      allowCopy: serializer.fromJson<bool>(json['allowCopy']),
+      hideFromSearch: serializer.fromJson<bool>(json['hideFromSearch']),
+      hideFromAi: serializer.fromJson<bool>(json['hideFromAi']),
+      expireAfterSeconds: serializer.fromJson<int?>(json['expireAfterSeconds']),
+      deleteAfterRead: serializer.fromJson<bool>(json['deleteAfterRead']),
+      requireUnlock: serializer.fromJson<bool>(json['requireUnlock']),
+      templateId: serializer.fromJson<String?>(json['templateId']),
+      badgeSeen: serializer.fromJson<bool>(json['badgeSeen']),
+      createdAtMs: serializer.fromJson<int>(json['createdAtMs']),
+      updatedAtMs: serializer.fromJson<int>(json['updatedAtMs']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'messageId': serializer.toJson<String>(messageId),
+      'chatId': serializer.toJson<String>(chatId),
+      'allowForward': serializer.toJson<bool>(allowForward),
+      'allowCopy': serializer.toJson<bool>(allowCopy),
+      'hideFromSearch': serializer.toJson<bool>(hideFromSearch),
+      'hideFromAi': serializer.toJson<bool>(hideFromAi),
+      'expireAfterSeconds': serializer.toJson<int?>(expireAfterSeconds),
+      'deleteAfterRead': serializer.toJson<bool>(deleteAfterRead),
+      'requireUnlock': serializer.toJson<bool>(requireUnlock),
+      'templateId': serializer.toJson<String?>(templateId),
+      'badgeSeen': serializer.toJson<bool>(badgeSeen),
+      'createdAtMs': serializer.toJson<int>(createdAtMs),
+      'updatedAtMs': serializer.toJson<int>(updatedAtMs),
+    };
+  }
+
+  MessageRule copyWith({
+    String? messageId,
+    String? chatId,
+    bool? allowForward,
+    bool? allowCopy,
+    bool? hideFromSearch,
+    bool? hideFromAi,
+    Value<int?> expireAfterSeconds = const Value.absent(),
+    bool? deleteAfterRead,
+    bool? requireUnlock,
+    Value<String?> templateId = const Value.absent(),
+    bool? badgeSeen,
+    int? createdAtMs,
+    int? updatedAtMs,
+  }) => MessageRule(
+    messageId: messageId ?? this.messageId,
+    chatId: chatId ?? this.chatId,
+    allowForward: allowForward ?? this.allowForward,
+    allowCopy: allowCopy ?? this.allowCopy,
+    hideFromSearch: hideFromSearch ?? this.hideFromSearch,
+    hideFromAi: hideFromAi ?? this.hideFromAi,
+    expireAfterSeconds: expireAfterSeconds.present
+        ? expireAfterSeconds.value
+        : this.expireAfterSeconds,
+    deleteAfterRead: deleteAfterRead ?? this.deleteAfterRead,
+    requireUnlock: requireUnlock ?? this.requireUnlock,
+    templateId: templateId.present ? templateId.value : this.templateId,
+    badgeSeen: badgeSeen ?? this.badgeSeen,
+    createdAtMs: createdAtMs ?? this.createdAtMs,
+    updatedAtMs: updatedAtMs ?? this.updatedAtMs,
+  );
+  MessageRule copyWithCompanion(MessageRulesCompanion data) {
+    return MessageRule(
+      messageId: data.messageId.present ? data.messageId.value : this.messageId,
+      chatId: data.chatId.present ? data.chatId.value : this.chatId,
+      allowForward: data.allowForward.present
+          ? data.allowForward.value
+          : this.allowForward,
+      allowCopy: data.allowCopy.present ? data.allowCopy.value : this.allowCopy,
+      hideFromSearch: data.hideFromSearch.present
+          ? data.hideFromSearch.value
+          : this.hideFromSearch,
+      hideFromAi: data.hideFromAi.present
+          ? data.hideFromAi.value
+          : this.hideFromAi,
+      expireAfterSeconds: data.expireAfterSeconds.present
+          ? data.expireAfterSeconds.value
+          : this.expireAfterSeconds,
+      deleteAfterRead: data.deleteAfterRead.present
+          ? data.deleteAfterRead.value
+          : this.deleteAfterRead,
+      requireUnlock: data.requireUnlock.present
+          ? data.requireUnlock.value
+          : this.requireUnlock,
+      templateId: data.templateId.present
+          ? data.templateId.value
+          : this.templateId,
+      badgeSeen: data.badgeSeen.present ? data.badgeSeen.value : this.badgeSeen,
+      createdAtMs: data.createdAtMs.present
+          ? data.createdAtMs.value
+          : this.createdAtMs,
+      updatedAtMs: data.updatedAtMs.present
+          ? data.updatedAtMs.value
+          : this.updatedAtMs,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('MessageRule(')
+          ..write('messageId: $messageId, ')
+          ..write('chatId: $chatId, ')
+          ..write('allowForward: $allowForward, ')
+          ..write('allowCopy: $allowCopy, ')
+          ..write('hideFromSearch: $hideFromSearch, ')
+          ..write('hideFromAi: $hideFromAi, ')
+          ..write('expireAfterSeconds: $expireAfterSeconds, ')
+          ..write('deleteAfterRead: $deleteAfterRead, ')
+          ..write('requireUnlock: $requireUnlock, ')
+          ..write('templateId: $templateId, ')
+          ..write('badgeSeen: $badgeSeen, ')
+          ..write('createdAtMs: $createdAtMs, ')
+          ..write('updatedAtMs: $updatedAtMs')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    messageId,
+    chatId,
+    allowForward,
+    allowCopy,
+    hideFromSearch,
+    hideFromAi,
+    expireAfterSeconds,
+    deleteAfterRead,
+    requireUnlock,
+    templateId,
+    badgeSeen,
+    createdAtMs,
+    updatedAtMs,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is MessageRule &&
+          other.messageId == this.messageId &&
+          other.chatId == this.chatId &&
+          other.allowForward == this.allowForward &&
+          other.allowCopy == this.allowCopy &&
+          other.hideFromSearch == this.hideFromSearch &&
+          other.hideFromAi == this.hideFromAi &&
+          other.expireAfterSeconds == this.expireAfterSeconds &&
+          other.deleteAfterRead == this.deleteAfterRead &&
+          other.requireUnlock == this.requireUnlock &&
+          other.templateId == this.templateId &&
+          other.badgeSeen == this.badgeSeen &&
+          other.createdAtMs == this.createdAtMs &&
+          other.updatedAtMs == this.updatedAtMs);
+}
+
+class MessageRulesCompanion extends UpdateCompanion<MessageRule> {
+  final Value<String> messageId;
+  final Value<String> chatId;
+  final Value<bool> allowForward;
+  final Value<bool> allowCopy;
+  final Value<bool> hideFromSearch;
+  final Value<bool> hideFromAi;
+  final Value<int?> expireAfterSeconds;
+  final Value<bool> deleteAfterRead;
+  final Value<bool> requireUnlock;
+  final Value<String?> templateId;
+  final Value<bool> badgeSeen;
+  final Value<int> createdAtMs;
+  final Value<int> updatedAtMs;
+  final Value<int> rowid;
+  const MessageRulesCompanion({
+    this.messageId = const Value.absent(),
+    this.chatId = const Value.absent(),
+    this.allowForward = const Value.absent(),
+    this.allowCopy = const Value.absent(),
+    this.hideFromSearch = const Value.absent(),
+    this.hideFromAi = const Value.absent(),
+    this.expireAfterSeconds = const Value.absent(),
+    this.deleteAfterRead = const Value.absent(),
+    this.requireUnlock = const Value.absent(),
+    this.templateId = const Value.absent(),
+    this.badgeSeen = const Value.absent(),
+    this.createdAtMs = const Value.absent(),
+    this.updatedAtMs = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  MessageRulesCompanion.insert({
+    required String messageId,
+    required String chatId,
+    this.allowForward = const Value.absent(),
+    this.allowCopy = const Value.absent(),
+    this.hideFromSearch = const Value.absent(),
+    this.hideFromAi = const Value.absent(),
+    this.expireAfterSeconds = const Value.absent(),
+    this.deleteAfterRead = const Value.absent(),
+    this.requireUnlock = const Value.absent(),
+    this.templateId = const Value.absent(),
+    this.badgeSeen = const Value.absent(),
+    required int createdAtMs,
+    required int updatedAtMs,
+    this.rowid = const Value.absent(),
+  }) : messageId = Value(messageId),
+       chatId = Value(chatId),
+       createdAtMs = Value(createdAtMs),
+       updatedAtMs = Value(updatedAtMs);
+  static Insertable<MessageRule> custom({
+    Expression<String>? messageId,
+    Expression<String>? chatId,
+    Expression<bool>? allowForward,
+    Expression<bool>? allowCopy,
+    Expression<bool>? hideFromSearch,
+    Expression<bool>? hideFromAi,
+    Expression<int>? expireAfterSeconds,
+    Expression<bool>? deleteAfterRead,
+    Expression<bool>? requireUnlock,
+    Expression<String>? templateId,
+    Expression<bool>? badgeSeen,
+    Expression<int>? createdAtMs,
+    Expression<int>? updatedAtMs,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (messageId != null) 'message_id': messageId,
+      if (chatId != null) 'chat_id': chatId,
+      if (allowForward != null) 'allow_forward': allowForward,
+      if (allowCopy != null) 'allow_copy': allowCopy,
+      if (hideFromSearch != null) 'hide_from_search': hideFromSearch,
+      if (hideFromAi != null) 'hide_from_ai': hideFromAi,
+      if (expireAfterSeconds != null)
+        'expire_after_seconds': expireAfterSeconds,
+      if (deleteAfterRead != null) 'delete_after_read': deleteAfterRead,
+      if (requireUnlock != null) 'require_unlock': requireUnlock,
+      if (templateId != null) 'template_id': templateId,
+      if (badgeSeen != null) 'badge_seen': badgeSeen,
+      if (createdAtMs != null) 'created_at_ms': createdAtMs,
+      if (updatedAtMs != null) 'updated_at_ms': updatedAtMs,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  MessageRulesCompanion copyWith({
+    Value<String>? messageId,
+    Value<String>? chatId,
+    Value<bool>? allowForward,
+    Value<bool>? allowCopy,
+    Value<bool>? hideFromSearch,
+    Value<bool>? hideFromAi,
+    Value<int?>? expireAfterSeconds,
+    Value<bool>? deleteAfterRead,
+    Value<bool>? requireUnlock,
+    Value<String?>? templateId,
+    Value<bool>? badgeSeen,
+    Value<int>? createdAtMs,
+    Value<int>? updatedAtMs,
+    Value<int>? rowid,
+  }) {
+    return MessageRulesCompanion(
+      messageId: messageId ?? this.messageId,
+      chatId: chatId ?? this.chatId,
+      allowForward: allowForward ?? this.allowForward,
+      allowCopy: allowCopy ?? this.allowCopy,
+      hideFromSearch: hideFromSearch ?? this.hideFromSearch,
+      hideFromAi: hideFromAi ?? this.hideFromAi,
+      expireAfterSeconds: expireAfterSeconds ?? this.expireAfterSeconds,
+      deleteAfterRead: deleteAfterRead ?? this.deleteAfterRead,
+      requireUnlock: requireUnlock ?? this.requireUnlock,
+      templateId: templateId ?? this.templateId,
+      badgeSeen: badgeSeen ?? this.badgeSeen,
+      createdAtMs: createdAtMs ?? this.createdAtMs,
+      updatedAtMs: updatedAtMs ?? this.updatedAtMs,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (messageId.present) {
+      map['message_id'] = Variable<String>(messageId.value);
+    }
+    if (chatId.present) {
+      map['chat_id'] = Variable<String>(chatId.value);
+    }
+    if (allowForward.present) {
+      map['allow_forward'] = Variable<bool>(allowForward.value);
+    }
+    if (allowCopy.present) {
+      map['allow_copy'] = Variable<bool>(allowCopy.value);
+    }
+    if (hideFromSearch.present) {
+      map['hide_from_search'] = Variable<bool>(hideFromSearch.value);
+    }
+    if (hideFromAi.present) {
+      map['hide_from_ai'] = Variable<bool>(hideFromAi.value);
+    }
+    if (expireAfterSeconds.present) {
+      map['expire_after_seconds'] = Variable<int>(expireAfterSeconds.value);
+    }
+    if (deleteAfterRead.present) {
+      map['delete_after_read'] = Variable<bool>(deleteAfterRead.value);
+    }
+    if (requireUnlock.present) {
+      map['require_unlock'] = Variable<bool>(requireUnlock.value);
+    }
+    if (templateId.present) {
+      map['template_id'] = Variable<String>(templateId.value);
+    }
+    if (badgeSeen.present) {
+      map['badge_seen'] = Variable<bool>(badgeSeen.value);
+    }
+    if (createdAtMs.present) {
+      map['created_at_ms'] = Variable<int>(createdAtMs.value);
+    }
+    if (updatedAtMs.present) {
+      map['updated_at_ms'] = Variable<int>(updatedAtMs.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('MessageRulesCompanion(')
+          ..write('messageId: $messageId, ')
+          ..write('chatId: $chatId, ')
+          ..write('allowForward: $allowForward, ')
+          ..write('allowCopy: $allowCopy, ')
+          ..write('hideFromSearch: $hideFromSearch, ')
+          ..write('hideFromAi: $hideFromAi, ')
+          ..write('expireAfterSeconds: $expireAfterSeconds, ')
+          ..write('deleteAfterRead: $deleteAfterRead, ')
+          ..write('requireUnlock: $requireUnlock, ')
+          ..write('templateId: $templateId, ')
+          ..write('badgeSeen: $badgeSeen, ')
+          ..write('createdAtMs: $createdAtMs, ')
+          ..write('updatedAtMs: $updatedAtMs, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $ChatRulesTable extends ChatRules
+    with TableInfo<$ChatRulesTable, ChatRule> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $ChatRulesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _chatIdMeta = const VerificationMeta('chatId');
+  @override
+  late final GeneratedColumn<String> chatId = GeneratedColumn<String>(
+    'chat_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _blockExportMeta = const VerificationMeta(
+    'blockExport',
+  );
+  @override
+  late final GeneratedColumn<bool> blockExport = GeneratedColumn<bool>(
+    'block_export',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("block_export" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _blockAutoDownloadMeta = const VerificationMeta(
+    'blockAutoDownload',
+  );
+  @override
+  late final GeneratedColumn<bool> blockAutoDownload = GeneratedColumn<bool>(
+    'block_auto_download',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("block_auto_download" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _blockAiMeta = const VerificationMeta(
+    'blockAi',
+  );
+  @override
+  late final GeneratedColumn<bool> blockAi = GeneratedColumn<bool>(
+    'block_ai',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("block_ai" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _blockForwardingMeta = const VerificationMeta(
+    'blockForwarding',
+  );
+  @override
+  late final GeneratedColumn<bool> blockForwarding = GeneratedColumn<bool>(
+    'block_forwarding',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("block_forwarding" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _mutualAgreementMeta = const VerificationMeta(
+    'mutualAgreement',
+  );
+  @override
+  late final GeneratedColumn<bool> mutualAgreement = GeneratedColumn<bool>(
+    'mutual_agreement',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("mutual_agreement" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _agreedByOtherMeta = const VerificationMeta(
+    'agreedByOther',
+  );
+  @override
+  late final GeneratedColumn<bool> agreedByOther = GeneratedColumn<bool>(
+    'agreed_by_other',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("agreed_by_other" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _templateIdMeta = const VerificationMeta(
+    'templateId',
+  );
+  @override
+  late final GeneratedColumn<String> templateId = GeneratedColumn<String>(
+    'template_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _badgeSeenMeta = const VerificationMeta(
+    'badgeSeen',
+  );
+  @override
+  late final GeneratedColumn<bool> badgeSeen = GeneratedColumn<bool>(
+    'badge_seen',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("badge_seen" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _updatedAtMsMeta = const VerificationMeta(
+    'updatedAtMs',
+  );
+  @override
+  late final GeneratedColumn<int> updatedAtMs = GeneratedColumn<int>(
+    'updated_at_ms',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    chatId,
+    blockExport,
+    blockAutoDownload,
+    blockAi,
+    blockForwarding,
+    mutualAgreement,
+    agreedByOther,
+    templateId,
+    badgeSeen,
+    updatedAtMs,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'chat_rules';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<ChatRule> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('chat_id')) {
+      context.handle(
+        _chatIdMeta,
+        chatId.isAcceptableOrUnknown(data['chat_id']!, _chatIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_chatIdMeta);
+    }
+    if (data.containsKey('block_export')) {
+      context.handle(
+        _blockExportMeta,
+        blockExport.isAcceptableOrUnknown(
+          data['block_export']!,
+          _blockExportMeta,
+        ),
+      );
+    }
+    if (data.containsKey('block_auto_download')) {
+      context.handle(
+        _blockAutoDownloadMeta,
+        blockAutoDownload.isAcceptableOrUnknown(
+          data['block_auto_download']!,
+          _blockAutoDownloadMeta,
+        ),
+      );
+    }
+    if (data.containsKey('block_ai')) {
+      context.handle(
+        _blockAiMeta,
+        blockAi.isAcceptableOrUnknown(data['block_ai']!, _blockAiMeta),
+      );
+    }
+    if (data.containsKey('block_forwarding')) {
+      context.handle(
+        _blockForwardingMeta,
+        blockForwarding.isAcceptableOrUnknown(
+          data['block_forwarding']!,
+          _blockForwardingMeta,
+        ),
+      );
+    }
+    if (data.containsKey('mutual_agreement')) {
+      context.handle(
+        _mutualAgreementMeta,
+        mutualAgreement.isAcceptableOrUnknown(
+          data['mutual_agreement']!,
+          _mutualAgreementMeta,
+        ),
+      );
+    }
+    if (data.containsKey('agreed_by_other')) {
+      context.handle(
+        _agreedByOtherMeta,
+        agreedByOther.isAcceptableOrUnknown(
+          data['agreed_by_other']!,
+          _agreedByOtherMeta,
+        ),
+      );
+    }
+    if (data.containsKey('template_id')) {
+      context.handle(
+        _templateIdMeta,
+        templateId.isAcceptableOrUnknown(data['template_id']!, _templateIdMeta),
+      );
+    }
+    if (data.containsKey('badge_seen')) {
+      context.handle(
+        _badgeSeenMeta,
+        badgeSeen.isAcceptableOrUnknown(data['badge_seen']!, _badgeSeenMeta),
+      );
+    }
+    if (data.containsKey('updated_at_ms')) {
+      context.handle(
+        _updatedAtMsMeta,
+        updatedAtMs.isAcceptableOrUnknown(
+          data['updated_at_ms']!,
+          _updatedAtMsMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_updatedAtMsMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {chatId};
+  @override
+  ChatRule map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return ChatRule(
+      chatId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}chat_id'],
+      )!,
+      blockExport: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}block_export'],
+      )!,
+      blockAutoDownload: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}block_auto_download'],
+      )!,
+      blockAi: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}block_ai'],
+      )!,
+      blockForwarding: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}block_forwarding'],
+      )!,
+      mutualAgreement: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}mutual_agreement'],
+      )!,
+      agreedByOther: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}agreed_by_other'],
+      )!,
+      templateId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}template_id'],
+      ),
+      badgeSeen: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}badge_seen'],
+      )!,
+      updatedAtMs: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}updated_at_ms'],
+      )!,
+    );
+  }
+
+  @override
+  $ChatRulesTable createAlias(String alias) {
+    return $ChatRulesTable(attachedDatabase, alias);
+  }
+}
+
+class ChatRule extends DataClass implements Insertable<ChatRule> {
+  final String chatId;
+  final bool blockExport;
+  final bool blockAutoDownload;
+  final bool blockAi;
+  final bool blockForwarding;
+  final bool mutualAgreement;
+  final bool agreedByOther;
+  final String? templateId;
+  final bool badgeSeen;
+  final int updatedAtMs;
+  const ChatRule({
+    required this.chatId,
+    required this.blockExport,
+    required this.blockAutoDownload,
+    required this.blockAi,
+    required this.blockForwarding,
+    required this.mutualAgreement,
+    required this.agreedByOther,
+    this.templateId,
+    required this.badgeSeen,
+    required this.updatedAtMs,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['chat_id'] = Variable<String>(chatId);
+    map['block_export'] = Variable<bool>(blockExport);
+    map['block_auto_download'] = Variable<bool>(blockAutoDownload);
+    map['block_ai'] = Variable<bool>(blockAi);
+    map['block_forwarding'] = Variable<bool>(blockForwarding);
+    map['mutual_agreement'] = Variable<bool>(mutualAgreement);
+    map['agreed_by_other'] = Variable<bool>(agreedByOther);
+    if (!nullToAbsent || templateId != null) {
+      map['template_id'] = Variable<String>(templateId);
+    }
+    map['badge_seen'] = Variable<bool>(badgeSeen);
+    map['updated_at_ms'] = Variable<int>(updatedAtMs);
+    return map;
+  }
+
+  ChatRulesCompanion toCompanion(bool nullToAbsent) {
+    return ChatRulesCompanion(
+      chatId: Value(chatId),
+      blockExport: Value(blockExport),
+      blockAutoDownload: Value(blockAutoDownload),
+      blockAi: Value(blockAi),
+      blockForwarding: Value(blockForwarding),
+      mutualAgreement: Value(mutualAgreement),
+      agreedByOther: Value(agreedByOther),
+      templateId: templateId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(templateId),
+      badgeSeen: Value(badgeSeen),
+      updatedAtMs: Value(updatedAtMs),
+    );
+  }
+
+  factory ChatRule.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return ChatRule(
+      chatId: serializer.fromJson<String>(json['chatId']),
+      blockExport: serializer.fromJson<bool>(json['blockExport']),
+      blockAutoDownload: serializer.fromJson<bool>(json['blockAutoDownload']),
+      blockAi: serializer.fromJson<bool>(json['blockAi']),
+      blockForwarding: serializer.fromJson<bool>(json['blockForwarding']),
+      mutualAgreement: serializer.fromJson<bool>(json['mutualAgreement']),
+      agreedByOther: serializer.fromJson<bool>(json['agreedByOther']),
+      templateId: serializer.fromJson<String?>(json['templateId']),
+      badgeSeen: serializer.fromJson<bool>(json['badgeSeen']),
+      updatedAtMs: serializer.fromJson<int>(json['updatedAtMs']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'chatId': serializer.toJson<String>(chatId),
+      'blockExport': serializer.toJson<bool>(blockExport),
+      'blockAutoDownload': serializer.toJson<bool>(blockAutoDownload),
+      'blockAi': serializer.toJson<bool>(blockAi),
+      'blockForwarding': serializer.toJson<bool>(blockForwarding),
+      'mutualAgreement': serializer.toJson<bool>(mutualAgreement),
+      'agreedByOther': serializer.toJson<bool>(agreedByOther),
+      'templateId': serializer.toJson<String?>(templateId),
+      'badgeSeen': serializer.toJson<bool>(badgeSeen),
+      'updatedAtMs': serializer.toJson<int>(updatedAtMs),
+    };
+  }
+
+  ChatRule copyWith({
+    String? chatId,
+    bool? blockExport,
+    bool? blockAutoDownload,
+    bool? blockAi,
+    bool? blockForwarding,
+    bool? mutualAgreement,
+    bool? agreedByOther,
+    Value<String?> templateId = const Value.absent(),
+    bool? badgeSeen,
+    int? updatedAtMs,
+  }) => ChatRule(
+    chatId: chatId ?? this.chatId,
+    blockExport: blockExport ?? this.blockExport,
+    blockAutoDownload: blockAutoDownload ?? this.blockAutoDownload,
+    blockAi: blockAi ?? this.blockAi,
+    blockForwarding: blockForwarding ?? this.blockForwarding,
+    mutualAgreement: mutualAgreement ?? this.mutualAgreement,
+    agreedByOther: agreedByOther ?? this.agreedByOther,
+    templateId: templateId.present ? templateId.value : this.templateId,
+    badgeSeen: badgeSeen ?? this.badgeSeen,
+    updatedAtMs: updatedAtMs ?? this.updatedAtMs,
+  );
+  ChatRule copyWithCompanion(ChatRulesCompanion data) {
+    return ChatRule(
+      chatId: data.chatId.present ? data.chatId.value : this.chatId,
+      blockExport: data.blockExport.present
+          ? data.blockExport.value
+          : this.blockExport,
+      blockAutoDownload: data.blockAutoDownload.present
+          ? data.blockAutoDownload.value
+          : this.blockAutoDownload,
+      blockAi: data.blockAi.present ? data.blockAi.value : this.blockAi,
+      blockForwarding: data.blockForwarding.present
+          ? data.blockForwarding.value
+          : this.blockForwarding,
+      mutualAgreement: data.mutualAgreement.present
+          ? data.mutualAgreement.value
+          : this.mutualAgreement,
+      agreedByOther: data.agreedByOther.present
+          ? data.agreedByOther.value
+          : this.agreedByOther,
+      templateId: data.templateId.present
+          ? data.templateId.value
+          : this.templateId,
+      badgeSeen: data.badgeSeen.present ? data.badgeSeen.value : this.badgeSeen,
+      updatedAtMs: data.updatedAtMs.present
+          ? data.updatedAtMs.value
+          : this.updatedAtMs,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ChatRule(')
+          ..write('chatId: $chatId, ')
+          ..write('blockExport: $blockExport, ')
+          ..write('blockAutoDownload: $blockAutoDownload, ')
+          ..write('blockAi: $blockAi, ')
+          ..write('blockForwarding: $blockForwarding, ')
+          ..write('mutualAgreement: $mutualAgreement, ')
+          ..write('agreedByOther: $agreedByOther, ')
+          ..write('templateId: $templateId, ')
+          ..write('badgeSeen: $badgeSeen, ')
+          ..write('updatedAtMs: $updatedAtMs')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    chatId,
+    blockExport,
+    blockAutoDownload,
+    blockAi,
+    blockForwarding,
+    mutualAgreement,
+    agreedByOther,
+    templateId,
+    badgeSeen,
+    updatedAtMs,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is ChatRule &&
+          other.chatId == this.chatId &&
+          other.blockExport == this.blockExport &&
+          other.blockAutoDownload == this.blockAutoDownload &&
+          other.blockAi == this.blockAi &&
+          other.blockForwarding == this.blockForwarding &&
+          other.mutualAgreement == this.mutualAgreement &&
+          other.agreedByOther == this.agreedByOther &&
+          other.templateId == this.templateId &&
+          other.badgeSeen == this.badgeSeen &&
+          other.updatedAtMs == this.updatedAtMs);
+}
+
+class ChatRulesCompanion extends UpdateCompanion<ChatRule> {
+  final Value<String> chatId;
+  final Value<bool> blockExport;
+  final Value<bool> blockAutoDownload;
+  final Value<bool> blockAi;
+  final Value<bool> blockForwarding;
+  final Value<bool> mutualAgreement;
+  final Value<bool> agreedByOther;
+  final Value<String?> templateId;
+  final Value<bool> badgeSeen;
+  final Value<int> updatedAtMs;
+  final Value<int> rowid;
+  const ChatRulesCompanion({
+    this.chatId = const Value.absent(),
+    this.blockExport = const Value.absent(),
+    this.blockAutoDownload = const Value.absent(),
+    this.blockAi = const Value.absent(),
+    this.blockForwarding = const Value.absent(),
+    this.mutualAgreement = const Value.absent(),
+    this.agreedByOther = const Value.absent(),
+    this.templateId = const Value.absent(),
+    this.badgeSeen = const Value.absent(),
+    this.updatedAtMs = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  ChatRulesCompanion.insert({
+    required String chatId,
+    this.blockExport = const Value.absent(),
+    this.blockAutoDownload = const Value.absent(),
+    this.blockAi = const Value.absent(),
+    this.blockForwarding = const Value.absent(),
+    this.mutualAgreement = const Value.absent(),
+    this.agreedByOther = const Value.absent(),
+    this.templateId = const Value.absent(),
+    this.badgeSeen = const Value.absent(),
+    required int updatedAtMs,
+    this.rowid = const Value.absent(),
+  }) : chatId = Value(chatId),
+       updatedAtMs = Value(updatedAtMs);
+  static Insertable<ChatRule> custom({
+    Expression<String>? chatId,
+    Expression<bool>? blockExport,
+    Expression<bool>? blockAutoDownload,
+    Expression<bool>? blockAi,
+    Expression<bool>? blockForwarding,
+    Expression<bool>? mutualAgreement,
+    Expression<bool>? agreedByOther,
+    Expression<String>? templateId,
+    Expression<bool>? badgeSeen,
+    Expression<int>? updatedAtMs,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (chatId != null) 'chat_id': chatId,
+      if (blockExport != null) 'block_export': blockExport,
+      if (blockAutoDownload != null) 'block_auto_download': blockAutoDownload,
+      if (blockAi != null) 'block_ai': blockAi,
+      if (blockForwarding != null) 'block_forwarding': blockForwarding,
+      if (mutualAgreement != null) 'mutual_agreement': mutualAgreement,
+      if (agreedByOther != null) 'agreed_by_other': agreedByOther,
+      if (templateId != null) 'template_id': templateId,
+      if (badgeSeen != null) 'badge_seen': badgeSeen,
+      if (updatedAtMs != null) 'updated_at_ms': updatedAtMs,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  ChatRulesCompanion copyWith({
+    Value<String>? chatId,
+    Value<bool>? blockExport,
+    Value<bool>? blockAutoDownload,
+    Value<bool>? blockAi,
+    Value<bool>? blockForwarding,
+    Value<bool>? mutualAgreement,
+    Value<bool>? agreedByOther,
+    Value<String?>? templateId,
+    Value<bool>? badgeSeen,
+    Value<int>? updatedAtMs,
+    Value<int>? rowid,
+  }) {
+    return ChatRulesCompanion(
+      chatId: chatId ?? this.chatId,
+      blockExport: blockExport ?? this.blockExport,
+      blockAutoDownload: blockAutoDownload ?? this.blockAutoDownload,
+      blockAi: blockAi ?? this.blockAi,
+      blockForwarding: blockForwarding ?? this.blockForwarding,
+      mutualAgreement: mutualAgreement ?? this.mutualAgreement,
+      agreedByOther: agreedByOther ?? this.agreedByOther,
+      templateId: templateId ?? this.templateId,
+      badgeSeen: badgeSeen ?? this.badgeSeen,
+      updatedAtMs: updatedAtMs ?? this.updatedAtMs,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (chatId.present) {
+      map['chat_id'] = Variable<String>(chatId.value);
+    }
+    if (blockExport.present) {
+      map['block_export'] = Variable<bool>(blockExport.value);
+    }
+    if (blockAutoDownload.present) {
+      map['block_auto_download'] = Variable<bool>(blockAutoDownload.value);
+    }
+    if (blockAi.present) {
+      map['block_ai'] = Variable<bool>(blockAi.value);
+    }
+    if (blockForwarding.present) {
+      map['block_forwarding'] = Variable<bool>(blockForwarding.value);
+    }
+    if (mutualAgreement.present) {
+      map['mutual_agreement'] = Variable<bool>(mutualAgreement.value);
+    }
+    if (agreedByOther.present) {
+      map['agreed_by_other'] = Variable<bool>(agreedByOther.value);
+    }
+    if (templateId.present) {
+      map['template_id'] = Variable<String>(templateId.value);
+    }
+    if (badgeSeen.present) {
+      map['badge_seen'] = Variable<bool>(badgeSeen.value);
+    }
+    if (updatedAtMs.present) {
+      map['updated_at_ms'] = Variable<int>(updatedAtMs.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ChatRulesCompanion(')
+          ..write('chatId: $chatId, ')
+          ..write('blockExport: $blockExport, ')
+          ..write('blockAutoDownload: $blockAutoDownload, ')
+          ..write('blockAi: $blockAi, ')
+          ..write('blockForwarding: $blockForwarding, ')
+          ..write('mutualAgreement: $mutualAgreement, ')
+          ..write('agreedByOther: $agreedByOther, ')
+          ..write('templateId: $templateId, ')
+          ..write('badgeSeen: $badgeSeen, ')
+          ..write('updatedAtMs: $updatedAtMs, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $RuleTemplatesTable extends RuleTemplates
+    with TableInfo<$RuleTemplatesTable, RuleTemplate> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $RuleTemplatesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _nameMeta = const VerificationMeta('name');
+  @override
+  late final GeneratedColumn<String> name = GeneratedColumn<String>(
+    'name',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _allowForwardMeta = const VerificationMeta(
+    'allowForward',
+  );
+  @override
+  late final GeneratedColumn<bool> allowForward = GeneratedColumn<bool>(
+    'allow_forward',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("allow_forward" IN (0, 1))',
+    ),
+    defaultValue: const Constant(true),
+  );
+  static const VerificationMeta _allowCopyMeta = const VerificationMeta(
+    'allowCopy',
+  );
+  @override
+  late final GeneratedColumn<bool> allowCopy = GeneratedColumn<bool>(
+    'allow_copy',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("allow_copy" IN (0, 1))',
+    ),
+    defaultValue: const Constant(true),
+  );
+  static const VerificationMeta _hideFromSearchMeta = const VerificationMeta(
+    'hideFromSearch',
+  );
+  @override
+  late final GeneratedColumn<bool> hideFromSearch = GeneratedColumn<bool>(
+    'hide_from_search',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("hide_from_search" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _hideFromAiMeta = const VerificationMeta(
+    'hideFromAi',
+  );
+  @override
+  late final GeneratedColumn<bool> hideFromAi = GeneratedColumn<bool>(
+    'hide_from_ai',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("hide_from_ai" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _expireAfterSecondsMeta =
+      const VerificationMeta('expireAfterSeconds');
+  @override
+  late final GeneratedColumn<int> expireAfterSeconds = GeneratedColumn<int>(
+    'expire_after_seconds',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _deleteAfterReadMeta = const VerificationMeta(
+    'deleteAfterRead',
+  );
+  @override
+  late final GeneratedColumn<bool> deleteAfterRead = GeneratedColumn<bool>(
+    'delete_after_read',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("delete_after_read" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _requireUnlockMeta = const VerificationMeta(
+    'requireUnlock',
+  );
+  @override
+  late final GeneratedColumn<bool> requireUnlock = GeneratedColumn<bool>(
+    'require_unlock',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("require_unlock" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _blockExportMeta = const VerificationMeta(
+    'blockExport',
+  );
+  @override
+  late final GeneratedColumn<bool> blockExport = GeneratedColumn<bool>(
+    'block_export',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("block_export" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _blockAutoDownloadMeta = const VerificationMeta(
+    'blockAutoDownload',
+  );
+  @override
+  late final GeneratedColumn<bool> blockAutoDownload = GeneratedColumn<bool>(
+    'block_auto_download',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("block_auto_download" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _blockAiMeta = const VerificationMeta(
+    'blockAi',
+  );
+  @override
+  late final GeneratedColumn<bool> blockAi = GeneratedColumn<bool>(
+    'block_ai',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("block_ai" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _blockForwardingMeta = const VerificationMeta(
+    'blockForwarding',
+  );
+  @override
+  late final GeneratedColumn<bool> blockForwarding = GeneratedColumn<bool>(
+    'block_forwarding',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("block_forwarding" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _builtinMeta = const VerificationMeta(
+    'builtin',
+  );
+  @override
+  late final GeneratedColumn<bool> builtin = GeneratedColumn<bool>(
+    'builtin',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("builtin" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _spaceIdMeta = const VerificationMeta(
+    'spaceId',
+  );
+  @override
+  late final GeneratedColumn<String> spaceId = GeneratedColumn<String>(
+    'space_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _createdAtMsMeta = const VerificationMeta(
+    'createdAtMs',
+  );
+  @override
+  late final GeneratedColumn<int> createdAtMs = GeneratedColumn<int>(
+    'created_at_ms',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _updatedAtMsMeta = const VerificationMeta(
+    'updatedAtMs',
+  );
+  @override
+  late final GeneratedColumn<int> updatedAtMs = GeneratedColumn<int>(
+    'updated_at_ms',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    name,
+    allowForward,
+    allowCopy,
+    hideFromSearch,
+    hideFromAi,
+    expireAfterSeconds,
+    deleteAfterRead,
+    requireUnlock,
+    blockExport,
+    blockAutoDownload,
+    blockAi,
+    blockForwarding,
+    builtin,
+    spaceId,
+    createdAtMs,
+    updatedAtMs,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'rule_templates';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<RuleTemplate> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('name')) {
+      context.handle(
+        _nameMeta,
+        name.isAcceptableOrUnknown(data['name']!, _nameMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_nameMeta);
+    }
+    if (data.containsKey('allow_forward')) {
+      context.handle(
+        _allowForwardMeta,
+        allowForward.isAcceptableOrUnknown(
+          data['allow_forward']!,
+          _allowForwardMeta,
+        ),
+      );
+    }
+    if (data.containsKey('allow_copy')) {
+      context.handle(
+        _allowCopyMeta,
+        allowCopy.isAcceptableOrUnknown(data['allow_copy']!, _allowCopyMeta),
+      );
+    }
+    if (data.containsKey('hide_from_search')) {
+      context.handle(
+        _hideFromSearchMeta,
+        hideFromSearch.isAcceptableOrUnknown(
+          data['hide_from_search']!,
+          _hideFromSearchMeta,
+        ),
+      );
+    }
+    if (data.containsKey('hide_from_ai')) {
+      context.handle(
+        _hideFromAiMeta,
+        hideFromAi.isAcceptableOrUnknown(
+          data['hide_from_ai']!,
+          _hideFromAiMeta,
+        ),
+      );
+    }
+    if (data.containsKey('expire_after_seconds')) {
+      context.handle(
+        _expireAfterSecondsMeta,
+        expireAfterSeconds.isAcceptableOrUnknown(
+          data['expire_after_seconds']!,
+          _expireAfterSecondsMeta,
+        ),
+      );
+    }
+    if (data.containsKey('delete_after_read')) {
+      context.handle(
+        _deleteAfterReadMeta,
+        deleteAfterRead.isAcceptableOrUnknown(
+          data['delete_after_read']!,
+          _deleteAfterReadMeta,
+        ),
+      );
+    }
+    if (data.containsKey('require_unlock')) {
+      context.handle(
+        _requireUnlockMeta,
+        requireUnlock.isAcceptableOrUnknown(
+          data['require_unlock']!,
+          _requireUnlockMeta,
+        ),
+      );
+    }
+    if (data.containsKey('block_export')) {
+      context.handle(
+        _blockExportMeta,
+        blockExport.isAcceptableOrUnknown(
+          data['block_export']!,
+          _blockExportMeta,
+        ),
+      );
+    }
+    if (data.containsKey('block_auto_download')) {
+      context.handle(
+        _blockAutoDownloadMeta,
+        blockAutoDownload.isAcceptableOrUnknown(
+          data['block_auto_download']!,
+          _blockAutoDownloadMeta,
+        ),
+      );
+    }
+    if (data.containsKey('block_ai')) {
+      context.handle(
+        _blockAiMeta,
+        blockAi.isAcceptableOrUnknown(data['block_ai']!, _blockAiMeta),
+      );
+    }
+    if (data.containsKey('block_forwarding')) {
+      context.handle(
+        _blockForwardingMeta,
+        blockForwarding.isAcceptableOrUnknown(
+          data['block_forwarding']!,
+          _blockForwardingMeta,
+        ),
+      );
+    }
+    if (data.containsKey('builtin')) {
+      context.handle(
+        _builtinMeta,
+        builtin.isAcceptableOrUnknown(data['builtin']!, _builtinMeta),
+      );
+    }
+    if (data.containsKey('space_id')) {
+      context.handle(
+        _spaceIdMeta,
+        spaceId.isAcceptableOrUnknown(data['space_id']!, _spaceIdMeta),
+      );
+    }
+    if (data.containsKey('created_at_ms')) {
+      context.handle(
+        _createdAtMsMeta,
+        createdAtMs.isAcceptableOrUnknown(
+          data['created_at_ms']!,
+          _createdAtMsMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtMsMeta);
+    }
+    if (data.containsKey('updated_at_ms')) {
+      context.handle(
+        _updatedAtMsMeta,
+        updatedAtMs.isAcceptableOrUnknown(
+          data['updated_at_ms']!,
+          _updatedAtMsMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_updatedAtMsMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  RuleTemplate map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return RuleTemplate(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      name: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}name'],
+      )!,
+      allowForward: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}allow_forward'],
+      )!,
+      allowCopy: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}allow_copy'],
+      )!,
+      hideFromSearch: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}hide_from_search'],
+      )!,
+      hideFromAi: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}hide_from_ai'],
+      )!,
+      expireAfterSeconds: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}expire_after_seconds'],
+      ),
+      deleteAfterRead: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}delete_after_read'],
+      )!,
+      requireUnlock: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}require_unlock'],
+      )!,
+      blockExport: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}block_export'],
+      )!,
+      blockAutoDownload: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}block_auto_download'],
+      )!,
+      blockAi: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}block_ai'],
+      )!,
+      blockForwarding: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}block_forwarding'],
+      )!,
+      builtin: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}builtin'],
+      )!,
+      spaceId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}space_id'],
+      ),
+      createdAtMs: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}created_at_ms'],
+      )!,
+      updatedAtMs: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}updated_at_ms'],
+      )!,
+    );
+  }
+
+  @override
+  $RuleTemplatesTable createAlias(String alias) {
+    return $RuleTemplatesTable(attachedDatabase, alias);
+  }
+}
+
+class RuleTemplate extends DataClass implements Insertable<RuleTemplate> {
+  final String id;
+  final String name;
+  final bool allowForward;
+  final bool allowCopy;
+  final bool hideFromSearch;
+  final bool hideFromAi;
+  final int? expireAfterSeconds;
+  final bool deleteAfterRead;
+  final bool requireUnlock;
+  final bool blockExport;
+  final bool blockAutoDownload;
+  final bool blockAi;
+  final bool blockForwarding;
+  final bool builtin;
+  final String? spaceId;
+  final int createdAtMs;
+  final int updatedAtMs;
+  const RuleTemplate({
+    required this.id,
+    required this.name,
+    required this.allowForward,
+    required this.allowCopy,
+    required this.hideFromSearch,
+    required this.hideFromAi,
+    this.expireAfterSeconds,
+    required this.deleteAfterRead,
+    required this.requireUnlock,
+    required this.blockExport,
+    required this.blockAutoDownload,
+    required this.blockAi,
+    required this.blockForwarding,
+    required this.builtin,
+    this.spaceId,
+    required this.createdAtMs,
+    required this.updatedAtMs,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['name'] = Variable<String>(name);
+    map['allow_forward'] = Variable<bool>(allowForward);
+    map['allow_copy'] = Variable<bool>(allowCopy);
+    map['hide_from_search'] = Variable<bool>(hideFromSearch);
+    map['hide_from_ai'] = Variable<bool>(hideFromAi);
+    if (!nullToAbsent || expireAfterSeconds != null) {
+      map['expire_after_seconds'] = Variable<int>(expireAfterSeconds);
+    }
+    map['delete_after_read'] = Variable<bool>(deleteAfterRead);
+    map['require_unlock'] = Variable<bool>(requireUnlock);
+    map['block_export'] = Variable<bool>(blockExport);
+    map['block_auto_download'] = Variable<bool>(blockAutoDownload);
+    map['block_ai'] = Variable<bool>(blockAi);
+    map['block_forwarding'] = Variable<bool>(blockForwarding);
+    map['builtin'] = Variable<bool>(builtin);
+    if (!nullToAbsent || spaceId != null) {
+      map['space_id'] = Variable<String>(spaceId);
+    }
+    map['created_at_ms'] = Variable<int>(createdAtMs);
+    map['updated_at_ms'] = Variable<int>(updatedAtMs);
+    return map;
+  }
+
+  RuleTemplatesCompanion toCompanion(bool nullToAbsent) {
+    return RuleTemplatesCompanion(
+      id: Value(id),
+      name: Value(name),
+      allowForward: Value(allowForward),
+      allowCopy: Value(allowCopy),
+      hideFromSearch: Value(hideFromSearch),
+      hideFromAi: Value(hideFromAi),
+      expireAfterSeconds: expireAfterSeconds == null && nullToAbsent
+          ? const Value.absent()
+          : Value(expireAfterSeconds),
+      deleteAfterRead: Value(deleteAfterRead),
+      requireUnlock: Value(requireUnlock),
+      blockExport: Value(blockExport),
+      blockAutoDownload: Value(blockAutoDownload),
+      blockAi: Value(blockAi),
+      blockForwarding: Value(blockForwarding),
+      builtin: Value(builtin),
+      spaceId: spaceId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(spaceId),
+      createdAtMs: Value(createdAtMs),
+      updatedAtMs: Value(updatedAtMs),
+    );
+  }
+
+  factory RuleTemplate.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return RuleTemplate(
+      id: serializer.fromJson<String>(json['id']),
+      name: serializer.fromJson<String>(json['name']),
+      allowForward: serializer.fromJson<bool>(json['allowForward']),
+      allowCopy: serializer.fromJson<bool>(json['allowCopy']),
+      hideFromSearch: serializer.fromJson<bool>(json['hideFromSearch']),
+      hideFromAi: serializer.fromJson<bool>(json['hideFromAi']),
+      expireAfterSeconds: serializer.fromJson<int?>(json['expireAfterSeconds']),
+      deleteAfterRead: serializer.fromJson<bool>(json['deleteAfterRead']),
+      requireUnlock: serializer.fromJson<bool>(json['requireUnlock']),
+      blockExport: serializer.fromJson<bool>(json['blockExport']),
+      blockAutoDownload: serializer.fromJson<bool>(json['blockAutoDownload']),
+      blockAi: serializer.fromJson<bool>(json['blockAi']),
+      blockForwarding: serializer.fromJson<bool>(json['blockForwarding']),
+      builtin: serializer.fromJson<bool>(json['builtin']),
+      spaceId: serializer.fromJson<String?>(json['spaceId']),
+      createdAtMs: serializer.fromJson<int>(json['createdAtMs']),
+      updatedAtMs: serializer.fromJson<int>(json['updatedAtMs']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'name': serializer.toJson<String>(name),
+      'allowForward': serializer.toJson<bool>(allowForward),
+      'allowCopy': serializer.toJson<bool>(allowCopy),
+      'hideFromSearch': serializer.toJson<bool>(hideFromSearch),
+      'hideFromAi': serializer.toJson<bool>(hideFromAi),
+      'expireAfterSeconds': serializer.toJson<int?>(expireAfterSeconds),
+      'deleteAfterRead': serializer.toJson<bool>(deleteAfterRead),
+      'requireUnlock': serializer.toJson<bool>(requireUnlock),
+      'blockExport': serializer.toJson<bool>(blockExport),
+      'blockAutoDownload': serializer.toJson<bool>(blockAutoDownload),
+      'blockAi': serializer.toJson<bool>(blockAi),
+      'blockForwarding': serializer.toJson<bool>(blockForwarding),
+      'builtin': serializer.toJson<bool>(builtin),
+      'spaceId': serializer.toJson<String?>(spaceId),
+      'createdAtMs': serializer.toJson<int>(createdAtMs),
+      'updatedAtMs': serializer.toJson<int>(updatedAtMs),
+    };
+  }
+
+  RuleTemplate copyWith({
+    String? id,
+    String? name,
+    bool? allowForward,
+    bool? allowCopy,
+    bool? hideFromSearch,
+    bool? hideFromAi,
+    Value<int?> expireAfterSeconds = const Value.absent(),
+    bool? deleteAfterRead,
+    bool? requireUnlock,
+    bool? blockExport,
+    bool? blockAutoDownload,
+    bool? blockAi,
+    bool? blockForwarding,
+    bool? builtin,
+    Value<String?> spaceId = const Value.absent(),
+    int? createdAtMs,
+    int? updatedAtMs,
+  }) => RuleTemplate(
+    id: id ?? this.id,
+    name: name ?? this.name,
+    allowForward: allowForward ?? this.allowForward,
+    allowCopy: allowCopy ?? this.allowCopy,
+    hideFromSearch: hideFromSearch ?? this.hideFromSearch,
+    hideFromAi: hideFromAi ?? this.hideFromAi,
+    expireAfterSeconds: expireAfterSeconds.present
+        ? expireAfterSeconds.value
+        : this.expireAfterSeconds,
+    deleteAfterRead: deleteAfterRead ?? this.deleteAfterRead,
+    requireUnlock: requireUnlock ?? this.requireUnlock,
+    blockExport: blockExport ?? this.blockExport,
+    blockAutoDownload: blockAutoDownload ?? this.blockAutoDownload,
+    blockAi: blockAi ?? this.blockAi,
+    blockForwarding: blockForwarding ?? this.blockForwarding,
+    builtin: builtin ?? this.builtin,
+    spaceId: spaceId.present ? spaceId.value : this.spaceId,
+    createdAtMs: createdAtMs ?? this.createdAtMs,
+    updatedAtMs: updatedAtMs ?? this.updatedAtMs,
+  );
+  RuleTemplate copyWithCompanion(RuleTemplatesCompanion data) {
+    return RuleTemplate(
+      id: data.id.present ? data.id.value : this.id,
+      name: data.name.present ? data.name.value : this.name,
+      allowForward: data.allowForward.present
+          ? data.allowForward.value
+          : this.allowForward,
+      allowCopy: data.allowCopy.present ? data.allowCopy.value : this.allowCopy,
+      hideFromSearch: data.hideFromSearch.present
+          ? data.hideFromSearch.value
+          : this.hideFromSearch,
+      hideFromAi: data.hideFromAi.present
+          ? data.hideFromAi.value
+          : this.hideFromAi,
+      expireAfterSeconds: data.expireAfterSeconds.present
+          ? data.expireAfterSeconds.value
+          : this.expireAfterSeconds,
+      deleteAfterRead: data.deleteAfterRead.present
+          ? data.deleteAfterRead.value
+          : this.deleteAfterRead,
+      requireUnlock: data.requireUnlock.present
+          ? data.requireUnlock.value
+          : this.requireUnlock,
+      blockExport: data.blockExport.present
+          ? data.blockExport.value
+          : this.blockExport,
+      blockAutoDownload: data.blockAutoDownload.present
+          ? data.blockAutoDownload.value
+          : this.blockAutoDownload,
+      blockAi: data.blockAi.present ? data.blockAi.value : this.blockAi,
+      blockForwarding: data.blockForwarding.present
+          ? data.blockForwarding.value
+          : this.blockForwarding,
+      builtin: data.builtin.present ? data.builtin.value : this.builtin,
+      spaceId: data.spaceId.present ? data.spaceId.value : this.spaceId,
+      createdAtMs: data.createdAtMs.present
+          ? data.createdAtMs.value
+          : this.createdAtMs,
+      updatedAtMs: data.updatedAtMs.present
+          ? data.updatedAtMs.value
+          : this.updatedAtMs,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('RuleTemplate(')
+          ..write('id: $id, ')
+          ..write('name: $name, ')
+          ..write('allowForward: $allowForward, ')
+          ..write('allowCopy: $allowCopy, ')
+          ..write('hideFromSearch: $hideFromSearch, ')
+          ..write('hideFromAi: $hideFromAi, ')
+          ..write('expireAfterSeconds: $expireAfterSeconds, ')
+          ..write('deleteAfterRead: $deleteAfterRead, ')
+          ..write('requireUnlock: $requireUnlock, ')
+          ..write('blockExport: $blockExport, ')
+          ..write('blockAutoDownload: $blockAutoDownload, ')
+          ..write('blockAi: $blockAi, ')
+          ..write('blockForwarding: $blockForwarding, ')
+          ..write('builtin: $builtin, ')
+          ..write('spaceId: $spaceId, ')
+          ..write('createdAtMs: $createdAtMs, ')
+          ..write('updatedAtMs: $updatedAtMs')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    name,
+    allowForward,
+    allowCopy,
+    hideFromSearch,
+    hideFromAi,
+    expireAfterSeconds,
+    deleteAfterRead,
+    requireUnlock,
+    blockExport,
+    blockAutoDownload,
+    blockAi,
+    blockForwarding,
+    builtin,
+    spaceId,
+    createdAtMs,
+    updatedAtMs,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is RuleTemplate &&
+          other.id == this.id &&
+          other.name == this.name &&
+          other.allowForward == this.allowForward &&
+          other.allowCopy == this.allowCopy &&
+          other.hideFromSearch == this.hideFromSearch &&
+          other.hideFromAi == this.hideFromAi &&
+          other.expireAfterSeconds == this.expireAfterSeconds &&
+          other.deleteAfterRead == this.deleteAfterRead &&
+          other.requireUnlock == this.requireUnlock &&
+          other.blockExport == this.blockExport &&
+          other.blockAutoDownload == this.blockAutoDownload &&
+          other.blockAi == this.blockAi &&
+          other.blockForwarding == this.blockForwarding &&
+          other.builtin == this.builtin &&
+          other.spaceId == this.spaceId &&
+          other.createdAtMs == this.createdAtMs &&
+          other.updatedAtMs == this.updatedAtMs);
+}
+
+class RuleTemplatesCompanion extends UpdateCompanion<RuleTemplate> {
+  final Value<String> id;
+  final Value<String> name;
+  final Value<bool> allowForward;
+  final Value<bool> allowCopy;
+  final Value<bool> hideFromSearch;
+  final Value<bool> hideFromAi;
+  final Value<int?> expireAfterSeconds;
+  final Value<bool> deleteAfterRead;
+  final Value<bool> requireUnlock;
+  final Value<bool> blockExport;
+  final Value<bool> blockAutoDownload;
+  final Value<bool> blockAi;
+  final Value<bool> blockForwarding;
+  final Value<bool> builtin;
+  final Value<String?> spaceId;
+  final Value<int> createdAtMs;
+  final Value<int> updatedAtMs;
+  final Value<int> rowid;
+  const RuleTemplatesCompanion({
+    this.id = const Value.absent(),
+    this.name = const Value.absent(),
+    this.allowForward = const Value.absent(),
+    this.allowCopy = const Value.absent(),
+    this.hideFromSearch = const Value.absent(),
+    this.hideFromAi = const Value.absent(),
+    this.expireAfterSeconds = const Value.absent(),
+    this.deleteAfterRead = const Value.absent(),
+    this.requireUnlock = const Value.absent(),
+    this.blockExport = const Value.absent(),
+    this.blockAutoDownload = const Value.absent(),
+    this.blockAi = const Value.absent(),
+    this.blockForwarding = const Value.absent(),
+    this.builtin = const Value.absent(),
+    this.spaceId = const Value.absent(),
+    this.createdAtMs = const Value.absent(),
+    this.updatedAtMs = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  RuleTemplatesCompanion.insert({
+    required String id,
+    required String name,
+    this.allowForward = const Value.absent(),
+    this.allowCopy = const Value.absent(),
+    this.hideFromSearch = const Value.absent(),
+    this.hideFromAi = const Value.absent(),
+    this.expireAfterSeconds = const Value.absent(),
+    this.deleteAfterRead = const Value.absent(),
+    this.requireUnlock = const Value.absent(),
+    this.blockExport = const Value.absent(),
+    this.blockAutoDownload = const Value.absent(),
+    this.blockAi = const Value.absent(),
+    this.blockForwarding = const Value.absent(),
+    this.builtin = const Value.absent(),
+    this.spaceId = const Value.absent(),
+    required int createdAtMs,
+    required int updatedAtMs,
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       name = Value(name),
+       createdAtMs = Value(createdAtMs),
+       updatedAtMs = Value(updatedAtMs);
+  static Insertable<RuleTemplate> custom({
+    Expression<String>? id,
+    Expression<String>? name,
+    Expression<bool>? allowForward,
+    Expression<bool>? allowCopy,
+    Expression<bool>? hideFromSearch,
+    Expression<bool>? hideFromAi,
+    Expression<int>? expireAfterSeconds,
+    Expression<bool>? deleteAfterRead,
+    Expression<bool>? requireUnlock,
+    Expression<bool>? blockExport,
+    Expression<bool>? blockAutoDownload,
+    Expression<bool>? blockAi,
+    Expression<bool>? blockForwarding,
+    Expression<bool>? builtin,
+    Expression<String>? spaceId,
+    Expression<int>? createdAtMs,
+    Expression<int>? updatedAtMs,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (name != null) 'name': name,
+      if (allowForward != null) 'allow_forward': allowForward,
+      if (allowCopy != null) 'allow_copy': allowCopy,
+      if (hideFromSearch != null) 'hide_from_search': hideFromSearch,
+      if (hideFromAi != null) 'hide_from_ai': hideFromAi,
+      if (expireAfterSeconds != null)
+        'expire_after_seconds': expireAfterSeconds,
+      if (deleteAfterRead != null) 'delete_after_read': deleteAfterRead,
+      if (requireUnlock != null) 'require_unlock': requireUnlock,
+      if (blockExport != null) 'block_export': blockExport,
+      if (blockAutoDownload != null) 'block_auto_download': blockAutoDownload,
+      if (blockAi != null) 'block_ai': blockAi,
+      if (blockForwarding != null) 'block_forwarding': blockForwarding,
+      if (builtin != null) 'builtin': builtin,
+      if (spaceId != null) 'space_id': spaceId,
+      if (createdAtMs != null) 'created_at_ms': createdAtMs,
+      if (updatedAtMs != null) 'updated_at_ms': updatedAtMs,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  RuleTemplatesCompanion copyWith({
+    Value<String>? id,
+    Value<String>? name,
+    Value<bool>? allowForward,
+    Value<bool>? allowCopy,
+    Value<bool>? hideFromSearch,
+    Value<bool>? hideFromAi,
+    Value<int?>? expireAfterSeconds,
+    Value<bool>? deleteAfterRead,
+    Value<bool>? requireUnlock,
+    Value<bool>? blockExport,
+    Value<bool>? blockAutoDownload,
+    Value<bool>? blockAi,
+    Value<bool>? blockForwarding,
+    Value<bool>? builtin,
+    Value<String?>? spaceId,
+    Value<int>? createdAtMs,
+    Value<int>? updatedAtMs,
+    Value<int>? rowid,
+  }) {
+    return RuleTemplatesCompanion(
+      id: id ?? this.id,
+      name: name ?? this.name,
+      allowForward: allowForward ?? this.allowForward,
+      allowCopy: allowCopy ?? this.allowCopy,
+      hideFromSearch: hideFromSearch ?? this.hideFromSearch,
+      hideFromAi: hideFromAi ?? this.hideFromAi,
+      expireAfterSeconds: expireAfterSeconds ?? this.expireAfterSeconds,
+      deleteAfterRead: deleteAfterRead ?? this.deleteAfterRead,
+      requireUnlock: requireUnlock ?? this.requireUnlock,
+      blockExport: blockExport ?? this.blockExport,
+      blockAutoDownload: blockAutoDownload ?? this.blockAutoDownload,
+      blockAi: blockAi ?? this.blockAi,
+      blockForwarding: blockForwarding ?? this.blockForwarding,
+      builtin: builtin ?? this.builtin,
+      spaceId: spaceId ?? this.spaceId,
+      createdAtMs: createdAtMs ?? this.createdAtMs,
+      updatedAtMs: updatedAtMs ?? this.updatedAtMs,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (name.present) {
+      map['name'] = Variable<String>(name.value);
+    }
+    if (allowForward.present) {
+      map['allow_forward'] = Variable<bool>(allowForward.value);
+    }
+    if (allowCopy.present) {
+      map['allow_copy'] = Variable<bool>(allowCopy.value);
+    }
+    if (hideFromSearch.present) {
+      map['hide_from_search'] = Variable<bool>(hideFromSearch.value);
+    }
+    if (hideFromAi.present) {
+      map['hide_from_ai'] = Variable<bool>(hideFromAi.value);
+    }
+    if (expireAfterSeconds.present) {
+      map['expire_after_seconds'] = Variable<int>(expireAfterSeconds.value);
+    }
+    if (deleteAfterRead.present) {
+      map['delete_after_read'] = Variable<bool>(deleteAfterRead.value);
+    }
+    if (requireUnlock.present) {
+      map['require_unlock'] = Variable<bool>(requireUnlock.value);
+    }
+    if (blockExport.present) {
+      map['block_export'] = Variable<bool>(blockExport.value);
+    }
+    if (blockAutoDownload.present) {
+      map['block_auto_download'] = Variable<bool>(blockAutoDownload.value);
+    }
+    if (blockAi.present) {
+      map['block_ai'] = Variable<bool>(blockAi.value);
+    }
+    if (blockForwarding.present) {
+      map['block_forwarding'] = Variable<bool>(blockForwarding.value);
+    }
+    if (builtin.present) {
+      map['builtin'] = Variable<bool>(builtin.value);
+    }
+    if (spaceId.present) {
+      map['space_id'] = Variable<String>(spaceId.value);
+    }
+    if (createdAtMs.present) {
+      map['created_at_ms'] = Variable<int>(createdAtMs.value);
+    }
+    if (updatedAtMs.present) {
+      map['updated_at_ms'] = Variable<int>(updatedAtMs.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('RuleTemplatesCompanion(')
+          ..write('id: $id, ')
+          ..write('name: $name, ')
+          ..write('allowForward: $allowForward, ')
+          ..write('allowCopy: $allowCopy, ')
+          ..write('hideFromSearch: $hideFromSearch, ')
+          ..write('hideFromAi: $hideFromAi, ')
+          ..write('expireAfterSeconds: $expireAfterSeconds, ')
+          ..write('deleteAfterRead: $deleteAfterRead, ')
+          ..write('requireUnlock: $requireUnlock, ')
+          ..write('blockExport: $blockExport, ')
+          ..write('blockAutoDownload: $blockAutoDownload, ')
+          ..write('blockAi: $blockAi, ')
+          ..write('blockForwarding: $blockForwarding, ')
+          ..write('builtin: $builtin, ')
+          ..write('spaceId: $spaceId, ')
+          ..write('createdAtMs: $createdAtMs, ')
+          ..write('updatedAtMs: $updatedAtMs, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$SgDatabase extends GeneratedDatabase {
   _$SgDatabase(QueryExecutor e) : super(e);
   $SgDatabaseManager get managers => $SgDatabaseManager(this);
@@ -14468,6 +16939,9 @@ abstract class _$SgDatabase extends GeneratedDatabase {
   late final $PersonasTable personas = $PersonasTable(this);
   late final $ChatPersonasTable chatPersonas = $ChatPersonasTable(this);
   late final $BurnerNamesTable burnerNames = $BurnerNamesTable(this);
+  late final $MessageRulesTable messageRules = $MessageRulesTable(this);
+  late final $ChatRulesTable chatRules = $ChatRulesTable(this);
+  late final $RuleTemplatesTable ruleTemplates = $RuleTemplatesTable(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -14500,6 +16974,9 @@ abstract class _$SgDatabase extends GeneratedDatabase {
     personas,
     chatPersonas,
     burnerNames,
+    messageRules,
+    chatRules,
+    ruleTemplates,
   ];
   @override
   StreamQueryUpdateRules get streamUpdateRules => const StreamQueryUpdateRules([
@@ -22345,6 +24822,1154 @@ typedef $$BurnerNamesTableProcessedTableManager =
       BurnerName,
       PrefetchHooks Function()
     >;
+typedef $$MessageRulesTableCreateCompanionBuilder =
+    MessageRulesCompanion Function({
+      required String messageId,
+      required String chatId,
+      Value<bool> allowForward,
+      Value<bool> allowCopy,
+      Value<bool> hideFromSearch,
+      Value<bool> hideFromAi,
+      Value<int?> expireAfterSeconds,
+      Value<bool> deleteAfterRead,
+      Value<bool> requireUnlock,
+      Value<String?> templateId,
+      Value<bool> badgeSeen,
+      required int createdAtMs,
+      required int updatedAtMs,
+      Value<int> rowid,
+    });
+typedef $$MessageRulesTableUpdateCompanionBuilder =
+    MessageRulesCompanion Function({
+      Value<String> messageId,
+      Value<String> chatId,
+      Value<bool> allowForward,
+      Value<bool> allowCopy,
+      Value<bool> hideFromSearch,
+      Value<bool> hideFromAi,
+      Value<int?> expireAfterSeconds,
+      Value<bool> deleteAfterRead,
+      Value<bool> requireUnlock,
+      Value<String?> templateId,
+      Value<bool> badgeSeen,
+      Value<int> createdAtMs,
+      Value<int> updatedAtMs,
+      Value<int> rowid,
+    });
+
+class $$MessageRulesTableFilterComposer
+    extends Composer<_$SgDatabase, $MessageRulesTable> {
+  $$MessageRulesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get messageId => $composableBuilder(
+    column: $table.messageId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get chatId => $composableBuilder(
+    column: $table.chatId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get allowForward => $composableBuilder(
+    column: $table.allowForward,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get allowCopy => $composableBuilder(
+    column: $table.allowCopy,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get hideFromSearch => $composableBuilder(
+    column: $table.hideFromSearch,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get hideFromAi => $composableBuilder(
+    column: $table.hideFromAi,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get expireAfterSeconds => $composableBuilder(
+    column: $table.expireAfterSeconds,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get deleteAfterRead => $composableBuilder(
+    column: $table.deleteAfterRead,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get requireUnlock => $composableBuilder(
+    column: $table.requireUnlock,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get templateId => $composableBuilder(
+    column: $table.templateId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get badgeSeen => $composableBuilder(
+    column: $table.badgeSeen,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get createdAtMs => $composableBuilder(
+    column: $table.createdAtMs,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get updatedAtMs => $composableBuilder(
+    column: $table.updatedAtMs,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$MessageRulesTableOrderingComposer
+    extends Composer<_$SgDatabase, $MessageRulesTable> {
+  $$MessageRulesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get messageId => $composableBuilder(
+    column: $table.messageId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get chatId => $composableBuilder(
+    column: $table.chatId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get allowForward => $composableBuilder(
+    column: $table.allowForward,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get allowCopy => $composableBuilder(
+    column: $table.allowCopy,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get hideFromSearch => $composableBuilder(
+    column: $table.hideFromSearch,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get hideFromAi => $composableBuilder(
+    column: $table.hideFromAi,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get expireAfterSeconds => $composableBuilder(
+    column: $table.expireAfterSeconds,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get deleteAfterRead => $composableBuilder(
+    column: $table.deleteAfterRead,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get requireUnlock => $composableBuilder(
+    column: $table.requireUnlock,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get templateId => $composableBuilder(
+    column: $table.templateId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get badgeSeen => $composableBuilder(
+    column: $table.badgeSeen,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get createdAtMs => $composableBuilder(
+    column: $table.createdAtMs,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get updatedAtMs => $composableBuilder(
+    column: $table.updatedAtMs,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$MessageRulesTableAnnotationComposer
+    extends Composer<_$SgDatabase, $MessageRulesTable> {
+  $$MessageRulesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get messageId =>
+      $composableBuilder(column: $table.messageId, builder: (column) => column);
+
+  GeneratedColumn<String> get chatId =>
+      $composableBuilder(column: $table.chatId, builder: (column) => column);
+
+  GeneratedColumn<bool> get allowForward => $composableBuilder(
+    column: $table.allowForward,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get allowCopy =>
+      $composableBuilder(column: $table.allowCopy, builder: (column) => column);
+
+  GeneratedColumn<bool> get hideFromSearch => $composableBuilder(
+    column: $table.hideFromSearch,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get hideFromAi => $composableBuilder(
+    column: $table.hideFromAi,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get expireAfterSeconds => $composableBuilder(
+    column: $table.expireAfterSeconds,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get deleteAfterRead => $composableBuilder(
+    column: $table.deleteAfterRead,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get requireUnlock => $composableBuilder(
+    column: $table.requireUnlock,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get templateId => $composableBuilder(
+    column: $table.templateId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get badgeSeen =>
+      $composableBuilder(column: $table.badgeSeen, builder: (column) => column);
+
+  GeneratedColumn<int> get createdAtMs => $composableBuilder(
+    column: $table.createdAtMs,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get updatedAtMs => $composableBuilder(
+    column: $table.updatedAtMs,
+    builder: (column) => column,
+  );
+}
+
+class $$MessageRulesTableTableManager
+    extends
+        RootTableManager<
+          _$SgDatabase,
+          $MessageRulesTable,
+          MessageRule,
+          $$MessageRulesTableFilterComposer,
+          $$MessageRulesTableOrderingComposer,
+          $$MessageRulesTableAnnotationComposer,
+          $$MessageRulesTableCreateCompanionBuilder,
+          $$MessageRulesTableUpdateCompanionBuilder,
+          (
+            MessageRule,
+            BaseReferences<_$SgDatabase, $MessageRulesTable, MessageRule>,
+          ),
+          MessageRule,
+          PrefetchHooks Function()
+        > {
+  $$MessageRulesTableTableManager(_$SgDatabase db, $MessageRulesTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$MessageRulesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$MessageRulesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$MessageRulesTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> messageId = const Value.absent(),
+                Value<String> chatId = const Value.absent(),
+                Value<bool> allowForward = const Value.absent(),
+                Value<bool> allowCopy = const Value.absent(),
+                Value<bool> hideFromSearch = const Value.absent(),
+                Value<bool> hideFromAi = const Value.absent(),
+                Value<int?> expireAfterSeconds = const Value.absent(),
+                Value<bool> deleteAfterRead = const Value.absent(),
+                Value<bool> requireUnlock = const Value.absent(),
+                Value<String?> templateId = const Value.absent(),
+                Value<bool> badgeSeen = const Value.absent(),
+                Value<int> createdAtMs = const Value.absent(),
+                Value<int> updatedAtMs = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => MessageRulesCompanion(
+                messageId: messageId,
+                chatId: chatId,
+                allowForward: allowForward,
+                allowCopy: allowCopy,
+                hideFromSearch: hideFromSearch,
+                hideFromAi: hideFromAi,
+                expireAfterSeconds: expireAfterSeconds,
+                deleteAfterRead: deleteAfterRead,
+                requireUnlock: requireUnlock,
+                templateId: templateId,
+                badgeSeen: badgeSeen,
+                createdAtMs: createdAtMs,
+                updatedAtMs: updatedAtMs,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String messageId,
+                required String chatId,
+                Value<bool> allowForward = const Value.absent(),
+                Value<bool> allowCopy = const Value.absent(),
+                Value<bool> hideFromSearch = const Value.absent(),
+                Value<bool> hideFromAi = const Value.absent(),
+                Value<int?> expireAfterSeconds = const Value.absent(),
+                Value<bool> deleteAfterRead = const Value.absent(),
+                Value<bool> requireUnlock = const Value.absent(),
+                Value<String?> templateId = const Value.absent(),
+                Value<bool> badgeSeen = const Value.absent(),
+                required int createdAtMs,
+                required int updatedAtMs,
+                Value<int> rowid = const Value.absent(),
+              }) => MessageRulesCompanion.insert(
+                messageId: messageId,
+                chatId: chatId,
+                allowForward: allowForward,
+                allowCopy: allowCopy,
+                hideFromSearch: hideFromSearch,
+                hideFromAi: hideFromAi,
+                expireAfterSeconds: expireAfterSeconds,
+                deleteAfterRead: deleteAfterRead,
+                requireUnlock: requireUnlock,
+                templateId: templateId,
+                badgeSeen: badgeSeen,
+                createdAtMs: createdAtMs,
+                updatedAtMs: updatedAtMs,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$MessageRulesTable, MessageRule>(table),
+                  BaseReferences<_$SgDatabase, $MessageRulesTable, MessageRule>(
+                    db,
+                    table,
+                    e,
+                  ),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$MessageRulesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$SgDatabase,
+      $MessageRulesTable,
+      MessageRule,
+      $$MessageRulesTableFilterComposer,
+      $$MessageRulesTableOrderingComposer,
+      $$MessageRulesTableAnnotationComposer,
+      $$MessageRulesTableCreateCompanionBuilder,
+      $$MessageRulesTableUpdateCompanionBuilder,
+      (
+        MessageRule,
+        BaseReferences<_$SgDatabase, $MessageRulesTable, MessageRule>,
+      ),
+      MessageRule,
+      PrefetchHooks Function()
+    >;
+typedef $$ChatRulesTableCreateCompanionBuilder = ChatRulesCompanion Function({
+  required String chatId,
+  Value<bool> blockExport,
+  Value<bool> blockAutoDownload,
+  Value<bool> blockAi,
+  Value<bool> blockForwarding,
+  Value<bool> mutualAgreement,
+  Value<bool> agreedByOther,
+  Value<String?> templateId,
+  Value<bool> badgeSeen,
+  required int updatedAtMs,
+  Value<int> rowid,
+});
+typedef $$ChatRulesTableUpdateCompanionBuilder = ChatRulesCompanion Function({
+  Value<String> chatId,
+  Value<bool> blockExport,
+  Value<bool> blockAutoDownload,
+  Value<bool> blockAi,
+  Value<bool> blockForwarding,
+  Value<bool> mutualAgreement,
+  Value<bool> agreedByOther,
+  Value<String?> templateId,
+  Value<bool> badgeSeen,
+  Value<int> updatedAtMs,
+  Value<int> rowid,
+});
+
+class $$ChatRulesTableFilterComposer
+    extends Composer<_$SgDatabase, $ChatRulesTable> {
+  $$ChatRulesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get chatId => $composableBuilder(
+    column: $table.chatId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get blockExport => $composableBuilder(
+    column: $table.blockExport,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get blockAutoDownload => $composableBuilder(
+    column: $table.blockAutoDownload,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get blockAi => $composableBuilder(
+    column: $table.blockAi,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get blockForwarding => $composableBuilder(
+    column: $table.blockForwarding,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get mutualAgreement => $composableBuilder(
+    column: $table.mutualAgreement,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get agreedByOther => $composableBuilder(
+    column: $table.agreedByOther,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get templateId => $composableBuilder(
+    column: $table.templateId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get badgeSeen => $composableBuilder(
+    column: $table.badgeSeen,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get updatedAtMs => $composableBuilder(
+    column: $table.updatedAtMs,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$ChatRulesTableOrderingComposer
+    extends Composer<_$SgDatabase, $ChatRulesTable> {
+  $$ChatRulesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get chatId => $composableBuilder(
+    column: $table.chatId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get blockExport => $composableBuilder(
+    column: $table.blockExport,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get blockAutoDownload => $composableBuilder(
+    column: $table.blockAutoDownload,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get blockAi => $composableBuilder(
+    column: $table.blockAi,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get blockForwarding => $composableBuilder(
+    column: $table.blockForwarding,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get mutualAgreement => $composableBuilder(
+    column: $table.mutualAgreement,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get agreedByOther => $composableBuilder(
+    column: $table.agreedByOther,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get templateId => $composableBuilder(
+    column: $table.templateId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get badgeSeen => $composableBuilder(
+    column: $table.badgeSeen,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get updatedAtMs => $composableBuilder(
+    column: $table.updatedAtMs,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$ChatRulesTableAnnotationComposer
+    extends Composer<_$SgDatabase, $ChatRulesTable> {
+  $$ChatRulesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get chatId =>
+      $composableBuilder(column: $table.chatId, builder: (column) => column);
+
+  GeneratedColumn<bool> get blockExport => $composableBuilder(
+    column: $table.blockExport,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get blockAutoDownload => $composableBuilder(
+    column: $table.blockAutoDownload,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get blockAi =>
+      $composableBuilder(column: $table.blockAi, builder: (column) => column);
+
+  GeneratedColumn<bool> get blockForwarding => $composableBuilder(
+    column: $table.blockForwarding,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get mutualAgreement => $composableBuilder(
+    column: $table.mutualAgreement,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get agreedByOther => $composableBuilder(
+    column: $table.agreedByOther,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get templateId => $composableBuilder(
+    column: $table.templateId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get badgeSeen =>
+      $composableBuilder(column: $table.badgeSeen, builder: (column) => column);
+
+  GeneratedColumn<int> get updatedAtMs => $composableBuilder(
+    column: $table.updatedAtMs,
+    builder: (column) => column,
+  );
+}
+
+class $$ChatRulesTableTableManager
+    extends
+        RootTableManager<
+          _$SgDatabase,
+          $ChatRulesTable,
+          ChatRule,
+          $$ChatRulesTableFilterComposer,
+          $$ChatRulesTableOrderingComposer,
+          $$ChatRulesTableAnnotationComposer,
+          $$ChatRulesTableCreateCompanionBuilder,
+          $$ChatRulesTableUpdateCompanionBuilder,
+          (ChatRule, BaseReferences<_$SgDatabase, $ChatRulesTable, ChatRule>),
+          ChatRule,
+          PrefetchHooks Function()
+        > {
+  $$ChatRulesTableTableManager(_$SgDatabase db, $ChatRulesTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$ChatRulesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$ChatRulesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$ChatRulesTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> chatId = const Value.absent(),
+                Value<bool> blockExport = const Value.absent(),
+                Value<bool> blockAutoDownload = const Value.absent(),
+                Value<bool> blockAi = const Value.absent(),
+                Value<bool> blockForwarding = const Value.absent(),
+                Value<bool> mutualAgreement = const Value.absent(),
+                Value<bool> agreedByOther = const Value.absent(),
+                Value<String?> templateId = const Value.absent(),
+                Value<bool> badgeSeen = const Value.absent(),
+                Value<int> updatedAtMs = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => ChatRulesCompanion(
+                chatId: chatId,
+                blockExport: blockExport,
+                blockAutoDownload: blockAutoDownload,
+                blockAi: blockAi,
+                blockForwarding: blockForwarding,
+                mutualAgreement: mutualAgreement,
+                agreedByOther: agreedByOther,
+                templateId: templateId,
+                badgeSeen: badgeSeen,
+                updatedAtMs: updatedAtMs,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String chatId,
+                Value<bool> blockExport = const Value.absent(),
+                Value<bool> blockAutoDownload = const Value.absent(),
+                Value<bool> blockAi = const Value.absent(),
+                Value<bool> blockForwarding = const Value.absent(),
+                Value<bool> mutualAgreement = const Value.absent(),
+                Value<bool> agreedByOther = const Value.absent(),
+                Value<String?> templateId = const Value.absent(),
+                Value<bool> badgeSeen = const Value.absent(),
+                required int updatedAtMs,
+                Value<int> rowid = const Value.absent(),
+              }) => ChatRulesCompanion.insert(
+                chatId: chatId,
+                blockExport: blockExport,
+                blockAutoDownload: blockAutoDownload,
+                blockAi: blockAi,
+                blockForwarding: blockForwarding,
+                mutualAgreement: mutualAgreement,
+                agreedByOther: agreedByOther,
+                templateId: templateId,
+                badgeSeen: badgeSeen,
+                updatedAtMs: updatedAtMs,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$ChatRulesTable, ChatRule>(table),
+                  BaseReferences<_$SgDatabase, $ChatRulesTable, ChatRule>(
+                    db,
+                    table,
+                    e,
+                  ),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$ChatRulesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$SgDatabase,
+      $ChatRulesTable,
+      ChatRule,
+      $$ChatRulesTableFilterComposer,
+      $$ChatRulesTableOrderingComposer,
+      $$ChatRulesTableAnnotationComposer,
+      $$ChatRulesTableCreateCompanionBuilder,
+      $$ChatRulesTableUpdateCompanionBuilder,
+      (ChatRule, BaseReferences<_$SgDatabase, $ChatRulesTable, ChatRule>),
+      ChatRule,
+      PrefetchHooks Function()
+    >;
+typedef $$RuleTemplatesTableCreateCompanionBuilder =
+    RuleTemplatesCompanion Function({
+      required String id,
+      required String name,
+      Value<bool> allowForward,
+      Value<bool> allowCopy,
+      Value<bool> hideFromSearch,
+      Value<bool> hideFromAi,
+      Value<int?> expireAfterSeconds,
+      Value<bool> deleteAfterRead,
+      Value<bool> requireUnlock,
+      Value<bool> blockExport,
+      Value<bool> blockAutoDownload,
+      Value<bool> blockAi,
+      Value<bool> blockForwarding,
+      Value<bool> builtin,
+      Value<String?> spaceId,
+      required int createdAtMs,
+      required int updatedAtMs,
+      Value<int> rowid,
+    });
+typedef $$RuleTemplatesTableUpdateCompanionBuilder =
+    RuleTemplatesCompanion Function({
+      Value<String> id,
+      Value<String> name,
+      Value<bool> allowForward,
+      Value<bool> allowCopy,
+      Value<bool> hideFromSearch,
+      Value<bool> hideFromAi,
+      Value<int?> expireAfterSeconds,
+      Value<bool> deleteAfterRead,
+      Value<bool> requireUnlock,
+      Value<bool> blockExport,
+      Value<bool> blockAutoDownload,
+      Value<bool> blockAi,
+      Value<bool> blockForwarding,
+      Value<bool> builtin,
+      Value<String?> spaceId,
+      Value<int> createdAtMs,
+      Value<int> updatedAtMs,
+      Value<int> rowid,
+    });
+
+class $$RuleTemplatesTableFilterComposer
+    extends Composer<_$SgDatabase, $RuleTemplatesTable> {
+  $$RuleTemplatesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get allowForward => $composableBuilder(
+    column: $table.allowForward,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get allowCopy => $composableBuilder(
+    column: $table.allowCopy,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get hideFromSearch => $composableBuilder(
+    column: $table.hideFromSearch,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get hideFromAi => $composableBuilder(
+    column: $table.hideFromAi,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get expireAfterSeconds => $composableBuilder(
+    column: $table.expireAfterSeconds,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get deleteAfterRead => $composableBuilder(
+    column: $table.deleteAfterRead,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get requireUnlock => $composableBuilder(
+    column: $table.requireUnlock,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get blockExport => $composableBuilder(
+    column: $table.blockExport,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get blockAutoDownload => $composableBuilder(
+    column: $table.blockAutoDownload,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get blockAi => $composableBuilder(
+    column: $table.blockAi,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get blockForwarding => $composableBuilder(
+    column: $table.blockForwarding,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get builtin => $composableBuilder(
+    column: $table.builtin,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get spaceId => $composableBuilder(
+    column: $table.spaceId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get createdAtMs => $composableBuilder(
+    column: $table.createdAtMs,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get updatedAtMs => $composableBuilder(
+    column: $table.updatedAtMs,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$RuleTemplatesTableOrderingComposer
+    extends Composer<_$SgDatabase, $RuleTemplatesTable> {
+  $$RuleTemplatesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get allowForward => $composableBuilder(
+    column: $table.allowForward,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get allowCopy => $composableBuilder(
+    column: $table.allowCopy,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get hideFromSearch => $composableBuilder(
+    column: $table.hideFromSearch,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get hideFromAi => $composableBuilder(
+    column: $table.hideFromAi,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get expireAfterSeconds => $composableBuilder(
+    column: $table.expireAfterSeconds,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get deleteAfterRead => $composableBuilder(
+    column: $table.deleteAfterRead,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get requireUnlock => $composableBuilder(
+    column: $table.requireUnlock,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get blockExport => $composableBuilder(
+    column: $table.blockExport,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get blockAutoDownload => $composableBuilder(
+    column: $table.blockAutoDownload,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get blockAi => $composableBuilder(
+    column: $table.blockAi,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get blockForwarding => $composableBuilder(
+    column: $table.blockForwarding,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get builtin => $composableBuilder(
+    column: $table.builtin,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get spaceId => $composableBuilder(
+    column: $table.spaceId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get createdAtMs => $composableBuilder(
+    column: $table.createdAtMs,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get updatedAtMs => $composableBuilder(
+    column: $table.updatedAtMs,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$RuleTemplatesTableAnnotationComposer
+    extends Composer<_$SgDatabase, $RuleTemplatesTable> {
+  $$RuleTemplatesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get name =>
+      $composableBuilder(column: $table.name, builder: (column) => column);
+
+  GeneratedColumn<bool> get allowForward => $composableBuilder(
+    column: $table.allowForward,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get allowCopy =>
+      $composableBuilder(column: $table.allowCopy, builder: (column) => column);
+
+  GeneratedColumn<bool> get hideFromSearch => $composableBuilder(
+    column: $table.hideFromSearch,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get hideFromAi => $composableBuilder(
+    column: $table.hideFromAi,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get expireAfterSeconds => $composableBuilder(
+    column: $table.expireAfterSeconds,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get deleteAfterRead => $composableBuilder(
+    column: $table.deleteAfterRead,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get requireUnlock => $composableBuilder(
+    column: $table.requireUnlock,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get blockExport => $composableBuilder(
+    column: $table.blockExport,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get blockAutoDownload => $composableBuilder(
+    column: $table.blockAutoDownload,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get blockAi =>
+      $composableBuilder(column: $table.blockAi, builder: (column) => column);
+
+  GeneratedColumn<bool> get blockForwarding => $composableBuilder(
+    column: $table.blockForwarding,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get builtin =>
+      $composableBuilder(column: $table.builtin, builder: (column) => column);
+
+  GeneratedColumn<String> get spaceId =>
+      $composableBuilder(column: $table.spaceId, builder: (column) => column);
+
+  GeneratedColumn<int> get createdAtMs => $composableBuilder(
+    column: $table.createdAtMs,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get updatedAtMs => $composableBuilder(
+    column: $table.updatedAtMs,
+    builder: (column) => column,
+  );
+}
+
+class $$RuleTemplatesTableTableManager
+    extends
+        RootTableManager<
+          _$SgDatabase,
+          $RuleTemplatesTable,
+          RuleTemplate,
+          $$RuleTemplatesTableFilterComposer,
+          $$RuleTemplatesTableOrderingComposer,
+          $$RuleTemplatesTableAnnotationComposer,
+          $$RuleTemplatesTableCreateCompanionBuilder,
+          $$RuleTemplatesTableUpdateCompanionBuilder,
+          (
+            RuleTemplate,
+            BaseReferences<_$SgDatabase, $RuleTemplatesTable, RuleTemplate>,
+          ),
+          RuleTemplate,
+          PrefetchHooks Function()
+        > {
+  $$RuleTemplatesTableTableManager(_$SgDatabase db, $RuleTemplatesTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$RuleTemplatesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$RuleTemplatesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$RuleTemplatesTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> name = const Value.absent(),
+                Value<bool> allowForward = const Value.absent(),
+                Value<bool> allowCopy = const Value.absent(),
+                Value<bool> hideFromSearch = const Value.absent(),
+                Value<bool> hideFromAi = const Value.absent(),
+                Value<int?> expireAfterSeconds = const Value.absent(),
+                Value<bool> deleteAfterRead = const Value.absent(),
+                Value<bool> requireUnlock = const Value.absent(),
+                Value<bool> blockExport = const Value.absent(),
+                Value<bool> blockAutoDownload = const Value.absent(),
+                Value<bool> blockAi = const Value.absent(),
+                Value<bool> blockForwarding = const Value.absent(),
+                Value<bool> builtin = const Value.absent(),
+                Value<String?> spaceId = const Value.absent(),
+                Value<int> createdAtMs = const Value.absent(),
+                Value<int> updatedAtMs = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => RuleTemplatesCompanion(
+                id: id,
+                name: name,
+                allowForward: allowForward,
+                allowCopy: allowCopy,
+                hideFromSearch: hideFromSearch,
+                hideFromAi: hideFromAi,
+                expireAfterSeconds: expireAfterSeconds,
+                deleteAfterRead: deleteAfterRead,
+                requireUnlock: requireUnlock,
+                blockExport: blockExport,
+                blockAutoDownload: blockAutoDownload,
+                blockAi: blockAi,
+                blockForwarding: blockForwarding,
+                builtin: builtin,
+                spaceId: spaceId,
+                createdAtMs: createdAtMs,
+                updatedAtMs: updatedAtMs,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String name,
+                Value<bool> allowForward = const Value.absent(),
+                Value<bool> allowCopy = const Value.absent(),
+                Value<bool> hideFromSearch = const Value.absent(),
+                Value<bool> hideFromAi = const Value.absent(),
+                Value<int?> expireAfterSeconds = const Value.absent(),
+                Value<bool> deleteAfterRead = const Value.absent(),
+                Value<bool> requireUnlock = const Value.absent(),
+                Value<bool> blockExport = const Value.absent(),
+                Value<bool> blockAutoDownload = const Value.absent(),
+                Value<bool> blockAi = const Value.absent(),
+                Value<bool> blockForwarding = const Value.absent(),
+                Value<bool> builtin = const Value.absent(),
+                Value<String?> spaceId = const Value.absent(),
+                required int createdAtMs,
+                required int updatedAtMs,
+                Value<int> rowid = const Value.absent(),
+              }) => RuleTemplatesCompanion.insert(
+                id: id,
+                name: name,
+                allowForward: allowForward,
+                allowCopy: allowCopy,
+                hideFromSearch: hideFromSearch,
+                hideFromAi: hideFromAi,
+                expireAfterSeconds: expireAfterSeconds,
+                deleteAfterRead: deleteAfterRead,
+                requireUnlock: requireUnlock,
+                blockExport: blockExport,
+                blockAutoDownload: blockAutoDownload,
+                blockAi: blockAi,
+                blockForwarding: blockForwarding,
+                builtin: builtin,
+                spaceId: spaceId,
+                createdAtMs: createdAtMs,
+                updatedAtMs: updatedAtMs,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$RuleTemplatesTable, RuleTemplate>(table),
+                  BaseReferences<
+                    _$SgDatabase,
+                    $RuleTemplatesTable,
+                    RuleTemplate
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$RuleTemplatesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$SgDatabase,
+      $RuleTemplatesTable,
+      RuleTemplate,
+      $$RuleTemplatesTableFilterComposer,
+      $$RuleTemplatesTableOrderingComposer,
+      $$RuleTemplatesTableAnnotationComposer,
+      $$RuleTemplatesTableCreateCompanionBuilder,
+      $$RuleTemplatesTableUpdateCompanionBuilder,
+      (
+        RuleTemplate,
+        BaseReferences<_$SgDatabase, $RuleTemplatesTable, RuleTemplate>,
+      ),
+      RuleTemplate,
+      PrefetchHooks Function()
+    >;
 
 class $SgDatabaseManager {
   final _$SgDatabase _db;
@@ -22403,4 +26028,10 @@ class $SgDatabaseManager {
       $$ChatPersonasTableTableManager(_db, _db.chatPersonas);
   $$BurnerNamesTableTableManager get burnerNames =>
       $$BurnerNamesTableTableManager(_db, _db.burnerNames);
+  $$MessageRulesTableTableManager get messageRules =>
+      $$MessageRulesTableTableManager(_db, _db.messageRules);
+  $$ChatRulesTableTableManager get chatRules =>
+      $$ChatRulesTableTableManager(_db, _db.chatRules);
+  $$RuleTemplatesTableTableManager get ruleTemplates =>
+      $$RuleTemplatesTableTableManager(_db, _db.ruleTemplates);
 }

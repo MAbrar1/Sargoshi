@@ -3844,4 +3844,334 @@ class SgLocalizationsUr extends SgLocalizations {
 
   @override
   String get starredUnstar => 'ستارہ ہٹائیں';
+
+  @override
+  String get rulesTitle => 'پیغام کے قواعد';
+
+  @override
+  String get rulesChatSection => 'چیٹ کے قواعد';
+
+  @override
+  String get rulesMessageSection => 'پیغام کے قواعد';
+
+  @override
+  String get rulesTemplatesSection => 'قاعدے کے سانچے';
+
+  @override
+  String get rulesDefaultTemplate => 'نئی چیٹس کا ڈیفالٹ سانچہ';
+
+  @override
+  String get rulesDefaultTemplateNone => 'کوئی نہیں';
+
+  @override
+  String rulesPinChipCount(int count) {
+    return '$count قواعد';
+  }
+
+  @override
+  String get rulesMutualAgreement => 'دونوں طرفین کی رضامندی ضروری ہے';
+
+  @override
+  String get rulesMutualAgreementHint =>
+      'نئی پابندیاں دوسری طرف کی رضامندی کا انتظار کرتی ہیں۔';
+
+  @override
+  String get rulesMutualAgreementNeeded =>
+      'اس قاعدے کو سخت کرنے سے پہلے دونوں طرفین کو راضی ہونا چاہیے۔';
+
+  @override
+  String get rulesAgreedByOther => 'دوسری طرف راضی ہو گئی';
+
+  @override
+  String get rulesHonestyTitle => 'یہ کیا روکتا ہے اور کیا نہیں روکتا';
+
+  @override
+  String get rulesHonestyButton => 'یہ کیا روکتا ہے اور کیا نہیں روکتا';
+
+  @override
+  String get rulesHonestyStops => 'روکتا ہے';
+
+  @override
+  String get rulesHonestyDoesNotStop => 'نہیں روکتا';
+
+  @override
+  String get rulesHonestyExample => 'مثال';
+
+  @override
+  String get rulesPresets => 'تیز ترتیبات';
+
+  @override
+  String get rulesAllowForward => 'آگے بھیجنے کی اجازت';
+
+  @override
+  String get rulesAllowCopy => 'کاپی کرنے کی اجازت';
+
+  @override
+  String get rulesHideFromSearch => 'تلاش سے چھپائیں';
+
+  @override
+  String get rulesHideFromAi => 'اے آئی سے چھپائیں';
+
+  @override
+  String get rulesExpireAfter => 'کے بعد ختم ہو';
+
+  @override
+  String get rulesExpireOff => 'بند';
+
+  @override
+  String get ruleExpiry30s => '30 سیکنڈ';
+
+  @override
+  String get ruleExpiry5m => '5 منٹ';
+
+  @override
+  String get ruleExpiry1h => '1 گھنٹہ';
+
+  @override
+  String get ruleExpiry1d => '1 دن';
+
+  @override
+  String get ruleExpiry1w => '1 ہفتہ';
+
+  @override
+  String get ruleExpiry4w => '4 ہفتے';
+
+  @override
+  String get rulesDeleteAfterRead => 'پڑھنے کے بعد مٹائیں';
+
+  @override
+  String get rulesRequireUnlock => 'کھولنے کے لیے ان لاک ضروری';
+
+  @override
+  String get rulesBlockExport => 'ایکسپورٹ بلاک کریں';
+
+  @override
+  String get rulesBlockAutoDownload => 'خودکار ڈاؤن لوڈ بلاک کریں';
+
+  @override
+  String get rulesBlockAi => 'اے آئی پروسیسنگ بلاک کریں';
+
+  @override
+  String get rulesBlockForwarding => 'آگے بھیجنا بلاک کریں';
+
+  @override
+  String get ruleStopForward =>
+      'سرگوشی میں آگے بھیجنا روکتا ہے۔ اسکرین شاٹ یا کیمرہ نہیں روکتا۔';
+
+  @override
+  String get ruleStopCopy =>
+      'سرگوشی میں متن کاپی کرنا روکتا ہے۔ اسکرین شاٹ یا کیمرہ نہیں روکتا۔';
+
+  @override
+  String get ruleStopSearch =>
+      'سرگوشی میں تلاش سے چھپاتا ہے۔ اسکرین شاٹ نہیں روکتا۔';
+
+  @override
+  String get ruleStopAi =>
+      'سرگوشی میں اے آئی سے چھپاتا ہے۔ اسکرین شاٹ نہیں روکتا۔';
+
+  @override
+  String get ruleStopExpiry =>
+      'وقت کے بعد اس فون پر چھپاتا ہے۔ اس سے پہلے اسکرین شاٹ نہیں روکتا۔';
+
+  @override
+  String get ruleStopDeleteAfterRead =>
+      'پڑھنے کے بعد چھپاتا ہے۔ پڑھنے سے پہلے اسکرین شاٹ نہیں روکتا۔';
+
+  @override
+  String get ruleStopUnlock =>
+      'کھولنے کے لیے ان لاک مانگتا ہے۔ ان لاک کے بعد اسکرین شاٹ نہیں روکتا۔';
+
+  @override
+  String get ruleStopExport =>
+      'چیٹ ایکسپورٹ روکتا ہے۔ اسکرین شاٹ یا کیمرہ نہیں روکتا۔';
+
+  @override
+  String get ruleStopAutoDownload =>
+      'خودکار ڈاؤن لوڈ روکتا ہے۔ ہاتھ سے محفوظ کرنا یا اسکرین شاٹ نہیں روکتا۔';
+
+  @override
+  String get ruleStopAiChat =>
+      'اس چیٹ کی اے آئی پروسیسنگ روکتا ہے۔ اسکرین شاٹ نہیں روکتا۔';
+
+  @override
+  String get ruleStopForwardChat =>
+      'اس چیٹ سے آگے بھیجنا روکتا ہے۔ اسکرین شاٹ یا کیمرہ نہیں روکتا۔';
+
+  @override
+  String get rulesTemplatesEdit => 'سانچہ میں تبدیلی';
+
+  @override
+  String get rulesTemplatesName => 'سانچے کا نام';
+
+  @override
+  String get rulesTemplatesSave => 'سانچہ محفوظ کریں';
+
+  @override
+  String get rulesTemplatesShare => 'سانچہ فائل شیئر کریں';
+
+  @override
+  String get rulesTemplatesImport => 'سانچہ فائل درآمد کریں';
+
+  @override
+  String get rulesTemplatesImportHint => 'سانچہ فائل یہاں چسپاں کریں';
+
+  @override
+  String get rulesTemplatesInvalid => 'یہ درست سانچہ فائل نہیں ہے۔';
+
+  @override
+  String get rulesTemplatesAssignSpace => 'اسپیس کو دیں';
+
+  @override
+  String get rulesTemplatesSpaceNone => 'کوئی اسپیس نہیں';
+
+  @override
+  String get rulesTemplatesApply => 'سانچہ لگائیں';
+
+  @override
+  String get rulesTemplatesApplied => 'سانچہ لگ گیا';
+
+  @override
+  String get rulesTemplatesDelete => 'سانچہ حذف کریں';
+
+  @override
+  String get rulesTemplateSaved => 'سانچہ محفوظ ہو گیا';
+
+  @override
+  String get rulesUnlock => 'ان لاک';
+
+  @override
+  String get rulesUnlockTitle => 'پیغام مقفل ہے';
+
+  @override
+  String get rulesUnlockBody => 'یہ پیغام کھولنے کے لیے ان لاک دبائیں۔';
+
+  @override
+  String get rulesLockedMessage => 'مقفل پیغام';
+
+  @override
+  String get rulesBadge => 'قاعدہ';
+
+  @override
+  String get rulesBadgeNew => 'نیا قاعدہ';
+
+  @override
+  String rulesBadgeCount(int count) {
+    return '$count قواعد';
+  }
+
+  @override
+  String get rulesEmptyTitle => 'اس چیٹ پر کوئی قاعدہ نہیں';
+
+  @override
+  String get rulesEmptyBody => 'سانچہ چنیں یا کوئی قاعدہ آن کریں۔';
+
+  @override
+  String get rulesError => 'قواعد لوڈ نہیں ہو سکے۔ دوبارہ کوشش کریں۔';
+
+  @override
+  String get rulesOffline => 'آپ آف لائن ہیں۔ قواعد اس فون پر رہتے ہیں۔';
+
+  @override
+  String get rulesPermissionDenied => 'قواعد بدلنے کے لیے دوبارہ سائن ان کریں۔';
+
+  @override
+  String get chatMenuRules => 'قواعد';
+
+  @override
+  String get ruleHonestyForwardStops =>
+      'سرگوشی کے اندر اس پیغام کا آگے بھیجنا روکتا ہے۔';
+
+  @override
+  String get ruleHonestyForwardDoesNotStop =>
+      'اسکرین شاٹ، اسکرین ریکارڈنگ، کیمرہ یا دوسرا فون۔';
+
+  @override
+  String get ruleHonestyForwardExample =>
+      'خفیہ نوٹ کسی اور چیٹ میں آگے نہیں بھیجا جا سکتا۔';
+
+  @override
+  String get ruleHonestyCopyStops => 'سرگوشی کے اندر متن کاپی کرنا روکتا ہے۔';
+
+  @override
+  String get ruleHonestyCopyDoesNotStop =>
+      'اسکرین شاٹ، اسکرین ریکارڈنگ یا ہاتھ سے لکھنا۔';
+
+  @override
+  String get ruleHonestyCopyExample => 'اس پیغام کا کاپی بٹن چھپ جاتا ہے۔';
+
+  @override
+  String get ruleHonestySearchAiStops =>
+      'پیغام کو سرگوشی کی تلاش اور اے آئی ٹولز سے روکتا ہے۔';
+
+  @override
+  String get ruleHonestySearchAiDoesNotStop =>
+      'جو دوسرے نے پہلے پڑھ یا محفوظ کر لیا۔';
+
+  @override
+  String get ruleHonestySearchAiExample =>
+      'اس چیٹ میں تلاش سے چھپا پیغام نہیں ملے گا۔';
+
+  @override
+  String get ruleHonestyExpiryStops =>
+      'مقرر وقت کے بعد اس فون پر پیغام چھپاتا ہے۔';
+
+  @override
+  String get ruleHonestyExpiryDoesNotStop =>
+      'وقت ختم ہونے سے پہلے لیا گیا اسکرین شاٹ۔';
+
+  @override
+  String get ruleHonestyExpiryExample =>
+      '30 سیکنڈ والا پیغام 30 سیکنڈ بعد غائب ہو جاتا ہے۔';
+
+  @override
+  String get ruleHonestyUnlockStops =>
+      'سرگوشی میں ان لاک تک پیغام مقفل رکھتا ہے۔';
+
+  @override
+  String get ruleHonestyUnlockDoesNotStop =>
+      'جو آپ کا ان لاک پن جانتا ہو یا آپ کا کھلا فون رکھتا ہو۔';
+
+  @override
+  String get ruleHonestyUnlockExample =>
+      'مقفل پیغام دبا کر ان لاک کریں پھر پڑھیں۔';
+
+  @override
+  String get ruleHonestyScreenshotStops =>
+      'جہاں فون اسکرین شاٹ روکتا ہے، سرگوشی درخواست کر سکتی ہے؛ ہر فون پر روک کا وعدہ نہیں۔';
+
+  @override
+  String get ruleHonestyScreenshotDoesNotStop =>
+      'ہر فون پر ہر اسکرین شاٹ یا اسکرین ریکارڈنگ۔';
+
+  @override
+  String get ruleHonestyScreenshotExample =>
+      'قاعدہ کہتا ہے \"آگے بھیجنا روکے\"۔ یہ اسکرین شاٹ روکنے کا وعدہ نہیں کرتا۔';
+
+  @override
+  String get ruleHonestyCameraStops =>
+      'سرگوشی آپ کی اسکرین کی طرف رکھے دوسرے کیمرے کو نہیں روک سکتی۔';
+
+  @override
+  String get ruleHonestyCameraDoesNotStop =>
+      'دوسرا فون، کیمرہ یا ایپ کے باہر اسکرین ریکارڈر۔';
+
+  @override
+  String get ruleHonestyCameraExample =>
+      'دیانتداری کا شیٹ یہ حد ہمیشہ دکھاتا ہے۔';
+
+  @override
+  String get ruleTemplateWhisper => 'سرگوشی';
+
+  @override
+  String get ruleTemplateConfidential => 'خفیہ';
+
+  @override
+  String get ruleTemplateEphemeral => 'عارضی';
+
+  @override
+  String get ruleTemplateCustom => 'اپنی مرضی';
+
+  @override
+  String get ruleBadgeSeen => 'دیکھا';
 }
