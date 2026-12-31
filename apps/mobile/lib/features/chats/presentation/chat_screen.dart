@@ -24,11 +24,12 @@
 // SG:MSG-12 — Remind me action in the message menu opens the reminder sheet.
 // SG:MSG-13 — Message info action (SCR-033) for outgoing messages; STE-15 switch in chat settings.
 // SG:MSG-15 STE-14 — chat wallpaper surface and per-chat accent from the Wallpaper and accent sheet.
-// SG:ORG-03 — long-press menu stars and unstars a message.
-// SG:ORG-06 — stacked pinned bar with tap-to-cycle and a full pinned list sheet.
-// SG:PER-01 — persona strip in the composer header with colour rings and a speaking-as label.
-// SG:SCR-025 — chat screen at /chats/{chatId}.
-// SG:SCR-026 — message long-press menu sheet.
+// SG:SCR-025 — the chat screen at /chats/{chatId} carries the pinned bar, persona strip and info entry.
+// SG:SCR-026 — the message long-press menu sheet adds Star, Pin and Save to Saved Messages.
+// SG:ORG-03 — star and unstar a message from the menu.
+// SG:ORG-04 — save a message into Saved Messages from the menu.
+// SG:ORG-06 — stacked pinned bar with tap-to-cycle and the full pinned list sheet.
+// SG:PER-01 — persona strip in the composer header with a clear speaking-as label.
 import 'dart:async';
 
 import 'package:flutter/services.dart';
@@ -42,7 +43,6 @@ import '../../../data/sg_conversation_signals.dart';
 import '../../../data/sg_database_providers.dart';
 import '../../../data/sg_message_tools.dart';
 import '../../../data/sg_messaging_models.dart';
-import '../../../data/sg_organisation_models.dart';
 import '../../../data/sg_scheduling.dart';
 import '../../../data/sg_wallpapers.dart';
 import '../../../l10n/generated/app_localizations.dart';
@@ -58,15 +58,14 @@ import '../../../shared/sg_pressable.dart';
 import '../application/sg_chat_controller.dart';
 import '../application/sg_messaging_providers.dart';
 import '../../../data/sg_rules_models.dart';
-import '../application/sg_organisation_controller.dart';
 import '../application/sg_rules_controller.dart';
-import '../application/sg_search_controller.dart';
 import 'rules_widgets.dart';
+import '../application/sg_search_controller.dart';
 import 'chat_appearance_widgets.dart';
-import 'chat_list_widgets.dart';
 import 'chat_tools_widgets.dart';
 import 'forward_picker_sheet.dart';
 import 'message_info_sheet.dart';
+import 'organisation_widgets.dart';
 import 'reaction_picker_sheet.dart';
 import 'schedule_sheet.dart';
 import 'search_screen.dart';
@@ -76,13 +75,11 @@ class SgChatScreen extends ConsumerStatefulWidget {
     super.key,
     required this.chatId,
     this.controller,
-    this.organisationController,
     this.rulesController,
   });
 
   final String chatId;
   final SgChatController? controller;
-  final SgOrganisationController? organisationController;
   final SgRulesController? rulesController;
 
   @override
@@ -93,13 +90,6 @@ class _SgChatScreenState extends ConsumerState<SgChatScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = SgLocalizations.of(context);
-    final explicitOrg = widget.organisationController;
-    final orgAsync = explicitOrg == null && widget.controller == null
-        ? ref.watch(
-            sgOrganisationControllerProvider('chatAddons:${widget.chatId}'),
-          )
-        : null;
-    final org = explicitOrg ?? orgAsync?.asData?.value;
     final explicitRules = widget.rulesController;
     final rulesAsync = explicitRules == null && widget.controller == null
         ? ref.watch(sgRulesControllerProvider('rules:${widget.chatId}'))
@@ -109,7 +99,6 @@ class _SgChatScreenState extends ConsumerState<SgChatScreen> {
       return _ChatBody(
         chatId: widget.chatId,
         controller: widget.controller!,
-        organisation: org,
         rules: rules,
       );
     }
@@ -154,7 +143,6 @@ class _SgChatScreenState extends ConsumerState<SgChatScreen> {
         return _ChatBody(
           chatId: widget.chatId,
           controller: controller,
-          organisation: org,
           rules: rules,
         );
       },
@@ -170,12 +158,13 @@ class _ChatScaffold extends StatelessWidget {
     required this.onSettings,
     required this.onSearch,
     this.onSchedule,
+    this.onInfo,
+    this.onRules,
+    this.ruleCount = 0,
     required this.child,
     this.wallpaperId = sgWallpaperDefaultId,
     this.theirTimeLine,
     this.quietNow = false,
-    this.onRules,
-    this.ruleCount = 0,
   });
 
   final String chatId;
@@ -184,6 +173,7 @@ class _ChatScaffold extends StatelessWidget {
   final VoidCallback? onSettings;
   final VoidCallback? onSearch;
   final VoidCallback? onSchedule;
+  final VoidCallback? onInfo;
   final VoidCallback? onRules;
   final int ruleCount;
   final String wallpaperId;
@@ -263,6 +253,13 @@ class _ChatScaffold extends StatelessWidget {
           ],
         ),
         actions: [
+          if (onInfo != null)
+            SgIconButton(
+              key: const ValueKey('sg-chat-info-button'),
+              icon: 'identification-card',
+              semanticLabel: l10n.chatInfoTitle,
+              onPressed: onInfo,
+            ),
           if (onSchedule != null)
             SgIconButton(
               key: const ValueKey('sg-chat-schedule-button'),
@@ -390,13 +387,11 @@ class _ChatBody extends ConsumerStatefulWidget {
   const _ChatBody({
     required this.chatId,
     required this.controller,
-    this.organisation,
     this.rules,
   });
 
   final String chatId;
   final SgChatController controller;
-  final SgOrganisationController? organisation;
   final SgRulesController? rules;
 
   @override
@@ -417,9 +412,7 @@ class _ChatBodyState extends ConsumerState<_ChatBody> {
     _controller.addListener(_onControllerChanged);
     _controller.addListener(_onComposerStateChanged);
     _composer.addListener(_onComposerControllerChanged);
-    widget.organisation?.addListener(_onOrgChanged);
     widget.rules?.addListener(_onRulesChanged);
-    _syncPersona();
     _lastEditingId = _controller.editingId;
     final draft = _controller.draft;
     if (draft != null && draft.text.isNotEmpty) {
@@ -439,26 +432,10 @@ class _ChatBodyState extends ConsumerState<_ChatBody> {
   @override
   void didUpdateWidget(covariant _ChatBody oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.organisation != widget.organisation) {
-      oldWidget.organisation?.removeListener(_onOrgChanged);
-      widget.organisation?.addListener(_onOrgChanged);
-      _syncPersona();
-    }
     if (oldWidget.rules != widget.rules) {
       oldWidget.rules?.removeListener(_onRulesChanged);
       widget.rules?.addListener(_onRulesChanged);
     }
-  }
-
-  void _syncPersona() {
-    final persona = widget.organisation?.personaForChat(widget.chatId);
-    _controller.sendingPersonaId = persona?.id;
-  }
-
-  void _onOrgChanged() {
-    if (!mounted) return;
-    _syncPersona();
-    setState(() {});
   }
 
   void _onRulesChanged() {
@@ -468,11 +445,10 @@ class _ChatBodyState extends ConsumerState<_ChatBody> {
 
   @override
   void dispose() {
-    widget.organisation?.removeListener(_onOrgChanged);
-    widget.rules?.removeListener(_onRulesChanged);
     _controller.removeListener(_onControllerChanged);
     _controller.removeListener(_onComposerStateChanged);
     _composer.removeListener(_onComposerControllerChanged);
+    widget.rules?.removeListener(_onRulesChanged);
     _composer.dispose();
     super.dispose();
   }
@@ -719,6 +695,21 @@ class _ChatBodyState extends ConsumerState<_ChatBody> {
     await showSgAppearanceSheet(context, _controller);
   }
 
+  Future<void> _openInfo() async {
+    await Navigator.of(context).pushNamed('/chats/${widget.chatId}/info');
+  }
+
+  Future<void> _saveToSaved(SgTimelineEntry entry) async {
+    final l10n = SgLocalizations.of(context);
+    final saved = await _controller.saveToSaved(entry);
+    if (!mounted) return;
+    ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+      SnackBar(
+        content: Text(saved ? l10n.savedCaptured : l10n.savedCaptureFailed),
+      ),
+    );
+  }
+
   Future<void> _openSettings() async {
     final l10n = SgLocalizations.of(context);
     final theme = SgTheme.of(context);
@@ -935,40 +926,6 @@ class _ChatBodyState extends ConsumerState<_ChatBody> {
                         unawaited(_openAppearance());
                       },
                     ),
-                    SizedBox(height: SgTokens.space[2]),
-                    Row(
-                      children: [
-                        Expanded(
-                          child: SgTonalButton(
-                            key: const ValueKey('sg-chat-open-info'),
-                            label: l10n.chatInfoTitle,
-                            onPressed: () {
-                              Navigator.of(sheetContext).pop();
-                              unawaited(
-                                Navigator.of(context).pushNamed(
-                                  '/chats/${Uri.encodeComponent(widget.chatId)}/info',
-                                ),
-                              );
-                            },
-                          ),
-                        ),
-                        SizedBox(width: SgTokens.space[1]),
-                        Expanded(
-                          child: SgTonalButton(
-                            key: const ValueKey('sg-chat-open-media'),
-                            label: l10n.chatMediaTitle,
-                            onPressed: () {
-                              Navigator.of(sheetContext).pop();
-                              unawaited(
-                                Navigator.of(context).pushNamed(
-                                  '/chats/${Uri.encodeComponent(widget.chatId)}/media',
-                                ),
-                              );
-                            },
-                          ),
-                        ),
-                      ],
-                    ),
                   ],
                 ),
               );
@@ -982,12 +939,11 @@ class _ChatBodyState extends ConsumerState<_ChatBody> {
   Future<void> _openMessageMenu(SgTimelineEntry entry) async {
     final l10n = SgLocalizations.of(context);
     final theme = SgTheme.of(context);
-    final canEdit =
+  final canEdit =
         entry.direction == SgMessageDirection.outgoing &&
         !entry.isTombstone;
-    final org = widget.organisation;
-    final starred = org == null ? false : await org.isStarredMessage(entry.id);
-    final pinned = org == null ? false : await org.isPinnedMessage(entry.id);
+    final starred = _controller.isStarred(entry.id);
+    final pinned = _controller.isPinned(entry.id);
     final rules = _rules;
     final canForward = rules == null
         ? true
@@ -1038,22 +994,6 @@ class _ChatBodyState extends ConsumerState<_ChatBody> {
                 color: theme.text,
                 onTap: () => Navigator.of(sheetContext).pop('react'),
               ),
-              if (org != null)
-                _menuItem(
-                  keyName: 'sg-chat-menu-star',
-                  icon: 'star',
-                  label: starred ? l10n.chatMenuUnstar : l10n.chatMenuStar,
-                  color: theme.text,
-                  onTap: () => Navigator.of(sheetContext).pop('star'),
-                ),
-              if (org != null)
-                _menuItem(
-                  keyName: 'sg-chat-menu-pin',
-                  icon: 'push-pin',
-                  label: pinned ? l10n.chatMenuUnpin : l10n.chatMenuPin,
-                  color: theme.text,
-                  onTap: () => Navigator.of(sheetContext).pop('pin'),
-                ),
               if (!entry.isTombstone) ...[
                 _menuItem(
                   keyName: 'sg-chat-menu-quote',
@@ -1089,19 +1029,35 @@ class _ChatBodyState extends ConsumerState<_ChatBody> {
               ],
               if (!entry.isTombstone)
                 _menuItem(
+                  keyName: 'sg-chat-menu-star',
+                  icon: 'star',
+                  label: starred ? l10n.chatMenuUnstar : l10n.chatMenuStar,
+                  color: theme.text,
+                  onTap: () => Navigator.of(sheetContext).pop('star'),
+                ),
+              if (!entry.isTombstone)
+                _menuItem(
+                  keyName: 'sg-chat-menu-pin',
+                  icon: 'push-pin',
+                  label: pinned ? l10n.chatMenuUnpin : l10n.chatMenuPin,
+                  color: theme.text,
+                  onTap: () => Navigator.of(sheetContext).pop('pin'),
+                ),
+              if (!entry.isTombstone)
+                _menuItem(
+                  keyName: 'sg-chat-menu-save',
+                  icon: 'note-pencil',
+                  label: l10n.chatMenuSave,
+                  color: theme.text,
+                  onTap: () => Navigator.of(sheetContext).pop('save'),
+                ),
+              if (!entry.isTombstone)
+                _menuItem(
                   keyName: 'sg-chat-menu-remind',
                   icon: 'bell',
                   label: l10n.chatMenuRemind,
                   color: theme.text,
                   onTap: () => Navigator.of(sheetContext).pop('remind'),
-                ),
-              if (rules != null && !entry.isTombstone)
-                _menuItem(
-                  keyName: 'sg-chat-menu-rules',
-                  icon: 'shield-check',
-                  label: l10n.chatMenuRules,
-                  color: theme.text,
-                  onTap: () => Navigator.of(sheetContext).pop('rules'),
                 ),
               if (canEdit && _controller.messageInfoEnabled)
                 _menuItem(
@@ -1110,6 +1066,14 @@ class _ChatBodyState extends ConsumerState<_ChatBody> {
                   label: l10n.chatMenuInfo,
                   color: theme.text,
                   onTap: () => Navigator.of(sheetContext).pop('info'),
+                ),
+              if (rules != null && !entry.isTombstone)
+                _menuItem(
+                  keyName: 'sg-chat-menu-rules',
+                  icon: 'shield-check',
+                  label: l10n.chatMenuRules,
+                  color: theme.text,
+                  onTap: () => Navigator.of(sheetContext).pop('rules'),
                 ),
               if (!entry.isTombstone)
                 _menuItem(
@@ -1130,14 +1094,21 @@ class _ChatBodyState extends ConsumerState<_ChatBody> {
         _controller.selectReply(entry);
       case 'edit':
         _controller.beginEdit(entry);
+      case 'rules':
+        if (rules != null) {
+          unawaited(
+            showSgMessageRulesSheet(
+              context,
+              controller: rules,
+              chatId: widget.chatId,
+              messageId: entry.id,
+            ),
+          );
+        }
       case 'delete':
         unawaited(_controller.deleteMessage(entry));
       case 'react':
         unawaited(_openReactionPicker(entry));
-      case 'star':
-        unawaited(org!.setStarred(entry.id, !starred, reload: false));
-      case 'pin':
-        unawaited(org!.setPinned(widget.chatId, entry.id, !pinned));
       case 'quote':
         unawaited(_openQuoteSelection(entry));
       case 'forward':
@@ -1146,19 +1117,16 @@ class _ChatBodyState extends ConsumerState<_ChatBody> {
         unawaited(_copyPlainText(entry));
       case 'contact':
         unawaited(_openContactCardPicker());
+      case 'star':
+        unawaited(_controller.toggleStar(entry));
+      case 'pin':
+        unawaited(_controller.togglePin(entry));
+      case 'save':
+        unawaited(_saveToSaved(entry));
       case 'remind':
         unawaited(_openReminder(entry));
       case 'info':
         unawaited(_openMessageInfo(entry));
-      case 'rules':
-        unawaited(
-          showSgMessageRulesSheet(
-            context,
-            controller: rules!,
-            chatId: widget.chatId,
-            messageId: entry.id,
-          ),
-        );
     }
   }
 
@@ -1306,239 +1274,6 @@ class _ChatBodyState extends ConsumerState<_ChatBody> {
     unawaited(_controller.recordMention(username));
   }
 
-  /// Stacked pinned bar: tap cycles, list button opens every pinned message. SG:ORG-06
-  Widget _pinnedBar(SgLocalizations l10n, SgOrganisationController org) {
-    final theme = SgTheme.of(context);
-    final current = org.pinned[org.pinnedCycleIndex % org.pinned.length];
-    return Container(
-      key: const ValueKey('sg-chat-pinned-bar'),
-      width: double.infinity,
-      color: theme.s2,
-      padding: EdgeInsets.symmetric(horizontal: SgTokens.space[2]),
-      child: Row(
-        children: [
-          SgIcon('push-pin', size: SgTokens.space[5], color: theme.accentFill),
-          SizedBox(width: SgTokens.space[1]),
-          Expanded(
-            child: SgPressable(
-              key: const ValueKey('sg-pinned-cycle'),
-              onTap: () {
-                org.cyclePinned();
-                setState(() {});
-              },
-              semanticLabel: l10n.pinnedCount(org.pinned.length),
-              builder: (context, state) => Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  SgBidiText(
-                    l10n.pinnedCount(org.pinned.length),
-                    style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                      color: theme.accentFill,
-                    ),
-                  ),
-                  SgBidiText(
-                    current.body,
-                    key: const ValueKey('sg-pinned-current'),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: Theme.of(
-                      context,
-                    ).textTheme.bodySmall?.copyWith(color: theme.text),
-                  ),
-                ],
-              ),
-            ),
-          ),
-          SgPressable(
-            key: const ValueKey('sg-pinned-list-button'),
-            onTap: () => unawaited(_openPinnedList(org)),
-            semanticLabel: l10n.pinnedListTitle,
-            minWidth: SgTokens.target.min,
-            minHeight: SgTokens.target.min,
-            builder: (context, state) => SgIcon(
-              'list-checks',
-              size: SgTokens.space[5],
-              color: theme.text,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Future<void> _openPinnedList(SgOrganisationController org) async {
-    final l10n = SgLocalizations.of(context);
-    await showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
-      builder: (sheetContext) => SgBottomSheet(
-        title: l10n.pinnedListTitle,
-        onClose: () => Navigator.of(sheetContext).pop(),
-        closeLabel: l10n.chatMenuClose,
-        child: ListenableBuilder(
-          listenable: org,
-          builder: (context, _) => Padding(
-            padding: EdgeInsets.fromLTRB(
-              SgTokens.space[3],
-              0,
-              SgTokens.space[3],
-              SgTokens.space[3],
-            ),
-            child: Column(
-              key: const ValueKey('sg-pinned-sheet'),
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                for (final item in org.pinned)
-                  Row(
-                    key: ValueKey('sg-pinned-row-${item.messageId}'),
-                    children: [
-                      Expanded(
-                        child: SgBidiText(
-                          item.body,
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                          style: Theme.of(context).textTheme.bodyMedium
-                              ?.copyWith(color: SgTheme.of(context).text),
-                        ),
-                      ),
-                      SgTonalButton(
-                        key: ValueKey('sg-pinned-unpin-${item.messageId}'),
-                        label: l10n.pinnedUnpin,
-                        onPressed: () => unawaited(
-                          org.setPinned(widget.chatId, item.messageId, false),
-                        ),
-                      ),
-                    ],
-                  ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-
-  /// Persona strip in the composer header with colour rings. SG:PER-01
-  Widget _personaStrip(SgLocalizations l10n, SgOrganisationController org) {
-    final theme = SgTheme.of(context);
-    final active = org.personaForChat(widget.chatId);
-    return Container(
-      key: const ValueKey('sg-persona-strip'),
-      width: double.infinity,
-      color: theme.s1,
-      padding: EdgeInsets.symmetric(
-        horizontal: SgTokens.space[2],
-        vertical: SgTokens.space[0],
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          SgBidiText(
-            active == null
-                ? l10n.personaSpeakingAsSelf
-                : l10n.personaSpeakingAs(active.name),
-            key: const ValueKey('sg-persona-speaking-as'),
-            style: Theme.of(
-              context,
-            ).textTheme.labelSmall?.copyWith(color: theme.text2),
-          ),
-          SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            child: Row(
-              children: [
-                _personaOption(
-                  keyName: 'sg-persona-option-default',
-                  label: l10n.personaSelf,
-                  initial: 'Y',
-                  color: theme.text2,
-                  selected: active == null,
-                  onTap: () => unawaited(_selectPersona(org, null)),
-                ),
-                for (final persona in org.personas)
-                  _personaOption(
-                    keyName: 'sg-persona-option-${persona.id}',
-                    label: persona.name,
-                    initial: persona.name.trim().isEmpty
-                        ? '?'
-                        : String.fromCharCode(
-                            persona.name.trim().runes.first,
-                          ),
-                    color: sgLabelColor(theme, persona.ringColor),
-                    selected: active?.id == persona.id,
-                    onTap: () => unawaited(_selectPersona(org, persona)),
-                  ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _personaOption({
-    required String keyName,
-    required String label,
-    required String initial,
-    required Color color,
-    required bool selected,
-    required VoidCallback onTap,
-  }) {
-    final theme = SgTheme.of(context);
-    return SgPressable(
-      key: ValueKey(keyName),
-      onTap: onTap,
-      semanticLabel: label,
-      semanticSelected: selected,
-      borderRadius: BorderRadius.circular(SgTokens.radius['button']!),
-      builder: (context, state) => Padding(
-        padding: EdgeInsets.symmetric(horizontal: SgTokens.space[1]),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Container(
-              width: SgTokens.space[6],
-              height: SgTokens.space[6],
-              alignment: Alignment.center,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: theme.s2,
-                border: Border.all(
-                  color: color,
-                  width: selected ? 3 : 1.5,
-                ),
-              ),
-              child: SgBidiText(
-                initial,
-                style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                  color: theme.text,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-            ),
-            SizedBox(width: SgTokens.space[0]),
-            SgBidiText(
-              label,
-              style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                color: selected ? theme.text : theme.text2,
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Future<void> _selectPersona(
-    SgOrganisationController org,
-    SgPersona? persona,
-  ) async {
-    await org.assignPersona(widget.chatId, persona?.id);
-    _controller.sendingPersonaId = persona?.id;
-    if (mounted) setState(() {});
-  }
-
   Widget _mentionBar(SgLocalizations l10n) {
     final suggestions = _controller.mentionSuggestions;
     if (_controller.mentionQuery == null || suggestions.isEmpty) {
@@ -1654,9 +1389,11 @@ class _ChatBodyState extends ConsumerState<_ChatBody> {
                     message: l10n.chatPermissionDenied,
                   ),
                 ),
-              if (widget.organisation != null &&
-                  widget.organisation!.pinned.isNotEmpty)
-                _pinnedBar(l10n, widget.organisation!),
+              SgPinnedBar(
+                controller: _controller,
+                onOpenList: () =>
+                    unawaited(showSgPinnedSheet(context, _controller)),
+              ),
               Expanded(
                 child: entries.isEmpty
                     ? Center(
@@ -1738,10 +1475,8 @@ class _ChatBodyState extends ConsumerState<_ChatBody> {
                 activities: _controller.activeActivities,
                 l10n: l10n,
               ),
-              if (widget.organisation != null &&
-                  widget.organisation!.personas.isNotEmpty)
-                _personaStrip(l10n, widget.organisation!),
               _mentionBar(l10n),
+              SgPersonaStrip(controller: _controller),
               CallbackShortcuts(
                 bindings: <ShortcutActivator, VoidCallback>{
                   const SingleActivator(
@@ -1831,6 +1566,7 @@ class _ChatBodyState extends ConsumerState<_ChatBody> {
           onSettings: () => unawaited(_openSettings()),
           onSearch: () => unawaited(_openSearch()),
           onSchedule: () => unawaited(_openSchedule()),
+          onInfo: () => unawaited(_openInfo()),
           ruleCount: _rules?.chatRule?.activeCount ?? 0,
           onRules: () {
             final rules = _rules;

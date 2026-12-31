@@ -20,11 +20,11 @@ import '../../../shared/sg_chips.dart';
 import '../../../shared/sg_feedback.dart';
 import '../../../shared/sg_icon.dart';
 import '../../../shared/sg_inputs.dart';
+import '../../../shared/sg_indicators.dart';
 import '../../../shared/sg_pressable.dart';
 import '../application/sg_messaging_providers.dart';
 import '../application/sg_rules_controller.dart';
 import 'chat_list_widgets.dart';
-import 'org_shared.dart';
 import 'rules_widgets.dart';
 
 /// Spaces a template can be assigned to. SG:RSL-04
@@ -62,12 +62,12 @@ class _SgMessageRulesScreenState extends ConsumerState<SgMessageRulesScreen> {
     final tag = 'rules:${widget.chatId}';
     final async = ref.watch(sgRulesControllerProvider(tag));
     return async.when(
-      loading: () => SgOrgScaffold(
+      loading: () => _RulesScaffold(
         screenKey: const ValueKey('sg-rules-screen'),
         title: l10n.rulesTitle,
-        child: const SgOrgLoading(),
+        child: const _RulesLoading(),
       ),
-      error: (error, stack) => SgOrgScaffold(
+      error: (error, stack) => _RulesScaffold(
         screenKey: const ValueKey('sg-rules-screen'),
         title: l10n.rulesTitle,
         child: SgChatStatePanel(
@@ -78,7 +78,7 @@ class _SgMessageRulesScreenState extends ConsumerState<SgMessageRulesScreen> {
       ),
       data: (controller) {
         if (controller == null) {
-          return SgOrgScaffold(
+          return _RulesScaffold(
             screenKey: const ValueKey('sg-rules-screen'),
             title: l10n.rulesTitle,
             child: SgChatStatePanel(
@@ -116,7 +116,7 @@ class _RulesBody extends StatelessWidget {
       listenable: controller,
       builder: (context, _) {
         final status = controller.status;
-        return SgOrgScaffold(
+        return _RulesScaffold(
           screenKey: const ValueKey('sg-rules-screen'),
           title: l10n.rulesTitle,
           actions: [
@@ -137,7 +137,7 @@ class _RulesBody extends StatelessWidget {
             ),
           ],
           child: switch (status) {
-            SgRulesStatus.loading => const SgOrgLoading(),
+            SgRulesStatus.loading => const _RulesLoading(),
             SgRulesStatus.error => SgChatStatePanel(
               title: l10n.rulesError,
               actionLabel: l10n.chatsRetry,
@@ -171,7 +171,7 @@ class _RulesBody extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
         if (chatRule.activeCount == 0)
-          SgOrgInlineEmpty(
+          _RulesInlineEmpty(
             key: const ValueKey('sg-rules-empty'),
             title: l10n.rulesEmptyTitle,
             message: l10n.rulesEmptyBody,
@@ -622,6 +622,99 @@ class _ShareImportSheetState extends State<_ShareImportSheet> {
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+
+class _RulesScaffold extends StatelessWidget {
+  const _RulesScaffold({
+    required this.title,
+    required this.child,
+    this.actions,
+    this.screenKey,
+  });
+
+  final String title;
+  final Widget child;
+  final List<Widget>? actions;
+  final Key? screenKey;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = SgTheme.of(context);
+    return Scaffold(
+      key: screenKey,
+      backgroundColor: theme.bg,
+      appBar: AppBar(
+        backgroundColor: theme.bg,
+        foregroundColor: theme.text,
+        title: SgBidiText(title, maxLines: 1, overflow: TextOverflow.ellipsis),
+        actions: actions,
+      ),
+      body: SafeArea(child: child),
+    );
+  }
+}
+
+class _RulesLoading extends StatelessWidget {
+  const _RulesLoading();
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: EdgeInsets.all(SgTokens.space[3]),
+      child: const Column(
+        children: [
+          SgSkeleton(variant: SgSkeletonVariant.listRow),
+          SizedBox(height: 8),
+          SgSkeleton(variant: SgSkeletonVariant.listRow),
+          SizedBox(height: 8),
+          SgSkeleton(variant: SgSkeletonVariant.listRow),
+        ],
+      ),
+    );
+  }
+}
+
+class _RulesInlineEmpty extends StatelessWidget {
+  const _RulesInlineEmpty({
+    super.key,
+    required this.title,
+    required this.message,
+    this.icon = 'note-pencil',
+  });
+
+  final String title;
+  final String message;
+  final String icon;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = SgTheme.of(context);
+    return Padding(
+      padding: EdgeInsets.all(SgTokens.space[3]),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          SgIcon(icon, size: SgTokens.space[6], color: theme.text2),
+          SizedBox(height: SgTokens.space[1]),
+          SgBidiText(
+            title,
+            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+              color: theme.text,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+          SizedBox(height: SgTokens.space[0]),
+          SgBidiText(
+            message,
+            style: Theme.of(
+              context,
+            ).textTheme.labelMedium?.copyWith(color: theme.text2),
+          ),
+        ],
       ),
     );
   }

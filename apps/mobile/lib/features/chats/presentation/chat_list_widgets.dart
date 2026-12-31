@@ -8,6 +8,7 @@
 // SG:STF-03 — mute presets from settings.csv.
 // SG:MSG-05 — draft badge and draft preview in the chat list.
 // SG:MSG-19 — contact card preview marker.
+// SG:ORG-08 — small label dots on each row and the many-label picker with inline creation.
 import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
@@ -24,6 +25,7 @@ import '../../../shared/sg_feedback.dart';
 import '../../../shared/sg_icon.dart';
 import '../../../shared/sg_pressable.dart';
 import '../application/sg_chat_list_controller.dart';
+import 'organisation_widgets.dart';
 
 /// Maps a label colour id to a theme colour. SG:ORG-02 SG:ORG-07
 Color sgLabelColor(SgTokenTheme theme, String? id) {
@@ -83,6 +85,7 @@ String sgFolderRuleName(SgLocalizations l10n, SgFolderRule rule) {
     SgFolderRule.unread => l10n.folderRuleUnread,
     SgFolderRule.muted => l10n.folderRuleMuted,
     SgFolderRule.pinned => l10n.folderRulePinned,
+    SgFolderRule.label => l10n.folderRuleLabel,
   };
 }
 
@@ -393,6 +396,14 @@ class SgChatRow extends StatelessWidget {
                         direction: Directionality.of(context),
                       ),
                     ),
+                    if (chat.labelColors.isNotEmpty)
+                      Padding(
+                        padding: EdgeInsets.only(left: SgTokens.space[1]),
+                        child: SgLabelDots(
+                          key: ValueKey('sg-chat-label-dots-${chat.chatId}'),
+                          colors: chat.labelColors,
+                        ),
+                      ),
                     if (muted)
                       Padding(
                         padding: EdgeInsets.only(left: SgTokens.space[1]),
@@ -401,23 +412,6 @@ class SgChatRow extends StatelessWidget {
                           key: ValueKey('sg-chat-mute-${chat.chatId}'),
                           size: SgTokens.space[4],
                           color: theme.text2,
-                        ),
-                      ),
-                    for (final colorId in chat.labelColors)
-                      Padding(
-                        padding: EdgeInsetsDirectional.only(
-                          start: SgTokens.space[1],
-                        ),
-                        child: Container(
-                          key: ValueKey(
-                            'sg-chat-label-dot-${chat.chatId}-$colorId',
-                          ),
-                          width: SgTokens.space[2],
-                          height: SgTokens.space[2],
-                          decoration: BoxDecoration(
-                            color: sgLabelColor(theme, colorId),
-                            shape: BoxShape.circle,
-                          ),
                         ),
                       ),
                     if (chat.hasDraft)
@@ -770,6 +764,52 @@ Future<void> showSgChatActionsSheet(
                               );
                             },
                           ),
+                      ],
+                    ),
+                  ],
+                  if (controller.labels.isNotEmpty) ...[
+                    SizedBox(height: SgTokens.space[3]),
+                    SgBidiText(
+                      l10n.labelsTitle,
+                      style: sectionStyle,
+                      direction: Directionality.of(context),
+                    ),
+                    SizedBox(height: SgTokens.space[1]),
+                    Wrap(
+                      spacing: SgTokens.space[1],
+                      runSpacing: SgTokens.space[1],
+                      children: [
+                        for (final label in controller.labels)
+                          SgChip(
+                            key: ValueKey('sg-chat-multi-label-${label.id}'),
+                            label: label.name,
+                            icon: 'star',
+                            variant: SgChipVariant.filter,
+                            selected: target.labelIds.contains(label.id),
+                            onSelected: (selected) {
+                              final next = Set<String>.of(target.labelIds);
+                              if (selected) {
+                                next.add(label.id);
+                              } else {
+                                next.remove(label.id);
+                              }
+                              unawaited(
+                                controller.setChatLabels(target, next),
+                              );
+                            },
+                          ),
+                        SgChip(
+                          key: const ValueKey('sg-chat-labels-manage'),
+                          label: l10n.labelsManage,
+                          icon: 'note-pencil',
+                          variant: SgChipVariant.assist,
+                          onPressed: () {
+                            Navigator.of(sheetContext).pop();
+                            unawaited(
+                              showSgLabelsSheet(context, controller, target),
+                            );
+                          },
+                        ),
                       ],
                     ),
                   ],

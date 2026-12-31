@@ -192,3 +192,11 @@ registration lock. Their threat models arrive with their phases.
 - Message info reads per-member delivered and read receipts from the local encrypted `message_receipts` table and does not call the network for receipt data beyond the existing message state. Group membership is not yet wired (P14); the sheet is tested with supplied member lists. Above 50 members the sheet shows counts only and no per-person list.
 - Wallpapers are static token-only paintings with no image files, network fetches or disk reads on the UI isolate. Per-chat wallpaper and accent choices, and the global Message info switch, contain no personal data; the switch is stored as `message_info` on/off in private platform preferences and validated in Kotlin.
 - The Kotlin alarm, receiver and notification code compiles only in the Android build; hardware rows for alarms and notifications (GRW-03, ACC-08, ACC-16) remain NOT RUN because this VM has no Android SDK or phone.
+
+## 17. Organisation and identity: stars, saved, pins, labels, personas and burners (P07A-S06)
+
+- Starred messages, pins, labels, personas, saved items, tags and media metadata live in the encrypted local database and add no network surface.
+- Saved Messages quick capture from the Android share sheet copies shared files into private app storage (`filesDir/quick_capture`, max 25 MB) and text up to 32k chars. The pending payload is JSON in private SharedPreferences and is removed on read. The app accepts only `text/plain`, `image/*`, `audio/*`, `video/*` and `application/pdf`; unreadable shares are ignored, and content is not logged.
+- Burner usernames are created, listed, extended once and revoked through authenticated gateway endpoints. The extend endpoint is owner-checked and rejects a second extension (409). The gateway stores only username, owner, timestamps and the extended flag, no message content. Expiry archives local chats; it does not delete server data.
+- Personas are local profile overlays (name, photo, bio, colour ring) and do not change account identity or keys; a misleading persona is a social risk, not an authentication bypass.
+- Limits: burner countdown uses device time; auto-extend works once; Kotlin share and widget code compiles only in the Android build; hardware rows GRW-03, ACC-08 and ACC-16 remain NOT RUN because this VM has no Android SDK or phone.

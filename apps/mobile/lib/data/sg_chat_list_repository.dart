@@ -4,6 +4,7 @@
 // SG:ORG-02 — folder create, reorder, delete, auto-rules and unread counts per folder.
 // SG:ORG-07 — mark chat as unread, mark read and label colour for the unread dot.
 // SG:ORG-13 — per-Space density stored in the encrypted database.
+// SG:ORG-08 — many colour labels per chat loaded for dots and the label smart-folder rule.
 import 'package:drift/drift.dart';
 
 import 'sg_chat_list_models.dart';
@@ -51,10 +52,7 @@ class SgChatListRepository implements SgChatListBackend {
 
   Future<SgDatabase> _db() => _dbFuture ??= openDatabase();
 
-  SgChatSummary _fromRow(
-    Chat row, {
-    List<String> labelColors = const <String>[],
-  }) => SgChatSummary(
+  SgChatSummary _fromRow(Chat row) => SgChatSummary(
     chatId: row.id,
     title: row.title,
     lastPreview: row.lastPreview,
@@ -71,8 +69,34 @@ class SgChatListRepository implements SgChatListBackend {
     folderId: row.folderId,
     spaceId: row.spaceId,
     forwardBlocked: row.forwardBlocked,
-    labelColors: labelColors,
   );
+
+  /// Attaches label ids and dot colours to chat summaries. SG:ORG-08
+  Future<List<SgChatSummary>> _withLabels(List<SgChatSummary> chats) async {
+    if (chats.isEmpty) return chats;
+    final db = await _db();
+    final links = await db.select(db.chatLabelLinks).get();
+    if (links.isEmpty) return chats;
+    final labels = await db.select(db.chatLabels).get();
+    final labelColor = <String, String>{
+      for (final label in labels) label.id: label.color,
+    };
+    final idsByChat = <String, List<String>>{};
+    for (final link in links) {
+      idsByChat.putIfAbsent(link.chatId, () => <String>[]).add(link.labelId);
+    }
+    return chats.map((chat) {
+      final ids = idsByChat[chat.chatId];
+      if (ids == null || ids.isEmpty) return chat;
+      return chat.copyWith(
+        labelIds: List<String>.unmodifiable(ids),
+        labelColors: List<String>.unmodifiable(<String>[
+          for (final id in ids)
+            if (labelColor[id] != null) labelColor[id]!,
+        ]),
+      );
+    }).toList(growable: false);
+  }
 
   /// Marks chats that have a saved encrypted draft. SG:MSG-05
   Future<List<SgChatSummary>> _withDrafts(List<SgChatSummary> chats) async {
@@ -91,29 +115,6 @@ class SgChatListRepository implements SgChatListBackend {
         .toList(growable: false);
   }
 
-  /// Loads label colour ids per chat for the visible page. SG:ORG-08
-  Future<Map<String, List<String>>> _labelColorsFor(
-    SgDatabase db,
-    Iterable<String> chatIds,
-  ) async {
-    final ids = chatIds.toSet();
-    if (ids.isEmpty) return const <String, List<String>>{};
-    final links = await db.select(db.chatLabelLinks).get();
-    final labels = await db.select(db.chatLabels).get();
-    final colorById = <String, String>{
-      for (final label in labels) label.id: label.color,
-    };
-    final result = <String, List<String>>{};
-    for (final link in links) {
-      if (!ids.contains(link.chatId)) continue;
-      final color = colorById[link.labelId];
-      if (color != null) {
-        result.putIfAbsent(link.chatId, () => <String>[]).add(color);
-      }
-    }
-    return result;
-  }
-
   SgChatFolder _folderFromRow(ChatFolder row) => SgChatFolder(
     id: row.id,
     name: row.name,
@@ -121,6 +122,7 @@ class SgChatListRepository implements SgChatListBackend {
     color: row.color,
     sortOrder: row.sortOrder,
     rule: SgFolderRuleWire.fromWire(row.autoRule),
+    labelId: row.labelId,
     spaceId: row.spaceId,
     createdAtMs: row.createdAtMs,
     updatedAtMs: row.updatedAtMs,
@@ -138,6 +140,7 @@ class SgChatListRepository implements SgChatListBackend {
     $ChatsTable t,
     SgChatListFilter filter, {
     required int nowMs,
+    Set<String>? labelChatIds,
   }) {
     var clause =
         t.archived.equals(filter.archived) & t.spaceId.equals(filter.spaceId);
@@ -152,6 +155,12 @@ class SgChatListRepository implements SgChatListBackend {
         SgFolderRule.unread => clause & _unreadClause(t),
         SgFolderRule.muted => clause & _mutedClause(t, nowMs),
         SgFolderRule.pinned => clause & t.pinnedAt.isNotNull(),
+        SgFolderRule.label =>
+          labelChatIds == null
+              ? (clause & t.id.equals('__no_label_filter__'))
+              : labelChatIds.isEmpty
+              ? (clause & t.id.equals('__no_label_match__'))
+              : (clause & t.id.isIn(labelChatIds)),
       };
     }
     return clause;
@@ -165,10 +174,25 @@ class SgChatListRepository implements SgChatListBackend {
   }) async {
     final db = await _db();
     final nowMs = clockMs();
+    Set<String>? labelChatIds;
+    if (filter.folderId != null &&
+        filter.folderRule == SgFolderRule.label &&
+        filter.folderLabelId != null) {
+      final links = await (db.select(db.chatLabelLinks)
+            ..where((t) => t.labelId.equals(filter.folderLabelId!)))
+          .get();
+      labelChatIds = links.map((link) => link.chatId).toSet();
+    }
     final pinnedQuery = db.select(db.chats)
       ..where(
         (t) =>
-            _filterClause(t, filter, nowMs: nowMs) & t.pinnedAt.isNotNull(),
+            _filterClause(
+              t,
+              filter,
+              nowMs: nowMs,
+              labelChatIds: labelChatIds,
+            ) &
+            t.pinnedAt.isNotNull(),
       )
       ..orderBy([
         (t) => OrderingTerm.asc(t.pinOrder),
@@ -176,20 +200,10 @@ class SgChatListRepository implements SgChatListBackend {
         (t) => OrderingTerm.asc(t.id),
       ])
       ..limit(sgPinLimit);
-    final pinnedRows = await pinnedQuery.get();
-    final pinnedColors = await _labelColorsFor(
-      db,
-      pinnedRows.map((row) => row.id),
-    );
-    final pinned = await _withDrafts(
-      pinnedRows
-          .map(
-            (row) => _fromRow(
-              row,
-              labelColors: pinnedColors[row.id] ?? const <String>[],
-            ),
-          )
-          .toList(growable: false),
+    final pinned = await _withLabels(
+      await _withDrafts(
+        (await pinnedQuery.get()).map(_fromRow).toList(growable: false),
+      ),
     );
     if (filter.folderId != null &&
         filter.folderRule == SgFolderRule.pinned) {
@@ -198,7 +212,13 @@ class SgChatListRepository implements SgChatListBackend {
     final unpinnedQuery = db.select(db.chats)
       ..where((t) {
         var clause =
-            _filterClause(t, filter, nowMs: nowMs) & t.pinnedAt.isNull();
+            _filterClause(
+              t,
+              filter,
+              nowMs: nowMs,
+              labelChatIds: labelChatIds,
+            ) &
+            t.pinnedAt.isNull();
         if (cursor != null) {
           clause =
               clause &
@@ -216,19 +236,10 @@ class SgChatListRepository implements SgChatListBackend {
     final rows = await unpinnedQuery.get();
     final hasMore = rows.length > limit;
     final pageRows = hasMore ? rows.sublist(0, limit) : rows;
-    final pageColors = await _labelColorsFor(
-      db,
-      pageRows.map((row) => row.id),
-    );
-    final items = await _withDrafts(
-      pageRows
-          .map(
-            (row) => _fromRow(
-              row,
-              labelColors: pageColors[row.id] ?? const <String>[],
-            ),
-          )
-          .toList(growable: false),
+    final items = await _withLabels(
+      await _withDrafts(
+        pageRows.map(_fromRow).toList(growable: false),
+      ),
     );
     final last = items.isEmpty ? null : items.last;
     return SgChatPage(
@@ -269,6 +280,7 @@ class SgChatListRepository implements SgChatListBackend {
             color: folder.color,
             sortOrder: Value(folder.sortOrder),
             autoRule: Value(folder.rule.wireValue),
+            labelId: Value(folder.rule == SgFolderRule.label ? folder.labelId : null),
             spaceId: Value(folder.spaceId),
             createdAtMs: folder.createdAtMs,
             updatedAtMs: folder.updatedAtMs,
@@ -319,7 +331,9 @@ class SgChatListRepository implements SgChatListBackend {
       db.chats,
     )..where((t) => t.archived.equals(false) & t.spaceId.equals(spaceId)))
         .get();
-    final summaries = chats.map(_fromRow).toList(growable: false);
+    final summaries = await _withLabels(
+      chats.map(_fromRow).toList(growable: false),
+    );
     final nowMs = clockMs();
     final counts = <String, int>{};
     for (final folder in folders) {
@@ -331,6 +345,7 @@ class SgChatListRepository implements SgChatListBackend {
           chat,
           nowMs: nowMs,
           folderId: folder.id,
+          labelId: folder.labelId,
         )) {
           count++;
         }

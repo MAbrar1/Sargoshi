@@ -1,545 +1,1426 @@
-// @summary Widget tests for P07A-S06: starred, saved, personas and burners, chat info, media gallery, pinned bar, persona strip, message menu and screen states in RTL at 200% text.
+// @summary Widget tests for P07A-S06: Starred messages, Saved Messages, Personas and burners, Chat info and Media gallery in every state; chat pin bar cycle and list sheet, persona strip shows the right chat only, labels dots and sheet, burner countdown, extend and revoke; tap response, RTL Urdu at 200% text, semantics and four themes.
 // SG:ORG-03 SG:ORG-04 SG:ORG-06 SG:ORG-08 SG:PER-01 SG:PER-02 SG:STA-05 SG:STA-06 SG:SCR-024 SG:SCR-025 SG:SCR-026 SG:SCR-031 SG:SCR-032 SG:SCR-037 SG:SCR-038 SG:SCR-039
+import 'dart:convert';
+import 'dart:math';
+import 'dart:typed_data';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:sargoshi/data/sg_chat_list_models.dart';
+import 'package:sargoshi/data/sg_gateway_http.dart';
 import 'package:sargoshi/data/sg_messaging_models.dart';
-import 'package:sargoshi/data/sg_organisation_models.dart';
-import 'package:sargoshi/data/sg_organisation_repository.dart';
+import 'package:sargoshi/data/sg_organisation.dart';
 import 'package:sargoshi/features/chats/application/sg_chat_controller.dart';
+import 'package:sargoshi/features/chats/application/sg_chat_list_controller.dart';
 import 'package:sargoshi/features/chats/application/sg_organisation_controller.dart';
 import 'package:sargoshi/features/chats/presentation/chat_info_screen.dart';
-import 'package:sargoshi/features/chats/presentation/chat_media_screen.dart';
+import 'package:sargoshi/features/chats/presentation/chat_list_screen.dart';
 import 'package:sargoshi/features/chats/presentation/chat_screen.dart';
-import 'package:sargoshi/features/chats/presentation/org_shared.dart';
+import 'package:sargoshi/features/chats/presentation/media_gallery_screen.dart';
 import 'package:sargoshi/features/chats/presentation/personas_screen.dart';
 import 'package:sargoshi/features/chats/presentation/saved_screen.dart';
 import 'package:sargoshi/features/chats/presentation/starred_screen.dart';
+import 'package:sargoshi/l10n/generated/app_localizations.dart';
+import 'package:sargoshi/platform/sg_identity_platform.dart';
+import 'package:sargoshi/shared/sg_buttons.dart';
 
 import '../support/sg_app_lock_test_support.dart';
+import '../support/sg_chat_list_test_support.dart';
 import '../support/sg_messaging_test_support.dart';
 import '../support/sg_organisation_test_support.dart';
+import '../support/sg_scheduling_test_support.dart';
 
+// Local noon on two calendar days so grouping never depends on the test time zone.
+final int _day1 = DateTime(2023, 11, 14, 12).millisecondsSinceEpoch;
+final int _day2 = DateTime(2023, 11, 15, 12).millisecondsSinceEpoch;
 const int _now = 1700000000000;
 
-void _view(WidgetTester tester, {Size size = const Size(420, 1000)}) {
-  tester.view.physicalSize = size;
+SgStoredMessage _row(
+  String id,
+  String body, {
+  int createdAt = 1700000000000,
+}) => SgStoredMessage(
+  id: id,
+  chatId: 'sara_k',
+  direction: SgMessageDirection.incoming,
+  kind: SgMessageKind.text,
+  body: body,
+  state: SgMessageState.sent,
+  createdAtMs: createdAt,
+);
+
+FakeOrganisationBackend _starBackend() {
+  final org = FakeOrganisationBackend(
+    chatTitles: <String, String>{'sara_k': 'Sara', 'ali': 'Ali'},
+  );
+  org.addMessage('m1', chatId: 'sara_k', body: 'Book the tickets', createdAtMs: _day1);
+  org.addMessage('m2', chatId: 'sara_k', body: 'Lunch tomorrow', createdAtMs: _day2);
+  org.addMessage('m3', chatId: 'ali', body: 'Shopping list', createdAtMs: _day2 + 1000);
+  org.stars['m1'] = (chatId: 'sara_k', starredAtMs: _day1 + 1000);
+  org.stars['m2'] = (chatId: 'sara_k', starredAtMs: _day2 + 2000);
+  org.stars['m3'] = (chatId: 'ali', starredAtMs: _day2 + 3000);
+  return org;
+}
+
+Future<SgStarredController> _starred(
+  FakeOrganisationBackend org, {
+  Future<void> Function()? onSync,
+}) async {
+  final controller = SgStarredController(
+    backend: org,
+    clockMs: () => _now,
+    onSync: onSync,
+  );
+  addTearDown(controller.dispose);
+  return controller;
+}
+
+Future<SgSavedController> _saved(
+  FakeOrganisationBackend org, {
+  FakeQuickCapture? capture,
+  FakeIdentityPlatform? recorder,
+}) async {
+  final controller = SgSavedController(
+    backend: org,
+    capture: capture,
+    recorder: recorder,
+    clockMs: () => _now,
+  );
+  addTearDown(controller.dispose);
+  return controller;
+}
+
+Future<SgPersonasController> _personas(
+  FakeOrganisationBackend org, {
+  FakeBurnerApi? api,
+  int Function()? clockMs,
+  bool withApi = true,
+}) async {
+  final controller = SgPersonasController(
+    backend: org,
+    api: withApi ? (api ?? FakeBurnerApi()) : null,
+    clockMs: clockMs ?? () => _now,
+    random: Random(3),
+  );
+  addTearDown(controller.dispose);
+  return controller;
+}
+
+void _phone(WidgetTester tester) {
+  tester.view.physicalSize = const Size(420, 1000);
   tester.view.devicePixelRatio = 1.0;
   addTearDown(tester.view.reset);
 }
 
-SgStarredEntry _star(String id, String chat, String title, String body, int ms) =>
-    SgStarredEntry(
-      messageId: id,
-      chatId: chat,
-      chatTitle: title,
-      body: body,
-      direction: 'incoming',
-      kind: 'text',
-      createdAtMs: ms,
-      starredAtMs: ms,
-    );
-
-SgChatLabel _label(String id, String name, String color, int order) => SgChatLabel(
-  id: id,
-  name: name,
-  color: color,
-  sortOrder: order,
-  createdAtMs: _now,
-  updatedAtMs: _now,
-);
-
-SgPersona _persona(String id, String name, String ring) => SgPersona(
-  id: id,
-  name: name,
-  bio: 'Bio $name',
-  ringColor: ring,
-  createdAtMs: _now,
-  updatedAtMs: _now,
-);
-
 void main() {
-  testWidgets('SCR-037 ORG-03 starred groups by chat and date, searches and bulk unstars', (tester) async {
-    _view(tester);
-    final day1 = DateTime.utc(2026, 12, 28, 10).millisecondsSinceEpoch;
-    final day2 = DateTime.utc(2026, 12, 29, 10).millisecondsSinceEpoch;
-    final backend = FakeOrganisationBackend(
-      starred: <SgStarredEntry>[
-        _star('m1', 'sara', 'Sara Khan', 'Salam from Sara', day1),
-        _star('m2', 'sara', 'Sara Khan', 'Second message', day2),
-        _star('m3', 'bilal', 'Bilal', 'Meeting notes', day1),
-      ],
-    );
-    final controller = SgOrganisationController(backend: backend, clockMs: () => _now);
-    addTearDown(controller.dispose);
-    await controller.loadStarred();
-    await tester.pumpWidget(sgLockTestApp(home: SgStarredScreen(controller: controller)));
-    await tester.pumpAndSettle();
-    expect(find.byKey(const ValueKey('sg-starred-screen')), findsOneWidget);
-    expect(find.byKey(const ValueKey('sg-starred-chat-sara')), findsOneWidget);
-    expect(find.byKey(const ValueKey('sg-starred-chat-bilal')), findsOneWidget);
-    expect(find.byKey(const ValueKey('sg-starred-row-m1')), findsOneWidget);
-    expect(find.byKey(const ValueKey('sg-starred-date-sara-2026-12-28')), findsOneWidget);
-    expect(find.byKey(const ValueKey('sg-starred-date-sara-2026-12-29')), findsOneWidget);
+  testWidgets(
+    'ORG-03 SCR-037 Starred messages groups by chat and day, searches, selects, bulk-unstars and covers loading, empty, error, offline and permission states',
+    (tester) async {
+      _phone(tester);
+      final l10n = await SgLocalizations.delegate.load(const Locale('en'));
+      final org = _starBackend();
+      var syncError = const SgGatewayHttpException.offline();
+      final controller = await _starred(
+        org,
+        onSync: () async => throw syncError,
+      );
 
-    await tester.enterText(find.byKey(const ValueKey('sg-starred-search')), 'meeting');
-    await tester.pump(const Duration(milliseconds: 200));
-    await tester.pumpAndSettle();
-    expect(find.byKey(const ValueKey('sg-starred-row-m3')), findsOneWidget);
-    expect(find.byKey(const ValueKey('sg-starred-row-m1')), findsNothing);
+      // Loading skeleton before the first load completes.
+      await tester.pumpWidget(
+        sgLockTestApp(home: SgStarredScreen(controller: controller)),
+      );
+      await tester.pump();
+      expect(find.byKey(const ValueKey('sg-starred-loading')), findsOneWidget);
 
-    await tester.tap(find.byKey(const ValueKey('sg-starred-select-m3')));
-    await tester.pumpAndSettle();
-    expect(find.byKey(const ValueKey('sg-starred-bulk-bar')), findsOneWidget);
-    await tester.tap(find.byKey(const ValueKey('sg-starred-bulk-unstar')));
-    await tester.pumpAndSettle();
-    expect(controller.starred, isEmpty);
-    expect(sgLockText('No starred messages match your search'), findsOneWidget);
-  });
+      await controller.load();
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('sg-starred-screen')), findsOneWidget);
+      expect(find.byKey(const ValueKey('sg-starred-list')), findsOneWidget);
+      expect(find.byKey(const ValueKey('sg-starred-item-m1')), findsOneWidget);
+      expect(find.byKey(const ValueKey('sg-starred-item-m2')), findsOneWidget);
+      expect(find.byKey(const ValueKey('sg-starred-item-m3')), findsOneWidget);
+      expect(
+        find.byKey(const ValueKey('sg-starred-group-sara_k')),
+        findsNWidgets(2),
+      );
+      expect(
+        find.byKey(const ValueKey('sg-starred-group-ali')),
+        findsOneWidget,
+      );
 
-  testWidgets('SCR-037 SCR-038 SCR-039 SCR-031 SCR-032 show loading, error, offline, permission and empty states', (tester) async {
-    _view(tester);
-    final backend = FakeOrganisationBackend();
-    final controller = SgOrganisationController(backend: backend, clockMs: () => _now);
-    addTearDown(controller.dispose);
-    await tester.pumpWidget(sgLockTestApp(home: SgStarredScreen(controller: controller)));
-    await tester.pump();
-    expect(find.byType(SgOrgLoading), findsOneWidget);
+      // Search filters by body and shows the no-results state.
+      await tester.enterText(
+        find.byKey(const ValueKey('sg-starred-search')),
+        'shopping',
+      );
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('sg-starred-item-m3')), findsOneWidget);
+      expect(find.byKey(const ValueKey('sg-starred-item-m1')), findsNothing);
+      await tester.enterText(
+        find.byKey(const ValueKey('sg-starred-search')),
+        'zz-no-match',
+      );
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('sg-starred-no-results')), findsOneWidget);
+      await tester.enterText(
+        find.byKey(const ValueKey('sg-starred-search')),
+        '',
+      );
+      await tester.pumpAndSettle();
 
-    backend.loadError = const SgOrganisationOfflineException();
-    await controller.loadStarred();
-    await tester.pumpAndSettle();
-    expect(sgLockText('You are offline. Saved items show from this device.'), findsOneWidget);
+      // Tap response for the selection toggle, measured after one warm tap.
+      await tester.tap(find.byKey(const ValueKey('sg-starred-select-toggle')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('sg-starred-select-toggle')));
+      await tester.pumpAndSettle();
+      final watch = Stopwatch()..start();
+      await tester.tap(find.byKey(const ValueKey('sg-starred-select-toggle')));
+      watch.stop();
+      // ignore: avoid_print
+      print('SG_TAP_RESPONSE_MS P07A-S06 ${watch.elapsedMilliseconds}');
+      expect(watch.elapsedMilliseconds, lessThan(100));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('sg-starred-bulk-bar')), findsOneWidget);
+      expect(
+        tester
+            .widget<SgPrimaryButton>(
+              find.byKey(const ValueKey('sg-starred-bulk-unstar')),
+            )
+            .onPressed,
+        isNull,
+      );
 
-    backend.loadError = const SgOrganisationPermissionException();
-    await controller.loadSaved();
-    await tester.pumpAndSettle();
-    expect(sgLockText('Sign in again to see your chats.'), findsOneWidget);
+      // Select one item and unstar it while sync is offline: banner shows.
+      await tester.tap(find.byKey(const ValueKey('sg-starred-item-m1')));
+      await tester.pump();
+      expect(
+        sgLockText(l10n.starredUnstarSelected(1)),
+        findsOneWidget,
+      );
+      await tester.tap(find.byKey(const ValueKey('sg-starred-bulk-unstar')));
+      await tester.pumpAndSettle();
+      expect(org.stars.containsKey('m1'), isFalse);
+      expect(
+        find.byKey(const ValueKey('sg-starred-offline-banner')),
+        findsOneWidget,
+      );
+      // Let the snackbar clear so it does not cover the bulk bar.
+      await tester.pump(const Duration(seconds: 5));
+      await tester.pumpAndSettle();
 
-    backend.loadError = StateError('boom');
-    await controller.loadPersonas();
-    await tester.pumpAndSettle();
-    expect(sgLockText('Could not load this screen. Try again.'), findsOneWidget);
+      // Permission banner when sync is rejected.
+      syncError = const SgGatewayHttpException.status(401);
+      await tester.tap(find.byKey(const ValueKey('sg-starred-item-m2')));
+      await tester.pump();
+      await tester.tap(find.byKey(const ValueKey('sg-starred-bulk-unstar')));
+      await tester.pumpAndSettle();
+      expect(org.stars.containsKey('m2'), isFalse);
+      expect(
+        find.byKey(const ValueKey('sg-starred-permission-banner')),
+        findsOneWidget,
+      );
+      await tester.pump(const Duration(seconds: 5));
+      await tester.pumpAndSettle();
 
-    backend.loadError = null;
-    await controller.loadSaved();
-    await tester.pumpWidget(sgLockTestApp(home: SgSavedScreen(controller: controller)));
-    await tester.pumpAndSettle();
-    expect(find.byKey(const ValueKey('sg-saved-empty')), findsOneWidget);
+      // Select all visible and unstar the last one: empty state.
+      await tester.tap(find.byKey(const ValueKey('sg-starred-select-all')));
+      await tester.pump();
+      await tester.tap(find.byKey(const ValueKey('sg-starred-bulk-unstar')));
+      await tester.pumpAndSettle();
+      expect(org.stars, isEmpty);
+      expect(find.byKey(const ValueKey('sg-starred-empty')), findsOneWidget);
+      await tester.pump(const Duration(seconds: 5));
+      await tester.pumpAndSettle();
 
-    await controller.loadStarred();
-    await tester.pumpWidget(sgLockTestApp(home: SgStarredScreen(controller: controller)));
-    await tester.pumpAndSettle();
-    expect(sgLockText('No starred messages'), findsOneWidget);
+      // Error with retry, offline and permission states.
+      org.loadError = const SgGatewayHttpException.status(500);
+      await controller.refresh();
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('sg-starred-error')), findsOneWidget);
+      org.loadError = null;
+      org.addMessage('m9', chatId: 'sara_k', body: 'Back again', createdAtMs: _day2);
+      org.stars['m9'] = (chatId: 'sara_k', starredAtMs: _day2 + 5000);
+      await tester.tap(find.text(l10n.chatsRetry));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('sg-starred-item-m9')), findsOneWidget);
 
-    await controller.loadPersonas();
-    await controller.loadBurners();
-    await tester.pumpWidget(sgLockTestApp(home: SgPersonasScreen(controller: controller)));
-    await tester.pumpAndSettle();
-    expect(find.byKey(const ValueKey('sg-personas-empty')), findsOneWidget);
-    expect(find.byKey(const ValueKey('sg-burners-empty')), findsOneWidget);
-  });
+      org.loadError = const SgGatewayHttpException.offline();
+      await controller.refresh();
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('sg-starred-offline')), findsOneWidget);
+      org.loadError = const SgGatewayHttpException.status(403);
+      await controller.refresh();
+      await tester.pumpAndSettle();
+      expect(
+        find.byKey(const ValueKey('sg-starred-permission')),
+        findsOneWidget,
+      );
+    },
+  );
 
-  testWidgets('SCR-038 ORG-04 saved notes support quick capture, tags and delete', (tester) async {
-    _view(tester);
-    final backend = FakeOrganisationBackend();
-    final controller = SgOrganisationController(backend: backend, clockMs: () => _now);
-    addTearDown(controller.dispose);
-    await controller.loadSaved();
-    await tester.pumpWidget(
-      sgLockTestApp(
-        home: SgSavedScreen(controller: controller, initialText: 'Shared from share sheet'),
-      ),
-    );
-    await tester.pumpAndSettle();
-    expect(find.text('Shared from share sheet'), findsOneWidget);
-    // Warm the add/delete path once so the timed tap measures the steady-state response, not first-run JIT.
-    await tester.enterText(find.byKey(const ValueKey('sg-saved-input')), 'Warm up');
-    await tester.pump();
-    await tester.tap(find.byKey(const ValueKey('sg-saved-add')));
-    await tester.pumpAndSettle();
-    await tester.tap(
-      find.byKey(ValueKey('sg-saved-delete-${controller.savedNotes.single.id}')),
-    );
-    await tester.pumpAndSettle();
-    expect(controller.savedNotes, isEmpty);
-    await tester.enterText(find.byKey(const ValueKey('sg-saved-input')), 'Shared from share sheet');
-    await tester.enterText(find.byKey(const ValueKey('sg-saved-tags-input')), 'idea, work');
-    await tester.pump();
-    final watch = Stopwatch()..start();
-    await tester.tap(find.byKey(const ValueKey('sg-saved-add')));
-    watch.stop();
-    // ignore: avoid_print
-    print('SG_TAP_RESPONSE_MS P07A-S06 savedAdd=${watch.elapsedMilliseconds}');
-    expect(watch.elapsedMilliseconds, lessThan(100));
-    await tester.pumpAndSettle();
-    expect(controller.savedNotes, hasLength(1));
-    final id = controller.savedNotes.single.id;
-    expect(find.byKey(ValueKey('sg-saved-row-$id')), findsOneWidget);
-    expect(find.byKey(ValueKey('sg-saved-tag-$id-idea')), findsOneWidget);
-    expect(find.byKey(ValueKey('sg-saved-tag-$id-work')), findsOneWidget);
-    await tester.tap(find.byKey(ValueKey('sg-saved-delete-$id')));
-    await tester.pumpAndSettle();
-    expect(controller.savedNotes, isEmpty);
-    expect(find.byKey(const ValueKey('sg-saved-empty')), findsOneWidget);
-  });
+  testWidgets(
+    'ORG-04 SCR-038 Saved Messages captures text, voice and shared files, adds tags, filters and deletes, and covers all states',
+    (tester) async {
+      _phone(tester);
+      final l10n = await SgLocalizations.delegate.load(const Locale('en'));
+      final org = FakeOrganisationBackend(
+        saved: <SgSavedItem>[
+          SgSavedItem(
+            id: 's1',
+            body: 'Remember the book',
+            kind: SgSavedKind.text,
+            createdAtMs: _day1,
+            tags: const <String>['work'],
+          ),
+          SgSavedItem(
+            id: 's2',
+            body: '',
+            kind: SgSavedKind.voice,
+            createdAtMs: _day1 + 1,
+            attachmentName: 'voice_1.m4a',
+            attachmentPath: '/data/voice_1.m4a',
+            durationMs: 4200,
+          ),
+        ],
+      );
+      final capture = FakeQuickCapture();
+      final recorder = FakeIdentityPlatform()
+        ..clip = const SgRecordedAudio(
+          path: '/data/voice_new.m4a',
+          durationMs: 3200,
+        );
+      final controller = await _saved(
+        org,
+        capture: capture,
+        recorder: recorder,
+      );
+      await tester.pumpWidget(
+        sgLockTestApp(home: SgSavedScreen(controller: controller)),
+      );
+      await tester.pump();
+      expect(find.byKey(const ValueKey('sg-saved-loading')), findsOneWidget);
+      await controller.load();
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('sg-saved-screen')), findsOneWidget);
+      expect(find.byKey(const ValueKey('sg-saved-item-s1')), findsOneWidget);
+      expect(find.byKey(const ValueKey('sg-saved-item-s2')), findsOneWidget);
+      expect(sgLockText('Remember the book'), findsOneWidget);
+      expect(sgLockText('0:04'), findsOneWidget);
+      expect(find.byKey(const ValueKey('sg-saved-filter-work')), findsOneWidget);
 
-  testWidgets('SCR-039 PER-01 PER-02 STA-05 STA-06 personas and burner usernames work end to end', (tester) async {
-    _view(tester, size: const Size(420, 1200));
-    final backend = FakeOrganisationBackend(
-      personas: <SgPersona>[_persona('p1', 'Work Me', 'info')],
-      chatPersonas: <String, String>{'sara': 'p1'},
-      burners: <SgBurnerName>[
-        SgBurnerName(
-          username: 'temp_live',
-          endAtMs: _now + 3 * 86400000,
-          autoExtended: false,
-          createdAtMs: _now - 1000,
+      // Quick capture of a text note.
+      await tester.enterText(
+        find.byKey(const ValueKey('sg-saved-capture-input')),
+        'Buy milk',
+      );
+      await tester.tap(find.byKey(const ValueKey('sg-saved-capture-send')));
+      await tester.pumpAndSettle();
+      expect(org.saved.any((item) => item.body == 'Buy milk'), isTrue);
+      expect(sgLockText('Buy milk'), findsOneWidget);
+      expect(org.savedWrites, 1);
+
+      // Voice note start and stop saves a voice item with a duration.
+      await tester.tap(find.byKey(const ValueKey('sg-saved-voice')));
+      await tester.pump();
+      expect(recorder.starts, 1);
+      expect(controller.recording, isTrue);
+      await tester.tap(find.byKey(const ValueKey('sg-saved-voice')));
+      await tester.pumpAndSettle();
+      expect(recorder.stops, 1);
+      expect(controller.recording, isFalse);
+      final voiceItems = org.saved
+          .where((item) => item.kind == SgSavedKind.voice)
+          .toList();
+      expect(voiceItems, hasLength(2));
+      expect(
+        voiceItems.any((item) => item.durationMs == 3200 && item.attachmentPath == '/data/voice_new.m4a'),
+        isTrue,
+      );
+      expect(sgLockText('0:03'), findsOneWidget);
+      expect(
+        org.media.where((item) => item.chatId == sgSavedChatId),
+        hasLength(1),
+      );
+
+      // Add a tag through the tag sheet, then filter by it.
+      await tester.tap(find.byKey(const ValueKey('sg-saved-tag-add-s1')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('sg-saved-tag-sheet')), findsOneWidget);
+      await tester.enterText(
+        find.byKey(const ValueKey('sg-saved-tag-input')),
+        'Urgent',
+      );
+      await tester.tap(find.byKey(const ValueKey('sg-saved-tag-save')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('sg-saved-tag-s1-urgent')), findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey('sg-saved-filter-urgent')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('sg-saved-item-s1')), findsOneWidget);
+      expect(find.byKey(const ValueKey('sg-saved-item-s2')), findsNothing);
+      await tester.tap(find.byKey(const ValueKey('sg-saved-filter-urgent')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('sg-saved-item-s2')), findsOneWidget);
+
+      // Delete a saved item.
+      await tester.tap(find.byKey(const ValueKey('sg-saved-delete-s2')));
+      await tester.pumpAndSettle();
+      expect(org.saved.any((item) => item.id == 's2'), isFalse);
+      expect(find.byKey(const ValueKey('sg-saved-item-s2')), findsNothing);
+
+      // A shared file from the share sheet or widget is consumed once.
+      capture.payload = jsonEncode(<String, Object?>{
+        'kind': 'file',
+        'path': '/cache/share.pdf',
+        'name': 'share.pdf',
+      });
+      await tester.pumpWidget(
+        sgLockTestApp(home: SgSavedScreen(controller: controller)),
+      );
+      await tester.pumpAndSettle();
+      expect(capture.consumed, greaterThanOrEqualTo(1));
+      expect(capture.payload, isNull);
+      expect(
+        org.saved.any(
+          (item) =>
+              item.kind == SgSavedKind.file &&
+              item.attachmentName == 'share.pdf',
         ),
-      ],
-    );
-    final controller = SgOrganisationController(backend: backend, clockMs: () => _now);
-    addTearDown(controller.dispose);
-    await controller.loadPersonas();
-    await controller.loadBurners();
-    await tester.pumpWidget(sgLockTestApp(home: SgPersonasScreen(controller: controller)));
-    await tester.pumpAndSettle();
-    expect(find.byKey(const ValueKey('sg-persona-row-p1')), findsOneWidget);
-    expect(sgLockText('Assigned to 1 chats'), findsOneWidget);
-    expect(find.byKey(const ValueKey('sg-burner-chip-temp_live')), findsOneWidget);
+        isTrue,
+      );
+      expect(sgLockText('share.pdf'), findsOneWidget);
 
-    // Create a persona from the sheet.
-    await tester.tap(find.byKey(const ValueKey('sg-persona-add')));
-    await tester.pumpAndSettle();
-    await tester.enterText(find.byKey(const ValueKey('sg-persona-name')), 'Friend Me');
-    await tester.enterText(find.byKey(const ValueKey('sg-persona-bio')), 'Off duty');
-    await tester.tap(find.byKey(const ValueKey('sg-persona-ring-success')));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const ValueKey('sg-persona-save')));
-    await tester.pumpAndSettle();
-    expect(controller.personas.map((p) => p.name), contains('Friend Me'));
-    final friend = controller.personas.firstWhere((p) => p.name == 'Friend Me');
-    expect(friend.ringColor, 'success');
+      // Shared text is consumed too.
+      capture.payload = jsonEncode(<String, Object?>{
+        'kind': 'text',
+        'text': 'Shared note',
+      });
+      await tester.pumpWidget(
+        sgLockTestApp(home: SgSavedScreen(controller: controller)),
+      );
+      await tester.pumpAndSettle();
+      expect(org.saved.any((item) => item.body == 'Shared note'), isTrue);
 
-    // Auto-extend once then revoke the burner.
-    await tester.tap(find.byKey(const ValueKey('sg-burner-extend-temp_live')));
-    await tester.pumpAndSettle();
-    expect(backend.burners.first.autoExtended, isTrue);
-    expect(find.byKey(const ValueKey('sg-burner-extended-temp_live')), findsOneWidget);
-    expect(find.byKey(const ValueKey('sg-burner-extend-temp_live')), findsNothing);
-    await tester.tap(find.byKey(const ValueKey('sg-burner-revoke-temp_live')));
-    await tester.pumpAndSettle();
-    expect(backend.revokeCalls, 1);
-    expect(find.byKey(const ValueKey('sg-burner-state-temp_live')), findsOneWidget);
+      // Query with no match shows the no-results state.
+      controller.setQuery('zz-no-match');
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('sg-saved-no-results')), findsOneWidget);
+      controller.setQuery('');
+      await tester.pumpAndSettle();
 
-    // Create a new burner from the sheet with a 1-day end date.
-    await tester.tap(find.byKey(const ValueKey('sg-burner-add')));
-    await tester.pumpAndSettle();
-    await tester.enterText(find.byKey(const ValueKey('sg-burner-username')), 'temp_two');
-    await tester.tap(find.byKey(const ValueKey('sg-burner-days-1')));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const ValueKey('sg-burner-create')));
-    await tester.pumpAndSettle();
-    expect(backend.createCalls, 1);
-    final created = backend.burners.firstWhere((b) => b.username == 'temp_two');
-    expect(created.endAtMs, _now + 86400000);
+      // Error with retry, offline, permission and empty states.
+      org.loadError = const SgGatewayHttpException.status(500);
+      await controller.refresh();
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('sg-saved-error')), findsOneWidget);
+      org.loadError = null;
+      await tester.tap(find.text(l10n.chatsRetry));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('sg-saved-list')), findsOneWidget);
 
-    // Username taken shows the banner.
-    backend.createError = const SgOrganisationException('username_taken');
-    await tester.tap(find.byKey(const ValueKey('sg-burner-add')));
-    await tester.pumpAndSettle();
-    await tester.enterText(find.byKey(const ValueKey('sg-burner-username')), 'taken');
-    await tester.tap(find.byKey(const ValueKey('sg-burner-create')));
-    await tester.pumpAndSettle();
-    expect(find.byKey(const ValueKey('sg-personas-error-banner')), findsOneWidget);
-    expect(sgLockText('That username is taken. Try another.'), findsOneWidget);
-    Navigator.of(tester.element(find.byKey(const ValueKey('sg-burner-create-sheet')))).pop();
-    await tester.pumpAndSettle();
+      org.loadError = const SgGatewayHttpException.offline();
+      await controller.refresh();
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('sg-saved-offline')), findsOneWidget);
+      org.loadError = const SgGatewayHttpException.status(403);
+      await controller.refresh();
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('sg-saved-permission')), findsOneWidget);
 
-    // Delete a persona.
-    await tester.tap(find.byKey(ValueKey('sg-persona-delete-${friend.id}')));
-    await tester.pumpAndSettle();
-    expect(controller.personas.map((p) => p.id), isNot(contains(friend.id)));
-  });
+      final emptyOrg = FakeOrganisationBackend();
+      final empty = await _saved(emptyOrg);
+      await empty.load();
+      await tester.pumpWidget(
+        sgLockTestApp(home: SgSavedScreen(controller: empty)),
+      );
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('sg-saved-empty')), findsOneWidget);
+    },
+  );
 
-  testWidgets('SCR-031 SCR-032 ORG-08 PER-01 chat info toggles labels and persona and opens media gallery', (tester) async {
-    _view(tester);
-    final backend = FakeOrganisationBackend(
-      labels: <SgChatLabel>[_label('l1', 'Work', 'info', 0), _label('l2', 'Family', 'success', 1)],
-      chatLabels: <String, List<String>>{'sara': <String>['l1']},
-      personas: <SgPersona>[_persona('p1', 'Work Me', 'info')],
-      chatPersonas: <String, String>{'sara': 'p1'},
-      media: <SgMediaItem>[
-        SgMediaItem(
-          messageId: 'm_link',
-          kind: 'link',
-          url: 'https://example.com/news',
-          title: 'Daily News',
-          imageUrl: 'https://cdn.example.com/a.png',
-          createdAtMs: _now,
+  testWidgets(
+    'PER-01 PER-02 STA-05 STA-06 SCR-039 Personas and burners create, edit, photo, delete and burners count down, extend once and revoke with every state',
+    (tester) async {
+      _phone(tester);
+      final l10n = await SgLocalizations.delegate.load(const Locale('en'));
+      final clock = <int>[_now];
+      final backend = FakeOrganisationBackend();
+      final api = FakeBurnerApi();
+      final media = FakeIdentityPlatform()
+        ..photo = Uint8List.fromList(<int>[9, 8, 7]);
+      final controller = await _personas(
+        backend,
+        api: api,
+        clockMs: () => clock.first,
+      );
+      await tester.pumpWidget(
+        sgLockTestApp(
+          home: SgPersonasScreen(controller: controller, media: media),
         ),
-      ],
-      chatInfo: const SgChatInfo(
-        chatId: 'sara',
-        title: 'Sara Khan',
-        lastPreview: 'Salam',
-        messageCount: 3,
-        starredCount: 1,
-        pinnedCount: 2,
-        labelIds: <String>['l1'],
-        personaId: 'p1',
-        burnerUsername: 'temp_live',
-        archived: false,
-        muted: false,
-        unreadCount: 1,
-      ),
-    );
-    final infoController = SgOrganisationController(backend: backend, clockMs: () => _now);
-    final mediaController = SgOrganisationController(backend: backend, clockMs: () => _now);
-    addTearDown(infoController.dispose);
-    addTearDown(mediaController.dispose);
-    await infoController.loadLabels();
-    await infoController.loadPersonas();
-    await infoController.loadChatInfo('sara');
-    await mediaController.loadMedia('sara');
-    await tester.pumpWidget(
-      sgLockTestApp(
-        home: SgChatInfoScreen(chatId: 'sara', controller: infoController),
-        routes: <String, WidgetBuilder>{
-          '/chats/sara/media': (_) => SgChatMediaScreen(chatId: 'sara', controller: mediaController),
-        },
-      ),
-    );
-    await tester.pumpAndSettle();
-    expect(find.byKey(const ValueKey('sg-chatinfo-title')), findsOneWidget);
-    expect(sgLockText('Sara Khan'), findsOneWidget);
-    expect(sgLockText('Started with burner @temp_live'), findsOneWidget);
-    expect(find.byKey(const ValueKey('sg-chatinfo-messages')), findsOneWidget);
+      );
+      await tester.pump();
+      expect(find.byKey(const ValueKey('sg-personas-loading')), findsOneWidget);
+      await controller.load();
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('sg-personas-screen')), findsOneWidget);
+      expect(find.byKey(const ValueKey('sg-personas-empty')), findsOneWidget);
+      expect(find.byKey(const ValueKey('sg-burners-empty')), findsOneWidget);
 
-    await tester.tap(find.byKey(const ValueKey('sg-chatinfo-label-l2')));
-    await tester.pumpAndSettle();
-    expect(backend.chatLabels['sara'], containsAll(<String>['l1', 'l2']));
-    await tester.tap(find.byKey(const ValueKey('sg-chatinfo-persona-none')));
-    await tester.pumpAndSettle();
-    expect(backend.chatPersonas.containsKey('sara'), isFalse);
-    await tester.tap(find.byKey(const ValueKey('sg-chatinfo-persona-p1')));
-    await tester.pumpAndSettle();
-    expect(backend.chatPersonas['sara'], 'p1');
+      // New persona: validation, fields, photo and colour ring.
+      await tester.tap(find.byKey(const ValueKey('sg-persona-new')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('sg-persona-editor')), findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey('sg-persona-save')));
+      await tester.pumpAndSettle();
+      expect(find.text(l10n.personaNameError), findsOneWidget);
+      await tester.enterText(
+        find.byKey(const ValueKey('sg-persona-name')),
+        'Work',
+      );
+      await tester.enterText(
+        find.byKey(const ValueKey('sg-persona-bio')),
+        'For clients',
+      );
+      await tester.ensureVisible(
+        find.byKey(const ValueKey('sg-persona-ring-info')),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('sg-persona-ring-info')));
+      await tester.pump();
+      await tester.ensureVisible(find.byKey(const ValueKey('sg-persona-photo')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('sg-persona-photo')));
+      await tester.pumpAndSettle();
+      expect(media.picks, 1);
+      await tester.ensureVisible(find.byKey(const ValueKey('sg-persona-save')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('sg-persona-save')));
+      await tester.pumpAndSettle();
+      expect(backend.personas, hasLength(1));
+      final persona = backend.personas.single;
+      expect(persona.name, 'Work');
+      expect(persona.bio, 'For clients');
+      expect(persona.colorRing, 'info');
+      expect(persona.photo, <int>[9, 8, 7]);
+      expect(
+        find.byKey(ValueKey('sg-persona-card-${persona.id}')),
+        findsOneWidget,
+      );
+      expect(find.byKey(const ValueKey('sg-personas-empty')), findsNothing);
 
-    await tester.tap(find.byKey(const ValueKey('sg-chatinfo-media-link')));
-    await tester.pumpAndSettle();
-    expect(find.byKey(const ValueKey('sg-chatmedia-screen')), findsOneWidget);
-    expect(find.byKey(const ValueKey('sg-media-item-m_link')), findsOneWidget);
-    expect(sgLockText('Daily News'), findsOneWidget);
-    expect(sgLockText('example.com'), findsOneWidget);
-  });
+      // Edit: rename and remove the photo.
+      await tester.tap(
+        find.byKey(ValueKey('sg-persona-edit-${persona.id}')),
+      );
+      await tester.pumpAndSettle();
+      await tester.enterText(
+        find.byKey(const ValueKey('sg-persona-name')),
+        'Studio',
+      );
+      await tester.ensureVisible(
+        find.byKey(const ValueKey('sg-persona-photo-remove')),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('sg-persona-photo-remove')));
+      await tester.pump();
+      await tester.ensureVisible(find.byKey(const ValueKey('sg-persona-save')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('sg-persona-save')));
+      await tester.pumpAndSettle();
+      expect(backend.personas.single.name, 'Studio');
+      expect(backend.personas.single.photo, isNull);
 
-  testWidgets('SCR-025 SCR-026 ORG-06 PER-01 pinned bar, message menu star and pin, persona only in its chat', (tester) async {
-    _view(tester, size: const Size(420, 1100));
-    final orgBackend = FakeOrganisationBackend(
-      personas: <SgPersona>[
-        _persona('p1', 'Work Me', 'info'),
-        _persona('p2', 'Friend Me', 'success'),
-      ],
-      chatPersonas: <String, String>{'sara': 'p1'},
-      pinned: <SgPinnedMessage>[
+      // Delete with confirmation dialog.
+      await tester.tap(
+        find.byKey(ValueKey('sg-persona-delete-${persona.id}')),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text(l10n.personaDeleteTitle), findsOneWidget);
+      await tester.tap(find.text(l10n.personaDelete).last);
+      await tester.pumpAndSettle();
+      expect(backend.personas, isEmpty);
+
+      // Burner validation, creation, countdown, one-time extend and revoke.
+      await tester.enterText(
+        find.byKey(const ValueKey('sg-burner-username')),
+        'Bad Name',
+      );
+      await tester.tap(find.byKey(const ValueKey('sg-burner-create')));
+      await tester.pumpAndSettle();
+      expect(find.text(l10n.burnerUsernameError), findsOneWidget);
+      expect(api.createCalls, 0);
+      await tester.enterText(
+        find.byKey(const ValueKey('sg-burner-username')),
+        'Temp_User',
+      );
+      await tester.tap(find.byKey(const ValueKey('sg-burner-ttl-3600')));
+      await tester.pump();
+      await tester.tap(find.byKey(const ValueKey('sg-burner-create')));
+      await tester.pumpAndSettle();
+      expect(api.createCalls, 1);
+      expect(api.lastUsername, 'temp_user');
+      expect(api.lastTtlSeconds, 3600);
+      expect(
+        find.byKey(const ValueKey('sg-burner-card-temp_user')),
+        findsOneWidget,
+      );
+      expect(
+        find.byKey(const ValueKey('sg-burner-countdown-temp_user')),
+        findsOneWidget,
+      );
+      expect(
+        sgLockText(l10n.burnerCountdown(0, 1, 0)),
+        findsOneWidget,
+      );
+      expect(
+        find.byKey(const ValueKey('sg-burner-extend-temp_user')),
+        findsOneWidget,
+      );
+      await tester.ensureVisible(
+        find.byKey(const ValueKey('sg-burner-extend-temp_user')),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('sg-burner-extend-temp_user')));
+      await tester.pumpAndSettle();
+      expect(api.extendCalls, 1);
+      expect(controller.burners.single.extendedOnce, isTrue);
+      expect(controller.burners.single.expiresAtMs, _now + 7200 * 1000);
+      expect(sgLockText(l10n.burnerCountdown(0, 2, 0)), findsOneWidget);
+      expect(
+        find.byKey(const ValueKey('sg-burner-extend-temp_user')),
+        findsNothing,
+      );
+      await tester.ensureVisible(
+        find.byKey(const ValueKey('sg-burner-revoke-temp_user')),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('sg-burner-revoke-temp_user')));
+      await tester.pumpAndSettle();
+      expect(api.revokeCalls, 1);
+      expect(
+        find.byKey(const ValueKey('sg-burner-state-temp_user')),
+        findsOneWidget,
+      );
+      expect(sgLockText(l10n.burnerRevoked), findsOneWidget);
+      expect(backend.expireCalls, greaterThanOrEqualTo(1));
+
+      // Burner near its end auto-extends once when the manager loads.
+      final nearCreated = _now - 3500000;
+      final nearExpires = _now + 600000;
+      final autoBackend = FakeOrganisationBackend(
+        burners: <SgBurnerUsername>[
+          SgBurnerUsername(
+            username: 'near_end',
+            createdAtMs: nearCreated,
+            expiresAtMs: nearExpires,
+          ),
+        ],
+      );
+      final autoApi = FakeBurnerApi(
+        initial: <SgBurnerUsername>[
+          SgBurnerUsername(
+            username: 'near_end',
+            createdAtMs: nearCreated,
+            expiresAtMs: nearExpires,
+          ),
+        ],
+      );
+      final auto = await _personas(
+        autoBackend,
+        api: autoApi,
+        clockMs: () => _now,
+      );
+      final autoExtends = <SgBurnerUsername>[];
+      await tester.pumpWidget(
+        sgLockTestApp(home: SgPersonasScreen(controller: auto)),
+      );
+      await auto.load();
+      await tester.pumpAndSettle();
+      expect(auto.pendingAutoExtends, 1);
+      expect(autoApi.extendCalls, 1);
+      autoExtends.add(auto.burners.single);
+      expect(autoExtends.single.extendedOnce, isTrue);
+      expect(
+        autoExtends.single.expiresAtMs,
+        nearExpires + (nearExpires - nearCreated),
+      );
+      expect(
+        find.byKey(const ValueKey('sg-burner-card-near_end')),
+        findsOneWidget,
+      );
+
+      // Offline and permission banners when the gateway rejects burner create.
+      final bannerBackend = FakeOrganisationBackend(
+        personas: <SgPersona>[
+          SgPersona(
+            id: 'p1',
+            name: 'Work',
+            bio: '',
+            colorRing: 'accent',
+            createdAtMs: 1,
+            updatedAtMs: 1,
+          ),
+        ],
+      );
+      final bannerApi = FakeBurnerApi();
+      final banner = await _personas(bannerBackend, api: bannerApi);
+      await banner.load();
+      await tester.pumpWidget(
+        sgLockTestApp(
+          home: SgPersonasScreen(controller: banner, media: media),
+        ),
+      );
+      await tester.pumpAndSettle();
+      bannerApi.error = const SgGatewayHttpException.offline();
+      expect(
+        await banner.createBurner(username: 'temp_user', ttlSeconds: 3600),
+        isNull,
+      );
+      await tester.pumpAndSettle();
+      expect(
+        find.byKey(const ValueKey('sg-personas-offline-banner')),
+        findsOneWidget,
+      );
+      bannerApi.error = const SgGatewayHttpException.status(401);
+      expect(
+        await banner.createBurner(username: 'temp_user', ttlSeconds: 3600),
+        isNull,
+      );
+      await tester.pumpAndSettle();
+      expect(
+        find.byKey(const ValueKey('sg-personas-permission-banner')),
+        findsOneWidget,
+      );
+
+      // No API disables burner creation and reports permission denied.
+      final locked = await _personas(
+        FakeOrganisationBackend(),
+        withApi: false,
+      );
+      await tester.pumpWidget(
+        sgLockTestApp(
+          home: SgPersonasScreen(controller: locked, media: media),
+        ),
+      );
+      await locked.load();
+      await tester.pumpAndSettle();
+      expect(
+        tester
+            .widget<SgPrimaryButton>(
+              find.byKey(const ValueKey('sg-burner-create')),
+            )
+            .onPressed,
+        isNull,
+      );
+
+      // Error with retry, offline and permission states.
+      final stateOrg = FakeOrganisationBackend();
+      final state = await _personas(stateOrg);
+      await tester.pumpWidget(
+        sgLockTestApp(home: SgPersonasScreen(controller: state, media: media)),
+      );
+      await tester.pump();
+      expect(find.byKey(const ValueKey('sg-personas-loading')), findsOneWidget);
+      stateOrg.loadError = const SgGatewayHttpException.status(500);
+      await state.load();
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('sg-personas-error')), findsOneWidget);
+      stateOrg.loadError = null;
+      await tester.tap(find.text(l10n.chatsRetry));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('sg-personas-list')), findsOneWidget);
+      stateOrg.loadError = const SgGatewayHttpException.offline();
+      await state.refresh();
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('sg-personas-offline')), findsOneWidget);
+      stateOrg.loadError = const SgGatewayHttpException.status(403);
+      await state.refresh();
+      await tester.pumpAndSettle();
+      expect(
+        find.byKey(const ValueKey('sg-personas-permission')),
+        findsOneWidget,
+      );
+    },
+  );
+
+  testWidgets(
+    'SCR-031 ORG-06 ORG-08 PER-01 Chat info shows title, persona, labels, pinned sheet with unpin, media link and all states',
+    (tester) async {
+      _phone(tester);
+      final l10n = await SgLocalizations.delegate.load(const Locale('en'));
+      final org = FakeOrganisationBackend(
+        chatTitles: <String, String>{'sara_k': 'Sara'},
+        labels: const <SgChatLabel>[
+          SgChatLabel(id: 'l-work', name: 'Work', color: 'danger', createdAtMs: 1),
+          SgChatLabel(id: 'l-family', name: 'Family', color: 'info', createdAtMs: 2),
+        ],
+        personas: <SgPersona>[
+          SgPersona(
+            id: 'p-work',
+            name: 'Work',
+            bio: '',
+            colorRing: 'info',
+            createdAtMs: 1,
+            updatedAtMs: 1,
+          ),
+        ],
+        media: const <SgMediaItem>[
+          SgMediaItem(
+            id: 'a1',
+            chatId: 'sara_k',
+            kind: SgMediaKind.image,
+            name: 'holiday.jpg',
+            createdAtMs: 1,
+          ),
+        ],
+      );
+      org.links['sara_k'] = <String>{'l-work', 'l-family'};
+      org.assignments['sara_k'] = 'p-work';
+      org.addMessage('p1', chatId: 'sara_k', body: 'First pin', createdAtMs: _day1);
+      org.addMessage('p2', chatId: 'sara_k', body: 'Second pin', createdAtMs: _day1 + 1);
+      org.pinned['sara_k'] = <SgPinnedMessage>[
+        SgPinnedMessage(
+          messageId: 'p2',
+          chatId: 'sara_k',
+          body: 'Second pin',
+          pinnedAtMs: 2000,
+          createdAtMs: _day1 + 1,
+        ),
+        SgPinnedMessage(
+          messageId: 'p1',
+          chatId: 'sara_k',
+          body: 'First pin',
+          pinnedAtMs: 1000,
+          createdAtMs: _day1,
+        ),
+      ];
+      org.addMessage('s1', chatId: 'sara_k', body: 'Starred', createdAtMs: _day1);
+      org.stars['s1'] = (chatId: 'sara_k', starredAtMs: _day1 + 5);
+      final pushed = <RouteSettings>[];
+      final controller = SgChatInfoController(backend: org, chatId: 'sara_k');
+      addTearDown(controller.dispose);
+      await tester.pumpWidget(
+        sgLockTestApp(
+          pushedRoutes: pushed,
+          home: SgChatInfoScreen(chatId: 'sara_k', controller: controller),
+        ),
+      );
+      await tester.pump();
+      expect(find.byKey(const ValueKey('sg-info-loading')), findsOneWidget);
+      await controller.load();
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('sg-info-screen')), findsOneWidget);
+      expect(sgLockText('Sara'), findsOneWidget);
+      expect(sgLockText(l10n.personaSpeakingAs('Work')), findsOneWidget);
+      expect(sgLockText('Work, Family'), findsOneWidget);
+      expect(sgLockText(l10n.pinnedCount(2)), findsOneWidget);
+      expect(sgLockText(l10n.mediaGalleryCount(1)), findsOneWidget);
+      expect(sgLockText(l10n.chatInfoStarredCount(1)), findsOneWidget);
+
+      await tester.tap(find.byKey(const ValueKey('sg-info-pinned')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('sg-info-pinned-sheet')), findsOneWidget);
+      expect(sgLockText('First pin'), findsOneWidget);
+      expect(sgLockText('Second pin'), findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey('sg-info-unpin-p1')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('sg-info-unpin-p1')), findsNothing);
+      expect(find.byKey(const ValueKey('sg-info-unpin-p2')), findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey('sg-bottom-sheet-close')).last);
+      await tester.pumpAndSettle();
+      expect(sgLockText(l10n.pinnedCount(1)), findsOneWidget);
+
+      // Error with retry, offline and permission states.
+      org.loadError = const SgGatewayHttpException.status(500);
+      await controller.refresh();
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('sg-info-error')), findsOneWidget);
+      org.loadError = null;
+      await tester.tap(find.text(l10n.chatsRetry));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('sg-info-list')), findsOneWidget);
+      org.loadError = const SgGatewayHttpException.offline();
+      await controller.refresh();
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('sg-info-offline')), findsOneWidget);
+      org.loadError = const SgGatewayHttpException.status(403);
+      await controller.refresh();
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('sg-info-permission')), findsOneWidget);
+      org.loadError = null;
+      await controller.refresh();
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('sg-info-list')), findsOneWidget);
+
+      await tester.tap(find.byKey(const ValueKey('sg-info-media-link')));
+      await tester.pumpAndSettle();
+      expect(pushed.map((route) => route.name), contains('/chats/sara_k/media'));
+    },
+  );
+
+  testWidgets(
+    'SCR-032 Media gallery filters by kind and covers loading, empty, no-results, error, offline and permission states',
+    (tester) async {
+      _phone(tester);
+      final l10n = await SgLocalizations.delegate.load(const Locale('en'));
+      final org = FakeOrganisationBackend(
+        media: const <SgMediaItem>[
+          SgMediaItem(
+            id: 'a1',
+            chatId: 'sara_k',
+            kind: SgMediaKind.image,
+            name: 'holiday.jpg',
+            sizeBytes: 204800,
+            createdAtMs: 1000,
+          ),
+          SgMediaItem(
+            id: 'a2',
+            chatId: 'sara_k',
+            kind: SgMediaKind.video,
+            name: 'clip.mp4',
+            durationMs: 15000,
+            createdAtMs: 2000,
+          ),
+          SgMediaItem(
+            id: 'a3',
+            chatId: 'sara_k',
+            kind: SgMediaKind.voice,
+            name: 'voice.m4a',
+            durationMs: 3000,
+            createdAtMs: 3000,
+          ),
+          SgMediaItem(
+            id: 'x1',
+            chatId: 'ali',
+            kind: SgMediaKind.file,
+            name: 'other.pdf',
+            createdAtMs: 4000,
+          ),
+        ],
+      );
+      final controller = SgMediaGalleryController(
+        backend: org,
+        chatId: 'sara_k',
+      );
+      addTearDown(controller.dispose);
+      await tester.pumpWidget(
+        sgLockTestApp(
+          home: SgMediaGalleryScreen(chatId: 'sara_k', controller: controller),
+        ),
+      );
+      await tester.pump();
+      expect(find.byKey(const ValueKey('sg-media-loading')), findsOneWidget);
+      await controller.load();
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('sg-media-screen')), findsOneWidget);
+      expect(find.byKey(const ValueKey('sg-media-grid')), findsOneWidget);
+      expect(find.byKey(const ValueKey('sg-media-item-a1')), findsOneWidget);
+      expect(find.byKey(const ValueKey('sg-media-item-a2')), findsOneWidget);
+      expect(find.byKey(const ValueKey('sg-media-item-a3')), findsOneWidget);
+      expect(find.byKey(const ValueKey('sg-media-item-x1')), findsNothing);
+      expect(sgLockText('holiday.jpg'), findsOneWidget);
+      expect(sgLockText('200.0 KB'), findsOneWidget);
+
+      await tester.tap(find.byKey(const ValueKey('sg-media-filter-video')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('sg-media-item-a2')), findsOneWidget);
+      expect(find.byKey(const ValueKey('sg-media-item-a1')), findsNothing);
+      await tester.tap(find.byKey(const ValueKey('sg-media-filter-video')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('sg-media-item-a1')), findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey('sg-media-filter-file')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('sg-media-no-results')), findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey('sg-media-filter-file')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('sg-media-grid')), findsOneWidget);
+
+      // Error with retry, offline and permission states.
+      org.loadError = const SgGatewayHttpException.status(500);
+      await controller.refresh();
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('sg-media-error')), findsOneWidget);
+      org.loadError = null;
+      await tester.tap(find.text(l10n.chatsRetry));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('sg-media-grid')), findsOneWidget);
+      org.loadError = const SgGatewayHttpException.offline();
+      await controller.refresh();
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('sg-media-offline')), findsOneWidget);
+      org.loadError = const SgGatewayHttpException.status(403);
+      await controller.refresh();
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('sg-media-permission')), findsOneWidget);
+
+      final empty = SgMediaGalleryController(
+        backend: FakeOrganisationBackend(),
+        chatId: 'sara_k',
+      );
+      addTearDown(empty.dispose);
+      await empty.load();
+      await tester.pumpWidget(
+        sgLockTestApp(
+          home: SgMediaGalleryScreen(chatId: 'sara_k', controller: empty),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('sg-media-empty')), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'ORG-06 ORG-03 ORG-04 SCR-025 SCR-026 Chat menu stars, pins and saves; the pinned bar stacks, cycles and opens the list sheet',
+    (tester) async {
+      _phone(tester);
+      final l10n = await SgLocalizations.delegate.load(const Locale('en'));
+      final org = FakeOrganisationBackend(
+        chatTitles: <String, String>{'sara_k': 'Sara'},
+      );
+      org.addMessage('m1', chatId: 'sara_k', body: 'Salam', createdAtMs: _now - 2000);
+      org.addMessage('m2', chatId: 'sara_k', body: 'Kaise ho', createdAtMs: _now - 1000);
+      final backend = FakeChatBackend(
+        rows: <SgStoredMessage>[
+          _row('m1', 'Salam', createdAt: _now - 2000),
+          _row('m2', 'Kaise ho', createdAt: _now - 1000),
+        ],
+      );
+      final controller = SgChatController(
+        chatId: 'sara_k',
+        backend: backend,
+        scheduling: FakeSchedulingBackend(),
+        organisation: org,
+        clockMs: () => _now,
+      );
+      addTearDown(controller.dispose);
+      await controller.load();
+      final pushed = <RouteSettings>[];
+      await tester.pumpWidget(
+        sgLockTestApp(
+          pushedRoutes: pushed,
+          home: SgChatScreen(chatId: 'sara_k', controller: controller),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('sg-chat-info-button')), findsOneWidget);
+      expect(find.byKey(const ValueKey('sg-pinned-bar')), findsNothing);
+
+      // Long-press menu shows Star, Pin and Save.
+      await tester.longPress(find.byKey(const ValueKey('sg-message-m1')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('sg-chat-menu-star')), findsOneWidget);
+      expect(find.byKey(const ValueKey('sg-chat-menu-pin')), findsOneWidget);
+      expect(find.byKey(const ValueKey('sg-chat-menu-save')), findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey('sg-chat-menu-star')));
+      await tester.pumpAndSettle();
+      expect(org.stars.containsKey('m1'), isTrue);
+      expect(controller.isStarred('m1'), isTrue);
+
+      // Star again through the menu label "Remove star".
+      await tester.longPress(find.byKey(const ValueKey('sg-message-m1')));
+      await tester.pumpAndSettle();
+      expect(sgLockText(l10n.chatMenuUnstar), findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey('sg-chat-menu-star')));
+      await tester.pumpAndSettle();
+      expect(org.stars.containsKey('m1'), isFalse);
+
+      // Pin two messages: stacked bar with count, position and tap-to-cycle.
+      await tester.longPress(find.byKey(const ValueKey('sg-message-m1')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('sg-chat-menu-pin')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('sg-pinned-bar')), findsOneWidget);
+      expect(sgLockText(l10n.pinnedCount(1)), findsOneWidget);
+      expect(find.byKey(const ValueKey('sg-pinned-current')), findsOneWidget);
+      await tester.longPress(find.byKey(const ValueKey('sg-message-m2')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('sg-chat-menu-pin')));
+      await tester.pumpAndSettle();
+      expect(sgLockText(l10n.pinnedCount(2)), findsWidgets);
+      expect(find.byKey(const ValueKey('sg-pinned-position')), findsOneWidget);
+      expect(find.text('1/2'), findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey('sg-pinned-bar')));
+      await tester.pumpAndSettle();
+      expect(find.text('2/2'), findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey('sg-pinned-bar')));
+      await tester.pumpAndSettle();
+      expect(find.text('1/2'), findsOneWidget);
+
+      // Full pinned list sheet with unpin.
+      await tester.ensureVisible(
+        find.byKey(const ValueKey('sg-pinned-open-list')),
+      );
+      await tester.tap(find.byKey(const ValueKey('sg-pinned-open-list')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('sg-pinned-sheet')), findsOneWidget);
+      expect(find.byKey(const ValueKey('sg-pinned-item-m1')), findsOneWidget);
+      expect(find.byKey(const ValueKey('sg-pinned-item-m2')), findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey('sg-pinned-unpin-m1')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('sg-pinned-item-m1')), findsNothing);
+      expect(find.byKey(const ValueKey('sg-pinned-item-m2')), findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey('sg-bottom-sheet-close')).last);
+      await tester.pumpAndSettle();
+      expect(find.text('1/1'), findsOneWidget);
+
+      // Save to Saved Messages.
+      await tester.longPress(find.byKey(const ValueKey('sg-message-m2')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('sg-chat-menu-save')));
+      await tester.pumpAndSettle();
+      expect(org.saved.any((item) => item.body == 'Kaise ho'), isTrue);
+
+      // Chat info button opens the info route.
+      await tester.tap(find.byKey(const ValueKey('sg-chat-info-button')));
+      await tester.pumpAndSettle();
+      expect(pushed.map((route) => route.name), contains('/chats/sara_k/info'));
+    },
+  );
+
+  testWidgets(
+    'PER-01 STA-06 Persona shows in the right chat only and the composer strip switches the speaking-as label',
+    (tester) async {
+      _phone(tester);
+      final l10n = await SgLocalizations.delegate.load(const Locale('en'));
+      final org = FakeOrganisationBackend(
+        chatTitles: <String, String>{'sara_k': 'Sara', 'ali': 'Ali'},
+        personas: <SgPersona>[
+          SgPersona(
+            id: 'p-work',
+            name: 'Work',
+            bio: '',
+            colorRing: 'info',
+            createdAtMs: 1,
+            updatedAtMs: 1,
+          ),
+          SgPersona(
+            id: 'p-family',
+            name: 'Family',
+            bio: '',
+            colorRing: 'success',
+            createdAtMs: 2,
+            updatedAtMs: 2,
+          ),
+        ],
+      );
+      org.assignments['sara_k'] = 'p-work';
+      SgChatController build(String chatId) => SgChatController(
+        chatId: chatId,
+        backend: FakeChatBackend(
+          rows: <SgStoredMessage>[
+            _row('m1', 'Salam', createdAt: _now - 1000),
+          ],
+        ),
+        scheduling: FakeSchedulingBackend(),
+        organisation: org,
+        clockMs: () => _now,
+      );
+      final sara = build('sara_k');
+      final ali = build('ali');
+      addTearDown(sara.dispose);
+      addTearDown(ali.dispose);
+      await sara.load();
+      await ali.load();
+
+      await tester.pumpWidget(
+        sgLockTestApp(
+          home: SgChatScreen(chatId: 'sara_k', controller: sara),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('sg-persona-strip')), findsOneWidget);
+      expect(sgLockText(l10n.personaSpeakingAs('Work')), findsWidgets);
+      expect(find.byKey(const ValueKey('sg-persona-chip-p-work')), findsOneWidget);
+      expect(
+        find.byKey(const ValueKey('sg-persona-chip-p-family')),
+        findsOneWidget,
+      );
+      expect(find.byKey(const ValueKey('sg-persona-me')), findsOneWidget);
+
+      await tester.tap(find.byKey(const ValueKey('sg-persona-chip-p-family')));
+      await tester.pumpAndSettle();
+      expect(sgLockText(l10n.personaSpeakingAs('Family')), findsWidgets);
+      expect(org.assignments['sara_k'], 'p-family');
+      await tester.tap(find.byKey(const ValueKey('sg-persona-me')));
+      await tester.pumpAndSettle();
+      expect(sgLockText(l10n.personaSpeakingAsSelf), findsWidgets);
+      expect(org.assignments.containsKey('sara_k'), isFalse);
+
+      org.assignments['sara_k'] = 'p-work';
+      await sara.refreshOrganisation();
+      await tester.pumpAndSettle();
+      // The other chat shows no persona: speaking as yourself, and its
+      // controller resolves a null persona even though all personas list.
+      await tester.pumpWidget(
+        sgLockTestApp(home: SgChatScreen(chatId: 'ali', controller: ali)),
+      );
+      await tester.pumpAndSettle();
+      expect(ali.chatPersona, isNull);
+      expect(find.byKey(const ValueKey('sg-persona-strip')), findsOneWidget);
+      expect(sgLockText(l10n.personaSpeakingAsSelf), findsWidgets);
+      expect(sgLockText(l10n.personaSpeakingAs('Work')), findsNothing);
+      await tester.pumpWidget(
+        sgLockTestApp(home: SgChatScreen(chatId: 'sara_k', controller: sara)),
+      );
+      await tester.pumpAndSettle();
+      expect(sara.chatPersona?.id, 'p-work');
+      expect(sgLockText(l10n.personaSpeakingAs('Work')), findsWidgets);
+    },
+  );
+
+  testWidgets(
+    'ORG-08 SCR-024 Labels draw as small dots on chat rows, the actions sheet assigns many labels and the labels sheet creates one',
+    (tester) async {
+      _phone(tester);
+      final l10n = await SgLocalizations.delegate.load(const Locale('en'));
+      final org = FakeOrganisationBackend(
+        labels: const <SgChatLabel>[
+          SgChatLabel(id: 'l-work', name: 'Work', color: 'danger', createdAtMs: 1),
+          SgChatLabel(id: 'l-family', name: 'Family', color: 'info', createdAtMs: 2),
+        ],
+      );
+      org.links['sara_k'] = <String>{'l-work'};
+      org.addMessage(
+        'd1',
+        chatId: 'sara_k',
+        body: 'A message',
+        createdAtMs: _day2,
+      );
+      final listBackend = FakeChatListBackend(
+        chats: <SgChatSummary>[
+          testChat(
+            'sara_k',
+            title: 'Sara',
+            updatedAtMs: _day2,
+            labelIds: const <String>['l-work'],
+            labelColors: const <String>['danger'],
+          ),
+          testChat('ali', title: 'Ali', updatedAtMs: _day1),
+        ],
+      );
+      final controller = SgChatListController(
+        backend: listBackend,
+        organisation: org,
+        clockMs: () => _day2,
+        random: Random(2),
+      );
+      addTearDown(controller.dispose);
+      await controller.load();
+      await tester.pumpWidget(
+        sgLockTestApp(home: SgChatListScreen(controller: controller)),
+      );
+      await tester.pumpAndSettle();
+      expect(
+        find.byKey(const ValueKey('sg-chat-label-dots-sara_k')),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(
+          of: find.byKey(const ValueKey('sg-chat-label-dots-sara_k')),
+          matching: find.byKey(const ValueKey('sg-chat-label-dots')),
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.byKey(const ValueKey('sg-chat-label-dots-ali')),
+        findsNothing,
+      );
+
+      // Actions sheet: many label chips and the manage entry.
+      await tester.longPress(find.byKey(const ValueKey('sg-chat-row-sara_k')));
+      await tester.pumpAndSettle();
+      expect(
+        find.byKey(const ValueKey('sg-chat-multi-label-l-work')),
+        findsOneWidget,
+      );
+      expect(
+        find.byKey(const ValueKey('sg-chat-multi-label-l-family')),
+        findsOneWidget,
+      );
+      await tester.ensureVisible(
+        find.byKey(const ValueKey('sg-chat-multi-label-l-family')),
+      );
+      await tester.tap(
+        find.byKey(const ValueKey('sg-chat-multi-label-l-family')),
+      );
+      await tester.pumpAndSettle();
+      expect(org.links['sara_k'], <String>{'l-work', 'l-family'});
+
+      // Labels sheet: validation and inline creation.
+      await tester.ensureVisible(
+        find.byKey(const ValueKey('sg-chat-labels-manage')),
+      );
+      await tester.tap(find.byKey(const ValueKey('sg-chat-labels-manage')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('sg-labels-sheet')), findsOneWidget);
+      expect(find.byKey(const ValueKey('sg-label-l-work')), findsOneWidget);
+      expect(find.byKey(const ValueKey('sg-label-l-family')), findsOneWidget);
+      await tester.enterText(find.byKey(const ValueKey('sg-label-name')), '  ');
+      await tester.ensureVisible(find.byKey(const ValueKey('sg-label-create')));
+      await tester.tap(find.byKey(const ValueKey('sg-label-create')));
+      await tester.pumpAndSettle();
+      expect(find.text(l10n.labelNameError), findsOneWidget);
+      await tester.enterText(
+        find.byKey(const ValueKey('sg-label-name')),
+        'Friends',
+      );
+      await tester.ensureVisible(
+        find.byKey(const ValueKey('sg-label-color-success')),
+      );
+      await tester.tap(find.byKey(const ValueKey('sg-label-color-success')));
+      await tester.pump();
+      await tester.ensureVisible(find.byKey(const ValueKey('sg-label-create')));
+      await tester.tap(find.byKey(const ValueKey('sg-label-create')));
+      await tester.pumpAndSettle();
+      expect(org.labels.any((label) => label.name == 'Friends'), isTrue);
+      final created = org.labels.firstWhere((label) => label.name == 'Friends');
+      expect(created.color, 'success');
+      expect(find.text(l10n.labelNameError), findsNothing);
+      expect(find.byKey(ValueKey('sg-label-${created.id}')), findsOneWidget);
+      await tester.tap(find.byKey(ValueKey('sg-label-${created.id}')));
+      await tester.pumpAndSettle();
+      expect(org.links['sara_k'], contains(created.id));
+    },
+  );
+
+  testWidgets(
+    'All new screens render in four themes, in RTL Urdu at 200% text and expose semantics labels',
+    (tester) async {
+      _phone(tester);
+      final org = FakeOrganisationBackend(
+        chatTitles: <String, String>{'sara_k': 'Sara'},
+        labels: const <SgChatLabel>[
+          SgChatLabel(id: 'l-work', name: 'Work', color: 'danger', createdAtMs: 1),
+        ],
+        personas: <SgPersona>[
+          SgPersona(
+            id: 'p-work',
+            name: 'Work',
+            bio: 'For clients',
+            colorRing: 'info',
+            createdAtMs: 1,
+            updatedAtMs: 1,
+          ),
+        ],
+        saved: const <SgSavedItem>[
+          SgSavedItem(
+            id: 's1',
+            body: 'Remember the book',
+            kind: SgSavedKind.text,
+            createdAtMs: 1700000000000,
+            tags: <String>['work'],
+          ),
+        ],
+        media: const <SgMediaItem>[
+          SgMediaItem(
+            id: 'a1',
+            chatId: 'sara_k',
+            kind: SgMediaKind.image,
+            name: 'holiday.jpg',
+            sizeBytes: 2048,
+            createdAtMs: 1,
+          ),
+        ],
+        burners: <SgBurnerUsername>[
+          SgBurnerUsername(
+            username: 'temp_user',
+            createdAtMs: _now,
+            expiresAtMs: _now + 3600 * 1000,
+          ),
+        ],
+      );
+      org.addMessage('m1', chatId: 'sara_k', body: 'Book the tickets', createdAtMs: _day1);
+      org.stars['m1'] = (chatId: 'sara_k', starredAtMs: _day1);
+      org.links['sara_k'] = <String>{'l-work'};
+      org.assignments['sara_k'] = 'p-work';
+      org.pinned['sara_k'] = <SgPinnedMessage>[
         SgPinnedMessage(
           messageId: 'm1',
-          chatId: 'sara',
-          body: 'First pinned',
-          direction: 'incoming',
-          createdAtMs: _now,
-          pinnedAtMs: _now,
-          pinOrder: 1,
+          chatId: 'sara_k',
+          body: 'Book the tickets',
+          pinnedAtMs: 1000,
+          createdAtMs: _day1,
         ),
-        SgPinnedMessage(
-          messageId: 'm2',
-          chatId: 'sara',
-          body: 'Second pinned',
-          direction: 'incoming',
-          createdAtMs: _now,
-          pinnedAtMs: _now,
-          pinOrder: 2,
-        ),
-      ],
-    );
-    final org = SgOrganisationController(backend: orgBackend, clockMs: () => _now);
-    addTearDown(org.dispose);
-    await org.loadPersonas();
-    await org.loadPinned('sara');
-    final chatBackend = FakeChatBackend(
-      rows: <SgStoredMessage>[
-        SgStoredMessage(
-          id: 'm1',
-          chatId: 'sara',
-          direction: SgMessageDirection.incoming,
-          kind: SgMessageKind.text,
-          body: 'Salam',
-          state: SgMessageState.sent,
-          createdAtMs: _now,
-        ),
-      ],
-    );
-    final chat = SgChatController(
-      chatId: 'sara',
-      backend: chatBackend,
-      clockMs: () => _now,
-      undoWindowOverrideMs: 0,
-    );
-    addTearDown(chat.dispose);
-    await chat.load();
-    await tester.pumpWidget(
-      sgLockTestApp(
-        home: SgChatScreen(chatId: 'sara', controller: chat, organisationController: org),
-      ),
-    );
-    await tester.pumpAndSettle();
-    expect(find.byKey(const ValueKey('sg-chat-pinned-bar')), findsOneWidget);
-    expect(sgLockText('First pinned'), findsOneWidget);
-    await tester.tap(find.byKey(const ValueKey('sg-pinned-cycle')));
-    await tester.pumpAndSettle();
-    expect(sgLockText('Second pinned'), findsOneWidget);
-
-    await tester.tap(find.byKey(const ValueKey('sg-pinned-list-button')));
-    await tester.pumpAndSettle();
-    expect(find.byKey(const ValueKey('sg-pinned-sheet')), findsOneWidget);
-    await tester.tap(find.byKey(const ValueKey('sg-pinned-unpin-m1')));
-    await tester.pumpAndSettle();
-    expect(org.pinned.map((p) => p.messageId), <String>['m2']);
-    Navigator.of(tester.element(find.byKey(const ValueKey('sg-pinned-sheet')))).pop();
-    await tester.pumpAndSettle();
-
-    // Persona strip: sara selects Work Me; speaking-as label shows it.
-    expect(find.byKey(const ValueKey('sg-persona-strip')), findsOneWidget);
-    expect(sgLockText('Speaking as Work Me'), findsOneWidget);
-    await tester.ensureVisible(find.byKey(const ValueKey('sg-persona-option-p2')));
-    await tester.tap(find.byKey(const ValueKey('sg-persona-option-p2')));
-    await tester.pumpAndSettle();
-    expect(org.chatPersonas['sara'], 'p2');
-    expect(sgLockText('Speaking as Friend Me'), findsOneWidget);
-    await tester.enterText(find.byKey(const ValueKey('sg-composer-input')), 'Hi');
-    await tester.pump();
-    await tester.tap(find.byKey(const ValueKey('sg-composer-send-target')));
-    await tester.pumpAndSettle();
-    final sent = chatBackend.rows.firstWhere((row) => row.body == 'Hi');
-    expect(sent.personaId, 'p2');
-
-    // Message long-press menu: star and pin.
-    await tester.longPress(find.byKey(const ValueKey('sg-message-m1')));
-    await tester.pumpAndSettle();
-    expect(find.byKey(const ValueKey('sg-chat-menu-star')), findsOneWidget);
-    await tester.tap(find.byKey(const ValueKey('sg-chat-menu-star')));
-    await tester.pumpAndSettle();
-    expect(await orgBackend.isStarredMessage('m1'), isTrue);
-
-    await tester.longPress(find.byKey(const ValueKey('sg-message-m1')));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const ValueKey('sg-chat-menu-pin')));
-    await tester.pumpAndSettle();
-    expect(org.pinned.map((p) => p.messageId), contains('m1'));
-  });
-
-  testWidgets('S06 screens render in Urdu RTL at 200% text in four themes and tap response stays under 100 ms', (tester) async {
-    _view(tester);
-    final backend = FakeOrganisationBackend(
-      starred: <SgStarredEntry>[_star('m1', 'sara', 'سارہ', 'سلام', _now)],
-      labels: <SgChatLabel>[_label('l1', 'کام', 'info', 0)],
-      chatLabels: <String, List<String>>{'sara': <String>['l1']},
-      personas: <SgPersona>[_persona('p1', 'کام والا', 'info')],
-      chatPersonas: <String, String>{'sara': 'p1'},
-      notes: <SgSavedNote>[
-        SgSavedNote(
-          id: 'n1',
-          body: 'یاد رکھیں',
-          tags: const <String>['گھر'],
-          kind: 'text',
-          attachmentName: null,
-          createdAtMs: _now,
-          updatedAtMs: _now,
-        ),
-      ],
-      burners: <SgBurnerName>[
-        SgBurnerName(
-          username: 'temp_live',
-          endAtMs: _now + 2 * 86400000,
-          autoExtended: false,
-          createdAtMs: _now,
-        ),
-      ],
-      media: <SgMediaItem>[
-        SgMediaItem(
-          messageId: 'm_link',
-          kind: 'link',
-          url: 'https://example.com/news',
-          title: 'خبریں',
-          imageUrl: 'https://cdn.example.com/a.png',
-          createdAtMs: _now,
-        ),
-      ],
-      chatInfo: const SgChatInfo(
-        chatId: 'sara',
-        title: 'سارہ',
-        lastPreview: 'سلام',
-        messageCount: 3,
-        starredCount: 1,
-        pinnedCount: 0,
-        labelIds: <String>['l1'],
-        personaId: 'p1',
-        burnerUsername: null,
-        archived: false,
-        muted: false,
-        unreadCount: 0,
-      ),
-    );
-    final starred = SgOrganisationController(backend: backend, clockMs: () => _now);
-    final saved = SgOrganisationController(backend: backend, clockMs: () => _now);
-    final personas = SgOrganisationController(backend: backend, clockMs: () => _now);
-    final info = SgOrganisationController(backend: backend, clockMs: () => _now);
-    final media = SgOrganisationController(backend: backend, clockMs: () => _now);
-    for (final c in <SgOrganisationController>[starred, saved, personas, info, media]) {
-      addTearDown(c.dispose);
-    }
-    await starred.loadStarred();
-    await saved.loadSaved();
-    await personas.loadPersonas();
-    await personas.loadBurners();
-    await info.loadLabels();
-    await info.loadPersonas();
-    await info.loadChatInfo('sara');
-    await media.loadMedia('sara');
-
-    for (final theme in <String>['dusk', 'parchment', 'amoled', 'hc-dark']) {
-      final screens = <Widget>[
-        SgStarredScreen(controller: starred),
-        SgSavedScreen(controller: saved),
-        SgPersonasScreen(controller: personas),
-        SgChatInfoScreen(chatId: 'sara', controller: info),
-        SgChatMediaScreen(chatId: 'sara', controller: media),
       ];
-      for (final screen in screens) {
+      org.chatTitles['sara_k'] = 'Sara';
+
+      final starred = await _starred(org);
+      await starred.load();
+      final saved = await _saved(
+        org,
+        capture: FakeQuickCapture(),
+        recorder: FakeIdentityPlatform(),
+      );
+      await saved.load();
+      final personas = await _personas(
+        org,
+        api: FakeBurnerApi(),
+        clockMs: () => _now,
+      );
+      await personas.load();
+      final info = SgChatInfoController(backend: org, chatId: 'sara_k');
+      addTearDown(info.dispose);
+      await info.load();
+      final gallery = SgMediaGalleryController(backend: org, chatId: 'sara_k');
+      addTearDown(gallery.dispose);
+      await gallery.load();
+
+      final screens = <String, Widget>{
+        'starred': SgStarredScreen(controller: starred),
+        'saved': SgSavedScreen(controller: saved),
+        'personas': SgPersonasScreen(
+          controller: personas,
+          media: FakeIdentityPlatform(),
+        ),
+        'info': SgChatInfoScreen(chatId: 'sara_k', controller: info),
+        'media': SgMediaGalleryScreen(chatId: 'sara_k', controller: gallery),
+      };
+      for (final themeId in <String>[
+        'dusk',
+        'parchment',
+        'amoled',
+        'hc-dark',
+      ]) {
+        for (final entry in screens.entries) {
+          await tester.pumpWidget(
+            sgLockTestApp(themeId: themeId, home: entry.value),
+          );
+          await tester.pumpAndSettle();
+          expect(tester.takeException(), isNull, reason: '${entry.key} $themeId');
+        }
+      }
+      for (final entry in screens.entries) {
         await tester.pumpWidget(
           sgLockTestApp(
-            home: screen,
             locale: const Locale('ur'),
-            textScaler: const TextScaler.linear(2),
-            themeId: theme,
+            textScaler: const TextScaler.linear(2.0),
+            home: entry.value,
           ),
         );
         await tester.pumpAndSettle();
-        final error = tester.takeException();
-        expect(error, isNull, reason: 'theme=$theme screen=${screen.runtimeType}');
+        expect(
+          tester.takeException(),
+          isNull,
+          reason: '${entry.key} Urdu 200%',
+        );
       }
-    }
-    await tester.pumpWidget(
-      sgLockTestApp(
-        home: SgSavedScreen(controller: saved),
-        locale: const Locale('ur'),
-        textScaler: const TextScaler.linear(2),
-      ),
-    );
-    await tester.pumpAndSettle();
-    final watch = Stopwatch()..start();
-    await tester.tap(find.byKey(ValueKey('sg-saved-delete-${saved.savedNotes.first.id}')));
-    watch.stop();
-    expect(watch.elapsedMilliseconds, lessThan(100));
-  });
+
+      // Semantics labels on interactive controls.
+      final handle = tester.ensureSemantics();
+      await tester.pumpWidget(
+        sgLockTestApp(home: SgStarredScreen(controller: starred)),
+      );
+      await tester.pumpAndSettle();
+      final l10n = await SgLocalizations.delegate.load(const Locale('en'));
+      expect(
+        find.bySemanticsLabel(l10n.starredSelectAction),
+        findsWidgets,
+      );
+      await tester.pumpWidget(
+        sgLockTestApp(home: SgPersonasScreen(controller: personas)),
+      );
+      await tester.pumpAndSettle();
+      expect(find.bySemanticsLabel(l10n.personaCreate), findsWidgets);
+      handle.dispose();
+    },
+  );
 }

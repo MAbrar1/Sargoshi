@@ -1,6 +1,5 @@
 // @summary Real-database tests for messaging: undo cancel and expiry, sealed relay over loopback HTTP with real Rust ratchet between two devices, edit/delete/reaction/reply timeline, duplicate and out-of-order resolution, queue controls, Wi-Fi-only large items and settings.
 // SG:MSG-02 SG:MSG-03 SG:MSG-18 SG:MSG-09 SG:NET-06 SG:STE-04 SG:STG-07
-// SG:JNY-02 — offline queue send, duplicate and out-of-order delivery, edit and delete after delivery are exercised in the real database and two-device tests below.
 import 'dart:convert';
 import 'dart:io';
 import 'dart:math';

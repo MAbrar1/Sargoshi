@@ -1,359 +1,329 @@
-// @summary Organisation repository over the encrypted database: starred and pinned messages, labels, saved notes, personas, burner usernames, chat info and media gallery queries.
-// SG:ORG-03 — stars live on encrypted message rows and the starred query groups by chat and date.
-// SG:ORG-04 — saved notes with tags live inside SQLCipher.
-// SG:ORG-06 — up to many pinned messages per chat with order.
-// SG:ORG-08 — many labels per chat plus the single unread-dot colour mirror.
-// SG:PER-01 — personas and per-chat persona assignment in SQLCipher.
-// SG:PER-02 — burner usernames use the real gateway endpoint and archive their chats on expiry.
-// SG:SCR-031 — chat info reads real counts from the database.
-// SG:SCR-032 — media gallery reads cached link preview images and media message kinds.
-import 'dart:convert';
-
+// @summary Organisation repository over the encrypted database: stars, pins, labels, Saved Messages, media attachments, personas, burner caches and expiry archiving.
+// SG:ORG-03 — star and unstar messages; the Starred view lists them grouped by chat and day.
+// SG:ORG-04 — Saved Messages items keep text, voice and file entries with tags and media rows.
+// SG:ORG-06 — several pinned messages per chat, newest first.
+// SG:ORG-08 — many colour labels per chat stored in chat_label_links.
+// SG:PER-01 STA-06 — persona create, edit, delete and per-chat assignment.
+// SG:PER-02 STA-05 — burner caches, one-time extend state and chat archiving on expiry.
+// SG:SCR-032 — per-chat media attachment listing for the gallery.
 import 'package:drift/drift.dart';
 
 import 'sg_database.dart';
-import 'sg_gateway_http.dart';
-import 'sg_organisation_models.dart';
+import 'sg_organisation.dart';
 
-/// Typed organisation errors so screens can show offline and permission states.
-class SgOrganisationOfflineException implements Exception {
-  const SgOrganisationOfflineException();
-}
-
-class SgOrganisationPermissionException implements Exception {
-  const SgOrganisationPermissionException();
-}
-
-class SgOrganisationException implements Exception {
-  const SgOrganisationException(this.message);
-  final String message;
-  @override
-  String toString() => 'SgOrganisationException($message)';
-}
-
-/// Gateway client for burner username create and revoke. SG:PER-02
-abstract interface class SgBurnerNamesClient {
-  Future<int> create({
-    required String username,
-    required int ttlSeconds,
-    required String idempotencyKey,
+/// Per-chat organisation state loaded by the chat controller. SG:ORG-03 ORG-06 ORG-08 PER-01
+class SgChatOrganisationState {
+  const SgChatOrganisationState({
+    this.personas = const <SgPersona>[],
+    this.persona,
+    this.pinned = const <SgPinnedMessage>[],
+    this.starredIds = const <String>{},
+    this.labels = const <SgChatLabel>[],
+    this.chatLabelIds = const <String>{},
   });
-  Future<void> revoke(String username);
+
+  final List<SgPersona> personas;
+  final SgPersona? persona;
+  final List<SgPinnedMessage> pinned;
+  final Set<String> starredIds;
+  final List<SgChatLabel> labels;
+  final Set<String> chatLabelIds;
 }
 
-/// Real HTTP client over the existing `/v1/accounts/burners` routes. SG:PER-02
-class SgGatewayBurnerNamesClient implements SgBurnerNamesClient {
-  SgGatewayBurnerNamesClient({
-    required this.accessToken,
-    Uri? baseUri,
-    Duration timeout = const Duration(seconds: 20),
-    SgGatewayHttp? http,
-  }) : _http = http ?? SgGatewayHttp(baseUri: baseUri, timeout: timeout);
+/// Data shown on the chat info screen (SCR-031). SG:SCR-031
+class SgChatInfoData {
+  const SgChatInfoData({
+    required this.chatId,
+    required this.title,
+    this.persona,
+    this.labels = const <SgChatLabel>[],
+    this.pinned = const <SgPinnedMessage>[],
+    this.mediaCount = 0,
+    this.starredCount = 0,
+  });
 
-  final String accessToken;
-  final SgGatewayHttp _http;
+  final String chatId;
+  final String title;
+  final SgPersona? persona;
+  final List<SgChatLabel> labels;
+  final List<SgPinnedMessage> pinned;
+  final int mediaCount;
+  final int starredCount;
 
-  Object _map(Object error) {
-    if (error is SgGatewayHttpException) {
-      if (error.offline) return const SgOrganisationOfflineException();
-      if (error.statusCode == 401 || error.statusCode == 403) {
-        return const SgOrganisationPermissionException();
-      }
-      if (error.code == 'username_taken') {
-        return const SgOrganisationException('username_taken');
-      }
-      if (error.code == 'invalid_burner_ttl') {
-        return const SgOrganisationException('invalid_burner_ttl');
-      }
-    }
-    return const SgOrganisationException('gateway');
-  }
-
-  @override
-  Future<int> create({
-    required String username,
-    required int ttlSeconds,
-    required String idempotencyKey,
-  }) async {
-    try {
-      final response = await _http.send(
-        'POST',
-        '/v1/accounts/burners',
-        token: accessToken,
-        idempotencyKey: idempotencyKey,
-        body: <String, Object?>{
-          'username': username,
-          'ttl_seconds': ttlSeconds,
-        },
-      );
-      final expires = response?['expires_at'];
-      if (expires is num) return expires.toInt() * 1000;
-      throw const SgOrganisationException('invalid_response');
-    } on SgOrganisationException {
-      rethrow;
-    } on Object catch (error) {
-      throw _map(error);
-    }
-  }
-
-  @override
-  Future<void> revoke(String username) async {
-    try {
-      await _http.send(
-        'DELETE',
-        '/v1/accounts/burners/${Uri.encodeComponent(username)}',
-        token: accessToken,
-      );
-    } on Object catch (error) {
-      if (error is SgGatewayHttpException && error.statusCode == 404) {
-        // Already gone on the server; treat as revoked locally.
-        return;
-      }
-      throw _map(error);
-    }
-  }
-
-  void close() => _http.close();
+  String get displayTitle => title.trim().isEmpty ? chatId : title.trim();
 }
 
-/// Backend used by organisation controllers. Real code uses
-/// [SgOrganisationRepository]; widget tests use an in-memory double.
+/// Organisation operations used by chat, starred, saved, persona and info screens.
 abstract interface class SgOrganisationBackend {
-  Future<List<SgStarredEntry>> loadStarred({String query = ''});
-  Future<void> setStarred(String messageId, bool starred, {required int nowMs});
-  Future<bool> isStarredMessage(String messageId);
-  Future<bool> isPinnedMessage(String messageId);
-  Future<List<SgPinnedMessage>> loadPinned(String chatId);
-  Future<void> setPinned(
-    String chatId,
-    String messageId,
-    bool pinned, {
+  Future<SgChatOrganisationState> loadChatOrganisation(String chatId);
+  Future<List<SgStarredItem>> listStarred();
+  Future<void> starMessage({
+    required String messageId,
+    required String chatId,
     required int nowMs,
   });
-  Future<List<SgChatLabel>> loadLabels();
+  Future<void> unstarMessage(String messageId);
+  Future<void> unstarMessages(Iterable<String> messageIds);
+  Future<List<SgPinnedMessage>> listPinned(String chatId);
+  Future<void> pinMessage({
+    required String messageId,
+    required String chatId,
+    required int nowMs,
+  });
+  Future<void> unpinMessage(String messageId);
+
+  Future<List<SgChatLabel>> listLabels();
   Future<void> saveLabel(SgChatLabel label);
   Future<void> deleteLabel(String labelId);
-  Future<Map<String, List<String>>> loadChatLabels();
-  Future<void> setChatLabels(String chatId, List<String> labelIds);
-  Future<List<SgSavedNote>> loadSavedNotes();
-  Future<void> saveSavedNote(SgSavedNote note);
-  Future<void> deleteSavedNote(String noteId);
-  Future<List<SgPersona>> loadPersonas();
+  Future<void> setChatLabels(String chatId, Set<String> labelIds);
+
+  Future<List<SgPersona>> listPersonas();
   Future<void> savePersona(SgPersona persona);
   Future<void> deletePersona(String personaId);
-  Future<Map<String, String>> loadChatPersonas();
-  Future<void> assignPersona(
-    String chatId,
-    String? personaId, {
+  Future<void> assignPersona(String chatId, String? personaId, {required int nowMs});
+
+  Future<List<SgSavedItem>> listSaved();
+  Future<SgSavedItem> saveSavedItem({
+    required String body,
+    required SgSavedKind kind,
+    String? attachmentName,
+    String? attachmentPath,
+    int? durationMs,
     required int nowMs,
   });
-  Future<SgChatInfo?> loadChatInfo(String chatId);
-  Future<List<SgMediaItem>> loadMedia(String chatId);
-  Future<List<SgBurnerName>> loadBurners({int? nowMs});
-  Future<SgBurnerName> createBurner({
-    required String username,
-    required int endAtMs,
-    required String idempotencyKey,
-  });
-  Future<void> revokeBurner(String username, {required int nowMs});
-  Future<void> extendBurner(String username, {required int nowMs});
-  Future<int> expireBurners({required int nowMs});
+  Future<void> deleteSavedItem(String id);
+  Future<void> setSavedTags(String itemId, List<String> tags);
+
+  Future<List<SgMediaItem>> listMedia(String chatId);
+
+  Future<List<SgBurnerUsername>> listBurners();
+  Future<void> saveBurner(SgBurnerUsername burner);
+  Future<int> expireBurnerChats(int nowMs);
+  Future<void> setChatBurner(String chatId, String? username);
+
+  Future<SgChatInfoData> chatInfo(String chatId);
+  Future<void> close();
 }
 
-/// Real repository over the encrypted database. SG:ORG-03 SG:ORG-04 SG:ORG-06
-/// SG:ORG-08 SG:PER-01 SG:PER-02
 class SgOrganisationRepository implements SgOrganisationBackend {
   SgOrganisationRepository({
     required this.openDatabase,
-    this.burnerClient,
     int Function()? clockMs,
   }) : clockMs = clockMs ?? (() => DateTime.now().millisecondsSinceEpoch);
 
   final Future<SgDatabase> Function() openDatabase;
-  final SgBurnerNamesClient? burnerClient;
   final int Function() clockMs;
   Future<SgDatabase>? _dbFuture;
+  int _savedSeq = 0;
 
   Future<SgDatabase> _db() => _dbFuture ??= openDatabase();
 
-  List<String> _tags(String json) {
-    try {
-      final decoded = jsonDecode(json);
-      if (decoded is List) return decoded.whereType<String>().toList();
-    } on FormatException {
-      // Ignore malformed tag JSON and show the note without tags.
-    }
-    return const <String>[];
-  }
+  SgChatLabel _labelFromRow(ChatLabel row) => SgChatLabel(
+    id: row.id,
+    name: row.name,
+    color: row.color,
+    createdAtMs: row.createdAtMs,
+  );
 
-  String _like(String query) {
-    final escaped = query
-        .replaceAll(r'\', r'\\')
-        .replaceAll('%', r'\%')
-        .replaceAll('_', r'\_');
-    return '%$escaped%';
+  SgPersona _personaFromRow(Persona row) => SgPersona(
+    id: row.id,
+    name: row.name,
+    bio: row.bio,
+    colorRing: row.colorRing,
+    photo: row.photo,
+    createdAtMs: row.createdAtMs,
+    updatedAtMs: row.updatedAtMs,
+  );
+
+  SgBurnerUsername _burnerFromRow(BurnerUsername row) => SgBurnerUsername(
+    username: row.username,
+    createdAtMs: row.createdAtMs,
+    expiresAtMs: row.expiresAtMs,
+    extendedOnce: row.extendedOnce,
+    revokedAtMs: row.revokedAtMs,
+    chatsArchived: row.chatsArchived,
+  );
+
+  SgSavedItem _savedFromRow(SavedItem row, List<String> tags) => SgSavedItem(
+    id: row.id,
+    body: row.body,
+    kind: SgSavedKindWire.fromWire(row.kind),
+    createdAtMs: row.createdAtMs,
+    attachmentName: row.attachmentName,
+    attachmentPath: row.attachmentPath,
+    durationMs: row.durationMs,
+    tags: tags,
+  );
+
+  SgMediaItem _mediaFromRow(MediaAttachment row) => SgMediaItem(
+    id: row.id,
+    chatId: row.chatId,
+    messageId: row.messageId,
+    kind: SgMediaKindWire.fromWire(row.kind),
+    name: row.name,
+    path: row.path,
+    sizeBytes: row.sizeBytes,
+    durationMs: row.durationMs,
+    createdAtMs: row.createdAtMs,
+  );
+
+  @override
+  Future<SgChatOrganisationState> loadChatOrganisation(String chatId) async {
+    final db = await _db();
+    final personas = await listPersonas();
+    final assignment = await (db.select(
+      db.chatPersonas,
+    )..where((t) => t.chatId.equals(chatId))).getSingleOrNull();
+    SgPersona? persona;
+    if (assignment != null) {
+      for (final item in personas) {
+        if (item.id == assignment.personaId) persona = item;
+      }
+    }
+    final pinned = await listPinned(chatId);
+    final stars = await (db.select(
+      db.messageStars,
+    )..where((t) => t.chatId.equals(chatId))).get();
+    final links = await (db.select(
+      db.chatLabelLinks,
+    )..where((t) => t.chatId.equals(chatId))).get();
+    final labels = await listLabels();
+    return SgChatOrganisationState(
+      personas: personas,
+      persona: persona,
+      pinned: pinned,
+      starredIds: stars.map((row) => row.messageId).toSet(),
+      labels: labels,
+      chatLabelIds: links.map((row) => row.labelId).toSet(),
+    );
   }
 
   @override
-  Future<List<SgStarredEntry>> loadStarred({String query = ''}) async {
+  Future<List<SgStarredItem>> listStarred() async {
     final db = await _db();
-    final trimmed = query.trim();
-    final rows = trimmed.isEmpty
-        ? await db
-              .customSelect(
-                'SELECT m.id AS id, m.chat_id AS chat_id, '
-                "COALESCE(NULLIF(c.title, ''), m.chat_id) AS title, "
-                'm.body AS body, m.direction AS direction, m.kind AS kind, '
-                'm.created_at AS created_at, m.starred_at AS starred_at '
-                'FROM messages m LEFT JOIN chats c ON c.id = m.chat_id '
-                'WHERE m.starred_at IS NOT NULL AND m.hidden = 0 '
-                "AND m.kind = 'text' "
-                'ORDER BY m.starred_at DESC, m.id DESC',
-              )
-              .get()
-        : await db
-              .customSelect(
-                'SELECT m.id AS id, m.chat_id AS chat_id, '
-                "COALESCE(NULLIF(c.title, ''), m.chat_id) AS title, "
-                'm.body AS body, m.direction AS direction, m.kind AS kind, '
-                'm.created_at AS created_at, m.starred_at AS starred_at '
-                'FROM messages m LEFT JOIN chats c ON c.id = m.chat_id '
-                'WHERE m.starred_at IS NOT NULL AND m.hidden = 0 '
-                "AND m.kind = 'text' "
-                "AND (LOWER(m.body) LIKE LOWER(?) ESCAPE '\\' "
-                "OR LOWER(COALESCE(c.title, m.chat_id)) LIKE LOWER(?) ESCAPE '\\') "
-                'ORDER BY m.starred_at DESC, m.id DESC',
-                variables: <Variable<Object>>[
-                  Variable<String>(_like(trimmed)),
-                  Variable<String>(_like(trimmed)),
-                ],
-              )
-              .get();
+    final rows = await db
+        .customSelect(
+          'SELECT s.message_id AS message_id, s.chat_id AS chat_id, '
+          'COALESCE(c.title, \'\') AS title, m.body AS body, '
+          's.starred_at_ms AS starred_at_ms, m.created_at AS created_at '
+          'FROM message_stars s '
+          'JOIN messages m ON m.id = s.message_id '
+          'LEFT JOIN chats c ON c.id = s.chat_id '
+          'WHERE NOT EXISTS (SELECT 1 FROM messages d '
+          'WHERE d.kind = \'delete\' AND d.target_id = s.message_id) '
+          'ORDER BY s.starred_at_ms DESC, s.message_id DESC LIMIT 500',
+        )
+        .get();
     return rows
         .map(
-          (row) => SgStarredEntry(
-            messageId: row.read<String>('id'),
+          (row) => SgStarredItem(
+            messageId: row.read<String>('message_id'),
             chatId: row.read<String>('chat_id'),
             chatTitle: row.read<String>('title'),
             body: row.read<String>('body'),
-            direction: row.read<String>('direction'),
-            kind: row.read<String>('kind'),
+            starredAtMs: row.read<int>('starred_at_ms'),
             createdAtMs: row.read<int>('created_at'),
-            starredAtMs: row.read<int>('starred_at'),
           ),
         )
         .toList(growable: false);
   }
 
   @override
-  Future<void> setStarred(
-    String messageId,
-    bool starred, {
+  Future<void> starMessage({
+    required String messageId,
+    required String chatId,
     required int nowMs,
   }) async {
     final db = await _db();
-    await (db.update(db.messages)..where((t) => t.id.equals(messageId))).write(
-      MessagesCompanion(starredAt: Value(starred ? nowMs : null)),
-    );
+    await db
+        .into(db.messageStars)
+        .insertOnConflictUpdate(
+          MessageStarsCompanion.insert(
+            messageId: messageId,
+            chatId: chatId,
+            starredAtMs: nowMs,
+          ),
+        );
   }
 
   @override
-  Future<bool> isStarredMessage(String messageId) async {
+  Future<void> unstarMessage(String messageId) async {
     final db = await _db();
-    final row = await (db.select(db.messages)
-          ..where((t) => t.id.equals(messageId)))
-        .getSingleOrNull();
-    return row?.starredAt != null;
+    await (db.delete(
+      db.messageStars,
+    )..where((t) => t.messageId.equals(messageId))).go();
   }
 
   @override
-  Future<bool> isPinnedMessage(String messageId) async {
+  Future<void> unstarMessages(Iterable<String> messageIds) async {
     final db = await _db();
-    final row = await (db.select(db.messages)
-          ..where((t) => t.id.equals(messageId)))
-        .getSingleOrNull();
-    return row?.pinnedAt != null;
+    final ids = messageIds.toList(growable: false);
+    if (ids.isEmpty) return;
+    await (db.delete(
+      db.messageStars,
+    )..where((t) => t.messageId.isIn(ids))).go();
   }
 
   @override
-  Future<List<SgPinnedMessage>> loadPinned(String chatId) async {
+  Future<List<SgPinnedMessage>> listPinned(String chatId) async {
     final db = await _db();
-    final rows =
-        await (db.select(db.messages)
-              ..where(
-                (t) =>
-                    t.chatId.equals(chatId) &
-                    t.pinnedAt.isNotNull() &
-                    t.hidden.equals(false),
-              )
-              ..orderBy([
-                (t) => OrderingTerm.asc(t.pinOrder),
-                (t) => OrderingTerm.asc(t.pinnedAt),
-              ]))
-            .get();
+    final rows = await db
+        .customSelect(
+          'SELECT p.message_id AS message_id, p.chat_id AS chat_id, '
+          'm.body AS body, p.pinned_at_ms AS pinned_at_ms, '
+          'm.created_at AS created_at '
+          'FROM pinned_messages p JOIN messages m ON m.id = p.message_id '
+          'WHERE p.chat_id = ? '
+          'ORDER BY p.pinned_at_ms DESC, p.message_id DESC',
+          variables: <Variable<Object>>[Variable<String>(chatId)],
+        )
+        .get();
     return rows
         .map(
           (row) => SgPinnedMessage(
-            messageId: row.id,
-            chatId: row.chatId,
-            body: row.body,
-            direction: row.direction,
-            createdAtMs: row.createdAt,
-            pinnedAtMs: row.pinnedAt ?? 0,
-            pinOrder: row.pinOrder,
+            messageId: row.read<String>('message_id'),
+            chatId: row.read<String>('chat_id'),
+            body: row.read<String>('body'),
+            pinnedAtMs: row.read<int>('pinned_at_ms'),
+            createdAtMs: row.read<int>('created_at'),
           ),
         )
         .toList(growable: false);
   }
 
   @override
-  Future<void> setPinned(
-    String chatId,
-    String messageId,
-    bool pinned, {
+  Future<void> pinMessage({
+    required String messageId,
+    required String chatId,
     required int nowMs,
   }) async {
     final db = await _db();
-    if (!pinned) {
-      await (db.update(db.messages)..where((t) => t.id.equals(messageId))).write(
-        const MessagesCompanion(
-          pinnedAt: Value(null),
-          pinOrder: Value(0),
-        ),
-      );
-      return;
-    }
-    final existing = await loadPinned(chatId);
-    final nextOrder = existing.fold<int>(
-      0,
-      (max, item) => item.pinOrder > max ? item.pinOrder : max,
-    );
-    await (db.update(db.messages)..where((t) => t.id.equals(messageId))).write(
-      MessagesCompanion(
-        pinnedAt: Value(nowMs),
-        pinOrder: Value(nextOrder + 1),
-      ),
-    );
+    await db
+        .into(db.pinnedMessages)
+        .insertOnConflictUpdate(
+          PinnedMessagesCompanion.insert(
+            messageId: messageId,
+            chatId: chatId,
+            pinnedAtMs: nowMs,
+          ),
+        );
   }
 
   @override
-  Future<List<SgChatLabel>> loadLabels() async {
+  Future<void> unpinMessage(String messageId) async {
+    final db = await _db();
+    await (db.delete(
+      db.pinnedMessages,
+    )..where((t) => t.messageId.equals(messageId))).go();
+  }
+
+  @override
+  Future<List<SgChatLabel>> listLabels() async {
     final db = await _db();
     final rows = await (db.select(
       db.chatLabels,
-    )..orderBy([(t) => OrderingTerm.asc(t.sortOrder)])).get();
-    return rows
-        .map(
-          (row) => SgChatLabel(
-            id: row.id,
-            name: row.name,
-            color: row.color,
-            sortOrder: row.sortOrder,
-            createdAtMs: row.createdAtMs,
-            updatedAtMs: row.updatedAtMs,
-          ),
-        )
-        .toList(growable: false);
+    )..orderBy([(t) => OrderingTerm.asc(t.createdAtMs)])).get();
+    return rows.map(_labelFromRow).toList(growable: false);
   }
 
   @override
@@ -366,9 +336,7 @@ class SgOrganisationRepository implements SgOrganisationBackend {
             id: label.id,
             name: label.name,
             color: label.color,
-            sortOrder: Value(label.sortOrder),
             createdAtMs: label.createdAtMs,
-            updatedAtMs: label.updatedAtMs,
           ),
         );
   }
@@ -377,144 +345,41 @@ class SgOrganisationRepository implements SgOrganisationBackend {
   Future<void> deleteLabel(String labelId) async {
     final db = await _db();
     await db.transaction(() async {
+      await (db.update(db.chatFolders)
+            ..where((t) => t.labelId.equals(labelId)))
+          .write(const ChatFoldersCompanion(labelId: Value(null)));
       await (db.delete(
         db.chatLabelLinks,
       )..where((t) => t.labelId.equals(labelId))).go();
       await (db.delete(db.chatLabels)..where((t) => t.id.equals(labelId))).go();
-      // Keep the single unread-dot mirror in step with remaining labels.
-      final remaining = await loadLabels();
-      for (final chat in await db.select(db.chats).get()) {
-        final links = await (db.select(db.chatLabelLinks)
-              ..where((t) => t.chatId.equals(chat.id))).get();
-        String? firstColor;
-        for (final link in links) {
-          for (final label in remaining) {
-            if (label.id == link.labelId) {
-              firstColor = label.color;
-              break;
-            }
-          }
-          if (firstColor != null) break;
-        }
-        if (chat.labelColor != firstColor) {
-          await (db.update(db.chats)..where((t) => t.id.equals(chat.id)))
-              .write(ChatsCompanion(labelColor: Value(firstColor)));
-        }
-      }
     });
   }
 
   @override
-  Future<Map<String, List<String>>> loadChatLabels() async {
-    final db = await _db();
-    final rows = await (db.select(
-      db.chatLabelLinks,
-    )..orderBy([(t) => OrderingTerm.asc(t.labelId)])).get();
-    final map = <String, List<String>>{};
-    for (final row in rows) {
-      map.putIfAbsent(row.chatId, () => <String>[]).add(row.labelId);
-    }
-    return map;
-  }
-
-  @override
-  Future<void> setChatLabels(String chatId, List<String> labelIds) async {
+  Future<void> setChatLabels(String chatId, Set<String> labelIds) async {
     final db = await _db();
     await db.transaction(() async {
       await (db.delete(
         db.chatLabelLinks,
       )..where((t) => t.chatId.equals(chatId))).go();
-      for (final labelId in labelIds.toSet()) {
+      for (final labelId in labelIds) {
         await db
             .into(db.chatLabelLinks)
             .insert(
-              ChatLabelLinksCompanion.insert(
-                chatId: chatId,
-                labelId: labelId,
-              ),
+              ChatLabelLinksCompanion.insert(labelId: labelId, chatId: chatId),
+              mode: InsertMode.insertOrIgnore,
             );
       }
-      final labels = await loadLabels();
-      String? firstColor;
-      for (final label in labels) {
-        if (labelIds.contains(label.id)) {
-          firstColor = label.color;
-          break;
-        }
-      }
-      await (db.update(db.chats)..where((t) => t.id.equals(chatId))).write(
-        ChatsCompanion(
-          labelColor: Value(firstColor),
-          stateUpdatedAtMs: Value(clockMs()),
-        ),
-      );
     });
   }
 
   @override
-  Future<List<SgSavedNote>> loadSavedNotes() async {
-    final db = await _db();
-    final rows = await (db.select(
-      db.savedNotes,
-    )..orderBy([(t) => OrderingTerm.desc(t.createdAtMs)])).get();
-    return rows
-        .map(
-          (row) => SgSavedNote(
-            id: row.id,
-            body: row.body,
-            tags: _tags(row.tagsJson),
-            kind: row.kind,
-            attachmentName: row.attachmentName,
-            createdAtMs: row.createdAtMs,
-            updatedAtMs: row.updatedAtMs,
-          ),
-        )
-        .toList(growable: false);
-  }
-
-  @override
-  Future<void> saveSavedNote(SgSavedNote note) async {
-    final db = await _db();
-    await db
-        .into(db.savedNotes)
-        .insertOnConflictUpdate(
-          SavedNotesCompanion.insert(
-            id: note.id,
-            body: note.body,
-            tagsJson: jsonEncode(note.tags),
-            kind: Value(note.kind),
-            attachmentName: Value(note.attachmentName),
-            createdAtMs: note.createdAtMs,
-            updatedAtMs: note.updatedAtMs,
-          ),
-        );
-  }
-
-  @override
-  Future<void> deleteSavedNote(String noteId) async {
-    final db = await _db();
-    await (db.delete(db.savedNotes)..where((t) => t.id.equals(noteId))).go();
-  }
-
-  @override
-  Future<List<SgPersona>> loadPersonas() async {
+  Future<List<SgPersona>> listPersonas() async {
     final db = await _db();
     final rows = await (db.select(
       db.personas,
     )..orderBy([(t) => OrderingTerm.asc(t.createdAtMs)])).get();
-    return rows
-        .map(
-          (row) => SgPersona(
-            id: row.id,
-            name: row.name,
-            bio: row.bio,
-            ringColor: row.ringColor,
-            photo: row.photo,
-            createdAtMs: row.createdAtMs,
-            updatedAtMs: row.updatedAtMs,
-          ),
-        )
-        .toList(growable: false);
+    return rows.map(_personaFromRow).toList(growable: false);
   }
 
   @override
@@ -527,7 +392,7 @@ class SgOrganisationRepository implements SgOrganisationBackend {
             id: persona.id,
             name: persona.name,
             bio: persona.bio,
-            ringColor: persona.ringColor,
+            colorRing: persona.colorRing,
             photo: Value(persona.photo),
             createdAtMs: persona.createdAtMs,
             updatedAtMs: persona.updatedAtMs,
@@ -547,21 +412,18 @@ class SgOrganisationRepository implements SgOrganisationBackend {
   }
 
   @override
-  Future<Map<String, String>> loadChatPersonas() async {
-    final db = await _db();
-    final rows = await db.select(db.chatPersonas).get();
-    return <String, String>{
-      for (final row in rows) row.chatId: row.personaId,
-    };
-  }
-
-  @override
   Future<void> assignPersona(
     String chatId,
     String? personaId, {
     required int nowMs,
   }) async {
     final db = await _db();
+    await db
+        .into(db.chats)
+        .insert(
+          ChatsCompanion.insert(id: chatId, createdAt: nowMs, updatedAt: nowMs),
+          mode: InsertMode.insertOrIgnore,
+        );
     if (personaId == null) {
       await (db.delete(
         db.chatPersonas,
@@ -574,228 +436,234 @@ class SgOrganisationRepository implements SgOrganisationBackend {
           ChatPersonasCompanion.insert(
             chatId: chatId,
             personaId: personaId,
-            updatedAtMs: nowMs,
+            assignedAtMs: nowMs,
           ),
         );
   }
 
   @override
-  Future<SgChatInfo?> loadChatInfo(String chatId) async {
+  Future<List<SgSavedItem>> listSaved() async {
     final db = await _db();
-    final chat = await db.chatById(chatId);
-    if (chat == null) return null;
-    final counts = await db
-        .customSelect(
-          'SELECT COUNT(*) AS total, '
-          'SUM(CASE WHEN starred_at IS NOT NULL THEN 1 ELSE 0 END) AS starred, '
-          'SUM(CASE WHEN pinned_at IS NOT NULL THEN 1 ELSE 0 END) AS pinned '
-          "FROM messages WHERE chat_id = ? AND hidden = 0 AND kind = 'text'",
-          variables: <Variable<Object>>[Variable<String>(chatId)],
-        )
-        .getSingle();
-    final labelRows = await (db.select(db.chatLabelLinks)
-          ..where((t) => t.chatId.equals(chatId))
-          ..orderBy([(t) => OrderingTerm.asc(t.labelId)]))
-        .get();
-    final persona = await (db.select(
-      db.chatPersonas,
-    )..where((t) => t.chatId.equals(chatId))).getSingleOrNull();
-    final now = clockMs();
-    final muted =
-        chat.muteUntilRead ||
-        chat.muteUntilMs < 0 ||
-        chat.muteUntilMs > now;
-    return SgChatInfo(
-      chatId: chat.id,
-      title: (chat.title == null || chat.title!.isEmpty)
-          ? chat.id
-          : chat.title!,
-      lastPreview: chat.lastPreview,
-      messageCount: counts.data['total'] as int? ?? 0,
-      starredCount: counts.data['starred'] as int? ?? 0,
-      pinnedCount: counts.data['pinned'] as int? ?? 0,
-      labelIds: labelRows.map((row) => row.labelId).toList(growable: false),
-      personaId: persona?.personaId,
-      burnerUsername: chat.burnerUsername,
-      archived: chat.archived,
-      muted: muted,
-      unreadCount: chat.unreadCount,
-    );
-  }
-
-  @override
-  Future<List<SgMediaItem>> loadMedia(String chatId) async {
-    final db = await _db();
-    final rows = await db
-        .customSelect(
-          'SELECT m.id AS id, m.kind AS kind, m.body AS body, '
-          'm.created_at AS created_at, lp.url AS url, lp.title AS title, '
-          'lp.image_url AS image_url '
-          'FROM messages m JOIN link_previews lp '
-          'ON instr(m.body, lp.url) > 0 '
-          'WHERE m.chat_id = ? AND m.hidden = 0 '
-          'AND lp.image_url IS NOT NULL '
-          'ORDER BY m.created_at DESC LIMIT 200',
-          variables: <Variable<Object>>[Variable<String>(chatId)],
-        )
-        .get();
-    final items = rows
-        .map(
-          (row) => SgMediaItem(
-            messageId: row.read<String>('id'),
-            kind: 'link',
-            url: row.read<String>('url'),
-            title: row.read<String>('title'),
-            imageUrl: row.read<String?>('image_url'),
-            createdAtMs: row.read<int>('created_at'),
-          ),
-        )
-        .toList();
-    final fileRows =
-        await (db.select(db.messages)
-              ..where(
-                (t) =>
-                    t.chatId.equals(chatId) &
-                    t.hidden.equals(false) &
-                    t.body.isNotValue('') &
-                    t.kind.isIn(const <String>['file', 'voice', 'image']),
-              )
-              ..orderBy([(t) => OrderingTerm.desc(t.createdAt)])
-              ..limit(200))
-            .get();
-    for (final row in fileRows) {
-      items.add(
-        SgMediaItem(
-          messageId: row.id,
-          kind: row.kind,
-          url: '',
-          title: row.body,
-          createdAtMs: row.createdAt,
-        ),
-      );
-    }
-    return items;
-  }
-
-  @override
-  Future<List<SgBurnerName>> loadBurners({int? nowMs}) async {
-    final db = await _db();
-    await expireBurners(nowMs: nowMs ?? clockMs());
     final rows = await (db.select(
-      db.burnerNames,
+      db.savedItems,
     )..orderBy([(t) => OrderingTerm.desc(t.createdAtMs)])).get();
+    final tags = await db.select(db.savedItemTags).get();
+    final byItem = <String, List<String>>{};
+    for (final tag in tags) {
+      byItem.putIfAbsent(tag.itemId, () => <String>[]).add(tag.tag);
+    }
     return rows
-        .map(
-          (row) => SgBurnerName(
-            username: row.username,
-            endAtMs: row.endAtMs,
-            autoExtended: row.autoExtended,
-            createdAtMs: row.createdAtMs,
-            revokedAtMs: row.revokedAtMs,
-          ),
-        )
+        .map((row) => _savedFromRow(row, byItem[row.id] ?? const <String>[]))
         .toList(growable: false);
   }
 
   @override
-  Future<SgBurnerName> createBurner({
-    required String username,
-    required int endAtMs,
-    required String idempotencyKey,
+  Future<SgSavedItem> saveSavedItem({
+    required String body,
+    required SgSavedKind kind,
+    String? attachmentName,
+    String? attachmentPath,
+    int? durationMs,
+    required int nowMs,
   }) async {
     final db = await _db();
-    final now = clockMs();
-    final ttl = ((endAtMs - now) / 1000).round();
-    if (ttl < 60 || ttl > 30 * 86400) {
-      throw const SgOrganisationException('invalid_burner_ttl');
-    }
-    final client = burnerClient;
-    if (client == null) throw const SgOrganisationPermissionException();
-    final expiresMs = await client.create(
-      username: username,
-      ttlSeconds: ttl,
-      idempotencyKey: idempotencyKey,
-    );
-    final burner = SgBurnerName(
-      username: username,
-      endAtMs: expiresMs,
-      autoExtended: false,
-      createdAtMs: now,
-    );
-    await db
-        .into(db.burnerNames)
-        .insertOnConflictUpdate(
-          BurnerNamesCompanion.insert(
-            username: burner.username,
-            endAtMs: burner.endAtMs,
-            autoExtended: const Value(false),
-            revokedAtMs: const Value(null),
-            createdAtMs: burner.createdAtMs,
-          ),
-        );
-    return burner;
-  }
-
-  @override
-  Future<void> revokeBurner(String username, {required int nowMs}) async {
-    final client = burnerClient;
-    if (client == null) throw const SgOrganisationPermissionException();
-    await client.revoke(username);
-    final db = await _db();
+    _savedSeq = (_savedSeq + 1) & 0xffff;
+    final id = 'saved-${nowMs.toRadixString(36)}-$_savedSeq';
+    final trimmed = body.trim();
     await db.transaction(() async {
-      await (db.update(db.burnerNames)..where((t) => t.username.equals(username)))
-          .write(BurnerNamesCompanion(revokedAtMs: Value(nowMs)));
-      await (db.update(db.chats)..where((t) => t.burnerUsername.equals(username)))
-          .write(const ChatsCompanion(archived: Value(true)));
-    });
-  }
-
-  @override
-  Future<void> extendBurner(String username, {required int nowMs}) async {
-    final db = await _db();
-    final row = await (db.select(
-      db.burnerNames,
-    )..where((t) => t.username.equals(username))).getSingleOrNull();
-    if (row == null || row.revokedAtMs != null || row.autoExtended) {
-      throw const SgOrganisationException('auto_extend_unavailable');
-    }
-    final remaining = row.endAtMs - nowMs;
-    if (remaining <= 0) {
-      throw const SgOrganisationException('burner_expired');
-    }
-    // Extends the displayed countdown once. The gateway has no extend route,
-    // so server expiry stays at the original date (D-97).
-    await (db.update(db.burnerNames)..where((t) => t.username.equals(username)))
-        .write(
-          BurnerNamesCompanion(
-            endAtMs: Value(row.endAtMs + remaining),
-            autoExtended: const Value(true),
-          ),
-        );
-  }
-
-  @override
-  Future<int> expireBurners({required int nowMs}) async {
-    final db = await _db();
-    var archived = 0;
-    await db.transaction(() async {
-      final active = await (db.select(db.burnerNames)
-            ..where(
-              (t) =>
-                  t.revokedAtMs.isNull() & t.endAtMs.isSmallerOrEqualValue(nowMs),
-            ))
-          .get();
-      for (final burner in active) {
-        final rows = await (db.update(db.chats)
-              ..where(
-                (t) =>
-                    t.burnerUsername.equals(burner.username) &
-                    t.archived.equals(false),
-              ))
-            .write(const ChatsCompanion(archived: Value(true)));
-        archived += rows;
+      await db
+          .into(db.savedItems)
+          .insert(
+            SavedItemsCompanion.insert(
+              id: id,
+              body: Value(trimmed),
+              kind: Value(kind.wireValue),
+              attachmentName: Value(attachmentName),
+              attachmentPath: Value(attachmentPath),
+              durationMs: Value(durationMs),
+              createdAtMs: nowMs,
+            ),
+          );
+      if (kind != SgSavedKind.text) {
+        await db
+            .into(db.mediaAttachments)
+            .insert(
+              MediaAttachmentsCompanion.insert(
+                id: 'saved-media-$id',
+                chatId: sgSavedChatId,
+                kind: kind == SgSavedKind.voice ? 'voice' : 'file',
+                name: attachmentName ?? (kind == SgSavedKind.voice ? 'voice' : 'file'),
+                path: Value(attachmentPath),
+                durationMs: Value(durationMs),
+                createdAtMs: nowMs,
+              ),
+            );
+      } else {
+        // Text captures also appear in the Saved Messages media list as notes
+        // only when they carry files; text itself stays in saved_items.
       }
     });
-    return archived;
+    return SgSavedItem(
+      id: id,
+      body: trimmed,
+      kind: kind,
+      createdAtMs: nowMs,
+      attachmentName: attachmentName,
+      attachmentPath: attachmentPath,
+      durationMs: durationMs,
+    );
+  }
+
+  @override
+  Future<void> deleteSavedItem(String id) async {
+    final db = await _db();
+    await db.transaction(() async {
+      await (db.delete(
+        db.mediaAttachments,
+      )..where((t) => t.id.equals('saved-media-$id'))).go();
+      await (db.delete(db.savedItems)..where((t) => t.id.equals(id))).go();
+    });
+  }
+
+  @override
+  Future<void> setSavedTags(String itemId, List<String> tags) async {
+    final db = await _db();
+    final clean = sgNormalizeSavedTags(tags);
+    await db.transaction(() async {
+      await (db.delete(
+        db.savedItemTags,
+      )..where((t) => t.itemId.equals(itemId))).go();
+      for (final tag in clean) {
+        await db
+            .into(db.savedItemTags)
+            .insert(
+              SavedItemTagsCompanion.insert(itemId: itemId, tag: tag),
+              mode: InsertMode.insertOrIgnore,
+            );
+      }
+    });
+  }
+
+  @override
+  Future<List<SgMediaItem>> listMedia(String chatId) async {
+    final db = await _db();
+    final rows = await (db.select(db.mediaAttachments)
+          ..where((t) => t.chatId.equals(chatId))
+          ..orderBy([(t) => OrderingTerm.desc(t.createdAtMs)]))
+        .get();
+    return rows.map(_mediaFromRow).toList(growable: false);
+  }
+
+  @override
+  Future<List<SgBurnerUsername>> listBurners() async {
+    final db = await _db();
+    final rows = await (db.select(
+      db.burnerUsernames,
+    )..orderBy([(t) => OrderingTerm.desc(t.createdAtMs)])).get();
+    return rows.map(_burnerFromRow).toList(growable: false);
+  }
+
+  @override
+  Future<void> saveBurner(SgBurnerUsername burner) async {
+    final db = await _db();
+    await db
+        .into(db.burnerUsernames)
+        .insertOnConflictUpdate(
+          BurnerUsernamesCompanion.insert(
+            username: burner.username,
+            createdAtMs: burner.createdAtMs,
+            expiresAtMs: burner.expiresAtMs,
+            extendedOnce: Value(burner.extendedOnce),
+            revokedAtMs: Value(burner.revokedAtMs),
+            chatsArchived: Value(burner.chatsArchived),
+          ),
+        );
+  }
+
+  @override
+  Future<int> expireBurnerChats(int nowMs) async {
+    final db = await _db();
+    final burners = await listBurners();
+    var archivedTotal = 0;
+    for (final burner in burners) {
+      if (burner.chatsArchived) continue;
+      final gone =
+          burner.revokedAtMs != null || burner.expiresAtMs <= nowMs;
+      if (!gone) continue;
+      final updated =
+          await (db.update(db.chats)
+                ..where(
+                  (t) =>
+                      t.burnerUsername.equals(burner.username) &
+                      t.archived.equals(false),
+                ))
+              .write(
+                ChatsCompanion(
+                  archived: const Value(true),
+                  updatedAt: Value(nowMs),
+                  stateUpdatedAtMs: Value(nowMs),
+                ),
+              );
+      archivedTotal += updated;
+      await (db.update(db.burnerUsernames)
+            ..where((t) => t.username.equals(burner.username)))
+          .write(const BurnerUsernamesCompanion(chatsArchived: Value(true)));
+    }
+    return archivedTotal;
+  }
+
+  @override
+  Future<void> setChatBurner(String chatId, String? username) async {
+    final db = await _db();
+    await db
+        .into(db.chats)
+        .insert(
+          ChatsCompanion.insert(
+            id: chatId,
+            createdAt: clockMs(),
+            updatedAt: clockMs(),
+          ),
+          mode: InsertMode.insertOrIgnore,
+        );
+    await (db.update(db.chats)..where((t) => t.id.equals(chatId))).write(
+      ChatsCompanion(burnerUsername: Value(username)),
+    );
+  }
+
+  @override
+  Future<SgChatInfoData> chatInfo(String chatId) async {
+    final db = await _db();
+    final chat = await (db.select(
+      db.chats,
+    )..where((t) => t.id.equals(chatId))).getSingleOrNull();
+    final state = await loadChatOrganisation(chatId);
+    final media = await listMedia(chatId);
+    final stars = await (db.select(
+      db.messageStars,
+    )..where((t) => t.chatId.equals(chatId))).get();
+    final activeLabels = state.labels
+        .where((label) => state.chatLabelIds.contains(label.id))
+        .toList(growable: false);
+    return SgChatInfoData(
+      chatId: chatId,
+      title: chat?.title ?? '',
+      persona: state.persona,
+      labels: activeLabels,
+      pinned: state.pinned,
+      mediaCount: media.length,
+      starredCount: stars.length,
+    );
+  }
+
+  @override
+  Future<void> close() async {
+    final future = _dbFuture;
+    if (future == null) return;
+    try {
+      final db = await future;
+      await db.close();
+    } on Object {
+      // Nothing to close when the database never opened.
+    }
   }
 }

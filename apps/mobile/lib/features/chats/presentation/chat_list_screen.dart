@@ -1,5 +1,4 @@
 // @summary Chat list screen at /chats: cursor-paged virtualised list, density modes with live preview, Space and folder switcher, unread filter, pin, mute, archive, unread mark and swipe actions.
-// SG:SCR-024 — chat list screen at /chats with label colour dots.
 // SG:PRF-04 — cursor pages load near the end of the virtualised chat list.
 // SG:ORG-13 — Compact, Comfortable and Cards density with a live preview in options.
 // SG:ORG-01 — pin up to five chats with drag-reorder, mute presets, archive.
@@ -9,6 +8,8 @@
 // SG:STE-12 — archive behaviour option in chat list options.
 // SG:STE-30 — density option in chat list options.
 // SG:MSG-10 — search entry opens the global search overlay (SCR-030).
+// SG:SCR-024 — the chat list at /chats shows label dots, starred and saved entries and the chat row actions.
+// SG:ORG-08 — each chat row draws small dots for its many colour labels.
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';

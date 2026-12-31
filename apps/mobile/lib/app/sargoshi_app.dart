@@ -44,6 +44,11 @@
 // SG:SCR-036 — /chats/archived route opens archived chats.
 // SG:MSG-10 — /search route opens the global search overlay.
 // SG:SCR-030 — /search route opens the global search overlay.
+// SG:SCR-037 — /chats/starred route opens the Starred messages screen.
+// SG:SCR-038 — /chats/saved route opens Saved Messages.
+// SG:SCR-039 — /you/personas route opens the Personas manager.
+// SG:SCR-031 — /chats/{chatId}/info route opens chat info.
+// SG:SCR-032 — /chats/{chatId}/media route opens the chat media gallery.
 // SG:SCR-040 — /chats/{chatId}/rules route opens the message rules screen.
 import 'dart:async';
 
@@ -62,15 +67,15 @@ import '../data/sg_database_runtime.dart';
 import '../data/sg_identity_store.dart';
 import '../data/sg_safe_mode.dart';
 import '../features/chats/presentation/archived_screen.dart';
-import '../features/chats/presentation/chat_info_screen.dart';
 import '../features/chats/presentation/chat_list_screen.dart';
-import '../features/chats/presentation/chat_media_screen.dart';
+import '../features/chats/presentation/chat_info_screen.dart';
 import '../features/chats/presentation/message_rules_screen.dart';
 import '../features/chats/presentation/chat_screen.dart';
+import '../features/chats/presentation/folders_screen.dart';
+import '../features/chats/presentation/media_gallery_screen.dart';
 import '../features/chats/presentation/personas_screen.dart';
 import '../features/chats/presentation/saved_screen.dart';
 import '../features/chats/presentation/starred_screen.dart';
-import '../features/chats/presentation/folders_screen.dart';
 import '../features/chats/presentation/queue_screen.dart';
 import '../features/chats/presentation/search_screen.dart';
 import '../features/contacts/presentation/add_friend_screen.dart';
@@ -505,10 +510,6 @@ class _SargoshiAppState extends ConsumerState<SargoshiApp>
             logEvent: 'chats_archived',
             child: SgArchivedScreen(),
           ),
-          '/chats/queue': (_) => const SgRouteErrorBoundary(
-            logEvent: 'chats_queue',
-            child: SgWaitingQueueScreen(),
-          ),
           '/chats/starred': (_) => const SgRouteErrorBoundary(
             logEvent: 'chats_starred',
             child: SgStarredScreen(),
@@ -520,6 +521,10 @@ class _SargoshiAppState extends ConsumerState<SargoshiApp>
           '/you/personas': (_) => const SgRouteErrorBoundary(
             logEvent: 'you_personas',
             child: SgPersonasScreen(),
+          ),
+          '/chats/queue': (_) => const SgRouteErrorBoundary(
+            logEvent: 'chats_queue',
+            child: SgWaitingQueueScreen(),
           ),
           '/search': (_) => const SgRouteErrorBoundary(
             logEvent: 'search',
@@ -660,15 +665,37 @@ class _SargoshiAppState extends ConsumerState<SargoshiApp>
               builder: (_) => SgPublicProfileScreen(username: username),
             );
           }
-          if (name == '/chats/saved' || name.startsWith('/chats/saved?')) {
-            final text = Uri.parse(name).queryParameters['text'];
-            return SgErrorRoute<void>(
-              settings: settings,
-              logEvent: 'saved_quick_capture',
-              builder: (_) => SgSavedScreen(initialText: text),
-            );
-          }
           const chatPrefix = '/chats/';
+          if (name.startsWith(chatPrefix) && name.length > chatPrefix.length) {
+            final rest = name.substring(chatPrefix.length);
+            final slash = rest.indexOf('/');
+            if (slash > 0) {
+              final chatId = Uri.decodeComponent(rest.substring(0, slash));
+              final sub = rest.substring(slash + 1);
+              if (sub == 'info') {
+                return SgErrorRoute<void>(
+                  settings: settings,
+                  logEvent: 'chat_info',
+                  builder: (_) => SgChatInfoScreen(chatId: chatId),
+                );
+              }
+              if (sub == 'media') {
+                return SgErrorRoute<void>(
+                  settings: settings,
+                  logEvent: 'chat_media',
+                  builder: (_) => SgMediaGalleryScreen(chatId: chatId),
+                );
+              }
+              if (sub == 'rules') {
+                return SgErrorRoute<void>(
+                  settings: settings,
+                  logEvent: 'chat_rules',
+                  builder: (_) => SgMessageRulesScreen(chatId: chatId),
+                );
+              }
+              return null;
+            }
+          }
           if (name.startsWith(chatPrefix) &&
               name.length > chatPrefix.length &&
               name != '/chats/queue' &&
@@ -676,30 +703,9 @@ class _SargoshiAppState extends ConsumerState<SargoshiApp>
               name != '/chats/archived' &&
               name != '/chats/starred' &&
               name != '/chats/saved') {
-            final rest = name.substring(chatPrefix.length);
-            final parts = rest.split('/');
-            final chatId = Uri.decodeComponent(parts.first);
-            if (parts.length == 2 && parts[1] == 'info') {
-              return SgErrorRoute<void>(
-                settings: settings,
-                logEvent: 'chat_info',
-                builder: (_) => SgChatInfoScreen(chatId: chatId),
-              );
-            }
-            if (parts.length == 2 && parts[1] == 'media') {
-              return SgErrorRoute<void>(
-                settings: settings,
-                logEvent: 'chat_media',
-                builder: (_) => SgChatMediaScreen(chatId: chatId),
-              );
-            }
-            if (parts.length == 2 && parts[1] == 'rules') {
-              return SgErrorRoute<void>(
-                settings: settings,
-                logEvent: 'chat_rules',
-                builder: (_) => SgMessageRulesScreen(chatId: chatId),
-              );
-            }
+            final chatId = Uri.decodeComponent(
+              name.substring(chatPrefix.length),
+            );
             return SgErrorRoute<void>(
               settings: settings,
               logEvent: 'chat_thread',

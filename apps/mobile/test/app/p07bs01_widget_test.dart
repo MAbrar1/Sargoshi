@@ -10,7 +10,7 @@ import 'package:sargoshi/features/chats/application/sg_messaging_providers.dart'
 import 'package:sargoshi/features/chats/application/sg_rules_controller.dart';
 import 'package:sargoshi/features/chats/presentation/chat_screen.dart';
 import 'package:sargoshi/features/chats/presentation/message_rules_screen.dart';
-import 'package:sargoshi/features/chats/presentation/org_shared.dart';
+import 'package:sargoshi/shared/sg_indicators.dart';
 
 import '../support/sg_app_lock_test_support.dart';
 import '../support/sg_messaging_test_support.dart';
@@ -359,7 +359,7 @@ void main() {
       ),
     );
     await tester.pump();
-    expect(find.byType(SgOrgLoading), findsOneWidget);
+    expect(find.byType(SgSkeleton), findsWidgets);
 
     // Error state with retry.
     backend.loadError = StateError('boom');

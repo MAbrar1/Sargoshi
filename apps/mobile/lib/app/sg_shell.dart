@@ -13,6 +13,9 @@
 // SG:ACC-01 — welcome/first-run card opens the sign-up route when no local account exists.
 // SG:ACC-08 — long press on the avatar opens the multi-account switcher sheet.
 // SG:PRF-04 — the Chats entry opens the cursor-paged chat list at /chats.
+// SG:SCR-037 — the account card opens Starred messages at /chats/starred.
+// SG:SCR-038 — the account card opens Saved Messages at /chats/saved.
+// SG:SCR-039 — the account card opens the Personas manager at /you/personas.
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -301,6 +304,9 @@ class _ShellIdentitySection extends ConsumerWidget {
           onOpenProfile: () => _openRoute(context, ref, '/you/profile'),
           onOpenUsername: () => _openRoute(context, ref, '/you/username'),
           onOpenCard: () => _openRoute(context, ref, '/you/card'),
+          onOpenStarred: () => _openRoute(context, ref, '/chats/starred'),
+          onOpenSaved: () => _openRoute(context, ref, '/chats/saved'),
+          onOpenPersonas: () => _openRoute(context, ref, '/you/personas'),
           onOpenStatus: () => _openStatus(context, ref),
         );
       },
@@ -314,6 +320,9 @@ class _ShellAccountCard extends ConsumerWidget {
     required this.onOpenProfile,
     required this.onOpenUsername,
     required this.onOpenCard,
+    required this.onOpenStarred,
+    required this.onOpenSaved,
+    required this.onOpenPersonas,
     required this.onOpenStatus,
   });
 
@@ -321,6 +330,9 @@ class _ShellAccountCard extends ConsumerWidget {
   final VoidCallback onOpenProfile;
   final VoidCallback onOpenUsername;
   final VoidCallback onOpenCard;
+  final VoidCallback onOpenStarred;
+  final VoidCallback onOpenSaved;
+  final VoidCallback onOpenPersonas;
   final VoidCallback onOpenStatus;
 
   @override
@@ -434,6 +446,24 @@ class _ShellAccountCard extends ConsumerWidget {
                 label: l10n.homeCardEntry,
                 icon: 'qr-code',
                 onPressed: onOpenCard,
+              ),
+              SgTonalButton(
+                key: const Key('sg-shell-starred-entry'),
+                label: l10n.starredTitle,
+                icon: 'star',
+                onPressed: onOpenStarred,
+              ),
+              SgTonalButton(
+                key: const Key('sg-shell-saved-entry'),
+                label: l10n.savedTitle,
+                icon: 'note-pencil',
+                onPressed: onOpenSaved,
+              ),
+              SgTonalButton(
+                key: const Key('sg-shell-personas-entry'),
+                label: l10n.homePersonasEntry,
+                icon: 'mask-happy',
+                onPressed: onOpenPersonas,
               ),
             ],
           ),

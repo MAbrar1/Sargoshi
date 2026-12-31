@@ -2,6 +2,7 @@
 // SG:SCR-035 — chat folders manager at /chats/folders.
 // SG:ORG-02 — folders get icons, colours, unread counts, order and auto-rules.
 // SG:STE-13 — folder manager provides create, order and auto-rules from settings.csv.
+// SG:ORG-08 — folders can fill by label: the editor picks one of the chat labels as a smart-folder rule.
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -381,6 +382,7 @@ class _FolderEditorSheetState extends State<_FolderEditorSheet> {
   late String _icon;
   late String _color;
   late SgFolderRule _rule;
+  String? _labelId;
   bool _showNameError = false;
 
   @override
@@ -391,6 +393,7 @@ class _FolderEditorSheetState extends State<_FolderEditorSheet> {
     _icon = folder?.icon ?? sgFolderIconIds.first;
     _color = folder?.color ?? sgLabelColorIds.first;
     _rule = folder?.rule ?? SgFolderRule.manual;
+    _labelId = folder?.labelId;
   }
 
   @override
@@ -415,6 +418,7 @@ class _FolderEditorSheetState extends State<_FolderEditorSheet> {
         icon: _icon,
         color: _color,
         rule: _rule,
+        labelId: _rule == SgFolderRule.label ? _labelId : null,
       ),
     );
   }
@@ -559,12 +563,33 @@ class _FolderEditorSheetState extends State<_FolderEditorSheet> {
                 onChanged: (value) => setState(() => _rule = value),
                 options: [
                   for (final rule in SgFolderRule.values)
-                    SgSegment<SgFolderRule>(
-                      value: rule,
-                      label: sgFolderRuleName(l10n, rule),
-                    ),
+                    if (rule != SgFolderRule.label ||
+                        widget.controller.labels.isNotEmpty)
+                      SgSegment<SgFolderRule>(
+                        value: rule,
+                        label: sgFolderRuleName(l10n, rule),
+                      ),
                 ],
               ),
+              if (_rule == SgFolderRule.label &&
+                  widget.controller.labels.isNotEmpty) ...[
+                SizedBox(height: SgTokens.space[2]),
+                Wrap(
+                  spacing: SgTokens.space[1],
+                  runSpacing: SgTokens.space[1],
+                  children: [
+                    for (final label in widget.controller.labels)
+                      SgChip(
+                        key: ValueKey('sg-folder-label-${label.id}'),
+                        label: label.name,
+                        icon: 'star',
+                        variant: SgChipVariant.filter,
+                        selected: _labelId == label.id,
+                        onSelected: (_) => setState(() => _labelId = label.id),
+                      ),
+                  ],
+                ),
+              ],
               SizedBox(height: SgTokens.space[3]),
               Row(
                 children: [

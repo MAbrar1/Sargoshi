@@ -13,6 +13,7 @@
 // SG:MSG-14 SG:MSG-21 — quote context and the silent flag travel in sealed messages and stored columns.
 // SG:MSG-19 — contact cards travel as sealed contact messages.
 // SG:MSG-04 — forwarded messages insert straight into the outbox for each target chat.
+// SG:JNY-02 — journey send and receive: send message offline, receive when app is closed, duplicate or out-of-order delivery, edit or delete after delivery.
 import 'dart:convert';
 import 'dart:math';
 
@@ -154,7 +155,6 @@ class SgMessagingRepository implements SgChatBackend {
     payload: row.payload,
     deliveredAtMs: row.deliveredAt,
     readAtMs: row.readAt,
-    personaId: row.personaId,
     quoteText: row.quoteText,
     quoteId: row.quoteId,
     quoteChatId: row.quoteChatId,
@@ -308,7 +308,6 @@ class SgMessagingRepository implements SgChatBackend {
               body: Value(message.body),
               replyToId: Value(message.replyToId),
               actor: Value(message.actor),
-              personaId: Value(message.personaId),
               quoteText: Value(message.quoteText),
               quoteId: Value(message.quoteId),
               quoteChatId: Value(message.quoteChatId),
@@ -392,7 +391,6 @@ class SgMessagingRepository implements SgChatBackend {
               body: Value(control.body),
               targetId: Value(control.targetId),
               actor: Value(control.actor),
-              personaId: Value(control.personaId),
               quoteText: Value(control.quoteText),
               quoteId: Value(control.quoteId),
               quoteChatId: Value(control.quoteChatId),
@@ -669,7 +667,6 @@ class SgMessagingRepository implements SgChatBackend {
               replyToId: Value(message.replyToId),
               targetId: Value(message.targetId),
               actor: Value(message.actor),
-              personaId: Value(message.personaId),
               quoteText: Value(message.quoteText),
               quoteId: Value(message.quoteId),
               quoteChatId: Value(message.quoteChatId),
@@ -1048,7 +1045,6 @@ class SgMessagingRepository implements SgChatBackend {
               quoteChatId: Value(message.quoteChatId),
               silent: Value(message.silent),
               actor: Value(message.actor),
-              personaId: Value(message.personaId),
             ),
             mode: InsertMode.insertOrIgnore,
           );

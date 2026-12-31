@@ -1,4 +1,4 @@
-//! @summary Device lifecycle integration tests: signed approvals with a controllable clock, 24-hour fallback alerts, contact links, burner usernames, remote wipe flags and read latency (SG:ENG-24).
+//! @summary Device lifecycle integration tests: signed approvals with a controllable clock, 24-hour fallback alerts, contact links, burner usernames with one-time extend, remote wipe flags and read latency (SG:ENG-24, SG:PER-02).
 mod common;
 
 use std::net::Ipv4Addr;
@@ -931,6 +931,39 @@ async fn lifecycle_features_case(env: &TestEnv) -> Result<(), String> {
             })),
         "burner list must show active username: {list}"
     );
+    let (status, extended) = request_on(
+        &router,
+        Method::POST,
+        &format!("/v1/accounts/burners/{burner}/extend"),
+        Some(&account.access_token),
+        ip,
+        Some(json!({})),
+        Some("burner-extend-0001"),
+    )
+    .await;
+    assert_eq!(status, StatusCode::OK, "burner extend: {extended}");
+    assert_eq!(
+        int_field(&extended, "expires_at")?,
+        (base + 7_200) as i64,
+        "extend must add the original lifetime once"
+    );
+    assert_eq!(extended.get("extended"), Some(&json!(true)));
+    let (status, again) = request_on(
+        &router,
+        Method::POST,
+        &format!("/v1/accounts/burners/{burner}/extend"),
+        Some(&account.access_token),
+        ip,
+        Some(json!({})),
+        Some("burner-extend-0002"),
+    )
+    .await;
+    assert_eq!(
+        status,
+        StatusCode::CONFLICT,
+        "second extend must fail: {again}"
+    );
+    assert_eq!(text_field(&again, "error")?, "already_extended");
     let (status, keys) = request_on(
         &router,
         Method::GET,
@@ -972,6 +1005,22 @@ async fn lifecycle_features_case(env: &TestEnv) -> Result<(), String> {
         StatusCode::NO_CONTENT,
         "burner revoke must be idempotent"
     );
+    let (status, revoked_extend) = request_on(
+        &router,
+        Method::POST,
+        &format!("/v1/accounts/burners/{burner}/extend"),
+        Some(&account.access_token),
+        ip,
+        Some(json!({})),
+        Some("burner-extend-0003"),
+    )
+    .await;
+    assert_eq!(
+        status,
+        StatusCode::CONFLICT,
+        "revoked burner cannot extend: {revoked_extend}"
+    );
+    assert_eq!(text_field(&revoked_extend, "error")?, "burner_revoked");
     let (status, gone) = request_on(
         &router,
         Method::GET,

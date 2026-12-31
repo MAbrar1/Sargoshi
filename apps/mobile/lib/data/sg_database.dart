@@ -1,4 +1,4 @@
-// @summary Encrypted Drift database for local chats, messages, atomic outbox entries, security alerts, check state, composer journal, local account, age profile, profile, status, recovery phrase, message sessions, link preview cache, recent searches, setting overrides, scheduled messages, reminders, receipts and the search index (schema v14).
+// @summary Encrypted Drift database for local chats, messages, atomic outbox entries, security alerts, check state, composer journal, local account, age profile, profile, status, recovery phrase, message sessions, link preview cache, recent searches, setting overrides, scheduled messages, reminders, receipts, stars, pins, labels, Saved Messages, media, personas and burner usernames (schema v15).
 // SG:ENG-27 — SQLCipher key setup, WAL, forward-only migrations and integrity queries live in this database layer.
 // SG:PRF-05 — outgoing messages and outbox rows are written in one transaction; acknowledgements remove both atomically.
 // SG:PRF-06 — composer draft rows persist unsent text, reply target and attachment ids in the encrypted store.
@@ -16,6 +16,7 @@
 // SG:MSG-14 SG:MSG-21 SG:MSG-37 — quote context, silent send and shared local time live on the chat and message rows.
 // SG:MSG-11 SG:MSG-12 SG:MSG-13 — schema v14 keeps scheduled messages, reminders, message receipts and the time capsule open stamp in SQLCipher.
 // SG:RSL-01 SG:RSL-02 SG:RSL-04 — schema v16 keeps message rules, chat rules and rule templates in SQLCipher.
+// SG:ORG-03 SG:ORG-04 SG:ORG-06 SG:ORG-08 SG:PER-01 SG:PER-02 — schema v15 keeps stars, pins, labels, Saved Messages, media attachments, personas and burner usernames in SQLCipher.
 import 'dart:io';
 
 import 'package:drift/drift.dart';
@@ -86,10 +87,14 @@ QueryExecutor sgOpenEncryptedExecutor(File file, SgDatabaseKey key) {
     MessageReceipts,
     ChatLabels,
     ChatLabelLinks,
-    SavedNotes,
+    MessageStars,
+    PinnedMessages,
     Personas,
     ChatPersonas,
-    BurnerNames,
+    BurnerUsernames,
+    SavedItems,
+    SavedItemTags,
+    MediaAttachments,
     MessageRules,
     ChatRules,
     RuleTemplates,
@@ -105,6 +110,9 @@ class SgDatabase extends _$SgDatabase {
   MigrationStrategy get migration => MigrationStrategy(
     onCreate: (migrator) async {
       await migrator.createAll();
+      for (final statement in sgCoreIndexStatements) {
+        await customStatement(statement);
+      }
       for (final statement in sgMessageSearchStatements) {
         await customStatement(statement);
       }
@@ -192,11 +200,6 @@ class SgDatabase extends _$SgDatabase {
     },
     beforeOpen: (details) async {
       await customStatement('PRAGMA foreign_keys = ON');
-      // SG:PRF-04 — cursor pages and latest-page loads seek by chat and time.
-      await customStatement(
-        'CREATE INDEX IF NOT EXISTS idx_messages_chat_created_id '
-        'ON messages(chat_id, created_at, id)',
-      );
     },
   );
 

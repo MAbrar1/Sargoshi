@@ -1719,6 +1719,184 @@
   "appearanceAccentForest": "Forest",
   "appearanceAccentSlate": "Slate",
   "appearanceAccentMono": "Mono",
+  "sta05Label": "Burner usernames",
+  "sta06Label": "Personas",
+  "chatInfoTitle": "Chat info",
+  "chatInfoError": "Chat info could not load",
+  "chatInfoPersona": "Speaking as",
+  "chatInfoStarredCount": "Starred messages: {count}",
+  "@chatInfoStarredCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "chatMenuStar": "Star",
+  "chatMenuUnstar": "Remove star",
+  "chatMenuPin": "Pin",
+  "chatMenuUnpin": "Unpin",
+  "chatMenuSave": "Save to Saved Messages",
+  "savedCaptured": "Saved",
+  "savedCaptureFailed": "Could not save",
+  "pinnedCount": "{count, plural, =1{1 pinned message} other{{count} pinned messages}}",
+  "@pinnedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "pinnedOpenList": "Pinned messages",
+  "pinnedEmpty": "No pinned messages",
+  "pinnedUnpin": "Remove pin",
+  "personaSpeakingAs": "Speaking as {name}",
+  "@personaSpeakingAs": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "personaSpeakingAsSelf": "Speaking as yourself",
+  "personaSelf": "Me",
+  "labelsTitle": "Labels",
+  "labelsEmpty": "No labels yet",
+  "labelsNone": "No labels",
+  "labelsManage": "Manage labels",
+  "labelCreate": "Create label",
+  "labelNameHint": "Label name",
+  "labelNameError": "Enter a label name",
+  "mediaKindImage": "Photos",
+  "mediaKindVideo": "Videos",
+  "mediaKindVoice": "Voice",
+  "mediaKindFile": "Files",
+  "starredTitle": "Starred messages",
+  "starredError": "Starred messages could not load",
+  "starredPermission": "Permission denied",
+  "starredEmptyTitle": "No starred messages",
+  "starredEmptyBody": "Star a message from its menu to find it here.",
+  "starredSearchHint": "Search starred messages",
+  "starredNoResults": "No matches",
+  "starredSelectAction": "Select messages",
+  "starredSelectAll": "Select all",
+  "starredToggleSelect": "Toggle selection",
+  "starredUnstarSelected": "{count, plural, =1{Remove 1 star} other{Remove {count} stars}}",
+  "@starredUnstarSelected": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "starredBulkDone": "{count, plural, =1{1 message unstared} other{{count} messages unstared}}",
+  "@starredBulkDone": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "savedTitle": "Saved Messages",
+  "savedError": "Saved Messages could not load",
+  "savedPermission": "Permission denied",
+  "savedCaptureHint": "Save a note",
+  "savedCaptureSend": "Save note",
+  "savedVoiceStart": "Record voice note",
+  "savedVoiceStop": "Stop recording",
+  "savedVoiceLabel": "Voice note",
+  "savedFileLabel": "File",
+  "savedEmptyTitle": "Nothing saved yet",
+  "savedEmptyBody": "Write a note above or share text and files into Sargoshi.",
+  "savedNoResults": "No saved items match",
+  "savedTagAdd": "Add tag",
+  "savedTagHint": "Tag name",
+  "savedDelete": "Delete saved item",
+  "personasTitle": "Personas and burners",
+  "personasError": "Personas could not load",
+  "personasPermission": "Permission denied",
+  "personasEmpty": "No personas yet",
+  "personaCreate": "New persona",
+  "personaEdit": "Edit persona",
+  "personaSave": "Save persona",
+  "personaDelete": "Delete persona",
+  "personaDeleteTitle": "Delete this persona?",
+  "personaDeleteBody": "Chats using it return to your own name.",
+  "personaNameHint": "Persona name",
+  "personaNameError": "Enter a persona name",
+  "personaBioHint": "Short bio",
+  "personaRingLabel": "Colour ring",
+  "personaPhotoPick": "Choose photo",
+  "personaPhotoRemove": "Remove photo",
+  "burnersEmpty": "No burner usernames",
+  "burnerCountdownLabel": "Time left: {countdown}",
+  "@burnerCountdownLabel": {
+    "placeholders": {
+      "countdown": {
+        "type": "String"
+      }
+    }
+  },
+  "burnerRevoked": "Revoked",
+  "burnerExpired": "Expired",
+  "burnerExtend": "Extend once",
+  "burnerRevoke": "Revoke",
+  "burnerUsernameHint": "Burner username",
+  "burnerUsernameError": "Use 3 to 30 lowercase letters, digits or _",
+  "burnerCreate": "Create burner",
+  "burnerAutoExtendNote": "A burner extends itself once in its last hour. When it expires, its chats are archived.",
+  "burnerTtlMinutes": "{count, plural, =1{1 minute} other{{count} minutes}}",
+  "@burnerTtlMinutes": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "burnerTtlHours": "{count, plural, =1{1 hour} other{{count} hours}}",
+  "@burnerTtlHours": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "burnerTtlDays": "{count, plural, =1{1 day} other{{count} days}}",
+  "@burnerTtlDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "burnerCountdown": "{days}d {hours}h {minutes}m",
+  "@burnerCountdown": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      },
+      "hours": {
+        "type": "int"
+      },
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "mediaTitle": "Media gallery",
+  "mediaError": "Media could not load",
+  "mediaEmptyTitle": "No media yet",
+  "mediaEmptyBody": "Photos, voice notes and files shared in this chat appear here.",
+  "mediaNoResults": "No media of this kind",
+  "mediaGalleryCount": "{count, plural, =1{1 media item} other{{count} media items}}",
+  "@mediaGalleryCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homePersonasEntry": "Personas and burners",
   "@burnerCountdownDays": {
     "placeholders": {
       "days": {
@@ -1767,20 +1945,6 @@
       }
     }
   },
-  "@personaSpeakingAs": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "@pinnedCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "@starredCount": {
     "placeholders": {
       "count": {
@@ -1811,11 +1975,7 @@
   "burnerCreateTitle": "New burner username",
   "burnerDays": "{days} days",
   "burnerDurationLabel": "Ends after",
-  "burnerExpired": "Expired",
   "burnerExtendedOnce": "Extended once",
-  "burnerRevoke": "Revoke",
-  "burnerRevoked": "Revoked",
-  "burnerUsernameHint": "Temporary username",
   "burnerUsernameTaken": "That username is taken. Try another.",
   "burnersEmptyBody": "Create a temporary username that ends on a date you choose.",
   "burnersEmptyTitle": "No burner usernames",
@@ -1829,55 +1989,30 @@
   "chatInfoPersonaSection": "Speaking as",
   "chatInfoPinned": "Pinned",
   "chatInfoStarred": "Starred",
-  "chatInfoTitle": "Chat info",
   "chatMediaEmptyBody": "Link images and media from this chat appear here.",
   "chatMediaEmptyTitle": "No media yet",
   "chatMediaTitle": "Media gallery",
-  "chatMenuPin": "Pin message",
-  "chatMenuStar": "Star message",
-  "chatMenuUnpin": "Unpin message",
-  "chatMenuUnstar": "Unstar message",
   "linkPreviewShow": "Show",
   "orgError": "Could not load this screen. Try again.",
   "orgOffline": "You are offline. Saved items show from this device.",
   "personaAssignedCount": "Assigned to {count} chats",
-  "personaBioHint": "Short bio",
   "personaCreateTitle": "New persona",
-  "personaDelete": "Delete persona",
   "personaEditTitle": "Edit persona",
-  "personaNameHint": "Persona name",
   "personaNone": "No persona",
-  "personaRingLabel": "Colour ring",
-  "personaSave": "Save persona",
-  "personaSelf": "You",
-  "personaSpeakingAs": "Speaking as {name}",
-  "personaSpeakingAsSelf": "Speaking as yourself",
   "personasEmptyBody": "Create a persona to speak with a different name and bio in one chat.",
   "personasEmptyTitle": "No personas yet",
   "personasSection": "Personas",
-  "personasTitle": "Personas and burner usernames",
-  "pinnedCount": "{count} pinned",
   "pinnedListTitle": "Pinned messages",
-  "pinnedUnpin": "Unpin",
   "savedAdd": "Save note",
-  "savedDelete": "Delete note",
-  "savedEmptyBody": "Save a thought, a link or a quick capture for later.",
-  "savedEmptyTitle": "Nothing saved yet",
   "savedInputHint": "Write a note to yourself",
   "savedNoteRequired": "Write something before saving.",
   "savedTagsHint": "Tags, separated by commas",
-  "savedTitle": "Saved Messages",
   "starredBulkUnstar": "Unstar",
   "starredCount": "{count} starred",
-  "starredEmptyBody": "Star a message from its long-press menu to find it here.",
-  "starredEmptyTitle": "No starred messages",
   "starredFromChat": "From {chat}",
   "starredFromYou": "You",
-  "starredNoResults": "No starred messages match your search",
-  "starredSearchHint": "Search starred messages",
   "starredSelect": "Select message",
   "starredSelectedCount": "{count} selected",
-  "starredTitle": "Starred messages",
   "starredUnstar": "Unstar message",
   "rulesTitle": "Message rules",
   "rulesChatSection": "Chat rules",
@@ -1977,6 +2112,18 @@
   "ruleTemplateEphemeral": "Ephemeral",
   "ruleTemplateCustom": "Custom",
   "ruleBadgeSeen": "Seen",
-  "@rulesPinChipCount": {"placeholders": {"count": {"type": "int"}}},
-  "@rulesBadgeCount": {"placeholders": {"count": {"type": "int"}}}
+  "@rulesPinChipCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@rulesBadgeCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  }
 }

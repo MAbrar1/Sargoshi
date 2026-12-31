@@ -1,287 +1,252 @@
-// @summary Personas manager screen SCR-039 at /you/personas: create and edit personas with colour rings, and manage burner usernames with countdown chips, one auto-extend, revoke and expiry.
-// SG:SCR-039 — personas and burner usernames manager at /you/personas.
-// SG:PER-01 — create, edit, delete personas with name, bio and colour ring.
-// SG:PER-02 — burner usernames with countdown chip, auto-extend once, revoke and expiry archive.
-// SG:STA-05 — burner username setting: create, set end date, revoke.
-// SG:STA-06 — personas setting: create, assign to a chat from chat info.
+// @summary Personas manager screen SCR-039 at /you/personas: persona create, edit, photo, colour ring, delete, and burner usernames with countdown chips, one-time extend and revoke.
+// SG:SCR-039 — Personas manager screen at /you/personas.
+// SG:PER-01 STA-06 — create and edit personas with name, bio, photo and colour ring.
+// SG:PER-02 STA-05 — burner usernames with countdown chip, one-time extend, revoke and expiry archiving.
 import 'dart:async';
+import 'dart:typed_data';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/theme/generated/sargoshi_tokens.g.dart';
 import '../../../core/theme/sg_theme.dart';
-import '../../../data/sg_organisation_models.dart';
+import '../../../data/sg_organisation.dart';
 import '../../../l10n/generated/app_localizations.dart';
+import '../../../platform/sg_identity_platform.dart';
 import '../../../shared/sg_bidi_text.dart';
 import '../../../shared/sg_buttons.dart';
 import '../../../shared/sg_chips.dart';
 import '../../../shared/sg_feedback.dart';
-import '../../../shared/sg_icon.dart';
+import '../../../shared/sg_identity.dart';
+import '../../../shared/sg_indicators.dart';
 import '../../../shared/sg_inputs.dart';
 import '../../../shared/sg_pressable.dart';
-import '../application/sg_messaging_providers.dart';
 import '../application/sg_organisation_controller.dart';
+import '../application/sg_organisation_providers.dart';
 import 'chat_list_widgets.dart';
-import 'org_shared.dart';
+import 'organisation_widgets.dart';
 
 class SgPersonasScreen extends ConsumerWidget {
-  const SgPersonasScreen({super.key, this.controller});
+  const SgPersonasScreen({super.key, this.controller, this.media});
 
-  final SgOrganisationController? controller;
+  final SgPersonasController? controller;
+  final SgIdentityPlatform? media;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = SgLocalizations.of(context);
     if (controller != null) {
-      return _PersonasBody(
-        controller: controller!,
-        onRetry: () => unawaited(controller!.loadPersonas()),
-      );
+      return _PersonasBody(controller: controller!, media: media);
     }
-    final async = ref.watch(sgOrganisationControllerProvider('personas'));
+    final l10n = SgLocalizations.of(context);
+    final async = ref.watch(sgPersonasControllerProvider);
     return async.when(
-      loading: () => SgOrgScaffold(
-        screenKey: const ValueKey('sg-personas-screen'),
-        title: l10n.personasTitle,
-        child: const SgOrgLoading(),
-      ),
-      error: (error, stack) => SgOrgScaffold(
-        screenKey: const ValueKey('sg-personas-screen'),
-        title: l10n.personasTitle,
+      loading: () => const _PersonasScaffold(child: _PersonasLoading()),
+      error: (error, stack) => _PersonasScaffold(
         child: SgChatStatePanel(
-          title: l10n.orgError,
-          actionLabel: l10n.chatsRetry,
-          onAction: () =>
-              ref.invalidate(sgOrganisationControllerProvider('personas')),
+          key: const ValueKey('sg-personas-error'),
+          title: l10n.personasError,
         ),
       ),
       data: (controller) {
         if (controller == null) {
-          return SgOrgScaffold(
-            screenKey: const ValueKey('sg-personas-screen'),
-            title: l10n.personasTitle,
+          return _PersonasScaffold(
             child: SgChatStatePanel(
-              title: l10n.chatsPermissionDenied,
+              key: const ValueKey('sg-personas-permission'),
+              title: l10n.personasPermission,
               icon: 'lock-key',
             ),
           );
         }
         return _PersonasBody(
           controller: controller,
-          onRetry: () =>
-              ref.invalidate(sgOrganisationControllerProvider('personas')),
+          media: media ?? const MethodChannelSgIdentityPlatform(),
         );
       },
     );
   }
 }
 
-class _PersonasBody extends StatelessWidget {
-  const _PersonasBody({required this.controller, required this.onRetry});
+class _PersonasLoading extends StatelessWidget {
+  const _PersonasLoading();
 
-  final SgOrganisationController controller;
-  final VoidCallback onRetry;
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      key: const ValueKey('sg-personas-loading'),
+      padding: EdgeInsets.all(SgTokens.space[3]),
+      child: const Column(
+        children: [
+          SgSkeleton(variant: SgSkeletonVariant.card),
+          SgSkeleton(variant: SgSkeletonVariant.listRow),
+          SgSkeleton(variant: SgSkeletonVariant.listRow),
+        ],
+      ),
+    );
+  }
+}
 
-  String _countdown(SgLocalizations l10n, int remainingMs) {
-    final totalMinutes = remainingMs ~/ 60000;
-    final days = totalMinutes ~/ 1440;
-    final hours = (totalMinutes % 1440) ~/ 60;
-    final minutes = totalMinutes % 60;
-    if (days > 0) return l10n.burnerCountdownDays(days, hours);
-    if (hours > 0) return l10n.burnerCountdownHours(hours, minutes);
-    return l10n.burnerCountdownMinutes(minutes);
+class _PersonasScaffold extends StatelessWidget {
+  const _PersonasScaffold({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = SgLocalizations.of(context);
+    final theme = SgTheme.of(context);
+    return Scaffold(
+      key: const ValueKey('sg-personas-screen'),
+      backgroundColor: theme.bg,
+      appBar: AppBar(
+        backgroundColor: theme.bg,
+        foregroundColor: theme.text,
+        title: SgBidiText(l10n.personasTitle),
+      ),
+      body: SafeArea(child: child),
+    );
+  }
+}
+
+class _PersonasBody extends StatefulWidget {
+  const _PersonasBody({required this.controller, this.media});
+
+  final SgPersonasController controller;
+  final SgIdentityPlatform? media;
+
+  @override
+  State<_PersonasBody> createState() => _PersonasBodyState();
+}
+
+class _PersonasBodyState extends State<_PersonasBody> {
+  final TextEditingController _name = TextEditingController();
+  final TextEditingController _bio = TextEditingController();
+  final TextEditingController _burner = TextEditingController();
+  String _ring = sgPersonaColorRings.first;
+  Uint8List? _photo;
+  bool _clearPhoto = false;
+  bool _hasExistingPhoto = false;
+  bool _editing = false;
+  String? _editingId;
+  bool _showNameError = false;
+  int _ttl = sgBurnerTtlPresetsSeconds[sgBurnerTtlPresetsSeconds.length - 1];
+  bool _burnerInvalid = false;
+
+  SgPersonasController get _controller => widget.controller;
+
+  @override
+  void dispose() {
+    _name.dispose();
+    _bio.dispose();
+    _burner.dispose();
+    super.dispose();
   }
 
-  Future<void> _addBurner(BuildContext context) async {
+  void _resetEditor() {
+    _name.clear();
+    _bio.clear();
+    _ring = sgPersonaColorRings.first;
+    _photo = null;
+    _clearPhoto = false;
+    _hasExistingPhoto = false;
+    _editingId = null;
+    _editing = false;
+    _showNameError = false;
+  }
+
+  void _startEdit(SgPersona persona) {
+    _name.text = persona.name;
+    _bio.text = persona.bio;
+    _ring = persona.colorRing;
+    _photo = null;
+    _clearPhoto = false;
+    _hasExistingPhoto = persona.photo != null;
+    _editingId = persona.id;
+    _editing = true;
+    _showNameError = false;
+  }
+
+  Future<void> _pickPhoto() async {
+    final platform = widget.media;
+    if (platform == null) return;
+    try {
+      final bytes = await platform.pickPhoto();
+      if (bytes != null && mounted) {
+        setState(() {
+          _photo = bytes;
+          _clearPhoto = false;
+        });
+      }
+    } on Object {
+      // A cancelled or failed picker keeps the current photo.
+    }
+  }
+
+  Future<void> _savePersona() async {
+    if (!sgValidPersonaName(_name.text)) {
+      setState(() => _showNameError = true);
+      return;
+    }
+    final saved = await _controller.savePersona(
+      id: _editingId,
+      name: _name.text,
+      bio: _bio.text,
+      colorRing: _ring,
+      photo: _photo,
+      clearPhoto: _clearPhoto,
+    );
+    if (!mounted) return;
+    if (saved == null) {
+      setState(() => _showNameError = true);
+      return;
+    }
+    setState(_resetEditor);
+  }
+
+  Future<void> _createBurner() async {
+    final username = _burner.text.trim().toLowerCase();
+    if (!sgValidBurnerUsername(username) || !sgValidBurnerTtl(_ttl)) {
+      setState(() => _burnerInvalid = true);
+      return;
+    }
+    setState(() => _burnerInvalid = false);
+    final created = await _controller.createBurner(
+      username: username,
+      ttlSeconds: _ttl,
+    );
+    if (!mounted) return;
+    if (created != null) {
+      _burner.clear();
+      setState(() {});
+    }
+  }
+
+  Future<void> _confirmDeletePersona(SgPersona persona) async {
     final l10n = SgLocalizations.of(context);
-    final username = TextEditingController();
-    var days = 7;
-    await showModalBottomSheet<void>(
+    await showDialog<void>(
       context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
-      builder: (sheetContext) => StatefulBuilder(
-        builder: (sheetContext, setSheetState) => SgBottomSheet(
-          title: l10n.burnerCreateTitle,
-          onClose: () => Navigator.of(sheetContext).pop(),
-          closeLabel: l10n.chatMenuClose,
-          child: SingleChildScrollView(
-            child: Padding(
-              padding: EdgeInsets.fromLTRB(
-                SgTokens.space[3],
-                0,
-                SgTokens.space[3],
-                MediaQuery.viewInsetsOf(sheetContext).bottom + SgTokens.space[3],
-              ),
-              child: Column(
-                key: const ValueKey('sg-burner-create-sheet'),
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  SgTextField(
-                    key: const ValueKey('sg-burner-username'),
-                    controller: username,
-                    hintText: l10n.burnerUsernameHint,
-                    semanticLabel: l10n.burnerUsernameHint,
-                  ),
-                  SizedBox(height: SgTokens.space[2]),
-                  SgBidiText(
-                    l10n.burnerDurationLabel,
-                    style: Theme.of(context).textTheme.labelMedium,
-                  ),
-                  SizedBox(height: SgTokens.space[1]),
-                  Wrap(
-                    spacing: SgTokens.space[1],
-                    children: [
-                      for (final option in <int>[1, 7, 30])
-                        SgChip(
-                          key: ValueKey('sg-burner-days-$option'),
-                          label: l10n.burnerDays(option),
-                          variant: SgChipVariant.filter,
-                          selected: days == option,
-                          onSelected: (_) => setSheetState(() => days = option),
-                        ),
-                    ],
-                  ),
-                  SizedBox(height: SgTokens.space[3]),
-                  SgPrimaryButton(
-                    key: const ValueKey('sg-burner-create'),
-                    label: l10n.burnerCreateAction,
-                    icon: 'clock-countdown',
-                    onPressed: () async {
-                      final now = controller.clockMs();
-                      await controller.createBurner(
-                        username: username.text,
-                        endAtMs: now + days * 86400000,
-                      );
-                      if (!sheetContext.mounted) return;
-                      if (controller.errorCode == null) {
-                        WidgetsBinding.instance.addPostFrameCallback((_) {
-                          if (sheetContext.mounted) {
-                            Navigator.of(sheetContext).pop();
-                          }
-                        });
-                      }
-                    },
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ),
+      builder: (dialogContext) => SgDialog(
+        title: l10n.personaDeleteTitle,
+        message: l10n.personaDeleteBody,
+        confirmLabel: l10n.personaDelete,
+        cancelLabel: l10n.folderCancel,
+        onCancel: () => Navigator.of(dialogContext).pop(),
+        onConfirm: () {
+          Navigator.of(dialogContext).pop();
+          unawaited(_controller.deletePersona(persona.id));
+        },
       ),
     );
   }
 
-  Future<void> _editPersona(BuildContext context, [SgPersona? persona]) async {
-    final l10n = SgLocalizations.of(context);
-    final name = TextEditingController(text: persona?.name ?? '');
-    final bio = TextEditingController(text: persona?.bio ?? '');
-    var ring = persona?.ringColor ?? sgOrgLabelColors.first;
-    await showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
-      builder: (sheetContext) => StatefulBuilder(
-        builder: (sheetContext, setSheetState) => SgBottomSheet(
-          title: persona == null ? l10n.personaCreateTitle : l10n.personaEditTitle,
-          onClose: () => Navigator.of(sheetContext).pop(),
-          closeLabel: l10n.chatMenuClose,
-          child: SingleChildScrollView(
-            child: Padding(
-              padding: EdgeInsets.fromLTRB(
-                SgTokens.space[3],
-                0,
-                SgTokens.space[3],
-                MediaQuery.viewInsetsOf(sheetContext).bottom + SgTokens.space[3],
-              ),
-              child: Column(
-                key: const ValueKey('sg-persona-editor'),
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  SgTextField(
-                    key: const ValueKey('sg-persona-name'),
-                    controller: name,
-                    hintText: l10n.personaNameHint,
-                    semanticLabel: l10n.personaNameHint,
-                  ),
-                  SizedBox(height: SgTokens.space[1]),
-                  SgTextField(
-                    key: const ValueKey('sg-persona-bio'),
-                    controller: bio,
-                    hintText: l10n.personaBioHint,
-                    semanticLabel: l10n.personaBioHint,
-                  ),
-                  SizedBox(height: SgTokens.space[2]),
-                  SgBidiText(
-                    l10n.personaRingLabel,
-                    style: Theme.of(context).textTheme.labelMedium,
-                  ),
-                  SizedBox(height: SgTokens.space[1]),
-                  Wrap(
-                    spacing: SgTokens.space[1],
-                    runSpacing: SgTokens.space[1],
-                    children: [
-                      for (final color in sgOrgLabelColors)
-                        SgPressable(
-                          key: ValueKey('sg-persona-ring-$color'),
-                          onTap: () => setSheetState(() => ring = color),
-                          semanticLabel: sgLabelColorName(l10n, color),
-                          semanticSelected: ring == color,
-                          minWidth: SgTokens.target.min,
-                          minHeight: SgTokens.target.min,
-                          builder: (context, state) => Container(
-                            width: SgTokens.target.min,
-                            height: SgTokens.target.min,
-                            alignment: Alignment.center,
-                            decoration: BoxDecoration(
-                              shape: BoxShape.circle,
-                              border: Border.all(
-                                width: ring == color ? 3 : 1,
-                                color: sgLabelColor(
-                                  SgTheme.of(context),
-                                  color,
-                                ),
-                              ),
-                            ),
-                            child: SgIcon(
-                              'mask-happy',
-                              size: SgTokens.space[5],
-                              color: sgLabelColor(SgTheme.of(context), color),
-                            ),
-                          ),
-                        ),
-                    ],
-                  ),
-                  SizedBox(height: SgTokens.space[3]),
-                  SgPrimaryButton(
-                    key: const ValueKey('sg-persona-save'),
-                    label: l10n.personaSave,
-                    icon: 'mask-happy',
-                    onPressed: () async {
-                      await controller.savePersona(
-                        id: persona?.id,
-                        name: name.text,
-                        bio: bio.text,
-                        ringColor: ring,
-                      );
-                      if (!sheetContext.mounted) return;
-                      if (controller.errorCode == null) {
-                        WidgetsBinding.instance.addPostFrameCallback((_) {
-                          if (sheetContext.mounted) {
-                            Navigator.of(sheetContext).pop();
-                          }
-                        });
-                      }
-                    },
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
+  String _ttlLabel(SgLocalizations l10n, int seconds) {
+    if (seconds < 3600) return l10n.burnerTtlMinutes(seconds ~/ 60);
+    if (seconds < 86400) return l10n.burnerTtlHours(seconds ~/ 3600);
+    return l10n.burnerTtlDays(seconds ~/ 86400);
+  }
+
+  String _countdown(SgLocalizations l10n, SgBurnerUsername burner, int nowMs) {
+    final parts = sgBurnerCountdown(burner.remainingMs(nowMs));
+    return l10n.burnerCountdown(parts.days, parts.hours, parts.minutes);
   }
 
   @override
@@ -289,357 +254,448 @@ class _PersonasBody extends StatelessWidget {
     final l10n = SgLocalizations.of(context);
     final theme = SgTheme.of(context);
     return ListenableBuilder(
-      listenable: controller,
+      listenable: _controller,
       builder: (context, _) {
-        final status = controller.status;
-        final loading = status == SgOrganisationStatus.loading;
-        return SgOrgScaffold(
-          screenKey: const ValueKey('sg-personas-screen'),
-          title: l10n.personasTitle,
-          child: loading
-              ? const SgOrgLoading()
-              : status == SgOrganisationStatus.error ||
-                    status == SgOrganisationStatus.offline ||
-                    status == SgOrganisationStatus.permissionDenied
-              ? SgOrgStateContent(
-                  status: status,
-                  onRetry: onRetry,
-                  emptyTitle: l10n.personasEmptyTitle,
-                  emptyBody: l10n.personasEmptyBody,
-                  readyBuilder: (_) => const SizedBox.shrink(),
-                )
-              : ListView(
-                  key: const ValueKey('sg-personas-list'),
-                  padding: EdgeInsets.all(SgTokens.space[2]),
-                  children: [
-                    if (controller.errorCode != null)
-                      Padding(
-                        padding: EdgeInsets.only(bottom: SgTokens.space[1]),
-                        child: SgBanner(
-                          key: const ValueKey('sg-personas-error-banner'),
-                          variant: SgBannerVariant.warning,
-                          message: controller.errorCode == 'username_taken'
-                              ? l10n.burnerUsernameTaken
-                              : l10n.burnerCreateError,
-                        ),
-                      ),
-                    Wrap(
-                      alignment: WrapAlignment.spaceBetween,
-                      crossAxisAlignment: WrapCrossAlignment.center,
-                      spacing: SgTokens.space[1],
-                      runSpacing: SgTokens.space[1],
-                      children: [
-                        SgBidiText(
-                          l10n.personasSection,
-                          style: Theme.of(context).textTheme.titleSmall
-                              ?.copyWith(color: theme.text),
-                        ),
-                        SgChip(
-                          key: const ValueKey('sg-persona-add'),
-                          label: l10n.personaCreateTitle,
-                          icon: 'mask-happy',
-                          variant: SgChipVariant.suggestion,
-                          onPressed: () => unawaited(_editPersona(context)),
-                        ),
-                      ],
-                    ),
-                    if (controller.personas.isEmpty)
-                      SgOrgInlineEmpty(
-                        key: const ValueKey('sg-personas-empty'),
-                        title: l10n.personasEmptyTitle,
-                        message: l10n.personasEmptyBody,
-                        icon: 'mask-happy',
-                      ),
-                    for (final persona in controller.personas)
-                      _PersonaRow(
-                        persona: persona,
-                        assignedCount: controller.chatPersonas.values
-                            .where((id) => id == persona.id)
-                            .length,
-                        onEdit: () => unawaited(_editPersona(context, persona)),
-                        onDelete: () =>
-                            unawaited(controller.deletePersona(persona.id)),
-                      ),
-                    SizedBox(height: SgTokens.space[3]),
-                    Wrap(
-                      alignment: WrapAlignment.spaceBetween,
-                      crossAxisAlignment: WrapCrossAlignment.center,
-                      spacing: SgTokens.space[1],
-                      runSpacing: SgTokens.space[1],
-                      children: [
-                        SgBidiText(
-                          l10n.burnersSection,
-                          style: Theme.of(context).textTheme.titleSmall
-                              ?.copyWith(color: theme.text),
-                        ),
-                        SgChip(
-                          key: const ValueKey('sg-burner-add'),
-                          label: l10n.burnerCreateTitle,
-                          icon: 'clock-countdown',
-                          variant: SgChipVariant.suggestion,
-                          onPressed: () => unawaited(_addBurner(context)),
-                        ),
-                      ],
-                    ),
-                    if (controller.burners.isEmpty)
-                      SgOrgInlineEmpty(
-                        key: const ValueKey('sg-burners-empty'),
-                        title: l10n.burnersEmptyTitle,
-                        message: l10n.burnersEmptyBody,
-                        icon: 'clock-countdown',
-                      ),
-                    for (final burner in controller.burners)
-                      _BurnerRow(
-                        burner: burner,
-                        countdown: burner.isActiveAt(controller.clockMs())
-                            ? _countdown(
-                                l10n,
-                                burner.remainingMsAt(controller.clockMs()),
-                              )
-                            : null,
-                        onExtend: () => unawaited(
-                          controller.autoExtendBurner(burner.username),
-                        ),
-                        onRevoke: () => unawaited(
-                          controller.revokeBurner(burner.username),
-                        ),
-                      ),
-                  ],
-                ),
-        );
-      },
-    );
-  }
-}
-
-class _PersonaRow extends StatelessWidget {
-  const _PersonaRow({
-    required this.persona,
-    required this.assignedCount,
-    required this.onEdit,
-    required this.onDelete,
-  });
-
-  final SgPersona persona;
-  final int assignedCount;
-  final VoidCallback onEdit;
-  final VoidCallback onDelete;
-
-  String get _initial {
-    final runes = persona.name.trim().runes;
-    return runes.isEmpty ? '?' : String.fromCharCode(runes.first);
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = SgTheme.of(context);
-    final l10n = SgLocalizations.of(context);
-    final ring = sgLabelColor(theme, persona.ringColor);
-    return Container(
-      key: ValueKey('sg-persona-row-${persona.id}'),
-      margin: EdgeInsets.only(top: SgTokens.space[1]),
-      padding: EdgeInsets.all(SgTokens.space[2]),
-      decoration: BoxDecoration(
-        color: theme.s1,
-        borderRadius: BorderRadius.circular(SgTokens.radius['card']!),
-        border: Border.all(color: theme.line),
-      ),
-      child: Row(
-        children: [
-          Container(
-            width: SgTokens.space[7],
-            height: SgTokens.space[7],
-            alignment: Alignment.center,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: theme.s2,
-              border: Border.all(color: ring, width: 3),
-            ),
-            child: SgBidiText(
-              _initial,
-              style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                color: theme.text,
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-          ),
-          SizedBox(width: SgTokens.space[2]),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                SgBidiText(
-                  persona.name,
-                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                    color: theme.text,
-                    fontWeight: FontWeight.w600,
+        final status = _controller.status;
+        Widget child;
+        if (status == SgOrgStatus.loading) {
+          child = const _PersonasLoading();
+        } else if (status == SgOrgStatus.error) {
+          child = SgChatStatePanel(
+            key: const ValueKey('sg-personas-error'),
+            title: l10n.personasError,
+            actionLabel: l10n.chatsRetry,
+            onAction: () => unawaited(_controller.refresh()),
+          );
+        } else if (status == SgOrgStatus.offline) {
+          child = SgChatStatePanel(
+            key: const ValueKey('sg-personas-offline'),
+            title: l10n.chatsOffline,
+            icon: 'cloud-slash',
+            actionLabel: l10n.chatsRetry,
+            onAction: () => unawaited(_controller.refresh()),
+          );
+        } else if (status == SgOrgStatus.permissionDenied) {
+          child = SgChatStatePanel(
+            key: const ValueKey('sg-personas-permission'),
+            title: l10n.chatsPermissionDenied,
+            icon: 'lock-key',
+          );
+        } else {
+          final nowMs = _controller.clockMs();
+          final personas = _controller.personas;
+          final burners = _controller.burners;
+          final sectionStyle = Theme.of(
+            context,
+          ).textTheme.labelMedium?.copyWith(color: theme.text2);
+          child = ListView(
+            key: const ValueKey('sg-personas-list'),
+            padding: EdgeInsets.all(SgTokens.space[3]),
+            children: [
+              if (_controller.offlineBanner)
+                Padding(
+                  padding: EdgeInsets.only(bottom: SgTokens.space[2]),
+                  child: SgBanner(
+                    key: const ValueKey('sg-personas-offline-banner'),
+                    variant: SgBannerVariant.warning,
+                    message: l10n.chatsOffline,
+                    actionLabel: l10n.chatsRetry,
+                    onAction: () => unawaited(_controller.refresh()),
                   ),
                 ),
-                if (persona.bio.isNotEmpty)
-                  SgBidiText(
-                    persona.bio,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: Theme.of(
-                      context,
-                    ).textTheme.labelSmall?.copyWith(color: theme.text2),
+              if (_controller.permissionBanner)
+                Padding(
+                  padding: EdgeInsets.only(bottom: SgTokens.space[2]),
+                  child: SgBanner(
+                    key: const ValueKey('sg-personas-permission-banner'),
+                    variant: SgBannerVariant.warning,
+                    message: l10n.chatsPermissionDenied,
                   ),
+                ),
+              SgBidiText(l10n.sta06Label, style: sectionStyle),
+              SizedBox(height: SgTokens.space[1]),
+              if (personas.isEmpty)
                 SgBidiText(
-                  l10n.personaAssignedCount(assignedCount),
+                  l10n.personasEmpty,
+                  key: const ValueKey('sg-personas-empty'),
                   style: Theme.of(
                     context,
-                  ).textTheme.labelSmall?.copyWith(color: theme.text2),
-                ),
-              ],
-            ),
-          ),
-          SgPressable(
-            key: ValueKey('sg-persona-edit-${persona.id}'),
-            onTap: onEdit,
-            semanticLabel: l10n.personaEditTitle,
-            minWidth: SgTokens.target.min,
-            minHeight: SgTokens.target.min,
-            builder: (context, state) => SgIcon(
-              'pencil-simple',
-              size: SgTokens.space[5],
-              color: theme.text2,
-            ),
-          ),
-          SgPressable(
-            key: ValueKey('sg-persona-delete-${persona.id}'),
-            onTap: onDelete,
-            semanticLabel: l10n.personaDelete,
-            minWidth: SgTokens.target.min,
-            minHeight: SgTokens.target.min,
-            builder: (context, state) => SgIcon(
-              'trash',
-              size: SgTokens.space[5],
-              color: theme.danger,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _BurnerRow extends StatelessWidget {
-  const _BurnerRow({
-    required this.burner,
-    required this.countdown,
-    required this.onExtend,
-    required this.onRevoke,
-  });
-
-  final SgBurnerName burner;
-  final String? countdown;
-  final VoidCallback onExtend;
-  final VoidCallback onRevoke;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = SgTheme.of(context);
-    final l10n = SgLocalizations.of(context);
-    final active = countdown != null;
-    return Container(
-      key: ValueKey('sg-burner-row-${burner.username}'),
-      margin: EdgeInsets.only(top: SgTokens.space[1]),
-      padding: EdgeInsets.all(SgTokens.space[2]),
-      decoration: BoxDecoration(
-        color: theme.s1,
-        borderRadius: BorderRadius.circular(SgTokens.radius['card']!),
-        border: Border.all(color: theme.line),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Wrap(
-            spacing: SgTokens.space[1],
-            runSpacing: SgTokens.space[1],
-            crossAxisAlignment: WrapCrossAlignment.center,
-            children: [
-              SgBidiText(
-                '@${burner.username}',
-                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                  color: theme.text,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-              if (active)
-                Container(
-                  key: ValueKey('sg-burner-chip-${burner.username}'),
-                  padding: EdgeInsets.symmetric(
-                    horizontal: SgTokens.space[1],
-                    vertical: SgTokens.space[0],
-                  ),
-                  decoration: BoxDecoration(
-                    color: theme.s2,
-                    borderRadius: BorderRadius.circular(
-                      SgTokens.radius['chip']!,
-                    ),
-                    border: Border.all(color: theme.accentFill),
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      SgIcon(
-                        'clock-countdown',
-                        size: SgTokens.space[4],
-                        color: theme.accentFill,
+                  ).textTheme.bodySmall?.copyWith(color: theme.text2),
+                )
+              else
+                for (final persona in personas)
+                  Container(
+                    key: ValueKey('sg-persona-card-${persona.id}'),
+                    margin: EdgeInsets.only(bottom: SgTokens.space[1]),
+                    padding: EdgeInsets.all(SgTokens.space[2]),
+                    decoration: BoxDecoration(
+                      color: theme.s1,
+                      borderRadius: BorderRadius.circular(
+                        SgTokens.radius['card']!,
                       ),
-                      SizedBox(width: SgTokens.space[0]),
-                      Flexible(
-                        child: SgBidiText(
-                          countdown ?? '',
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: Theme.of(context).textTheme.labelSmall
-                              ?.copyWith(color: theme.text),
+                      border: Border.all(color: theme.line),
+                    ),
+                    child: Row(
+                      children: [
+                        Container(
+                          padding: EdgeInsets.all(SgTokens.space[0] / 2),
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            border: Border.all(
+                              color: sgPersonaColor(theme, persona.colorRing),
+                              width: 2,
+                            ),
+                          ),
+                          child: SgAvatar(
+                            name: persona.name,
+                            size: SgTokens.component.avatarSizes[2],
+                            image: persona.photo == null
+                                ? null
+                                : MemoryImage(persona.photo!),
+                            semanticLabel: persona.name,
+                          ),
                         ),
+                        SizedBox(width: SgTokens.space[2]),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              SgBidiText(
+                                persona.name,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                direction: Directionality.of(context),
+                                style: Theme.of(context).textTheme.bodyMedium
+                                    ?.copyWith(
+                                      color: theme.text,
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                              ),
+                              if (persona.bio.isNotEmpty)
+                                SgBidiText(
+                                  persona.bio,
+                                  maxLines: 2,
+                                  overflow: TextOverflow.ellipsis,
+                                  direction: Directionality.of(context),
+                                  style: Theme.of(context).textTheme.bodySmall
+                                      ?.copyWith(color: theme.text2),
+                                ),
+                            ],
+                          ),
+                        ),
+                        SgIconButton(
+                          key: ValueKey('sg-persona-edit-${persona.id}'),
+                          icon: 'pencil-simple',
+                          semanticLabel: l10n.personaEdit,
+                          onPressed: () => setState(() => _startEdit(persona)),
+                        ),
+                        SgIconButton(
+                          key: ValueKey('sg-persona-delete-${persona.id}'),
+                          icon: 'trash',
+                          semanticLabel: l10n.personaDelete,
+                          onPressed: () =>
+                              unawaited(_confirmDeletePersona(persona)),
+                        ),
+                      ],
+                    ),
+                  ),
+              SizedBox(height: SgTokens.space[1]),
+              SgTonalButton(
+                key: const ValueKey('sg-persona-new'),
+                label: l10n.personaCreate,
+                icon: 'mask-happy',
+                onPressed: () {
+                  setState(_resetEditor);
+                  setState(() => _editing = true);
+                },
+              ),
+              if (_editing) ...[
+                SizedBox(height: SgTokens.space[2]),
+                Container(
+                  key: const ValueKey('sg-persona-editor'),
+                  padding: EdgeInsets.all(SgTokens.space[2]),
+                  decoration: BoxDecoration(
+                    color: theme.s1,
+                    borderRadius: BorderRadius.circular(
+                      SgTokens.radius['card']!,
+                    ),
+                    border: Border.all(color: theme.line),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      SgTextField(
+                        key: const ValueKey('sg-persona-name'),
+                        controller: _name,
+                        hintText: l10n.personaNameHint,
+                        semanticLabel: l10n.personaNameHint,
+                        errorText: _showNameError ? l10n.personaNameError : null,
+                        onChanged: (_) {
+                          if (_showNameError) {
+                            setState(() => _showNameError = false);
+                          }
+                        },
+                      ),
+                      SizedBox(height: SgTokens.space[1]),
+                      SgTextField(
+                        key: const ValueKey('sg-persona-bio'),
+                        controller: _bio,
+                        hintText: l10n.personaBioHint,
+                        semanticLabel: l10n.personaBioHint,
+                      ),
+                      SizedBox(height: SgTokens.space[2]),
+                      SgBidiText(l10n.personaRingLabel, style: sectionStyle),
+                      SizedBox(height: SgTokens.space[1]),
+                      Wrap(
+                        spacing: SgTokens.space[1],
+                        children: [
+                          for (final ring in sgPersonaColorRings)
+                            Semantics(
+                              label: sgColourName(l10n, ring),
+                              button: true,
+                              selected: _ring == ring,
+                              child: SgPressable(
+                                key: ValueKey('sg-persona-ring-$ring'),
+                                minHeight: SgTokens.target.min,
+                                minWidth: SgTokens.target.min,
+                                semanticLabel: sgColourName(l10n, ring),
+                                onTap: () => setState(() => _ring = ring),
+                                builder: (context, state) => Center(
+                                  child: Container(
+                                    width: SgTokens.space[5],
+                                    height: SgTokens.space[5],
+                                    decoration: BoxDecoration(
+                                      color: sgPersonaColor(theme, ring),
+                                      shape: BoxShape.circle,
+                                      border: Border.all(
+                                        color: _ring == ring
+                                            ? theme.text
+                                            : theme.line,
+                                        width: _ring == ring
+                                            ? SgTokens
+                                                  .component
+                                                  .controlBorderWidth
+                                            : 1,
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ),
+                        ],
+                      ),
+                      SizedBox(height: SgTokens.space[2]),
+                      Row(
+                        children: [
+                          Expanded(
+                            child: SgGhostButton(
+                              key: const ValueKey('sg-persona-photo'),
+                              label: l10n.personaPhotoPick,
+                              icon: 'image',
+                              onPressed: () => unawaited(_pickPhoto()),
+                            ),
+                          ),
+                          if (_photo != null ||
+                              _clearPhoto ||
+                              _hasExistingPhoto)
+                            SgGhostButton(
+                              key: const ValueKey('sg-persona-photo-remove'),
+                              label: l10n.personaPhotoRemove,
+                              onPressed: () => setState(() {
+                                _photo = null;
+                                _clearPhoto = true;
+                              }),
+                            ),
+                        ],
+                      ),
+                      SizedBox(height: SgTokens.space[2]),
+                      Row(
+                        children: [
+                          Expanded(
+                            child: SgGhostButton(
+                              key: const ValueKey('sg-persona-cancel'),
+                              label: l10n.folderCancel,
+                              onPressed: () => setState(_resetEditor),
+                            ),
+                          ),
+                          SizedBox(width: SgTokens.space[2]),
+                          Expanded(
+                            child: SgPrimaryButton(
+                              key: const ValueKey('sg-persona-save'),
+                              label: l10n.personaSave,
+                              onPressed: () => unawaited(_savePersona()),
+                            ),
+                          ),
+                        ],
                       ),
                     ],
                   ),
-                )
-              else
-                SgBidiText(
-                  burner.isRevoked
-                      ? l10n.burnerRevoked
-                      : l10n.burnerExpired,
-                  key: ValueKey('sg-burner-state-${burner.username}'),
-                  style: Theme.of(
-                    context,
-                  ).textTheme.labelSmall?.copyWith(color: theme.text2),
-                ),
-            ],
-          ),
-          if (burner.autoExtended)
-            SgBidiText(
-              l10n.burnerExtendedOnce,
-              key: ValueKey('sg-burner-extended-${burner.username}'),
-              style: Theme.of(
-                context,
-              ).textTheme.labelSmall?.copyWith(color: theme.text2),
-            ),
-          if (active)
-            Wrap(
-              spacing: SgTokens.space[1],
-              runSpacing: SgTokens.space[1],
-              children: [
-                if (burner.canAutoExtend)
-                  SgTonalButton(
-                    key: ValueKey('sg-burner-extend-${burner.username}'),
-                    label: l10n.burnerAutoExtend,
-                    onPressed: onExtend,
-                  ),
-                SgTonalButton(
-                  key: ValueKey('sg-burner-revoke-${burner.username}'),
-                  label: l10n.burnerRevoke,
-                  onPressed: onRevoke,
                 ),
               ],
-            ),
-        ],
-      ),
+              SizedBox(height: SgTokens.space[4]),
+              SgBidiText(l10n.sta05Label, style: sectionStyle),
+              SizedBox(height: SgTokens.space[1]),
+              if (burners.isEmpty)
+                SgBidiText(
+                  l10n.burnersEmpty,
+                  key: const ValueKey('sg-burners-empty'),
+                  style: Theme.of(
+                    context,
+                  ).textTheme.bodySmall?.copyWith(color: theme.text2),
+                )
+              else
+                for (final burner in burners)
+                  Builder(
+                    builder: (context) {
+                      final state = burner.stateAt(nowMs);
+                      final active = state == SgBurnerState.active;
+                      final countdown = active
+                          ? _countdown(l10n, burner, nowMs)
+                          : '';
+                      return Container(
+                    key: ValueKey('sg-burner-card-${burner.username}'),
+                    margin: EdgeInsets.only(bottom: SgTokens.space[1]),
+                    padding: EdgeInsets.all(SgTokens.space[2]),
+                    decoration: BoxDecoration(
+                      color: theme.s1,
+                      borderRadius: BorderRadius.circular(
+                        SgTokens.radius['card']!,
+                      ),
+                      border: Border.all(color: theme.line),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        SgBidiText(
+                          '@${burner.username}',
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          direction: Directionality.of(context),
+                          style: Theme.of(context).textTheme.bodyMedium
+                              ?.copyWith(
+                                color: theme.text,
+                                fontWeight: FontWeight.w600,
+                              ),
+                        ),
+                        SizedBox(height: SgTokens.space[0]),
+                        if (active)
+                          SgChip(
+                            key: ValueKey(
+                              'sg-burner-countdown-${burner.username}',
+                            ),
+                            label: countdown,
+                            icon: 'hourglass',
+                            variant: SgChipVariant.suggestion,
+                            semanticLabel: l10n.burnerCountdownLabel(
+                              countdown,
+                            ),
+                          )
+                        else
+                          SgBidiText(
+                            state == SgBurnerState.revoked
+                                ? l10n.burnerRevoked
+                                : l10n.burnerExpired,
+                            key: ValueKey(
+                              'sg-burner-state-${burner.username}',
+                            ),
+                            style: Theme.of(context).textTheme.labelSmall
+                                ?.copyWith(color: theme.text2),
+                          ),
+                        if (active) ...[
+                          SizedBox(height: SgTokens.space[1]),
+                          Row(
+                            children: [
+                              if (burner.canExtendAt(nowMs))
+                                Expanded(
+                                  child: SgGhostButton(
+                                    key: ValueKey(
+                                      'sg-burner-extend-${burner.username}',
+                                    ),
+                                    label: l10n.burnerExtend,
+                                    icon: 'clock-counter-clockwise',
+                                    onPressed: _controller.busy
+                                        ? null
+                                        : () => unawaited(
+                                            _controller.extendBurner(
+                                              burner.username,
+                                            ),
+                                          ),
+                                  ),
+                                ),
+                              if (burner.canExtendAt(nowMs))
+                                SizedBox(width: SgTokens.space[1]),
+                              Expanded(
+                                child: SgGhostButton(
+                                  key: ValueKey(
+                                    'sg-burner-revoke-${burner.username}',
+                                  ),
+                                  label: l10n.burnerRevoke,
+                                  icon: 'trash',
+                                  onPressed: _controller.busy
+                                      ? null
+                                      : () => unawaited(
+                                          _controller.revokeBurner(
+                                            burner.username,
+                                          ),
+                                        ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ],
+                      ],
+                    ),
+                  );
+                    },
+                  ),
+              SizedBox(height: SgTokens.space[2]),
+              SgTextField(
+                key: const ValueKey('sg-burner-username'),
+                controller: _burner,
+                hintText: l10n.burnerUsernameHint,
+                semanticLabel: l10n.burnerUsernameHint,
+                errorText: _burnerInvalid ? l10n.burnerUsernameError : null,
+                onChanged: (_) {
+                  if (_burnerInvalid) setState(() => _burnerInvalid = false);
+                },
+              ),
+              SizedBox(height: SgTokens.space[1]),
+              Wrap(
+                spacing: SgTokens.space[1],
+                runSpacing: SgTokens.space[1],
+                children: [
+                  for (final ttl in sgBurnerTtlPresetsSeconds)
+                    SgChip(
+                      key: ValueKey('sg-burner-ttl-$ttl'),
+                      label: _ttlLabel(l10n, ttl),
+                      variant: SgChipVariant.filter,
+                      selected: _ttl == ttl,
+                      onSelected: (_) => setState(() => _ttl = ttl),
+                    ),
+                ],
+              ),
+              SizedBox(height: SgTokens.space[2]),
+              SgPrimaryButton(
+                key: const ValueKey('sg-burner-create'),
+                label: l10n.burnerCreate,
+                icon: 'hourglass',
+                onPressed: _controller.busy || _controller.api == null
+                    ? null
+                    : () => unawaited(_createBurner()),
+              ),
+              SizedBox(height: SgTokens.space[2]),
+              SgBidiText(
+                l10n.burnerAutoExtendNote,
+                style: Theme.of(
+                  context,
+                ).textTheme.bodySmall?.copyWith(color: theme.text2),
+                direction: Directionality.of(context),
+              ),
+            ],
+          );
+        }
+        return _PersonasScaffold(child: child);
+      },
     );
   }
 }

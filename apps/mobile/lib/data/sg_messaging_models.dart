@@ -97,7 +97,6 @@ class SgStoredMessage {
     this.quoteChatId,
     this.silent = false,
     this.opensAtMs,
-    this.personaId,
   });
 
   final String id;
@@ -123,9 +122,6 @@ class SgStoredMessage {
   /// Open time of a time capsule; null for a normal message. SG:MSG-11
   final int? opensAtMs;
 
-  /// SG:PER-01 — persona that sent this outgoing message, if any.
-  final String? personaId;
-
   SgStoredMessage copyWith({
     SgMessageState? state,
     int? editedAtMs,
@@ -134,7 +130,6 @@ class SgStoredMessage {
     List<int>? payload,
     int? deliveredAtMs,
     int? readAtMs,
-    String? personaId,
   }) => SgStoredMessage(
     id: id,
     chatId: chatId,
@@ -151,7 +146,6 @@ class SgStoredMessage {
     payload: payload ?? this.payload,
     deliveredAtMs: deliveredAtMs ?? this.deliveredAtMs,
     readAtMs: readAtMs ?? this.readAtMs,
-    personaId: personaId ?? this.personaId,
     quoteText: quoteText,
     quoteId: quoteId,
     quoteChatId: quoteChatId,
@@ -177,7 +171,6 @@ class SgStoredMessage {
       },
     if (silent) 'silent': true,
     if (opensAtMs != null) 'opens_at': opensAtMs,
-    if (personaId != null) 'persona': personaId,
     'actor': actor,
   };
 

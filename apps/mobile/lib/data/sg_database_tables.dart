@@ -8,15 +8,23 @@
 // SG:MSG-09 — outbox rows keep retry order, Wi-Fi-only flags and large-item flags.
 // SG:NET-06 — queue rows keep a sort order for reorder, cancel and send-now.
 // SG:ORG-01 — chats keep pin order, mute presets and archive flags in SQLCipher.
+// SG:ORG-08 — chat_labels and chat_label_links keep many colour labels per chat.
+// SG:ORG-03 SG:ORG-06 — message_stars and pinned_messages keep starred and pinned messages.
+// SG:ORG-04 — saved_items, saved_item_tags and media_attachments keep Saved Messages and gallery items.
+// SG:PER-01 — personas and chat_personas keep per-chat identity; SG:PER-02 — burner_usernames keeps temporary names.
 // SG:ORG-02 — chats keep their folder and Space; chat_folders keeps icons, colours and auto-rules.
 // SG:ORG-05 — the chat list keeps the remappable swipe action and first-use preview flags.
 // SG:ORG-07 — chats keep the unread mark, unread count and label colour for the unread dot.
 // SG:ORG-13 — space_prefs keeps the chat list density per Space.
-// SG:ORG-03 SG:ORG-04 SG:ORG-06 SG:ORG-08 SG:PER-01 SG:PER-02 — schema v15 adds stars, pins, labels, saved notes, personas, chat personas, burner names and link preview images.
 // SG:MSG-11 — scheduled_messages keeps sealed scheduled payloads and time capsules.
-// SG:RSL-01 SG:RSL-02 SG:RSL-04 — schema v16 adds per-message rules, per-chat rules and rule templates.
 // SG:MSG-12 — message_reminders keeps reminder times and states.
 // SG:MSG-13 — message_receipts keeps per-member delivery and read times.
+// SG:ORG-03 — message_stars keeps starred messages per account.
+// SG:ORG-04 — saved_items, saved_item_tags and media_attachments keep note-to-self entries, tags and files.
+// SG:ORG-06 — pinned_messages keeps every pinned message per chat.
+// SG:ORG-08 — chat_labels and chat_label_links keep many colour labels per chat.
+// SG:PER-01 STA-06 — personas and chat_personas keep per-chat identity choices.
+// SG:PER-02 STA-05 — burner_usernames keeps temporary usernames, end dates and one-time extend state.
 import 'package:drift/drift.dart';
 
 /// Chats known on this device. Only opaque identifiers and local timestamps are stored.
@@ -42,15 +50,15 @@ class Chats extends Table {
   TextColumn get folderId => text().nullable()();
   TextColumn get spaceId => text().withDefault(const Constant('personal'))();
 
+  // SG:PER-02 — burner username this chat belongs to; its chats archive on expiry.
+  TextColumn get burnerUsername => text().nullable()();
+
   // SG:PRF-04 — preview and last activity for the paged chat list.
   TextColumn get lastPreview => text().withDefault(const Constant(''))();
   IntColumn get lastMessageAtMs => integer().withDefault(const Constant(0))();
 
   // SG:ORG-01 SG:ORG-07 — last pin, mute, archive or unread change for the encrypted state sync.
   IntColumn get stateUpdatedAtMs => integer().withDefault(const Constant(0))();
-
-  // SG:PER-02 — chats started with a burner username archive when it expires.
-  TextColumn get burnerUsername => text().nullable()();
 
   // SG:MSG-06 — per-chat receipt switches; null follows the contact or global default.
   BoolColumn get showDelivered => boolean().nullable()();
@@ -79,6 +87,8 @@ class ChatFolders extends Table {
   TextColumn get color => text()();
   IntColumn get sortOrder => integer().withDefault(const Constant(0))();
   TextColumn get autoRule => text().withDefault(const Constant('manual'))();
+  // SG:ORG-08 — label auto-rule: folder holds chats that carry this label.
+  TextColumn get labelId => text().nullable()();
   TextColumn get spaceId => text().withDefault(const Constant('personal'))();
   IntColumn get createdAtMs => integer()();
   IntColumn get updatedAtMs => integer()();
@@ -130,12 +140,6 @@ class Messages extends Table {
 
   // SG:MSG-11 — time capsule open time; null for a normal message.
   IntColumn get opensAtMs => integer().nullable()();
-
-  // SG:ORG-03 SG:ORG-06 SG:PER-01 — stars, pinned order and sending persona.
-  IntColumn get starredAt => integer().nullable()();
-  IntColumn get pinnedAt => integer().nullable()();
-  IntColumn get pinOrder => integer().withDefault(const Constant(0))();
-  TextColumn get personaId => text().nullable()();
 
   @override
   Set<Column<Object>> get primaryKey => {id};
@@ -312,9 +316,6 @@ class LinkPreviews extends Table {
   BoolColumn get unsafe => boolean().withDefault(const Constant(false))();
   IntColumn get fetchedAtMs => integer()();
 
-  // SG:SCR-032 — optional preview image shown in the chat media gallery.
-  TextColumn get imageUrl => text().nullable()();
-
   @override
   Set<Column<Object>> get primaryKey => {url};
 }
@@ -384,78 +385,6 @@ class MessageReceipts extends Table {
 
   @override
   Set<Column<Object>> get primaryKey => {messageId, memberId};
-}
-
-/// Colour labels assignable to many chats. SG:ORG-08
-class ChatLabels extends Table {
-  TextColumn get id => text()();
-  TextColumn get name => text()();
-  TextColumn get color => text()();
-  IntColumn get sortOrder => integer().withDefault(const Constant(0))();
-  IntColumn get createdAtMs => integer()();
-  IntColumn get updatedAtMs => integer()();
-
-  @override
-  Set<Column<Object>> get primaryKey => {id};
-}
-
-/// Many labels per chat. SG:ORG-08
-class ChatLabelLinks extends Table {
-  TextColumn get chatId => text()();
-  TextColumn get labelId => text()();
-
-  @override
-  Set<Column<Object>> get primaryKey => {chatId, labelId};
-}
-
-/// Notes to self with tags and capture source. SG:ORG-04
-class SavedNotes extends Table {
-  TextColumn get id => text()();
-  TextColumn get body => text()();
-  TextColumn get tagsJson => text()();
-  TextColumn get kind => text().withDefault(const Constant('text'))();
-  TextColumn get attachmentName => text().nullable()();
-  IntColumn get createdAtMs => integer()();
-  IntColumn get updatedAtMs => integer()();
-
-  @override
-  Set<Column<Object>> get primaryKey => {id};
-}
-
-/// Per-chat personas with a name, bio, colour ring and optional photo. SG:PER-01
-class Personas extends Table {
-  TextColumn get id => text()();
-  TextColumn get name => text()();
-  TextColumn get bio => text()();
-  TextColumn get ringColor => text()();
-  BlobColumn get photo => blob().nullable()();
-  IntColumn get createdAtMs => integer()();
-  IntColumn get updatedAtMs => integer()();
-
-  @override
-  Set<Column<Object>> get primaryKey => {id};
-}
-
-/// Persona assigned to one chat. SG:PER-01
-class ChatPersonas extends Table {
-  TextColumn get chatId => text()();
-  TextColumn get personaId => text()();
-  IntColumn get updatedAtMs => integer()();
-
-  @override
-  Set<Column<Object>> get primaryKey => {chatId};
-}
-
-/// Temporary burner usernames with end date and one auto-extend flag. SG:PER-02
-class BurnerNames extends Table {
-  TextColumn get username => text()();
-  IntColumn get endAtMs => integer()();
-  BoolColumn get autoExtended => boolean().withDefault(const Constant(false))();
-  IntColumn get revokedAtMs => integer().nullable()();
-  IntColumn get createdAtMs => integer()();
-
-  @override
-  Set<Column<Object>> get primaryKey => {username};
 }
 
 /// Per-message rules: allow forward, allow copy, hide from search and AI, expire
@@ -553,5 +482,124 @@ class Contacts extends Table {
 
   @override
   Set<Column<Object>> get primaryKey => {username};
+}
+
+/// Colour labels that can be assigned to many chats. SG:ORG-08
+class ChatLabels extends Table {
+  TextColumn get id => text()();
+  TextColumn get name => text()();
+  TextColumn get color => text()();
+  IntColumn get createdAtMs => integer()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}
+
+/// Many labels per chat. SG:ORG-08
+class ChatLabelLinks extends Table {
+  TextColumn get labelId => text().references(ChatLabels, #id, onDelete: KeyAction.cascade)();
+  TextColumn get chatId => text().references(Chats, #id, onDelete: KeyAction.cascade)();
+
+  @override
+  Set<Column<Object>> get primaryKey => {labelId, chatId};
+}
+
+/// Starred messages shown in the Starred view. SG:ORG-03
+class MessageStars extends Table {
+  TextColumn get messageId => text().references(Messages, #id, onDelete: KeyAction.cascade)();
+  TextColumn get chatId => text()();
+  IntColumn get starredAtMs => integer()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {messageId};
+}
+
+/// Several pinned messages per chat, newest pin first. SG:ORG-06
+class PinnedMessages extends Table {
+  TextColumn get messageId => text().references(Messages, #id, onDelete: KeyAction.cascade)();
+  TextColumn get chatId => text()();
+  IntColumn get pinnedAtMs => integer()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {messageId};
+}
+
+/// A persona: its own name, bio, photo and colour ring for chosen chats.
+/// SG:PER-01 SG:STA-06
+class Personas extends Table {
+  TextColumn get id => text()();
+  TextColumn get name => text()();
+  TextColumn get bio => text()();
+  TextColumn get colorRing => text()();
+  BlobColumn get photo => blob().nullable()();
+  IntColumn get createdAtMs => integer()();
+  IntColumn get updatedAtMs => integer()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}
+
+/// Persona assigned to one chat (scope C). SG:PER-01 STA-06
+class ChatPersonas extends Table {
+  TextColumn get chatId => text().references(Chats, #id, onDelete: KeyAction.cascade)();
+  TextColumn get personaId => text().references(Personas, #id, onDelete: KeyAction.cascade)();
+  IntColumn get assignedAtMs => integer()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {chatId};
+}
+
+/// Burner usernames cached from the gateway with end date, one-time extend
+/// state and whether their chats were archived on expiry. SG:PER-02 STA-05
+class BurnerUsernames extends Table {
+  TextColumn get username => text()();
+  IntColumn get createdAtMs => integer()();
+  IntColumn get expiresAtMs => integer()();
+  BoolColumn get extendedOnce => boolean().withDefault(const Constant(false))();
+  IntColumn get revokedAtMs => integer().nullable()();
+  BoolColumn get chatsArchived => boolean().withDefault(const Constant(false))();
+
+  @override
+  Set<Column<Object>> get primaryKey => {username};
+}
+
+/// Saved Messages entries (note to self): text, voice or file. SG:ORG-04
+class SavedItems extends Table {
+  TextColumn get id => text()();
+  TextColumn get body => text().withDefault(const Constant(''))();
+  TextColumn get kind => text().withDefault(const Constant('text'))();
+  TextColumn get attachmentName => text().nullable()();
+  TextColumn get attachmentPath => text().nullable()();
+  IntColumn get durationMs => integer().nullable()();
+  IntColumn get createdAtMs => integer()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}
+
+/// Tags on Saved Messages entries. SG:ORG-04
+class SavedItemTags extends Table {
+  TextColumn get itemId => text().references(SavedItems, #id, onDelete: KeyAction.cascade)();
+  TextColumn get tag => text()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {itemId, tag};
+}
+
+/// Media and file attachment records per chat for the gallery and Saved
+/// Messages. SG:ORG-04 SCR-032
+class MediaAttachments extends Table {
+  TextColumn get id => text()();
+  TextColumn get chatId => text()();
+  TextColumn get messageId => text().nullable()();
+  TextColumn get kind => text()();
+  TextColumn get name => text()();
+  TextColumn get path => text().nullable()();
+  IntColumn get sizeBytes => integer().withDefault(const Constant(0))();
+  IntColumn get durationMs => integer().nullable()();
+  IntColumn get createdAtMs => integer()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
 }
 

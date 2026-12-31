@@ -1,6 +1,6 @@
-// @summary Saved Messages screen SCR-038 at /chats/saved: note to self with quick capture, tags and delete.
-// SG:SCR-038 — saved messages screen at /chats/saved.
-// SG:ORG-04 — tags, quick capture from the route/share intent; voice and file notes wait for the P08 media engine.
+// @summary Saved Messages screen SCR-038 at /chats/saved: quick capture, tags, voice notes, files from share sheet and widget, and all states.
+// SG:SCR-038 — Saved Messages screen at /chats/saved.
+// SG:ORG-04 — tags, voice, files and quick capture from share sheet and widget.
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -8,291 +8,424 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/theme/generated/sargoshi_tokens.g.dart';
 import '../../../core/theme/sg_theme.dart';
-import '../../../data/sg_organisation_models.dart';
+import '../../../data/sg_organisation.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../../shared/sg_bidi_text.dart';
 import '../../../shared/sg_buttons.dart';
 import '../../../shared/sg_chips.dart';
 import '../../../shared/sg_feedback.dart';
 import '../../../shared/sg_icon.dart';
+import '../../../shared/sg_indicators.dart';
 import '../../../shared/sg_inputs.dart';
-import '../../../shared/sg_pressable.dart';
-import '../application/sg_messaging_providers.dart';
 import '../application/sg_organisation_controller.dart';
+import '../application/sg_organisation_providers.dart';
 import 'chat_list_widgets.dart';
-import 'org_shared.dart';
 
 class SgSavedScreen extends ConsumerStatefulWidget {
-  const SgSavedScreen({super.key, this.controller, this.initialText});
+  const SgSavedScreen({super.key, this.controller});
 
-  final SgOrganisationController? controller;
-
-  /// Quick-capture text from a share intent or `/chats/saved?text=...`. SG:ORG-04
-  final String? initialText;
+  final SgSavedController? controller;
 
   @override
   ConsumerState<SgSavedScreen> createState() => _SgSavedScreenState();
 }
 
 class _SgSavedScreenState extends ConsumerState<SgSavedScreen> {
-  late final TextEditingController _body;
-  final TextEditingController _tags = TextEditingController();
-
   @override
   void initState() {
     super.initState();
-    _body = TextEditingController(text: widget.initialText ?? '');
-  }
-
-  @override
-  void dispose() {
-    _body.dispose();
-    _tags.dispose();
-    super.dispose();
-  }
-
-  Future<void> _add(SgOrganisationController controller) async {
-    if (_body.text.trim().isEmpty) return;
-    final tags = _tags.text
-        .split(',')
-        .map((tag) => tag.trim())
-        .where((tag) => tag.isNotEmpty)
-        .toList(growable: false);
-    await controller.saveNote(body: _body.text, tags: tags);
-    if (!mounted) return;
-    if (controller.status == SgOrganisationStatus.ready ||
-        controller.status == SgOrganisationStatus.empty) {
-      _body.clear();
-      _tags.clear();
-    }
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final controller = widget.controller;
+      if (controller != null) {
+        unawaited(controller.consumeQuickCapture());
+      }
+    });
   }
 
   @override
   Widget build(BuildContext context) {
-    final l10n = SgLocalizations.of(context);
-    final explicit = widget.controller;
-    if (explicit != null) {
-      return _SavedBody(
-        controller: explicit,
-        body: _body,
-        tags: _tags,
-        onAdd: () => unawaited(_add(explicit)),
-        onRetry: () => unawaited(explicit.loadSaved()),
-      );
+    if (widget.controller != null) {
+      return _SavedBody(controller: widget.controller!);
     }
-    final async = ref.watch(sgOrganisationControllerProvider('saved'));
+    final l10n = SgLocalizations.of(context);
+    final async = ref.watch(sgSavedControllerProvider);
     return async.when(
-      loading: () => SgOrgScaffold(
-        screenKey: const ValueKey('sg-saved-screen'),
-        title: l10n.savedTitle,
-        child: const SgOrgLoading(),
-      ),
-      error: (error, stack) => SgOrgScaffold(
-        screenKey: const ValueKey('sg-saved-screen'),
-        title: l10n.savedTitle,
+      loading: () => const _SavedScaffold(child: _SavedLoading()),
+      error: (error, stack) => _SavedScaffold(
         child: SgChatStatePanel(
-          title: l10n.orgError,
-          actionLabel: l10n.chatsRetry,
-          onAction: () => ref.invalidate(sgOrganisationControllerProvider('saved')),
+          key: const ValueKey('sg-saved-error'),
+          title: l10n.savedError,
         ),
       ),
       data: (controller) {
         if (controller == null) {
-          return SgOrgScaffold(
-            screenKey: const ValueKey('sg-saved-screen'),
-            title: l10n.savedTitle,
+          return _SavedScaffold(
             child: SgChatStatePanel(
-              title: l10n.chatsPermissionDenied,
+              key: const ValueKey('sg-saved-permission'),
+              title: l10n.savedPermission,
               icon: 'lock-key',
             ),
           );
         }
-        return _SavedBody(
-          controller: controller,
-          body: _body,
-          tags: _tags,
-          onAdd: () => unawaited(_add(controller)),
-          onRetry: () =>
-              ref.invalidate(sgOrganisationControllerProvider('saved')),
-        );
+        unawaited(controller.consumeQuickCapture());
+        return _SavedBody(controller: controller);
       },
     );
   }
 }
 
-class _SavedBody extends StatelessWidget {
-  const _SavedBody({
-    required this.controller,
-    required this.body,
-    required this.tags,
-    required this.onAdd,
-    required this.onRetry,
-  });
+class _SavedLoading extends StatelessWidget {
+  const _SavedLoading();
 
-  final SgOrganisationController controller;
-  final TextEditingController body;
-  final TextEditingController tags;
-  final VoidCallback onAdd;
-  final VoidCallback onRetry;
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      key: const ValueKey('sg-saved-loading'),
+      padding: EdgeInsets.all(SgTokens.space[3]),
+      child: const Column(
+        children: [
+          SgSkeleton(variant: SgSkeletonVariant.listRow),
+          SgSkeleton(variant: SgSkeletonVariant.listRow),
+          SgSkeleton(variant: SgSkeletonVariant.listRow),
+        ],
+      ),
+    );
+  }
+}
+
+class _SavedScaffold extends StatelessWidget {
+  const _SavedScaffold({required this.child});
+
+  final Widget child;
 
   @override
   Widget build(BuildContext context) {
     final l10n = SgLocalizations.of(context);
-    return ListenableBuilder(
-      listenable: controller,
-      builder: (context, _) {
-        final ready =
-            controller.status == SgOrganisationStatus.ready ||
-            controller.status == SgOrganisationStatus.empty;
-        return SgOrgScaffold(
-          screenKey: const ValueKey('sg-saved-screen'),
-          title: l10n.savedTitle,
+    final theme = SgTheme.of(context);
+    return Scaffold(
+      key: const ValueKey('sg-saved-screen'),
+      backgroundColor: theme.bg,
+      appBar: AppBar(
+        backgroundColor: theme.bg,
+        foregroundColor: theme.text,
+        title: SgBidiText(l10n.savedTitle),
+      ),
+      body: SafeArea(child: child),
+    );
+  }
+}
+
+class _SavedBody extends StatefulWidget {
+  const _SavedBody({required this.controller});
+
+  final SgSavedController controller;
+
+  @override
+  State<_SavedBody> createState() => _SavedBodyState();
+}
+
+class _SavedBodyState extends State<_SavedBody> {
+  final TextEditingController _capture = TextEditingController();
+  final TextEditingController _tag = TextEditingController();
+
+  SgSavedController get _controller => widget.controller;
+
+  @override
+  void dispose() {
+    _capture.dispose();
+    _tag.dispose();
+    super.dispose();
+  }
+
+  Future<void> _sendCapture() async {
+    final text = _capture.text.trim();
+    if (text.isEmpty) return;
+    await _controller.quickCapture(text);
+    _capture.clear();
+  }
+
+  Future<void> _addTag(SgSavedItem item) async {
+    _tag.clear();
+    final l10n = SgLocalizations.of(context);
+    final tag = await showModalBottomSheet<String>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (sheetContext) => SgBottomSheet(
+        title: l10n.savedTagAdd,
+        onClose: () => Navigator.of(sheetContext).pop(),
+        closeLabel: l10n.chatMenuClose,
+        child: Padding(
+          padding: EdgeInsets.fromLTRB(
+            SgTokens.space[3],
+            0,
+            SgTokens.space[3],
+            SgTokens.space[3],
+          ),
           child: Column(
+            key: const ValueKey('sg-saved-tag-sheet'),
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              SgTextField(
+                key: const ValueKey('sg-saved-tag-input'),
+                controller: _tag,
+                hintText: l10n.savedTagHint,
+                semanticLabel: l10n.savedTagHint,
+              ),
+              SizedBox(height: SgTokens.space[2]),
+              SgPrimaryButton(
+                key: const ValueKey('sg-saved-tag-save'),
+                label: l10n.savedTagAdd,
+                onPressed: () =>
+                    Navigator.of(sheetContext).pop(_tag.text.trim()),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+    if (tag == null || tag.isEmpty || !mounted) return;
+    await _controller.addTag(item, tag);
+
+  }
+
+  String _durationLabel(int? durationMs) {
+    if (durationMs == null || durationMs <= 0) return '';
+    final seconds = durationMs ~/ 1000;
+    return '${seconds ~/ 60}:${(seconds % 60).toString().padLeft(2, '0')}';
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = SgLocalizations.of(context);
+    final theme = SgTheme.of(context);
+    return ListenableBuilder(
+      listenable: _controller,
+      builder: (context, _) {
+        final status = _controller.status;
+        Widget child;
+        if (status == SgOrgStatus.loading) {
+          child = const _SavedLoading();
+        } else if (status == SgOrgStatus.error) {
+          child = SgChatStatePanel(
+            key: const ValueKey('sg-saved-error'),
+            title: l10n.savedError,
+            actionLabel: l10n.chatsRetry,
+            onAction: () => unawaited(_controller.refresh()),
+          );
+        } else if (status == SgOrgStatus.offline) {
+          child = SgChatStatePanel(
+            key: const ValueKey('sg-saved-offline'),
+            title: l10n.chatsOffline,
+            icon: 'cloud-slash',
+            actionLabel: l10n.chatsRetry,
+            onAction: () => unawaited(_controller.refresh()),
+          );
+        } else if (status == SgOrgStatus.permissionDenied) {
+          child = SgChatStatePanel(
+            key: const ValueKey('sg-saved-permission'),
+            title: l10n.chatsPermissionDenied,
+            icon: 'lock-key',
+          );
+        } else {
+          final visible = _controller.visibleItems;
+          child = Column(
             children: [
               Padding(
                 padding: EdgeInsets.all(SgTokens.space[2]),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                child: Row(
                   children: [
-                    if (controller.errorCode != null)
-                      Padding(
-                        padding: EdgeInsets.only(bottom: SgTokens.space[1]),
-                        child: SgBanner(
-                          key: const ValueKey('sg-saved-error-banner'),
-                          variant: SgBannerVariant.warning,
-                          message: l10n.savedNoteRequired,
-                        ),
+                    Expanded(
+                      child: SgTextField(
+                        key: const ValueKey('sg-saved-capture-input'),
+                        controller: _capture,
+                        hintText: l10n.savedCaptureHint,
+                        semanticLabel: l10n.savedCaptureHint,
+                        onChanged: _controller.setCaptureText,
                       ),
-                    SgTextField(
-                      key: const ValueKey('sg-saved-input'),
-                      controller: body,
-                      maxLines: 3,
-                      hintText: l10n.savedInputHint,
-                      semanticLabel: l10n.savedInputHint,
                     ),
-                    SizedBox(height: SgTokens.space[1]),
-                    SgTextField(
-                      key: const ValueKey('sg-saved-tags-input'),
-                      controller: tags,
-                      hintText: l10n.savedTagsHint,
-                      semanticLabel: l10n.savedTagsHint,
+                    SgIconButton(
+                      key: const ValueKey('sg-saved-voice'),
+                      icon: 'microphone',
+                      variant: SgIconButtonVariant.toggle,
+                      selected: _controller.recording,
+                      semanticLabel: _controller.recording
+                          ? l10n.savedVoiceStop
+                          : l10n.savedVoiceStart,
+                      onPressed: () =>
+                          unawaited(_controller.toggleVoiceRecording()),
                     ),
-                    SizedBox(height: SgTokens.space[1]),
-                    SgPrimaryButton(
-                      key: const ValueKey('sg-saved-add'),
-                      label: l10n.savedAdd,
-                      icon: 'note-pencil',
-                      onPressed: onAdd,
+                    SgIconButton(
+                      key: const ValueKey('sg-saved-capture-send'),
+                      icon: 'paper-plane-tilt',
+                      semanticLabel: l10n.savedCaptureSend,
+                      onPressed: _controller.busy
+                          ? null
+                          : () => unawaited(_sendCapture()),
                     ),
                   ],
                 ),
               ),
+              if (_controller.allTags.isNotEmpty)
+                Padding(
+                  padding: EdgeInsets.symmetric(
+                    horizontal: SgTokens.space[2],
+                  ),
+                  child: Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: Wrap(
+                      spacing: SgTokens.space[1],
+                      runSpacing: SgTokens.space[1],
+                      children: [
+                        for (final tag in _controller.allTags)
+                          SgChip(
+                            key: ValueKey('sg-saved-filter-$tag'),
+                            label: '#$tag',
+                            variant: SgChipVariant.filter,
+                            selected: _controller.tagFilter == tag,
+                            onSelected: (_) => _controller.setTagFilter(tag),
+                          ),
+                      ],
+                    ),
+                  ),
+                ),
               Expanded(
-                child: !ready
-                    ? SgOrgStateContent(
-                        status: controller.status,
-                        onRetry: onRetry,
-                        emptyTitle: l10n.savedEmptyTitle,
-                        emptyBody: l10n.savedEmptyBody,
-                        emptyIcon: 'note-pencil',
-                        readyBuilder: (_) => const SizedBox.shrink(),
-                      )
-                    : controller.savedNotes.isEmpty
-                    ? SgOrgInlineEmpty(
+                child: _controller.items.isEmpty
+                    ? SgChatStatePanel(
                         key: const ValueKey('sg-saved-empty'),
                         title: l10n.savedEmptyTitle,
-                        message: l10n.savedEmptyBody,
+                        body: l10n.savedEmptyBody,
+                        icon: 'note-pencil',
+                      )
+                    : visible.isEmpty
+                    ? SgChatStatePanel(
+                        key: const ValueKey('sg-saved-no-results'),
+                        title: l10n.savedNoResults,
+                        icon: 'magnifying-glass',
                       )
                     : ListView.builder(
                         key: const ValueKey('sg-saved-list'),
-                        padding: EdgeInsets.symmetric(
-                          horizontal: SgTokens.space[2],
-                        ),
-                        itemCount: controller.savedNotes.length,
-                        itemBuilder: (context, index) => _SavedRow(
-                          note: controller.savedNotes[index],
-                          onDelete: () => unawaited(
-                            controller.deleteNote(
-                              controller.savedNotes[index].id,
+                        padding: EdgeInsets.all(SgTokens.space[2]),
+                        itemCount: visible.length,
+                        itemBuilder: (context, index) {
+                          final item = visible[index];
+                          final title = item.kind == SgSavedKind.text
+                              ? item.body
+                              : (item.attachmentName ??
+                                    (item.kind == SgSavedKind.voice
+                                        ? l10n.savedVoiceLabel
+                                        : l10n.savedFileLabel));
+                          final icon = switch (item.kind) {
+                            SgSavedKind.text => 'note-pencil',
+                            SgSavedKind.voice => 'microphone',
+                            SgSavedKind.file => 'file-text',
+                          };
+                          final duration = _durationLabel(item.durationMs);
+                          return Container(
+                            key: ValueKey('sg-saved-item-${item.id}'),
+                            margin: EdgeInsets.only(bottom: SgTokens.space[1]),
+                            padding: EdgeInsets.all(SgTokens.space[2]),
+                            decoration: BoxDecoration(
+                              color: theme.s1,
+                              borderRadius: BorderRadius.circular(
+                                SgTokens.radius['button']!,
+                              ),
+                              border: Border.all(color: theme.line),
                             ),
-                          ),
-                        ),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Row(
+                                  children: [
+                                    SgIcon(
+                                      icon,
+                                      size: SgTokens.space[5],
+                                      color: theme.accentFill,
+                                    ),
+                                    SizedBox(width: SgTokens.space[2]),
+                                    Expanded(
+                                      child: SgBidiText(
+                                        title,
+                                        maxLines: 3,
+                                        overflow: TextOverflow.ellipsis,
+                                        direction: Directionality.of(context),
+                                        style: Theme.of(context)
+                                            .textTheme
+                                            .bodyMedium
+                                            ?.copyWith(color: theme.text),
+                                      ),
+                                    ),
+                                    if (duration.isNotEmpty)
+                                      Padding(
+                                        padding: EdgeInsets.only(
+                                          left: SgTokens.space[1],
+                                        ),
+                                        child: SgBidiText(
+                                          duration,
+                                          style: Theme.of(context)
+                                              .textTheme
+                                              .labelSmall
+                                              ?.copyWith(color: theme.text2),
+                                        ),
+                                      ),
+                                    SgIconButton(
+                                      key: ValueKey(
+                                        'sg-saved-delete-${item.id}',
+                                      ),
+                                      icon: 'trash',
+                                      semanticLabel: l10n.savedDelete,
+                                      onPressed: _controller.busy
+                                          ? null
+                                          : () => unawaited(
+                                              _controller.deleteItem(item.id),
+                                            ),
+                                    ),
+                                  ],
+                                ),
+                                if (item.tags.isNotEmpty || true) ...[
+                                  SizedBox(height: SgTokens.space[1]),
+                                  Wrap(
+                                    spacing: SgTokens.space[1],
+                                    runSpacing: SgTokens.space[1],
+                                    children: [
+                                      for (final tag in item.tags)
+                                        SgChip(
+                                          key: ValueKey(
+                                            'sg-saved-tag-${item.id}-$tag',
+                                          ),
+                                          label: '#$tag',
+                                          variant: SgChipVariant.filter,
+                                          selected:
+                                              _controller.tagFilter == tag,
+                                          onSelected: (_) =>
+                                              _controller.setTagFilter(tag),
+                                        ),
+                                      SgChip(
+                                        key: ValueKey(
+                                          'sg-saved-tag-add-${item.id}',
+                                        ),
+                                        label: l10n.savedTagAdd,
+                                        icon: 'note-pencil',
+                                        variant: SgChipVariant.assist,
+                                        onPressed: _controller.busy
+                                            ? null
+                                            : () => unawaited(_addTag(item)),
+                                      ),
+                                    ],
+                                  ),
+                                ],
+                              ],
+                            ),
+                          );
+                        },
                       ),
               ),
             ],
-          ),
-        );
+          );
+        }
+        return _SavedScaffold(child: child);
       },
-    );
-  }
-}
-
-class _SavedRow extends StatelessWidget {
-  const _SavedRow({required this.note, required this.onDelete});
-
-  final SgSavedNote note;
-  final VoidCallback onDelete;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = SgTheme.of(context);
-    final l10n = SgLocalizations.of(context);
-    return Container(
-      key: ValueKey('sg-saved-row-${note.id}'),
-      margin: EdgeInsets.only(bottom: SgTokens.space[1]),
-      padding: EdgeInsets.all(SgTokens.space[2]),
-      decoration: BoxDecoration(
-        color: theme.s1,
-        borderRadius: BorderRadius.circular(SgTokens.radius['card']!),
-        border: Border.all(color: theme.line),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Expanded(
-                child: SgBidiText(
-                  note.body,
-                  style: Theme.of(
-                    context,
-                  ).textTheme.bodyMedium?.copyWith(color: theme.text),
-                ),
-              ),
-              SgPressable(
-                key: ValueKey('sg-saved-delete-${note.id}'),
-                onTap: onDelete,
-                semanticLabel: l10n.savedDelete,
-                minWidth: SgTokens.target.min,
-                minHeight: SgTokens.target.min,
-                builder: (context, state) => SgIcon(
-                  'trash',
-                  size: SgTokens.space[5],
-                  color: theme.danger,
-                ),
-              ),
-            ],
-          ),
-          if (note.tags.isNotEmpty)
-            Padding(
-              padding: EdgeInsets.only(top: SgTokens.space[1]),
-              child: Wrap(
-                spacing: SgTokens.space[1],
-                runSpacing: SgTokens.space[1],
-                children: [
-                  for (final tag in note.tags)
-                    SgChip(
-                      key: ValueKey('sg-saved-tag-${note.id}-$tag'),
-                      label: '#$tag',
-                      variant: SgChipVariant.filter,
-                      selected: true,
-                    ),
-                ],
-              ),
-            ),
-        ],
-      ),
     );
   }
 }

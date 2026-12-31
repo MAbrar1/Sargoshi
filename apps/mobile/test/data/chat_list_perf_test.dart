@@ -9,7 +9,6 @@ import 'package:sargoshi/data/sg_composer_journal.dart';
 import 'package:sargoshi/data/sg_conversation_signals.dart';
 import 'package:sargoshi/data/sg_database.dart';
 import 'package:sargoshi/data/sg_database_key_file.dart';
-import 'package:sargoshi/data/sg_database_migrations.dart';
 import 'package:sargoshi/data/sg_database_runtime.dart';
 import 'package:sargoshi/data/sg_messaging_models.dart';
 import 'package:sargoshi/data/sg_messaging_repository.dart';
@@ -280,15 +279,6 @@ void main() {
             ),
           );
       final payload = Uint8List.fromList(<int>[1, 2, 3, 4]);
-      // The search triggers are not under test here; bulk-build the FTS table
-      // once after seeding so test setup stays fast under a parallel suite.
-      for (final trigger in const <String>[
-        'messages_fts_ai',
-        'messages_fts_ad',
-        'messages_fts_au',
-      ]) {
-        await db.customStatement('DROP TRIGGER IF EXISTS $trigger');
-      }
       final seedWatch = Stopwatch()..start();
       for (var start = 0; start < 100000; start += 2000) {
         await db.batch((batch) {
@@ -306,10 +296,6 @@ void main() {
               ),
           ]);
         });
-      }
-      await db.customStatement('DELETE FROM message_search');
-      for (final statement in sgMessageSearchStatements) {
-        await db.customStatement(statement);
       }
       seedWatch.stop();
       final count = await db
