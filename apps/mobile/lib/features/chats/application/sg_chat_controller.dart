@@ -21,6 +21,11 @@
 // SG:MSG-12 — reminders saved with local notification scheduling and snooze.
 // SG:MSG-13 — message info loaded per message for SCR-033; STE-15 switch gates the action.
 // SG:MSG-15 STE-14 — per-chat wallpaper and accent appearance.
+// SG:ORG-03 — star and unstar messages from the message menu and the chat controller.
+// SG:ORG-06 — pin several messages per chat, cycle the stacked bar and open the full list.
+// SG:ORG-08 — many colour labels per chat for dots and smart folders.
+// SG:PER-01 STA-06 — assign a persona to this chat only and expose the persona strip list.
+// SG:ORG-04 — save a message into Saved Messages from the message menu.
 import 'dart:async';
 import 'dart:math';
 
@@ -34,6 +39,8 @@ import '../../../data/sg_message_tools.dart';
 import '../../../data/sg_messaging_models.dart';
 import '../../../data/sg_messaging_repository.dart';
 import '../../../data/sg_message_info.dart';
+import '../../../data/sg_organisation.dart';
+import '../../../data/sg_organisation_repository.dart';
 import '../../../data/sg_outbox_delivery.dart';
 import '../../../data/sg_scheduling.dart';
 import '../../../data/sg_scheduling_repository.dart';
@@ -77,6 +84,7 @@ class SgChatController extends ChangeNotifier {
     this.activityWindowMs = sgActivityVisibleMs,
     this.searchBackend,
     this.scheduling,
+    this.organisation,
   }) : mentionCandidates = List<String>.of(mentionCandidates),
        clockMs = clockMs ?? (() => DateTime.now().millisecondsSinceEpoch),
        _random = random ?? Random.secure();
@@ -97,6 +105,28 @@ class SgChatController extends ChangeNotifier {
 
   /// Scheduling, reminder, message info and appearance backend. SG:MSG-11 SG:MSG-12 SG:MSG-13 SG:MSG-15
   final SgSchedulingBackend? scheduling;
+
+  /// Organisation backend for stars, pins, labels, personas and Saved Messages.
+  /// SG:ORG-03 SG:ORG-04 SG:ORG-06 SG:ORG-08 SG:PER-01
+  final SgOrganisationBackend? organisation;
+
+  List<SgPersona> _personas = const <SgPersona>[];
+  List<SgPersona> get personas => List<SgPersona>.unmodifiable(_personas);
+  SgPersona? _chatPersona;
+  SgPersona? get chatPersona => _chatPersona;
+  List<SgPinnedMessage> _pinned = const <SgPinnedMessage>[];
+  List<SgPinnedMessage> get pinned => List<SgPinnedMessage>.unmodifiable(_pinned);
+  int _pinnedIndex = 0;
+  int get pinnedIndex => _pinnedIndex;
+  SgPinnedMessage? get currentPinned =>
+      _pinned.isEmpty ? null : _pinned[_pinnedIndex % _pinned.length];
+  Set<String> _starredIds = <String>{};
+  Set<String> get starredIds => Set<String>.unmodifiable(_starredIds);
+  List<SgChatLabel> _chatLabels = const <SgChatLabel>[];
+  List<SgChatLabel> get chatLabels =>
+      List<SgChatLabel>.unmodifiable(_chatLabels);
+  bool orgBusy = false;
+  String? savedNoticeId;
 
   SgChatAppearance _appearance = const SgChatAppearance();
   SgChatAppearance get appearance => _appearance;
@@ -243,6 +273,10 @@ class SgChatController extends ChangeNotifier {
         _scheduled = await extras.loadScheduled(chatId);
         _reminders = await extras.loadReminders(chatId);
       }
+      final org = organisation;
+      if (org != null) {
+        _applyOrganisation(await org.loadChatOrganisation(chatId));
+      }
       await reloadActivity();
       unawaited(_loadPreviews());
       _status = sgBuildTimeline(_rows).isEmpty
@@ -256,6 +290,142 @@ class SgChatController extends ChangeNotifier {
           : SgChatStatus.error;
     }
     _notify();
+  }
+
+  void _applyOrganisation(SgChatOrganisationState state) {
+    _personas = state.personas;
+    _chatPersona = state.persona;
+    _pinned = state.pinned;
+    if (_pinnedIndex >= _pinned.length) _pinnedIndex = 0;
+    _starredIds = state.starredIds.toSet();
+    _chatLabels = state.labels
+        .where((label) => state.chatLabelIds.contains(label.id))
+        .toList(growable: false);
+  }
+
+  Future<void> refreshOrganisation() async {
+    final org = organisation;
+    if (org == null) return;
+    try {
+      _applyOrganisation(await org.loadChatOrganisation(chatId));
+      _notify();
+    } on Object catch (error) {
+      _applyError(error);
+      _notify();
+    }
+  }
+
+  bool isStarred(String messageId) => _starredIds.contains(messageId);
+  bool isPinned(String messageId) =>
+      _pinned.any((item) => item.messageId == messageId);
+
+  /// Stars or unstars one message. SG:ORG-03
+  Future<void> toggleStar(SgTimelineEntry entry) async {
+    final org = organisation;
+    if (org == null || orgBusy) return;
+    orgBusy = true;
+    final wasStarred = _starredIds.contains(entry.id);
+    _starredIds = Set<String>.of(_starredIds);
+    if (wasStarred) {
+      _starredIds.remove(entry.id);
+    } else {
+      _starredIds.add(entry.id);
+    }
+    _notify();
+    try {
+      if (wasStarred) {
+        await org.unstarMessage(entry.id);
+      } else {
+        await org.starMessage(
+          messageId: entry.id,
+          chatId: chatId,
+          nowMs: clockMs(),
+        );
+      }
+    } on Object catch (error) {
+      if (wasStarred) {
+        _starredIds.add(entry.id);
+      } else {
+        _starredIds.remove(entry.id);
+      }
+      _applyError(error);
+    } finally {
+      orgBusy = false;
+      _notify();
+    }
+  }
+
+  /// Pins or unpins one message; several pins are allowed per chat. SG:ORG-06
+  Future<void> togglePin(SgTimelineEntry entry) async {
+    final org = organisation;
+    if (org == null || orgBusy) return;
+    orgBusy = true;
+    _notify();
+    try {
+      if (isPinned(entry.id)) {
+        await org.unpinMessage(entry.id);
+      } else {
+        await org.pinMessage(
+          messageId: entry.id,
+          chatId: chatId,
+          nowMs: clockMs(),
+        );
+      }
+      _pinned = await org.listPinned(chatId);
+      if (_pinnedIndex >= _pinned.length) _pinnedIndex = 0;
+    } on Object catch (error) {
+      _applyError(error);
+    } finally {
+      orgBusy = false;
+      _notify();
+    }
+  }
+
+  /// Tap-to-cycle through the pinned bar. SG:ORG-06
+  void cyclePinned() {
+    if (_pinned.isEmpty) return;
+    _pinnedIndex = (_pinnedIndex + 1) % _pinned.length;
+    _notify();
+  }
+
+  /// Assigns or clears the persona for this chat only. SG:PER-01 STA-06
+  Future<void> assignPersona(SgPersona? persona) async {
+    final org = organisation;
+    if (org == null || orgBusy) return;
+    orgBusy = true;
+    _chatPersona = persona;
+    _notify();
+    try {
+      await org.assignPersona(chatId, persona?.id, nowMs: clockMs());
+    } on Object catch (error) {
+      _applyError(error);
+    } finally {
+      orgBusy = false;
+      _notify();
+    }
+  }
+
+  /// Saves one message into Saved Messages (note to self). SG:ORG-04
+  Future<bool> saveToSaved(SgTimelineEntry entry) async {
+    final org = organisation;
+    if (org == null || orgBusy) return false;
+    orgBusy = true;
+    _notify();
+    try {
+      await org.saveSavedItem(
+        body: entry.text,
+        kind: SgSavedKind.text,
+        nowMs: clockMs(),
+      );
+      savedNoticeId = entry.id;
+      return true;
+    } on Object catch (error) {
+      _applyError(error);
+      return false;
+    } finally {
+      orgBusy = false;
+      _notify();
+    }
   }
 
   /// Loads the newest message page. SG:PRF-04

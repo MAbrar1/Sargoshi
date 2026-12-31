@@ -24,6 +24,12 @@
 // SG:MSG-12 — Remind me action in the message menu opens the reminder sheet.
 // SG:MSG-13 — Message info action (SCR-033) for outgoing messages; STE-15 switch in chat settings.
 // SG:MSG-15 STE-14 — chat wallpaper surface and per-chat accent from the Wallpaper and accent sheet.
+// SG:SCR-025 — the chat screen at /chats/{chatId} carries the pinned bar, persona strip and info entry.
+// SG:SCR-026 — the message long-press menu sheet adds Star, Pin and Save to Saved Messages.
+// SG:ORG-03 — star and unstar a message from the menu.
+// SG:ORG-04 — save a message into Saved Messages from the menu.
+// SG:ORG-06 — stacked pinned bar with tap-to-cycle and the full pinned list sheet.
+// SG:PER-01 — persona strip in the composer header with a clear speaking-as label.
 import 'dart:async';
 
 import 'package:flutter/services.dart';
@@ -56,6 +62,7 @@ import 'chat_appearance_widgets.dart';
 import 'chat_tools_widgets.dart';
 import 'forward_picker_sheet.dart';
 import 'message_info_sheet.dart';
+import 'organisation_widgets.dart';
 import 'reaction_picker_sheet.dart';
 import 'schedule_sheet.dart';
 import 'search_screen.dart';
@@ -129,6 +136,7 @@ class _ChatScaffold extends StatelessWidget {
     required this.onSettings,
     required this.onSearch,
     this.onSchedule,
+    this.onInfo,
     required this.child,
     this.wallpaperId = sgWallpaperDefaultId,
     this.theirTimeLine,
@@ -141,6 +149,7 @@ class _ChatScaffold extends StatelessWidget {
   final VoidCallback? onSettings;
   final VoidCallback? onSearch;
   final VoidCallback? onSchedule;
+  final VoidCallback? onInfo;
   final String wallpaperId;
   final Widget child;
   final String? theirTimeLine;
@@ -207,6 +216,13 @@ class _ChatScaffold extends StatelessWidget {
           ],
         ),
         actions: [
+          if (onInfo != null)
+            SgIconButton(
+              key: const ValueKey('sg-chat-info-button'),
+              icon: 'identification-card',
+              semanticLabel: l10n.chatInfoTitle,
+              onPressed: onInfo,
+            ),
           if (onSchedule != null)
             SgIconButton(
               key: const ValueKey('sg-chat-schedule-button'),
@@ -599,6 +615,21 @@ class _ChatBodyState extends ConsumerState<_ChatBody> {
     await showSgAppearanceSheet(context, _controller);
   }
 
+  Future<void> _openInfo() async {
+    await Navigator.of(context).pushNamed('/chats/${widget.chatId}/info');
+  }
+
+  Future<void> _saveToSaved(SgTimelineEntry entry) async {
+    final l10n = SgLocalizations.of(context);
+    final saved = await _controller.saveToSaved(entry);
+    if (!mounted) return;
+    ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+      SnackBar(
+        content: Text(saved ? l10n.savedCaptured : l10n.savedCaptureFailed),
+      ),
+    );
+  }
+
   Future<void> _openSettings() async {
     final l10n = SgLocalizations.of(context);
     final theme = SgTheme.of(context);
@@ -828,9 +859,11 @@ class _ChatBodyState extends ConsumerState<_ChatBody> {
   Future<void> _openMessageMenu(SgTimelineEntry entry) async {
     final l10n = SgLocalizations.of(context);
     final theme = SgTheme.of(context);
-    final canEdit =
+  final canEdit =
         entry.direction == SgMessageDirection.outgoing &&
         !entry.isTombstone;
+    final starred = _controller.isStarred(entry.id);
+    final pinned = _controller.isPinned(entry.id);
     final action = await showModalBottomSheet<String>(
       context: context,
       isScrollControlled: true,
@@ -906,6 +939,30 @@ class _ChatBodyState extends ConsumerState<_ChatBody> {
               ],
               if (!entry.isTombstone)
                 _menuItem(
+                  keyName: 'sg-chat-menu-star',
+                  icon: 'star',
+                  label: starred ? l10n.chatMenuUnstar : l10n.chatMenuStar,
+                  color: theme.text,
+                  onTap: () => Navigator.of(sheetContext).pop('star'),
+                ),
+              if (!entry.isTombstone)
+                _menuItem(
+                  keyName: 'sg-chat-menu-pin',
+                  icon: 'push-pin',
+                  label: pinned ? l10n.chatMenuUnpin : l10n.chatMenuPin,
+                  color: theme.text,
+                  onTap: () => Navigator.of(sheetContext).pop('pin'),
+                ),
+              if (!entry.isTombstone)
+                _menuItem(
+                  keyName: 'sg-chat-menu-save',
+                  icon: 'note-pencil',
+                  label: l10n.chatMenuSave,
+                  color: theme.text,
+                  onTap: () => Navigator.of(sheetContext).pop('save'),
+                ),
+              if (!entry.isTombstone)
+                _menuItem(
                   keyName: 'sg-chat-menu-remind',
                   icon: 'bell',
                   label: l10n.chatMenuRemind,
@@ -951,6 +1008,12 @@ class _ChatBodyState extends ConsumerState<_ChatBody> {
         unawaited(_copyPlainText(entry));
       case 'contact':
         unawaited(_openContactCardPicker());
+      case 'star':
+        unawaited(_controller.toggleStar(entry));
+      case 'pin':
+        unawaited(_controller.togglePin(entry));
+      case 'save':
+        unawaited(_saveToSaved(entry));
       case 'remind':
         unawaited(_openReminder(entry));
       case 'info':
@@ -1217,6 +1280,11 @@ class _ChatBodyState extends ConsumerState<_ChatBody> {
                     message: l10n.chatPermissionDenied,
                   ),
                 ),
+              SgPinnedBar(
+                controller: _controller,
+                onOpenList: () =>
+                    unawaited(showSgPinnedSheet(context, _controller)),
+              ),
               Expanded(
                 child: entries.isEmpty
                     ? Center(
@@ -1287,6 +1355,7 @@ class _ChatBodyState extends ConsumerState<_ChatBody> {
                 l10n: l10n,
               ),
               _mentionBar(l10n),
+              SgPersonaStrip(controller: _controller),
               CallbackShortcuts(
                 bindings: <ShortcutActivator, VoidCallback>{
                   const SingleActivator(
@@ -1376,6 +1445,7 @@ class _ChatBodyState extends ConsumerState<_ChatBody> {
           onSettings: () => unawaited(_openSettings()),
           onSearch: () => unawaited(_openSearch()),
           onSchedule: () => unawaited(_openSchedule()),
+          onInfo: () => unawaited(_openInfo()),
           child: content,
         );
         if (accentId == null || accentId == theme.accentId) return scaffold;

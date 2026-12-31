@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- @summary English strings for Android host widgets. -->
+<resources>
+    <string name="sg_widget_quick_capture">Quick capture</string>
+</resources>

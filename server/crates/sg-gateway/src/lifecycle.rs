@@ -1344,6 +1344,86 @@ pub async fn create_burner_username(
     Ok((StatusCode::CREATED, Json(response)))
 }
 
+/// `POST /v1/accounts/burners/{username}/extend`: extends a burner username once by its original lifetime, capped at 30 days from now. SG:PER-02
+pub async fn extend_burner_username(
+    State(state): State<GatewayState>,
+    parts: Parts,
+    Path(username): Path<String>,
+) -> Result<(StatusCode, Json<Value>), ApiError> {
+    let auth = authenticate(&state, &parts).await?;
+    enforce_rate_limit(
+        &state,
+        &format!(
+            "rl:burner:extend:acct:{}",
+            hex_encode(&AuthConfig::hash_token(&auth.account_id))
+        ),
+        10,
+        3_600,
+    )
+    .await?;
+    let username = accounts::validate_username(&username)?;
+    let _idempotency_key = required_idempotency_key(&parts)?;
+    let now = now_i64(&state);
+    let mut tx = state.postgres().pool().begin().await?;
+    let row = sqlx::query(
+        "SELECT id::text, EXTRACT(EPOCH FROM created_at)::bigint AS created_at, \
+                EXTRACT(EPOCH FROM expires_at)::bigint AS expires_at, \
+                revoked_at IS NOT NULL AS revoked, extended_at IS NOT NULL AS extended \
+         FROM burner_usernames \
+         WHERE account_id = $1::uuid AND username = CAST($2 AS citext) FOR UPDATE",
+    )
+    .bind(&auth.account_id)
+    .bind(&username)
+    .fetch_optional(&mut *tx)
+    .await?;
+    let Some(row) = row else {
+        return Err(ApiError::NotFound);
+    };
+    let revoked: bool = row.try_get("revoked")?;
+    let extended: bool = row.try_get("extended")?;
+    let id: String = row.try_get("id")?;
+    let created_at: i64 = row.try_get("created_at")?;
+    let expires_at: i64 = row.try_get("expires_at")?;
+    if revoked {
+        return Err(ApiError::Conflict("burner_revoked"));
+    }
+    if expires_at <= now {
+        return Err(ApiError::Conflict("burner_expired"));
+    }
+    if extended {
+        return Err(ApiError::Conflict("already_extended"));
+    }
+    let lifetime = expires_at
+        .saturating_sub(created_at)
+        .clamp(MIN_BURNER_TTL_SECS as i64, MAX_BURNER_TTL_SECS as i64);
+    let cap = now.saturating_add(MAX_BURNER_TTL_SECS as i64);
+    let new_expires = expires_at.saturating_add(lifetime).min(cap);
+    sqlx::query(
+        "UPDATE burner_usernames \
+         SET expires_at = to_timestamp($3::double precision), \
+             extended_at = to_timestamp($4::double precision) \
+         WHERE account_id = $1::uuid AND username = CAST($2 AS citext)",
+    )
+    .bind(&auth.account_id)
+    .bind(&username)
+    .bind(new_expires as f64)
+    .bind(now as f64)
+    .execute(&mut *tx)
+    .await?;
+    tx.commit().await?;
+    Ok((
+        StatusCode::OK,
+        Json(json!({
+            "id": id,
+            "username": username,
+            "created_at": created_at,
+            "expires_at": new_expires,
+            "revoked": false,
+            "extended": true,
+        })),
+    ))
+}
+
 /// `GET /v1/accounts/burners`: lists burner usernames with active state.
 pub async fn list_burner_usernames(
     State(state): State<GatewayState>,
@@ -1365,7 +1445,8 @@ pub async fn list_burner_usernames(
         "SELECT id::text, username::text AS username, \
                 EXTRACT(EPOCH FROM created_at)::bigint AS created_at, \
                 EXTRACT(EPOCH FROM expires_at)::bigint AS expires_at, \
-                revoked_at IS NOT NULL AS revoked \
+                revoked_at IS NOT NULL AS revoked, \
+                extended_at IS NOT NULL AS extended \
          FROM burner_usernames WHERE account_id = $1::uuid \
          ORDER BY created_at DESC LIMIT 100",
     )
@@ -1382,6 +1463,7 @@ pub async fn list_burner_usernames(
             "created_at": row.try_get::<i64, _>("created_at")?,
             "expires_at": expires_at,
             "revoked": revoked,
+            "extended": row.try_get::<bool, _>("extended")?,
             "active": !revoked && expires_at > now,
         }));
     }

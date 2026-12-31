@@ -7,6 +7,7 @@
 // SG:MSG-08 — chat controllers use the real HTTP link preview fetcher on the sender phone.
 // SG:MSG-10 — search backend and controllers for the in-chat sheet and the global search overlay.
 // SG:ORG-01 SG:ORG-07 SG:MSG-05 — encrypted chat state and draft sync over the backup blob endpoint.
+// SG:ORG-03 SG:ORG-04 SG:ORG-06 SG:ORG-08 SG:PER-01 — chat controllers receive the organisation backend for stars, pins, labels, personas and Saved Messages.
 import 'dart:async';
 import 'dart:typed_data';
 
@@ -25,6 +26,7 @@ import '../../../data/sg_transport.dart';
 import '../../../platform/sg_platform_bridge.dart';
 import '../../profile/application/sg_profile_providers.dart';
 import '../../security/application/sg_account_security_providers.dart';
+import '../../../data/sg_organisation_repository.dart';
 import 'sg_chat_controller.dart';
 import 'sg_chat_list_controller.dart';
 import 'sg_search_controller.dart';
@@ -92,6 +94,9 @@ final sgChatControllerProvider = FutureProvider.autoDispose
             .toList(growable: false);
       }
       final bridge = ref.watch(sgPlatformBridgeProvider);
+      final organisation = runtime != null && runtime.isStarted
+          ? SgOrganisationRepository(openDatabase: runtime.database)
+          : null;
       final controller = SgChatController(
         chatId: chatId,
         backend: backend,
@@ -99,6 +104,7 @@ final sgChatControllerProvider = FutureProvider.autoDispose
         mentionStore: BridgeMentionRecencyStore(bridge),
         mentionCandidates: candidates,
         previewFetcher: HttpLinkPreviewFetcher(),
+        organisation: organisation,
       );
       await controller.load();
       ref.onDispose(controller.dispose);
@@ -111,6 +117,17 @@ final sgChatListBackendProvider = FutureProvider<SgChatListBackend?>((ref) async
   final account = await ref.watch(sgLocalAccountProvider.future);
   if (runtime == null || !runtime.isStarted || account == null) return null;
   final repository = SgChatListRepository(openDatabase: runtime.database);
+  ref.onDispose(() {
+    unawaited(repository.close());
+  });
+  return repository;
+});
+
+/// Organisation repository for labels in the chat list. SG:ORG-08
+final sgChatListOrganisationProvider = Provider<SgOrganisationBackend?>((ref) {
+  final runtime = ref.watch(sgDatabaseRuntimeProvider);
+  if (runtime == null || !runtime.isStarted) return null;
+  final repository = SgOrganisationRepository(openDatabase: runtime.database);
   ref.onDispose(() {
     unawaited(repository.close());
   });
@@ -157,6 +174,7 @@ final sgChatListControllerProvider = FutureProvider.autoDispose<SgChatListContro
     backend: backend,
     bridge: ref.watch(sgPlatformBridgeProvider),
     onSync: _chatSyncCallback(ref),
+    organisation: ref.watch(sgChatListOrganisationProvider),
   );
   await controller.load();
   ref.onDispose(controller.dispose);

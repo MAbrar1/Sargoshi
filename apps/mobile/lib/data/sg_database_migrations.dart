@@ -1,4 +1,4 @@
-// @summary Forward-only schema migrations (v1 to v14) and frozen SQL for every database version used by golden migration tests.
+// @summary Forward-only schema migrations (v1 to v15) and frozen SQL for every database version used by golden migration tests.
 // SG:ENG-27 — frozen golden databases and a migration test per schema version prove old installs upgrade without data loss.
 // SG:PRF-05 — migration SQL runs forward only; frozen v1 statements are never edited.
 // SG:PRF-06 — schema v3 adds the composer_journals table for unsent drafts.
@@ -15,9 +15,10 @@
 // SG:MSG-05 SG:MSG-06 SG:MSG-08 SG:MSG-10 SG:MSG-14 SG:MSG-21 SG:MSG-37 — schema v12 adds draft selection, receipts, quotes, silent send, shared local time, link preview cache, recent searches and the message search index.
 // SG:ORG-01 SG:ORG-07 SG:MSG-05 — schema v13 adds the chat state sync stamp and per-chat or per-contact setting overrides.
 // SG:MSG-11 SG:MSG-12 SG:MSG-13 — schema v14 adds scheduled messages, message reminders, message receipts and the capsule open stamp on messages.
+// SG:ORG-03 SG:ORG-04 SG:ORG-06 SG:ORG-08 SG:PER-01 SG:PER-02 — schema v15 adds stars, pins, labels, Saved Messages, media attachments, personas, burner usernames and the message page index.
 
 /// Current schema version. Bump this and add a migration plus a new golden DB.
-const int sgDatabaseSchemaVersion = 14;
+const int sgDatabaseSchemaVersion = 15;
 
 /// Schema versions that have a frozen golden database under test/data/golden.
 const List<int> sgGoldenSchemaVersions = <int>[1, 2];
@@ -153,6 +154,37 @@ const List<String> sgMigrationV13ToV14Statements = <String>[
   'CREATE TABLE "message_receipts" ("message_id" TEXT NOT NULL, "member_id" TEXT NOT NULL, "delivered_at_ms" INTEGER NULL, "read_at_ms" INTEGER NULL, PRIMARY KEY ("message_id", "member_id"))',
 ];
 
+/// Forward migration from schema version 14 to version 15.
+/// SG:ORG-03 SG:ORG-04 SG:ORG-06 SG:ORG-08 SG:PER-01 SG:PER-02
+const List<String> sgMigrationV14ToV15Statements = <String>[
+  'ALTER TABLE "chats" ADD COLUMN "burner_username" TEXT NULL',
+  'ALTER TABLE "chat_folders" ADD COLUMN "label_id" TEXT NULL',
+  'CREATE TABLE "chat_labels" ("id" TEXT NOT NULL, "name" TEXT NOT NULL, "color" TEXT NOT NULL, "created_at_ms" INTEGER NOT NULL, PRIMARY KEY ("id"))',
+  'CREATE TABLE "chat_label_links" ("label_id" TEXT NOT NULL REFERENCES chat_labels (id) ON DELETE CASCADE, "chat_id" TEXT NOT NULL REFERENCES chats (id) ON DELETE CASCADE, PRIMARY KEY ("label_id", "chat_id"))',
+  'CREATE TABLE "message_stars" ("message_id" TEXT NOT NULL REFERENCES messages (id) ON DELETE CASCADE, "chat_id" TEXT NOT NULL, "starred_at_ms" INTEGER NOT NULL, PRIMARY KEY ("message_id"))',
+  'CREATE TABLE "pinned_messages" ("message_id" TEXT NOT NULL REFERENCES messages (id) ON DELETE CASCADE, "chat_id" TEXT NOT NULL, "pinned_at_ms" INTEGER NOT NULL, PRIMARY KEY ("message_id"))',
+  'CREATE TABLE "personas" ("id" TEXT NOT NULL, "name" TEXT NOT NULL, "bio" TEXT NOT NULL, "color_ring" TEXT NOT NULL, "photo" BLOB NULL, "created_at_ms" INTEGER NOT NULL, "updated_at_ms" INTEGER NOT NULL, PRIMARY KEY ("id"))',
+  'CREATE TABLE "chat_personas" ("chat_id" TEXT NOT NULL REFERENCES chats (id) ON DELETE CASCADE, "persona_id" TEXT NOT NULL REFERENCES personas (id) ON DELETE CASCADE, "assigned_at_ms" INTEGER NOT NULL, PRIMARY KEY ("chat_id"))',
+  'CREATE TABLE "burner_usernames" ("username" TEXT NOT NULL, "created_at_ms" INTEGER NOT NULL, "expires_at_ms" INTEGER NOT NULL, "extended_once" INTEGER NOT NULL DEFAULT 0, "revoked_at_ms" INTEGER NULL, "chats_archived" INTEGER NOT NULL DEFAULT 0, PRIMARY KEY ("username"))',
+  'CREATE TABLE "saved_items" ("id" TEXT NOT NULL, "body" TEXT NOT NULL DEFAULT \'\', "kind" TEXT NOT NULL DEFAULT \'text\', "attachment_name" TEXT NULL, "attachment_path" TEXT NULL, "duration_ms" INTEGER NULL, "created_at_ms" INTEGER NOT NULL, PRIMARY KEY ("id"))',
+  'CREATE TABLE "saved_item_tags" ("item_id" TEXT NOT NULL REFERENCES saved_items (id) ON DELETE CASCADE, "tag" TEXT NOT NULL, PRIMARY KEY ("item_id", "tag"))',
+  'CREATE TABLE "media_attachments" ("id" TEXT NOT NULL, "chat_id" TEXT NOT NULL, "message_id" TEXT NULL, "kind" TEXT NOT NULL, "name" TEXT NOT NULL, "path" TEXT NULL, "size_bytes" INTEGER NOT NULL DEFAULT 0, "duration_ms" INTEGER NULL, "created_at_ms" INTEGER NOT NULL, PRIMARY KEY ("id"))',
+  'CREATE INDEX IF NOT EXISTS idx_messages_chat_created ON messages (chat_id, created_at)',
+  'CREATE INDEX IF NOT EXISTS idx_messages_chat_created_id ON messages (chat_id, created_at, id)',
+  'CREATE INDEX IF NOT EXISTS idx_chats_updated ON chats (updated_at, id)',
+  'CREATE INDEX IF NOT EXISTS idx_starred_chat_date ON message_stars (chat_id, starred_at_ms)',
+  'CREATE INDEX IF NOT EXISTS idx_media_chat_created ON media_attachments (chat_id, created_at_ms)',
+];
+
+/// Indexes that keep message paging and chat list paging fast. SG:PRF-04
+const List<String> sgCoreIndexStatements = <String>[
+  'CREATE INDEX IF NOT EXISTS idx_messages_chat_created ON messages (chat_id, created_at)',
+  'CREATE INDEX IF NOT EXISTS idx_messages_chat_created_id ON messages (chat_id, created_at, id)',
+  'CREATE INDEX IF NOT EXISTS idx_chats_updated ON chats (updated_at, id)',
+  'CREATE INDEX IF NOT EXISTS idx_starred_chat_date ON message_stars (chat_id, starred_at_ms)',
+  'CREATE INDEX IF NOT EXISTS idx_media_chat_created ON media_attachments (chat_id, created_at_ms)',
+];
+
 /// SQL expression that normalizes Arabic and Urdu letter variants and digits
 /// before indexing so searches match both spellings. SG:MSG-10
 String sgSearchNormalizeSql(String column) {
@@ -256,6 +288,7 @@ const Map<String, Set<String>> sgExpectedSchemaColumns = <String, Set<String>>{
     'their_quiet_start_min',
     'their_quiet_end_min',
     'state_updated_at_ms',
+    'burner_username',
   },
   'setting_overrides': <String>{'scope', 'target_id', 'key', 'value'},
   'link_previews': <String>{
@@ -274,9 +307,53 @@ const Map<String, Set<String>> sgExpectedSchemaColumns = <String, Set<String>>{
     'color',
     'sort_order',
     'auto_rule',
+    'label_id',
     'space_id',
     'created_at_ms',
     'updated_at_ms',
+  },
+  'chat_labels': <String>{'id', 'name', 'color', 'created_at_ms'},
+  'chat_label_links': <String>{'label_id', 'chat_id'},
+  'message_stars': <String>{'message_id', 'chat_id', 'starred_at_ms'},
+  'pinned_messages': <String>{'message_id', 'chat_id', 'pinned_at_ms'},
+  'personas': <String>{
+    'id',
+    'name',
+    'bio',
+    'color_ring',
+    'photo',
+    'created_at_ms',
+    'updated_at_ms',
+  },
+  'chat_personas': <String>{'chat_id', 'persona_id', 'assigned_at_ms'},
+  'burner_usernames': <String>{
+    'username',
+    'created_at_ms',
+    'expires_at_ms',
+    'extended_once',
+    'revoked_at_ms',
+    'chats_archived',
+  },
+  'saved_items': <String>{
+    'id',
+    'body',
+    'kind',
+    'attachment_name',
+    'attachment_path',
+    'duration_ms',
+    'created_at_ms',
+  },
+  'saved_item_tags': <String>{'item_id', 'tag'},
+  'media_attachments': <String>{
+    'id',
+    'chat_id',
+    'message_id',
+    'kind',
+    'name',
+    'path',
+    'size_bytes',
+    'duration_ms',
+    'created_at_ms',
   },
   'space_prefs': <String>{'space_id', 'density', 'updated_at_ms'},
   'messages': <String>{

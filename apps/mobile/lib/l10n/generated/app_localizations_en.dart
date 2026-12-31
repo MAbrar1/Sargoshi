@@ -3589,4 +3589,358 @@ class SgLocalizationsEn extends SgLocalizations {
 
   @override
   String get appearanceAccentMono => 'Mono';
+
+  @override
+  String get sta05Label => 'Burner usernames';
+
+  @override
+  String get sta06Label => 'Personas';
+
+  @override
+  String get chatInfoTitle => 'Chat info';
+
+  @override
+  String get chatInfoError => 'Chat info could not load';
+
+  @override
+  String get chatInfoPersona => 'Speaking as';
+
+  @override
+  String chatInfoStarredCount(int count) {
+    return 'Starred messages: $count';
+  }
+
+  @override
+  String get chatMenuStar => 'Star';
+
+  @override
+  String get chatMenuUnstar => 'Remove star';
+
+  @override
+  String get chatMenuPin => 'Pin';
+
+  @override
+  String get chatMenuUnpin => 'Unpin';
+
+  @override
+  String get chatMenuSave => 'Save to Saved Messages';
+
+  @override
+  String get savedCaptured => 'Saved';
+
+  @override
+  String get savedCaptureFailed => 'Could not save';
+
+  @override
+  String pinnedCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count pinned messages',
+      one: '1 pinned message',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get pinnedOpenList => 'Pinned messages';
+
+  @override
+  String get pinnedEmpty => 'No pinned messages';
+
+  @override
+  String get pinnedUnpin => 'Remove pin';
+
+  @override
+  String personaSpeakingAs(String name) {
+    return 'Speaking as $name';
+  }
+
+  @override
+  String get personaSpeakingAsSelf => 'Speaking as yourself';
+
+  @override
+  String get personaSelf => 'Me';
+
+  @override
+  String get labelsTitle => 'Labels';
+
+  @override
+  String get labelsEmpty => 'No labels yet';
+
+  @override
+  String get labelsNone => 'No labels';
+
+  @override
+  String get labelsManage => 'Manage labels';
+
+  @override
+  String get labelCreate => 'Create label';
+
+  @override
+  String get labelNameHint => 'Label name';
+
+  @override
+  String get labelNameError => 'Enter a label name';
+
+  @override
+  String get mediaKindImage => 'Photos';
+
+  @override
+  String get mediaKindVideo => 'Videos';
+
+  @override
+  String get mediaKindVoice => 'Voice';
+
+  @override
+  String get mediaKindFile => 'Files';
+
+  @override
+  String get starredTitle => 'Starred messages';
+
+  @override
+  String get starredError => 'Starred messages could not load';
+
+  @override
+  String get starredPermission => 'Permission denied';
+
+  @override
+  String get starredEmptyTitle => 'No starred messages';
+
+  @override
+  String get starredEmptyBody =>
+      'Star a message from its menu to find it here.';
+
+  @override
+  String get starredSearchHint => 'Search starred messages';
+
+  @override
+  String get starredNoResults => 'No matches';
+
+  @override
+  String get starredSelectAction => 'Select messages';
+
+  @override
+  String get starredSelectAll => 'Select all';
+
+  @override
+  String get starredToggleSelect => 'Toggle selection';
+
+  @override
+  String starredUnstarSelected(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Remove $count stars',
+      one: 'Remove 1 star',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String starredBulkDone(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count messages unstared',
+      one: '1 message unstared',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get savedTitle => 'Saved Messages';
+
+  @override
+  String get savedError => 'Saved Messages could not load';
+
+  @override
+  String get savedPermission => 'Permission denied';
+
+  @override
+  String get savedCaptureHint => 'Save a note';
+
+  @override
+  String get savedCaptureSend => 'Save note';
+
+  @override
+  String get savedVoiceStart => 'Record voice note';
+
+  @override
+  String get savedVoiceStop => 'Stop recording';
+
+  @override
+  String get savedVoiceLabel => 'Voice note';
+
+  @override
+  String get savedFileLabel => 'File';
+
+  @override
+  String get savedEmptyTitle => 'Nothing saved yet';
+
+  @override
+  String get savedEmptyBody =>
+      'Write a note above or share text and files into Sargoshi.';
+
+  @override
+  String get savedNoResults => 'No saved items match';
+
+  @override
+  String get savedTagAdd => 'Add tag';
+
+  @override
+  String get savedTagHint => 'Tag name';
+
+  @override
+  String get savedDelete => 'Delete saved item';
+
+  @override
+  String get personasTitle => 'Personas and burners';
+
+  @override
+  String get personasError => 'Personas could not load';
+
+  @override
+  String get personasPermission => 'Permission denied';
+
+  @override
+  String get personasEmpty => 'No personas yet';
+
+  @override
+  String get personaCreate => 'New persona';
+
+  @override
+  String get personaEdit => 'Edit persona';
+
+  @override
+  String get personaSave => 'Save persona';
+
+  @override
+  String get personaDelete => 'Delete persona';
+
+  @override
+  String get personaDeleteTitle => 'Delete this persona?';
+
+  @override
+  String get personaDeleteBody => 'Chats using it return to your own name.';
+
+  @override
+  String get personaNameHint => 'Persona name';
+
+  @override
+  String get personaNameError => 'Enter a persona name';
+
+  @override
+  String get personaBioHint => 'Short bio';
+
+  @override
+  String get personaRingLabel => 'Colour ring';
+
+  @override
+  String get personaPhotoPick => 'Choose photo';
+
+  @override
+  String get personaPhotoRemove => 'Remove photo';
+
+  @override
+  String get burnersEmpty => 'No burner usernames';
+
+  @override
+  String burnerCountdownLabel(String countdown) {
+    return 'Time left: $countdown';
+  }
+
+  @override
+  String get burnerRevoked => 'Revoked';
+
+  @override
+  String get burnerExpired => 'Expired';
+
+  @override
+  String get burnerExtend => 'Extend once';
+
+  @override
+  String get burnerRevoke => 'Revoke';
+
+  @override
+  String get burnerUsernameHint => 'Burner username';
+
+  @override
+  String get burnerUsernameError =>
+      'Use 3 to 30 lowercase letters, digits or _';
+
+  @override
+  String get burnerCreate => 'Create burner';
+
+  @override
+  String get burnerAutoExtendNote =>
+      'A burner extends itself once in its last hour. When it expires, its chats are archived.';
+
+  @override
+  String burnerTtlMinutes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count minutes',
+      one: '1 minute',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String burnerTtlHours(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count hours',
+      one: '1 hour',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String burnerTtlDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count days',
+      one: '1 day',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String burnerCountdown(int days, int hours, int minutes) {
+    return '${days}d ${hours}h ${minutes}m';
+  }
+
+  @override
+  String get mediaTitle => 'Media gallery';
+
+  @override
+  String get mediaError => 'Media could not load';
+
+  @override
+  String get mediaEmptyTitle => 'No media yet';
+
+  @override
+  String get mediaEmptyBody =>
+      'Photos, voice notes and files shared in this chat appear here.';
+
+  @override
+  String get mediaNoResults => 'No media of this kind';
+
+  @override
+  String mediaGalleryCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count media items',
+      one: '1 media item',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get homePersonasEntry => 'Personas and burners';
 }

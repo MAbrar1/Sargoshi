@@ -3582,4 +3582,359 @@ class SgLocalizationsUr extends SgLocalizations {
 
   @override
   String get appearanceAccentMono => 'مونو';
+
+  @override
+  String get sta05Label => 'عارضی صارف نام';
+
+  @override
+  String get sta06Label => 'شخصیتیں';
+
+  @override
+  String get chatInfoTitle => 'چیٹ کی معلومات';
+
+  @override
+  String get chatInfoError => 'چیٹ کی معلومات لوڈ نہیں ہوئیں';
+
+  @override
+  String get chatInfoPersona => 'بولنے والی شخصیت';
+
+  @override
+  String chatInfoStarredCount(int count) {
+    return 'ستارہ زدہ پیغامات: $count';
+  }
+
+  @override
+  String get chatMenuStar => 'ستارہ لگائیں';
+
+  @override
+  String get chatMenuUnstar => 'ستارہ ہٹائیں';
+
+  @override
+  String get chatMenuPin => 'پن کریں';
+
+  @override
+  String get chatMenuUnpin => 'پن ہٹائیں';
+
+  @override
+  String get chatMenuSave => 'محفوظ پیغامات میں محفوظ کریں';
+
+  @override
+  String get savedCaptured => 'محفوظ ہو گیا';
+
+  @override
+  String get savedCaptureFailed => 'محفوظ نہیں ہو سکا';
+
+  @override
+  String pinnedCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count پن شدہ پیغامات',
+      one: '1 پن شدہ پیغام',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get pinnedOpenList => 'پن شدہ پیغامات';
+
+  @override
+  String get pinnedEmpty => 'کوئی پن شدہ پیغام نہیں';
+
+  @override
+  String get pinnedUnpin => 'پن ہٹائیں';
+
+  @override
+  String personaSpeakingAs(String name) {
+    return '$name کے طور پر بول رہے ہیں';
+  }
+
+  @override
+  String get personaSpeakingAsSelf => 'اپنے طور پر بول رہے ہیں';
+
+  @override
+  String get personaSelf => 'میں';
+
+  @override
+  String get labelsTitle => 'لیبل';
+
+  @override
+  String get labelsEmpty => 'ابھی کوئی لیبل نہیں';
+
+  @override
+  String get labelsNone => 'کوئی لیبل نہیں';
+
+  @override
+  String get labelsManage => 'لیبل کا انتظام';
+
+  @override
+  String get labelCreate => 'لیبل بنائیں';
+
+  @override
+  String get labelNameHint => 'لیبل کا نام';
+
+  @override
+  String get labelNameError => 'لیبل کا نام لکھیں';
+
+  @override
+  String get mediaKindImage => 'تصاویر';
+
+  @override
+  String get mediaKindVideo => 'ویڈیوز';
+
+  @override
+  String get mediaKindVoice => 'آواز';
+
+  @override
+  String get mediaKindFile => 'فائلیں';
+
+  @override
+  String get starredTitle => 'ستارہ زدہ پیغامات';
+
+  @override
+  String get starredError => 'ستارہ زدہ پیغامات لوڈ نہیں ہوئے';
+
+  @override
+  String get starredPermission => 'اجازت نہیں ہے';
+
+  @override
+  String get starredEmptyTitle => 'کوئی ستارہ زدہ پیغام نہیں';
+
+  @override
+  String get starredEmptyBody =>
+      'پیغام کے مینو سے ستارہ لگائیں تاکہ وہ یہاں ملے۔';
+
+  @override
+  String get starredSearchHint => 'ستارہ زدہ پیغامات میں تلاش کریں';
+
+  @override
+  String get starredNoResults => 'کوئی نتیجہ نہیں';
+
+  @override
+  String get starredSelectAction => 'پیغامات منتخب کریں';
+
+  @override
+  String get starredSelectAll => 'سب منتخب کریں';
+
+  @override
+  String get starredToggleSelect => 'انتخاب بدلیں';
+
+  @override
+  String starredUnstarSelected(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ستارے ہٹائیں',
+      one: '1 ستارہ ہٹائیں',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String starredBulkDone(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count پیغامات کے ستارے ہٹے',
+      one: '1 پیغام کا ستارہ ہٹا',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get savedTitle => 'محفوظ پیغامات';
+
+  @override
+  String get savedError => 'محفوظ پیغامات لوڈ نہیں ہوئے';
+
+  @override
+  String get savedPermission => 'اجازت نہیں ہے';
+
+  @override
+  String get savedCaptureHint => 'نوٹ محفوظ کریں';
+
+  @override
+  String get savedCaptureSend => 'نوٹ محفوظ کریں';
+
+  @override
+  String get savedVoiceStart => 'آوازی نوٹ ریکارڈ کریں';
+
+  @override
+  String get savedVoiceStop => 'ریکارڈنگ بند کریں';
+
+  @override
+  String get savedVoiceLabel => 'آوازی نوٹ';
+
+  @override
+  String get savedFileLabel => 'فائل';
+
+  @override
+  String get savedEmptyTitle => 'ابھی کچھ محفوظ نہیں';
+
+  @override
+  String get savedEmptyBody =>
+      'اوپر نوٹ لکھیں یا متن اور فائلیں سرگوشی میں شیئر کریں۔';
+
+  @override
+  String get savedNoResults => 'کوئی محفوظ آئٹم نہیں ملا';
+
+  @override
+  String get savedTagAdd => 'ٹیگ شامل کریں';
+
+  @override
+  String get savedTagHint => 'ٹیگ کا نام';
+
+  @override
+  String get savedDelete => 'محفوظ آئٹم حذف کریں';
+
+  @override
+  String get personasTitle => 'شخصیتیں اور عارضی نام';
+
+  @override
+  String get personasError => 'شخصیتیں لوڈ نہیں ہوئیں';
+
+  @override
+  String get personasPermission => 'اجازت نہیں ہے';
+
+  @override
+  String get personasEmpty => 'ابھی کوئی شخصیت نہیں';
+
+  @override
+  String get personaCreate => 'نئی شخصیت';
+
+  @override
+  String get personaEdit => 'شخصیت بدلیں';
+
+  @override
+  String get personaSave => 'شخصیت محفوظ کریں';
+
+  @override
+  String get personaDelete => 'شخصیت حذف کریں';
+
+  @override
+  String get personaDeleteTitle => 'یہ شخصیت حذف کریں؟';
+
+  @override
+  String get personaDeleteBody =>
+      'اسے استعمال کرنے والی چیٹیں آپ کے اپنے نام پر واپس آ جائیں گی۔';
+
+  @override
+  String get personaNameHint => 'شخصیت کا نام';
+
+  @override
+  String get personaNameError => 'شخصیت کا نام لکھیں';
+
+  @override
+  String get personaBioHint => 'مختصر تعارف';
+
+  @override
+  String get personaRingLabel => 'رنگین حلقہ';
+
+  @override
+  String get personaPhotoPick => 'تصویر چنیں';
+
+  @override
+  String get personaPhotoRemove => 'تصویر ہٹائیں';
+
+  @override
+  String get burnersEmpty => 'کوئی عارضی صارف نام نہیں';
+
+  @override
+  String burnerCountdownLabel(String countdown) {
+    return 'باقی وقت: $countdown';
+  }
+
+  @override
+  String get burnerRevoked => 'منسوخ';
+
+  @override
+  String get burnerExpired => 'میعاد ختم';
+
+  @override
+  String get burnerExtend => 'ایک بار بڑھائیں';
+
+  @override
+  String get burnerRevoke => 'منسوخ کریں';
+
+  @override
+  String get burnerUsernameHint => 'عارضی صارف نام';
+
+  @override
+  String get burnerUsernameError =>
+      '3 سے 30 چھوٹے حروف، ہندسے یا _ استعمال کریں';
+
+  @override
+  String get burnerCreate => 'عارضی نام بنائیں';
+
+  @override
+  String get burnerAutoExtendNote =>
+      'عارضی نام اپنی آخری گھنٹی میں ایک بار خود بڑھ جاتا ہے۔ میعاد ختم ہونے پر اس کی چیٹیں محفوظ خانے میں چلی جاتی ہیں۔';
+
+  @override
+  String burnerTtlMinutes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count منٹ',
+      one: '1 منٹ',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String burnerTtlHours(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count گھنٹے',
+      one: '1 گھنٹہ',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String burnerTtlDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count دن',
+      one: '1 دن',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String burnerCountdown(int days, int hours, int minutes) {
+    return '$days دن $hours گھنٹے $minutes منٹ';
+  }
+
+  @override
+  String get mediaTitle => 'میڈیا گیلری';
+
+  @override
+  String get mediaError => 'میڈیا لوڈ نہیں ہوا';
+
+  @override
+  String get mediaEmptyTitle => 'ابھی کوئی میڈیا نہیں';
+
+  @override
+  String get mediaEmptyBody =>
+      'اس چیٹ میں شیئر کردہ تصاویر، آوازی نوٹ اور فائلیں یہاں آتی ہیں۔';
+
+  @override
+  String get mediaNoResults => 'اس قسم کا کوئی میڈیا نہیں';
+
+  @override
+  String mediaGalleryCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count میڈیا آئٹمز',
+      one: '1 میڈیا آئٹم',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get homePersonasEntry => 'شخصیتیں اور عارضی نام';
 }

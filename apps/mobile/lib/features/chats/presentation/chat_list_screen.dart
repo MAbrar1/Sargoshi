@@ -8,6 +8,8 @@
 // SG:STE-12 — archive behaviour option in chat list options.
 // SG:STE-30 — density option in chat list options.
 // SG:MSG-10 — search entry opens the global search overlay (SCR-030).
+// SG:SCR-024 — the chat list at /chats shows label dots, starred and saved entries and the chat row actions.
+// SG:ORG-08 — each chat row draws small dots for its many colour labels.
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';

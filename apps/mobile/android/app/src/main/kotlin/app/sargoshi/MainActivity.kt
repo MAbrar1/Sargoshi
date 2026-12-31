@@ -19,6 +19,7 @@
 // SG:ACC-08 — creates one Android notification channel per account.
 // SG:ACC-16 — clearLocalKeys erases app-lock, registration-lock and recovery credentials on remote wipe.
 // SG:MSG-12 — schedules and cancels one device reminder alarm per reminder; STE-15 stores the Message info switch.
+// SG:ORG-04 — share-sheet and widget quick capture into Saved Messages; one pending payload is kept in private storage and consumed once.
 package app.sargoshi
 
 import android.app.AlarmManager
@@ -37,6 +38,7 @@ import android.graphics.pdf.PdfDocument
 import android.media.MediaPlayer
 import android.media.MediaRecorder
 import android.net.Uri
+import android.os.Bundle
 import android.os.Environment
 import android.os.Handler
 import android.os.Looper
@@ -48,7 +50,10 @@ import android.print.PrintDocumentAdapter.WriteResultCallback
 import android.print.PrintDocumentInfo
 import android.print.PrintManager
 import android.provider.MediaStore
+import android.provider.OpenableColumns
 import androidx.core.content.FileProvider
+import androidx.core.content.IntentCompat
+import org.json.JSONObject
 import java.io.ByteArrayOutputStream
 import java.io.File
 import java.io.FileOutputStream
@@ -106,6 +111,12 @@ class MainActivity : FlutterActivity() {
     private var smsChannel: MethodChannel? = null
     private var smsReceiver: BroadcastReceiver? = null
     private val prefsName = "sargoshi_settings"
+    private val quickCapturePrefsName = "sargoshi_quick_capture"
+    private val quickCaptureKey = "pending"
+    private val quickCaptureAction = SgQuickCaptureWidgetProvider.ACTION_QUICK_CAPTURE
+    private val savedRoute = "/chats/saved"
+    private val maxQuickCaptureBytes = 25L * 1024 * 1024
+    private val maxQuickCaptureChars = 32 * 1024
     private val allowedKeys = setOf(
         "lite_ui_mode", "tier_override", "app_language", "number_style", "database_check_mode",
         "app_lock_mode", "lock_after", "app_lock_credential", "app_lock_failed_attempts",
@@ -147,6 +158,27 @@ class MainActivity : FlutterActivity() {
     private var mediaRecorder: MediaRecorder? = null
     private var mediaPlayer: MediaPlayer? = null
     private var audioStartedAtMs = 0L
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        captureSharedContentIfNeeded(intent)
+        super.onCreate(savedInstanceState)
+    }
+
+    public override fun getInitialRoute(): String? {
+        val action = intent?.action
+        if (action == Intent.ACTION_SEND || action == quickCaptureAction) return savedRoute
+        return super.getInitialRoute()
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        val action = intent.action
+        if (action == Intent.ACTION_SEND) captureSharedContentIfNeeded(intent)
+        if (action == Intent.ACTION_SEND || action == quickCaptureAction) {
+            flutterEngine?.navigationChannel?.pushRoute(savedRoute)
+        }
+    }
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
@@ -240,6 +272,11 @@ class MainActivity : FlutterActivity() {
                         call.argument<String>("description"),
                         result,
                     )
+                    "consumeQuickCapture" -> {
+                        val pending = quickCapturePrefs().getString(quickCaptureKey, null)
+                        if (pending != null) quickCapturePrefs().edit().remove(quickCaptureKey).commit()
+                        result.success(pending)
+                    }
                     "scheduleReminder" -> scheduleReminder(call, result)
                     "cancelReminder" -> cancelReminder(call, result)
                     "isBiometricAvailable" -> result.success(isBiometricAvailable())
@@ -1076,6 +1113,89 @@ class MainActivity : FlutterActivity() {
             throw IllegalStateException("Could not store the wrapped database key")
         }
         return keyBytes
+    }
+
+    private fun quickCapturePrefs() = getSharedPreferences(quickCapturePrefsName, Context.MODE_PRIVATE)
+
+    private fun storeQuickCapture(payload: String) {
+        quickCapturePrefs().edit().putString(quickCaptureKey, payload).commit()
+    }
+
+    private fun captureSharedContentIfNeeded(intent: Intent?) {
+        if (intent?.action != Intent.ACTION_SEND) return
+        try {
+            val type = intent.type ?: return
+            if (type.startsWith("text/")) {
+                val text = intent.getCharSequenceExtra(Intent.EXTRA_TEXT)?.toString()?.trim().orEmpty()
+                if (text.isEmpty()) return
+                val payload = JSONObject()
+                    .put("kind", "text")
+                    .put("text", text.take(maxQuickCaptureChars))
+                    .toString()
+                storeQuickCapture(payload)
+                return
+            }
+            val uri = IntentCompat.getParcelableExtra(intent, Intent.EXTRA_STREAM, Uri::class.java) ?: return
+            val originalName = sharedDisplayName(uri)
+            val dir = File(filesDir, "quick_capture")
+            if (!dir.exists() && !dir.mkdirs()) return
+            val extension = originalName
+                ?.substringAfterLast('.', "")
+                ?.takeIf { it.isNotEmpty() && it.length <= 10 && it.all { c -> c.isLetterOrDigit() } }
+            val target = File(
+                dir,
+                "share_${System.currentTimeMillis()}${if (extension != null) ".$extension" else ""}",
+            )
+            val input = contentResolver.openInputStream(uri) ?: return
+            var copied = false
+            input.use { stream ->
+                target.outputStream().use { output ->
+                    val buffer = ByteArray(8192)
+                    var total = 0L
+                    var ok = true
+                    while (true) {
+                        val read = stream.read(buffer)
+                        if (read <= 0) break
+                        total += read
+                        if (total > maxQuickCaptureBytes) {
+                            ok = false
+                            break
+                        }
+                        output.write(buffer, 0, read)
+                    }
+                    copied = ok
+                }
+            }
+            if (!copied) {
+                target.delete()
+                return
+            }
+            val payload = JSONObject()
+                .put("kind", "file")
+                .put("path", target.absolutePath)
+                .put("name", originalName ?: target.name)
+                .toString()
+            storeQuickCapture(payload)
+        } catch (_: Exception) {
+            // Unreadable shares are ignored so the app never crashes.
+        }
+    }
+
+    private fun sharedDisplayName(uri: Uri): String? {
+        try {
+            contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use { cursor ->
+                if (cursor.moveToFirst()) {
+                    val index = cursor.getColumnIndex(OpenableColumns.DISPLAY_NAME)
+                    if (index >= 0) {
+                        val value = cursor.getString(index)?.trim()
+                        if (!value.isNullOrEmpty()) return value.take(120)
+                    }
+                }
+            }
+        } catch (_: Exception) {
+            // Fall back to the URI segment below.
+        }
+        return uri.lastPathSegment?.substringAfterLast('/')?.takeIf { it.isNotEmpty() }?.take(120)
     }
 
     private fun crashPrefs() = getSharedPreferences(crashPrefsName, Context.MODE_PRIVATE)

@@ -9,6 +9,7 @@
 // SG:STE-13 — folder manager capabilities from settings.csv metadata.
 // SG:STF-03 — mute presets from settings.csv metadata.
 // SG:STE-30 — density option read and saved through the bridge and the encrypted database.
+// SG:ORG-08 — many colour labels per chat: load labels, create labels, assign them and filter label folders.
 import 'dart:async';
 import 'dart:math';
 
@@ -17,6 +18,8 @@ import 'package:flutter/foundation.dart';
 import '../../../data/sg_chat_list_models.dart';
 import '../../../data/sg_chat_list_repository.dart';
 import '../../../data/sg_gateway_http.dart';
+import '../../../data/sg_organisation.dart';
+import '../../../data/sg_organisation_repository.dart';
 import '../../../data/sg_transport.dart';
 import '../../../platform/sg_platform_bridge.dart';
 
@@ -40,6 +43,7 @@ class SgChatListController extends ChangeNotifier {
     this.archivedMode = false,
     this.pageSize = sgChatPageSize,
     this.onSync,
+    this.organisation,
     Random? random,
   }) : clockMs = clockMs ?? (() => DateTime.now().millisecondsSinceEpoch),
        _random = random ?? Random.secure();
@@ -49,6 +53,9 @@ class SgChatListController extends ChangeNotifier {
 
   /// Optional encrypted chat-state sync (pull merge, then upload). SG:ORG-01 ORG-07 MSG-05
   final Future<void> Function()? onSync;
+
+  /// Labels store for multi-label assignment and label smart folders. SG:ORG-08
+  final SgOrganisationBackend? organisation;
   final int Function() clockMs;
   final bool archivedMode;
   final int pageSize;
@@ -62,6 +69,8 @@ class SgChatListController extends ChangeNotifier {
   bool unreadOnly = false;
   String? folderId;
   SgFolderRule? folderRule;
+  String? folderLabelId;
+  List<SgChatLabel> labels = const <SgChatLabel>[];
   SgChatCursor? _cursor;
   bool hasMore = false;
   bool loadingMore = false;
@@ -103,6 +112,7 @@ class SgChatListController extends ChangeNotifier {
     spaceId: spaceId,
     folderId: folderId,
     folderRule: folderRule,
+    folderLabelId: folderLabelId,
   );
 
   String _newId(String prefix, int nowMs) {
@@ -131,6 +141,8 @@ class SgChatListController extends ChangeNotifier {
       }
       folders = await backend.listFolders(spaceId: spaceId);
       folderUnread = await backend.folderUnreadCounts(spaceId: spaceId);
+      final org = organisation;
+      if (org != null) labels = await org.listLabels();
       await _loadFirstPage();
     } on Object catch (error) {
       _status = _isOffline(error)
@@ -222,6 +234,8 @@ class SgChatListController extends ChangeNotifier {
       await _pullSync();
       folders = await backend.listFolders(spaceId: spaceId);
       folderUnread = await backend.folderUnreadCounts(spaceId: spaceId);
+      final org = organisation;
+      if (org != null) labels = await org.listLabels();
       await _loadFirstPage();
       offlineBanner = false;
       permissionBanner = false;
@@ -270,6 +284,7 @@ class SgChatListController extends ChangeNotifier {
   Future<void> openFolder(SgChatFolder? folder) async {
     folderId = folder?.id;
     folderRule = folder?.rule;
+    folderLabelId = folder?.labelId;
     await _run(() async {});
   }
 
@@ -331,6 +346,38 @@ class SgChatListController extends ChangeNotifier {
   Future<void> setLabelColor(SgChatSummary chat, String? colorId) =>
       _run(() => backend.setLabelColor(chat.chatId, colorId));
 
+  /// Replaces the many-label set of one chat. SG:ORG-08
+  Future<void> setChatLabels(SgChatSummary chat, Set<String> labelIds) async {
+    final org = organisation;
+    if (org == null) return;
+    await _run(() => org.setChatLabels(chat.chatId, labelIds));
+  }
+
+  /// Creates a colour label and reloads labels. SG:ORG-08
+  Future<SgChatLabel?> createLabel({
+    required String name,
+    required String color,
+  }) async {
+    final org = organisation;
+    if (org == null || !sgValidLabelName(name)) return null;
+    final label = SgChatLabel(
+      id: _newId('label', clockMs()),
+      name: name.trim(),
+      color: sgLabelColorIds.contains(color) ? color : sgLabelColorIds.first,
+      createdAtMs: clockMs(),
+    );
+    await _run(() => org.saveLabel(label));
+    if (labels.any((item) => item.id == label.id)) return label;
+    return null;
+  }
+
+  /// Deletes a label and removes it from chats and folders. SG:ORG-08
+  Future<void> deleteLabel(String labelId) async {
+    final org = organisation;
+    if (org == null) return;
+    await _run(() => org.deleteLabel(labelId));
+  }
+
   /// Applies one swipe action to a chat. SG:ORG-05
   Future<void> applySwipe(SgChatSummary chat, SgSwipeAction action) async {
     switch (action) {
@@ -388,6 +435,7 @@ class SgChatListController extends ChangeNotifier {
     required String icon,
     required String color,
     required SgFolderRule rule,
+    String? labelId,
   }) async {
     final trimmed = name.trim();
     if (trimmed.isEmpty) return;
@@ -405,6 +453,7 @@ class SgChatListController extends ChangeNotifier {
       color: color,
       sortOrder: existing?.sortOrder ?? folders.length,
       rule: rule,
+      labelId: rule == SgFolderRule.label ? labelId : null,
       spaceId: spaceId,
       createdAtMs: existing?.createdAtMs ?? nowMs,
       updatedAtMs: nowMs,

@@ -5,6 +5,7 @@
 // SG:ORG-02 — folders with icons, colours, unread counts and auto-rules.
 // SG:ORG-05 — swappable swipe actions with first-use preview and accessible alternatives.
 // SG:ORG-07 — mark as unread and label colour for the unread dot.
+// SG:ORG-08 — many colour labels per chat: label ids and dot colours on each summary, label smart-folder rule.
 // SG:STE-12 — Archived chats setting metadata and persisted value.
 // SG:STE-13 — Chat folders setting metadata.
 // SG:STF-03 — Mute setting metadata and presets.
@@ -204,8 +205,8 @@ Future<void> sgWriteArchiveBehavior(
   SgArchiveBehavior value,
 ) => bridge.writeSetting(SgSettingKeys.archivedChats, value.wireValue);
 
-/// Auto-rule of a chat folder. Manual folders hold assigned chats only. SG:ORG-02
-enum SgFolderRule { manual, unread, muted, pinned }
+/// Auto-rule of a chat folder. Manual folders hold assigned chats only. SG:ORG-02 ORG-08
+enum SgFolderRule { manual, unread, muted, pinned, label }
 
 extension SgFolderRuleWire on SgFolderRule {
   String get wireValue => name;
@@ -214,6 +215,7 @@ extension SgFolderRuleWire on SgFolderRule {
     SgFolderRule.unread => 'folderRuleUnread',
     SgFolderRule.muted => 'folderRuleMuted',
     SgFolderRule.pinned => 'folderRulePinned',
+    SgFolderRule.label => 'folderRuleLabel',
   };
 
   static SgFolderRule fromWire(String? value) {
@@ -267,6 +269,7 @@ class SgChatFolder {
     required this.color,
     required this.sortOrder,
     required this.rule,
+    this.labelId,
     this.spaceId = sgDefaultSpaceId,
     required this.createdAtMs,
     required this.updatedAtMs,
@@ -278,6 +281,9 @@ class SgChatFolder {
   final String color;
   final int sortOrder;
   final SgFolderRule rule;
+
+  /// Label matched by the label smart-folder rule. SG:ORG-08
+  final String? labelId;
   final String spaceId;
   final int createdAtMs;
   final int updatedAtMs;
@@ -288,6 +294,8 @@ class SgChatFolder {
     String? color,
     int? sortOrder,
     SgFolderRule? rule,
+    String? labelId,
+    bool clearLabel = false,
   }) => SgChatFolder(
     id: id,
     name: name ?? this.name,
@@ -295,6 +303,7 @@ class SgChatFolder {
     color: color ?? this.color,
     sortOrder: sortOrder ?? this.sortOrder,
     rule: rule ?? this.rule,
+    labelId: clearLabel ? null : (labelId ?? this.labelId),
     spaceId: spaceId,
     createdAtMs: createdAtMs,
     updatedAtMs: updatedAtMs,
@@ -317,6 +326,8 @@ class SgChatSummary {
     this.markedUnread = false,
     this.unreadCount = 0,
     this.labelColor,
+    this.labelIds = const <String>[],
+    this.labelColors = const <String>[],
     this.folderId,
     this.spaceId = sgDefaultSpaceId,
     this.hasDraft = false,
@@ -336,6 +347,12 @@ class SgChatSummary {
   final bool markedUnread;
   final int unreadCount;
   final String? labelColor;
+
+  /// Many-label ids linked to this chat. SG:ORG-08
+  final List<String> labelIds;
+
+  /// Colour ids of the linked labels, drawn as small dots. SG:ORG-08
+  final List<String> labelColors;
   final String? folderId;
   final String spaceId;
 
@@ -364,6 +381,8 @@ class SgChatSummary {
     bool? markedUnread,
     int? unreadCount,
     String? labelColor,
+    List<String>? labelIds,
+    List<String>? labelColors,
     String? folderId,
     bool clearFolder = false,
     bool? hasDraft,
@@ -382,6 +401,8 @@ class SgChatSummary {
     markedUnread: markedUnread ?? this.markedUnread,
     unreadCount: unreadCount ?? this.unreadCount,
     labelColor: labelColor ?? this.labelColor,
+    labelIds: labelIds ?? this.labelIds,
+    labelColors: labelColors ?? this.labelColors,
     folderId: clearFolder ? null : (folderId ?? this.folderId),
     spaceId: spaceId,
     hasDraft: hasDraft ?? this.hasDraft,
@@ -417,11 +438,13 @@ bool sgFolderMatches(
   SgChatSummary chat, {
   required int nowMs,
   String? folderId,
+  String? labelId,
 }) => switch (rule) {
   SgFolderRule.manual => folderId != null && chat.folderId == folderId,
   SgFolderRule.unread => chat.isUnread,
   SgFolderRule.muted => chat.isMutedAt(nowMs),
   SgFolderRule.pinned => chat.isPinned,
+  SgFolderRule.label => labelId != null && chat.labelIds.contains(labelId),
 };
 
 /// Chat list filters applied by the paged query. SG:PRF-04 SG:ORG-02 ORG-05
@@ -432,6 +455,7 @@ class SgChatListFilter {
     this.spaceId = sgDefaultSpaceId,
     this.folderId,
     this.folderRule,
+    this.folderLabelId,
   });
 
   final bool archived;
@@ -439,6 +463,9 @@ class SgChatListFilter {
   final String spaceId;
   final String? folderId;
   final SgFolderRule? folderRule;
+
+  /// Label id for the label smart-folder rule. SG:ORG-08
+  final String? folderLabelId;
 }
 
 /// Keyset cursor for the unpinned chat page. SG:PRF-04

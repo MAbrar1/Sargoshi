@@ -414,6 +414,10 @@ pub fn build_router(state: GatewayState) -> Router {
             "/v1/accounts/burners/{username}",
             delete(lifecycle::revoke_burner_username),
         )
+        .route(
+            "/v1/accounts/burners/{username}/extend",
+            post(lifecycle::extend_burner_username),
+        )
         .route("/v1/devices", get(devices::list_devices))
         .route(
             "/v1/devices/{id}",

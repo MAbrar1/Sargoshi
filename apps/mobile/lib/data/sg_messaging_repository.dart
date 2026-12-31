@@ -13,6 +13,7 @@
 // SG:MSG-14 SG:MSG-21 — quote context and the silent flag travel in sealed messages and stored columns.
 // SG:MSG-19 — contact cards travel as sealed contact messages.
 // SG:MSG-04 — forwarded messages insert straight into the outbox for each target chat.
+// SG:JNY-02 — journey send and receive: send message offline, receive when app is closed, duplicate or out-of-order delivery, edit or delete after delivery.
 import 'dart:convert';
 import 'dart:math';
 
