@@ -20,7 +20,7 @@
 // SG:MSG-35 — schema v17 adds message forward count and hidden origin flag.
 
 /// Current schema version. Bump this and add a migration plus a new golden DB.
-const int sgDatabaseSchemaVersion = 17;
+const int sgDatabaseSchemaVersion = 18;
 
 /// Schema versions that have a frozen golden database under test/data/golden.
 const List<int> sgGoldenSchemaVersions = <int>[1, 2];
@@ -185,6 +185,7 @@ const List<String> sgCoreIndexStatements = <String>[
   'CREATE INDEX IF NOT EXISTS idx_chats_updated ON chats (updated_at, id)',
   'CREATE INDEX IF NOT EXISTS idx_starred_chat_date ON message_stars (chat_id, starred_at_ms)',
   'CREATE INDEX IF NOT EXISTS idx_media_chat_created ON media_attachments (chat_id, created_at_ms)',
+  'CREATE INDEX IF NOT EXISTS idx_transliteration_normalized ON transliteration_index (normalized)',
 ];
 
 /// Forward migration from schema version 15 to version 16. SG:RSL-01 SG:RSL-02 SG:RSL-04
@@ -198,6 +199,13 @@ const List<String> sgMigrationV15ToV16Statements = <String>[
 const List<String> sgMigrationV16ToV17Statements = <String>[
   'ALTER TABLE "messages" ADD COLUMN "forward_count" INTEGER NOT NULL DEFAULT 0',
   'ALTER TABLE "messages" ADD COLUMN "origin_hidden" INTEGER NOT NULL DEFAULT 0',
+];
+
+/// Forward migration from schema version 17 to version 18. SG:MSG-22 SG:MSG-36
+const List<String> sgMigrationV17ToV18Statements = <String>[
+  'CREATE TABLE "transliteration_index" ("term" TEXT NOT NULL, "normalized" TEXT NOT NULL, "source" TEXT NOT NULL, "lang" TEXT NOT NULL, "group_key" TEXT NOT NULL, PRIMARY KEY ("term", "group_key"))',
+  'CREATE TABLE "saved_searches" ("id" TEXT NOT NULL, "name" TEXT NOT NULL, "query" TEXT NOT NULL, "filters_json" TEXT NOT NULL, "pinned_to_today" INTEGER NOT NULL DEFAULT 0, "created_at_ms" INTEGER NOT NULL, PRIMARY KEY ("id"))',
+  'CREATE INDEX IF NOT EXISTS idx_transliteration_normalized ON transliteration_index (normalized)',
 ];
 
 /// SQL expression that normalizes Arabic and Urdu letter variants and digits
@@ -315,6 +323,21 @@ const Map<String, Set<String>> sgExpectedSchemaColumns = <String, Set<String>>{
     'fetched_at_ms',
   },
   'recent_searches': <String>{'query', 'searched_at_ms'},
+  'transliteration_index': <String>{
+    'term',
+    'normalized',
+    'source',
+    'lang',
+    'group_key',
+  },
+  'saved_searches': <String>{
+    'id',
+    'name',
+    'query',
+    'filters_json',
+    'pinned_to_today',
+    'created_at_ms',
+  },
   'chat_folders': <String>{
     'id',
     'name',

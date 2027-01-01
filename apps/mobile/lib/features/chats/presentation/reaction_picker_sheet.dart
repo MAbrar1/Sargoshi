@@ -1,12 +1,14 @@
 // @summary Reaction picker sheet SCR-027: quick bar of six favourites, full emoji picker with meaning search in English, Urdu and Roman Urdu, recents and all states.
 // SG:SCR-027 — reaction picker sheet with search by meaning, recents and quick favourites.
 // SG:MSG-02 — double-tap reactions with a quick bar and mention-independent meaning search.
+// SG:EXP-05 — sticker meaning search, emoji recents and skin-tone memory in the picker.
 import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/theme/generated/sargoshi_tokens.g.dart';
 import '../../../core/theme/sg_theme.dart';
+import '../../../data/sg_emoji_search.dart';
 import '../../../data/sg_messaging_models.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../../shared/sg_bidi_text.dart';
@@ -24,6 +26,8 @@ Future<String?> showSgReactionPickerSheet(
   String? chosenEmoji,
   List<String> recents = const <String>[],
   SgReactionCatalogLoader? loader,
+  SgEmojiPrefsStore? prefs,
+  List<SgStickerMeaning> stickers = const <SgStickerMeaning>[],
 }) {
   return showModalBottomSheet<String>(
     context: context,
@@ -33,6 +37,8 @@ Future<String?> showSgReactionPickerSheet(
       chosenEmoji: chosenEmoji,
       recents: recents,
       loader: loader,
+      prefs: prefs,
+      stickers: stickers,
     ),
   );
 }
@@ -43,11 +49,20 @@ class SgReactionPickerSheet extends StatefulWidget {
     this.chosenEmoji,
     this.recents = const <String>[],
     this.loader,
+    this.prefs,
+    this.stickers = const <SgStickerMeaning>[],
   });
 
   final String? chosenEmoji;
   final List<String> recents;
   final SgReactionCatalogLoader? loader;
+
+  /// Optional persisted recents and skin tone. SG:EXP-05
+  final SgEmojiPrefsStore? prefs;
+
+  /// Sticker meanings from installed packs. Empty until sticker packs arrive.
+  /// SG:EXP-05
+  final List<SgStickerMeaning> stickers;
 
   @override
   State<SgReactionPickerSheet> createState() => _SgReactionPickerSheetState();
@@ -58,11 +73,44 @@ class _SgReactionPickerSheetState extends State<SgReactionPickerSheet> {
   List<SgEmojiMeaning> _catalog = const <SgEmojiMeaning>[];
   bool _loading = true;
   Object? _error;
+  List<String> _recents = const <String>[];
+  SgEmojiSkinTone _skinTone = SgEmojiSkinTone.defaultTone;
 
   @override
   void initState() {
     super.initState();
+    _recents = List<String>.of(widget.recents);
+    unawaited(_loadPrefs());
     unawaited(_load());
+  }
+
+  /// Loads remembered recents and skin tone without blocking the picker.
+  /// SG:EXP-05
+  Future<void> _loadPrefs() async {
+    final prefs = widget.prefs;
+    if (prefs == null) return;
+    try {
+      final storedRecents = await prefs.loadRecents();
+      final storedTone = await prefs.loadSkinTone();
+      if (!mounted) return;
+      setState(() {
+        if (storedRecents.isNotEmpty) _recents = storedRecents;
+        _skinTone = storedTone;
+      });
+    } on Object {
+      // Stored preferences are best effort; the picker still works.
+    }
+  }
+
+  Future<void> _selectSkinTone(SgEmojiSkinTone tone) async {
+    setState(() => _skinTone = tone);
+    final prefs = widget.prefs;
+    if (prefs == null) return;
+    try {
+      await prefs.saveSkinTone(tone);
+    } on Object {
+      // The remembered tone is best effort.
+    }
   }
 
   @override
@@ -96,12 +144,20 @@ class _SgReactionPickerSheetState extends State<SgReactionPickerSheet> {
   }
 
   void _pick(String emoji) {
-    Navigator.of(context).pop(emoji);
+    final toned = sgApplySkinTone(emoji, _skinTone);
+    final next = sgRecordEmojiRecent(_recents, toned);
+    _recents = next;
+    final prefs = widget.prefs;
+    if (prefs != null) {
+      unawaited(prefs.saveRecents(next).catchError((Object _) {}));
+    }
+    Navigator.of(context).pop(toned);
   }
 
-  Widget _emojiCell(String emoji, {Key? key}) {
+  Widget _emojiCell(String emoji, {Key? key, String? display}) {
     final theme = SgTheme.of(context);
     final chosen = widget.chosenEmoji == emoji;
+    final shown = display ?? emoji;
     return SizedBox.square(
       dimension: SgTokens.target.min,
       child: SgPressable(
@@ -133,7 +189,7 @@ class _SgReactionPickerSheetState extends State<SgReactionPickerSheet> {
                     : null,
               ),
               child: Text(
-                emoji,
+                shown,
                 style: Theme.of(context).textTheme.titleLarge?.copyWith(
                   fontSize: SgTokens.space[4],
                   color: theme.text,
@@ -226,14 +282,16 @@ class _SgReactionPickerSheetState extends State<SgReactionPickerSheet> {
           semanticLabel: l10n.reactionQuickFavourites,
           onReact: _pick,
         ),
-        if (widget.recents.isNotEmpty) ...[
+        if (_recents.isNotEmpty) ...[
           _sectionTitle(l10n.reactionRecents),
           Semantics(
             label: l10n.reactionRecents,
             container: true,
-            child: _strip(widget.recents, keyPrefix: 'sg-reaction-recent'),
+            child: _strip(_recents, keyPrefix: 'sg-reaction-recent'),
           ),
         ],
+        SizedBox(height: SgTokens.space[1]),
+        _skinToneRow(l10n),
         SizedBox(height: SgTokens.space[1]),
         TextField(
           key: const ValueKey('sg-reaction-search'),
@@ -304,6 +362,143 @@ class _SgReactionPickerSheetState extends State<SgReactionPickerSheet> {
                 _emojiCell(
                   entry.emoji,
                   key: ValueKey('sg-reaction-result-${entry.emoji}'),
+                  display: sgApplySkinTone(entry.emoji, _skinTone),
+                ),
+            ],
+          ),
+        SizedBox(height: SgTokens.space[2]),
+        _stickerSection(l10n),
+      ],
+    );
+  }
+
+  /// Six skin-tone choices; the remembered one is saved when picked.
+  /// SG:EXP-05
+  Widget _skinToneRow(SgLocalizations l10n) {
+    final theme = SgTheme.of(context);
+    String labelFor(SgEmojiSkinTone tone) => switch (tone) {
+      SgEmojiSkinTone.defaultTone => l10n.skinToneDefault,
+      SgEmojiSkinTone.light => l10n.skinToneLight,
+      SgEmojiSkinTone.mediumLight => l10n.skinToneMediumLight,
+      SgEmojiSkinTone.medium => l10n.skinToneMedium,
+      SgEmojiSkinTone.mediumDark => l10n.skinToneMediumDark,
+      SgEmojiSkinTone.dark => l10n.skinToneDark,
+    };
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _sectionTitle(l10n.skinToneLabel),
+        Wrap(
+          key: const ValueKey('sg-skin-tone-row'),
+          spacing: SgTokens.space[0],
+          children: [
+            for (final tone in SgEmojiSkinTone.values)
+              Semantics(
+                selected: _skinTone == tone,
+                button: true,
+                label: '${l10n.skinToneLabel}: ${labelFor(tone)}',
+                child: SgPressable(
+                  key: ValueKey('sg-skin-tone-${tone.wireValue}'),
+                  semanticLabel: labelFor(tone),
+                  onTap: () => unawaited(_selectSkinTone(tone)),
+                  borderRadius: BorderRadius.circular(SgTokens.target.min),
+                  builder: (context, state) {
+                    final selected = _skinTone == tone;
+                    return Container(
+                      width: SgTokens.target.min,
+                      height: SgTokens.target.min,
+                      alignment: Alignment.center,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: selected
+                            ? theme.accentFill.withValues(
+                                alpha: SgTokens.opacity.softTint,
+                              )
+                            : Colors.transparent,
+                        border: selected
+                            ? Border.all(
+                                color: theme.accentFill,
+                                width: SgTokens.component.focusRingWidth,
+                              )
+                            : null,
+                      ),
+                      child: Text(
+                        sgApplySkinTone('👍', tone),
+                        style: Theme.of(context).textTheme.titleMedium
+                            ?.copyWith(color: theme.text),
+                        textDirection: TextDirection.ltr,
+                      ),
+                    );
+                  },
+                ),
+              ),
+          ],
+        ),
+      ],
+    );
+  }
+
+  /// Sticker results by meaning. Sticker packs arrive in P08; until then the
+  /// section shows an honest empty state. SG:EXP-05
+  Widget _stickerSection(SgLocalizations l10n) {
+    final theme = SgTheme.of(context);
+    final stickers = sgSearchStickersIn(widget.stickers, _search.text);
+    return Column(
+      key: const ValueKey('sg-sticker-section'),
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _sectionTitle(l10n.stickerSection),
+        if (stickers.isEmpty)
+          Padding(
+            padding: EdgeInsets.symmetric(vertical: SgTokens.space[2]),
+            child: SgBidiText(
+              l10n.stickerEmpty,
+              key: const ValueKey('sg-sticker-empty'),
+              style: Theme.of(
+                context,
+              ).textTheme.bodySmall?.copyWith(color: theme.text2),
+              direction: Directionality.of(context),
+            ),
+          )
+        else
+          Wrap(
+            key: const ValueKey('sg-sticker-results'),
+            spacing: SgTokens.space[0],
+            runSpacing: SgTokens.space[0],
+            children: [
+              for (final sticker in stickers)
+                SizedBox.square(
+                  dimension: SgTokens.target.min,
+                  child: SgPressable(
+                    key: ValueKey('sg-sticker-${sticker.id}'),
+                    semanticLabel: sticker.romanUrdu.isEmpty
+                        ? sticker.english.join(', ')
+                        : sticker.romanUrdu.first,
+                    onTap: () {
+                      final prefs = widget.prefs;
+                      if (prefs != null) {
+                        final next = sgRecordEmojiRecent(
+                          _recents,
+                          sticker.preview,
+                        );
+                        unawaited(
+                          prefs.saveRecents(next).catchError((Object _) {}),
+                        );
+                      }
+                      Navigator.of(context).pop(sticker.preview);
+                    },
+                    borderRadius: BorderRadius.circular(
+                      SgTokens.radius['button']!,
+                    ),
+                    builder: (context, state) => Center(
+                      child: Text(
+                        sticker.preview,
+                        style: Theme.of(context).textTheme.titleLarge
+                            ?.copyWith(fontSize: SgTokens.space[4]),
+                        textDirection: TextDirection.ltr,
+                      ),
+                    ),
+                  ),
                 ),
             ],
           ),

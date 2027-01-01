@@ -8230,6 +8230,372 @@ abstract class SgLocalizations {
   /// In en, this message translates to:
   /// **'Photos never download by themselves in this chat.'**
   String get ruleHonestyAutoDownloadExample;
+
+  /// No description provided for @advancedSearchTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Advanced search'**
+  String get advancedSearchTitle;
+
+  /// No description provided for @advancedSearchOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Advanced search filters'**
+  String get advancedSearchOpen;
+
+  /// No description provided for @advancedSearchClose.
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get advancedSearchClose;
+
+  /// No description provided for @advancedSearchPhraseLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Natural phrase'**
+  String get advancedSearchPhraseLabel;
+
+  /// No description provided for @advancedSearchPhraseHint.
+  ///
+  /// In en, this message translates to:
+  /// **'photos from Ayesha last Eid'**
+  String get advancedSearchPhraseHint;
+
+  /// No description provided for @advancedSearchPhraseApply.
+  ///
+  /// In en, this message translates to:
+  /// **'Apply phrase'**
+  String get advancedSearchPhraseApply;
+
+  /// No description provided for @advancedSearchPersonLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'From person'**
+  String get advancedSearchPersonLabel;
+
+  /// No description provided for @advancedSearchPersonHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Name or @username'**
+  String get advancedSearchPersonHint;
+
+  /// No description provided for @advancedSearchChatLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Chat'**
+  String get advancedSearchChatLabel;
+
+  /// No description provided for @advancedSearchChatAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All chats'**
+  String get advancedSearchChatAll;
+
+  /// No description provided for @advancedSearchDatesLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Date range'**
+  String get advancedSearchDatesLabel;
+
+  /// No description provided for @advancedSearchAnyDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Any date'**
+  String get advancedSearchAnyDate;
+
+  /// No description provided for @advancedSearchFromDate.
+  ///
+  /// In en, this message translates to:
+  /// **'From {date}'**
+  String advancedSearchFromDate(String date);
+
+  /// No description provided for @advancedSearchToDate.
+  ///
+  /// In en, this message translates to:
+  /// **'To {date}'**
+  String advancedSearchToDate(String date);
+
+  /// No description provided for @advancedSearchPickFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose start date'**
+  String get advancedSearchPickFrom;
+
+  /// No description provided for @advancedSearchPickTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose end date'**
+  String get advancedSearchPickTo;
+
+  /// No description provided for @advancedSearchJumpLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Jump to date'**
+  String get advancedSearchJumpLabel;
+
+  /// No description provided for @advancedSearchJumpAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a day'**
+  String get advancedSearchJumpAction;
+
+  /// No description provided for @advancedSearchTypeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Message type'**
+  String get advancedSearchTypeLabel;
+
+  /// No description provided for @advancedSearchTypeAny.
+  ///
+  /// In en, this message translates to:
+  /// **'Any'**
+  String get advancedSearchTypeAny;
+
+  /// No description provided for @advancedSearchTypeText.
+  ///
+  /// In en, this message translates to:
+  /// **'Text'**
+  String get advancedSearchTypeText;
+
+  /// No description provided for @advancedSearchTypeVoice.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice'**
+  String get advancedSearchTypeVoice;
+
+  /// No description provided for @advancedSearchTypePhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo'**
+  String get advancedSearchTypePhoto;
+
+  /// No description provided for @advancedSearchTypeFile.
+  ///
+  /// In en, this message translates to:
+  /// **'File'**
+  String get advancedSearchTypeFile;
+
+  /// No description provided for @advancedSearchHasLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Has link'**
+  String get advancedSearchHasLink;
+
+  /// No description provided for @advancedSearchHasFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Has file'**
+  String get advancedSearchHasFile;
+
+  /// No description provided for @advancedSearchApply.
+  ///
+  /// In en, this message translates to:
+  /// **'Apply filters'**
+  String get advancedSearchApply;
+
+  /// No description provided for @advancedSearchReset.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset'**
+  String get advancedSearchReset;
+
+  /// No description provided for @advancedSearchSaveNameHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Name this search'**
+  String get advancedSearchSaveNameHint;
+
+  /// No description provided for @advancedSearchSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save search'**
+  String get advancedSearchSave;
+
+  /// No description provided for @advancedSearchSavedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved searches'**
+  String get advancedSearchSavedTitle;
+
+  /// No description provided for @advancedSearchSavedEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No saved searches yet.'**
+  String get advancedSearchSavedEmpty;
+
+  /// No description provided for @advancedSearchPinToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Pin to Today'**
+  String get advancedSearchPinToday;
+
+  /// No description provided for @advancedSearchUnpinToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Unpin from Today'**
+  String get advancedSearchUnpinToday;
+
+  /// No description provided for @advancedSearchPinnedBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Pinned to Today'**
+  String get advancedSearchPinnedBadge;
+
+  /// No description provided for @advancedSearchDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete saved search'**
+  String get advancedSearchDelete;
+
+  /// No description provided for @advancedSearchResultsEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No messages match'**
+  String get advancedSearchResultsEmptyTitle;
+
+  /// No description provided for @advancedSearchResultsEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Change the filters or the phrase and try again.'**
+  String get advancedSearchResultsEmptyBody;
+
+  /// No description provided for @advancedSearchFilterOnlyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick filters to search without typing.'**
+  String get advancedSearchFilterOnlyHint;
+
+  /// No description provided for @advancedSearchTagPhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'photos'**
+  String get advancedSearchTagPhoto;
+
+  /// No description provided for @advancedSearchTagVoice.
+  ///
+  /// In en, this message translates to:
+  /// **'voice notes'**
+  String get advancedSearchTagVoice;
+
+  /// No description provided for @advancedSearchTagFile.
+  ///
+  /// In en, this message translates to:
+  /// **'files'**
+  String get advancedSearchTagFile;
+
+  /// No description provided for @advancedSearchTagLink.
+  ///
+  /// In en, this message translates to:
+  /// **'links'**
+  String get advancedSearchTagLink;
+
+  /// No description provided for @advancedSearchTagPerson.
+  ///
+  /// In en, this message translates to:
+  /// **'person'**
+  String get advancedSearchTagPerson;
+
+  /// No description provided for @advancedSearchTagToday.
+  ///
+  /// In en, this message translates to:
+  /// **'today'**
+  String get advancedSearchTagToday;
+
+  /// No description provided for @advancedSearchTagYesterday.
+  ///
+  /// In en, this message translates to:
+  /// **'yesterday'**
+  String get advancedSearchTagYesterday;
+
+  /// No description provided for @advancedSearchTagLastWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'last week'**
+  String get advancedSearchTagLastWeek;
+
+  /// No description provided for @advancedSearchTagLastMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'last month'**
+  String get advancedSearchTagLastMonth;
+
+  /// No description provided for @advancedSearchTagLastEid.
+  ///
+  /// In en, this message translates to:
+  /// **'last Eid'**
+  String get advancedSearchTagLastEid;
+
+  /// No description provided for @stickerSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Stickers'**
+  String get stickerSection;
+
+  /// No description provided for @stickerEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No sticker packs yet. Stickers arrive in a later update.'**
+  String get stickerEmpty;
+
+  /// No description provided for @stickerSearchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search emojis and stickers by meaning'**
+  String get stickerSearchHint;
+
+  /// No description provided for @skinToneLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Skin tone'**
+  String get skinToneLabel;
+
+  /// No description provided for @skinToneDefault.
+  ///
+  /// In en, this message translates to:
+  /// **'Default'**
+  String get skinToneDefault;
+
+  /// No description provided for @skinToneLight.
+  ///
+  /// In en, this message translates to:
+  /// **'Light'**
+  String get skinToneLight;
+
+  /// No description provided for @skinToneMediumLight.
+  ///
+  /// In en, this message translates to:
+  /// **'Medium light'**
+  String get skinToneMediumLight;
+
+  /// No description provided for @skinToneMedium.
+  ///
+  /// In en, this message translates to:
+  /// **'Medium'**
+  String get skinToneMedium;
+
+  /// No description provided for @skinToneMediumDark.
+  ///
+  /// In en, this message translates to:
+  /// **'Medium dark'**
+  String get skinToneMediumDark;
+
+  /// No description provided for @skinToneDark.
+  ///
+  /// In en, this message translates to:
+  /// **'Dark'**
+  String get skinToneDark;
+
+  /// No description provided for @stl07Label.
+  ///
+  /// In en, this message translates to:
+  /// **'Pakistani formats'**
+  String get stl07Label;
+
+  /// No description provided for @stl07Body.
+  ///
+  /// In en, this message translates to:
+  /// **'CNIC mask, phone format and rupee words in Urdu.'**
+  String get stl07Body;
 }
 
 class _SgLocalizationsDelegate extends LocalizationsDelegate<SgLocalizations> {

@@ -509,6 +509,7 @@ const Map<String, List<String>> _crossScriptAlternates = <String, List<String>>{
 List<String> sgSearchQueryTerms(
   String query, {
   bool prefixLast = true,
+  List<String> extraTerms = const <String>[],
 }) {
   final folded = sgFoldSearchText(query).trim();
   if (folded.isEmpty) return const <String>[];
@@ -551,18 +552,31 @@ List<String> sgSearchQueryTerms(
       }
     }
   }
+  // Cross-script terms from the on-device transliteration index. SG:MSG-36
+  for (final extra in extraTerms) {
+    final folded = sgFoldSearchText(extra).trim();
+    if (folded.isEmpty) continue;
+    add(folded, prefix: true);
+  }
   return terms;
 }
 
 /// Builds the FTS5 MATCH expression from query terms. SG:MSG-10
-String? sgSearchMatchExpression(String query)  {
-  final terms = sgSearchQueryTerms(query);
+String? sgSearchMatchExpression(
+  String query, {
+  List<String> extraTerms = const <String>[],
+}) {
+  final terms = sgSearchQueryTerms(query, extraTerms: extraTerms);
   if (terms.isEmpty) return null;
   return terms.join(' OR ');
 }
 
 /// Merged highlight ranges for [body] and [query], in code unit offsets.
-List<(int, int)> sgHighlightRanges(String body, String query) {
+List<(int, int)> sgHighlightRanges(
+  String body,
+  String query, {
+  List<String> extraTerms = const <String>[],
+}) {
   final tokens = sgFoldSearchText(query)
       .split(RegExp(r'[^\p{L}\p{N}_]+', unicode: true))
       .where((token) => token.isNotEmpty)
@@ -577,6 +591,10 @@ List<(int, int)> sgHighlightRanges(String body, String query) {
     for (final entry in _crossScriptAlternates.entries) {
       if (entry.value.contains(token)) expanded.add(entry.key);
     }
+  }
+  for (final extra in extraTerms) {
+    final folded = sgFoldSearchText(extra).trim();
+    if (folded.isNotEmpty) expanded.add(folded);
   }
   // Fold per code unit while keeping the original offsets. Folding removes
   // diacritics, so build folded text with an offset map.

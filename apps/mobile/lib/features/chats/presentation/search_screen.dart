@@ -2,6 +2,7 @@
 // SG:MSG-10 — instant as-you-type search results with highlights, recent searches and cross-script matching.
 // SG:SCR-029 — in-chat search bottom sheet.
 // SG:SCR-030 — global search overlay screen at /search.
+// SG:SCR-046 — funnel button opens the advanced search filters overlay.
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -18,8 +19,10 @@ import '../../../shared/sg_icon.dart';
 import '../../../shared/sg_indicators.dart';
 import '../../../shared/sg_inputs.dart';
 import '../../../shared/sg_pressable.dart';
+import '../application/sg_advanced_search_controller.dart';
 import '../application/sg_messaging_providers.dart';
 import '../application/sg_search_controller.dart';
+import 'advanced_search_overlay.dart';
 
 /// Text with highlighted query matches. SG:MSG-10
 class SgHighlightedSnippet extends StatelessWidget {
@@ -466,11 +469,41 @@ class SgGlobalSearchScreen extends ConsumerWidget {
     this.controller,
     this.onOpenChat,
     this.sheet = false,
+    this.advancedController,
   });
 
   final SgSearchController? controller;
   final void Function(String chatId)? onOpenChat;
   final bool sheet;
+
+  /// Optional injected advanced search controller for SCR-046. SG:MSG-22
+  final SgAdvancedSearchController? advancedController;
+
+  Future<void> _openAdvanced(BuildContext context, WidgetRef ref) async {
+    var advanced = advancedController;
+    if (advanced == null) {
+      try {
+        advanced = await ref.read(sgAdvancedSearchControllerProvider.future);
+      } on Object {
+        return;
+      }
+    }
+    if (advanced == null || !context.mounted) return;
+    await showSgAdvancedSearchOverlay(
+      context,
+      controller: advanced,
+      onOpen: (hit) {
+        final handler = onOpenChat;
+        if (handler != null) {
+          handler(hit.chatId);
+        } else {
+          Navigator.of(
+            context,
+          ).pushNamed('/chats/${Uri.encodeComponent(hit.chatId)}');
+        }
+      },
+    );
+  }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -554,6 +587,19 @@ class SgGlobalSearchScreen extends ConsumerWidget {
         backgroundColor: theme.bg,
         foregroundColor: theme.text,
         title: SgBidiText(l10n.searchGlobalTitle),
+        actions: [
+          IconButton(
+            key: const ValueKey('sg-search-advanced'),
+            tooltip: l10n.advancedSearchOpen,
+            onPressed: () => unawaited(_openAdvanced(context, ref)),
+            icon: SgIcon(
+              'funnel',
+              size: SgTokens.space[5],
+              color: theme.text,
+              semanticLabel: l10n.advancedSearchOpen,
+            ),
+          ),
+        ],
       ),
       body: SafeArea(child: body),
     );

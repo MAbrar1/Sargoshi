@@ -4548,4 +4548,195 @@ class SgLocalizationsUr extends SgLocalizations {
   @override
   String get ruleHonestyAutoDownloadExample =>
       'اس چیٹ میں تصویریں خودبخود ڈاؤن لوڈ نہیں ہوتیں۔';
+
+  @override
+  String get advancedSearchTitle => 'جدید تلاش';
+
+  @override
+  String get advancedSearchOpen => 'جدید تلاش کے فلٹرز';
+
+  @override
+  String get advancedSearchClose => 'بند کریں';
+
+  @override
+  String get advancedSearchPhraseLabel => 'عام الفاظ';
+
+  @override
+  String get advancedSearchPhraseHint => 'عائشہ کی گزشتہ عید کی تصویریں';
+
+  @override
+  String get advancedSearchPhraseApply => 'جملہ لاگو کریں';
+
+  @override
+  String get advancedSearchPersonLabel => 'کس شخص سے';
+
+  @override
+  String get advancedSearchPersonHint => 'نام یا @صارف نام';
+
+  @override
+  String get advancedSearchChatLabel => 'چیٹ';
+
+  @override
+  String get advancedSearchChatAll => 'تمام چیٹس';
+
+  @override
+  String get advancedSearchDatesLabel => 'تاریخوں کی حد';
+
+  @override
+  String get advancedSearchAnyDate => 'کوئی بھی تاریخ';
+
+  @override
+  String advancedSearchFromDate(String date) {
+    return 'سے $date';
+  }
+
+  @override
+  String advancedSearchToDate(String date) {
+    return 'تک $date';
+  }
+
+  @override
+  String get advancedSearchPickFrom => 'آغاز کی تاریخ چنیں';
+
+  @override
+  String get advancedSearchPickTo => 'اختتام کی تاریخ چنیں';
+
+  @override
+  String get advancedSearchJumpLabel => 'تاریخ پر جائیں';
+
+  @override
+  String get advancedSearchJumpAction => 'دن چنیں';
+
+  @override
+  String get advancedSearchTypeLabel => 'پیغام کی قسم';
+
+  @override
+  String get advancedSearchTypeAny => 'کوئی بھی';
+
+  @override
+  String get advancedSearchTypeText => 'متن';
+
+  @override
+  String get advancedSearchTypeVoice => 'وائس';
+
+  @override
+  String get advancedSearchTypePhoto => 'تصویر';
+
+  @override
+  String get advancedSearchTypeFile => 'فائل';
+
+  @override
+  String get advancedSearchHasLink => 'لنک ہے';
+
+  @override
+  String get advancedSearchHasFile => 'فائل ہے';
+
+  @override
+  String get advancedSearchApply => 'فلٹرز لاگو کریں';
+
+  @override
+  String get advancedSearchReset => 'دوبارہ ترتیب';
+
+  @override
+  String get advancedSearchSaveNameHint => 'اس تلاش کا نام';
+
+  @override
+  String get advancedSearchSave => 'تلاش محفوظ کریں';
+
+  @override
+  String get advancedSearchSavedTitle => 'محفوظ شدہ تلاشیں';
+
+  @override
+  String get advancedSearchSavedEmpty => 'ابھی کوئی محفوظ تلاش نہیں۔';
+
+  @override
+  String get advancedSearchPinToday => 'آج میں لگائیں';
+
+  @override
+  String get advancedSearchUnpinToday => 'آج سے ہٹائیں';
+
+  @override
+  String get advancedSearchPinnedBadge => 'آج میں لگی ہے';
+
+  @override
+  String get advancedSearchDelete => 'محفوظ تلاش مٹائیں';
+
+  @override
+  String get advancedSearchResultsEmptyTitle => 'کوئی پیغام نہیں ملا';
+
+  @override
+  String get advancedSearchResultsEmptyBody =>
+      'فلٹرز یا جملہ بدلیں اور پھر کوشش کریں۔';
+
+  @override
+  String get advancedSearchFilterOnlyHint =>
+      'بغیر لکھے تلاش کے لیے فلٹرز چنیں۔';
+
+  @override
+  String get advancedSearchTagPhoto => 'تصویریں';
+
+  @override
+  String get advancedSearchTagVoice => 'وائس نوٹ';
+
+  @override
+  String get advancedSearchTagFile => 'فائلیں';
+
+  @override
+  String get advancedSearchTagLink => 'لنک';
+
+  @override
+  String get advancedSearchTagPerson => 'شخص';
+
+  @override
+  String get advancedSearchTagToday => 'آج';
+
+  @override
+  String get advancedSearchTagYesterday => 'کل';
+
+  @override
+  String get advancedSearchTagLastWeek => 'گزشتہ ہفتہ';
+
+  @override
+  String get advancedSearchTagLastMonth => 'گزشتہ مہینہ';
+
+  @override
+  String get advancedSearchTagLastEid => 'گزشتہ عید';
+
+  @override
+  String get stickerSection => 'اسٹیکرز';
+
+  @override
+  String get stickerEmpty =>
+      'ابھی کوئی اسٹیکر پیک نہیں۔ اسٹیکرز اگلی اپ ڈیٹ میں آئیں گے۔';
+
+  @override
+  String get stickerSearchHint => 'معنی سے ایموجی اور اسٹیکر تلاش کریں';
+
+  @override
+  String get skinToneLabel => 'جلد کا رنگ';
+
+  @override
+  String get skinToneDefault => 'عام';
+
+  @override
+  String get skinToneLight => 'ہلکا';
+
+  @override
+  String get skinToneMediumLight => 'درمیانہ ہلکا';
+
+  @override
+  String get skinToneMedium => 'درمیانہ';
+
+  @override
+  String get skinToneMediumDark => 'درمیانہ گہرا';
+
+  @override
+  String get skinToneDark => 'گہرا';
+
+  @override
+  String get stl07Label => 'پاکستانی طرز';
+
+  @override
+  String get stl07Body =>
+      'شناختی کارڈ ماسک، فون نمبر کی طرز اور روپے الفاظ میں۔';
 }

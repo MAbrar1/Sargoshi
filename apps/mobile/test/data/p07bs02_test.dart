@@ -1,4 +1,4 @@
-// @summary Real-database tests for P07B-S02 and the P07B-S01 enforcement gaps: schema v17, markChatRead stamping read and delete-after-read, receipt hiding, expiry timer, forward rule checks, Peek with no receipt or network trace, per-chat Whisper default, voice note codec and quick tool settings.
+// @summary Real-database tests for P07B-S02 and the P07B-S01 enforcement gaps: current schema, markChatRead stamping read and delete-after-read, receipt hiding, expiry timer, forward rule checks, Peek with no receipt or network trace, per-chat Whisper default, voice note codec and quick tool settings.
 // SG:MSG-17 SG:MSG-34 SG:MSG-35 SG:MSG-38 SG:STB-24 SG:STE-41 SG:RSL-01 SG:RSL-02
 import 'dart:io';
 
@@ -129,9 +129,9 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   const now = 1700000000000;
 
-  test('schema v17 stores forward_count and origin_hidden on messages', () async {
+  test('schema v18 keeps forward_count and origin_hidden on messages', () async {
     final device = await _seed('schema', now: now);
-    expect(sgDatabaseSchemaVersion, 17);
+    expect(sgDatabaseSchemaVersion, 18);
     final columns = await device.db
         .customSelect('PRAGMA table_info(messages)')
         .get();

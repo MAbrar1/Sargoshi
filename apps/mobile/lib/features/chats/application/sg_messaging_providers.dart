@@ -8,6 +8,7 @@
 // SG:MSG-10 — search backend and controllers for the in-chat sheet and the global search overlay.
 // SG:ORG-01 SG:ORG-07 SG:MSG-05 — encrypted chat state and draft sync over the backup blob endpoint.
 // SG:ORG-03 SG:ORG-04 SG:ORG-06 SG:ORG-08 SG:PER-01 — chat controllers receive the organisation backend for stars, pins, labels, personas and Saved Messages.
+// SG:MSG-22 SG:MSG-36 — advanced search backend and controller for SCR-046.
 import 'dart:async';
 import 'dart:typed_data';
 
@@ -21,6 +22,7 @@ import '../../../data/sg_messaging_models.dart';
 import '../../../data/sg_messaging_repository.dart';
 import '../../../data/sg_outbox_delivery.dart';
 import '../../../data/sg_ratchet_sealer.dart';
+import '../../../core/l10n/sg_pakistani_formats.dart';
 import '../../../data/sg_search_repository.dart';
 import '../../../data/sg_transport.dart';
 import '../../../platform/sg_platform_bridge.dart';
@@ -32,6 +34,7 @@ import '../../../data/sg_rules_repository.dart';
 import 'sg_chat_controller.dart';
 import 'sg_chat_list_controller.dart';
 import 'sg_rules_controller.dart';
+import 'sg_advanced_search_controller.dart';
 import 'sg_search_controller.dart';
 
 /// Real messaging backend, or null before sign-in or database start.
@@ -243,6 +246,34 @@ final sgChatSearchControllerProvider = FutureProvider.autoDispose
       final backend = await ref.watch(sgSearchBackendProvider.future);
       if (backend == null) return null;
       final controller = SgSearchController(backend: backend, chatId: chatId);
+      await controller.load();
+      ref.onDispose(controller.dispose);
+      return controller;
+    });
+
+/// Advanced search backend over the encrypted database. SG:MSG-22
+final sgAdvancedSearchBackendProvider =
+    FutureProvider<SgAdvancedSearchBackend?>((ref) async {
+      final runtime = ref.watch(sgDatabaseRuntimeProvider);
+      final account = await ref.watch(sgLocalAccountProvider.future);
+      if (runtime == null || !runtime.isStarted || account == null) return null;
+      final repository = SgSearchRepository(openDatabase: runtime.database);
+      ref.onDispose(() {
+        unawaited(repository.close());
+      });
+      return repository;
+    });
+
+/// Advanced search controller for the SCR-046 overlay. SG:MSG-22 SG:SCR-046
+final sgAdvancedSearchControllerProvider =
+    FutureProvider.autoDispose<SgAdvancedSearchController?>((ref) async {
+      final backend = await ref.watch(sgAdvancedSearchBackendProvider.future);
+      if (backend == null) return null;
+      final bridge = ref.watch(sgPlatformBridgeProvider);
+      final controller = SgAdvancedSearchController(
+        backend: backend,
+        pakistaniFormats: await sgReadPakistaniFormats(bridge),
+      );
       await controller.load();
       ref.onDispose(controller.dispose);
       return controller;

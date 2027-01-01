@@ -686,6 +686,21 @@ Future<void> showSgChatListSettingsSheet(
                     onChanged: (value) =>
                         unawaited(controller.setForwardManyPause(value)),
                   ),
+                  SizedBox(height: SgTokens.space[2]),
+                  SgBidiText(
+                    l10n.stl07Label,
+                    style: Theme.of(
+                      context,
+                    ).textTheme.bodyMedium?.copyWith(color: theme.text),
+                  ),
+                  SgToggle(
+                    key: const ValueKey('sg-setting-pakistani-formats'),
+                    semanticLabel: l10n.stl07Label,
+                    explanation: l10n.stl07Body,
+                    value: controller.pakistaniFormats,
+                    onChanged: (value) =>
+                        unawaited(controller.setPakistaniFormats(value)),
+                  ),
                 ],
               );
             },

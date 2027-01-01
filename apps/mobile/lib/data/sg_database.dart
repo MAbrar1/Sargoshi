@@ -17,6 +17,7 @@
 // SG:MSG-11 SG:MSG-12 SG:MSG-13 — schema v14 keeps scheduled messages, reminders, message receipts and the time capsule open stamp in SQLCipher.
 // SG:RSL-01 SG:RSL-02 SG:RSL-04 — schema v16 keeps message rules, chat rules and rule templates in SQLCipher.
 // SG:ORG-03 SG:ORG-04 SG:ORG-06 SG:ORG-08 SG:PER-01 SG:PER-02 — schema v15 keeps stars, pins, labels, Saved Messages, media attachments, personas and burner usernames in SQLCipher.
+// SG:MSG-22 SG:MSG-36 — schema v18 keeps saved advanced searches and the on-device transliteration index in SQLCipher.
 import 'dart:io';
 
 import 'package:drift/drift.dart';
@@ -98,6 +99,8 @@ QueryExecutor sgOpenEncryptedExecutor(File file, SgDatabaseKey key) {
     MessageRules,
     ChatRules,
     RuleTemplates,
+    TransliterationIndex,
+    SavedSearches,
   ],
 )
 class SgDatabase extends _$SgDatabase {
@@ -199,6 +202,11 @@ class SgDatabase extends _$SgDatabase {
       }
       if (from < 17) {
         for (final statement in sgMigrationV16ToV17Statements) {
+          await customStatement(statement);
+        }
+      }
+      if (from < 18) {
+        for (final statement in sgMigrationV17ToV18Statements) {
           await customStatement(statement);
         }
       }

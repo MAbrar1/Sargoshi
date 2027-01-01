@@ -10,6 +10,13 @@ Commands:
 | Date | Slice | Ids | Command | Result | Output tail |
 |---|---|---|---|---|---|
 <!-- LOG -->
+| 2027-01-01 | P07B-S03 | `node tools/gate.mjs --full` | PASS | Doc-tests sg_proto / Doc-tests sg_store / Doc-tests sg_testvec (out#b0a5b24e8f) |
+| 2027-01-01 | P07B-S03 | `node tools/gate.mjs --full` | FAIL | Doc-tests sg_testvec / / GATE FAILED: 1 step(s). Fix them. Do not claim completion. (out#5ca30ab6cd) |
+| 2027-01-01 | P07B-S03 | `node tools/gate.mjs --full` | PASS | Doc-tests sg_proto / Doc-tests sg_store / Doc-tests sg_testvec (out#22fd8df93a) |
+| 2027-01-01 | P07B-S03 | `node tools/gate.mjs --full` | PASS | ids: MSG-22 MSG-36 EXP-05 LOC-13 STL-07 SCR-046. Doc-tests sg_proto / Doc-tests sg_store / Doc-tests sg_testvec (out#28a0a55f7f) |
+| 2027-01-01 | P07B-S03 | `node tools/gate.mjs --full` | FAIL | ids: MSG-22 MSG-36 EXP-05 LOC-13 STL-07 SCR-046. Doc-tests sg_testvec / / GATE FAILED: 1 step(s). Fix them. Do not claim completion. (out#822b04ffe7) |
+| 2027-01-01 | P07B-S03 | `node tools/gate.mjs --full` | FAIL | ids: MSG-22 MSG-36 EXP-05 LOC-13 STL-07 SCR-046. Doc-tests sg_testvec / / GATE FAILED: 1 step(s). Fix them. Do not claim completion. (out#6f00a11428) |
+| 2027-01-01 | P07B-S03 | `node tools/gate.mjs --full` | FAIL | ids: MSG-22 MSG-36 EXP-05 LOC-13 STL-07 SCR-046. Doc-tests sg_testvec / / GATE FAILED: 1 step(s). Fix them. Do not claim completion. (out#e4214e0b3d) |
 | 2027-01-01 | P07B-S02 | `node tools/gate.mjs --full` | PASS | ids: MSG-17 MSG-35 MSG-34 MSG-38 STB-24 STE-41 SCR-042 SCR-207. Doc-tests sg_proto / Doc-tests sg_store / Doc-tests sg_testvec (out#c4091faa40) |
 | 2027-01-01 | P07B-S02 | `node tools/gate.mjs` | PASS | ids: MSG-17 MSG-35 MSG-34 MSG-38 STB-24 STE-41 SCR-042 SCR-207. / GATE PASSED / Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.19s (out#d751c9b4e2) |
 | 2026-12-31 | P07B-S01 | `bash -lc export PATH="$HOME/.cargo/bin:$HOME/toolchains/flutter/bin:$HOME/toolchains/jdk-17.0.21.1+2/bin:$PATH"; node tools/gate.mjs && cd apps/mobile && flutter analyze --fatal-infos && flutter test test/data/rules_test.dart test/data/golden_migration_test.dart test/core/l10n/localization_test.dart test/app/p07bs01_widget_test.dart test/app/p07bs01_golden_test.dart` | PASS | ids: RSL-01 RSL-02 RSL-03 RSL-04 STE-02 STE-03 SCR-040 SCR-041. SG_TAP_RESPONSE_MS P07B-S01 ruleToggle=75 / 00:11 +25: All tests passed! / Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.2 (out#3435d238b2) |

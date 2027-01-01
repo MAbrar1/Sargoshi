@@ -12,11 +12,13 @@
 // SG:ORG-08 — many colour labels per chat: load labels, create labels, assign them and filter label folders.
 // SG:MSG-34 STB-24 — peek setting and read-only peek loader from the chat list.
 // SG:MSG-35 STE-41 — forwarded many times pause setting for the forward picker.
+// SG:LOC-13 STL-07 — Pakistani formats setting Read/write through the bridge.
 import 'dart:async';
 import 'dart:math';
 
 import 'package:flutter/foundation.dart';
 
+import '../../../core/l10n/sg_pakistani_formats.dart';
 import '../../../data/sg_chat_list_models.dart';
 import '../../../data/sg_chat_list_repository.dart';
 import '../../../data/sg_gateway_http.dart';
@@ -100,6 +102,7 @@ class SgChatListController extends ChangeNotifier {
   bool swipePreviewed = true;
   bool peekEnabled = SgPeekWithoutReceiptSetting.defaultValue;
   bool forwardManyPause = SgForwardManyPauseSetting.defaultValue;
+  bool pakistaniFormats = SgPakistaniFormatsSetting.defaultValue;
 
   List<SgChatSummary> pinned = <SgChatSummary>[];
   List<SgChatSummary> items = <SgChatSummary>[];
@@ -154,6 +157,7 @@ class SgChatListController extends ChangeNotifier {
         swipePreviewed = await prefs.swipePreviewed();
         peekEnabled = await sgReadPeekWithoutReceipt(bridge);
         forwardManyPause = await sgReadForwardManyPause(bridge);
+        pakistaniFormats = await sgReadPakistaniFormats(bridge);
       } else {
         density =
             await backend.readSpaceDensity(spaceId) ??
@@ -199,6 +203,20 @@ class SgChatListController extends ChangeNotifier {
       }
     }
     forwardManyPause = value;
+    _notify();
+  }
+
+  /// Turns Pakistani formats on or off (STL-07). SG:LOC-13
+  Future<void> setPakistaniFormats(bool value) async {
+    final target = bridge;
+    if (target != null) {
+      try {
+        await sgWritePakistaniFormats(target, value);
+      } on Object {
+        return;
+      }
+    }
+    pakistaniFormats = value;
     _notify();
   }
 

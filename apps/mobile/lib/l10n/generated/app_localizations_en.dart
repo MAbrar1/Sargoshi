@@ -4553,4 +4553,194 @@ class SgLocalizationsEn extends SgLocalizations {
   @override
   String get ruleHonestyAutoDownloadExample =>
       'Photos never download by themselves in this chat.';
+
+  @override
+  String get advancedSearchTitle => 'Advanced search';
+
+  @override
+  String get advancedSearchOpen => 'Advanced search filters';
+
+  @override
+  String get advancedSearchClose => 'Close';
+
+  @override
+  String get advancedSearchPhraseLabel => 'Natural phrase';
+
+  @override
+  String get advancedSearchPhraseHint => 'photos from Ayesha last Eid';
+
+  @override
+  String get advancedSearchPhraseApply => 'Apply phrase';
+
+  @override
+  String get advancedSearchPersonLabel => 'From person';
+
+  @override
+  String get advancedSearchPersonHint => 'Name or @username';
+
+  @override
+  String get advancedSearchChatLabel => 'Chat';
+
+  @override
+  String get advancedSearchChatAll => 'All chats';
+
+  @override
+  String get advancedSearchDatesLabel => 'Date range';
+
+  @override
+  String get advancedSearchAnyDate => 'Any date';
+
+  @override
+  String advancedSearchFromDate(String date) {
+    return 'From $date';
+  }
+
+  @override
+  String advancedSearchToDate(String date) {
+    return 'To $date';
+  }
+
+  @override
+  String get advancedSearchPickFrom => 'Choose start date';
+
+  @override
+  String get advancedSearchPickTo => 'Choose end date';
+
+  @override
+  String get advancedSearchJumpLabel => 'Jump to date';
+
+  @override
+  String get advancedSearchJumpAction => 'Pick a day';
+
+  @override
+  String get advancedSearchTypeLabel => 'Message type';
+
+  @override
+  String get advancedSearchTypeAny => 'Any';
+
+  @override
+  String get advancedSearchTypeText => 'Text';
+
+  @override
+  String get advancedSearchTypeVoice => 'Voice';
+
+  @override
+  String get advancedSearchTypePhoto => 'Photo';
+
+  @override
+  String get advancedSearchTypeFile => 'File';
+
+  @override
+  String get advancedSearchHasLink => 'Has link';
+
+  @override
+  String get advancedSearchHasFile => 'Has file';
+
+  @override
+  String get advancedSearchApply => 'Apply filters';
+
+  @override
+  String get advancedSearchReset => 'Reset';
+
+  @override
+  String get advancedSearchSaveNameHint => 'Name this search';
+
+  @override
+  String get advancedSearchSave => 'Save search';
+
+  @override
+  String get advancedSearchSavedTitle => 'Saved searches';
+
+  @override
+  String get advancedSearchSavedEmpty => 'No saved searches yet.';
+
+  @override
+  String get advancedSearchPinToday => 'Pin to Today';
+
+  @override
+  String get advancedSearchUnpinToday => 'Unpin from Today';
+
+  @override
+  String get advancedSearchPinnedBadge => 'Pinned to Today';
+
+  @override
+  String get advancedSearchDelete => 'Delete saved search';
+
+  @override
+  String get advancedSearchResultsEmptyTitle => 'No messages match';
+
+  @override
+  String get advancedSearchResultsEmptyBody =>
+      'Change the filters or the phrase and try again.';
+
+  @override
+  String get advancedSearchFilterOnlyHint =>
+      'Pick filters to search without typing.';
+
+  @override
+  String get advancedSearchTagPhoto => 'photos';
+
+  @override
+  String get advancedSearchTagVoice => 'voice notes';
+
+  @override
+  String get advancedSearchTagFile => 'files';
+
+  @override
+  String get advancedSearchTagLink => 'links';
+
+  @override
+  String get advancedSearchTagPerson => 'person';
+
+  @override
+  String get advancedSearchTagToday => 'today';
+
+  @override
+  String get advancedSearchTagYesterday => 'yesterday';
+
+  @override
+  String get advancedSearchTagLastWeek => 'last week';
+
+  @override
+  String get advancedSearchTagLastMonth => 'last month';
+
+  @override
+  String get advancedSearchTagLastEid => 'last Eid';
+
+  @override
+  String get stickerSection => 'Stickers';
+
+  @override
+  String get stickerEmpty =>
+      'No sticker packs yet. Stickers arrive in a later update.';
+
+  @override
+  String get stickerSearchHint => 'Search emojis and stickers by meaning';
+
+  @override
+  String get skinToneLabel => 'Skin tone';
+
+  @override
+  String get skinToneDefault => 'Default';
+
+  @override
+  String get skinToneLight => 'Light';
+
+  @override
+  String get skinToneMediumLight => 'Medium light';
+
+  @override
+  String get skinToneMedium => 'Medium';
+
+  @override
+  String get skinToneMediumDark => 'Medium dark';
+
+  @override
+  String get skinToneDark => 'Dark';
+
+  @override
+  String get stl07Label => 'Pakistani formats';
+
+  @override
+  String get stl07Body => 'CNIC mask, phone format and rupee words in Urdu.';
 }

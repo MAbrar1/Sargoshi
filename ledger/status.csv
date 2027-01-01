@@ -44,7 +44,7 @@ MSG-18,REG,P07A,DONE,,2026-12-28
 MSG-19,REG,P07A,DONE,,2026-12-30
 MSG-20,REG,P07A,DONE,,2026-12-30
 MSG-21,REG,P07A,DONE,,2026-12-30
-MSG-22,REG,P07B,NOT_STARTED,,
+MSG-22,REG,P07B,DONE,"P07B-S03 Search depth and Urdu input: advanced search filters, natural phrases, saved searches, transliteration index, emoji meaning search, Pakistani formats.",2027-01-01
 MSG-23,REG,P07B,NOT_STARTED,,
 MSG-24,REG,P07B,NOT_STARTED,,
 MSG-25,REG,P07B,NOT_STARTED,,
@@ -379,7 +379,7 @@ EXP-01,REG,P08,NOT_STARTED,,
 EXP-02,REG,P08,NOT_STARTED,,
 EXP-03,REG,P08,NOT_STARTED,,
 EXP-04,REG,P08,NOT_STARTED,,
-EXP-05,REG,P07B,NOT_STARTED,,
+EXP-05,REG,P07B,DONE,"P07B-S03 Search depth and Urdu input: advanced search filters, natural phrases, saved searches, transliteration index, emoji meaning search, Pakistani formats.",2027-01-01
 EXP-06,REG,P06,DONE,,2026-12-25
 EXP-07,REG,P06,DONE,,2026-12-25
 EXP-08,REG,P18,NOT_STARTED,,
@@ -391,7 +391,7 @@ MSG-32,REG,P07B,NOT_STARTED,,
 MSG-33,REG,P07A,DONE,,2026-12-30
 MSG-34,REG,P07B,DONE,,2027-01-01
 MSG-35,REG,P07B,DONE,,2027-01-01
-MSG-36,REG,P07B,NOT_STARTED,,
+MSG-36,REG,P07B,DONE,"P07B-S03 Search depth and Urdu input: advanced search filters, natural phrases, saved searches, transliteration index, emoji meaning search, Pakistani formats.",2027-01-01
 MSG-37,REG,P07A,DONE,,2026-12-30
 MSG-38,REG,P07B,DONE,,2027-01-01
 MED-25,REG,P08,NOT_STARTED,,
@@ -439,7 +439,7 @@ LOC-09,REG,P09,NOT_STARTED,,
 LOC-10,REG,P09,NOT_STARTED,,
 LOC-11,REG,P09,NOT_STARTED,,
 LOC-12,REG,P08,NOT_STARTED,,
-LOC-13,REG,P07B,NOT_STARTED,,
+LOC-13,REG,P07B,DONE,"P07B-S03 Search depth and Urdu input: advanced search filters, natural phrases, saved searches, transliteration index, emoji meaning search, Pakistani formats.",2027-01-01
 LOC-14,REG,P18,NOT_STARTED,,
 LOC-15,REG,P21,NOT_STARTED,,
 DSK-08,REG,P21B,NOT_STARTED,,
@@ -858,7 +858,7 @@ STK-22,ST,P18,NOT_STARTED,,
 STK-23,ST,P18,NOT_STARTED,,
 STK-24,ST,P18,NOT_STARTED,,
 STK-25,ST,P18,NOT_STARTED,,
-STL-07,ST,P07B,NOT_STARTED,,
+STL-07,ST,P07B,DONE,"P07B-S03 Search depth and Urdu input: advanced search filters, natural phrases, saved searches, transliteration index, emoji meaning search, Pakistani formats.",2027-01-01
 STL-08,ST,P09,NOT_STARTED,,
 STM-12,ST,P18,NOT_STARTED,,
 STN-13,ST,P19,NOT_STARTED,,
@@ -1008,7 +1008,7 @@ SCR-042,SCR,P07B,DONE,,2027-01-01
 SCR-043,SCR,P07B,NOT_STARTED,,
 SCR-044,SCR,P07B,NOT_STARTED,,
 SCR-045,SCR,P07B,NOT_STARTED,,
-SCR-046,SCR,P07B,NOT_STARTED,,
+SCR-046,SCR,P07B,DONE,"P07B-S03 Search depth and Urdu input: advanced search filters, natural phrases, saved searches, transliteration index, emoji meaning search, Pakistani formats.",2027-01-01
 SCR-047,SCR,P07B,NOT_STARTED,,
 SCR-048,SCR,P07B,NOT_STARTED,,
 SCR-049,SCR,P07B,NOT_STARTED,,

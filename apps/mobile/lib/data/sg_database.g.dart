@@ -18106,6 +18106,798 @@ class RuleTemplatesCompanion extends UpdateCompanion<RuleTemplate> {
   }
 }
 
+class $TransliterationIndexTable extends TransliterationIndex
+    with TableInfo<$TransliterationIndexTable, TransliterationIndexData> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $TransliterationIndexTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _termMeta = const VerificationMeta('term');
+  @override
+  late final GeneratedColumn<String> term = GeneratedColumn<String>(
+    'term',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _normalizedMeta = const VerificationMeta(
+    'normalized',
+  );
+  @override
+  late final GeneratedColumn<String> normalized = GeneratedColumn<String>(
+    'normalized',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _sourceMeta = const VerificationMeta('source');
+  @override
+  late final GeneratedColumn<String> source = GeneratedColumn<String>(
+    'source',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _langMeta = const VerificationMeta('lang');
+  @override
+  late final GeneratedColumn<String> lang = GeneratedColumn<String>(
+    'lang',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _groupKeyMeta = const VerificationMeta(
+    'groupKey',
+  );
+  @override
+  late final GeneratedColumn<String> groupKey = GeneratedColumn<String>(
+    'group_key',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    term,
+    normalized,
+    source,
+    lang,
+    groupKey,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'transliteration_index';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<TransliterationIndexData> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('term')) {
+      context.handle(
+        _termMeta,
+        term.isAcceptableOrUnknown(data['term']!, _termMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_termMeta);
+    }
+    if (data.containsKey('normalized')) {
+      context.handle(
+        _normalizedMeta,
+        normalized.isAcceptableOrUnknown(data['normalized']!, _normalizedMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_normalizedMeta);
+    }
+    if (data.containsKey('source')) {
+      context.handle(
+        _sourceMeta,
+        source.isAcceptableOrUnknown(data['source']!, _sourceMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_sourceMeta);
+    }
+    if (data.containsKey('lang')) {
+      context.handle(
+        _langMeta,
+        lang.isAcceptableOrUnknown(data['lang']!, _langMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_langMeta);
+    }
+    if (data.containsKey('group_key')) {
+      context.handle(
+        _groupKeyMeta,
+        groupKey.isAcceptableOrUnknown(data['group_key']!, _groupKeyMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_groupKeyMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {term, groupKey};
+  @override
+  TransliterationIndexData map(
+    Map<String, dynamic> data, {
+    String? tablePrefix,
+  }) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return TransliterationIndexData(
+      term: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}term'],
+      )!,
+      normalized: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}normalized'],
+      )!,
+      source: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}source'],
+      )!,
+      lang: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}lang'],
+      )!,
+      groupKey: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}group_key'],
+      )!,
+    );
+  }
+
+  @override
+  $TransliterationIndexTable createAlias(String alias) {
+    return $TransliterationIndexTable(attachedDatabase, alias);
+  }
+}
+
+class TransliterationIndexData extends DataClass
+    implements Insertable<TransliterationIndexData> {
+  final String term;
+  final String normalized;
+  final String source;
+  final String lang;
+  final String groupKey;
+  const TransliterationIndexData({
+    required this.term,
+    required this.normalized,
+    required this.source,
+    required this.lang,
+    required this.groupKey,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['term'] = Variable<String>(term);
+    map['normalized'] = Variable<String>(normalized);
+    map['source'] = Variable<String>(source);
+    map['lang'] = Variable<String>(lang);
+    map['group_key'] = Variable<String>(groupKey);
+    return map;
+  }
+
+  TransliterationIndexCompanion toCompanion(bool nullToAbsent) {
+    return TransliterationIndexCompanion(
+      term: Value(term),
+      normalized: Value(normalized),
+      source: Value(source),
+      lang: Value(lang),
+      groupKey: Value(groupKey),
+    );
+  }
+
+  factory TransliterationIndexData.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return TransliterationIndexData(
+      term: serializer.fromJson<String>(json['term']),
+      normalized: serializer.fromJson<String>(json['normalized']),
+      source: serializer.fromJson<String>(json['source']),
+      lang: serializer.fromJson<String>(json['lang']),
+      groupKey: serializer.fromJson<String>(json['groupKey']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'term': serializer.toJson<String>(term),
+      'normalized': serializer.toJson<String>(normalized),
+      'source': serializer.toJson<String>(source),
+      'lang': serializer.toJson<String>(lang),
+      'groupKey': serializer.toJson<String>(groupKey),
+    };
+  }
+
+  TransliterationIndexData copyWith({
+    String? term,
+    String? normalized,
+    String? source,
+    String? lang,
+    String? groupKey,
+  }) => TransliterationIndexData(
+    term: term ?? this.term,
+    normalized: normalized ?? this.normalized,
+    source: source ?? this.source,
+    lang: lang ?? this.lang,
+    groupKey: groupKey ?? this.groupKey,
+  );
+  TransliterationIndexData copyWithCompanion(
+    TransliterationIndexCompanion data,
+  ) {
+    return TransliterationIndexData(
+      term: data.term.present ? data.term.value : this.term,
+      normalized: data.normalized.present
+          ? data.normalized.value
+          : this.normalized,
+      source: data.source.present ? data.source.value : this.source,
+      lang: data.lang.present ? data.lang.value : this.lang,
+      groupKey: data.groupKey.present ? data.groupKey.value : this.groupKey,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('TransliterationIndexData(')
+          ..write('term: $term, ')
+          ..write('normalized: $normalized, ')
+          ..write('source: $source, ')
+          ..write('lang: $lang, ')
+          ..write('groupKey: $groupKey')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(term, normalized, source, lang, groupKey);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is TransliterationIndexData &&
+          other.term == this.term &&
+          other.normalized == this.normalized &&
+          other.source == this.source &&
+          other.lang == this.lang &&
+          other.groupKey == this.groupKey);
+}
+
+class TransliterationIndexCompanion
+    extends UpdateCompanion<TransliterationIndexData> {
+  final Value<String> term;
+  final Value<String> normalized;
+  final Value<String> source;
+  final Value<String> lang;
+  final Value<String> groupKey;
+  final Value<int> rowid;
+  const TransliterationIndexCompanion({
+    this.term = const Value.absent(),
+    this.normalized = const Value.absent(),
+    this.source = const Value.absent(),
+    this.lang = const Value.absent(),
+    this.groupKey = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  TransliterationIndexCompanion.insert({
+    required String term,
+    required String normalized,
+    required String source,
+    required String lang,
+    required String groupKey,
+    this.rowid = const Value.absent(),
+  }) : term = Value(term),
+       normalized = Value(normalized),
+       source = Value(source),
+       lang = Value(lang),
+       groupKey = Value(groupKey);
+  static Insertable<TransliterationIndexData> custom({
+    Expression<String>? term,
+    Expression<String>? normalized,
+    Expression<String>? source,
+    Expression<String>? lang,
+    Expression<String>? groupKey,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (term != null) 'term': term,
+      if (normalized != null) 'normalized': normalized,
+      if (source != null) 'source': source,
+      if (lang != null) 'lang': lang,
+      if (groupKey != null) 'group_key': groupKey,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  TransliterationIndexCompanion copyWith({
+    Value<String>? term,
+    Value<String>? normalized,
+    Value<String>? source,
+    Value<String>? lang,
+    Value<String>? groupKey,
+    Value<int>? rowid,
+  }) {
+    return TransliterationIndexCompanion(
+      term: term ?? this.term,
+      normalized: normalized ?? this.normalized,
+      source: source ?? this.source,
+      lang: lang ?? this.lang,
+      groupKey: groupKey ?? this.groupKey,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (term.present) {
+      map['term'] = Variable<String>(term.value);
+    }
+    if (normalized.present) {
+      map['normalized'] = Variable<String>(normalized.value);
+    }
+    if (source.present) {
+      map['source'] = Variable<String>(source.value);
+    }
+    if (lang.present) {
+      map['lang'] = Variable<String>(lang.value);
+    }
+    if (groupKey.present) {
+      map['group_key'] = Variable<String>(groupKey.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('TransliterationIndexCompanion(')
+          ..write('term: $term, ')
+          ..write('normalized: $normalized, ')
+          ..write('source: $source, ')
+          ..write('lang: $lang, ')
+          ..write('groupKey: $groupKey, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $SavedSearchesTable extends SavedSearches
+    with TableInfo<$SavedSearchesTable, SavedSearche> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $SavedSearchesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _nameMeta = const VerificationMeta('name');
+  @override
+  late final GeneratedColumn<String> name = GeneratedColumn<String>(
+    'name',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _queryMeta = const VerificationMeta('query');
+  @override
+  late final GeneratedColumn<String> query = GeneratedColumn<String>(
+    'query',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _filtersJsonMeta = const VerificationMeta(
+    'filtersJson',
+  );
+  @override
+  late final GeneratedColumn<String> filtersJson = GeneratedColumn<String>(
+    'filters_json',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _pinnedToTodayMeta = const VerificationMeta(
+    'pinnedToToday',
+  );
+  @override
+  late final GeneratedColumn<bool> pinnedToToday = GeneratedColumn<bool>(
+    'pinned_to_today',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("pinned_to_today" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _createdAtMsMeta = const VerificationMeta(
+    'createdAtMs',
+  );
+  @override
+  late final GeneratedColumn<int> createdAtMs = GeneratedColumn<int>(
+    'created_at_ms',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    name,
+    query,
+    filtersJson,
+    pinnedToToday,
+    createdAtMs,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'saved_searches';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<SavedSearche> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('name')) {
+      context.handle(
+        _nameMeta,
+        name.isAcceptableOrUnknown(data['name']!, _nameMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_nameMeta);
+    }
+    if (data.containsKey('query')) {
+      context.handle(
+        _queryMeta,
+        query.isAcceptableOrUnknown(data['query']!, _queryMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_queryMeta);
+    }
+    if (data.containsKey('filters_json')) {
+      context.handle(
+        _filtersJsonMeta,
+        filtersJson.isAcceptableOrUnknown(
+          data['filters_json']!,
+          _filtersJsonMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_filtersJsonMeta);
+    }
+    if (data.containsKey('pinned_to_today')) {
+      context.handle(
+        _pinnedToTodayMeta,
+        pinnedToToday.isAcceptableOrUnknown(
+          data['pinned_to_today']!,
+          _pinnedToTodayMeta,
+        ),
+      );
+    }
+    if (data.containsKey('created_at_ms')) {
+      context.handle(
+        _createdAtMsMeta,
+        createdAtMs.isAcceptableOrUnknown(
+          data['created_at_ms']!,
+          _createdAtMsMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtMsMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  SavedSearche map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return SavedSearche(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      name: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}name'],
+      )!,
+      query: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}query'],
+      )!,
+      filtersJson: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}filters_json'],
+      )!,
+      pinnedToToday: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}pinned_to_today'],
+      )!,
+      createdAtMs: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}created_at_ms'],
+      )!,
+    );
+  }
+
+  @override
+  $SavedSearchesTable createAlias(String alias) {
+    return $SavedSearchesTable(attachedDatabase, alias);
+  }
+}
+
+class SavedSearche extends DataClass implements Insertable<SavedSearche> {
+  final String id;
+  final String name;
+  final String query;
+  final String filtersJson;
+  final bool pinnedToToday;
+  final int createdAtMs;
+  const SavedSearche({
+    required this.id,
+    required this.name,
+    required this.query,
+    required this.filtersJson,
+    required this.pinnedToToday,
+    required this.createdAtMs,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['name'] = Variable<String>(name);
+    map['query'] = Variable<String>(query);
+    map['filters_json'] = Variable<String>(filtersJson);
+    map['pinned_to_today'] = Variable<bool>(pinnedToToday);
+    map['created_at_ms'] = Variable<int>(createdAtMs);
+    return map;
+  }
+
+  SavedSearchesCompanion toCompanion(bool nullToAbsent) {
+    return SavedSearchesCompanion(
+      id: Value(id),
+      name: Value(name),
+      query: Value(query),
+      filtersJson: Value(filtersJson),
+      pinnedToToday: Value(pinnedToToday),
+      createdAtMs: Value(createdAtMs),
+    );
+  }
+
+  factory SavedSearche.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return SavedSearche(
+      id: serializer.fromJson<String>(json['id']),
+      name: serializer.fromJson<String>(json['name']),
+      query: serializer.fromJson<String>(json['query']),
+      filtersJson: serializer.fromJson<String>(json['filtersJson']),
+      pinnedToToday: serializer.fromJson<bool>(json['pinnedToToday']),
+      createdAtMs: serializer.fromJson<int>(json['createdAtMs']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'name': serializer.toJson<String>(name),
+      'query': serializer.toJson<String>(query),
+      'filtersJson': serializer.toJson<String>(filtersJson),
+      'pinnedToToday': serializer.toJson<bool>(pinnedToToday),
+      'createdAtMs': serializer.toJson<int>(createdAtMs),
+    };
+  }
+
+  SavedSearche copyWith({
+    String? id,
+    String? name,
+    String? query,
+    String? filtersJson,
+    bool? pinnedToToday,
+    int? createdAtMs,
+  }) => SavedSearche(
+    id: id ?? this.id,
+    name: name ?? this.name,
+    query: query ?? this.query,
+    filtersJson: filtersJson ?? this.filtersJson,
+    pinnedToToday: pinnedToToday ?? this.pinnedToToday,
+    createdAtMs: createdAtMs ?? this.createdAtMs,
+  );
+  SavedSearche copyWithCompanion(SavedSearchesCompanion data) {
+    return SavedSearche(
+      id: data.id.present ? data.id.value : this.id,
+      name: data.name.present ? data.name.value : this.name,
+      query: data.query.present ? data.query.value : this.query,
+      filtersJson: data.filtersJson.present
+          ? data.filtersJson.value
+          : this.filtersJson,
+      pinnedToToday: data.pinnedToToday.present
+          ? data.pinnedToToday.value
+          : this.pinnedToToday,
+      createdAtMs: data.createdAtMs.present
+          ? data.createdAtMs.value
+          : this.createdAtMs,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SavedSearche(')
+          ..write('id: $id, ')
+          ..write('name: $name, ')
+          ..write('query: $query, ')
+          ..write('filtersJson: $filtersJson, ')
+          ..write('pinnedToToday: $pinnedToToday, ')
+          ..write('createdAtMs: $createdAtMs')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode =>
+      Object.hash(id, name, query, filtersJson, pinnedToToday, createdAtMs);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is SavedSearche &&
+          other.id == this.id &&
+          other.name == this.name &&
+          other.query == this.query &&
+          other.filtersJson == this.filtersJson &&
+          other.pinnedToToday == this.pinnedToToday &&
+          other.createdAtMs == this.createdAtMs);
+}
+
+class SavedSearchesCompanion extends UpdateCompanion<SavedSearche> {
+  final Value<String> id;
+  final Value<String> name;
+  final Value<String> query;
+  final Value<String> filtersJson;
+  final Value<bool> pinnedToToday;
+  final Value<int> createdAtMs;
+  final Value<int> rowid;
+  const SavedSearchesCompanion({
+    this.id = const Value.absent(),
+    this.name = const Value.absent(),
+    this.query = const Value.absent(),
+    this.filtersJson = const Value.absent(),
+    this.pinnedToToday = const Value.absent(),
+    this.createdAtMs = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  SavedSearchesCompanion.insert({
+    required String id,
+    required String name,
+    required String query,
+    required String filtersJson,
+    this.pinnedToToday = const Value.absent(),
+    required int createdAtMs,
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       name = Value(name),
+       query = Value(query),
+       filtersJson = Value(filtersJson),
+       createdAtMs = Value(createdAtMs);
+  static Insertable<SavedSearche> custom({
+    Expression<String>? id,
+    Expression<String>? name,
+    Expression<String>? query,
+    Expression<String>? filtersJson,
+    Expression<bool>? pinnedToToday,
+    Expression<int>? createdAtMs,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (name != null) 'name': name,
+      if (query != null) 'query': query,
+      if (filtersJson != null) 'filters_json': filtersJson,
+      if (pinnedToToday != null) 'pinned_to_today': pinnedToToday,
+      if (createdAtMs != null) 'created_at_ms': createdAtMs,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  SavedSearchesCompanion copyWith({
+    Value<String>? id,
+    Value<String>? name,
+    Value<String>? query,
+    Value<String>? filtersJson,
+    Value<bool>? pinnedToToday,
+    Value<int>? createdAtMs,
+    Value<int>? rowid,
+  }) {
+    return SavedSearchesCompanion(
+      id: id ?? this.id,
+      name: name ?? this.name,
+      query: query ?? this.query,
+      filtersJson: filtersJson ?? this.filtersJson,
+      pinnedToToday: pinnedToToday ?? this.pinnedToToday,
+      createdAtMs: createdAtMs ?? this.createdAtMs,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (name.present) {
+      map['name'] = Variable<String>(name.value);
+    }
+    if (query.present) {
+      map['query'] = Variable<String>(query.value);
+    }
+    if (filtersJson.present) {
+      map['filters_json'] = Variable<String>(filtersJson.value);
+    }
+    if (pinnedToToday.present) {
+      map['pinned_to_today'] = Variable<bool>(pinnedToToday.value);
+    }
+    if (createdAtMs.present) {
+      map['created_at_ms'] = Variable<int>(createdAtMs.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SavedSearchesCompanion(')
+          ..write('id: $id, ')
+          ..write('name: $name, ')
+          ..write('query: $query, ')
+          ..write('filtersJson: $filtersJson, ')
+          ..write('pinnedToToday: $pinnedToToday, ')
+          ..write('createdAtMs: $createdAtMs, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$SgDatabase extends GeneratedDatabase {
   _$SgDatabase(QueryExecutor e) : super(e);
   $SgDatabaseManager get managers => $SgDatabaseManager(this);
@@ -18159,6 +18951,9 @@ abstract class _$SgDatabase extends GeneratedDatabase {
   late final $MessageRulesTable messageRules = $MessageRulesTable(this);
   late final $ChatRulesTable chatRules = $ChatRulesTable(this);
   late final $RuleTemplatesTable ruleTemplates = $RuleTemplatesTable(this);
+  late final $TransliterationIndexTable transliterationIndex =
+      $TransliterationIndexTable(this);
+  late final $SavedSearchesTable savedSearches = $SavedSearchesTable(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -18198,6 +18993,8 @@ abstract class _$SgDatabase extends GeneratedDatabase {
     messageRules,
     chatRules,
     ruleTemplates,
+    transliterationIndex,
+    savedSearches,
   ];
   @override
   StreamQueryUpdateRules get streamUpdateRules => const StreamQueryUpdateRules([
@@ -29379,6 +30176,470 @@ typedef $$RuleTemplatesTableProcessedTableManager =
       RuleTemplate,
       PrefetchHooks Function()
     >;
+typedef $$TransliterationIndexTableCreateCompanionBuilder =
+    TransliterationIndexCompanion Function({
+      required String term,
+      required String normalized,
+      required String source,
+      required String lang,
+      required String groupKey,
+      Value<int> rowid,
+    });
+typedef $$TransliterationIndexTableUpdateCompanionBuilder =
+    TransliterationIndexCompanion Function({
+      Value<String> term,
+      Value<String> normalized,
+      Value<String> source,
+      Value<String> lang,
+      Value<String> groupKey,
+      Value<int> rowid,
+    });
+
+class $$TransliterationIndexTableFilterComposer
+    extends Composer<_$SgDatabase, $TransliterationIndexTable> {
+  $$TransliterationIndexTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get term => $composableBuilder(
+    column: $table.term,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get normalized => $composableBuilder(
+    column: $table.normalized,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get source => $composableBuilder(
+    column: $table.source,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get lang => $composableBuilder(
+    column: $table.lang,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get groupKey => $composableBuilder(
+    column: $table.groupKey,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$TransliterationIndexTableOrderingComposer
+    extends Composer<_$SgDatabase, $TransliterationIndexTable> {
+  $$TransliterationIndexTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get term => $composableBuilder(
+    column: $table.term,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get normalized => $composableBuilder(
+    column: $table.normalized,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get source => $composableBuilder(
+    column: $table.source,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get lang => $composableBuilder(
+    column: $table.lang,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get groupKey => $composableBuilder(
+    column: $table.groupKey,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$TransliterationIndexTableAnnotationComposer
+    extends Composer<_$SgDatabase, $TransliterationIndexTable> {
+  $$TransliterationIndexTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get term =>
+      $composableBuilder(column: $table.term, builder: (column) => column);
+
+  GeneratedColumn<String> get normalized => $composableBuilder(
+    column: $table.normalized,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get source =>
+      $composableBuilder(column: $table.source, builder: (column) => column);
+
+  GeneratedColumn<String> get lang =>
+      $composableBuilder(column: $table.lang, builder: (column) => column);
+
+  GeneratedColumn<String> get groupKey =>
+      $composableBuilder(column: $table.groupKey, builder: (column) => column);
+}
+
+class $$TransliterationIndexTableTableManager
+    extends
+        RootTableManager<
+          _$SgDatabase,
+          $TransliterationIndexTable,
+          TransliterationIndexData,
+          $$TransliterationIndexTableFilterComposer,
+          $$TransliterationIndexTableOrderingComposer,
+          $$TransliterationIndexTableAnnotationComposer,
+          $$TransliterationIndexTableCreateCompanionBuilder,
+          $$TransliterationIndexTableUpdateCompanionBuilder,
+          (
+            TransliterationIndexData,
+            BaseReferences<
+              _$SgDatabase,
+              $TransliterationIndexTable,
+              TransliterationIndexData
+            >,
+          ),
+          TransliterationIndexData,
+          PrefetchHooks Function()
+        > {
+  $$TransliterationIndexTableTableManager(
+    _$SgDatabase db,
+    $TransliterationIndexTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$TransliterationIndexTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$TransliterationIndexTableOrderingComposer(
+                $db: db,
+                $table: table,
+              ),
+          createComputedFieldComposer: () =>
+              $$TransliterationIndexTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<String> term = const Value.absent(),
+                Value<String> normalized = const Value.absent(),
+                Value<String> source = const Value.absent(),
+                Value<String> lang = const Value.absent(),
+                Value<String> groupKey = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => TransliterationIndexCompanion(
+                term: term,
+                normalized: normalized,
+                source: source,
+                lang: lang,
+                groupKey: groupKey,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String term,
+                required String normalized,
+                required String source,
+                required String lang,
+                required String groupKey,
+                Value<int> rowid = const Value.absent(),
+              }) => TransliterationIndexCompanion.insert(
+                term: term,
+                normalized: normalized,
+                source: source,
+                lang: lang,
+                groupKey: groupKey,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<
+                    $TransliterationIndexTable,
+                    TransliterationIndexData
+                  >(table),
+                  BaseReferences<
+                    _$SgDatabase,
+                    $TransliterationIndexTable,
+                    TransliterationIndexData
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$TransliterationIndexTableProcessedTableManager =
+    ProcessedTableManager<
+      _$SgDatabase,
+      $TransliterationIndexTable,
+      TransliterationIndexData,
+      $$TransliterationIndexTableFilterComposer,
+      $$TransliterationIndexTableOrderingComposer,
+      $$TransliterationIndexTableAnnotationComposer,
+      $$TransliterationIndexTableCreateCompanionBuilder,
+      $$TransliterationIndexTableUpdateCompanionBuilder,
+      (
+        TransliterationIndexData,
+        BaseReferences<
+          _$SgDatabase,
+          $TransliterationIndexTable,
+          TransliterationIndexData
+        >,
+      ),
+      TransliterationIndexData,
+      PrefetchHooks Function()
+    >;
+typedef $$SavedSearchesTableCreateCompanionBuilder =
+    SavedSearchesCompanion Function({
+      required String id,
+      required String name,
+      required String query,
+      required String filtersJson,
+      Value<bool> pinnedToToday,
+      required int createdAtMs,
+      Value<int> rowid,
+    });
+typedef $$SavedSearchesTableUpdateCompanionBuilder =
+    SavedSearchesCompanion Function({
+      Value<String> id,
+      Value<String> name,
+      Value<String> query,
+      Value<String> filtersJson,
+      Value<bool> pinnedToToday,
+      Value<int> createdAtMs,
+      Value<int> rowid,
+    });
+
+class $$SavedSearchesTableFilterComposer
+    extends Composer<_$SgDatabase, $SavedSearchesTable> {
+  $$SavedSearchesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get query => $composableBuilder(
+    column: $table.query,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get filtersJson => $composableBuilder(
+    column: $table.filtersJson,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get pinnedToToday => $composableBuilder(
+    column: $table.pinnedToToday,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get createdAtMs => $composableBuilder(
+    column: $table.createdAtMs,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$SavedSearchesTableOrderingComposer
+    extends Composer<_$SgDatabase, $SavedSearchesTable> {
+  $$SavedSearchesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get query => $composableBuilder(
+    column: $table.query,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get filtersJson => $composableBuilder(
+    column: $table.filtersJson,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get pinnedToToday => $composableBuilder(
+    column: $table.pinnedToToday,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get createdAtMs => $composableBuilder(
+    column: $table.createdAtMs,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$SavedSearchesTableAnnotationComposer
+    extends Composer<_$SgDatabase, $SavedSearchesTable> {
+  $$SavedSearchesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get name =>
+      $composableBuilder(column: $table.name, builder: (column) => column);
+
+  GeneratedColumn<String> get query =>
+      $composableBuilder(column: $table.query, builder: (column) => column);
+
+  GeneratedColumn<String> get filtersJson => $composableBuilder(
+    column: $table.filtersJson,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get pinnedToToday => $composableBuilder(
+    column: $table.pinnedToToday,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get createdAtMs => $composableBuilder(
+    column: $table.createdAtMs,
+    builder: (column) => column,
+  );
+}
+
+class $$SavedSearchesTableTableManager
+    extends
+        RootTableManager<
+          _$SgDatabase,
+          $SavedSearchesTable,
+          SavedSearche,
+          $$SavedSearchesTableFilterComposer,
+          $$SavedSearchesTableOrderingComposer,
+          $$SavedSearchesTableAnnotationComposer,
+          $$SavedSearchesTableCreateCompanionBuilder,
+          $$SavedSearchesTableUpdateCompanionBuilder,
+          (
+            SavedSearche,
+            BaseReferences<_$SgDatabase, $SavedSearchesTable, SavedSearche>,
+          ),
+          SavedSearche,
+          PrefetchHooks Function()
+        > {
+  $$SavedSearchesTableTableManager(_$SgDatabase db, $SavedSearchesTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$SavedSearchesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$SavedSearchesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$SavedSearchesTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> name = const Value.absent(),
+                Value<String> query = const Value.absent(),
+                Value<String> filtersJson = const Value.absent(),
+                Value<bool> pinnedToToday = const Value.absent(),
+                Value<int> createdAtMs = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => SavedSearchesCompanion(
+                id: id,
+                name: name,
+                query: query,
+                filtersJson: filtersJson,
+                pinnedToToday: pinnedToToday,
+                createdAtMs: createdAtMs,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String name,
+                required String query,
+                required String filtersJson,
+                Value<bool> pinnedToToday = const Value.absent(),
+                required int createdAtMs,
+                Value<int> rowid = const Value.absent(),
+              }) => SavedSearchesCompanion.insert(
+                id: id,
+                name: name,
+                query: query,
+                filtersJson: filtersJson,
+                pinnedToToday: pinnedToToday,
+                createdAtMs: createdAtMs,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$SavedSearchesTable, SavedSearche>(table),
+                  BaseReferences<
+                    _$SgDatabase,
+                    $SavedSearchesTable,
+                    SavedSearche
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$SavedSearchesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$SgDatabase,
+      $SavedSearchesTable,
+      SavedSearche,
+      $$SavedSearchesTableFilterComposer,
+      $$SavedSearchesTableOrderingComposer,
+      $$SavedSearchesTableAnnotationComposer,
+      $$SavedSearchesTableCreateCompanionBuilder,
+      $$SavedSearchesTableUpdateCompanionBuilder,
+      (
+        SavedSearche,
+        BaseReferences<_$SgDatabase, $SavedSearchesTable, SavedSearche>,
+      ),
+      SavedSearche,
+      PrefetchHooks Function()
+    >;
 
 class $SgDatabaseManager {
   final _$SgDatabase _db;
@@ -29451,4 +30712,8 @@ class $SgDatabaseManager {
       $$ChatRulesTableTableManager(_db, _db.chatRules);
   $$RuleTemplatesTableTableManager get ruleTemplates =>
       $$RuleTemplatesTableTableManager(_db, _db.ruleTemplates);
+  $$TransliterationIndexTableTableManager get transliterationIndex =>
+      $$TransliterationIndexTableTableManager(_db, _db.transliterationIndex);
+  $$SavedSearchesTableTableManager get savedSearches =>
+      $$SavedSearchesTableTableManager(_db, _db.savedSearches);
 }

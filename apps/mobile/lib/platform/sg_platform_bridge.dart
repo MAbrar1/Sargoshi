@@ -81,6 +81,15 @@ class SgSettingKeys {
 
   /// SG:MSG-13 STE-15 — global Message info switch (`on`, `off`, default `on`).
   static const String messageInfo = 'message_info';
+
+  /// SG:LOC-13 STL-07 — Pakistani formats (`on`, `off`, default `on`).
+  static const String pakistaniFormats = 'pakistani_formats';
+
+  /// SG:EXP-05 — comma-separated recent emoji, newest first.
+  static const String emojiRecents = 'emoji_recents';
+
+  /// SG:EXP-05 — remembered skin tone name.
+  static const String emojiSkinTone = 'emoji_skin_tone';
 }
 
 /// Android PowerManager thermal status values 0..6.

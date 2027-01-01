@@ -337,6 +337,32 @@ class RecentSearches extends Table {
   Set<Column<Object>> get primaryKey => {query};
 }
 
+/// On-device transliteration index built from the seed meanings and Urdu
+/// romanization rules. Stays on the phone. SG:MSG-36
+class TransliterationIndex extends Table {
+  TextColumn get term => text()();
+  TextColumn get normalized => text()();
+  TextColumn get source => text()();
+  TextColumn get lang => text()();
+  TextColumn get groupKey => text()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {term, groupKey};
+}
+
+/// Saved advanced searches, optionally pinned to Today. SG:MSG-22
+class SavedSearches extends Table {
+  TextColumn get id => text()();
+  TextColumn get name => text()();
+  TextColumn get query => text()();
+  TextColumn get filtersJson => text()();
+  BoolColumn get pinnedToToday => boolean().withDefault(const Constant(false))();
+  IntColumn get createdAtMs => integer()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}
+
 /// Per-chat or per-contact setting overrides, resolved as contact over chat over
 /// global. SG:MSG-06 SG:MSG-07 SG:MSG-33 SG:STE-42
 class SettingOverrides extends Table {

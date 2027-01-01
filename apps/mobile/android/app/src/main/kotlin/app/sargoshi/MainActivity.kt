@@ -129,6 +129,7 @@ class MainActivity : FlutterActivity() {
         "read_receipts", "typing_indicator", "link_previews", "activity_indicators",
         "show_their_time", "rich_text", "forward_max_recipients",
         "message_info", "peek_without_read", "forward_many_pause",
+        "pakistani_formats", "emoji_recents", "emoji_skin_tone",
     )
     private val allowedLiteModes = setOf("auto", "on", "off")
     private val allowedTiers = setOf("", "t1", "t2", "t3")
@@ -760,8 +761,10 @@ class MainActivity : FlutterActivity() {
         "chat_swipe_previewed" -> value == "true" || value == "false"
         "chat_folders" -> value == "none" || value == "manual" || value == "auto_rules"
         "read_receipts", "typing_indicator", "link_previews", "show_their_time", "rich_text",
-        "message_info", "peek_without_read", "forward_many_pause" ->
+        "message_info", "peek_without_read", "forward_many_pause", "pakistani_formats" ->
             value == "on" || value == "off"
+        "emoji_recents" -> value.length <= 512 && Regex("^[^,\\n\\r]{1,24}(,[^,\\n\\r]{1,24}){0,23}$").matches(value)
+        "emoji_skin_tone" -> value in setOf("default", "light", "mediumLight", "medium", "mediumDark", "dark")
         "activity_indicators" -> Regex("^(on|off),(on|off),(on|off)$").matches(value)
         "forward_max_recipients" -> value == "1" || value == "2" || value == "3" || value == "4" ||
             value == "5" || value == "6" || value == "7" || value == "8" || value == "9" || value == "10"
