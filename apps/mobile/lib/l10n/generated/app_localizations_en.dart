@@ -4743,4 +4743,272 @@ class SgLocalizationsEn extends SgLocalizations {
 
   @override
   String get stl07Body => 'CNIC mask, phone format and rupee words in Urdu.';
+
+  @override
+  String get ste16Label => 'Edit history';
+
+  @override
+  String get ste16Body =>
+      'Shows earlier versions of an edited message to everyone in this chat.';
+
+  @override
+  String get ste17Label => 'Keep this message';
+
+  @override
+  String get ste17Body =>
+      'In a disappearing chat, a person can ask the sender to keep a message. The sender approves.';
+
+  @override
+  String get ste18Label => 'Threads';
+
+  @override
+  String get ste18Body =>
+      'Reply in a side thread without flooding the timeline.';
+
+  @override
+  String get chatMenuThread => 'Reply in thread';
+
+  @override
+  String get chatMenuEditHistory => 'Edit history';
+
+  @override
+  String get chatMenuKeep => 'Keep this message';
+
+  @override
+  String get chatMenuLink => 'Link to message';
+
+  @override
+  String get threadTitle => 'Thread';
+
+  @override
+  String get threadRootLabel => 'Original message';
+
+  @override
+  String get threadReplyHint => 'Reply in thread';
+
+  @override
+  String get threadSend => 'Send reply';
+
+  @override
+  String get threadEmpty => 'No replies yet. Start the thread.';
+
+  @override
+  String get threadError => 'This thread could not load.';
+
+  @override
+  String get threadOffline =>
+      'You are offline. The thread will load when the connection returns.';
+
+  @override
+  String get threadNotFound => 'This thread is not available.';
+
+  @override
+  String get threadFollow => 'Follow thread';
+
+  @override
+  String get threadUnfollow => 'Unfollow thread';
+
+  @override
+  String get threadFollowed => 'Following';
+
+  @override
+  String get threadUnread => 'New replies';
+
+  @override
+  String get threadSelfLabel => 'You';
+
+  @override
+  String get threadOtherLabel => 'The other person';
+
+  @override
+  String threadParticipants(String participants) {
+    return 'With $participants';
+  }
+
+  @override
+  String threadReplyCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count replies',
+      one: '1 reply',
+      zero: 'No replies',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get threadsInboxTitle => 'Threads';
+
+  @override
+  String get threadsInboxEmpty =>
+      'No threads yet. Replies in side threads appear here.';
+
+  @override
+  String get threadsInboxError => 'Threads could not load.';
+
+  @override
+  String get threadsInboxOffline =>
+      'You are offline. Threads will load when the connection returns.';
+
+  @override
+  String get threadsOpenInbox => 'Open threads';
+
+  @override
+  String get editHistoryTitle => 'Edit history';
+
+  @override
+  String get editHistoryOff =>
+      'Edit history is off for this chat. Turn it on in chat settings.';
+
+  @override
+  String get editHistoryEmpty => 'No earlier versions yet.';
+
+  @override
+  String get editHistoryError => 'Edit history could not load.';
+
+  @override
+  String get editHistoryLocked =>
+      'This message is locked by Message Rules. Unlock it to read the edit history.';
+
+  @override
+  String editHistoryVersion(int version) {
+    return 'Version $version';
+  }
+
+  @override
+  String get editHistoryCurrent => 'Current';
+
+  @override
+  String get editHistoryBefore => 'Before';
+
+  @override
+  String get editHistoryAfter => 'After';
+
+  @override
+  String get editHistoryRulesNote =>
+      'Respects Message Rules: hidden messages show no history.';
+
+  @override
+  String get editHistoryOffline =>
+      'You are offline. Edit history will load when the connection returns.';
+
+  @override
+  String get editHistoryRetry => 'Try again';
+
+  @override
+  String get keepTitle => 'Keep this message';
+
+  @override
+  String get keepIntro =>
+      'In a disappearing chat, ask the sender to keep this message. The sender approves.';
+
+  @override
+  String get keepDuration7d => '7 days';
+
+  @override
+  String get keepDuration30d => '30 days';
+
+  @override
+  String get keepDurationForever => 'Forever';
+
+  @override
+  String get keepAskButton => 'Ask to keep';
+
+  @override
+  String keepAskedBySelf(String duration) {
+    return 'You asked to keep this message for $duration. Waiting for the sender to approve.';
+  }
+
+  @override
+  String keepAskedByOther(String who, String duration) {
+    return '$who asked to keep this message for $duration.';
+  }
+
+  @override
+  String get keepApprove => 'Approve';
+
+  @override
+  String get keepDecline => 'Decline';
+
+  @override
+  String get keepApproved => 'Kept';
+
+  @override
+  String get keepDeclined =>
+      'Keep request declined. The message stays as it was.';
+
+  @override
+  String get keepDisabled =>
+      'Keep requests are off for this chat. You can allow them in chat settings.';
+
+  @override
+  String get keepApprovedNote =>
+      'The kept copy is marked on both sides and stays after the timer.';
+
+  @override
+  String get keepError => 'The keep request could not be saved.';
+
+  @override
+  String get keepOffline =>
+      'You are offline. Try the keep request again when the connection returns.';
+
+  @override
+  String get keepRequestLabel => 'Keep request';
+
+  @override
+  String get keepWaitingShort => 'Waiting for approval';
+
+  @override
+  String get linkTitle => 'Link to message';
+
+  @override
+  String get linkBody =>
+      'Anyone in this chat can open this link. People without access see a simple notice.';
+
+  @override
+  String get linkCreateButton => 'Create link';
+
+  @override
+  String get linkCopied => 'Link copied';
+
+  @override
+  String get linkCopy => 'Copy link';
+
+  @override
+  String get linkError => 'The link could not be created.';
+
+  @override
+  String get linkOffline =>
+      'You are offline. Try again when the connection returns.';
+
+  @override
+  String get linkNoAccessTitle => 'This link is not available';
+
+  @override
+  String get linkNoAccessBody =>
+      'It opens private messages only for people in that chat. Check that you are signed in to the right account.';
+
+  @override
+  String get linkOpenChats => 'Go to chats';
+
+  @override
+  String get linkOpening => 'Opening link…';
+
+  @override
+  String get linkLoadError => 'The link could not be checked.';
+
+  @override
+  String get linkRetry => 'Try again';
+
+  @override
+  String get linkReadyNote => 'Anyone without access sees a simple notice.';
+
+  @override
+  String get keptBadge => 'Kept';
+
+  @override
+  String peekVoiceDuration(int seconds) {
+    return 'Voice note, $seconds s';
+  }
 }

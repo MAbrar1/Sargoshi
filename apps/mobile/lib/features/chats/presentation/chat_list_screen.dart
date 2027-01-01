@@ -663,6 +663,31 @@ Future<void> showSgChatListSettingsSheet(
                       context,
                     ).textTheme.bodyMedium?.copyWith(color: theme.text),
                   ),
+                  SgBidiText(
+                    l10n.ste18Label,
+                    style: Theme.of(
+                      context,
+                    ).textTheme.bodyMedium?.copyWith(color: theme.text),
+                  ),
+                  SgToggle(
+                    key: const ValueKey('sg-setting-threads'),
+                    semanticLabel: l10n.ste18Label,
+                    explanation: l10n.ste18Body,
+                    value: controller.threadsEnabled,
+                    onChanged: (value) =>
+                        unawaited(controller.setThreadsEnabled(value)),
+                  ),
+                  SizedBox(height: SgTokens.space[1]),
+                  SgTonalButton(
+                    key: const ValueKey('sg-chatlist-threads'),
+                    icon: 'chat-circle-dots',
+                    label: l10n.threadsOpenInbox,
+                    onPressed: () {
+                      Navigator.of(sheetContext).pop();
+                      unawaited(Navigator.of(context).pushNamed('/chats/threads'));
+                    },
+                  ),
+                  SizedBox(height: SgTokens.space[2]),
                   SgToggle(
                     key: const ValueKey('sg-setting-peek'),
                     semanticLabel: l10n.stb24Label,

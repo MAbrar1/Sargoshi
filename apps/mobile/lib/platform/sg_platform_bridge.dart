@@ -73,6 +73,9 @@ class SgSettingKeys {
   /// SG:MSG-35 STE-41 — short pause before sending highly forwarded content (`on`, `off`).
   static const String forwardManyPause = 'forward_many_pause';
 
+  /// SG:MSG-25 STE-18 — Threads on or off (`on`, `off`, default `on`).
+  static const String threadsEnabled = 'threads_enabled';
+
   /// SG:MSG-20 STE-06 — rich text on or off (`on`, `off`).
   static const String richText = 'rich_text';
 

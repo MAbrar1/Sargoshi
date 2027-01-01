@@ -29,9 +29,11 @@ import '../../../platform/sg_platform_bridge.dart';
 import '../../profile/application/sg_profile_providers.dart';
 import '../../security/application/sg_account_security_providers.dart';
 import '../../../data/sg_organisation_repository.dart';
+import '../../../data/sg_message_structure_repository.dart';
 import '../../../data/sg_rule_queries.dart';
 import '../../../data/sg_rules_repository.dart';
 import 'sg_chat_controller.dart';
+import 'sg_message_structure_controller.dart';
 import 'sg_chat_list_controller.dart';
 import 'sg_rules_controller.dart';
 import 'sg_advanced_search_controller.dart';
@@ -106,6 +108,9 @@ final sgChatControllerProvider = FutureProvider.autoDispose
       final rules = runtime != null && runtime.isStarted
           ? SgRulesRepository(openDatabase: runtime.database)
           : null;
+      final structure = runtime != null && runtime.isStarted
+          ? SgMessageStructureRepository(openDatabase: runtime.database)
+          : null;
       final controller = SgChatController(
         chatId: chatId,
         backend: backend,
@@ -115,6 +120,7 @@ final sgChatControllerProvider = FutureProvider.autoDispose
         previewFetcher: HttpLinkPreviewFetcher(),
         organisation: organisation,
         rules: rules,
+        structure: structure,
       );
       await controller.load();
       ref.onDispose(controller.dispose);
@@ -308,6 +314,60 @@ final sgRulesControllerProvider = FutureProvider.autoDispose
       if (tag.startsWith('rules:')) {
         await controller.load(chat: tag.substring('rules:'.length));
       }
+      ref.onDispose(controller.dispose);
+      return controller;
+    });
+
+
+/// Real structure backend over the encrypted database. SG:MSG-23 SG:MSG-24 SG:MSG-25 SG:MSG-30
+final sgStructureBackendProvider =
+    FutureProvider<SgMessageStructureBackend?>((ref) async {
+      final runtime = ref.watch(sgDatabaseRuntimeProvider);
+      final account = await ref.watch(sgLocalAccountProvider.future);
+      if (runtime == null || !runtime.isStarted || account == null) return null;
+      return SgMessageStructureRepository(openDatabase: runtime.database);
+    });
+
+/// Structure controller for edit history, Keep consent and message links in
+/// one chat. SG:MSG-23 SG:MSG-24 SG:MSG-30 STE-16 STE-17
+final sgStructureControllerProvider = FutureProvider.autoDispose
+    .family<SgStructureController?, String>((ref, chatId) async {
+      final backend = await ref.watch(sgStructureBackendProvider.future);
+      if (backend == null) return null;
+      final controller = SgStructureController(
+        backend: backend,
+        chatId: chatId,
+      );
+      await controller.loadSettings();
+      ref.onDispose(controller.dispose);
+      return controller;
+    });
+
+/// Thread controller for SCR-044. Tag format: `chatId|rootMessageId`.
+/// SG:MSG-25 SCR-044
+final sgThreadControllerProvider = FutureProvider.autoDispose
+    .family<SgThreadController?, String>((ref, tag) async {
+      final backend = await ref.watch(sgStructureBackendProvider.future);
+      if (backend == null) return null;
+      final parts = tag.split('|');
+      if (parts.length != 2) return null;
+      final controller = SgThreadController(
+        backend: backend,
+        chatId: parts[0],
+        rootMessageId: parts[1],
+      );
+      await controller.load(markRead: true);
+      ref.onDispose(controller.dispose);
+      return controller;
+    });
+
+/// Threads inbox controller for /chats/threads. SG:MSG-25
+final sgThreadsInboxControllerProvider =
+    FutureProvider.autoDispose<SgThreadsInboxController?>((ref) async {
+      final backend = await ref.watch(sgStructureBackendProvider.future);
+      if (backend == null) return null;
+      final controller = SgThreadsInboxController(backend: backend);
+      await controller.load();
       ref.onDispose(controller.dispose);
       return controller;
     });

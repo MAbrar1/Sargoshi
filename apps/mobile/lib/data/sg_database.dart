@@ -101,6 +101,10 @@ QueryExecutor sgOpenEncryptedExecutor(File file, SgDatabaseKey key) {
     RuleTemplates,
     TransliterationIndex,
     SavedSearches,
+    MessageEdits,
+    MessageThreads,
+    KeepRequests,
+    MessageLinks,
   ],
 )
 class SgDatabase extends _$SgDatabase {
@@ -207,6 +211,11 @@ class SgDatabase extends _$SgDatabase {
       }
       if (from < 18) {
         for (final statement in sgMigrationV17ToV18Statements) {
+          await customStatement(statement);
+        }
+      }
+      if (from < 19) {
+        for (final statement in sgMigrationV18ToV19Statements) {
           await customStatement(statement);
         }
       }

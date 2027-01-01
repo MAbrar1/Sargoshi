@@ -129,6 +129,8 @@ class SgStoredMessage {
     this.opensAtMs,
     this.forwardCount = 0,
     this.originHidden = false,
+    this.threadRootId,
+    this.keptCopy = false,
   });
 
   final String id;
@@ -159,6 +161,12 @@ class SgStoredMessage {
 
   /// True when Forward as new hid the origin. SG:MSG-35
   final bool originHidden;
+
+  /// Thread root when this row is a side-thread reply. SG:MSG-25
+  final String? threadRootId;
+
+  /// True when a keep request was approved for this message. SG:MSG-23
+  final bool keptCopy;
 
   SgStoredMessage copyWith({
     SgMessageState? state,
@@ -191,6 +199,8 @@ class SgStoredMessage {
     opensAtMs: opensAtMs,
     forwardCount: forwardCount,
     originHidden: originHidden,
+    threadRootId: threadRootId,
+    keptCopy: keptCopy,
   );
 
   /// Plain message JSON sealed by the Rust ratchet before upload. SG:MSG-18
@@ -213,6 +223,8 @@ class SgStoredMessage {
     if (opensAtMs != null) 'opens_at': opensAtMs,
     if (forwardCount > 0) 'forward_count': forwardCount,
     if (originHidden) 'origin_hidden': true,
+    if (threadRootId != null) 'thread_root': threadRootId,
+    if (keptCopy) 'kept_copy': true,
     'actor': actor,
   };
 
@@ -273,6 +285,10 @@ class SgStoredMessage {
           ? (json['forward_count'] as int).clamp(0, 100000)
           : 0,
       originHidden: json['origin_hidden'] == true,
+      threadRootId: json['thread_root'] is String
+          ? json['thread_root'] as String
+          : null,
+      keptCopy: json['kept_copy'] == true,
       actor: actor is String && actor.isNotEmpty && actor != 'self'
           ? actor
           : senderUsername,
@@ -305,6 +321,8 @@ class SgTimelineEntry {
     this.opensAtMs,
     this.forwardCount = 0,
     this.originHidden = false,
+    this.threadRootId,
+    this.keptCopy = false,
   });
 
   final String id;
@@ -334,6 +352,12 @@ class SgTimelineEntry {
 
   /// True when Forward as new hid the origin. SG:MSG-35
   final bool originHidden;
+
+  /// Thread root when this row is a side-thread reply. SG:MSG-25
+  final String? threadRootId;
+
+  /// True when a keep request was approved for this message. SG:MSG-23
+  final bool keptCopy;
 
   /// True for contact card messages. SG:MSG-19
   bool get isContactCard => kind == SgMessageKind.contact;
@@ -417,6 +441,8 @@ List<SgTimelineEntry> sgBuildTimeline(List<SgStoredMessage> rows) {
         opensAtMs: isDeleted ? null : row.opensAtMs,
         forwardCount: isDeleted ? 0 : row.forwardCount,
         originHidden: isDeleted ? false : row.originHidden,
+        threadRootId: row.threadRootId,
+        keptCopy: isDeleted ? false : row.keptCopy,
       ),
     );
   }

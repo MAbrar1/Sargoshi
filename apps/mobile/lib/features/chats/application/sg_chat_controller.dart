@@ -46,6 +46,8 @@ import '../../../data/sg_organisation.dart';
 import '../../../data/sg_organisation_repository.dart';
 import '../../../data/sg_outbox_delivery.dart';
 import '../../../data/sg_rules_models.dart';
+import '../../../data/sg_message_structure.dart';
+import '../../../data/sg_message_structure_repository.dart';
 import '../../../data/sg_rules_repository.dart';
 import '../../../data/sg_scheduling.dart';
 import '../../../data/sg_scheduling_repository.dart';
@@ -94,6 +96,7 @@ class SgChatController extends ChangeNotifier {
     this.scheduling,
     this.organisation,
     this.rules,
+    this.structure,
   }) : mentionCandidates = List<String>.of(mentionCandidates),
        clockMs = clockMs ?? (() => DateTime.now().millisecondsSinceEpoch),
        _random = random ?? Random.secure();
@@ -121,6 +124,16 @@ class SgChatController extends ChangeNotifier {
 
   /// Rules backend for Whisper Send and Forward as new rule enforcement. SG:MSG-17 SG:MSG-35
   final SgRulesBackend? rules;
+
+  /// Structure backend for Keep, edit history, threads and message links. SG:MSG-23 SG:MSG-24 SG:MSG-25 SG:MSG-30
+  final SgMessageStructureBackend? structure;
+
+  Map<String, SgThreadSummary> _threadSummaries = <String, SgThreadSummary>{};
+  Map<String, SgThreadSummary> get threadSummaries => _threadSummaries;
+  bool _editHistoryEnabled = SgEditHistorySetting.defaultValue;
+  bool get editHistoryEnabled => _editHistoryEnabled;
+  bool _keepAllowed = true;
+  bool get keepAllowed => _keepAllowed;
 
   String? _chatDefaultTemplateId;
   String? get chatDefaultTemplateId => _chatDefaultTemplateId;
@@ -309,6 +322,16 @@ class SgChatController extends ChangeNotifier {
             for (final entry in rulesForChat.entries)
               if (entry.value.isWhisper) entry.key,
           ]);
+      }
+      final struct = structure;
+      if (struct != null) {
+        try {
+          _editHistoryEnabled = await struct.editHistoryEnabled(chatId);
+          _keepAllowed = await struct.keepAllowed(chatId);
+          _threadSummaries = await struct.loadThreadSummaries(chatId);
+        } on Object {
+          // Structure defaults stay in place when the store is unreadable.
+        }
       }
       await reloadActivity();
       unawaited(_loadPreviews());
@@ -1505,6 +1528,39 @@ class SgChatController extends ChangeNotifier {
   }
 
   /// Re-reads the newest page after rule enforcement hid messages. SG:RSL-01
+  /// Reloads edit history and keep settings plus thread summaries after a
+  /// sheet changes them. SG:MSG-23 SG:MSG-24 SG:MSG-25
+  Future<void> reloadStructure() async {
+    final struct = structure;
+    if (struct == null) return;
+    try {
+      _editHistoryEnabled = await struct.editHistoryEnabled(chatId);
+      _keepAllowed = await struct.keepAllowed(chatId);
+      _threadSummaries = await struct.loadThreadSummaries(chatId);
+      _notify();
+    } on Object {
+      // The next open retries.
+    }
+  }
+
+  /// Saves the STE-16 Edit history switch for this chat. SG:STE-16
+  Future<void> setEditHistoryEnabled(bool value) async {
+    final struct = structure;
+    if (struct == null) return;
+    await struct.setEditHistoryEnabled(chatId, value);
+    _editHistoryEnabled = value;
+    _notify();
+  }
+
+  /// Saves the STE-17 Keep this message switch for this chat. SG:STE-17
+  Future<void> setKeepAllowed(bool value) async {
+    final struct = structure;
+    if (struct == null) return;
+    await struct.setKeepAllowed(chatId, value);
+    _keepAllowed = value;
+    _notify();
+  }
+
   Future<void> refreshMessages() async {
     try {
       await _loadLatestPage();

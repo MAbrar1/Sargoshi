@@ -103,6 +103,7 @@ class SgChatListController extends ChangeNotifier {
   bool peekEnabled = SgPeekWithoutReceiptSetting.defaultValue;
   bool forwardManyPause = SgForwardManyPauseSetting.defaultValue;
   bool pakistaniFormats = SgPakistaniFormatsSetting.defaultValue;
+  bool threadsEnabled = SgThreadsEnabledSetting.defaultValue;
 
   List<SgChatSummary> pinned = <SgChatSummary>[];
   List<SgChatSummary> items = <SgChatSummary>[];
@@ -158,6 +159,7 @@ class SgChatListController extends ChangeNotifier {
         peekEnabled = await sgReadPeekWithoutReceipt(bridge);
         forwardManyPause = await sgReadForwardManyPause(bridge);
         pakistaniFormats = await sgReadPakistaniFormats(bridge);
+        threadsEnabled = await sgReadThreadsEnabled(bridge);
       } else {
         density =
             await backend.readSpaceDensity(spaceId) ??
@@ -203,6 +205,20 @@ class SgChatListController extends ChangeNotifier {
       }
     }
     forwardManyPause = value;
+    _notify();
+  }
+
+  /// Turns Threads on or off (STE-18). SG:MSG-25
+  Future<void> setThreadsEnabled(bool value) async {
+    final target = bridge;
+    if (target != null) {
+      try {
+        await sgWriteThreadsEnabled(target, value);
+      } on Object {
+        return;
+      }
+    }
+    threadsEnabled = value;
     _notify();
   }
 

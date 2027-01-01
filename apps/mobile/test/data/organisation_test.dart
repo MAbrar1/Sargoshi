@@ -94,11 +94,11 @@ void main() {
     () async {
       final device = await _Device.open('schema', 1700000000000);
       addTearDown(device.dispose);
-      expect(sgDatabaseSchemaVersion, 18);
+      expect(sgDatabaseSchemaVersion, 19);
       final version = await device.db
           .customSelect('PRAGMA user_version')
           .getSingle();
-      expect(version.data.values.first, 18);
+      expect(version.data.values.first, 19);
       final columns = await device.db.schemaColumns();
       expect(columns.keys.toSet(), sgExpectedSchemaColumns.keys.toSet());
       for (final entry in sgExpectedSchemaColumns.entries) {

@@ -18,9 +18,10 @@
 // SG:ORG-03 SG:ORG-04 SG:ORG-06 SG:ORG-08 SG:PER-01 SG:PER-02 — schema v15 adds stars, pins, labels, Saved Messages, media attachments, personas, burner usernames and the message page index.
 // SG:RSL-01 SG:RSL-02 SG:RSL-04 — schema v16 adds per-message rules, per-chat rules and rule templates.
 // SG:MSG-35 — schema v17 adds message forward count and hidden origin flag.
+// SG:MSG-23 SG:MSG-24 SG:MSG-25 SG:MSG-30 — schema v19 adds edit history, threads, keep requests and private message links.
 
 /// Current schema version. Bump this and add a migration plus a new golden DB.
-const int sgDatabaseSchemaVersion = 18;
+const int sgDatabaseSchemaVersion = 19;
 
 /// Schema versions that have a frozen golden database under test/data/golden.
 const List<int> sgGoldenSchemaVersions = <int>[1, 2];
@@ -186,6 +187,7 @@ const List<String> sgCoreIndexStatements = <String>[
   'CREATE INDEX IF NOT EXISTS idx_starred_chat_date ON message_stars (chat_id, starred_at_ms)',
   'CREATE INDEX IF NOT EXISTS idx_media_chat_created ON media_attachments (chat_id, created_at_ms)',
   'CREATE INDEX IF NOT EXISTS idx_transliteration_normalized ON transliteration_index (normalized)',
+  'CREATE INDEX IF NOT EXISTS idx_messages_thread_root ON messages (thread_root_id)',
 ];
 
 /// Forward migration from schema version 15 to version 16. SG:RSL-01 SG:RSL-02 SG:RSL-04
@@ -206,6 +208,18 @@ const List<String> sgMigrationV17ToV18Statements = <String>[
   'CREATE TABLE "transliteration_index" ("term" TEXT NOT NULL, "normalized" TEXT NOT NULL, "source" TEXT NOT NULL, "lang" TEXT NOT NULL, "group_key" TEXT NOT NULL, PRIMARY KEY ("term", "group_key"))',
   'CREATE TABLE "saved_searches" ("id" TEXT NOT NULL, "name" TEXT NOT NULL, "query" TEXT NOT NULL, "filters_json" TEXT NOT NULL, "pinned_to_today" INTEGER NOT NULL DEFAULT 0, "created_at_ms" INTEGER NOT NULL, PRIMARY KEY ("id"))',
   'CREATE INDEX IF NOT EXISTS idx_transliteration_normalized ON transliteration_index (normalized)',
+];
+
+/// Forward migration from schema version 18 to version 19.
+/// SG:MSG-23 SG:MSG-24 SG:MSG-25 SG:MSG-30
+const List<String> sgMigrationV18ToV19Statements = <String>[
+  'ALTER TABLE "messages" ADD COLUMN "thread_root_id" TEXT NULL',
+  'ALTER TABLE "messages" ADD COLUMN "kept_copy" INTEGER NOT NULL DEFAULT 0',
+  'CREATE INDEX IF NOT EXISTS idx_messages_thread_root ON messages (thread_root_id)',
+  'CREATE TABLE "message_edits" ("message_id" TEXT NOT NULL, "chat_id" TEXT NOT NULL, "version" INTEGER NOT NULL, "body" TEXT NOT NULL, "edited_at_ms" INTEGER NOT NULL, PRIMARY KEY ("message_id", "version"))',
+  'CREATE TABLE "message_threads" ("root_message_id" TEXT NOT NULL, "chat_id" TEXT NOT NULL, "followed" INTEGER NOT NULL DEFAULT 1, "last_read_at_ms" INTEGER NOT NULL DEFAULT 0, "created_at_ms" INTEGER NOT NULL, "updated_at_ms" INTEGER NOT NULL, PRIMARY KEY ("root_message_id"))',
+  'CREATE TABLE "keep_requests" ("id" TEXT NOT NULL, "message_id" TEXT NOT NULL, "chat_id" TEXT NOT NULL, "asked_by" TEXT NOT NULL, "duration_seconds" INTEGER NOT NULL, "asked_at_ms" INTEGER NOT NULL, "expires_at_ms" INTEGER NOT NULL, "state" TEXT NOT NULL, "decided_at_ms" INTEGER NULL, PRIMARY KEY ("id"))',
+  'CREATE TABLE "message_links" ("token" TEXT NOT NULL, "chat_id" TEXT NOT NULL, "message_id" TEXT NOT NULL, "created_by" TEXT NOT NULL, "created_at_ms" INTEGER NOT NULL, PRIMARY KEY ("token"))',
 ];
 
 /// SQL expression that normalizes Arabic and Urdu letter variants and digits
@@ -417,6 +431,41 @@ const Map<String, Set<String>> sgExpectedSchemaColumns = <String, Set<String>>{
     'opens_at_ms',
     'forward_count',
     'origin_hidden',
+    'thread_root_id',
+    'kept_copy',
+  },
+  'message_edits': <String>{
+    'message_id',
+    'chat_id',
+    'version',
+    'body',
+    'edited_at_ms',
+  },
+  'message_threads': <String>{
+    'root_message_id',
+    'chat_id',
+    'followed',
+    'last_read_at_ms',
+    'created_at_ms',
+    'updated_at_ms',
+  },
+  'keep_requests': <String>{
+    'id',
+    'message_id',
+    'chat_id',
+    'asked_by',
+    'duration_seconds',
+    'asked_at_ms',
+    'expires_at_ms',
+    'state',
+    'decided_at_ms',
+  },
+  'message_links': <String>{
+    'token',
+    'chat_id',
+    'message_id',
+    'created_by',
+    'created_at_ms',
   },
   'scheduled_messages': <String>{
     'id',

@@ -83,7 +83,7 @@ Future<int> sgEnforceExpiry(
         'JOIN messages m ON m.id = r.message_id '
         'WHERE r.expire_after_seconds IS NOT NULL '
         'AND r.expire_after_seconds > 0 '
-        'AND m.hidden = 0 '
+        'AND m.hidden = 0 AND m.kept_copy = 0 '
         '$chatClause '
         'AND (m.created_at + r.expire_after_seconds * 1000) <= ?',
         variables: variables,
@@ -108,7 +108,7 @@ Future<int?> sgNextRuleExpiryMs(SgDatabase db, String chatId) async {
         'SELECT MIN(m.created_at + r.expire_after_seconds * 1000) AS next_ms '
         'FROM message_rules r JOIN messages m ON m.id = r.message_id '
         'WHERE r.chat_id = ? AND r.expire_after_seconds IS NOT NULL '
-        'AND r.expire_after_seconds > 0 AND m.hidden = 0',
+        'AND r.expire_after_seconds > 0 AND m.hidden = 0 AND m.kept_copy = 0',
         variables: <Variable<Object>>[Variable<String>(chatId)],
       )
       .getSingleOrNull();
@@ -127,7 +127,7 @@ Future<int> sgEnforceDeleteAfterRead(SgDatabase db, {String? chatId}) async {
       .customSelect(
         'SELECT m.id AS id FROM message_rules r '
         'JOIN messages m ON m.id = r.message_id '
-        'WHERE r.delete_after_read = 1 AND m.hidden = 0 '
+        'WHERE r.delete_after_read = 1 AND m.hidden = 0 AND m.kept_copy = 0 '
         'AND m.read_at IS NOT NULL '
         '$chatClause',
         variables: variables,

@@ -327,6 +327,6 @@ void main() {
     expect(ste03.setting, 'Default rule template for new chats');
     expect(ste03.defaultValue, 'None');
     expect(ste03.options, <String>['None', 'Whisper', 'Confidential', 'Ephemeral']);
-    expect(sgDatabaseSchemaVersion, 18);
+    expect(sgDatabaseSchemaVersion, 19);
   });
 }

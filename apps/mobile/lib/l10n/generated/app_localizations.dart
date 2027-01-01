@@ -8596,6 +8596,468 @@ abstract class SgLocalizations {
   /// In en, this message translates to:
   /// **'CNIC mask, phone format and rupee words in Urdu.'**
   String get stl07Body;
+
+  /// No description provided for @ste16Label.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit history'**
+  String get ste16Label;
+
+  /// No description provided for @ste16Body.
+  ///
+  /// In en, this message translates to:
+  /// **'Shows earlier versions of an edited message to everyone in this chat.'**
+  String get ste16Body;
+
+  /// No description provided for @ste17Label.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep this message'**
+  String get ste17Label;
+
+  /// No description provided for @ste17Body.
+  ///
+  /// In en, this message translates to:
+  /// **'In a disappearing chat, a person can ask the sender to keep a message. The sender approves.'**
+  String get ste17Body;
+
+  /// No description provided for @ste18Label.
+  ///
+  /// In en, this message translates to:
+  /// **'Threads'**
+  String get ste18Label;
+
+  /// No description provided for @ste18Body.
+  ///
+  /// In en, this message translates to:
+  /// **'Reply in a side thread without flooding the timeline.'**
+  String get ste18Body;
+
+  /// No description provided for @chatMenuThread.
+  ///
+  /// In en, this message translates to:
+  /// **'Reply in thread'**
+  String get chatMenuThread;
+
+  /// No description provided for @chatMenuEditHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit history'**
+  String get chatMenuEditHistory;
+
+  /// No description provided for @chatMenuKeep.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep this message'**
+  String get chatMenuKeep;
+
+  /// No description provided for @chatMenuLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Link to message'**
+  String get chatMenuLink;
+
+  /// No description provided for @threadTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Thread'**
+  String get threadTitle;
+
+  /// No description provided for @threadRootLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Original message'**
+  String get threadRootLabel;
+
+  /// No description provided for @threadReplyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Reply in thread'**
+  String get threadReplyHint;
+
+  /// No description provided for @threadSend.
+  ///
+  /// In en, this message translates to:
+  /// **'Send reply'**
+  String get threadSend;
+
+  /// No description provided for @threadEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No replies yet. Start the thread.'**
+  String get threadEmpty;
+
+  /// No description provided for @threadError.
+  ///
+  /// In en, this message translates to:
+  /// **'This thread could not load.'**
+  String get threadError;
+
+  /// No description provided for @threadOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'You are offline. The thread will load when the connection returns.'**
+  String get threadOffline;
+
+  /// No description provided for @threadNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'This thread is not available.'**
+  String get threadNotFound;
+
+  /// No description provided for @threadFollow.
+  ///
+  /// In en, this message translates to:
+  /// **'Follow thread'**
+  String get threadFollow;
+
+  /// No description provided for @threadUnfollow.
+  ///
+  /// In en, this message translates to:
+  /// **'Unfollow thread'**
+  String get threadUnfollow;
+
+  /// No description provided for @threadFollowed.
+  ///
+  /// In en, this message translates to:
+  /// **'Following'**
+  String get threadFollowed;
+
+  /// No description provided for @threadUnread.
+  ///
+  /// In en, this message translates to:
+  /// **'New replies'**
+  String get threadUnread;
+
+  /// No description provided for @threadSelfLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'You'**
+  String get threadSelfLabel;
+
+  /// No description provided for @threadOtherLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'The other person'**
+  String get threadOtherLabel;
+
+  /// No description provided for @threadParticipants.
+  ///
+  /// In en, this message translates to:
+  /// **'With {participants}'**
+  String threadParticipants(String participants);
+
+  /// No description provided for @threadReplyCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{No replies} =1{1 reply} other{{count} replies}}'**
+  String threadReplyCount(int count);
+
+  /// No description provided for @threadsInboxTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Threads'**
+  String get threadsInboxTitle;
+
+  /// No description provided for @threadsInboxEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No threads yet. Replies in side threads appear here.'**
+  String get threadsInboxEmpty;
+
+  /// No description provided for @threadsInboxError.
+  ///
+  /// In en, this message translates to:
+  /// **'Threads could not load.'**
+  String get threadsInboxError;
+
+  /// No description provided for @threadsInboxOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'You are offline. Threads will load when the connection returns.'**
+  String get threadsInboxOffline;
+
+  /// No description provided for @threadsOpenInbox.
+  ///
+  /// In en, this message translates to:
+  /// **'Open threads'**
+  String get threadsOpenInbox;
+
+  /// No description provided for @editHistoryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit history'**
+  String get editHistoryTitle;
+
+  /// No description provided for @editHistoryOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit history is off for this chat. Turn it on in chat settings.'**
+  String get editHistoryOff;
+
+  /// No description provided for @editHistoryEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No earlier versions yet.'**
+  String get editHistoryEmpty;
+
+  /// No description provided for @editHistoryError.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit history could not load.'**
+  String get editHistoryError;
+
+  /// No description provided for @editHistoryLocked.
+  ///
+  /// In en, this message translates to:
+  /// **'This message is locked by Message Rules. Unlock it to read the edit history.'**
+  String get editHistoryLocked;
+
+  /// No description provided for @editHistoryVersion.
+  ///
+  /// In en, this message translates to:
+  /// **'Version {version}'**
+  String editHistoryVersion(int version);
+
+  /// No description provided for @editHistoryCurrent.
+  ///
+  /// In en, this message translates to:
+  /// **'Current'**
+  String get editHistoryCurrent;
+
+  /// No description provided for @editHistoryBefore.
+  ///
+  /// In en, this message translates to:
+  /// **'Before'**
+  String get editHistoryBefore;
+
+  /// No description provided for @editHistoryAfter.
+  ///
+  /// In en, this message translates to:
+  /// **'After'**
+  String get editHistoryAfter;
+
+  /// No description provided for @editHistoryRulesNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Respects Message Rules: hidden messages show no history.'**
+  String get editHistoryRulesNote;
+
+  /// No description provided for @editHistoryOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'You are offline. Edit history will load when the connection returns.'**
+  String get editHistoryOffline;
+
+  /// No description provided for @editHistoryRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get editHistoryRetry;
+
+  /// No description provided for @keepTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep this message'**
+  String get keepTitle;
+
+  /// No description provided for @keepIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'In a disappearing chat, ask the sender to keep this message. The sender approves.'**
+  String get keepIntro;
+
+  /// No description provided for @keepDuration7d.
+  ///
+  /// In en, this message translates to:
+  /// **'7 days'**
+  String get keepDuration7d;
+
+  /// No description provided for @keepDuration30d.
+  ///
+  /// In en, this message translates to:
+  /// **'30 days'**
+  String get keepDuration30d;
+
+  /// No description provided for @keepDurationForever.
+  ///
+  /// In en, this message translates to:
+  /// **'Forever'**
+  String get keepDurationForever;
+
+  /// No description provided for @keepAskButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask to keep'**
+  String get keepAskButton;
+
+  /// No description provided for @keepAskedBySelf.
+  ///
+  /// In en, this message translates to:
+  /// **'You asked to keep this message for {duration}. Waiting for the sender to approve.'**
+  String keepAskedBySelf(String duration);
+
+  /// No description provided for @keepAskedByOther.
+  ///
+  /// In en, this message translates to:
+  /// **'{who} asked to keep this message for {duration}.'**
+  String keepAskedByOther(String who, String duration);
+
+  /// No description provided for @keepApprove.
+  ///
+  /// In en, this message translates to:
+  /// **'Approve'**
+  String get keepApprove;
+
+  /// No description provided for @keepDecline.
+  ///
+  /// In en, this message translates to:
+  /// **'Decline'**
+  String get keepDecline;
+
+  /// No description provided for @keepApproved.
+  ///
+  /// In en, this message translates to:
+  /// **'Kept'**
+  String get keepApproved;
+
+  /// No description provided for @keepDeclined.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep request declined. The message stays as it was.'**
+  String get keepDeclined;
+
+  /// No description provided for @keepDisabled.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep requests are off for this chat. You can allow them in chat settings.'**
+  String get keepDisabled;
+
+  /// No description provided for @keepApprovedNote.
+  ///
+  /// In en, this message translates to:
+  /// **'The kept copy is marked on both sides and stays after the timer.'**
+  String get keepApprovedNote;
+
+  /// No description provided for @keepError.
+  ///
+  /// In en, this message translates to:
+  /// **'The keep request could not be saved.'**
+  String get keepError;
+
+  /// No description provided for @keepOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'You are offline. Try the keep request again when the connection returns.'**
+  String get keepOffline;
+
+  /// No description provided for @keepRequestLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep request'**
+  String get keepRequestLabel;
+
+  /// No description provided for @keepWaitingShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for approval'**
+  String get keepWaitingShort;
+
+  /// No description provided for @linkTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Link to message'**
+  String get linkTitle;
+
+  /// No description provided for @linkBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Anyone in this chat can open this link. People without access see a simple notice.'**
+  String get linkBody;
+
+  /// No description provided for @linkCreateButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Create link'**
+  String get linkCreateButton;
+
+  /// No description provided for @linkCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Link copied'**
+  String get linkCopied;
+
+  /// No description provided for @linkCopy.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy link'**
+  String get linkCopy;
+
+  /// No description provided for @linkError.
+  ///
+  /// In en, this message translates to:
+  /// **'The link could not be created.'**
+  String get linkError;
+
+  /// No description provided for @linkOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'You are offline. Try again when the connection returns.'**
+  String get linkOffline;
+
+  /// No description provided for @linkNoAccessTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'This link is not available'**
+  String get linkNoAccessTitle;
+
+  /// No description provided for @linkNoAccessBody.
+  ///
+  /// In en, this message translates to:
+  /// **'It opens private messages only for people in that chat. Check that you are signed in to the right account.'**
+  String get linkNoAccessBody;
+
+  /// No description provided for @linkOpenChats.
+  ///
+  /// In en, this message translates to:
+  /// **'Go to chats'**
+  String get linkOpenChats;
+
+  /// No description provided for @linkOpening.
+  ///
+  /// In en, this message translates to:
+  /// **'Opening link…'**
+  String get linkOpening;
+
+  /// No description provided for @linkLoadError.
+  ///
+  /// In en, this message translates to:
+  /// **'The link could not be checked.'**
+  String get linkLoadError;
+
+  /// No description provided for @linkRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get linkRetry;
+
+  /// No description provided for @linkReadyNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Anyone without access sees a simple notice.'**
+  String get linkReadyNote;
+
+  /// No description provided for @keptBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Kept'**
+  String get keptBadge;
+
+  /// No description provided for @peekVoiceDuration.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice note, {seconds} s'**
+  String peekVoiceDuration(int seconds);
 }
 
 class _SgLocalizationsDelegate extends LocalizationsDelegate<SgLocalizations> {

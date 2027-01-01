@@ -761,7 +761,8 @@ class MainActivity : FlutterActivity() {
         "chat_swipe_previewed" -> value == "true" || value == "false"
         "chat_folders" -> value == "none" || value == "manual" || value == "auto_rules"
         "read_receipts", "typing_indicator", "link_previews", "show_their_time", "rich_text",
-        "message_info", "peek_without_read", "forward_many_pause", "pakistani_formats" ->
+        "message_info", "peek_without_read", "forward_many_pause", "pakistani_formats",
+        "threads_enabled" ->
             value == "on" || value == "off"
         "emoji_recents" -> value.length <= 512 && Regex("^[^,\\n\\r]{1,24}(,[^,\\n\\r]{1,24}){0,23}$").matches(value)
         "emoji_skin_tone" -> value in setOf("default", "light", "mediumLight", "medium", "mediumDark", "dark")

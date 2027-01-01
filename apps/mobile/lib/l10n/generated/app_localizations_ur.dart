@@ -4739,4 +4739,268 @@ class SgLocalizationsUr extends SgLocalizations {
   @override
   String get stl07Body =>
       'شناختی کارڈ ماسک، فون نمبر کی طرز اور روپے الفاظ میں۔';
+
+  @override
+  String get ste16Label => 'ترمیم کی تاریخ';
+
+  @override
+  String get ste16Body =>
+      'اس چیٹ میں ہر ایک کو ترمیم شدہ پیغام کے پرانے ورژن دکھاتا ہے۔';
+
+  @override
+  String get ste17Label => 'یہ پیغام رکھیں';
+
+  @override
+  String get ste17Body =>
+      'غائب ہونے والی چیٹ میں کوئی شخص بھیجنے والے سے پیغام رکھنے کی درخواست کر سکتا ہے۔ بھیجنے والا منظوری دیتا ہے۔';
+
+  @override
+  String get ste18Label => 'تھریڈز';
+
+  @override
+  String get ste18Body => 'ٹائم لائن بھرے بغیر الگ تھریڈ میں جواب دیں۔';
+
+  @override
+  String get chatMenuThread => 'تھریڈ میں جواب دیں';
+
+  @override
+  String get chatMenuEditHistory => 'ترمیم کی تاریخ';
+
+  @override
+  String get chatMenuKeep => 'یہ پیغام رکھیں';
+
+  @override
+  String get chatMenuLink => 'پیغام کا لنک';
+
+  @override
+  String get threadTitle => 'تھریڈ';
+
+  @override
+  String get threadRootLabel => 'اصل پیغام';
+
+  @override
+  String get threadReplyHint => 'تھریڈ میں جواب لکھیں';
+
+  @override
+  String get threadSend => 'جواب بھیجیں';
+
+  @override
+  String get threadEmpty => 'ابھی کوئی جواب نہیں۔ تھریڈ شروع کریں۔';
+
+  @override
+  String get threadError => 'یہ تھریڈ لوڈ نہیں ہو سکا۔';
+
+  @override
+  String get threadOffline => 'آپ آف لائن ہیں۔ کنکشن آنے پر تھریڈ لوڈ ہو گا۔';
+
+  @override
+  String get threadNotFound => 'یہ تھریڈ دستیاب نہیں ہے۔';
+
+  @override
+  String get threadFollow => 'تھریڈ فالو کریں';
+
+  @override
+  String get threadUnfollow => 'تھریڈ فالو بند کریں';
+
+  @override
+  String get threadFollowed => 'فالو کر رہے ہیں';
+
+  @override
+  String get threadUnread => 'نئے جوابات';
+
+  @override
+  String get threadSelfLabel => 'آپ';
+
+  @override
+  String get threadOtherLabel => 'دوسرا شخص';
+
+  @override
+  String threadParticipants(String participants) {
+    return '$participants کے ساتھ';
+  }
+
+  @override
+  String threadReplyCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count جوابات',
+      one: '1 جواب',
+      zero: 'کوئی جواب نہیں',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get threadsInboxTitle => 'تھریڈز';
+
+  @override
+  String get threadsInboxEmpty =>
+      'ابھی کوئی تھریڈ نہیں۔ سائیڈ تھریڈ کے جوابات یہاں آئیں گے۔';
+
+  @override
+  String get threadsInboxError => 'تھریڈز لوڈ نہیں ہو سکے۔';
+
+  @override
+  String get threadsInboxOffline =>
+      'آپ آف لائن ہیں۔ کنکشن آنے پر تھریڈز لوڈ ہوں گے۔';
+
+  @override
+  String get threadsOpenInbox => 'تھریڈز کھولیں';
+
+  @override
+  String get editHistoryTitle => 'ترمیم کی تاریخ';
+
+  @override
+  String get editHistoryOff =>
+      'اس چیٹ میں ترمیم کی تاریخ بند ہے۔ چیٹ سیٹنگز میں اسے آن کریں۔';
+
+  @override
+  String get editHistoryEmpty => 'ابھی کوئی پرانا ورژن نہیں۔';
+
+  @override
+  String get editHistoryError => 'ترمیم کی تاریخ لوڈ نہیں ہو سکی۔';
+
+  @override
+  String get editHistoryLocked =>
+      'یہ پیغام میسج رولز سے مقفل ہے۔ تاریخ دیکھنے کے لیے اسے کھولیں۔';
+
+  @override
+  String editHistoryVersion(int version) {
+    return 'ورژن $version';
+  }
+
+  @override
+  String get editHistoryCurrent => 'موجودہ';
+
+  @override
+  String get editHistoryBefore => 'پہلے';
+
+  @override
+  String get editHistoryAfter => 'بعد';
+
+  @override
+  String get editHistoryRulesNote =>
+      'میسج رولز کا احترام: چھپے پیغامات کی تاریخ نہیں دکھتی۔';
+
+  @override
+  String get editHistoryOffline =>
+      'آپ آف لائن ہیں۔ کنکشن آنے پر تاریخ لوڈ ہو گی۔';
+
+  @override
+  String get editHistoryRetry => 'دوبارہ کوشش کریں';
+
+  @override
+  String get keepTitle => 'یہ پیغام رکھیں';
+
+  @override
+  String get keepIntro =>
+      'غائب ہونے والی چیٹ میں بھیجنے والے سے یہ پیغام رکھنے کی درخواست کریں۔ بھیجنے والا منظوری دیتا ہے۔';
+
+  @override
+  String get keepDuration7d => '7 دن';
+
+  @override
+  String get keepDuration30d => '30 دن';
+
+  @override
+  String get keepDurationForever => 'ہمیشہ';
+
+  @override
+  String get keepAskButton => 'رکھنے کی درخواست کریں';
+
+  @override
+  String keepAskedBySelf(String duration) {
+    return 'آپ نے یہ پیغام $duration کے لیے رکھنے کی درخواست کی۔ بھیجنے والے کی منظوری کا انتظار ہے۔';
+  }
+
+  @override
+  String keepAskedByOther(String who, String duration) {
+    return '$who نے یہ پیغام $duration کے لیے رکھنے کی درخواست کی۔';
+  }
+
+  @override
+  String get keepApprove => 'منظور کریں';
+
+  @override
+  String get keepDecline => 'انکار کریں';
+
+  @override
+  String get keepApproved => 'محفوظ';
+
+  @override
+  String get keepDeclined =>
+      'رکھنے کی درخواست مسترد ہو گئی۔ پیغام ویسا ہی رہے گا۔';
+
+  @override
+  String get keepDisabled =>
+      'اس چیٹ میں رکھنے کی درخواستیں بند ہیں۔ آپ چیٹ سیٹنگز میں اجازت دے سکتے ہیں۔';
+
+  @override
+  String get keepApprovedNote =>
+      'محفوظ نقل دونوں طرف نشان زد ہوتی ہے اور وقت پورا ہونے پر بھی رہتی ہے۔';
+
+  @override
+  String get keepError => 'رکھنے کی درخواست محفوظ نہیں ہو سکی۔';
+
+  @override
+  String get keepOffline => 'آپ آف لائن ہیں۔ کنکشن آنے پر دوبارہ کوشش کریں۔';
+
+  @override
+  String get keepRequestLabel => 'رکھنے کی درخواست';
+
+  @override
+  String get keepWaitingShort => 'منظوری کا انتظار';
+
+  @override
+  String get linkTitle => 'پیغام کا لنک';
+
+  @override
+  String get linkBody =>
+      'اس چیٹ میں ہر کوئی یہ لنک کھول سکتا ہے۔ رسائی نہ رکھنے والے کو سادہ اطلاع دکھتی ہے۔';
+
+  @override
+  String get linkCreateButton => 'لنک بنائیں';
+
+  @override
+  String get linkCopied => 'لنک کاپی ہو گیا';
+
+  @override
+  String get linkCopy => 'لنک کاپی کریں';
+
+  @override
+  String get linkError => 'لنک نہیں بن سکا۔';
+
+  @override
+  String get linkOffline => 'آپ آف لائن ہیں۔ کنکشن آنے پر دوبارہ کوشش کریں۔';
+
+  @override
+  String get linkNoAccessTitle => 'یہ لنک دستیاب نہیں';
+
+  @override
+  String get linkNoAccessBody =>
+      'یہ لنک صرف اسی چیٹ کے لوگوں کے لیے نجی پیغامات کھولتا ہے۔ دیکھیں کہ آپ درست اکاؤنٹ میں سائن ان ہیں۔';
+
+  @override
+  String get linkOpenChats => 'چیٹس پر جائیں';
+
+  @override
+  String get linkOpening => 'لنک کھل رہا ہے…';
+
+  @override
+  String get linkLoadError => 'لنک چیک نہیں ہو سکا۔';
+
+  @override
+  String get linkRetry => 'دوبارہ کوشش کریں';
+
+  @override
+  String get linkReadyNote => 'رسائی نہ رکھنے والے کو سادہ اطلاع دکھتی ہے۔';
+
+  @override
+  String get keptBadge => 'محفوظ';
+
+  @override
+  String peekVoiceDuration(int seconds) {
+    return 'وائس نوٹ، $seconds سیکنڈ';
+  }
 }

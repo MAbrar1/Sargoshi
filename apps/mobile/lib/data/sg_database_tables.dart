@@ -149,8 +149,65 @@ class Messages extends Table {
   IntColumn get forwardCount => integer().withDefault(const Constant(0))();
   BoolColumn get originHidden => boolean().withDefault(const Constant(false))();
 
+  // SG:MSG-25 — side-thread root. SG:MSG-23 — kept copy that survives expiry.
+  TextColumn get threadRootId => text().nullable()();
+  BoolColumn get keptCopy => boolean().withDefault(const Constant(false))();
+
   @override
   Set<Column<Object>> get primaryKey => {id};
+}
+
+/// Earlier versions of edited messages. SG:MSG-24
+class MessageEdits extends Table {
+  TextColumn get messageId => text()();
+  TextColumn get chatId => text()();
+  IntColumn get version => integer()();
+  TextColumn get body => text()();
+  IntColumn get editedAtMs => integer()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {messageId, version};
+}
+
+/// Side-thread follow and read state per root message. SG:MSG-25
+class MessageThreads extends Table {
+  TextColumn get rootMessageId => text()();
+  TextColumn get chatId => text()();
+  BoolColumn get followed => boolean().withDefault(const Constant(true))();
+  IntColumn get lastReadAtMs => integer().withDefault(const Constant(0))();
+  IntColumn get createdAtMs => integer()();
+  IntColumn get updatedAtMs => integer()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {rootMessageId};
+}
+
+/// Keep this message requests in disappearing chats. SG:MSG-23
+class KeepRequests extends Table {
+  TextColumn get id => text()();
+  TextColumn get messageId => text()();
+  TextColumn get chatId => text()();
+  TextColumn get askedBy => text()();
+  IntColumn get durationSeconds => integer()();
+  IntColumn get askedAtMs => integer()();
+  IntColumn get expiresAtMs => integer()();
+  TextColumn get state => text()();
+  IntColumn get decidedAtMs => integer().nullable()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}
+
+/// Private message link tokens held only on member devices. SG:MSG-30
+class MessageLinks extends Table {
+  TextColumn get token => text()();
+  TextColumn get chatId => text()();
+  TextColumn get messageId => text()();
+  TextColumn get createdBy => text()();
+  IntColumn get createdAtMs => integer()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {token};
 }
 
 /// Durable outbox entries written atomically with their message row.

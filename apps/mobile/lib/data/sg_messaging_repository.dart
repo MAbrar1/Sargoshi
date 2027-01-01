@@ -28,6 +28,7 @@ import 'sg_chat_list_models.dart';
 import 'sg_composer_journal.dart';
 import 'sg_conversation_signals.dart';
 import 'sg_database.dart';
+import 'sg_message_structure_repository.dart';
 import 'sg_messaging_models.dart';
 import 'sg_outbox_delivery.dart';
 import 'sg_ratchet_sealer.dart';
@@ -177,6 +178,8 @@ class SgMessagingRepository implements SgChatBackend {
     opensAtMs: row.opensAtMs,
     forwardCount: row.forwardCount,
     originHidden: row.originHidden,
+    threadRootId: row.threadRootId,
+    keptCopy: row.keptCopy,
   );
 
   Future<void> _ensureChat(SgDatabase db, String chatId, int nowMs) => db
@@ -227,7 +230,7 @@ class SgMessagingRepository implements SgChatBackend {
     final db = await _db();
     final rows =
         await (db.select(db.messages)
-              ..where((t) => t.chatId.equals(chatId))
+              ..where((t) => t.chatId.equals(chatId) & t.threadRootId.isNull())
               ..orderBy([
                 (t) => OrderingTerm.asc(t.createdAt),
                 (t) => OrderingTerm.asc(t.id),
@@ -246,7 +249,7 @@ class SgMessagingRepository implements SgChatBackend {
     final db = await _db();
     final query = db.select(db.messages)
       ..where((t) {
-        var clause = t.chatId.equals(chatId);
+        var clause = t.chatId.equals(chatId) & t.threadRootId.isNull();
         if (beforeCreatedAtMs != null && beforeId != null) {
           clause =
               clause &
@@ -333,6 +336,8 @@ class SgMessagingRepository implements SgChatBackend {
               opensAtMs: Value(message.opensAtMs),
               forwardCount: Value(message.forwardCount),
               originHidden: Value(message.originHidden),
+              threadRootId: Value(message.threadRootId),
+              keptCopy: Value(message.keptCopy),
             ),
             mode: InsertMode.insertOrIgnore,
           );
@@ -417,6 +422,8 @@ class SgMessagingRepository implements SgChatBackend {
               quoteId: Value(control.quoteId),
               quoteChatId: Value(control.quoteChatId),
               silent: Value(control.silent),
+              threadRootId: Value(control.threadRootId),
+              keptCopy: Value(control.keptCopy),
             ),
             mode: InsertMode.insertOrIgnore,
           );
@@ -428,9 +435,21 @@ class SgMessagingRepository implements SgChatBackend {
       if (target != null) {
         if (control.kind == SgMessageKind.edit) {
           // Edit rows update the stored text so search and previews show the
-          // latest wording. The timeline still labels the message as edited.
+          // latest wording and record the previous body for edit history.
+          // SG:MSG-24
+          await sgRecordMessageEditVersion(
+            db,
+            messageId: target,
+            newBody: control.body,
+            nowMs: nowMs,
+          );
           await (db.update(db.messages)..where((t) => t.id.equals(target)))
-              .write(MessagesCompanion(body: Value(control.body)));
+              .write(
+                MessagesCompanion(
+                  body: Value(control.body),
+                  editedAt: Value(nowMs),
+                ),
+              );
         } else if (control.kind == SgMessageKind.delete) {
           // Deleted text leaves the search index at once.
           await (db.update(db.messages)..where((t) => t.id.equals(target)))
@@ -702,6 +721,8 @@ class SgMessagingRepository implements SgChatBackend {
               opensAtMs: Value(message.opensAtMs),
               forwardCount: Value(message.forwardCount),
               originHidden: Value(message.originHidden),
+              threadRootId: Value(message.threadRootId),
+              keptCopy: Value(message.keptCopy),
             ),
             mode: InsertMode.insertOrIgnore,
           );
@@ -720,9 +741,10 @@ class SgMessagingRepository implements SgChatBackend {
         );
         return;
       }
-      if (message.kind == SgMessageKind.text ||
-          message.kind == SgMessageKind.contact ||
-          message.kind == SgMessageKind.voice) {
+      if ((message.kind == SgMessageKind.text ||
+              message.kind == SgMessageKind.contact ||
+              message.kind == SgMessageKind.voice) &&
+          message.threadRootId == null) {
         await _touchChat(
           db,
           chatId: chatId,
@@ -737,9 +759,21 @@ class SgMessagingRepository implements SgChatBackend {
         );
       } else if (message.kind == SgMessageKind.edit &&
           message.targetId != null) {
+        // Incoming edit records the previous body for edit history. SG:MSG-24
+        await sgRecordMessageEditVersion(
+          db,
+          messageId: message.targetId!,
+          newBody: message.body,
+          nowMs: now,
+        );
         await (db.update(db.messages)
               ..where((t) => t.id.equals(message.targetId!)))
-            .write(MessagesCompanion(body: Value(message.body)));
+            .write(
+              MessagesCompanion(
+                body: Value(message.body),
+                editedAt: Value(now),
+              ),
+            );
       } else if (message.kind == SgMessageKind.delete &&
           message.targetId != null) {
         await (db.update(db.messages)
@@ -1096,6 +1130,9 @@ class SgMessagingRepository implements SgChatBackend {
               actor: Value(message.actor),
               forwardCount: Value(message.forwardCount),
               originHidden: Value(message.originHidden),
+              // Threads and keeps stay in the source chat. SG:MSG-25
+              threadRootId: const Value(null),
+              keptCopy: const Value(false),
             ),
             mode: InsertMode.insertOrIgnore,
           );
