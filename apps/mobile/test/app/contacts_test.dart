@@ -28,6 +28,18 @@ Future<void> _settle(WidgetTester tester) async {
   await tester.pump(const Duration(milliseconds: 50));
 }
 
+Future<void> _enterAddField(WidgetTester tester, String text) async {
+  await tester.tap(find.byKey(const Key('sg-add-field')));
+  await tester.pump();
+  await tester.enterText(
+    find.descendant(
+      of: find.byKey(const Key('sg-add-field')),
+      matching: find.byType(EditableText),
+    ),
+    text,
+  );
+}
+
 void main() {
   testWidgets('SCR-009 add friend shows safe preview and adds contact', (
     tester,
@@ -48,7 +60,7 @@ void main() {
     await _settle(tester);
     expect(find.byKey(const Key('sg-add-contacts-empty')), findsOneWidget);
 
-    await tester.enterText(find.byKey(const Key('sg-add-field')), 'ali_123');
+    await _enterAddField(tester, 'ali_123');
     await tester.tap(find.byKey(const Key('sg-add-lookup')));
     await _settle(tester);
     expect(api.previewCalls, <String>['ali_123']);
@@ -86,10 +98,7 @@ void main() {
       ),
     );
     await _settle(tester);
-    await tester.enterText(
-      find.byKey(const Key('sg-add-field')),
-      'https://sargoshi.app/add?invite=sara_k',
-    );
+    await _enterAddField(tester, 'https://sargoshi.app/add?invite=sara_k');
     await tester.tap(find.byKey(const Key('sg-add-lookup')));
     await _settle(tester);
     expect(api.previewCalls.last, 'sara_k');
@@ -125,9 +134,7 @@ void main() {
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockMethodCallHandler(SystemChannels.platform, (call) async {
           if (call.method == 'Clipboard.getData') {
-            return <String, Object?>{
-              'text': 'https://sargoshi.app/u/ali_123',
-            };
+            return <String, Object?>{'text': 'https://sargoshi.app/u/ali_123'};
           }
           return null;
         });
@@ -147,13 +154,53 @@ void main() {
     await _settle(tester);
     expect(find.byKey(const Key('sg-add-clipboard')), findsOneWidget);
 
-    await tester.enterText(find.byKey(const Key('sg-add-field')), 'not a link');
+    await _enterAddField(tester, 'not a link');
     await tester.tap(find.byKey(const Key('sg-add-lookup')));
     await _settle(tester);
     expect(find.byKey(const Key('sg-add-error')), findsOneWidget);
   });
 
-  testWidgets('SCR-010 public profile previews and adds contact', (tester) async {
+  testWidgets('ACC-02 add friend QR scan and own QR are the fallback path', (
+    tester,
+  ) async {
+    _bigView(tester);
+    final store = FakeContactsStore();
+    final platform = FakePasskeyPlatform()..scanResult = 'sargoshi://u/sara_k';
+    await tester.pumpWidget(
+      sgSecurityTestApp(
+        home: const SgAddFriendScreen(),
+        overrides: <Override>[
+          ...sgSecurityOverrides(
+            account: testIdentity(username: 'me_user'),
+            passkeyPlatform: platform,
+          ),
+          sgContactsServiceProvider.overrideWithValue(
+            testContactsService(store: store),
+          ),
+        ],
+      ),
+    );
+    await _settle(tester);
+    await tester.tap(find.byKey(const Key('sg-add-scan')));
+    await _settle(tester);
+    expect(platform.scans, 1);
+    expect(find.byKey(const Key('sg-add-preview')), findsOneWidget);
+    expect(sgLockText('Sara Khan'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('sg-add-confirm')));
+    await _settle(tester);
+    expect(store.contacts.single.source, 'qr');
+
+    await tester.tap(find.byKey(const Key('sg-add-show-qr')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('sg-add-my-qr')), findsOneWidget);
+    await tester.tap(find.byKey(const Key('sg-add-my-qr-close')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('sg-add-my-qr')), findsNothing);
+  });
+
+  testWidgets('SCR-010 public profile previews and adds contact', (
+    tester,
+  ) async {
     _bigView(tester);
     final store = FakeContactsStore();
     final service = testContactsService(store: store);
@@ -206,9 +253,14 @@ void main() {
     await _settle(tester);
     expect(find.byKey(const Key('sg-contact-links-qr')), findsOneWidget);
     expect(find.byKey(const Key('sg-invite-card')), findsOneWidget);
-    expect(find.byKey(const Key('sg-contact-links-contact-sara_k')), findsOneWidget);
+    expect(
+      find.byKey(const Key('sg-contact-links-contact-sara_k')),
+      findsOneWidget,
+    );
 
-    await tester.tap(find.byKey(const Key('sg-contact-links-schedule-monthly')));
+    await tester.tap(
+      find.byKey(const Key('sg-contact-links-schedule-monthly')),
+    );
     await _settle(tester);
     await tester.tap(find.byKey(const Key('sg-contact-links-rotate')));
     await _settle(tester);
@@ -230,7 +282,9 @@ void main() {
       contains('https://sargoshi.app/add?invite=ali_123'),
     );
 
-    await tester.ensureVisible(find.byKey(const Key('sg-contact-links-revoke')));
+    await tester.ensureVisible(
+      find.byKey(const Key('sg-contact-links-revoke')),
+    );
     await tester.pump();
     await tester.tap(find.byKey(const Key('sg-contact-links-revoke')));
     await _settle(tester);

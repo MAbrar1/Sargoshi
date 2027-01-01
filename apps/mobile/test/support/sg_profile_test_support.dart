@@ -26,6 +26,7 @@ SgLocalIdentity testIdentity({
   int? usernameChangedAtMs,
   String? reservedUsername,
   int? reservedUntilMs,
+  Uint8List? identitySecret,
 }) {
   return SgLocalIdentity(
     username: username,
@@ -34,6 +35,8 @@ SgLocalIdentity testIdentity({
     deviceId: 'dev-1',
     accessToken: 'at_secret_token',
     refreshToken: 'rf_secret_token',
+    identitySecret:
+        identitySecret ?? Uint8List.fromList(<int>[1, 2, 3, 4]),
     usernameChangedAtMs: usernameChangedAtMs,
     reservedUsername: reservedUsername,
     reservedUntilMs: reservedUntilMs,

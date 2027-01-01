@@ -777,27 +777,55 @@
   "devicesHealthHealthy": "Healthy",
   "devicesHealthDormant": "Not seen for 14 days",
   "devicesLastActive": "Last active: {time}",
-  "@devicesLastActive": {"time": {"type": "String"}},
+  "@devicesLastActive": {
+    "time": {
+      "type": "String"
+    }
+  },
   "devicesPlatform": "Platform: {platform}",
-  "@devicesPlatform": {"platform": {"type": "String"}},
+  "@devicesPlatform": {
+    "platform": {
+      "type": "String"
+    }
+  },
   "devicesAppVersion": "App version: {version}",
-  "@devicesAppVersion": {"version": {"type": "String"}},
+  "@devicesAppVersion": {
+    "version": {
+      "type": "String"
+    }
+  },
   "devicesLocationClass": "Place class: {place}",
-  "@devicesLocationClass": {"place": {"type": "String"}},
+  "@devicesLocationClass": {
+    "place": {
+      "type": "String"
+    }
+  },
   "devicesIpClass": "Network class: {ipClass}",
-  "@devicesIpClass": {"ipClass": {"type": "String"}},
+  "@devicesIpClass": {
+    "ipClass": {
+      "type": "String"
+    }
+  },
   "devicesRenameTitle": "Rename device",
   "devicesRenameHint": "Device name",
   "devicesRenameSave": "Save name",
   "devicesRenamed": "Device renamed.",
   "devicesRevokeAction": "Sign out this device",
   "devicesRevokeConfirmTitle": "Sign out {name}?",
-  "@devicesRevokeConfirmTitle": {"name": {"type": "String"}},
+  "@devicesRevokeConfirmTitle": {
+    "name": {
+      "type": "String"
+    }
+  },
   "devicesRevokeConfirmBody": "This device loses access now and must be approved again to return.",
   "devicesRevoked": "Device signed out.",
   "devicesWipeAction": "Remote wipe",
   "devicesWipeConfirmTitle": "Wipe {name}?",
-  "@devicesWipeConfirmTitle": {"name": {"type": "String"}},
+  "@devicesWipeConfirmTitle": {
+    "name": {
+      "type": "String"
+    }
+  },
   "devicesWipeConfirmBody": "Erase Sargoshi data on that device. You have 15 minutes to undo.",
   "devicesWipeSent": "Remote wipe queued.",
   "devicesNotMeAction": "This was not me",
@@ -820,14 +848,22 @@
   "devicesLinkQrHint": "Show this QR code on the new device, then scan it on a trusted device.",
   "devicesApprovalSheetTitle": "Approve new device?",
   "devicesApprovalPlace": "Approximate place class: {place}",
-  "@devicesApprovalPlace": {"place": {"type": "String"}},
+  "@devicesApprovalPlace": {
+    "place": {
+      "type": "String"
+    }
+  },
   "devicesBiometricReason": "Approve the new device",
   "devicesBiometricFallback": "Use device PIN",
   "devicesBiometricFailed": "Biometric check did not pass. The request was not approved.",
   "devicesDetailTitle": "Device details",
   "devicesDetailMissing": "This device is no longer in your linked list.",
   "devicesHealthDotLabel": "Device health: {health}",
-  "@devicesHealthDotLabel": {"health": {"type": "String"}},
+  "@devicesHealthDotLabel": {
+    "health": {
+      "type": "String"
+    }
+  },
   "devicesPlatformAndroid": "Android",
   "devicesPlatformIos": "iOS",
   "devicesPlatformDesktop": "Desktop",
@@ -835,7 +871,28 @@
   "devicesPlatformOther": "Device",
   "linkCountdownTitle": "No other device approved yet",
   "linkCountdownBody": "You can finish linking after the 24-hour wait: {remaining}. Keep this screen open or return later.",
-  "@linkCountdownBody": {"placeholders": {"remaining": {"type": "String"}}},
+  "@linkCountdownBody": {
+    "placeholders": {
+      "remaining": {
+        "type": "String"
+      }
+    }
+  },
+  "linkRemainingNone": "less than a minute",
+  "@linkRemainingNone": {
+    "description": "Countdown label when under one minute remains."
+  },
+  "linkRemainingHoursMinutes": "{hours} h {minutes} min",
+  "@linkRemainingHoursMinutes": {
+    "placeholders": {
+      "hours": {
+        "type": "String"
+      },
+      "minutes": {
+        "type": "String"
+      }
+    }
+  },
   "contactsAddTitle": "Add a friend",
   "contactsAddInstructions": "Type a username, paste a link, or scan a QR code. No address book is uploaded.",
   "contactsAddFieldHint": "Username or link",
@@ -877,9 +934,21 @@
   "contactsLinksRevoked": "Link revoked. Old QR codes no longer work.",
   "contactsLinksRotated": "New link and QR created.",
   "contactsLinksExpires": "Expires: {time}",
-  "@contactsLinksExpires": {"placeholders": {"time": {"type": "String"}}},
+  "@contactsLinksExpires": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
   "contactsLinksLastRotated": "Last rotated: {time}",
-  "@contactsLinksLastRotated": {"placeholders": {"time": {"type": "String"}}},
+  "@contactsLinksLastRotated": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
   "contactsLinksError": "Could not update your link. Try again.",
   "contactsLinksQrHint": "Friends can scan this QR to add you.",
   "contactsLinksInviteTitle": "Invite card",
@@ -888,5 +957,1304 @@
   "contactsLinksShared": "Invite card shared.",
   "contactsLinksShareFailed": "Could not share the invite card.",
   "contactsLinksNoUpload": "Your link only shares your username and display name. No address book upload.",
-  "contactsLinksShowInviteAction": "Show invite card"
+  "contactsLinksShowInviteAction": "Show invite card",
+  "devicesWipeEraseTitle": "This will erase on that device:",
+  "devicesWipeEraseChats": "All Sargoshi chats and messages",
+  "devicesWipeEraseKeys": "Message keys and device keys",
+  "devicesWipeEraseVault": "Vault keys and local settings",
+  "devicesWipeBiometricReason": "Confirm remote wipe",
+  "devicesWipeBiometricFailed": "Biometric check did not pass. The wipe was not queued.",
+  "devicesRevokeWipeAskTitle": "Sign out {name}?",
+  "@devicesRevokeWipeAskTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "devicesRevokeWipeAskBody": "Do you also want to erase Sargoshi data on that device?",
+  "devicesRevokeOnlyAction": "Sign out only",
+  "devicesRevokeAndWipeAction": "Sign out and wipe",
+  "stc11Label": "Remote wipe on sign-out",
+  "stc11Help": "Ask before wiping a device you sign out, or always or never wipe.",
+  "stc11Ask": "Ask",
+  "stc11Always": "Always",
+  "stc11Never": "Never",
+  "alr20Title": "This device was signed out and wiped by you",
+  "alr20Body": "Sargoshi data on this device was erased after you asked for a remote wipe. Your account and other devices are safe.",
+  "alr20SignInAgain": "Sign in again",
+  "alr20LearnMore": "Learn more",
+  "alr20LearnMoreTitle": "About remote wipe",
+  "alr20LearnMoreBody": "Remote wipe erases chats, keys and Vault keys on the selected device on its next connection. The device is signed out and you see this notice on the next open. Sign in again to use Sargoshi on this device.",
+  "accountSwitcherTitle": "Accounts",
+  "accountSwitcherHint": "Long press the avatar to switch accounts",
+  "accountSwitcherEmpty": "No accounts on this device",
+  "accountSwitcherAdd": "Add another account",
+  "accountSwitcherCurrent": "Current account",
+  "accountSwitcherLocked": "Lock on",
+  "accountSwitcherLoadError": "Could not load accounts.",
+  "accountSwitcherSelected": "{name}, current account",
+  "@accountSwitcherSelected": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "contactsNotesAction": "Edit nickname and note",
+  "contactsNotesSheetTitle": "Nickname and private note",
+  "contactsNotesDescription": "Stored only on your devices. Sync uses your Recovery Kit key.",
+  "contactsNicknameLabel": "Nickname",
+  "contactsNicknameHint": "Shown in your contact list",
+  "contactsPrivateNoteLabel": "Private note",
+  "contactsPrivateNoteHint": "Only you can see this",
+  "contactsNotesSave": "Save notes",
+  "contactsNotesSaved": "Contact notes saved.",
+  "contactsNotesFieldLabel": "Contact nickname and private note",
+  "contactsSearchHint": "Search saved contacts",
+  "contactsSearchEmpty": "No saved contacts match.",
+  "contactsNotesSyncAction": "Sync notes",
+  "contactsNotesSynced": "Encrypted contact notes synced.",
+  "contactsNotesSyncNoKey": "Create a Recovery Kit first to sync notes between your devices.",
+  "contactsNotesSyncError": "Notes could not sync now. Try again.",
+  "contactsNotesSaveError": "Notes could not be saved. Try again.",
+  "notificationChannelDescription": "Sargoshi notifications for this account",
+  "contactsPublicName": "Public name: {name}",
+  "@contactsPublicName": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "commonClose": "Close",
+  "alr01Title": "A new device was linked",
+  "alr01Body": "Check the new device now. If it was not you, lock it out.",
+  "alr03Title": "A sign-in code was requested",
+  "alr03Body": "Tell us if you asked for this code.",
+  "alr04Title": "Wrong Vault or app PIN 3 times",
+  "alr04Body": "Try later or reset your PIN.",
+  "alr07Title": "Registration lock or recovery key changed",
+  "alr07Body": "Review the change now. If it was not you, lock it out.",
+  "alr12Title": "Invite or call link about to expire",
+  "alr12Body": "Make a new link so your contact can still join.",
+  "alrActionReviewDevice": "Review device",
+  "alrActionThisWasntMe": "This wasn't me",
+  "alrActionThisWasMe": "This was me",
+  "alrActionTryLater": "Try later",
+  "alrActionReset": "Reset",
+  "alrActionReview": "Review",
+  "alrActionMakeNewLink": "Make a new link",
+  "alrThisWasMeDone": "Marked as expected.",
+  "alrThisWasntMeDone": "Review your devices and lock out anything you do not know.",
+  "alrActionClosed": "Alert closed.",
+  "welcomeTitle": "Private chats, made for you",
+  "welcomeBody": "Sargoshi keeps your chats, calls and Vault private.",
+  "welcomePage2Title": "Only your devices hold the keys",
+  "welcomePage2Body": "Your messages are sealed on your device. You choose who sees your profile.",
+  "welcomePage3Title": "Safe when a phone is lost",
+  "welcomePage3Body": "Sign out or wipe a lost phone from another device.",
+  "welcomeNext": "Next",
+  "welcomeBack": "Back",
+  "welcomeSkip": "Skip",
+  "welcomeCreateAccount": "Create account",
+  "welcomeSignIn": "Sign in",
+  "setupTitle": "Secure setup",
+  "setupSubtitle": "Three short steps protect your account.",
+  "setupStepLockTitle": "App lock",
+  "setupStepLockBody": "Add a PIN or biometrics so only you open Sargoshi.",
+  "setupStepRecoveryTitle": "Recovery key",
+  "setupStepRecoveryBody": "Save the 24-word key so you can sign in on a new device.",
+  "setupStepVaultTitle": "Vault",
+  "setupStepVaultBody": "Optional. Move important chats into an extra locked space.",
+  "setupOpenLock": "Set up app lock",
+  "setupOpenRecovery": "Show recovery key",
+  "setupOpenVault": "Open Vault",
+  "setupSkip": "Skip for now",
+  "setupDone": "Finish setup",
+  "setupReminder": "You can finish Secure setup later in Security centre.",
+  "inactiveTitle": "Inactive account",
+  "inactiveBody": "Delete this account after 6, 12 or 24 months without use. We remind you at 30, 7 and 1 day.",
+  "inactiveOff": "Off",
+  "inactiveMonths": "{months} months",
+  "@inactiveMonths": {
+    "placeholders": {
+      "months": {
+        "type": "int"
+      }
+    }
+  },
+  "inactiveSave": "Save timer",
+  "inactiveSaved": "Inactive account timer saved.",
+  "inactiveStillHere": "I am still here",
+  "inactiveCheckedIn": "Timer reset. We know you are still here.",
+  "inactiveDaysLeft": "{days} days left before deletion",
+  "@inactiveDaysLeft": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "inactiveReminder30": "Reminder: 30 days before deletion",
+  "inactiveReminder7": "Reminder: 7 days before deletion",
+  "inactiveReminder1": "Reminder: 1 day before deletion",
+  "inactiveError": "Could not load the inactive account timer.",
+  "inactiveOffline": "You are offline. Connect to change the timer.",
+  "inactivePermissionDenied": "This device cannot change the timer.",
+  "inactiveLoading": "Loading inactive account timer",
+  "inactiveEmpty": "The timer is off.",
+  "dataRequestTitle": "Request my data",
+  "dataRequestBody": "Get a copy of the data our servers hold about you as an encrypted file.",
+  "dataRequestProgress": "Building your encrypted copy",
+  "dataRequestNeedPhrase": "Create a Recovery Kit first. The copy is encrypted with your recovery key.",
+  "dataRequestPhraseLabel": "Recovery Kit phrase",
+  "dataRequestPhraseHint": "Enter your 24 words",
+  "dataRequestAction": "Request my data",
+  "dataRequestDoneTitle": "Your copy is ready",
+  "dataRequestSummaryDevices": "Devices: {count}",
+  "@dataRequestSummaryDevices": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "dataRequestSummaryBackups": "Backup files: {count}",
+  "@dataRequestSummaryBackups": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "dataRequestSummaryReports": "Reports you sent: {count}",
+  "@dataRequestSummaryReports": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "dataRequestFileNotice": "Saved as an encrypted file in this app. Only your recovery key opens it.",
+  "dataRequestError": "Could not build your copy. Try again.",
+  "dataRequestOffline": "You are offline. Connect and try again.",
+  "dataRequestPermissionDenied": "Storage permission is needed to save the copy.",
+  "dataRequestLoading": "Loading data request",
+  "dataRequestEmpty": "No server data is ready yet.",
+  "deleteTitle": "Delete account",
+  "deleteBody": "Review what disappears before you delete this account.",
+  "deleteDisappearsServer": "Account data on our servers",
+  "deleteDisappearsBackups": "Encrypted backup files on our servers",
+  "deleteDisappearsVault": "Vault keys and Vault items",
+  "deleteExportFirst": "Get a copy first",
+  "deleteConfirmTitle": "Delete this account?",
+  "deleteConfirmBody": "We keep a 7-day undo window. After 7 days, deletion is final.",
+  "deleteConfirmAction": "Delete account",
+  "deleteScheduled": "Deletion is scheduled. You have 7 days to undo.",
+  "deleteUndoAction": "Undo deletion",
+  "deleteUndone": "Deletion cancelled. Your account stays.",
+  "deleteError": "Could not change deletion. Try again.",
+  "deleteOffline": "You are offline. Connect and try again.",
+  "deletePermissionDenied": "This device cannot delete the account.",
+  "deleteLoading": "Loading deletion state",
+  "deleteEmpty": "No deletion is scheduled.",
+  "deletePending": "Deletion pending. Undo before the 7-day window ends.",
+  "profileRequestData": "Request my data",
+  "profileDeleteAccount": "Delete account",
+  "securityInactiveEntry": "Inactive account",
+  "ste04Label": "Undo send",
+  "stg07Label": "Waiting-to-send queue",
+  "stg07Action": "View",
+  "reactionPickerTitle": "Pick a reaction",
+  "reactionClose": "Close",
+  "reactionQuickFavourites": "Quick reactions",
+  "reactionRecents": "Recent",
+  "reactionSearchHint": "Search by meaning",
+  "reactionSearchEmpty": "No reactions match that meaning.",
+  "reactionError": "Could not load reactions. Try again.",
+  "reactionRetry": "Retry",
+  "queueTitle": "Waiting-to-send queue",
+  "queueError": "Could not load the queue. Try again.",
+  "queueRetry": "Retry",
+  "queuePermissionDenied": "Sign in again to send waiting messages.",
+  "queueOffline": "You are offline. Messages wait in the queue and retry automatically.",
+  "queueEmptyTitle": "Nothing is waiting",
+  "queueEmptyBody": "Messages you send offline appear here until they are delivered.",
+  "queueWaitingCount": "{count, plural, =1{1 message waiting} other{{count} messages waiting}}",
+  "@queueWaitingCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "queueStatusRetrying": "Retrying in {seconds}s",
+  "@queueStatusRetrying": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "queueStatusWaiting": "Waiting to send",
+  "queueStatusNotSent": "Not sent",
+  "queueWaitingForWifi": "Waiting for Wi-Fi",
+  "queueWifiOnlyHint": "Large items wait for Wi-Fi.",
+  "queueSendLaterWifi": "Send later on Wi-Fi",
+  "queueMoveUp": "Move up",
+  "queueMoveDown": "Move down",
+  "queueSendNow": "Send now",
+  "queueCancel": "Cancel",
+  "queueKindEdit": "Edit",
+  "queueKindDelete": "Delete",
+  "queueKindReaction": "Reaction",
+  "chatPermissionDenied": "This device cannot send messages. Sign in again.",
+  "chatError": "Could not load messages. Try again.",
+  "chatRetry": "Retry",
+  "chatSettingsAction": "Chat settings",
+  "chatSettingsTitle": "Chat settings",
+  "chatMenuClose": "Close",
+  "chatMenuTitle": "Message actions",
+  "chatMenuReply": "Reply",
+  "chatMenuEdit": "Edit",
+  "chatMenuReact": "React",
+  "chatMenuDelete": "Delete for everyone",
+  "chatMentionLabel": "Mention suggestions",
+  "chatOffline": "You are offline. Messages will retry automatically.",
+  "chatEmptyTitle": "Say salam",
+  "chatEmptyBody": "Send the first message in this chat.",
+  "chatInputHint": "Type a message",
+  "chatSendLabel": "Send",
+  "chatUndoLabel": "Undo send",
+  "chatEditLabel": "Editing message",
+  "chatReplyLabel": "Replying to",
+  "chatCancelLabel": "Cancel",
+  "chatMessageEdited": "edited",
+  "chatMessageDeleted": "This message was deleted",
+  "chatHideTombstone": "Hide",
+  "chatStatusUndo": "Undo available",
+  "chatStatusPending": "Waiting to send",
+  "chatStatusSent": "Sent",
+  "chatStatusDelivered": "Delivered",
+  "chatStatusRead": "Read",
+  "chatStatusFailed": "Not sent",
+  "chatStatusCancelled": "Not sent",
+  "chatsTitle": "Chats",
+  "chatsError": "Could not load chats. Try again.",
+  "chatsRetry": "Retry",
+  "chatsOffline": "You are offline. Chats show what is saved on this device.",
+  "chatsPermissionDenied": "Sign in again to see your chats.",
+  "chatsEmptyTitle": "No chats yet",
+  "chatsEmptyBody": "Start a chat from a contact to see it here.",
+  "chatsAll": "All",
+  "chatsUnreadOnly": "Unread only",
+  "chatsUnreadEmptyTitle": "No unread chats",
+  "chatsUnreadEmptyBody": "You are all caught up.",
+  "chatsArchivedTitle": "Archived chats",
+  "chatsArchivedEmptyTitle": "No archived chats",
+  "chatsArchivedEmptyBody": "Chats you archive appear here.",
+  "chatsFoldersTitle": "Folders",
+  "chatsFoldersAction": "Folders",
+  "chatsArchivedAction": "Archived chats",
+  "chatListOptions": "Chat list options",
+  "densityLabel": "Chat list density",
+  "densityCompact": "Compact",
+  "densityComfortable": "Comfortable",
+  "densityCards": "Cards",
+  "densityLivePreview": "Live preview",
+  "ste30Label": "Chat list density",
+  "ste12Label": "Archived chats",
+  "ste13Label": "Chat folders",
+  "stf03Label": "Mute",
+  "archiveStay": "Stay archived",
+  "archiveUnarchiveOnMessage": "Unarchive on new message",
+  "chatMuteOff": "Off",
+  "chatMuteOneHour": "1 hour",
+  "chatMuteEightHours": "8 hours",
+  "chatMuteOneWeek": "1 week",
+  "chatMuteAlways": "Always",
+  "chatMuteUntilRead": "Until I read",
+  "chatMuteTitle": "Mute notifications",
+  "chatPin": "Pin",
+  "chatUnpin": "Unpin",
+  "chatArchive": "Archive",
+  "chatUnarchive": "Unarchive",
+  "chatMarkUnread": "Mark as unread",
+  "chatMarkRead": "Mark as read",
+  "chatMoveToFolder": "Move to folder",
+  "chatLabelColor": "Label colour",
+  "chatActionsTitle": "Chat actions",
+  "chatPinnedLabel": "Pinned",
+  "pinLimitReached": "You can pin up to 5 chats.",
+  "folderNameLabel": "Folder name",
+  "folderNameHint": "Folder name",
+  "folderIconLabel": "Icon",
+  "folderColorLabel": "Colour",
+  "folderRuleLabel": "Rule",
+  "folderRuleManual": "Manual",
+  "folderRuleUnread": "Unread",
+  "folderRuleMuted": "Muted",
+  "folderRulePinned": "Pinned",
+  "folderCreate": "New folder",
+  "folderEdit": "Edit folder",
+  "folderSave": "Save",
+  "folderCancel": "Cancel",
+  "folderDelete": "Delete",
+  "folderDeleteTitle": "Delete folder?",
+  "folderDeleteBody": "Chats in this folder stay in your chat list.",
+  "foldersEmptyTitle": "No folders yet",
+  "foldersEmptyBody": "Create a folder to group chats by topic or rule.",
+  "foldersError": "Could not load folders. Try again.",
+  "foldersUnreadCount": "{count, plural, =1{1 unread} other{{count} unread}}",
+  "@foldersUnreadCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "folderMoveUp": "Move up",
+  "folderMoveDown": "Move down",
+  "swipeSettingsTitle": "Swipe actions",
+  "swipeRightLabel": "Swipe right",
+  "swipeLeftLabel": "Swipe left",
+  "swipeArchive": "Archive",
+  "swipePin": "Pin",
+  "swipeMute": "Mute",
+  "swipeMarkUnread": "Mark as unread",
+  "swipeNone": "None",
+  "swipePreviewTitle": "Swipe actions",
+  "swipePreviewBody": "Swipe right to {right}. Swipe left to {left}. You can change this later.",
+  "@swipePreviewBody": {
+    "placeholders": {
+      "right": {
+        "type": "String"
+      },
+      "left": {
+        "type": "String"
+      }
+    }
+  },
+  "swipePreviewOk": "Got it",
+  "labelColorNone": "No colour",
+  "labelColorAccent": "Accent",
+  "labelColorInfo": "Sky",
+  "labelColorSuccess": "Green",
+  "labelColorWarning": "Amber",
+  "labelColorDanger": "Red",
+  "labelColorVault": "Vault",
+  "stb06Label": "Read receipts",
+  "stb07Label": "Typing indicator",
+  "stb08Label": "Link previews",
+  "stb25Label": "Activity indicators",
+  "stb25Typing": "Typing",
+  "stb25Recording": "Recording a voice note",
+  "stb25Media": "Choosing media",
+  "ste42Label": "Show their local time",
+  "ste06Label": "Rich text",
+  "chatContactCard": "Contact card",
+  "chatDraftBadge": "Draft",
+  "chatDraftPreview": "Draft: {text}",
+  "@chatDraftPreview": {
+    "placeholders": {
+      "text": {
+        "type": "String"
+      }
+    }
+  },
+  "chatDraftDiscard": "Discard draft",
+  "chatDeliveryTimelineTitle": "Delivery details",
+  "chatReceiptSent": "Sent",
+  "chatReceiptDelivered": "Delivered",
+  "chatReceiptRead": "Read",
+  "chatReceiptNotShown": "Hidden by your receipt settings",
+  "chatSendDeliveredLabel": "Delivered receipts",
+  "chatSendReadLabel": "Read receipts",
+  "chatReceiptsResetDefault": "Use contact default",
+  "chatReceiptsSaveContact": "Save as contact default",
+  "chatTheirTimeLabel": "Their local time",
+  "chatTheirTimeQuiet": "Quiet hours now",
+  "chatShareLocalTime": "Share my local time",
+  "chatForwardBlockLabel": "Block forwarding",
+  "chatTypingOne": "{name} is typing",
+  "@chatTypingOne": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "chatTypingTwo": "{first} and {second} are typing",
+  "@chatTypingTwo": {
+    "placeholders": {
+      "first": {
+        "type": "String"
+      },
+      "second": {
+        "type": "String"
+      }
+    }
+  },
+  "chatTypingMany": "{first}, {second} and {count} more are typing",
+  "@chatTypingMany": {
+    "placeholders": {
+      "first": {
+        "type": "String"
+      },
+      "second": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "chatRecordingOne": "{name} is recording a voice note",
+  "@chatRecordingOne": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "chatRecordingTwo": "{first} and {second} are recording a voice note",
+  "@chatRecordingTwo": {
+    "placeholders": {
+      "first": {
+        "type": "String"
+      },
+      "second": {
+        "type": "String"
+      }
+    }
+  },
+  "chatRecordingMany": "{first}, {second} and {count} more are recording a voice note",
+  "@chatRecordingMany": {
+    "placeholders": {
+      "first": {
+        "type": "String"
+      },
+      "second": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "chatChoosingOne": "{name} is choosing a photo or video",
+  "@chatChoosingOne": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "chatChoosingTwo": "{first} and {second} are choosing a photo or video",
+  "@chatChoosingTwo": {
+    "placeholders": {
+      "first": {
+        "type": "String"
+      },
+      "second": {
+        "type": "String"
+      }
+    }
+  },
+  "chatChoosingMany": "{first}, {second} and {count} more are choosing a photo or video",
+  "@chatChoosingMany": {
+    "placeholders": {
+      "first": {
+        "type": "String"
+      },
+      "second": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "chatLinkPreviewUnsafe": "This link looks unsafe. Tap to show the address.",
+  "chatLinkPreviewLoading": "Loading link preview",
+  "chatLinkPreviewShow": "Show link",
+  "chatMenuForward": "Forward",
+  "chatMenuQuote": "Quote part",
+  "chatMenuCopy": "Copy text",
+  "chatMenuShareContact": "Share a contact",
+  "chatMenuSilent": "Send silently",
+  "chatCopied": "Copied",
+  "chatSearchAction": "Search in chat",
+  "chatSearchTitle": "Search in chat",
+  "chatForwardedLabel": "Forwarded",
+  "chatQuoteLabel": "Quoted",
+  "chatQuoteSelectionTitle": "Select text to quote",
+  "chatQuoteSelectionHint": "Long-press and drag the handles to choose the part.",
+  "chatQuoteAction": "Quote",
+  "chatQuoteCancel": "Cancel",
+  "chatQuoteLinkLabel": "Original message",
+  "richTextLabel": "Rich text",
+  "richBold": "Bold",
+  "richItalic": "Italic",
+  "richMonospace": "Monospace",
+  "richStrikethrough": "Strikethrough",
+  "richQuote": "Quote block",
+  "richSpoiler": "Spoiler",
+  "richSpoilerReveal": "Tap to show spoiler",
+  "richSpoilerHide": "Tap to hide spoiler",
+  "silentSendTitle": "Silent send",
+  "silentSendLabel": "Send without a notification",
+  "silentSendRemember": "Remember for this chat",
+  "silentSendBadge": "Silent",
+  "forwardPickerTitle": "Forward to",
+  "forwardPickerSearch": "Search chats",
+  "forwardPreviewTitle": "What they will see",
+  "forwardNoTargets": "Choose at least one chat.",
+  "forwardBlockedTarget": "Some chats block forwarding: {names}",
+  "@forwardBlockedTarget": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "forwardTooMany": "You can forward to up to {count} chats.",
+  "@forwardTooMany": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "forwardSend": "Forward",
+  "forwardEmptyTitle": "No chats yet",
+  "forwardEmptyBody": "Start a chat to forward messages.",
+  "forwardError": "Could not load chats.",
+  "forwardBlockedChat": "Forwarding blocked",
+  "forwardRecipientCount": "{count} selected",
+  "@forwardRecipientCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "forwardPreviewLabel": "Forwarded message",
+  "contactShareTitle": "Share a contact",
+  "contactShareEmpty": "No saved contacts yet.",
+  "contactShareFields": "Fields to show",
+  "contactShareName": "Display name",
+  "contactShareUsername": "Username",
+  "contactShareBio": "Bio",
+  "contactShareSend": "Send card",
+  "contactCardScan": "Scan to open profile",
+  "searchGlobalTitle": "Search messages",
+  "searchHint": "Search messages",
+  "searchRecentTitle": "Recent searches",
+  "searchRecentClear": "Clear",
+  "searchEmptyTitle": "No messages found",
+  "searchEmptyBody": "Try a shorter word or another spelling.",
+  "searchStartTitle": "Type to search",
+  "searchStartBody": "Results show from the first letter.",
+  "searchError": "Search failed. Try again.",
+  "searchOffline": "You are offline. Local search needs the database.",
+  "searchPermissionDenied": "Search is locked. Unlock the app to search.",
+  "searchRetry": "Try again",
+  "searchResultCount": "{count, plural, =1{1 result} other{{count} results}}",
+  "@searchResultCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "searchLoading": "Searching",
+  "searchOpenChat": "Open chat",
+  "chatScheduleAction": "Schedule message",
+  "scheduleSheetTitle": "Schedule message",
+  "schedulePresetTonight": "Tonight, 8:00 PM",
+  "schedulePresetTomorrowMorning": "Tomorrow morning, 8:00 AM",
+  "schedulePresetAfterFajr": "After Fajr, 5:00 AM",
+  "schedulePresetCustom": "Pick date and time",
+  "scheduleAtLabel": "Sends on {dateTime}",
+  "@scheduleAtLabel": {
+    "placeholders": {
+      "dateTime": {
+        "type": "String"
+      }
+    }
+  },
+  "scheduleCapsuleToggle": "Time capsule",
+  "scheduleCapsuleHint": "Delivers now and opens on the date you choose.",
+  "scheduleCapsuleCover": "Time capsule. Opens on {date}",
+  "@scheduleCapsuleCover": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "scheduleConfirm": "Schedule",
+  "scheduleMessageHint": "Type a message to schedule",
+  "scheduleSending": "Scheduling",
+  "scheduleTimeZoneNote": "Times use this phone time zone ({offset}).",
+  "@scheduleTimeZoneNote": {
+    "placeholders": {
+      "offset": {
+        "type": "String"
+      }
+    }
+  },
+  "scheduleErrorOffline": "You are offline. Connect to schedule this message.",
+  "scheduleErrorPermission": "You are not allowed to schedule messages.",
+  "scheduleErrorGeneric": "The message could not be scheduled. Try again.",
+  "scheduleUpcomingNone": "No scheduled messages in this chat.",
+  "scheduleCancel": "Cancel schedule",
+  "scheduleClose": "Close",
+  "chatMenuRemind": "Remind me",
+  "reminderSheetTitle": "Remind me",
+  "reminderPresetHour": "In 1 hour",
+  "reminderPresetTonight": "Tonight, 8:00 PM",
+  "reminderPresetTomorrow": "Tomorrow morning, 8:00 AM",
+  "reminderPresetCustom": "Pick date and time",
+  "reminderAtLabel": "Reminds you on {dateTime}",
+  "@reminderAtLabel": {
+    "placeholders": {
+      "dateTime": {
+        "type": "String"
+      }
+    }
+  },
+  "reminderActiveNote": "Reminder set for {dateTime}",
+  "@reminderActiveNote": {
+    "placeholders": {
+      "dateTime": {
+        "type": "String"
+      }
+    }
+  },
+  "reminderSave": "Save reminder",
+  "reminderCancel": "Cancel reminder",
+  "reminderSnooze": "Snooze 10 minutes",
+  "reminderEmpty": "No reminders on this message yet.",
+  "reminderErrorOffline": "You are offline. The reminder is stored and will retry.",
+  "reminderErrorGeneric": "The reminder could not be saved.",
+  "chatMenuInfo": "Message info",
+  "ste15Label": "Message info",
+  "msgInfoTitle": "Message info",
+  "msgInfoTimelineTitle": "Timeline",
+  "msgInfoCounts": "Delivered to {delivered} of {total}. Read by {read}.",
+  "@msgInfoCounts": {
+    "placeholders": {
+      "delivered": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      },
+      "read": {
+        "type": "int"
+      }
+    }
+  },
+  "msgInfoCountsOnly": "This group has {total} members. Above 50 members, only counts show.",
+  "@msgInfoCountsOnly": {
+    "placeholders": {
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "msgInfoMembersTitle": "Members",
+  "msgInfoMemberDelivered": "Delivered {time}",
+  "@msgInfoMemberDelivered": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "msgInfoMemberRead": "Read {time}",
+  "@msgInfoMemberRead": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "msgInfoMemberPending": "Not delivered yet",
+  "msgInfoEmpty": "No delivery details yet.",
+  "msgInfoLoading": "Loading message info",
+  "msgInfoRetry": "Try again",
+  "msgInfoError": "Message info could not load.",
+  "msgInfoOffline": "You are offline. Message info needs the network.",
+  "msgInfoPermission": "Message info is not allowed right now.",
+  "msgInfoDisabled": "Message info is off. Turn it on in Chat settings.",
+  "msgInfoClose": "Close",
+  "ste14Label": "Wallpaper and accent",
+  "appearanceTitle": "Wallpaper and accent",
+  "appearancePerChat": "Per-chat wallpaper and accent",
+  "appearancePerChatHint": "Off uses the theme default for this chat.",
+  "appearanceWallpaperTitle": "Wallpaper",
+  "appearanceAccentTitle": "Accent colour",
+  "appearanceReset": "Reset to theme default",
+  "appearanceDefault": "Theme default",
+  "appearanceStaticNote": "Wallpapers are static and tuned for Urdu text legibility.",
+  "appearanceClose": "Close",
+  "wallpaperDuskBlur": "Dusk blur",
+  "wallpaperHarborBlur": "Harbor blur",
+  "wallpaperParchmentGrain": "Parchment grain",
+  "wallpaperSabzMotif": "Sabz motif",
+  "wallpaperAmoledDim": "AMOLED dim",
+  "appearanceAccentDawn": "Dawn",
+  "appearanceAccentEmber": "Ember",
+  "appearanceAccentSaffron": "Saffron",
+  "appearanceAccentRose": "Rose",
+  "appearanceAccentOrchid": "Orchid",
+  "appearanceAccentIndigo": "Indigo",
+  "appearanceAccentOcean": "Ocean",
+  "appearanceAccentTeal": "Teal",
+  "appearanceAccentEmerald": "Emerald",
+  "appearanceAccentForest": "Forest",
+  "appearanceAccentSlate": "Slate",
+  "appearanceAccentMono": "Mono",
+  "sta05Label": "Burner usernames",
+  "sta06Label": "Personas",
+  "chatInfoTitle": "Chat info",
+  "chatInfoError": "Chat info could not load",
+  "chatInfoPersona": "Speaking as",
+  "chatInfoStarredCount": "Starred messages: {count}",
+  "@chatInfoStarredCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "chatMenuStar": "Star",
+  "chatMenuUnstar": "Remove star",
+  "chatMenuPin": "Pin",
+  "chatMenuUnpin": "Unpin",
+  "chatMenuSave": "Save to Saved Messages",
+  "savedCaptured": "Saved",
+  "savedCaptureFailed": "Could not save",
+  "pinnedCount": "{count, plural, =1{1 pinned message} other{{count} pinned messages}}",
+  "@pinnedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "pinnedOpenList": "Pinned messages",
+  "pinnedEmpty": "No pinned messages",
+  "pinnedUnpin": "Remove pin",
+  "personaSpeakingAs": "Speaking as {name}",
+  "@personaSpeakingAs": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "personaSpeakingAsSelf": "Speaking as yourself",
+  "personaSelf": "Me",
+  "labelsTitle": "Labels",
+  "labelsEmpty": "No labels yet",
+  "labelsNone": "No labels",
+  "labelsManage": "Manage labels",
+  "labelCreate": "Create label",
+  "labelNameHint": "Label name",
+  "labelNameError": "Enter a label name",
+  "mediaKindImage": "Photos",
+  "mediaKindVideo": "Videos",
+  "mediaKindVoice": "Voice",
+  "mediaKindFile": "Files",
+  "starredTitle": "Starred messages",
+  "starredError": "Starred messages could not load",
+  "starredPermission": "Permission denied",
+  "starredEmptyTitle": "No starred messages",
+  "starredEmptyBody": "Star a message from its menu to find it here.",
+  "starredSearchHint": "Search starred messages",
+  "starredNoResults": "No matches",
+  "starredSelectAction": "Select messages",
+  "starredSelectAll": "Select all",
+  "starredToggleSelect": "Toggle selection",
+  "starredUnstarSelected": "{count, plural, =1{Remove 1 star} other{Remove {count} stars}}",
+  "@starredUnstarSelected": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "starredBulkDone": "{count, plural, =1{1 message unstared} other{{count} messages unstared}}",
+  "@starredBulkDone": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "savedTitle": "Saved Messages",
+  "savedError": "Saved Messages could not load",
+  "savedPermission": "Permission denied",
+  "savedCaptureHint": "Save a note",
+  "savedCaptureSend": "Save note",
+  "savedVoiceStart": "Record voice note",
+  "savedVoiceStop": "Stop recording",
+  "savedVoiceLabel": "Voice note",
+  "savedFileLabel": "File",
+  "savedEmptyTitle": "Nothing saved yet",
+  "savedEmptyBody": "Write a note above or share text and files into Sargoshi.",
+  "savedNoResults": "No saved items match",
+  "savedTagAdd": "Add tag",
+  "savedTagHint": "Tag name",
+  "savedDelete": "Delete saved item",
+  "personasTitle": "Personas and burners",
+  "personasError": "Personas could not load",
+  "personasPermission": "Permission denied",
+  "personasEmpty": "No personas yet",
+  "personaCreate": "New persona",
+  "personaEdit": "Edit persona",
+  "personaSave": "Save persona",
+  "personaDelete": "Delete persona",
+  "personaDeleteTitle": "Delete this persona?",
+  "personaDeleteBody": "Chats using it return to your own name.",
+  "personaNameHint": "Persona name",
+  "personaNameError": "Enter a persona name",
+  "personaBioHint": "Short bio",
+  "personaRingLabel": "Colour ring",
+  "personaPhotoPick": "Choose photo",
+  "personaPhotoRemove": "Remove photo",
+  "burnersEmpty": "No burner usernames",
+  "burnerCountdownLabel": "Time left: {countdown}",
+  "@burnerCountdownLabel": {
+    "placeholders": {
+      "countdown": {
+        "type": "String"
+      }
+    }
+  },
+  "burnerRevoked": "Revoked",
+  "burnerExpired": "Expired",
+  "burnerExtend": "Extend once",
+  "burnerRevoke": "Revoke",
+  "burnerUsernameHint": "Burner username",
+  "burnerUsernameError": "Use 3 to 30 lowercase letters, digits or _",
+  "burnerCreate": "Create burner",
+  "burnerAutoExtendNote": "A burner extends itself once in its last hour. When it expires, its chats are archived.",
+  "burnerTtlMinutes": "{count, plural, =1{1 minute} other{{count} minutes}}",
+  "@burnerTtlMinutes": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "burnerTtlHours": "{count, plural, =1{1 hour} other{{count} hours}}",
+  "@burnerTtlHours": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "burnerTtlDays": "{count, plural, =1{1 day} other{{count} days}}",
+  "@burnerTtlDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "burnerCountdown": "{days}d {hours}h {minutes}m",
+  "@burnerCountdown": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      },
+      "hours": {
+        "type": "int"
+      },
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "mediaTitle": "Media gallery",
+  "mediaError": "Media could not load",
+  "mediaEmptyTitle": "No media yet",
+  "mediaEmptyBody": "Photos, voice notes and files shared in this chat appear here.",
+  "mediaNoResults": "No media of this kind",
+  "mediaGalleryCount": "{count, plural, =1{1 media item} other{{count} media items}}",
+  "@mediaGalleryCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homePersonasEntry": "Personas and burners",
+  "@burnerCountdownDays": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      },
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "@burnerCountdownHours": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      },
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "@burnerCountdownMinutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "@burnerDays": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "@chatInfoBurner": {
+    "placeholders": {
+      "username": {
+        "type": "String"
+      }
+    }
+  },
+  "@personaAssignedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@starredCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@starredFromChat": {
+    "placeholders": {
+      "chat": {
+        "type": "String"
+      }
+    }
+  },
+  "@starredSelectedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "burnerAutoExtend": "Extend once",
+  "burnerCountdownDays": "{days}d {hours}h left",
+  "burnerCountdownHours": "{hours}h {minutes}m left",
+  "burnerCountdownMinutes": "{minutes}m left",
+  "burnerCreateAction": "Create burner username",
+  "burnerCreateError": "Could not create the burner username. Try again.",
+  "burnerCreateTitle": "New burner username",
+  "burnerDays": "{days} days",
+  "burnerDurationLabel": "Ends after",
+  "burnerExtendedOnce": "Extended once",
+  "burnerUsernameTaken": "That username is taken. Try another.",
+  "burnersEmptyBody": "Create a temporary username that ends on a date you choose.",
+  "burnersEmptyTitle": "No burner usernames",
+  "burnersSection": "Burner usernames",
+  "chatInfoBurner": "Started with burner @{username}",
+  "chatInfoLabelsSection": "Colour labels",
+  "chatInfoMessages": "Messages",
+  "chatInfoNoLabels": "No labels yet. Create labels to group chats in smart folders.",
+  "chatInfoNotFound": "Chat not found",
+  "chatInfoNotFoundBody": "This chat is not on this device.",
+  "chatInfoPersonaSection": "Speaking as",
+  "chatInfoPinned": "Pinned",
+  "chatInfoStarred": "Starred",
+  "chatMediaEmptyBody": "Link images and media from this chat appear here.",
+  "chatMediaEmptyTitle": "No media yet",
+  "chatMediaTitle": "Media gallery",
+  "linkPreviewShow": "Show",
+  "orgError": "Could not load this screen. Try again.",
+  "orgOffline": "You are offline. Saved items show from this device.",
+  "personaAssignedCount": "Assigned to {count} chats",
+  "personaCreateTitle": "New persona",
+  "personaEditTitle": "Edit persona",
+  "personaNone": "No persona",
+  "personasEmptyBody": "Create a persona to speak with a different name and bio in one chat.",
+  "personasEmptyTitle": "No personas yet",
+  "personasSection": "Personas",
+  "pinnedListTitle": "Pinned messages",
+  "savedAdd": "Save note",
+  "savedInputHint": "Write a note to yourself",
+  "savedNoteRequired": "Write something before saving.",
+  "savedTagsHint": "Tags, separated by commas",
+  "starredBulkUnstar": "Unstar",
+  "starredCount": "{count} starred",
+  "starredFromChat": "From {chat}",
+  "starredFromYou": "You",
+  "starredSelect": "Select message",
+  "starredSelectedCount": "{count} selected",
+  "starredUnstar": "Unstar message",
+  "rulesTitle": "Message rules",
+  "rulesChatSection": "Chat rules",
+  "rulesMessageSection": "Message rules",
+  "rulesTemplatesSection": "Rule templates",
+  "rulesDefaultTemplate": "Default rule template for new chats",
+  "rulesDefaultTemplateNone": "None",
+  "rulesPinChipCount": "{count} rules",
+  "rulesMutualAgreement": "Require both sides to agree",
+  "rulesMutualAgreementHint": "New restrictions wait for the other side to agree.",
+  "rulesMutualAgreementNeeded": "Both sides must agree before tightening this rule.",
+  "rulesAgreedByOther": "Other side agreed",
+  "rulesHonestyTitle": "What this does and does not stop",
+  "rulesHonestyButton": "What this does and does not stop",
+  "rulesHonestyStops": "Stops",
+  "rulesHonestyDoesNotStop": "Does not stop",
+  "rulesHonestyExample": "Example",
+  "rulesPresets": "Presets",
+  "rulesAllowForward": "Allow forwarding",
+  "rulesAllowCopy": "Allow copying",
+  "rulesHideFromSearch": "Hide from search",
+  "rulesHideFromAi": "Hide from AI",
+  "rulesExpireAfter": "Expire after",
+  "rulesExpireOff": "Off",
+  "ruleExpiry30s": "30 seconds",
+  "ruleExpiry5m": "5 minutes",
+  "ruleExpiry1h": "1 hour",
+  "ruleExpiry1d": "1 day",
+  "ruleExpiry1w": "1 week",
+  "ruleExpiry4w": "4 weeks",
+  "rulesDeleteAfterRead": "Delete after read",
+  "rulesRequireUnlock": "Require unlock to open",
+  "rulesBlockExport": "Block export",
+  "rulesBlockAutoDownload": "Block auto-download",
+  "rulesBlockAi": "Block AI processing",
+  "rulesBlockForwarding": "Block forwarding",
+  "ruleStopForward": "Stops forwarding in Sargoshi. Does not stop screenshots or a camera.",
+  "ruleStopCopy": "Stops copying text in Sargoshi. Does not stop screenshots or a camera.",
+  "ruleStopSearch": "Hides it from search in Sargoshi. Does not stop a screenshot.",
+  "ruleStopAi": "Hides it from AI in Sargoshi. Does not stop a screenshot.",
+  "ruleStopExpiry": "Hides it on this device after the time. Does not stop a screenshot before then.",
+  "ruleStopDeleteAfterRead": "Hides it after it is read. Does not stop a screenshot before reading.",
+  "ruleStopUnlock": "Asks for unlock to open. Does not stop a screenshot after unlock.",
+  "ruleStopExport": "Stops chat export. Does not stop screenshots or a camera.",
+  "ruleStopAutoDownload": "Stops auto-download. Does not stop a manual save or screenshot.",
+  "ruleStopAiChat": "Stops AI processing for this chat. Does not stop a screenshot.",
+  "ruleStopForwardChat": "Stops forwarding from this chat. Does not stop a screenshot or camera.",
+  "rulesTemplatesEdit": "Edit template",
+  "rulesTemplatesName": "Template name",
+  "rulesTemplatesSave": "Save template",
+  "rulesTemplatesShare": "Share template file",
+  "rulesTemplatesImport": "Import template file",
+  "rulesTemplatesImportHint": "Paste a template file",
+  "rulesTemplatesInvalid": "This is not a valid template file.",
+  "rulesTemplatesAssignSpace": "Assign to Space",
+  "rulesTemplatesSpaceNone": "No Space",
+  "rulesTemplatesApply": "Apply template",
+  "rulesTemplatesApplied": "Template applied",
+  "rulesTemplatesDelete": "Delete template",
+  "rulesTemplateSaved": "Template saved",
+  "rulesUnlock": "Unlock",
+  "rulesUnlockTitle": "Message locked",
+  "rulesUnlockBody": "Tap Unlock to open this message.",
+  "rulesLockedMessage": "Locked message",
+  "rulesBadge": "Rule",
+  "rulesBadgeNew": "New rule",
+  "rulesBadgeCount": "{count} rules",
+  "rulesEmptyTitle": "No rules on this chat",
+  "rulesEmptyBody": "Choose a template or turn on a rule.",
+  "rulesError": "Could not load rules. Try again.",
+  "rulesOffline": "You are offline. Rules stay on this device.",
+  "rulesPermissionDenied": "Sign in again to change rules.",
+  "chatMenuRules": "Rules",
+  "ruleHonestyForwardStops": "Stops the Forward action for this message inside Sargoshi.",
+  "ruleHonestyForwardDoesNotStop": "Screenshots, screen recording, a camera or a second phone.",
+  "ruleHonestyForwardExample": "A secret note cannot be forwarded to another chat.",
+  "ruleHonestyCopyStops": "Stops copying the message text inside Sargoshi.",
+  "ruleHonestyCopyDoesNotStop": "Screenshots, screen recording or typing it by hand.",
+  "ruleHonestyCopyExample": "The Copy action is hidden for this message.",
+  "ruleHonestySearchAiStops": "Stops the message appearing in search and AI tools inside Sargoshi. AI tools arrive in a later version, so the AI part waits as a gate.",
+  "ruleHonestySearchAiDoesNotStop": "What the other person already read or saved.",
+  "ruleHonestySearchAiExample": "Searching this chat will not find the hidden message.",
+  "ruleHonestyExpiryStops": "Hides the message after the chosen time on this device.",
+  "ruleHonestyExpiryDoesNotStop": "A screenshot taken before the time ends.",
+  "ruleHonestyExpiryExample": "A 30-second message disappears after 30 seconds.",
+  "ruleHonestyUnlockStops": "Locks the message until you unlock it in Sargoshi.",
+  "ruleHonestyUnlockDoesNotStop": "Someone who knows your unlock PIN or has your open phone.",
+  "ruleHonestyUnlockExample": "Tap the locked message and unlock to read it.",
+  "ruleHonestyScreenshotStops": "Where the phone blocks screenshots, Sargoshi can ask; it cannot promise a block on all devices.",
+  "ruleHonestyScreenshotDoesNotStop": "Every screenshot or screen recording on every phone.",
+  "ruleHonestyScreenshotExample": "A rule says \"Stops forward\". It never promises to stop screenshots.",
+  "ruleHonestyCameraStops": "Nothing in Sargoshi stops another camera pointed at your screen.",
+  "ruleHonestyCameraDoesNotStop": "A second phone, a camera or a screen recorder outside the app.",
+  "ruleHonestyCameraExample": "The honesty sheet always shows this limit.",
+  "ruleTemplateWhisper": "Whisper",
+  "ruleTemplateConfidential": "Confidential",
+  "ruleTemplateEphemeral": "Ephemeral",
+  "ruleTemplateCustom": "Custom",
+  "ruleBadgeSeen": "Seen",
+  "@rulesPinChipCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@rulesBadgeCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "whisperSendArmed": "Release to send as Whisper",
+  "@whisperSendArmed": {},
+  "whisperSendHint": "Hold send and slide up for Whisper",
+  "@whisperSendHint": {},
+  "whisperPreviewLabel": "Whisper preview",
+  "@whisperPreviewLabel": {},
+  "whisperDefaultAction": "Make Whisper my default for this chat",
+  "@whisperDefaultAction": {},
+  "whisperDefaultSetAction": "Set default",
+  "@whisperDefaultSetAction": {},
+  "whisperDefaultOn": "Whisper is the default for this chat",
+  "@whisperDefaultOn": {},
+  "whisperDefaultOff": "Whisper default removed",
+  "@whisperDefaultOff": {},
+  "whisperBadge": "Whisper",
+  "@whisperBadge": {},
+  "forwardedLabel": "Forwarded",
+  "@forwardedLabel": {},
+  "forwardedManyTimes": "Forwarded many times",
+  "@forwardedManyTimes": {},
+  "forwardAsNew": "Forward as new (hide origin)",
+  "@forwardAsNew": {},
+  "forwardManyPauseBody": "This message was forwarded many times. Take a moment before sending.",
+  "@forwardManyPauseBody": {},
+  "forwardManyPauseWait": "Please wait a moment.",
+  "@forwardManyPauseWait": {},
+  "peekTitle": "Peek",
+  "@peekTitle": {},
+  "peekNoReceipt": "Peek does not send a read receipt. The message stays unread until you open the chat.",
+  "@peekNoReceipt": {},
+  "peekEmpty": "No messages to peek at yet.",
+  "@peekEmpty": {},
+  "peekOpen": "Open chat",
+  "@peekOpen": {},
+  "peekLabel": "Peek at chat",
+  "@peekLabel": {},
+  "peekDisabled": "Peek is off in settings.",
+  "@peekDisabled": {},
+  "quickToolsSection": "Quick tools",
+  "@quickToolsSection": {},
+  "stb24Label": "Peek without read receipt",
+  "@stb24Label": {},
+  "ste41Label": "Forwarded many times pause",
+  "@ste41Label": {},
+  "voiceHoldToRecord": "Hold the mic to reply with a voice note",
+  "@voiceHoldToRecord": {},
+  "voiceRecording": "Recording… release to send",
+  "@voiceRecording": {},
+  "voiceNoteLabel": "Voice note",
+  "@voiceNoteLabel": {},
+  "voicePlay": "Play voice note",
+  "@voicePlay": {},
+  "voiceFailed": "Could not record a voice note.",
+  "@voiceFailed": {},
+  "voiceTooLarge": "This voice note is too long.",
+  "@voiceTooLarge": {},
+  "ruleHonestyExportStops": "Stops chat export tools inside Sargoshi. This version has no chat export tool yet, so the rule waits as a gate.",
+  "@ruleHonestyExportStops": {},
+  "ruleHonestyExportDoesNotStop": "Server account export, screenshots, screen recording or copying by hand.",
+  "@ruleHonestyExportDoesNotStop": {},
+  "ruleHonestyExportExample": "The chat rule says block export before an export tool exists.",
+  "@ruleHonestyExportExample": {},
+  "ruleHonestyAutoDownloadStops": "Stops automatic media downloads inside Sargoshi. This version has no media auto-download engine yet, so the rule waits as a gate.",
+  "@ruleHonestyAutoDownloadStops": {},
+  "ruleHonestyAutoDownloadDoesNotStop": "Saving a file by hand, screenshots or another app.",
+  "@ruleHonestyAutoDownloadDoesNotStop": {},
+  "ruleHonestyAutoDownloadExample": "Photos never download by themselves in this chat.",
+  "@ruleHonestyAutoDownloadExample": {},
+  "advancedSearchTitle": "Advanced search",
+  "advancedSearchOpen": "Advanced search filters",
+  "advancedSearchClose": "Close",
+  "advancedSearchPhraseLabel": "Natural phrase",
+  "advancedSearchPhraseHint": "photos from Ayesha last Eid",
+  "advancedSearchPhraseApply": "Apply phrase",
+  "advancedSearchPersonLabel": "From person",
+  "advancedSearchPersonHint": "Name or @username",
+  "advancedSearchChatLabel": "Chat",
+  "advancedSearchChatAll": "All chats",
+  "advancedSearchDatesLabel": "Date range",
+  "advancedSearchAnyDate": "Any date",
+  "advancedSearchFromDate": "From {date}",
+  "@advancedSearchFromDate": {"placeholders": {"date": {"type": "String"}}},
+  "advancedSearchToDate": "To {date}",
+  "@advancedSearchToDate": {"placeholders": {"date": {"type": "String"}}},
+  "advancedSearchPickFrom": "Choose start date",
+  "advancedSearchPickTo": "Choose end date",
+  "advancedSearchJumpLabel": "Jump to date",
+  "advancedSearchJumpAction": "Pick a day",
+  "advancedSearchTypeLabel": "Message type",
+  "advancedSearchTypeAny": "Any",
+  "advancedSearchTypeText": "Text",
+  "advancedSearchTypeVoice": "Voice",
+  "advancedSearchTypePhoto": "Photo",
+  "advancedSearchTypeFile": "File",
+  "advancedSearchHasLink": "Has link",
+  "advancedSearchHasFile": "Has file",
+  "advancedSearchApply": "Apply filters",
+  "advancedSearchReset": "Reset",
+  "advancedSearchSaveNameHint": "Name this search",
+  "advancedSearchSave": "Save search",
+  "advancedSearchSavedTitle": "Saved searches",
+  "advancedSearchSavedEmpty": "No saved searches yet.",
+  "advancedSearchPinToday": "Pin to Today",
+  "advancedSearchUnpinToday": "Unpin from Today",
+  "advancedSearchPinnedBadge": "Pinned to Today",
+  "advancedSearchDelete": "Delete saved search",
+  "advancedSearchResultsEmptyTitle": "No messages match",
+  "advancedSearchResultsEmptyBody": "Change the filters or the phrase and try again.",
+  "advancedSearchFilterOnlyHint": "Pick filters to search without typing.",
+  "advancedSearchTagPhoto": "photos",
+  "advancedSearchTagVoice": "voice notes",
+  "advancedSearchTagFile": "files",
+  "advancedSearchTagLink": "links",
+  "advancedSearchTagPerson": "person",
+  "advancedSearchTagToday": "today",
+  "advancedSearchTagYesterday": "yesterday",
+  "advancedSearchTagLastWeek": "last week",
+  "advancedSearchTagLastMonth": "last month",
+  "advancedSearchTagLastEid": "last Eid",
+  "stickerSection": "Stickers",
+  "stickerEmpty": "No sticker packs yet. Stickers arrive in a later update.",
+  "stickerSearchHint": "Search emojis and stickers by meaning",
+  "skinToneLabel": "Skin tone",
+  "skinToneDefault": "Default",
+  "skinToneLight": "Light",
+  "skinToneMediumLight": "Medium light",
+  "skinToneMedium": "Medium",
+  "skinToneMediumDark": "Medium dark",
+  "skinToneDark": "Dark",
+  "stl07Label": "Pakistani formats",
+  "stl07Body": "CNIC mask, phone format and rupee words in Urdu."
 }

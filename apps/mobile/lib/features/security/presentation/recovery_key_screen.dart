@@ -2,6 +2,7 @@
 // SG:SCR-008 — recovery key show, print kit and quiz at /you/recovery.
 // SG:ACC-13 — recovery key display, QR kit, word quiz and sign-in preference.
 // SG:STC-05 — Sign in with recovery key Allow or Disallow, default Allow, scope G.
+// SG:ALR-07 — the first recovery key registration records the recovery key changed alert.
 import 'dart:async';
 import 'dart:math';
 import 'dart:ui' as ui;
@@ -10,18 +11,20 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:qr/qr.dart';
 
 import '../../../core/theme/generated/sargoshi_tokens.g.dart';
 import '../../../core/theme/sg_theme.dart';
 import '../../../data/sg_account_security.dart';
+import '../../../data/sg_database_providers.dart';
 import '../../../data/sg_identity_store.dart';
+import '../../../data/sg_lifecycle_alerts.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../../shared/sg_bidi_text.dart';
 import '../../../shared/sg_buttons.dart';
 import '../../../shared/sg_chips.dart';
 import '../../../shared/sg_feedback.dart';
 import '../../../shared/sg_inputs.dart';
+import '../../../shared/sg_qr.dart';
 import '../../profile/application/sg_profile_providers.dart';
 import '../../profile/presentation/sg_profile_widgets.dart';
 import '../application/sg_account_security_providers.dart';
@@ -56,6 +59,7 @@ class _SgRecoveryKeyScreenState extends ConsumerState<SgRecoveryKeyScreen> {
   List<int>? _quizPositions;
   final Map<int, String> _answers = <int, String>{};
   bool _busy = false;
+  bool _lastPrint = false;
   bool _quizFailed = false;
   bool _offline = false;
   bool _permission = false;
@@ -146,6 +150,7 @@ class _SgRecoveryKeyScreenState extends ConsumerState<SgRecoveryKeyScreen> {
   Future<void> _exportKit({required bool print}) async {
     if (_busy || _words.isEmpty || _account == null) return;
     final l10n = SgLocalizations.of(context);
+    _lastPrint = print;
     setState(() {
       _busy = true;
       _notice = null;
@@ -156,9 +161,20 @@ class _SgRecoveryKeyScreenState extends ConsumerState<SgRecoveryKeyScreen> {
     try {
       final service = ref.read(sgRecoveryKeyServiceProvider);
       final verifier = await service.verifierForPhrase(_words.join(' '));
+      final firstRegistration = _recovery.kitSavedAtMs == null;
       await ref
           .read(sgRecoverySignInApiProvider)
           .registerKey(accessToken: _account!.accessToken, verifier: verifier);
+      if (firstRegistration) {
+        final runtime = ref.read(sgDatabaseRuntimeProvider);
+        if (runtime != null) {
+          try {
+            await sgRecordLifecycleAlert(runtime, 'ALR-07');
+          } on Object {
+            // The key registration already succeeded; the alert is best effort.
+          }
+        }
+      }
       final png = await _captureKit();
       if (png == null) throw StateError('Recovery Kit capture failed');
       final platform = ref.read(sgIdentityPlatformProvider);
@@ -329,14 +345,12 @@ class _SgRecoveryKeyScreenState extends ConsumerState<SgRecoveryKeyScreen> {
                   child: Container(
                     color: sg.bg,
                     padding: EdgeInsets.all(SgTokens.space[2]),
-                    child: CustomPaint(
+                    child: SgQrCode(
                       key: const Key('sg-recovery-qr'),
-                      size: const Size(132, 132),
-                      painter: _SgQrPainter(
-                        qr,
-                        moduleColor: sg.text,
-                        background: sg.bg,
-                      ),
+                      payload: qr,
+                      size: 132,
+                      background: sg.bg,
+                      foreground: sg.text,
                     ),
                   ),
                 ),
@@ -422,7 +436,9 @@ class _SgRecoveryKeyScreenState extends ConsumerState<SgRecoveryKeyScreen> {
             title: l10n.reglockOfflineTitle,
             message: l10n.recoveryOffline,
             actionLabel: l10n.reglockRetry,
-            onAction: _busy ? null : () => unawaited(_exportKit(print: false)),
+            onAction: _busy
+                ? null
+                : () => unawaited(_exportKit(print: _lastPrint)),
           ),
         ],
         if (_permission) ...<Widget>[
@@ -442,7 +458,9 @@ class _SgRecoveryKeyScreenState extends ConsumerState<SgRecoveryKeyScreen> {
             title: l10n.reglockErrorTitle,
             message: l10n.recoveryError,
             actionLabel: l10n.reglockRetry,
-            onAction: _busy ? null : () => unawaited(_exportKit(print: false)),
+            onAction: _busy
+                ? null
+                : () => unawaited(_exportKit(print: _lastPrint)),
           ),
         ],
         SizedBox(height: SgTokens.space[4]),
@@ -565,45 +583,4 @@ class _SgRecoveryKeyScreenState extends ConsumerState<SgRecoveryKeyScreen> {
       ],
     );
   }
-}
-
-class _SgQrPainter extends CustomPainter {
-  _SgQrPainter(
-    this.payload, {
-    required this.moduleColor,
-    required this.background,
-  });
-
-  final String payload;
-  final Color moduleColor;
-  final Color background;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    canvas.drawRect(Offset.zero & size, Paint()..color = background);
-    final code = QrCode(
-      payload: QrPayload.fromString(payload),
-      errorCorrectLevel: QrErrorCorrectLevel.medium,
-    );
-    final image = QrImage(code);
-    final modules = image.moduleCount;
-    final cell = size.width / modules;
-    final paint = Paint()..color = moduleColor;
-    for (var row = 0; row < modules; row++) {
-      for (var col = 0; col < modules; col++) {
-        if (image.isDark(row, col)) {
-          canvas.drawRect(
-            Rect.fromLTWH(col * cell, row * cell, cell + 0.2, cell + 0.2),
-            paint,
-          );
-        }
-      }
-    }
-  }
-
-  @override
-  bool shouldRepaint(covariant _SgQrPainter oldDelegate) =>
-      oldDelegate.payload != payload ||
-      oldDelegate.moduleColor != moduleColor ||
-      oldDelegate.background != background;
 }

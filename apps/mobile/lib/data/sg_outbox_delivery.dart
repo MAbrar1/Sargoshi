@@ -31,12 +31,24 @@ class SgDeliveryPass {
     required this.deferred,
     required this.failed,
     required this.expired,
+    this.waitingForWifi = 0,
+    this.lastPermanentStatus,
+    this.lastTransientReason,
   });
 
   final int sent;
   final int deferred;
   final int failed;
   final int expired;
+
+  /// Large items waiting for a Wi-Fi connection. SG:MSG-09
+  final int waitingForWifi;
+
+  /// Last permanent HTTP status from a failed send, when one failed.
+  final int? lastPermanentStatus;
+
+  /// Last transient failure reason, when one was deferred.
+  final String? lastTransientReason;
 
   bool get didWork =>
       sent > 0 || deferred > 0 || failed > 0 || expired > 0;
@@ -53,6 +65,7 @@ class SgOutboxDelivery {
     int Function()? clockMs,
     this.backoff = const SgBackoffPolicy(),
     Random? random,
+    this.isWifi,
   }) : clockMs = clockMs ?? (() => DateTime.now().millisecondsSinceEpoch),
        _random = random ?? Random.secure();
 
@@ -63,6 +76,9 @@ class SgOutboxDelivery {
   final SgBackoffPolicy backoff;
   final Random _random;
 
+  /// Reports whether the current network is Wi-Fi; null treats it as Wi-Fi.
+  final bool Function()? isWifi;
+
   /// Runs one delivery pass over all pending outbox entries.
   Future<SgDeliveryPass> deliverDue() async {
     final now = clockMs();
@@ -70,8 +86,12 @@ class SgOutboxDelivery {
     var sent = 0;
     var deferred = 0;
     var failed = 0;
+    var waitingForWifi = 0;
+    int? lastPermanentStatus;
+    String? lastTransientReason;
     final entries = await db.pendingOutbox();
     final blockedChats = <String>{};
+    final onWifi = isWifi?.call() ?? true;
     for (final entry in entries) {
       if (blockedChats.contains(entry.chatId)) continue;
       if (now - entry.createdAt >= sgOutboxMaxAgeMs) {
@@ -79,9 +99,15 @@ class SgOutboxDelivery {
         expired++;
         continue;
       }
-      // Entries for one chat are ordered oldest first. If the oldest entry
-      // cannot be sent now, every later entry of that chat waits.
+      // Entries for one chat are ordered by sort order and then oldest first.
+      // If the oldest entry cannot be sent now, every later entry of that chat
+      // waits.
       if (entry.nextAttemptAt > now) {
+        blockedChats.add(entry.chatId);
+        continue;
+      }
+      if (entry.wifiOnly && !onWifi) {
+        waitingForWifi++;
         blockedChats.add(entry.chatId);
         continue;
       }
@@ -89,6 +115,7 @@ class SgOutboxDelivery {
       if (target == null) {
         await _defer(entry, now);
         deferred++;
+        lastTransientReason = 'no_target';
         blockedChats.add(entry.chatId);
         continue;
       }
@@ -101,13 +128,15 @@ class SgOutboxDelivery {
         );
         await db.acknowledgeOutgoingMessage(entry.messageId, nowMs: clockMs());
         sent++;
-      } on SgPermanentSendError {
+      } on SgPermanentSendError catch (error) {
         await db.failOutgoingMessage(entry.messageId, nowMs: clockMs());
         failed++;
+        lastPermanentStatus = error.statusCode;
         blockedChats.add(entry.chatId);
-      } on SgTransientSendError {
+      } on SgTransientSendError catch (error) {
         await _defer(entry, now);
         deferred++;
+        lastTransientReason = error.reason;
         blockedChats.add(entry.chatId);
       }
     }
@@ -116,6 +145,9 @@ class SgOutboxDelivery {
       deferred: deferred,
       failed: failed,
       expired: expired,
+      waitingForWifi: waitingForWifi,
+      lastPermanentStatus: lastPermanentStatus,
+      lastTransientReason: lastTransientReason,
     );
   }
 

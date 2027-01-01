@@ -7,6 +7,8 @@
 // SG:SCR-008 — entry opens the recovery key screen at /you/recovery.
 // SG:SCR-018 — entry opens passkeys and security keys at /security/passkeys.
 // SG:ACC-12 — entry opens trusted-device approvals at /you/devices.
+// SG:STC-13 SG:SCR-021 — entry opens the Inactive account manager at /security/inactive.
+// SG:ALR-01 SG:ALR-03 SG:ALR-04 SG:ALR-07 SG:ALR-12 — stored lifecycle alerts show their actions and route or acknowledge.
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -14,6 +16,7 @@ import '../../core/theme/generated/sargoshi_tokens.g.dart';
 import '../../core/theme/sg_theme.dart';
 import '../../data/sg_database_health.dart';
 import '../../data/sg_database_providers.dart';
+import '../../data/sg_lifecycle_alerts.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../../shared/sg_bidi_text.dart';
 import '../../shared/sg_buttons.dart';
@@ -63,6 +66,49 @@ class _SgSecurityCentreScreenState
       _future = _load();
     });
     await _future.catchError((Object _) => const <SgDatabaseAlert>[]);
+  }
+
+  Future<void> _handleLifecycleAction(
+    SgDatabaseAlert alert,
+    SgLifecycleAlertAction action,
+  ) async {
+    final l10n = SgLocalizations.of(context);
+    final runtime = ref.read(sgDatabaseRuntimeProvider);
+    String? route;
+    String? message;
+    switch (action) {
+      case SgLifecycleAlertAction.reviewDevice:
+        route = '/you/devices';
+      case SgLifecycleAlertAction.review:
+        route = alert.alertId == 'ALR-07' ? '/security/reglock' : '/you/devices';
+      case SgLifecycleAlertAction.thisWasntMe:
+        route = alert.alertId == 'ALR-07' ? '/security/reglock' : '/you/devices';
+        message = l10n.alrThisWasntMeDone;
+      case SgLifecycleAlertAction.thisWasMe:
+        message = l10n.alrThisWasMeDone;
+      case SgLifecycleAlertAction.tryLater:
+        message = l10n.alrActionClosed;
+      case SgLifecycleAlertAction.reset:
+        route = '/lock';
+      case SgLifecycleAlertAction.makeNewLink:
+        route = '/you/links';
+    }
+    if (runtime != null) {
+      try {
+        await runtime.acknowledgeAlertById(alert.id);
+      } on Object {
+        // The action still runs if the local acknowledgement fails.
+      }
+    }
+    if (!mounted) return;
+    if (message != null) {
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: SgBidiText(message)));
+    }
+    if (route != null) {
+      await Navigator.of(context).pushNamed(route);
+    }
   }
 
   Future<void> _runBackupCheck(int alertId) async {
@@ -146,6 +192,13 @@ class _SgSecurityCentreScreenState
                     icon: 'seal-check',
                     onPressed: () =>
                         Navigator.of(context).pushNamed('/you/recovery'),
+                  ),
+                  SgTonalButton(
+                    key: const Key('sg-security-inactive-entry'),
+                    label: l10n.securityInactiveEntry,
+                    icon: 'clock-counter-clockwise',
+                    onPressed: () =>
+                        Navigator.of(context).pushNamed('/security/inactive'),
                   ),
                 ],
               ),
@@ -234,6 +287,8 @@ class _SgSecurityCentreScreenState
                         });
                       },
                       onRunBackupCheck: () => _runBackupCheck(alerts[index].id),
+                      onLifecycleAction: (action) =>
+                          _handleLifecycleAction(alerts[index], action),
                     ),
                   );
                 },
@@ -254,6 +309,7 @@ class _AlertTile extends StatelessWidget {
     required this.checking,
     required this.onToggleChanged,
     required this.onRunBackupCheck,
+    required this.onLifecycleAction,
   });
 
   final SgDatabaseAlert alert;
@@ -262,19 +318,31 @@ class _AlertTile extends StatelessWidget {
   final bool checking;
   final VoidCallback onToggleChanged;
   final VoidCallback onRunBackupCheck;
+  final ValueChanged<SgLifecycleAlertAction> onLifecycleAction;
 
   @override
   Widget build(BuildContext context) {
     final l10n = SgLocalizations.of(context);
     final sg = SgTheme.of(context);
+    final spec = sgLifecycleAlertSpec(alert.alertId);
     final title = switch (alert.alertId) {
       'ALR-25' => l10n.alr25Title,
       'ALR-24' => l10n.alr24Title,
+      'ALR-01' => l10n.alr01Title,
+      'ALR-03' => l10n.alr03Title,
+      'ALR-04' => l10n.alr04Title,
+      'ALR-07' => l10n.alr07Title,
+      'ALR-12' => l10n.alr12Title,
       _ => l10n.securityCentreGenericAlertTitle(alert.alertId),
     };
     final body = switch (alert.alertId) {
       'ALR-25' => l10n.alr25Body,
       'ALR-24' => l10n.alr24Body,
+      'ALR-01' => l10n.alr01Body,
+      'ALR-03' => l10n.alr03Body,
+      'ALR-04' => l10n.alr04Body,
+      'ALR-07' => l10n.alr07Body,
+      'ALR-12' => l10n.alr12Body,
       _ => l10n.securityCentreGenericAlertBody,
     };
     final level = switch (alert.severity) {
@@ -310,6 +378,37 @@ class _AlertTile extends StatelessWidget {
             style: Theme.of(context).textTheme.bodySmall
                 ?.copyWith(color: sg.text2),
           ),
+          if (spec != null) ...<Widget>[
+            SizedBox(height: SgTokens.space[2]),
+            Wrap(
+              key: Key('sg-alert-actions-${alert.alertId}'),
+              spacing: SgTokens.space[2],
+              runSpacing: SgTokens.space[2],
+              children: <Widget>[
+                for (final action in spec.actions)
+                  SgTonalButton(
+                    key: Key(
+                      'sg-alert-action-${alert.alertId}-${action.name}',
+                    ),
+                    label: switch (action) {
+                      SgLifecycleAlertAction.reviewDevice =>
+                        l10n.alrActionReviewDevice,
+                      SgLifecycleAlertAction.thisWasntMe =>
+                        l10n.alrActionThisWasntMe,
+                      SgLifecycleAlertAction.thisWasMe =>
+                        l10n.alrActionThisWasMe,
+                      SgLifecycleAlertAction.tryLater =>
+                        l10n.alrActionTryLater,
+                      SgLifecycleAlertAction.reset => l10n.alrActionReset,
+                      SgLifecycleAlertAction.review => l10n.alrActionReview,
+                      SgLifecycleAlertAction.makeNewLink =>
+                        l10n.alrActionMakeNewLink,
+                    },
+                    onPressed: () => onLifecycleAction(action),
+                  ),
+              ],
+            ),
+          ],
           if (alert.alertId == 'ALR-25') ...[
             SizedBox(height: SgTokens.space[2]),
             SgTonalButton(

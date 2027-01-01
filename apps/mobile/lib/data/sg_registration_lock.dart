@@ -1,12 +1,10 @@
 // @summary Registration lock ACC-09 and setting STC-03: PIN rules, local status store and real gateway client for GET, PUT and DELETE /v1/accounts/registration-lock with current-PIN re-auth.
 // SG:ACC-09 — registration lock PIN with hint-free copy, 14-day re-enter reminder and rate-limited retries.
 // SG:STC-03 — setting STC-03 Registration lock PIN options Set, change, remove; default Off; scope G.
-import 'dart:async';
-import 'dart:convert';
 import 'dart:io';
 
 import '../platform/sg_platform_bridge.dart';
-import 'sg_signup_api.dart' show SgSignupConfig;
+import 'sg_gateway_http.dart';
 
 /// Re-enter reminder interval for the registration lock PIN.
 const Duration sgRegistrationLockReminderInterval = Duration(days: 14);
@@ -149,16 +147,15 @@ abstract interface class SgRegistrationLockApi {
 class SgGatewayRegistrationLockApi implements SgRegistrationLockApi {
   SgGatewayRegistrationLockApi({
     Uri? baseUri,
-    this.timeout = const Duration(seconds: 20),
+    Duration timeout = const Duration(seconds: 20),
     HttpClient? client,
-  }) : _baseUri = baseUri ?? Uri.parse(SgSignupConfig.gatewayBaseUrl),
-       _client = client ?? HttpClient() {
-    _client.connectionTimeout = const Duration(seconds: 15);
-  }
+  }) : _http = SgGatewayHttp(
+         baseUri: baseUri,
+         timeout: timeout,
+         client: client,
+       );
 
-  final Uri _baseUri;
-  final Duration timeout;
-  final HttpClient _client;
+  final SgGatewayHttp _http;
 
   @override
   Future<bool> getStatus({required String accessToken}) async {
@@ -203,101 +200,52 @@ class SgGatewayRegistrationLockApi implements SgRegistrationLockApi {
     Map<String, Object?>? body,
   }) async {
     try {
-      final request = await _client
-          .openUrl(method, _baseUri.resolve('/v1/accounts/registration-lock'))
-          .timeout(timeout);
-      request.headers.set(HttpHeaders.acceptHeader, 'application/json');
-      request.headers.set(
-        HttpHeaders.authorizationHeader,
-        'Bearer $accessToken',
+      return await _http.send(
+        method,
+        '/v1/accounts/registration-lock',
+        token: accessToken,
+        body: body,
       );
-      if (body != null) {
-        request.headers.contentType = ContentType.json;
-        request.write(jsonEncode(body));
-      }
-      final response = await request.close().timeout(timeout);
-      final text = await utf8.decoder.bind(response).join().timeout(timeout);
-      Map<String, Object?>? decoded;
-      if (text.isNotEmpty) {
-        try {
-          final raw = jsonDecode(text);
-          if (raw is Map) {
-            decoded = raw.cast<String, Object?>();
-          }
-        } on FormatException {
-          decoded = null;
-        }
-      }
-      if (response.statusCode >= 200 && response.statusCode < 300) {
-        return decoded;
-      }
-      final code = decoded?['error'] is String
-          ? decoded!['error'] as String
-          : null;
-      throw _mapError(
-        response.statusCode,
-        code,
-        response.headers.value(HttpHeaders.retryAfterHeader),
-      );
-    } on SgRegistrationLockException {
-      rethrow;
-    } on TimeoutException {
-      throw const SgRegistrationLockException(
-        SgRegistrationLockErrorKind.offline,
-      );
-    } on SocketException {
-      throw const SgRegistrationLockException(
-        SgRegistrationLockErrorKind.offline,
-      );
-    } on HandshakeException {
-      throw const SgRegistrationLockException(
-        SgRegistrationLockErrorKind.offline,
-      );
-    } on HttpException {
-      throw const SgRegistrationLockException(
-        SgRegistrationLockErrorKind.offline,
-      );
-    } on OSError {
-      throw const SgRegistrationLockException(
-        SgRegistrationLockErrorKind.offline,
-      );
-    } on FormatException {
-      throw const SgRegistrationLockException(
-        SgRegistrationLockErrorKind.invalidResponse,
-      );
+    } on SgGatewayHttpException catch (error) {
+      throw _mapError(error);
     }
   }
 
-  SgRegistrationLockException _mapError(
-    int status,
-    String? code,
-    String? retryAfter,
-  ) {
-    final retrySeconds = retryAfter == null
-        ? null
-        : int.tryParse(retryAfter.trim());
-    if (status == 429) {
-      return SgRegistrationLockException(
-        SgRegistrationLockErrorKind.rateLimited,
-        retryAfterSeconds: retrySeconds,
+  SgRegistrationLockException _mapError(SgGatewayHttpException error) {
+    if (error.offline) {
+      return const SgRegistrationLockException(
+        SgRegistrationLockErrorKind.offline,
       );
     }
-    if (status == 400 && code == 'weak_registration_lock') {
+    if (error.invalidResponse) {
+      return const SgRegistrationLockException(
+        SgRegistrationLockErrorKind.invalidResponse,
+      );
+    }
+    if (error.statusCode == 429) {
+      return SgRegistrationLockException(
+        SgRegistrationLockErrorKind.rateLimited,
+        retryAfterSeconds: error.retryAfterSeconds,
+      );
+    }
+    if (error.statusCode == 400 && error.code == 'weak_registration_lock') {
       return const SgRegistrationLockException(
         SgRegistrationLockErrorKind.invalidPin,
       );
     }
-    if (status == 400 && code == 'registration_lock_current_required') {
+    if (error.statusCode == 400 &&
+        error.code == 'registration_lock_current_required') {
       return const SgRegistrationLockException(
         SgRegistrationLockErrorKind.currentPinRequired,
       );
     }
-    if (status == 400 && code == 'invalid_registration_lock_current') {
+    if (error.statusCode == 400 &&
+        error.code == 'invalid_registration_lock_current') {
       return const SgRegistrationLockException(
         SgRegistrationLockErrorKind.invalidCurrentPin,
       );
     }
-    if (status == 401 || status == 403) {
+    if (error.statusCode == 401 || error.statusCode == 403) {
       return const SgRegistrationLockException(
         SgRegistrationLockErrorKind.permissionDenied,
       );
@@ -308,7 +256,5 @@ class SgGatewayRegistrationLockApi implements SgRegistrationLockApi {
   }
 
   @override
-  void close() {
-    _client.close(force: true);
-  }
+  void close() => _http.close();
 }

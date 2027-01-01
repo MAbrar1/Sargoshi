@@ -1,6 +1,6 @@
 //! @summary Safe stateless FFI state blobs and operations for identity, prekeys, sessions, safety numbers, backup keys and Vault keys (SG:ENG-15).
 use sg_crypto::aead::{chacha20poly1305_decrypt, chacha20poly1305_encrypt};
-use sg_crypto::asymmetric::X25519SecretKey;
+use sg_crypto::asymmetric::{Ed25519Signature, Ed25519VerifyingKey, X25519SecretKey};
 use sg_crypto::handshake::{accept_session, initiate_handshake, pqxdh_associated_data};
 use sg_crypto::identity::{IdentityKeys, OneTimePreKey, PqSignedPreKey, SignedPreKey};
 use sg_crypto::mlkem::MlKem768DecapsulationKey;
@@ -12,7 +12,7 @@ use sg_crypto::secret::SecretKey;
 use sg_crypto::vault::vault_pin_key;
 use sg_crypto::{KEY_LEN, NONCE_LEN, SgResult};
 use sg_proto::SgError;
-use sg_proto::bundle::bundle_encode;
+use sg_proto::bundle::{bundle_decode, bundle_encode};
 use sg_proto::initial::{initial_message_encode, initial_message_split};
 use sg_proto::vault::VaultKdfBlob;
 use zeroize::{Zeroize, Zeroizing};
@@ -449,6 +449,25 @@ pub fn sign_message(identity_secret: &[u8], message: &[u8]) -> SgResult<Vec<u8>>
     Ok(signature.as_bytes().to_vec())
 }
 
+/// Verifies an Ed25519 signature over arbitrary bytes with a raw 32-byte public key.
+///
+/// # Errors
+/// Returns an invalid key, signature length or verification error.
+pub fn verify_message(public_key: &[u8], message: &[u8], signature: &[u8]) -> SgResult<()> {
+    let key = Ed25519VerifyingKey::from_slice(public_key)?;
+    let signature = Ed25519Signature::from_slice(signature)?;
+    key.verify_strict(message, &signature)
+}
+
+/// Returns the 32-byte Ed25519 identity signing key from a v1 `SGKB` bundle.
+///
+/// # Errors
+/// Returns a malformed bundle error when the bundle cannot be decoded.
+pub fn bundle_signing_key(bundle: &[u8]) -> SgResult<Vec<u8>> {
+    let parsed = bundle_decode(bundle)?;
+    Ok(parsed.signing_key.to_vec())
+}
+
 /// Creates an encrypted backup archive under a 32-byte backup key and monotonic
 /// snapshot counter.
 ///
@@ -517,7 +536,10 @@ mod tests {
     use sg_crypto::asymmetric::Ed25519Signature;
     use sg_crypto::identity::IdentityKeys;
 
-    use super::{backup_archive_create, backup_archive_restore, create_identity, sign_message};
+    use super::{
+        backup_archive_create, backup_archive_restore, bundle_signing_key, create_identity,
+        prekeys_generate, sign_message, verify_message,
+    };
 
     #[test]
     fn sign_message_matches_identity_signing_key() -> Result<(), String> {
@@ -537,6 +559,32 @@ mod tests {
             .signing_public_key()
             .verify_strict(message, &parsed)
             .map_err(|error| format!("{error:?}"))?;
+        Ok(())
+    }
+
+    #[test]
+    fn verify_message_accepts_real_signature_and_rejects_tampering() -> Result<(), String> {
+        let (secret, public) = create_identity().map_err(|error| format!("{error:?}"))?;
+        let public_key = public
+            .get(5..37)
+            .ok_or_else(|| "identity public blob is too short".to_owned())?;
+        let message = b"Sargoshi/RemoteWipe/v1wipe-1:dev-target:dev-trusted";
+        let signature = sign_message(&secret, message).map_err(|error| format!("{error:?}"))?;
+        verify_message(public_key, message, &signature)
+            .map_err(|error| format!("valid signature rejected: {error:?}"))?;
+        let tampered = b"Sargoshi/RemoteWipe/v1wipe-2:dev-target:dev-trusted";
+        if verify_message(public_key, tampered, &signature).is_ok() {
+            return Err("tampered message must not verify".to_owned());
+        }
+        if verify_message(public_key, message, &[0_u8; 64]).is_ok() {
+            return Err("forged signature must not verify".to_owned());
+        }
+        let (_prekey_secret, bundle) =
+            prekeys_generate(&secret, 1, 1, 1).map_err(|error| format!("{error:?}"))?;
+        let extracted = bundle_signing_key(&bundle).map_err(|error| format!("{error:?}"))?;
+        if extracted.as_slice() != public_key {
+            return Err("bundle signing key differs from identity key".to_owned());
+        }
         Ok(())
     }
 

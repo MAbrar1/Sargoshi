@@ -1,5 +1,6 @@
 // @summary Composer journal: persists unsent text, reply target and attachment ids to the encrypted database within 300 ms of every edit and restores them after a crash or kill.
 // SG:PRF-06 — the composer journals every edit within 300 ms and restores text, reply target and attachments after a crash or kill.
+// SG:MSG-05 — drafts restore cursor and selection together with the reply target and attachments.
 import 'dart:async';
 import 'dart:convert';
 
@@ -20,6 +21,8 @@ class SgComposerDraft {
     this.replyToId,
     this.attachments = const <String>[],
     required this.updatedAtMs,
+    this.selectionStart = 0,
+    this.selectionEnd = 0,
   });
 
   final String chatId;
@@ -27,6 +30,8 @@ class SgComposerDraft {
   final String? replyToId;
   final List<String> attachments;
   final int updatedAtMs;
+  final int selectionStart;
+  final int selectionEnd;
 
   /// Reads a database row, rejecting a malformed attachments list.
   factory SgComposerDraft.fromRow(ComposerJournal row) {
@@ -47,6 +52,8 @@ class SgComposerDraft {
       replyToId: row.replyToId,
       attachments: List<String>.unmodifiable(attachments),
       updatedAtMs: row.updatedAt,
+      selectionStart: row.selectionStart.clamp(0, row.body.length),
+      selectionEnd: row.selectionEnd.clamp(0, row.body.length),
     );
   }
 }
@@ -56,11 +63,15 @@ class _PendingDraft {
     required this.text,
     required this.replyToId,
     required this.attachments,
+    required this.selectionStart,
+    required this.selectionEnd,
   });
 
   final String text;
   final String? replyToId;
   final List<String> attachments;
+  final int selectionStart;
+  final int selectionEnd;
 }
 
 /// Debounced, serialized writer for composer drafts.
@@ -94,12 +105,17 @@ class SgComposerJournal {
     required String text,
     String? replyToId,
     List<String> attachments = const <String>[],
+    int selectionStart = 0,
+    int selectionEnd = 0,
   }) {
     if (_disposed) throw StateError('Composer journal is disposed');
+    final start = selectionStart.clamp(0, text.length);
     _pending[chatId] = _PendingDraft(
       text: text,
       replyToId: replyToId,
       attachments: List<String>.unmodifiable(attachments),
+      selectionStart: start,
+      selectionEnd: selectionEnd.clamp(start, text.length),
     );
     _timer ??= Timer(debounce, () {
       _timer = null;
@@ -122,6 +138,8 @@ class SgComposerJournal {
             replyToId: entry.value.replyToId,
             attachmentsJson: jsonEncode(entry.value.attachments),
             nowMs: now,
+            selectionStart: entry.value.selectionStart,
+            selectionEnd: entry.value.selectionEnd,
           );
         }
         _lastError = null;

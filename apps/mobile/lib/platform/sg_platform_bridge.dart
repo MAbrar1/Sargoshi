@@ -22,7 +22,74 @@ class SgSettingKeys {
   static const String recoveryKitSavedAtMs = 'recovery_kit_saved_at_ms';
   static const String recoveryQuizPassedAtMs = 'recovery_quiz_passed_at_ms';
   static const String recoverySignInAllowed = 'recovery_signin_allowed';
-  static const String passkeyRecords = 'passkey_credentials';
+
+  /// Pending invite target from a Play Install Referrer (`invite:<user>`,
+  /// `c:<token>` or `none`). SG:GRW-03
+  static const String pendingInvite = 'pending_invite';
+
+  /// Pending ALR-20 wiped notice (`pending` or `none`). SG:ALR-20
+  static const String wipedNotice = 'wiped_notice';
+
+  /// STC-11 remote wipe on sign-out (`ask`, `always`, `never`). SG:STC-11
+  static const String remoteWipeOnSignOut = 'remote_wipe_on_signout';
+
+  /// STE-04 undo send (`off`, `5s`). SG:STE-04
+  static const String undoSend = 'undo_send';
+
+  /// Comma-separated recent mention usernames, newest first. SG:MSG-02
+  static const String mentionRecency = 'mention_recency';
+
+  /// SG:ORG-13 — global chat list density (Compact, Comfortable, Cards).
+  static const String chatListDensity = 'chat_list_density';
+
+  /// SG:ORG-01 STE-12 — archive stays or unarchives on a new message.
+  static const String archivedChats = 'archived_chats';
+
+  /// SG:ORG-05 — remappable swipe actions for the chat list, first-use preview flag.
+  static const String chatSwipeActions = 'chat_swipe_actions';
+  static const String chatSwipePreviewed = 'chat_swipe_previewed';
+
+  /// SG:ORG-01 STE-13 — chat folders feature state from settings.csv.
+  static const String chatFolders = 'chat_folders';
+
+  /// SG:MSG-06 STB-06 — global read receipts default (`on`, `off`).
+  static const String readReceipts = 'read_receipts';
+
+  /// SG:MSG-07 STB-07 — typing indicator master switch (`on`, `off`).
+  static const String typingIndicator = 'typing_indicator';
+
+  /// SG:MSG-08 STB-08 — link previews on the sender phone (`on`, `off`).
+  static const String linkPreviews = 'link_previews';
+
+  /// SG:MSG-33 STB-25 — activity indicators as `typing,recording,media` (`on`/`off`).
+  static const String activityIndicators = 'activity_indicators';
+
+  /// SG:MSG-37 STE-42 — show the contact local time in the chat header (`on`, `off`).
+  static const String showTheirTime = 'show_their_time';
+
+  /// SG:MSG-34 STB-24 — peek from the chat list without sending a read receipt (`on`, `off`).
+  static const String peekWithoutReceipt = 'peek_without_read';
+
+  /// SG:MSG-35 STE-41 — short pause before sending highly forwarded content (`on`, `off`).
+  static const String forwardManyPause = 'forward_many_pause';
+
+  /// SG:MSG-20 STE-06 — rich text on or off (`on`, `off`).
+  static const String richText = 'rich_text';
+
+  /// SG:MSG-04 — forward recipient limit while Message Rules arrive in P07B.
+  static const String forwardMaxRecipients = 'forward_max_recipients';
+
+  /// SG:MSG-13 STE-15 — global Message info switch (`on`, `off`, default `on`).
+  static const String messageInfo = 'message_info';
+
+  /// SG:LOC-13 STL-07 — Pakistani formats (`on`, `off`, default `on`).
+  static const String pakistaniFormats = 'pakistani_formats';
+
+  /// SG:EXP-05 — comma-separated recent emoji, newest first.
+  static const String emojiRecents = 'emoji_recents';
+
+  /// SG:EXP-05 — remembered skin tone name.
+  static const String emojiSkinTone = 'emoji_skin_tone';
 }
 
 /// Android PowerManager thermal status values 0..6.

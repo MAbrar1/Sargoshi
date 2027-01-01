@@ -53,4 +53,6 @@ dependencies {
     implementation("androidx.credentials:credentials-play-services-auth:1.6.0")
     // Google Code Scanner for Recovery Kit QR scanning without camera permission (SG:ACC-13).
     implementation("com.google.android.gms:play-services-code-scanner:16.1.0")
+    // Play Install Referrer so invite links survive install (SG:GRW-03).
+    implementation("com.android.installreferrer:installreferrer:2.2")
 }

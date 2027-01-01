@@ -2,6 +2,7 @@
 // SG:SCR-017 — registration lock PIN screen at /security/reglock.
 // SG:ACC-09 — registration lock PIN set, change, remove, hint-free recovery copy and the 14-day re-enter reminder.
 // SG:STC-03 — Set, change and remove actions match the STC-03 Registration lock PIN setting.
+// SG:ALR-07 — a set, change or removal records the registration lock changed alert.
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -9,7 +10,9 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/theme/generated/sargoshi_tokens.g.dart';
 import '../../../core/theme/sg_theme.dart';
+import '../../../data/sg_database_providers.dart';
 import '../../../data/sg_identity_store.dart';
+import '../../../data/sg_lifecycle_alerts.dart';
 import '../../../data/sg_registration_lock.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../../shared/sg_bidi_text.dart';
@@ -135,6 +138,16 @@ class _SgRegistrationLockScreenState
     _failed = false;
   }
 
+  Future<void> _recordChanged() async {
+    final runtime = ref.read(sgDatabaseRuntimeProvider);
+    if (runtime == null) return;
+    try {
+      await sgRecordLifecycleAlert(runtime, 'ALR-07');
+    } on Object {
+      // The lock change already succeeded; the alert is best effort.
+    }
+  }
+
   Future<void> _submitPin() async {
     final l10n = SgLocalizations.of(context);
     final wasEnabled = _lock.enabled;
@@ -182,6 +195,7 @@ class _SgRegistrationLockScreenState
         lastConfirmedAtMs: now,
       );
       await ref.read(sgRegistrationLockStoreProvider).save(next);
+      await _recordChanged();
       if (!mounted) return;
       setState(() {
         _lock = next;
@@ -257,6 +271,7 @@ class _SgRegistrationLockScreenState
           .removePin(accessToken: account.accessToken, currentPin: currentPin);
       const next = SgRegistrationLockState.off();
       await ref.read(sgRegistrationLockStoreProvider).save(next);
+      await _recordChanged();
       if (!mounted) return;
       setState(() {
         _lock = next;

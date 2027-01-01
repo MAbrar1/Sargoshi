@@ -11,6 +11,11 @@
 // SG:SCR-202 — /you/card entry from the home shell account card.
 // SG:SCR-201 — status chip opens the status picker sheet.
 // SG:ACC-01 — welcome/first-run card opens the sign-up route when no local account exists.
+// SG:ACC-08 — long press on the avatar opens the multi-account switcher sheet.
+// SG:PRF-04 — the Chats entry opens the cursor-paged chat list at /chats.
+// SG:SCR-037 — the account card opens Starred messages at /chats/starred.
+// SG:SCR-038 — the account card opens Saved Messages at /chats/saved.
+// SG:SCR-039 — the account card opens the Personas manager at /you/personas.
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -21,6 +26,7 @@ import '../data/sg_identity_store.dart';
 import '../data/sg_safe_mode.dart';
 import '../data/sg_safe_mode_setting.dart';
 import '../features/profile/application/sg_profile_providers.dart';
+import '../features/profile/presentation/account_switcher_sheet.dart';
 import '../features/profile/presentation/sg_profile_widgets.dart';
 import '../features/profile/presentation/status_picker_sheet.dart';
 import '../l10n/generated/app_localizations.dart';
@@ -69,6 +75,16 @@ class SgShell extends ConsumerWidget {
                 ? const SizedBox.shrink()
                 : const SuperwallUpgradeButton(),
           ),
+          if (l10n != null)
+            IconButton(
+              key: const Key('sg-shell-chats-entry'),
+              tooltip: l10n.chatsTitle,
+              icon: SgIcon(
+                'chat-circle-dots',
+                semanticLabel: l10n.chatsTitle,
+              ),
+              onPressed: () => Navigator.of(context).pushNamed('/chats'),
+            ),
           if (l10n != null)
             IconButton(
               key: const Key('sg-shell-security-entry'),
@@ -288,6 +304,9 @@ class _ShellIdentitySection extends ConsumerWidget {
           onOpenProfile: () => _openRoute(context, ref, '/you/profile'),
           onOpenUsername: () => _openRoute(context, ref, '/you/username'),
           onOpenCard: () => _openRoute(context, ref, '/you/card'),
+          onOpenStarred: () => _openRoute(context, ref, '/chats/starred'),
+          onOpenSaved: () => _openRoute(context, ref, '/chats/saved'),
+          onOpenPersonas: () => _openRoute(context, ref, '/you/personas'),
           onOpenStatus: () => _openStatus(context, ref),
         );
       },
@@ -301,6 +320,9 @@ class _ShellAccountCard extends ConsumerWidget {
     required this.onOpenProfile,
     required this.onOpenUsername,
     required this.onOpenCard,
+    required this.onOpenStarred,
+    required this.onOpenSaved,
+    required this.onOpenPersonas,
     required this.onOpenStatus,
   });
 
@@ -308,6 +330,9 @@ class _ShellAccountCard extends ConsumerWidget {
   final VoidCallback onOpenProfile;
   final VoidCallback onOpenUsername;
   final VoidCallback onOpenCard;
+  final VoidCallback onOpenStarred;
+  final VoidCallback onOpenSaved;
+  final VoidCallback onOpenPersonas;
   final VoidCallback onOpenStatus;
 
   @override
@@ -341,12 +366,21 @@ class _ShellAccountCard extends ConsumerWidget {
         children: <Widget>[
           Row(
             children: <Widget>[
-              SgAvatar(
-                key: const Key('sg-shell-account-avatar'),
-                name: displayName,
-                size: SgTokens.component.avatarSizes[3],
-                image: photo == null ? null : MemoryImage(photo),
-                semanticLabel: l10n.cardPhotoAlt,
+              Semantics(
+                button: true,
+                label: l10n.accountSwitcherHint,
+                onLongPress: () => showSgAccountSwitcher(context, ref),
+                child: GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onLongPress: () => showSgAccountSwitcher(context, ref),
+                  child: SgAvatar(
+                    key: const Key('sg-shell-account-avatar'),
+                    name: displayName,
+                    size: SgTokens.component.avatarSizes[3],
+                    image: photo == null ? null : MemoryImage(photo),
+                    semanticLabel: l10n.cardPhotoAlt,
+                  ),
+                ),
               ),
               SizedBox(width: SgTokens.space[3]),
               Expanded(
@@ -412,6 +446,24 @@ class _ShellAccountCard extends ConsumerWidget {
                 label: l10n.homeCardEntry,
                 icon: 'qr-code',
                 onPressed: onOpenCard,
+              ),
+              SgTonalButton(
+                key: const Key('sg-shell-starred-entry'),
+                label: l10n.starredTitle,
+                icon: 'star',
+                onPressed: onOpenStarred,
+              ),
+              SgTonalButton(
+                key: const Key('sg-shell-saved-entry'),
+                label: l10n.savedTitle,
+                icon: 'note-pencil',
+                onPressed: onOpenSaved,
+              ),
+              SgTonalButton(
+                key: const Key('sg-shell-personas-entry'),
+                label: l10n.homePersonasEntry,
+                icon: 'mask-happy',
+                onPressed: onOpenPersonas,
               ),
             ],
           ),

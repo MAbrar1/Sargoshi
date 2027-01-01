@@ -15,7 +15,15 @@
 // SG:ACC-13 — Recovery Kit QR scan and recovery metadata keys.
 // SG:ACC-07 — passkeys and security keys through Credential Manager.
 // SG:ACC-20 — cross-platform security keys and passkey metadata keys.
+// SG:GRW-03 — Play Install Referrer is read once so invite links survive install.
+// SG:ACC-08 — creates one Android notification channel per account.
+// SG:ACC-16 — clearLocalKeys erases app-lock, registration-lock and recovery credentials on remote wipe.
+// SG:MSG-12 — schedules and cancels one device reminder alarm per reminder; STE-15 stores the Message info switch.
+// SG:ORG-04 — share-sheet and widget quick capture into Saved Messages; one pending payload is kept in private storage and consumed once.
 package app.sargoshi
+
+import android.app.AlarmManager
+import android.app.PendingIntent
 
 import android.Manifest
 import android.app.KeyguardManager
@@ -30,7 +38,10 @@ import android.graphics.pdf.PdfDocument
 import android.media.MediaPlayer
 import android.media.MediaRecorder
 import android.net.Uri
+import android.os.Bundle
 import android.os.Environment
+import android.os.Handler
+import android.os.Looper
 import android.print.PageRange
 import android.print.PrintAttributes
 import android.print.PrintDocumentAdapter
@@ -39,7 +50,10 @@ import android.print.PrintDocumentAdapter.WriteResultCallback
 import android.print.PrintDocumentInfo
 import android.print.PrintManager
 import android.provider.MediaStore
+import android.provider.OpenableColumns
 import androidx.core.content.FileProvider
+import androidx.core.content.IntentCompat
+import org.json.JSONObject
 import java.io.ByteArrayOutputStream
 import java.io.File
 import java.io.FileOutputStream
@@ -48,6 +62,8 @@ import android.security.keystore.KeyProperties
 import android.util.Base64
 
 import android.app.ActivityManager
+import android.app.NotificationChannel
+import android.app.NotificationManager
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
@@ -80,9 +96,13 @@ import androidx.credentials.exceptions.GetCredentialException
 import com.google.mlkit.vision.barcode.common.Barcode
 import com.google.mlkit.vision.codescanner.GmsBarcodeScannerOptions
 import com.google.mlkit.vision.codescanner.GmsBarcodeScanning
+import com.android.installreferrer.api.InstallReferrerClient
+import com.android.installreferrer.api.InstallReferrerStateListener
 import java.util.concurrent.Executor
+import java.util.concurrent.atomic.AtomicBoolean
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
+import io.flutter.plugin.common.MethodCall
 import io.flutter.plugin.common.MethodChannel
 
 class MainActivity : FlutterActivity() {
@@ -91,12 +111,25 @@ class MainActivity : FlutterActivity() {
     private var smsChannel: MethodChannel? = null
     private var smsReceiver: BroadcastReceiver? = null
     private val prefsName = "sargoshi_settings"
+    private val quickCapturePrefsName = "sargoshi_quick_capture"
+    private val quickCaptureKey = "pending"
+    private val quickCaptureAction = SgQuickCaptureWidgetProvider.ACTION_QUICK_CAPTURE
+    private val savedRoute = "/chats/saved"
+    private val maxQuickCaptureBytes = 25L * 1024 * 1024
+    private val maxQuickCaptureChars = 32 * 1024
     private val allowedKeys = setOf(
         "lite_ui_mode", "tier_override", "app_language", "number_style", "database_check_mode",
         "app_lock_mode", "lock_after", "app_lock_credential", "app_lock_failed_attempts",
         "app_lock_next_attempt_ms", "reg_lock_enabled", "reg_lock_last_confirmed_ms",
         "recovery_kit_saved_at_ms", "recovery_quiz_passed_at_ms", "recovery_signin_allowed",
-        "passkey_credentials",
+        "pending_invite", "wiped_notice", "remote_wipe_on_signout",
+        "undo_send", "mention_recency",
+        "chat_list_density", "archived_chats", "chat_swipe_actions",
+        "chat_swipe_previewed", "chat_folders",
+        "read_receipts", "typing_indicator", "link_previews", "activity_indicators",
+        "show_their_time", "rich_text", "forward_max_recipients",
+        "message_info", "peek_without_read", "forward_many_pause",
+        "pakistani_formats", "emoji_recents", "emoji_skin_tone",
     )
     private val allowedLiteModes = setOf("auto", "on", "off")
     private val allowedTiers = setOf("", "t1", "t2", "t3")
@@ -108,6 +141,9 @@ class MainActivity : FlutterActivity() {
     private val credentialPattern = Regex("^v1:[0-9a-f]{32}:[0-9a-f]{64}$")
     private val countPattern = Regex("^[0-9]{1,6}$")
     private val timestampPattern = Regex("^[0-9]{1,15}$")
+    private val pendingInvitePattern = Regex("^(none|invite:[a-z][a-z0-9_]{2,31}|c:[A-Za-z0-9_-]{16,128})$")
+    private var installReferrerResult: MethodChannel.Result? = null
+    private var installReferrerTimeout: Runnable? = null
     private var biometricResult: MethodChannel.Result? = null
     private var biometricCancellation: CancellationSignal? = null
     private val keyPrefsName = "sargoshi_db_key"
@@ -123,6 +159,27 @@ class MainActivity : FlutterActivity() {
     private var mediaRecorder: MediaRecorder? = null
     private var mediaPlayer: MediaPlayer? = null
     private var audioStartedAtMs = 0L
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        captureSharedContentIfNeeded(intent)
+        super.onCreate(savedInstanceState)
+    }
+
+    public override fun getInitialRoute(): String? {
+        val action = intent?.action
+        if (action == Intent.ACTION_SEND || action == quickCaptureAction) return savedRoute
+        return super.getInitialRoute()
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        val action = intent.action
+        if (action == Intent.ACTION_SEND) captureSharedContentIfNeeded(intent)
+        if (action == Intent.ACTION_SEND || action == quickCaptureAction) {
+            flutterEngine?.navigationChannel?.pushRoute(savedRoute)
+        }
+    }
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
@@ -173,6 +230,7 @@ class MainActivity : FlutterActivity() {
                     "pickPhoto" -> pickPhoto(result)
                     "startAudioRecording" -> startAudioRecording(result)
                     "stopAudioRecording" -> stopAudioRecording(result)
+                    "playVoiceNote" -> playVoiceNote(call.argument<String>("base64"), result)
                     "playAudio" -> playAudio(call.argument<String>("path"), result)
                     "stopAudio" -> {
                         stopPlayback()
@@ -208,6 +266,21 @@ class MainActivity : FlutterActivity() {
                         result,
                     )
                     "scanRecoveryQr" -> scanRecoveryQr(result)
+                    "readInstallReferrer" -> readInstallReferrer(result)
+                    "clearLocalKeys" -> clearLocalKeys(result)
+                    "ensureAccountChannel" -> ensureAccountChannel(
+                        call.argument<String>("channelId"),
+                        call.argument<String>("name"),
+                        call.argument<String>("description"),
+                        result,
+                    )
+                    "consumeQuickCapture" -> {
+                        val pending = quickCapturePrefs().getString(quickCaptureKey, null)
+                        if (pending != null) quickCapturePrefs().edit().remove(quickCaptureKey).commit()
+                        result.success(pending)
+                    }
+                    "scheduleReminder" -> scheduleReminder(call, result)
+                    "cancelReminder" -> cancelReminder(call, result)
                     "isBiometricAvailable" -> result.success(isBiometricAvailable())
                     "authenticateBiometric" -> authenticateBiometric(
                         call.argument<String>("reason") ?: "Unlock Sargoshi",
@@ -242,6 +315,11 @@ class MainActivity : FlutterActivity() {
     }
 
     override fun onDestroy() {
+        installReferrerTimeout?.let { Handler(Looper.getMainLooper()).removeCallbacks(it) }
+        installReferrerTimeout = null
+        val pendingReferrer = installReferrerResult
+        installReferrerResult = null
+        pendingReferrer?.success(null)
         finishBiometric(false)
         stopPlayback()
         try {
@@ -387,7 +465,16 @@ class MainActivity : FlutterActivity() {
             recorder.release()
             val file = File(filesDir, "name_pronunciation.m4a")
             val duration = maxOf(1L, System.currentTimeMillis() - audioStartedAtMs)
-            result.success(mapOf("path" to file.absolutePath, "durationMs" to duration))
+            // SG:MSG-38 — return the recorded bytes so a voice note never needs a UI-isolate read.
+            val bytes = if (file.length() <= 2L * 1024 * 1024) file.readBytes() else ByteArray(0)
+            val encoded = if (bytes.isEmpty()) "" else Base64.encodeToString(bytes, Base64.NO_WRAP)
+            result.success(
+                mapOf(
+                    "path" to file.absolutePath,
+                    "durationMs" to duration,
+                    "base64" to encoded,
+                ),
+            )
         } catch (error: Exception) {
             try {
                 recorder.release()
@@ -396,6 +483,21 @@ class MainActivity : FlutterActivity() {
             }
             File(filesDir, "name_pronunciation.m4a").delete()
             result.success(null)
+        }
+    }
+
+    private fun playVoiceNote(encoded: String?, result: MethodChannel.Result) {
+        if (encoded.isNullOrEmpty()) {
+            result.error("bad_audio", "Missing audio data", null)
+            return
+        }
+        try {
+            val bytes = Base64.decode(encoded, Base64.NO_WRAP)
+            val file = File(cacheDir, "voice_note_play.m4a")
+            file.writeBytes(bytes)
+            playAudio(file.absolutePath, result)
+        } catch (error: Exception) {
+            result.error("play_failed", "Could not play audio", null)
         }
     }
 
@@ -648,8 +750,193 @@ class MainActivity : FlutterActivity() {
         "recovery_kit_saved_at_ms" -> timestampPattern.matches(value)
         "recovery_quiz_passed_at_ms" -> timestampPattern.matches(value)
         "recovery_signin_allowed" -> value == "allow" || value == "disallow"
-        "passkey_credentials" -> value.length <= 65536
+        "pending_invite" -> pendingInvitePattern.matches(value)
+        "wiped_notice" -> value == "pending" || value == "none"
+        "remote_wipe_on_signout" -> value == "ask" || value == "always" || value == "never"
+        "undo_send" -> value == "off" || value == "5s"
+        "mention_recency" -> value.isEmpty() || Regex("^[a-z0-9_,]{1,512}$").matches(value)
+        "chat_list_density" -> value == "compact" || value == "comfortable" || value == "cards"
+        "archived_chats" -> value == "stay_archived" || value == "unarchive_on_message"
+        "chat_swipe_actions" -> Regex("^[a-z_]+,[a-z_]+$").matches(value)
+        "chat_swipe_previewed" -> value == "true" || value == "false"
+        "chat_folders" -> value == "none" || value == "manual" || value == "auto_rules"
+        "read_receipts", "typing_indicator", "link_previews", "show_their_time", "rich_text",
+        "message_info", "peek_without_read", "forward_many_pause", "pakistani_formats" ->
+            value == "on" || value == "off"
+        "emoji_recents" -> value.length <= 512 && Regex("^[^,\\n\\r]{1,24}(,[^,\\n\\r]{1,24}){0,23}$").matches(value)
+        "emoji_skin_tone" -> value in setOf("default", "light", "mediumLight", "medium", "mediumDark", "dark")
+        "activity_indicators" -> Regex("^(on|off),(on|off),(on|off)$").matches(value)
+        "forward_max_recipients" -> value == "1" || value == "2" || value == "3" || value == "4" ||
+            value == "5" || value == "6" || value == "7" || value == "8" || value == "9" || value == "10"
         else -> false
+    }
+
+    private fun clearLocalKeys(result: MethodChannel.Result) {
+        val editor = prefs().edit()
+        for (key in listOf(
+            "app_lock_credential",
+            "app_lock_failed_attempts",
+            "app_lock_next_attempt_ms",
+            "reg_lock_enabled",
+            "reg_lock_last_confirmed_ms",
+            "recovery_kit_saved_at_ms",
+            "recovery_quiz_passed_at_ms",
+            "recovery_signin_allowed",
+        )) {
+            editor.remove(key)
+        }
+        editor.putString("app_lock_mode", "off")
+        editor.putString("lock_after", "1m")
+        if (editor.commit()) result.success(null) else result.error("write_failed", "Could not clear local keys", null)
+    }
+
+    private fun scheduleReminder(call: MethodCall, result: MethodChannel.Result) {
+        val id = call.argument<Int>("id")
+        val atMs = call.argument<Number>("atMs")?.toLong()
+        val title = call.argument<String>("title")?.trim() ?: ""
+        val body = call.argument<String>("body")?.trim() ?: ""
+        if (id == null || id <= 0 || atMs == null || atMs <= 0) {
+            result.error("bad_value", "Reminder needs an id and a time", null)
+            return
+        }
+        if (body.isEmpty() || body.length > 180 || title.length > 80) {
+            result.error("bad_value", "Reminder text is invalid", null)
+            return
+        }
+        val intent = Intent(this, SgReminderReceiver::class.java).apply {
+            action = SgReminderReceiver.ACTION_FIRE
+            putExtra("id", id)
+            putExtra("title", title)
+            putExtra("body", body)
+        }
+        val pending = PendingIntent.getBroadcast(
+            this,
+            id,
+            intent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+        )
+        val alarms = getSystemService(Context.ALARM_SERVICE) as AlarmManager
+        // Inexact wake-up alarm: the OS may batch it in Doze, and Do Not Disturb
+        // or a Focus profile still decides whether the notification sounds. SG:MSG-12
+        alarms.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, atMs, pending)
+        result.success(null)
+    }
+
+    private fun cancelReminder(call: MethodCall, result: MethodChannel.Result) {
+        val id = call.argument<Int>("id")
+        if (id == null || id <= 0) {
+            result.error("bad_value", "Reminder id is invalid", null)
+            return
+        }
+        val intent = Intent(this, SgReminderReceiver::class.java).apply {
+            action = SgReminderReceiver.ACTION_FIRE
+        }
+        val pending = PendingIntent.getBroadcast(
+            this,
+            id,
+            intent,
+            PendingIntent.FLAG_NO_CREATE or PendingIntent.FLAG_IMMUTABLE,
+        )
+        if (pending != null) {
+            val alarms = getSystemService(Context.ALARM_SERVICE) as AlarmManager
+            alarms.cancel(pending)
+            pending.cancel()
+        }
+        val manager = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+        manager.cancel(id)
+        result.success(null)
+    }
+
+    private fun ensureAccountChannel(
+        channelId: String?,
+        name: String?,
+        description: String?,
+        result: MethodChannel.Result,
+    ) {
+        val cleanName = name?.trim() ?: ""
+        val cleanDescription = description?.trim() ?: ""
+        if (channelId == null || !Regex("^sg_account_[A-Za-z0-9_]{1,64}$").matches(channelId)) {
+            result.error("bad_value", "Invalid notification channel id", null)
+            return
+        }
+        if (cleanName.isEmpty() || cleanName.length > 80) {
+            result.error("bad_value", "Invalid notification channel name", null)
+            return
+        }
+        if (cleanDescription.isEmpty() || cleanDescription.length > 120) {
+            result.error("bad_value", "Invalid notification channel description", null)
+            return
+        }
+        val manager = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+        val channel = NotificationChannel(channelId, cleanName, NotificationManager.IMPORTANCE_DEFAULT)
+        channel.description = cleanDescription
+        manager.createNotificationChannel(channel)
+        result.success(null)
+    }
+
+    private fun readInstallReferrer(result: MethodChannel.Result) {
+        if (prefs().getBoolean("install_referrer_checked", false)) {
+            result.success(null)
+            return
+        }
+        if (installReferrerResult != null) {
+            result.error("busy", "Install referrer read already running", null)
+            return
+        }
+        installReferrerResult = result
+        val client = try {
+            InstallReferrerClient.newBuilder(this).build()
+        } catch (error: Exception) {
+            installReferrerResult = null
+            result.success(null)
+            return
+        }
+        val finished = AtomicBoolean(false)
+        fun finish(referrer: String?, markChecked: Boolean) {
+            if (!finished.compareAndSet(false, true)) return
+            runOnUiThread {
+                installReferrerTimeout?.let { Handler(Looper.getMainLooper()).removeCallbacks(it) }
+                installReferrerTimeout = null
+                try {
+                    client.endConnection()
+                } catch (_: Exception) {
+                }
+                if (markChecked) {
+                    prefs().edit().putBoolean("install_referrer_checked", true).apply()
+                }
+                val pending = installReferrerResult
+                installReferrerResult = null
+                pending?.success(referrer)
+            }
+        }
+        val timeout = Runnable { finish(null, false) }
+        installReferrerTimeout = timeout
+        Handler(Looper.getMainLooper()).postDelayed(timeout, 8000L)
+        try {
+            client.startConnection(object : InstallReferrerStateListener {
+                override fun onInstallReferrerSetupFinished(responseCode: Int) {
+                    when (responseCode) {
+                        InstallReferrerClient.InstallReferrerResponse.OK -> {
+                            val referrer = try {
+                                client.installReferrer.installReferrer
+                            } catch (_: Exception) {
+                                null
+                            }
+                            finish(referrer, true)
+                        }
+                        InstallReferrerClient.InstallReferrerResponse.FEATURE_NOT_SUPPORTED ->
+                            finish(null, true)
+                        else -> finish(null, false)
+                    }
+                }
+
+                override fun onInstallReferrerServiceDisconnected() {
+                    finish(null, false)
+                }
+            })
+        } catch (_: Exception) {
+            finish(null, false)
+        }
     }
 
     private fun isBiometricAvailable(): Boolean {
@@ -854,6 +1141,89 @@ class MainActivity : FlutterActivity() {
             throw IllegalStateException("Could not store the wrapped database key")
         }
         return keyBytes
+    }
+
+    private fun quickCapturePrefs() = getSharedPreferences(quickCapturePrefsName, Context.MODE_PRIVATE)
+
+    private fun storeQuickCapture(payload: String) {
+        quickCapturePrefs().edit().putString(quickCaptureKey, payload).commit()
+    }
+
+    private fun captureSharedContentIfNeeded(intent: Intent?) {
+        if (intent?.action != Intent.ACTION_SEND) return
+        try {
+            val type = intent.type ?: return
+            if (type.startsWith("text/")) {
+                val text = intent.getCharSequenceExtra(Intent.EXTRA_TEXT)?.toString()?.trim().orEmpty()
+                if (text.isEmpty()) return
+                val payload = JSONObject()
+                    .put("kind", "text")
+                    .put("text", text.take(maxQuickCaptureChars))
+                    .toString()
+                storeQuickCapture(payload)
+                return
+            }
+            val uri = IntentCompat.getParcelableExtra(intent, Intent.EXTRA_STREAM, Uri::class.java) ?: return
+            val originalName = sharedDisplayName(uri)
+            val dir = File(filesDir, "quick_capture")
+            if (!dir.exists() && !dir.mkdirs()) return
+            val extension = originalName
+                ?.substringAfterLast('.', "")
+                ?.takeIf { it.isNotEmpty() && it.length <= 10 && it.all { c -> c.isLetterOrDigit() } }
+            val target = File(
+                dir,
+                "share_${System.currentTimeMillis()}${if (extension != null) ".$extension" else ""}",
+            )
+            val input = contentResolver.openInputStream(uri) ?: return
+            var copied = false
+            input.use { stream ->
+                target.outputStream().use { output ->
+                    val buffer = ByteArray(8192)
+                    var total = 0L
+                    var ok = true
+                    while (true) {
+                        val read = stream.read(buffer)
+                        if (read <= 0) break
+                        total += read
+                        if (total > maxQuickCaptureBytes) {
+                            ok = false
+                            break
+                        }
+                        output.write(buffer, 0, read)
+                    }
+                    copied = ok
+                }
+            }
+            if (!copied) {
+                target.delete()
+                return
+            }
+            val payload = JSONObject()
+                .put("kind", "file")
+                .put("path", target.absolutePath)
+                .put("name", originalName ?: target.name)
+                .toString()
+            storeQuickCapture(payload)
+        } catch (_: Exception) {
+            // Unreadable shares are ignored so the app never crashes.
+        }
+    }
+
+    private fun sharedDisplayName(uri: Uri): String? {
+        try {
+            contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use { cursor ->
+                if (cursor.moveToFirst()) {
+                    val index = cursor.getColumnIndex(OpenableColumns.DISPLAY_NAME)
+                    if (index >= 0) {
+                        val value = cursor.getString(index)?.trim()
+                        if (!value.isNullOrEmpty()) return value.take(120)
+                    }
+                }
+            }
+        } catch (_: Exception) {
+            // Fall back to the URI segment below.
+        }
+        return uri.lastPathSegment?.substringAfterLast('/')?.takeIf { it.isNotEmpty() }?.take(120)
     }
 
     private fun crashPrefs() = getSharedPreferences(crashPrefsName, Context.MODE_PRIVATE)

@@ -17,6 +17,7 @@ import 'package:sargoshi/platform/sg_passkey_platform.dart';
 import 'sg_app_lock_test_support.dart';
 import 'sg_profile_test_support.dart';
 import 'sg_signup_test_support.dart' show FakeSignupStore;
+import 'sg_test_support.dart';
 
 /// Fixed 24-word recovery phrase used by widget tests.
 final List<String> testKitWords = <String>[
@@ -143,15 +144,12 @@ class FakeAccountSecurityStore implements SgAccountSecurityStore {
   FakeAccountSecurityStore({
     this.recovery = const SgRecoveryState(),
     this.loadError,
-    List<SgPasskeyRecord>? records,
-  }) : records = records ?? <SgPasskeyRecord>[];
+  });
 
   SgRecoveryState recovery;
-  List<SgPasskeyRecord> records;
   Object? loadError;
   Object? saveError;
   int recoverySaves = 0;
-  int passkeySaves = 0;
 
   @override
   Future<SgRecoveryState> loadRecovery() async {
@@ -166,21 +164,6 @@ class FakeAccountSecurityStore implements SgAccountSecurityStore {
     final error = saveError;
     if (error != null) throw error;
     recovery = state;
-  }
-
-  @override
-  Future<List<SgPasskeyRecord>> loadPasskeys() async {
-    final error = loadError;
-    if (error != null) throw error;
-    return records;
-  }
-
-  @override
-  Future<void> savePasskeys(List<SgPasskeyRecord> next) async {
-    passkeySaves++;
-    final error = saveError;
-    if (error != null) throw error;
-    records = next;
   }
 }
 
@@ -276,9 +259,7 @@ class FakePasskeyPlatform implements SgPasskeyPlatform {
 
 class FakePasskeyApi implements SgPasskeyApi {
   FakePasskeyApi({List<SgPasskeyRecord>? records})
-    : records = List<SgPasskeyRecord>.of(
-        records ?? const <SgPasskeyRecord>[],
-      );
+    : records = List<SgPasskeyRecord>.of(records ?? const <SgPasskeyRecord>[]);
 
   final List<SgPasskeyRecord> records;
   String signInToken = 'rt_passkey_token';
@@ -349,10 +330,7 @@ class FakePasskeyApi implements SgPasskeyApi {
   }
 
   @override
-  Future<void> remove({
-    required String accessToken,
-    required String id,
-  }) async {
+  Future<void> remove({required String accessToken, required String id}) async {
     final error = removeError;
     if (error != null) throw error;
     removedIds.add(id);
@@ -450,6 +428,13 @@ class FakeDeviceLinkService implements SgDeviceLinkService {
   final List<String> revokedDeviceIds = <String>[];
   final List<String> wipedDeviceIds = <String>[];
   final List<String> wipeRequestedBy = <String>[];
+  SgPendingWipe? pendingWipeResult;
+  bool verifyWipeCommandResult = true;
+  final List<String> verifiedWipeIds = <String>[];
+  final List<String> acknowledgedWipeIds = <String>[];
+  final List<String> acknowledgeReceipts = <String>[];
+  Object? pendingWipeError;
+  Object? acknowledgeWipeError;
   Object? listError;
   Object? renameError;
   Object? revokeError;
@@ -538,7 +523,9 @@ class FakeDeviceLinkService implements SgDeviceLinkService {
     renamedDeviceIds.add(deviceId);
     renamedNames.add(name);
     final index = devices.indexWhere((device) => device.id == deviceId);
-    if (index < 0) throw const SgDeviceLinkException(SgDeviceLinkErrorKind.notFound);
+    if (index < 0) {
+      throw const SgDeviceLinkException(SgDeviceLinkErrorKind.notFound);
+    }
     final old = devices[index];
     final updated = SgDeviceRecord(
       id: old.id,
@@ -580,6 +567,39 @@ class FakeDeviceLinkService implements SgDeviceLinkService {
     if (error != null) throw error;
     wipedDeviceIds.add(deviceId);
     wipeRequestedBy.add(requestedByDeviceId);
+  }
+
+  @override
+  Future<SgPendingWipe?> pendingWipe({required String accessToken}) async {
+    final error = pendingWipeError;
+    if (error != null) throw error;
+    return pendingWipeResult;
+  }
+
+  @override
+  Future<bool> verifyWipeCommand({
+    required String accessToken,
+    required String username,
+    required String targetDeviceId,
+    required SgPendingWipe wipe,
+  }) async {
+    verifiedWipeIds.add(wipe.wipeId);
+    return verifyWipeCommandResult;
+  }
+
+  @override
+  Future<String> acknowledgeWipe({
+    required String accessToken,
+    required Uint8List identitySecret,
+    required String wipeId,
+    required String deviceId,
+  }) async {
+    final error = acknowledgeWipeError;
+    if (error != null) throw error;
+    acknowledgedWipeIds.add(wipeId);
+    final receipt = 'receipt-$wipeId-$deviceId';
+    acknowledgeReceipts.add(receipt);
+    return receipt;
   }
 }
 
@@ -647,6 +667,7 @@ Widget sgSecurityTestApp({
   List<RouteSettings>? pushedRoutes,
   Map<String, WidgetBuilder>? routes,
   FakeAppLockPlatform? appLockPlatform,
+  RecordingPlatformBridge? bridge,
 }) {
   return sgLockTestApp(
     home: home,
@@ -657,5 +678,6 @@ Widget sgSecurityTestApp({
     pushedRoutes: pushedRoutes,
     routes: routes,
     appLockPlatform: appLockPlatform,
+    bridge: bridge,
   );
 }

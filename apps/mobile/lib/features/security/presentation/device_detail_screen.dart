@@ -3,16 +3,20 @@
 // SG:ACC-03 — device metadata, place class, network class and health details.
 // SG:ACC-17 — one-tap lockdown from a device that is not yours.
 // SG:SCR-014 — device detail screen.
+// SG:STC-11 — remote wipe on sign-out setting drives the sign-out prompt.
+// SG:ACC-16 — remote wipe confirmation shows what will be erased and requires biometrics.
 import 'dart:async';
-import 'dart:typed_data';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/theme/generated/sargoshi_tokens.g.dart';
 import '../../../core/theme/sg_theme.dart';
+import '../../../data/sg_app_lock.dart';
 import '../../../data/sg_device_linking.dart';
+import '../../../data/sg_remote_wipe_setting.dart';
 import '../../../l10n/generated/app_localizations.dart';
+import '../../../platform/sg_platform_bridge.dart';
 import '../../../shared/sg_bidi_text.dart';
 import '../../../shared/sg_icon.dart';
 import '../../../shared/sg_buttons.dart';
@@ -42,6 +46,7 @@ class _SgDeviceDetailScreenState extends ConsumerState<SgDeviceDetailScreen> {
   SgProfileViewStatus _status = SgProfileViewStatus.loading;
   SgDeviceRecord? _device;
   String? _notice;
+  bool _noticeWarning = false;
   bool _failed = false;
   bool _busy = false;
 
@@ -105,13 +110,34 @@ class _SgDeviceDetailScreenState extends ConsumerState<SgDeviceDetailScreen> {
     required String body,
     required String confirmKey,
     required String confirmLabel,
+    List<String> bullets = const <String>[],
   }) async {
     final l10n = SgLocalizations.of(context);
     final result = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
         title: SgBidiText(title),
-        content: SgBidiText(body),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: <Widget>[
+            SgBidiText(body),
+            if (bullets.isNotEmpty) ...<Widget>[
+              SizedBox(height: SgTokens.space[2]),
+              for (final bullet in bullets)
+                Padding(
+                  padding: EdgeInsets.only(bottom: SgTokens.space[1]),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: <Widget>[
+                      const Text('• '),
+                      Expanded(child: SgBidiText(bullet)),
+                    ],
+                  ),
+                ),
+            ],
+          ],
+        ),
         actions: <Widget>[
           TextButton(
             key: const Key('sg-device-confirm-cancel'),
@@ -127,6 +153,41 @@ class _SgDeviceDetailScreenState extends ConsumerState<SgDeviceDetailScreen> {
       ),
     );
     return result == true;
+  }
+
+  /// Shows what a remote wipe erases, then requires a real biometric check.
+  /// SG:ACC-16
+  Future<bool> _confirmWipe(SgDeviceRecord device) async {
+    final l10n = SgLocalizations.of(context);
+    final confirmed = await _confirm(
+      title: l10n.devicesWipeConfirmTitle(device.name),
+      body: l10n.devicesWipeEraseTitle,
+      bullets: <String>[
+        l10n.devicesWipeEraseChats,
+        l10n.devicesWipeEraseKeys,
+        l10n.devicesWipeEraseVault,
+      ],
+      confirmKey: 'sg-device-confirm-wipe',
+      confirmLabel: l10n.devicesWipeAction,
+    );
+    if (!confirmed || !mounted) return false;
+    final platform = ref.read(sgAppLockPlatformProvider);
+    bool passed = false;
+    try {
+      passed = await platform.authenticateBiometric(
+        reason: l10n.devicesWipeBiometricReason,
+        fallbackLabel: l10n.devicesBiometricFallback,
+      );
+    } on Object {
+      passed = false;
+    }
+    if (!passed && mounted) {
+      setState(() {
+        _notice = l10n.devicesWipeBiometricFailed;
+        _noticeWarning = true;
+      });
+    }
+    return passed && mounted;
   }
 
   Future<void> _rename() async {
@@ -166,29 +227,99 @@ class _SgDeviceDetailScreenState extends ConsumerState<SgDeviceDetailScreen> {
     }
   }
 
+  Future<_RevokeWipeChoice?> _askRevokeWipe(SgDeviceRecord device) async {
+    final l10n = SgLocalizations.of(context);
+    final choice = await showDialog<_RevokeWipeChoice>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: SgBidiText(l10n.devicesRevokeWipeAskTitle(device.name)),
+        content: SgBidiText(l10n.devicesRevokeWipeAskBody),
+        actions: <Widget>[
+          TextButton(
+            key: const Key('sg-device-confirm-cancel'),
+            onPressed: () => Navigator.of(dialogContext).pop(),
+            child: Text(l10n.commonCancel),
+          ),
+          TextButton(
+            key: const Key('sg-device-revoke-only'),
+            onPressed: () =>
+                Navigator.of(dialogContext).pop(_RevokeWipeChoice.signOutOnly),
+            child: Text(l10n.devicesRevokeOnlyAction),
+          ),
+          FilledButton(
+            key: const Key('sg-device-revoke-wipe'),
+            onPressed: () =>
+                Navigator.of(dialogContext).pop(_RevokeWipeChoice.signOutAndWipe),
+            child: Text(l10n.devicesRevokeAndWipeAction),
+          ),
+        ],
+      ),
+    );
+    return choice;
+  }
+
   Future<void> _revoke() async {
     final device = _device;
     if (device == null || _busy) return;
     final l10n = SgLocalizations.of(context);
-    final ok = await _confirm(
-      title: l10n.devicesRevokeConfirmTitle(device.name),
-      body: l10n.devicesRevokeConfirmBody,
-      confirmKey: 'sg-device-confirm-revoke',
-      confirmLabel: l10n.devicesRevokeAction,
-    );
-    if (!ok || !mounted) return;
     final account = await ref.read(sgLocalAccountProvider.future);
     if (!mounted || account == null) return;
+    final identitySecret = account.identitySecret;
+    if (identitySecret == null || identitySecret.isEmpty) {
+      setState(() {
+        _notice = l10n.devicesActionError;
+        _noticeWarning = true;
+      });
+      return;
+    }
+    final mode = await sgReadRemoteWipeSetting(
+      ref.read(sgPlatformBridgeProvider),
+    );
+    if (!mounted) return;
+    var wipe = false;
+    if (mode == SgRemoteWipeOnSignOut.ask) {
+      final choice = await _askRevokeWipe(device);
+      if (choice == null || !mounted) return;
+      wipe = choice == _RevokeWipeChoice.signOutAndWipe;
+      if (wipe && !await _confirmWipe(device)) return;
+    } else if (mode == SgRemoteWipeOnSignOut.always) {
+      wipe = true;
+      if (!await _confirmWipe(device)) return;
+    } else {
+      final ok = await _confirm(
+        title: l10n.devicesRevokeConfirmTitle(device.name),
+        body: l10n.devicesRevokeConfirmBody,
+        confirmKey: 'sg-device-confirm-revoke',
+        confirmLabel: l10n.devicesRevokeAction,
+      );
+      if (!ok || !mounted) return;
+    }
     setState(() {
       _busy = true;
       _failed = false;
+      _noticeWarning = false;
     });
     try {
-      await ref
-          .read(sgDeviceLinkServiceProvider)
-          .revokeDevice(accessToken: account.accessToken, deviceId: device.id);
+      final service = ref.read(sgDeviceLinkServiceProvider);
+      if (wipe) {
+        // The signed wipe ack revokes the device on the server, so a wipe
+        // request must not sign the device out first. SG:ACC-16
+        await service.requestWipe(
+          accessToken: account.accessToken,
+          identitySecret: identitySecret,
+          requestedByDeviceId: account.deviceId,
+          deviceId: device.id,
+        );
+      } else {
+        await service.revokeDevice(
+          accessToken: account.accessToken,
+          deviceId: device.id,
+        );
+      }
       if (!mounted) return;
-      Navigator.of(context).pop(l10n.devicesRevoked);
+      Navigator.of(context).pop(
+        wipe ? l10n.devicesWipeSent : l10n.devicesRevoked,
+      );
     } on Object {
       if (!mounted) return;
       setState(() {
@@ -202,18 +333,22 @@ class _SgDeviceDetailScreenState extends ConsumerState<SgDeviceDetailScreen> {
     final device = _device;
     if (device == null || _busy) return;
     final l10n = SgLocalizations.of(context);
-    final ok = await _confirm(
-      title: l10n.devicesWipeConfirmTitle(device.name),
-      body: l10n.devicesWipeConfirmBody,
-      confirmKey: 'sg-device-confirm-wipe',
-      confirmLabel: l10n.devicesWipeAction,
-    );
-    if (!ok || !mounted) return;
+    final confirmed = await _confirmWipe(device);
+    if (!confirmed || !mounted) return;
     final account = await ref.read(sgLocalAccountProvider.future);
     if (!mounted || account == null) return;
+    final identitySecret = account.identitySecret;
+    if (identitySecret == null || identitySecret.isEmpty) {
+      setState(() {
+        _notice = l10n.devicesActionError;
+        _noticeWarning = true;
+      });
+      return;
+    }
     setState(() {
       _busy = true;
       _notice = null;
+      _noticeWarning = false;
       _failed = false;
     });
     try {
@@ -221,7 +356,7 @@ class _SgDeviceDetailScreenState extends ConsumerState<SgDeviceDetailScreen> {
           .read(sgDeviceLinkServiceProvider)
           .requestWipe(
             accessToken: account.accessToken,
-            identitySecret: account.identitySecret ?? Uint8List(0),
+            identitySecret: identitySecret,
             requestedByDeviceId: account.deviceId,
             deviceId: device.id,
           );
@@ -245,23 +380,28 @@ class _SgDeviceDetailScreenState extends ConsumerState<SgDeviceDetailScreen> {
     final l10n = SgLocalizations.of(context);
     final account = await ref.read(sgLocalAccountProvider.future);
     if (!mounted || account == null) return;
+    final identitySecret = account.identitySecret;
+    if (identitySecret == null || identitySecret.isEmpty) {
+      setState(() {
+        _notice = l10n.devicesActionError;
+        _noticeWarning = true;
+      });
+      return;
+    }
     setState(() {
       _busy = true;
       _notice = null;
       _failed = false;
     });
     try {
-      final service = ref.read(sgDeviceLinkServiceProvider);
-      await service.revokeDevice(
-        accessToken: account.accessToken,
-        deviceId: device.id,
-      );
-      await service.requestWipe(
-        accessToken: account.accessToken,
-        identitySecret: account.identitySecret ?? Uint8List(0),
-        requestedByDeviceId: account.deviceId,
-        deviceId: device.id,
-      );
+      await ref
+          .read(sgDeviceLinkServiceProvider)
+          .requestWipe(
+            accessToken: account.accessToken,
+            identitySecret: identitySecret,
+            requestedByDeviceId: account.deviceId,
+            deviceId: device.id,
+          );
       if (!mounted) return;
       Navigator.of(context).pop(l10n.devicesNotMeNotice);
     } on Object {
@@ -306,7 +446,9 @@ class _SgDeviceDetailScreenState extends ConsumerState<SgDeviceDetailScreen> {
         if (_notice != null) ...<Widget>[
           SgAlertCard(
             key: const Key('sg-device-detail-notice'),
-            level: SgAlertLevel.info,
+            level: _noticeWarning
+                ? SgAlertLevel.warning
+                : SgAlertLevel.info,
             title: l10n.devicesDetailTitle,
             message: _notice!,
           ),
@@ -430,3 +572,5 @@ class _SgDeviceDetailScreenState extends ConsumerState<SgDeviceDetailScreen> {
     );
   }
 }
+
+enum _RevokeWipeChoice { signOutOnly, signOutAndWipe }

@@ -300,6 +300,23 @@ pub async fn send_otp(
             .await;
         return Err(error.into());
     }
+    // SG:ALR-03 — warn existing devices that a sign-in code was requested.
+    if let Ok(Some(account_id)) = sqlx::query_scalar::<_, String>(
+        "SELECT a.id::text FROM account_identifiers i \
+         JOIN accounts a ON a.id = i.account_id \
+         WHERE i.identifier_hmac = $1 AND a.deleted_at IS NULL",
+    )
+    .bind(id_hmac.as_slice())
+    .fetch_optional(state.postgres().pool())
+    .await
+    {
+        let alert = serde_json::json!({ "type": "sign_in_code_requested" });
+        if let Err(error) =
+            crate::account_lifecycle::queue_device_alert(&state, &account_id, &alert).await
+        {
+            tracing::warn!(error = ?error, "sign-in code alert failed");
+        }
+    }
     Ok((
         StatusCode::ACCEPTED,
         Json(serde_json::json!({ "status": "accepted" })),
@@ -733,6 +750,13 @@ pub async fn set_registration_lock(
         .bind(&auth.account_id)
         .execute(state.postgres().pool())
         .await?;
+    // SG:ALR-07 — push the registration lock change to every device.
+    let alert = serde_json::json!({ "type": "registration_lock_changed" });
+    if let Err(error) =
+        crate::account_lifecycle::queue_device_alert(&state, &auth.account_id, &alert).await
+    {
+        tracing::warn!(error = ?error, "registration lock alert failed");
+    }
     Ok(StatusCode::NO_CONTENT)
 }
 
@@ -772,6 +796,13 @@ pub async fn delete_registration_lock(
         .bind(&auth.account_id)
         .execute(state.postgres().pool())
         .await?;
+    // SG:ALR-07 — push the registration lock removal to every device.
+    let alert = serde_json::json!({ "type": "registration_lock_changed" });
+    if let Err(error) =
+        crate::account_lifecycle::queue_device_alert(&state, &auth.account_id, &alert).await
+    {
+        tracing::warn!(error = ?error, "registration lock alert failed");
+    }
     Ok(StatusCode::NO_CONTENT)
 }
 
@@ -798,6 +829,13 @@ pub async fn set_recovery_key(
         .bind(&auth.account_id)
         .execute(state.postgres().pool())
         .await?;
+    // SG:ALR-07 — push the recovery key change to every device.
+    let alert = serde_json::json!({ "type": "recovery_key_changed" });
+    if let Err(error) =
+        crate::account_lifecycle::queue_device_alert(&state, &auth.account_id, &alert).await
+    {
+        tracing::warn!(error = ?error, "recovery key alert failed");
+    }
     Ok(StatusCode::NO_CONTENT)
 }
 

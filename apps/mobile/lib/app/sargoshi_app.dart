@@ -26,6 +26,30 @@
 // SG:SCR-018 — /security/passkeys route opens the passkeys and security keys screen.
 // SG:ACC-13 — /signin/recovery route opens recovery-key sign-in.
 // SG:ACC-12 — /you/devices route opens trusted-device approvals.
+// SG:GRW-03 — a Play Install Referrer invite link opens /add after sign-up.
+// SG:ACC-08 — account switch applies per-account lock settings and notification channels.
+// SG:ACC-16 — applies a pending remote wipe on the next connection.
+// SG:ALR-20 — shows the wiped notice sheet on the next open.
+// SG:SCR-001 — /welcome route opens the three-page welcome flow.
+// SG:SCR-006 — /setup route opens Secure setup.
+// SG:SCR-021 — /security/inactive route opens the inactive account manager.
+// SG:SCR-022 — /you/data-request route opens Request my data.
+// SG:SCR-023 — /you/delete route opens Delete account.
+// SG:ALR-04 — three wrong app PINs record a saved alert entry.
+// SG:JNY-01 — first-run welcome and secure setup routes.
+// SG:SCR-034 — /chats/queue route opens the waiting-to-send queue screen.
+// SG:SCR-027 — /chats/{chatId} route opens the chat with the reaction picker sheet.
+// SG:PRF-04 SG:ORG-01 SG:ORG-02 SG:ORG-05 SG:ORG-07 SG:ORG-13 — /chats opens the chat list.
+// SG:SCR-035 — /chats/folders route opens the folders manager.
+// SG:SCR-036 — /chats/archived route opens archived chats.
+// SG:MSG-10 — /search route opens the global search overlay.
+// SG:SCR-030 — /search route opens the global search overlay.
+// SG:SCR-037 — /chats/starred route opens the Starred messages screen.
+// SG:SCR-038 — /chats/saved route opens Saved Messages.
+// SG:SCR-039 — /you/personas route opens the Personas manager.
+// SG:SCR-031 — /chats/{chatId}/info route opens chat info.
+// SG:SCR-032 — /chats/{chatId}/media route opens the chat media gallery.
+// SG:SCR-040 — /chats/{chatId}/rules route opens the message rules screen.
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -37,12 +61,27 @@ import '../core/theme/generated/sargoshi_tokens.g.dart';
 import '../core/theme/sg_theme.dart';
 import '../data/sg_app_lock.dart';
 import '../data/sg_database_check_setting.dart';
+import '../data/sg_contacts.dart';
 import '../data/sg_device_linking.dart';
 import '../data/sg_database_runtime.dart';
+import '../data/sg_identity_store.dart';
 import '../data/sg_safe_mode.dart';
+import '../features/chats/presentation/archived_screen.dart';
+import '../features/chats/presentation/chat_list_screen.dart';
+import '../features/chats/presentation/chat_info_screen.dart';
+import '../features/chats/presentation/message_rules_screen.dart';
+import '../features/chats/presentation/chat_screen.dart';
+import '../features/chats/presentation/folders_screen.dart';
+import '../features/chats/presentation/media_gallery_screen.dart';
+import '../features/chats/presentation/personas_screen.dart';
+import '../features/chats/presentation/saved_screen.dart';
+import '../features/chats/presentation/starred_screen.dart';
+import '../features/chats/presentation/queue_screen.dart';
+import '../features/chats/presentation/search_screen.dart';
 import '../features/contacts/presentation/add_friend_screen.dart';
 import '../features/contacts/presentation/contact_links_screen.dart';
 import '../features/contacts/presentation/public_profile_screen.dart';
+import '../features/profile/application/sg_profile_providers.dart';
 import '../features/profile/presentation/card_screen.dart';
 import '../features/profile/presentation/profile_screen.dart';
 import '../features/profile/presentation/username_screen.dart';
@@ -55,14 +94,24 @@ import '../features/security/presentation/devices_screen.dart';
 import '../features/security/presentation/passkey_screen.dart';
 import '../features/security/presentation/recovery_key_screen.dart';
 import '../features/security/presentation/recovery_signin_screen.dart';
+import '../features/security/application/sg_account_security_providers.dart';
 import '../features/security/presentation/registration_lock_screen.dart';
+import '../features/security/presentation/wiped_notice_sheet.dart';
 import '../features/signup/presentation/age_gate_screen.dart';
 import '../features/signup/presentation/signup_screen.dart';
 import '../features/signup/presentation/username_screen.dart';
 import '../features/signup/presentation/verify_code_screen.dart';
 import '../features/safe_mode/safe_mode_screen.dart';
 import '../features/security/security_centre_screen.dart';
+import '../features/lifecycle/presentation/data_request_screen.dart';
+import '../features/lifecycle/presentation/delete_account_screen.dart';
+import '../features/lifecycle/presentation/inactive_account_screen.dart';
+import '../features/lifecycle/presentation/secure_setup_screen.dart';
+import '../features/lifecycle/presentation/welcome_screen.dart';
+import '../data/sg_lifecycle_alerts.dart';
 import '../l10n/generated/app_localizations.dart';
+import '../platform/sg_install_referrer.dart';
+import '../platform/sg_notification_channels.dart';
 import '../platform/sg_platform_bridge.dart';
 import '../shared/sg_error_boundary.dart';
 import 'sg_shell.dart';
@@ -102,6 +151,15 @@ class _SargoshiAppState extends ConsumerState<SargoshiApp>
   final GlobalKey<NavigatorState> _navigatorKey = GlobalKey<NavigatorState>();
   bool _repairRouteOpen = false;
   bool _alertSheetOpen = false;
+  bool _installReferrerChecked = false;
+  bool _inviteCheckRunning = false;
+  bool _inviteRouteOpen = false;
+  bool _wipedNoticeShown = false;
+  bool _applyingAccountLock = false;
+  Timer? _deferredBootstrap;
+  String? _activeAccountId;
+  String? _lockPersistedSignature;
+  String? _wipeCheckedAccountId;
 
   @override
   void initState() {
@@ -118,7 +176,13 @@ class _SargoshiAppState extends ConsumerState<SargoshiApp>
       deriver: ref.read(sgAppLockPinDeriverProvider),
       initialMode: SgAppLockModeWire.fromWire(initial.appLockMode),
       initialLockAfter: SgLockAfterWire.fromWire(initial.lockAfter),
+      onThirdFailure: () {
+        final runtime = widget.databaseRuntime;
+        if (runtime == null || !runtime.isStarted) return;
+        unawaited(sgRecordLifecycleAlert(runtime, 'ALR-04'));
+      },
     );
+    _appLock.addListener(_onAppLockChanged);
     final runtime = widget.databaseRuntime;
     if (runtime != null) {
       runtime.repairState.addListener(_onRepairState);
@@ -128,6 +192,191 @@ class _SargoshiAppState extends ConsumerState<SargoshiApp>
           unawaited(_startDatabase(runtime));
         });
       }
+    }
+    if (widget.deferDatabaseStart) {
+      // The instant-start host must paint the cached shell before any platform
+      // setting read. The referrer and wipe checks run shortly after that paint.
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        _deferredBootstrap = Timer(const Duration(milliseconds: 250), () {
+          if (!mounted) return;
+          unawaited(_bootstrapInstallReferrer());
+          unawaited(_bootstrapWipedNotice());
+        });
+      });
+    } else {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        unawaited(_bootstrapInstallReferrer());
+        unawaited(_bootstrapWipedNotice());
+      });
+    }
+  }
+
+  /// Applies per-account lock settings, creates the account notification
+  /// channel and checks for a pending remote wipe. SG:ACC-08 SG:ACC-16
+  Future<void> _onAccountReady(SgLocalIdentity account) async {
+    if (!mounted) return;
+    final initial = _activeAccountId == null;
+    final switched =
+        !initial && _activeAccountId != account.accountId;
+    final store = ref.read(sgAccountsStoreProvider);
+    if (initial && account.lockMode == 'off' && account.lockAfter == '1m') {
+      // First load after the schema migration adopts the device-level lock
+      // setting for the existing account instead of clearing it.
+      if (store != null) {
+        unawaited(
+          store.updateActiveLockSettings(
+            lockMode: _appLock.mode.wireValue,
+            lockAfter: _appLock.lockAfter.wireValue,
+          ),
+        );
+      }
+      _lockPersistedSignature =
+          '${_appLock.mode.wireValue}|${_appLock.lockAfter.wireValue}';
+    } else if (initial || switched) {
+      _applyingAccountLock = true;
+      _appLock.syncSettings(
+        mode: SgAppLockModeWire.fromWire(account.lockMode),
+        lockAfter: SgLockAfterWire.fromWire(account.lockAfter),
+      );
+      _applyingAccountLock = false;
+      _lockPersistedSignature =
+          '${_appLock.mode.wireValue}|${_appLock.lockAfter.wireValue}';
+    }
+    _activeAccountId = account.accountId;
+    try {
+      final l10n = await SgLocalizations.delegate.load(
+        ref.read(sgResolvedLocaleProvider),
+      );
+      await ref
+          .read(sgNotificationChannelsProvider)
+          .ensureAccountChannel(
+            channelId: sgAccountNotificationChannelId(account.accountId),
+            accountName: account.displayName,
+            description: l10n.notificationChannelDescription,
+          );
+    } on Object {
+      // Channel setup must not block the shell.
+    }
+    await _maybeApplyRemoteWipe(account);
+    unawaited(_maybeOpenPendingInvite());
+  }
+
+  /// Checks once per account activation; a failed check clears the marker so
+  /// the next resume or account load retries it. SG:ACC-16
+  Future<void> _maybeApplyRemoteWipe(SgLocalIdentity account) async {
+    if (_wipeCheckedAccountId == account.accountId) return;
+    final applier = ref.read(sgRemoteWipeApplierProvider);
+    if (applier == null) return;
+    try {
+      final applied = await applier.applyIfPending(account);
+      _wipeCheckedAccountId = account.accountId;
+      if (applied && mounted) unawaited(_bootstrapWipedNotice());
+    } on Object {
+      // Offline or server errors retry on the next connection or resume.
+      _wipeCheckedAccountId = null;
+    }
+  }
+
+  /// Shows ALR-20 once when the platform flag is pending and the app is
+  /// unlocked. SG:ALR-20
+  Future<void> _bootstrapWipedNotice() async {
+    if (_wipedNoticeShown || _appLock.locked || !mounted) return;
+    try {
+      final bridge = ref.read(sgPlatformBridgeProvider);
+      final state = await bridge.readSetting(SgSettingKeys.wipedNotice);
+      if (state != 'pending' || !mounted || _appLock.locked) return;
+      _wipedNoticeShown = true;
+      await bridge.writeSetting(SgSettingKeys.wipedNotice, 'none');
+      final context = _navigatorKey.currentContext;
+      if (context == null || !context.mounted || !mounted) {
+        _wipedNoticeShown = false;
+        return;
+      }
+      await showSgWipedNoticeSheet(context);
+    } on Object {
+      _wipedNoticeShown = false;
+    }
+  }
+
+  /// Reads the Play Install Referrer once and keeps a valid invite pending
+  /// until the user has an account and the app is unlocked. SG:GRW-03
+  Future<void> _bootstrapInstallReferrer() async {
+    if (_installReferrerChecked) return;
+    _installReferrerChecked = true;
+    try {
+      final bridge = ref.read(sgPlatformBridgeProvider);
+      var pending = await bridge.readSetting(SgSettingKeys.pendingInvite);
+      if (pending == null || pending.isEmpty || pending == 'none') {
+        final raw = await ref
+            .read(sgInstallReferrerPlatformProvider)
+            .readReferrer();
+        final input = raw == null ? null : sgParseInstallReferrer(raw);
+        if (input != null) {
+          final value = sgPendingInviteValue(input);
+          await bridge.writeSetting(SgSettingKeys.pendingInvite, value);
+          pending = value;
+        }
+      }
+      if (sgParsePendingInvite(pending) != null) {
+        unawaited(_maybeOpenPendingInvite());
+      }
+    } on Object {
+      // Deferred deep links are best effort and never block startup.
+    }
+  }
+
+  void _onAppLockChanged() {
+    if (_appLock.locked) return;
+    unawaited(_maybeOpenPendingInvite());
+    unawaited(_bootstrapWipedNotice());
+    if (_activeAccountId != null && !_applyingAccountLock) {
+      final signature =
+          '${_appLock.mode.wireValue}|${_appLock.lockAfter.wireValue}';
+      if (signature != _lockPersistedSignature) {
+        _lockPersistedSignature = signature;
+        final store = ref.read(sgAccountsStoreProvider);
+        if (store != null) {
+          unawaited(
+            store.updateActiveLockSettings(
+              lockMode: _appLock.mode.wireValue,
+              lockAfter: _appLock.lockAfter.wireValue,
+            ),
+          );
+        }
+      }
+    }
+  }
+
+  Future<void> _maybeOpenPendingInvite() async {
+    if (_inviteCheckRunning || _inviteRouteOpen || !mounted) return;
+    if (_appLock.locked) return;
+    _inviteCheckRunning = true;
+    try {
+      final bridge = ref.read(sgPlatformBridgeProvider);
+      final pending = await bridge.readSetting(SgSettingKeys.pendingInvite);
+      final input = sgParsePendingInvite(pending);
+      if (input == null) return;
+      final account = await ref.read(sgLocalAccountProvider.future);
+      if (account == null || !mounted || _appLock.locked) return;
+      final navigator = _navigatorKey.currentState;
+      if (navigator == null) return;
+      _inviteRouteOpen = true;
+      await bridge.writeSetting(SgSettingKeys.pendingInvite, 'none');
+      try {
+        await navigator.pushNamed(sgRouteForInviteInput(input));
+      } on Object {
+        await bridge.writeSetting(
+          SgSettingKeys.pendingInvite,
+          sgPendingInviteValue(input),
+        );
+        rethrow;
+      }
+    } on Object {
+      // Keep the pending invite if navigation could not open.
+    } finally {
+      _inviteRouteOpen = false;
+      _inviteCheckRunning = false;
     }
   }
 
@@ -194,12 +443,19 @@ class _SargoshiAppState extends ConsumerState<SargoshiApp>
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     _appLock.handleLifecycle(state);
+    if (state == AppLifecycleState.resumed) {
+      _wipeCheckedAccountId = null;
+      final account = ref.read(sgLocalAccountProvider).asData?.value;
+      if (account != null) unawaited(_maybeApplyRemoteWipe(account));
+    }
   }
 
   @override
   void dispose() {
+    _deferredBootstrap?.cancel();
     widget.databaseRuntime?.repairState.removeListener(_onRepairState);
     widget.databaseRuntime?.pendingAlert.removeListener(_onPendingAlert);
+    _appLock.removeListener(_onAppLockChanged);
     WidgetsBinding.instance.removeObserver(this);
     _appLock.dispose();
     if (_ownsController) _controller.dispose();
@@ -209,6 +465,17 @@ class _SargoshiAppState extends ConsumerState<SargoshiApp>
   @override
   Widget build(BuildContext context) {
     final locale = ref.watch(sgResolvedLocaleProvider);
+    ref.listen(sgLocalAccountProvider, (previous, next) {
+      final account = next.asData?.value;
+      if (account != null) {
+        unawaited(_onAccountReady(account));
+        return;
+      }
+      if (previous?.asData?.value != null) {
+        _activeAccountId = null;
+        _wipeCheckedAccountId = null;
+      }
+    });
     ref.listen<SgDatabaseCheckMode>(sgDatabaseCheckModeProvider, (
       previous,
       next,
@@ -231,9 +498,61 @@ class _SargoshiAppState extends ConsumerState<SargoshiApp>
         onGenerateTitle: (context) => SgLocalizations.of(context).appTitle,
         navigatorKey: _navigatorKey,
         routes: <String, WidgetBuilder>{
+          '/chats': (_) => const SgRouteErrorBoundary(
+            logEvent: 'chats',
+            child: SgChatListScreen(),
+          ),
+          '/chats/folders': (_) => const SgRouteErrorBoundary(
+            logEvent: 'chats_folders',
+            child: SgFoldersScreen(),
+          ),
+          '/chats/archived': (_) => const SgRouteErrorBoundary(
+            logEvent: 'chats_archived',
+            child: SgArchivedScreen(),
+          ),
+          '/chats/starred': (_) => const SgRouteErrorBoundary(
+            logEvent: 'chats_starred',
+            child: SgStarredScreen(),
+          ),
+          '/chats/saved': (_) => const SgRouteErrorBoundary(
+            logEvent: 'chats_saved',
+            child: SgSavedScreen(),
+          ),
+          '/you/personas': (_) => const SgRouteErrorBoundary(
+            logEvent: 'you_personas',
+            child: SgPersonasScreen(),
+          ),
+          '/chats/queue': (_) => const SgRouteErrorBoundary(
+            logEvent: 'chats_queue',
+            child: SgWaitingQueueScreen(),
+          ),
+          '/search': (_) => const SgRouteErrorBoundary(
+            logEvent: 'search',
+            child: SgGlobalSearchScreen(),
+          ),
           '/repair': (_) => const SgRouteErrorBoundary(
             logEvent: 'repair',
             child: SgRepairScreen(),
+          ),
+          '/welcome': (_) => const SgRouteErrorBoundary(
+            logEvent: 'welcome',
+            child: SgWelcomeScreen(),
+          ),
+          '/setup': (_) => const SgRouteErrorBoundary(
+            logEvent: 'setup',
+            child: SgSecureSetupScreen(),
+          ),
+          '/security/inactive': (_) => const SgRouteErrorBoundary(
+            logEvent: 'security_inactive',
+            child: SgInactiveAccountScreen(),
+          ),
+          '/you/data-request': (_) => const SgRouteErrorBoundary(
+            logEvent: 'you_data_request',
+            child: SgDataRequestScreen(),
+          ),
+          '/you/delete': (_) => const SgRouteErrorBoundary(
+            logEvent: 'you_delete',
+            child: SgDeleteAccountScreen(),
           ),
           '/lock': (_) => SgRouteErrorBoundary(
             logEvent: 'lock',
@@ -309,18 +628,22 @@ class _SargoshiAppState extends ConsumerState<SargoshiApp>
           ),
         },
         onGenerateRoute: (settings) {
-          final name = settings.name ?? '';
+          final name = sgNormalizeDeepLinkRoute(settings.name ?? '');
+          if (name == null) return null;
           if (name == '/add' || name.startsWith('/add?')) {
             return SgErrorRoute<void>(
               settings: settings,
               logEvent: 'contacts_add_deep_link',
               builder: (_) => SgAddFriendScreen(
-                initialInput: name == '/add' ? null : 'https://sargoshi.app$name',
+                initialInput: name == '/add'
+                    ? null
+                    : 'https://sargoshi.app$name',
               ),
             );
           }
           const contactPrefix = '/c/';
-          if (name.startsWith(contactPrefix) && name.length > contactPrefix.length) {
+          if (name.startsWith(contactPrefix) &&
+              name.length > contactPrefix.length) {
             final token = name.substring(contactPrefix.length);
             return SgErrorRoute<void>(
               settings: settings,
@@ -331,7 +654,8 @@ class _SargoshiAppState extends ConsumerState<SargoshiApp>
             );
           }
           const profilePrefix = '/u/';
-          if (name.startsWith(profilePrefix) && name.length > profilePrefix.length) {
+          if (name.startsWith(profilePrefix) &&
+              name.length > profilePrefix.length) {
             final username = Uri.decodeComponent(
               name.substring(profilePrefix.length),
             );
@@ -339,6 +663,53 @@ class _SargoshiAppState extends ConsumerState<SargoshiApp>
               settings: settings,
               logEvent: 'public_profile',
               builder: (_) => SgPublicProfileScreen(username: username),
+            );
+          }
+          const chatPrefix = '/chats/';
+          if (name.startsWith(chatPrefix) && name.length > chatPrefix.length) {
+            final rest = name.substring(chatPrefix.length);
+            final slash = rest.indexOf('/');
+            if (slash > 0) {
+              final chatId = Uri.decodeComponent(rest.substring(0, slash));
+              final sub = rest.substring(slash + 1);
+              if (sub == 'info') {
+                return SgErrorRoute<void>(
+                  settings: settings,
+                  logEvent: 'chat_info',
+                  builder: (_) => SgChatInfoScreen(chatId: chatId),
+                );
+              }
+              if (sub == 'media') {
+                return SgErrorRoute<void>(
+                  settings: settings,
+                  logEvent: 'chat_media',
+                  builder: (_) => SgMediaGalleryScreen(chatId: chatId),
+                );
+              }
+              if (sub == 'rules') {
+                return SgErrorRoute<void>(
+                  settings: settings,
+                  logEvent: 'chat_rules',
+                  builder: (_) => SgMessageRulesScreen(chatId: chatId),
+                );
+              }
+              return null;
+            }
+          }
+          if (name.startsWith(chatPrefix) &&
+              name.length > chatPrefix.length &&
+              name != '/chats/queue' &&
+              name != '/chats/folders' &&
+              name != '/chats/archived' &&
+              name != '/chats/starred' &&
+              name != '/chats/saved') {
+            final chatId = Uri.decodeComponent(
+              name.substring(chatPrefix.length),
+            );
+            return SgErrorRoute<void>(
+              settings: settings,
+              logEvent: 'chat_thread',
+              builder: (_) => SgChatScreen(chatId: chatId),
             );
           }
           const prefix = '/you/devices/';

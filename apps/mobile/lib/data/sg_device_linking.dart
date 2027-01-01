@@ -6,14 +6,14 @@
 // SG:ACC-04 — device rename, remote sign-out and remote wipe request signing.
 // SG:ALR-18 — suspicious device-link signal reasons for the approval sheet.
 // SG:STC-07 — linked device management metadata for settings.
-import 'dart:async';
+// SG:ACC-16 — pending remote wipe read, signed receipt acknowledgement and wipe application data.
 import 'dart:convert';
 import 'dart:io';
 import 'dart:math';
 import 'dart:typed_data';
 
 import '../platform/sg_crypto_bridge.dart';
-import 'sg_signup_api.dart' show SgSignupConfig;
+import 'sg_gateway_http.dart';
 
 /// Signature context agreed with the gateway for approval decisions.
 const String sgApprovalSignContext = 'Sargoshi/DeviceApproval/v1';
@@ -181,6 +181,25 @@ class SgDeviceRecord {
   }
 }
 
+/// Pending remote wipe command for this device. SG:ACC-16
+class SgPendingWipe {
+  const SgPendingWipe({
+    required this.wipeId,
+    required this.requestedByDeviceId,
+    required this.requestedAtMs,
+    required this.undoUntilMs,
+    required this.undoExpired,
+    required this.signature,
+  });
+
+  final String wipeId;
+  final String requestedByDeviceId;
+  final int requestedAtMs;
+  final int undoUntilMs;
+  final bool undoExpired;
+  final String signature;
+}
+
 /// Gateway device-link operations.
 abstract interface class SgDeviceLinkApi {
   Future<Map<String, Object?>> createRequest({
@@ -231,22 +250,34 @@ abstract interface class SgDeviceLinkApi {
     required String signature,
   });
 
+  Future<SgPendingWipe?> pendingWipe({required String accessToken});
+
+  Future<Map<String, String>> deviceBundles({
+    required String accessToken,
+    required String username,
+  });
+
+  Future<void> acknowledgeWipe({
+    required String accessToken,
+    required String wipeId,
+    required String receipt,
+  });
+
   void close();
 }
 
 class SgGatewayDeviceLinkApi implements SgDeviceLinkApi {
   SgGatewayDeviceLinkApi({
     Uri? baseUri,
-    this.timeout = const Duration(seconds: 20),
+    Duration timeout = const Duration(seconds: 20),
     HttpClient? client,
-  }) : _baseUri = baseUri ?? Uri.parse(SgSignupConfig.gatewayBaseUrl),
-       _client = client ?? HttpClient() {
-    _client.connectionTimeout = const Duration(seconds: 15);
-  }
+  }) : _http = SgGatewayHttp(
+         baseUri: baseUri,
+         timeout: timeout,
+         client: client,
+       );
 
-  final Uri _baseUri;
-  final Duration timeout;
-  final HttpClient _client;
+  final SgGatewayHttp _http;
 
   static String? _string(Map<String, Object?> json, String key) {
     final value = json[key];
@@ -389,10 +420,7 @@ class SgGatewayDeviceLinkApi implements SgDeviceLinkApi {
       'POST',
       '/v1/devices/approvals/${Uri.encodeComponent(approvalId)}/decision',
       token: accessToken,
-      body: <String, Object?>{
-        'decision': decision,
-        'signature': signature,
-      },
+      body: <String, Object?>{'decision': decision, 'signature': signature},
     );
   }
 
@@ -400,11 +428,7 @@ class SgGatewayDeviceLinkApi implements SgDeviceLinkApi {
   Future<List<SgDeviceRecord>> listDevices({
     required String accessToken,
   }) async {
-    final json = await _request(
-      'GET',
-      '/v1/devices',
-      token: accessToken,
-    );
+    final json = await _request('GET', '/v1/devices', token: accessToken);
     final raw = json?['devices'];
     if (raw is! List) {
       throw const SgDeviceLinkException(SgDeviceLinkErrorKind.invalidResponse);
@@ -465,6 +489,86 @@ class SgGatewayDeviceLinkApi implements SgDeviceLinkApi {
     );
   }
 
+  @override
+  Future<SgPendingWipe?> pendingWipe({required String accessToken}) async {
+    final json = await _request(
+      'GET',
+      '/v1/devices/me/wipe',
+      token: accessToken,
+    );
+    if (json == null) {
+      throw const SgDeviceLinkException(SgDeviceLinkErrorKind.invalidResponse);
+    }
+    if (json['pending'] != true) return null;
+    final wipe = json['wipe'];
+    if (wipe is! Map) {
+      throw const SgDeviceLinkException(SgDeviceLinkErrorKind.invalidResponse);
+    }
+    final map = wipe.cast<String, Object?>();
+    final wipeId = _string(map, 'wipe_id');
+    final requestedBy = _string(map, 'requested_by');
+    final signature = map['signature'];
+    final requestedAt = map['requested_at'];
+    final undoUntil = map['undo_until'];
+    if (wipeId == null ||
+        requestedBy == null ||
+        signature is! String ||
+        requestedAt is! int ||
+        undoUntil is! int) {
+      throw const SgDeviceLinkException(SgDeviceLinkErrorKind.invalidResponse);
+    }
+    return SgPendingWipe(
+      wipeId: wipeId,
+      requestedByDeviceId: requestedBy,
+      requestedAtMs: requestedAt * 1000,
+      undoUntilMs: undoUntil * 1000,
+      undoExpired: map['undo_expired'] == true,
+      signature: signature,
+    );
+  }
+
+  @override
+  Future<Map<String, String>> deviceBundles({
+    required String accessToken,
+    required String username,
+  }) async {
+    final json = await _request(
+      'GET',
+      '/v1/keys/${Uri.encodeComponent(username)}',
+      token: accessToken,
+    );
+    final raw = json?['bundles'];
+    if (raw is! List) {
+      throw const SgDeviceLinkException(SgDeviceLinkErrorKind.invalidResponse);
+    }
+    final bundles = <String, String>{};
+    for (final item in raw.whereType<Map>()) {
+      final deviceId = _string(item.cast<String, Object?>(), 'device_id');
+      final bundle = _string(item.cast<String, Object?>(), 'upload_bundle');
+      if (deviceId == null || bundle == null) {
+        throw const SgDeviceLinkException(
+          SgDeviceLinkErrorKind.invalidResponse,
+        );
+      }
+      bundles[deviceId] = bundle;
+    }
+    return bundles;
+  }
+
+  @override
+  Future<void> acknowledgeWipe({
+    required String accessToken,
+    required String wipeId,
+    required String receipt,
+  }) async {
+    await _request(
+      'POST',
+      '/v1/devices/wipe/${Uri.encodeComponent(wipeId)}/ack',
+      token: accessToken,
+      body: <String, Object?>{'receipt': receipt},
+    );
+  }
+
   Future<Map<String, Object?>?> _request(
     String method,
     String path, {
@@ -473,82 +577,43 @@ class SgGatewayDeviceLinkApi implements SgDeviceLinkApi {
     String? idempotencyKey,
   }) async {
     try {
-      final request = await _client
-          .openUrl(method, _baseUri.resolve(path))
-          .timeout(timeout);
-      request.headers.set(HttpHeaders.acceptHeader, 'application/json');
-      if (token != null) {
-        request.headers.set(HttpHeaders.authorizationHeader, 'Bearer $token');
-      }
-      if (idempotencyKey != null) {
-        request.headers.set('Idempotency-Key', idempotencyKey);
-      }
-      if (body != null) {
-        request.headers.contentType = ContentType.json;
-        request.write(jsonEncode(body));
-      }
-      final response = await request.close().timeout(timeout);
-      final text = await utf8.decoder.bind(response).join().timeout(timeout);
-      Map<String, Object?>? decoded;
-      if (text.isNotEmpty) {
-        try {
-          final raw = jsonDecode(text);
-          if (raw is Map) decoded = raw.cast<String, Object?>();
-        } on FormatException {
-          decoded = null;
-        }
-      }
-      if (response.statusCode >= 200 && response.statusCode < 300) {
-        return decoded;
-      }
-      final retry = int.tryParse(
-        response.headers.value(HttpHeaders.retryAfterHeader)?.trim() ?? '',
+      return await _http.send(
+        method,
+        path,
+        token: token,
+        body: body,
+        idempotencyKey: idempotencyKey,
       );
-      if (response.statusCode == 429) {
-        throw SgDeviceLinkException(
-          SgDeviceLinkErrorKind.rateLimited,
-          retryAfterSeconds: retry,
-        );
-      }
-      if (response.statusCode == 401) {
-        throw const SgDeviceLinkException(SgDeviceLinkErrorKind.unauthorized);
-      }
-      if (response.statusCode == 403) {
-        throw const SgDeviceLinkException(
-          SgDeviceLinkErrorKind.permissionDenied,
-        );
-      }
-      if (response.statusCode == 404) {
-        throw const SgDeviceLinkException(SgDeviceLinkErrorKind.notFound);
-      }
-      if (response.statusCode == 409) {
-        throw const SgDeviceLinkException(SgDeviceLinkErrorKind.conflict);
-      }
-      if (response.statusCode == 400) {
-        throw const SgDeviceLinkException(SgDeviceLinkErrorKind.rejected);
-      }
-      throw const SgDeviceLinkException(SgDeviceLinkErrorKind.server);
-    } on SgDeviceLinkException {
-      rethrow;
-    } on TimeoutException {
-      throw const SgDeviceLinkException(SgDeviceLinkErrorKind.offline);
-    } on SocketException {
-      throw const SgDeviceLinkException(SgDeviceLinkErrorKind.offline);
-    } on HandshakeException {
-      throw const SgDeviceLinkException(SgDeviceLinkErrorKind.offline);
-    } on HttpException {
-      throw const SgDeviceLinkException(SgDeviceLinkErrorKind.offline);
-    } on OSError {
-      throw const SgDeviceLinkException(SgDeviceLinkErrorKind.offline);
-    } on FormatException {
-      throw const SgDeviceLinkException(SgDeviceLinkErrorKind.invalidResponse);
+    } on SgGatewayHttpException catch (error) {
+      throw _errorFor(error);
     }
   }
 
-  @override
-  void close() {
-    _client.close(force: true);
+  SgDeviceLinkException _errorFor(SgGatewayHttpException error) {
+    if (error.offline) {
+      return const SgDeviceLinkException(SgDeviceLinkErrorKind.offline);
+    }
+    if (error.invalidResponse) {
+      return const SgDeviceLinkException(SgDeviceLinkErrorKind.invalidResponse);
+    }
+    return switch (error.statusCode) {
+      429 => SgDeviceLinkException(
+        SgDeviceLinkErrorKind.rateLimited,
+        retryAfterSeconds: error.retryAfterSeconds,
+      ),
+      401 => const SgDeviceLinkException(SgDeviceLinkErrorKind.unauthorized),
+      403 => const SgDeviceLinkException(
+        SgDeviceLinkErrorKind.permissionDenied,
+      ),
+      404 => const SgDeviceLinkException(SgDeviceLinkErrorKind.notFound),
+      409 => const SgDeviceLinkException(SgDeviceLinkErrorKind.conflict),
+      400 => const SgDeviceLinkException(SgDeviceLinkErrorKind.rejected),
+      _ => const SgDeviceLinkException(SgDeviceLinkErrorKind.server),
+    };
   }
+
+  @override
+  void close() => _http.close();
 }
 
 /// Linking workflow used by recovery-key and passkey sign-in and by the
@@ -596,6 +661,24 @@ abstract interface class SgDeviceLinkService {
     required String requestedByDeviceId,
     required String deviceId,
   });
+
+  Future<SgPendingWipe?> pendingWipe({required String accessToken});
+
+  /// Checks the target-side signature on a pending wipe command against the
+  /// requesting device's signing key from `/v1/keys/{username}`. SG:ACC-16
+  Future<bool> verifyWipeCommand({
+    required String accessToken,
+    required String username,
+    required String targetDeviceId,
+    required SgPendingWipe wipe,
+  });
+
+  Future<String> acknowledgeWipe({
+    required String accessToken,
+    required Uint8List identitySecret,
+    required String wipeId,
+    required String deviceId,
+  });
 }
 
 class RuntimeSgDeviceLinkService implements SgDeviceLinkService {
@@ -610,9 +693,7 @@ class RuntimeSgDeviceLinkService implements SgDeviceLinkService {
   static String _randomIdempotencyKey() {
     final random = Random.secure();
     final bytes = List<int>.generate(16, (_) => random.nextInt(256));
-    return bytes
-        .map((byte) => byte.toRadixString(16).padLeft(2, '0'))
-        .join();
+    return bytes.map((byte) => byte.toRadixString(16).padLeft(2, '0')).join();
   }
 
   static String? _string(Map<String, Object?> json, String key) {
@@ -620,8 +701,7 @@ class RuntimeSgDeviceLinkService implements SgDeviceLinkService {
     return value is String && value.isNotEmpty ? value : null;
   }
 
-  static int? _secondsToMs(Object? value) =>
-      value is int ? value * 1000 : null;
+  static int? _secondsToMs(Object? value) => value is int ? value * 1000 : null;
 
   @override
   Future<SgLinkSession> start({
@@ -722,9 +802,7 @@ class RuntimeSgDeviceLinkService implements SgDeviceLinkService {
       return const SgLinkOutcome(status: SgLinkStatus.denied);
     }
     if (status != 'approved') {
-      throw const SgDeviceLinkException(
-        SgDeviceLinkErrorKind.invalidResponse,
-      );
+      throw const SgDeviceLinkException(SgDeviceLinkErrorKind.invalidResponse);
     }
     return poll(session);
   }
@@ -742,9 +820,7 @@ class RuntimeSgDeviceLinkService implements SgDeviceLinkService {
     required bool approve,
   }) async {
     final decision = approve ? 'approve' : 'deny';
-    final message = utf8.encode(
-      '$sgApprovalSignContext$approvalId:$decision',
-    );
+    final message = utf8.encode('$sgApprovalSignContext$approvalId:$decision');
     final signature = await crypto.signMessage(
       identitySecretBlob: identitySecret,
       message: message,
@@ -770,9 +846,8 @@ class RuntimeSgDeviceLinkService implements SgDeviceLinkService {
   }
 
   @override
-  Future<List<SgDeviceRecord>> listDevices({
-    required String accessToken,
-  }) => api.listDevices(accessToken: accessToken);
+  Future<List<SgDeviceRecord>> listDevices({required String accessToken}) =>
+      api.listDevices(accessToken: accessToken);
 
   @override
   Future<SgDeviceRecord> renameDevice({
@@ -812,5 +887,60 @@ class RuntimeSgDeviceLinkService implements SgDeviceLinkService {
       wipeId: wipeId,
       signature: base64Encode(signature),
     );
+  }
+
+  @override
+  Future<SgPendingWipe?> pendingWipe({required String accessToken}) =>
+      api.pendingWipe(accessToken: accessToken);
+
+  @override
+  Future<bool> verifyWipeCommand({
+    required String accessToken,
+    required String username,
+    required String targetDeviceId,
+    required SgPendingWipe wipe,
+  }) async {
+    try {
+      final bundles = await api.deviceBundles(
+        accessToken: accessToken,
+        username: username,
+      );
+      final bundle = bundles[wipe.requestedByDeviceId];
+      if (bundle == null) return false;
+      final signingKey = await crypto.bundleSigningKey(base64Decode(bundle));
+      final message = utf8.encode(
+        'Sargoshi/RemoteWipe/v1${wipe.wipeId}:$targetDeviceId:${wipe.requestedByDeviceId}',
+      );
+      return await crypto.verifyMessage(
+        publicKey: signingKey,
+        message: message,
+        signature: base64Decode(wipe.signature),
+      );
+    } on Object {
+      return false;
+    }
+  }
+
+  @override
+  Future<String> acknowledgeWipe({
+    required String accessToken,
+    required Uint8List identitySecret,
+    required String wipeId,
+    required String deviceId,
+  }) async {
+    final message = utf8.encode(
+      'Sargoshi/RemoteWipeReceipt/v1$wipeId:$deviceId',
+    );
+    final signature = await crypto.signMessage(
+      identitySecretBlob: identitySecret,
+      message: message,
+    );
+    final receipt = base64Encode(signature);
+    await api.acknowledgeWipe(
+      accessToken: accessToken,
+      wipeId: wipeId,
+      receipt: receipt,
+    );
+    return receipt;
   }
 }
