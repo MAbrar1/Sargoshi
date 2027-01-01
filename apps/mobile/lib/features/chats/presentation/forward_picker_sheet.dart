@@ -2,6 +2,7 @@
 // SG:MSG-04 — forward picker supports multi-select across chats, search and Spaces, with a recipient preview and rule checks before send.
 // SG:MSG-14 — forwarded messages keep the original quote context.
 // SG:SCR-028 — forward picker sheet.
+// SG:MSG-35 — Forward as new (hide origin), the Forwarded many times label and the pause before sending highly forwarded content.
 import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
@@ -11,6 +12,7 @@ import '../../../core/theme/sg_theme.dart';
 import '../../../data/sg_chat_list_models.dart';
 import '../../../data/sg_message_tools.dart';
 import '../../../data/sg_messaging_models.dart';
+import '../../../data/sg_quick_tools.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../../shared/sg_bidi_text.dart';
 import '../../../shared/sg_buttons.dart';
@@ -55,27 +57,83 @@ class _SgForwardPickerSheetState extends State<SgForwardPickerSheet> {
   String _query = '';
   String? _spaceId;
   bool _sending = false;
+  bool _forwardAsNew = false;
+  bool _pauseOn = SgForwardManyPauseSetting.defaultValue;
+  Duration _pauseRemaining = Duration.zero;
+  Timer? _pauseTimer;
+  Set<String> _ruleBlocked = <String>{};
+
+  bool get _highlyForwarded =>
+      widget.entry.forwardCount >= sgForwardManyThreshold &&
+      !widget.entry.originHidden;
+
+  @override
+  void initState() {
+    super.initState();
+    unawaited(_prepare());
+  }
+
+  Future<void> _prepare() async {
+    _pauseOn = await sgReadForwardManyPause(widget.controller.bridge);
+    try {
+      final blocked = await widget.controller.backend.chatsBlockingForwarding(
+        widget.chats.map((chat) => chat.chatId),
+      );
+      _ruleBlocked = blocked;
+    } on Object {
+      _ruleBlocked = <String>{};
+    }
+    if (!mounted) return;
+    if (_highlyForwarded && _pauseOn) {
+      _startPause();
+    }
+    setState(() {});
+  }
+
+  /// Short real pause before sending highly forwarded content (STE-41). SG:MSG-35
+  void _startPause() {
+    _pauseRemaining = sgForwardManyPause;
+    _pauseTimer?.cancel();
+    _pauseTimer = Timer.periodic(const Duration(milliseconds: 100), (timer) {
+      if (!mounted) {
+        timer.cancel();
+        return;
+      }
+      final next = _pauseRemaining - const Duration(milliseconds: 100);
+      setState(() {
+        _pauseRemaining = next.isNegative ? Duration.zero : next;
+      });
+      if (_pauseRemaining == Duration.zero) timer.cancel();
+    });
+  }
 
   @override
   void dispose() {
+    _pauseTimer?.cancel();
     _search.dispose();
     super.dispose();
   }
 
   List<SgChatSummary> _visibleChats() {
     final query = _query.trim().toLowerCase();
-    return widget.chats.where((chat) {
-      if (_spaceId != null && chat.spaceId != _spaceId) return false;
-      if (query.isEmpty) return true;
-      return chat.displayTitle.toLowerCase().contains(query) ||
-          chat.chatId.toLowerCase().contains(query);
-    }).toList(growable: false);
+    return widget.chats
+        .where((chat) {
+          if (_spaceId != null && chat.spaceId != _spaceId) return false;
+          if (query.isEmpty) return true;
+          return chat.displayTitle.toLowerCase().contains(query) ||
+              chat.chatId.toLowerCase().contains(query);
+        })
+        .toList(growable: false);
   }
 
   Set<String> _blockedChats() => <String>{
     for (final chat in widget.chats)
-      if (chat.forwardBlocked) chat.chatId,
+      if (chat.forwardBlocked || _ruleBlocked.contains(chat.chatId))
+        chat.chatId,
   };
+
+  bool _isBlocked(SgChatSummary chat) =>
+      chat.forwardBlocked || _ruleBlocked.contains(chat.chatId);
 
   SgForwardDecision _decision() => sgCheckForwardRules(
     targetChatIds: _selected.toList(growable: false),
@@ -84,13 +142,14 @@ class _SgForwardPickerSheetState extends State<SgForwardPickerSheet> {
   );
 
   Future<void> _send() async {
-    if (_sending) return;
+    if (_sending || _pauseRemaining > Duration.zero) return;
     final decision = _decision();
     if (!decision.allowed) return;
     setState(() => _sending = true);
     final count = await widget.controller.forwardEntry(
       widget.entry,
       _selected.toList(growable: false),
+      forwardAsNew: _forwardAsNew,
     );
     if (!mounted) return;
     setState(() => _sending = false);
@@ -117,23 +176,29 @@ class _SgForwardPickerSheetState extends State<SgForwardPickerSheet> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          if (_highlyForwarded) ...[
+            SgBidiText(
+              l10n.forwardedManyTimes,
+              key: const ValueKey('sg-forward-many-label'),
+              style: Theme.of(context).textTheme.labelSmall
+                  ?.copyWith(color: theme.warning),
+            ),
+            SizedBox(height: SgTokens.space[0]),
+          ],
           SgBidiText(
             l10n.forwardPreviewTitle,
-            style: Theme.of(
-              context,
-            ).textTheme.labelSmall?.copyWith(color: theme.accentFill),
+            style: Theme.of(context).textTheme.labelSmall
+                ?.copyWith(color: theme.accentFill),
           ),
           SgBidiText(
             l10n.forwardPreviewLabel,
-            style: Theme.of(
-              context,
-            ).textTheme.labelSmall?.copyWith(color: theme.text2),
+            style: Theme.of(context).textTheme.labelSmall
+                ?.copyWith(color: theme.text2),
           ),
           SgBidiText(
             text,
-            style: Theme.of(
-              context,
-            ).textTheme.bodyMedium?.copyWith(color: theme.text),
+            style: Theme.of(context).textTheme.bodyMedium
+                ?.copyWith(color: theme.text),
             maxLines: 3,
             overflow: TextOverflow.ellipsis,
           ),
@@ -142,9 +207,8 @@ class _SgForwardPickerSheetState extends State<SgForwardPickerSheet> {
               padding: EdgeInsets.only(top: SgTokens.space[1]),
               child: SgBidiText(
                 '${l10n.chatQuoteLabel}: ${entry.quoteText}',
-                style: Theme.of(
-                  context,
-                ).textTheme.bodySmall?.copyWith(color: theme.text2),
+                style: Theme.of(context).textTheme.bodySmall
+                    ?.copyWith(color: theme.text2),
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
               ),
@@ -158,8 +222,9 @@ class _SgForwardPickerSheetState extends State<SgForwardPickerSheet> {
     final l10n = widget.l10n;
     return switch (decision.reason) {
       SgForwardBlockReason.noTargets => l10n.forwardNoTargets,
-      SgForwardBlockReason.tooManyRecipients =>
-        l10n.forwardTooMany(widget.maxRecipients),
+      SgForwardBlockReason.tooManyRecipients => l10n.forwardTooMany(
+        widget.maxRecipients,
+      ),
       SgForwardBlockReason.blockedTarget => l10n.forwardBlockedTarget(
         decision.blockedTargets.join(', '),
       ),
@@ -203,9 +268,8 @@ class _SgForwardPickerSheetState extends State<SgForwardPickerSheet> {
               SizedBox(height: SgTokens.space[2]),
               SgBidiText(
                 l10n.forwardError,
-                style: Theme.of(
-                  context,
-                ).textTheme.bodyMedium?.copyWith(color: theme.text),
+                style: Theme.of(context).textTheme.bodyMedium
+                    ?.copyWith(color: theme.text),
               ),
             ],
           ),
@@ -229,16 +293,14 @@ class _SgForwardPickerSheetState extends State<SgForwardPickerSheet> {
               SizedBox(height: SgTokens.space[2]),
               SgBidiText(
                 l10n.forwardEmptyTitle,
-                style: Theme.of(
-                  context,
-                ).textTheme.titleMedium?.copyWith(color: theme.text),
+                style: Theme.of(context).textTheme.titleMedium
+                    ?.copyWith(color: theme.text),
               ),
               SizedBox(height: SgTokens.space[1]),
               SgBidiText(
                 l10n.forwardEmptyBody,
-                style: Theme.of(
-                  context,
-                ).textTheme.bodySmall?.copyWith(color: theme.text2),
+                style: Theme.of(context).textTheme.bodySmall
+                    ?.copyWith(color: theme.text2),
                 textAlign: TextAlign.center,
               ),
             ],
@@ -248,9 +310,28 @@ class _SgForwardPickerSheetState extends State<SgForwardPickerSheet> {
     }
     return Column(
       key: const ValueKey('sg-forward-picker'),
+      mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         _preview(context),
+        SgToggle(
+          key: const ValueKey('sg-forward-as-new'),
+          semanticLabel: l10n.forwardAsNew,
+          explanation: l10n.forwardAsNew,
+          value: _forwardAsNew,
+          onChanged: (value) => setState(() => _forwardAsNew = value),
+        ),
+        if (_highlyForwarded && _pauseOn && _pauseRemaining > Duration.zero)
+          Padding(
+            padding: EdgeInsets.only(top: SgTokens.space[1]),
+            child: SgBanner(
+              key: const ValueKey('sg-forward-many-pause'),
+              variant: SgBannerVariant.warning,
+              message:
+                  '${l10n.forwardManyPauseBody} ${l10n.forwardManyPauseWait}',
+            ),
+          ),
+        SizedBox(height: SgTokens.space[1]),
         SgTextField(
           key: const ValueKey('sg-forward-search'),
           controller: _search,
@@ -291,21 +372,21 @@ class _SgForwardPickerSheetState extends State<SgForwardPickerSheet> {
               key: const ValueKey('sg-forward-no-match'),
               child: SgBidiText(
                 l10n.searchEmptyTitle,
-                style: Theme.of(
-                  context,
-                ).textTheme.bodyMedium?.copyWith(color: theme.text2),
+                style: Theme.of(context).textTheme.bodyMedium
+                    ?.copyWith(color: theme.text2),
               ),
             ),
           )
         else
-          Expanded(
-            child: ListView.builder(
-              key: const ValueKey('sg-forward-list'),
-              itemCount: chats.length,
+          ListView.builder(
+            key: const ValueKey('sg-forward-list'),
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            itemCount: chats.length,
               itemBuilder: (context, index) {
                 final chat = chats[index];
                 final selected = _selected.contains(chat.chatId);
-                final blocked = chat.forwardBlocked;
+                final blocked = _isBlocked(chat);
                 return SgPressable(
                   key: ValueKey('sg-forward-chat-${chat.chatId}'),
                   semanticLabel: chat.displayTitle,
@@ -389,7 +470,6 @@ class _SgForwardPickerSheetState extends State<SgForwardPickerSheet> {
                 );
               },
             ),
-          ),
         if (ruleError != null)
           Padding(
             padding: EdgeInsets.only(top: SgTokens.space[1]),
@@ -406,15 +486,19 @@ class _SgForwardPickerSheetState extends State<SgForwardPickerSheet> {
               child: SgBidiText(
                 l10n.forwardRecipientCount(_selected.length),
                 key: const ValueKey('sg-forward-count'),
-                style: Theme.of(
-                  context,
-                ).textTheme.labelMedium?.copyWith(color: theme.text2),
+                style: Theme.of(context).textTheme.labelMedium
+                    ?.copyWith(color: theme.text2),
               ),
             ),
             SgTonalButton(
               key: const ValueKey('sg-forward-send'),
               label: l10n.forwardSend,
-              onPressed: (_sending || !decision.allowed) ? null : _send,
+              onPressed:
+                  (_sending ||
+                      !decision.allowed ||
+                      _pauseRemaining > Duration.zero)
+                  ? null
+                  : _send,
             ),
           ],
         ),
@@ -461,8 +545,8 @@ Future<void> showSgForwardPickerSheet(
     ),
   );
   if (count != null && count > 0 && context.mounted) {
-    ScaffoldMessenger.maybeOf(context)?.showSnackBar(
-      SnackBar(content: Text(l10n.forwardRecipientCount(count))),
-    );
+    ScaffoldMessenger.maybeOf(
+      context,
+    )?.showSnackBar(SnackBar(content: Text(l10n.forwardRecipientCount(count))));
   }
 }

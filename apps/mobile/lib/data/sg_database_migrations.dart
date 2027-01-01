@@ -17,9 +17,10 @@
 // SG:MSG-11 SG:MSG-12 SG:MSG-13 — schema v14 adds scheduled messages, message reminders, message receipts and the capsule open stamp on messages.
 // SG:ORG-03 SG:ORG-04 SG:ORG-06 SG:ORG-08 SG:PER-01 SG:PER-02 — schema v15 adds stars, pins, labels, Saved Messages, media attachments, personas, burner usernames and the message page index.
 // SG:RSL-01 SG:RSL-02 SG:RSL-04 — schema v16 adds per-message rules, per-chat rules and rule templates.
+// SG:MSG-35 — schema v17 adds message forward count and hidden origin flag.
 
 /// Current schema version. Bump this and add a migration plus a new golden DB.
-const int sgDatabaseSchemaVersion = 16;
+const int sgDatabaseSchemaVersion = 17;
 
 /// Schema versions that have a frozen golden database under test/data/golden.
 const List<int> sgGoldenSchemaVersions = <int>[1, 2];
@@ -191,6 +192,12 @@ const List<String> sgMigrationV15ToV16Statements = <String>[
   'CREATE TABLE "message_rules" ("message_id" TEXT NOT NULL, "chat_id" TEXT NOT NULL, "allow_forward" INTEGER NOT NULL DEFAULT 1, "allow_copy" INTEGER NOT NULL DEFAULT 1, "hide_from_search" INTEGER NOT NULL DEFAULT 0, "hide_from_ai" INTEGER NOT NULL DEFAULT 0, "expire_after_seconds" INTEGER NULL, "delete_after_read" INTEGER NOT NULL DEFAULT 0, "require_unlock" INTEGER NOT NULL DEFAULT 0, "template_id" TEXT NULL, "badge_seen" INTEGER NOT NULL DEFAULT 0, "created_at_ms" INTEGER NOT NULL, "updated_at_ms" INTEGER NOT NULL, PRIMARY KEY ("message_id"))',
   'CREATE TABLE "chat_rules" ("chat_id" TEXT NOT NULL, "block_export" INTEGER NOT NULL DEFAULT 0, "block_auto_download" INTEGER NOT NULL DEFAULT 0, "block_ai" INTEGER NOT NULL DEFAULT 0, "block_forwarding" INTEGER NOT NULL DEFAULT 0, "mutual_agreement" INTEGER NOT NULL DEFAULT 0, "agreed_by_other" INTEGER NOT NULL DEFAULT 0, "template_id" TEXT NULL, "badge_seen" INTEGER NOT NULL DEFAULT 0, "updated_at_ms" INTEGER NOT NULL, PRIMARY KEY ("chat_id"))',
   'CREATE TABLE "rule_templates" ("id" TEXT NOT NULL, "name" TEXT NOT NULL, "allow_forward" INTEGER NOT NULL DEFAULT 1, "allow_copy" INTEGER NOT NULL DEFAULT 1, "hide_from_search" INTEGER NOT NULL DEFAULT 0, "hide_from_ai" INTEGER NOT NULL DEFAULT 0, "expire_after_seconds" INTEGER NULL, "delete_after_read" INTEGER NOT NULL DEFAULT 0, "require_unlock" INTEGER NOT NULL DEFAULT 0, "block_export" INTEGER NOT NULL DEFAULT 0, "block_auto_download" INTEGER NOT NULL DEFAULT 0, "block_ai" INTEGER NOT NULL DEFAULT 0, "block_forwarding" INTEGER NOT NULL DEFAULT 0, "builtin" INTEGER NOT NULL DEFAULT 0, "space_id" TEXT NULL, "created_at_ms" INTEGER NOT NULL, "updated_at_ms" INTEGER NOT NULL, PRIMARY KEY ("id"))',
+];
+
+/// Forward migration from schema version 16 to version 17. SG:MSG-35
+const List<String> sgMigrationV16ToV17Statements = <String>[
+  'ALTER TABLE "messages" ADD COLUMN "forward_count" INTEGER NOT NULL DEFAULT 0',
+  'ALTER TABLE "messages" ADD COLUMN "origin_hidden" INTEGER NOT NULL DEFAULT 0',
 ];
 
 /// SQL expression that normalizes Arabic and Urdu letter variants and digits
@@ -385,6 +392,8 @@ const Map<String, Set<String>> sgExpectedSchemaColumns = <String, Set<String>>{
     'quote_chat_id',
     'silent',
     'opens_at_ms',
+    'forward_count',
+    'origin_hidden',
   },
   'scheduled_messages': <String>{
     'id',

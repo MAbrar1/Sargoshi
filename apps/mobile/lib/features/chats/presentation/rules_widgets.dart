@@ -117,9 +117,8 @@ class _SgRuleBadgeState extends State<SgRuleBadge>
                 widget.label,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: Theme.of(
-                  context,
-                ).textTheme.labelSmall?.copyWith(color: theme.text),
+                style: Theme.of(context).textTheme.labelSmall
+                    ?.copyWith(color: theme.text),
               ),
             ),
           ],
@@ -144,6 +143,13 @@ class SgRuleHonestySheet extends StatelessWidget {
     'ruleHonestySearchAiStops' => l10n.ruleHonestySearchAiStops,
     'ruleHonestySearchAiDoesNotStop' => l10n.ruleHonestySearchAiDoesNotStop,
     'ruleHonestySearchAiExample' => l10n.ruleHonestySearchAiExample,
+    'ruleHonestyExportStops' => l10n.ruleHonestyExportStops,
+    'ruleHonestyExportDoesNotStop' => l10n.ruleHonestyExportDoesNotStop,
+    'ruleHonestyExportExample' => l10n.ruleHonestyExportExample,
+    'ruleHonestyAutoDownloadStops' => l10n.ruleHonestyAutoDownloadStops,
+    'ruleHonestyAutoDownloadDoesNotStop' =>
+      l10n.ruleHonestyAutoDownloadDoesNotStop,
+    'ruleHonestyAutoDownloadExample' => l10n.ruleHonestyAutoDownloadExample,
     'ruleHonestyExpiryStops' => l10n.ruleHonestyExpiryStops,
     'ruleHonestyExpiryDoesNotStop' => l10n.ruleHonestyExpiryDoesNotStop,
     'ruleHonestyExpiryExample' => l10n.ruleHonestyExpiryExample,
@@ -190,9 +196,8 @@ class SgRuleHonestySheet extends StatelessWidget {
                 ),
                 SgBidiText(
                   _text(l10n, item.stopsKey),
-                  style: Theme.of(
-                    context,
-                  ).textTheme.bodySmall?.copyWith(color: theme.text),
+                  style: Theme.of(context).textTheme.bodySmall
+                      ?.copyWith(color: theme.text),
                 ),
                 SizedBox(height: SgTokens.space[1]),
                 SgBidiText(
@@ -204,9 +209,8 @@ class SgRuleHonestySheet extends StatelessWidget {
                 ),
                 SgBidiText(
                   _text(l10n, item.doesNotStopKey),
-                  style: Theme.of(
-                    context,
-                  ).textTheme.bodySmall?.copyWith(color: theme.text),
+                  style: Theme.of(context).textTheme.bodySmall
+                      ?.copyWith(color: theme.text),
                 ),
                 SizedBox(height: SgTokens.space[1]),
                 SgBidiText(
@@ -218,9 +222,8 @@ class SgRuleHonestySheet extends StatelessWidget {
                 ),
                 SgBidiText(
                   _text(l10n, item.exampleKey),
-                  style: Theme.of(
-                    context,
-                  ).textTheme.bodySmall?.copyWith(color: theme.text2),
+                  style: Theme.of(context).textTheme.bodySmall
+                      ?.copyWith(color: theme.text2),
                 ),
               ],
             ),
@@ -292,9 +295,8 @@ class SgRuleToggleRow extends StatelessWidget {
           child: SgBidiText(
             stopLine,
             key: ValueKey('$toggleKey-stop'),
-            style: Theme.of(
-              context,
-            ).textTheme.labelSmall?.copyWith(color: theme.text2),
+            style: Theme.of(context).textTheme.labelSmall
+                ?.copyWith(color: theme.text2),
           ),
         ),
       ],
@@ -383,9 +385,8 @@ class _MessageRulesBody extends StatelessWidget {
       children: [
         SgBidiText(
           l10n.rulesPresets,
-          style: Theme.of(
-            context,
-          ).textTheme.labelMedium?.copyWith(color: SgTheme.of(context).text2),
+          style: Theme.of(context).textTheme.labelMedium
+              ?.copyWith(color: SgTheme.of(context).text2),
         ),
         SizedBox(height: SgTokens.space[1]),
         SingleChildScrollView(
@@ -477,9 +478,8 @@ class _MessageRulesBody extends StatelessWidget {
           child: SgBidiText(
             l10n.ruleStopExpiry,
             key: const ValueKey('sg-message-expiry-stop'),
-            style: Theme.of(context).textTheme.labelSmall?.copyWith(
-              color: SgTheme.of(context).text2,
-            ),
+            style: Theme.of(context).textTheme.labelSmall
+                ?.copyWith(color: SgTheme.of(context).text2),
           ),
         ),
         SizedBox(height: SgTokens.space[1]),
@@ -488,8 +488,9 @@ class _MessageRulesBody extends StatelessWidget {
           label: l10n.rulesDeleteAfterRead,
           stopLine: l10n.ruleStopDeleteAfterRead,
           value: rule.deleteAfterRead,
-          onChanged: (value) =>
-              unawaited(controller.toggleMessageRule('delete_after_read', value)),
+          onChanged: (value) => unawaited(
+            controller.toggleMessageRule('delete_after_read', value),
+          ),
         ),
         SgRuleToggleRow(
           toggleKey: 'sg-message-require-unlock',

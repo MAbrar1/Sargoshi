@@ -1690,6 +1690,33 @@ class $MessagesTable extends Messages with TableInfo<$MessagesTable, Message> {
     type: DriftSqlType.int,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _forwardCountMeta = const VerificationMeta(
+    'forwardCount',
+  );
+  @override
+  late final GeneratedColumn<int> forwardCount = GeneratedColumn<int>(
+    'forward_count',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _originHiddenMeta = const VerificationMeta(
+    'originHidden',
+  );
+  @override
+  late final GeneratedColumn<bool> originHidden = GeneratedColumn<bool>(
+    'origin_hidden',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("origin_hidden" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -1712,6 +1739,8 @@ class $MessagesTable extends Messages with TableInfo<$MessagesTable, Message> {
     quoteChatId,
     silent,
     opensAtMs,
+    forwardCount,
+    originHidden,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -1858,6 +1887,24 @@ class $MessagesTable extends Messages with TableInfo<$MessagesTable, Message> {
         opensAtMs.isAcceptableOrUnknown(data['opens_at_ms']!, _opensAtMsMeta),
       );
     }
+    if (data.containsKey('forward_count')) {
+      context.handle(
+        _forwardCountMeta,
+        forwardCount.isAcceptableOrUnknown(
+          data['forward_count']!,
+          _forwardCountMeta,
+        ),
+      );
+    }
+    if (data.containsKey('origin_hidden')) {
+      context.handle(
+        _originHiddenMeta,
+        originHidden.isAcceptableOrUnknown(
+          data['origin_hidden']!,
+          _originHiddenMeta,
+        ),
+      );
+    }
     return context;
   }
 
@@ -1947,6 +1994,14 @@ class $MessagesTable extends Messages with TableInfo<$MessagesTable, Message> {
         DriftSqlType.int,
         data['${effectivePrefix}opens_at_ms'],
       ),
+      forwardCount: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}forward_count'],
+      )!,
+      originHidden: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}origin_hidden'],
+      )!,
     );
   }
 
@@ -1977,6 +2032,8 @@ class Message extends DataClass implements Insertable<Message> {
   final String? quoteChatId;
   final bool silent;
   final int? opensAtMs;
+  final int forwardCount;
+  final bool originHidden;
   const Message({
     required this.id,
     required this.chatId,
@@ -1998,6 +2055,8 @@ class Message extends DataClass implements Insertable<Message> {
     this.quoteChatId,
     required this.silent,
     this.opensAtMs,
+    required this.forwardCount,
+    required this.originHidden,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -2040,6 +2099,8 @@ class Message extends DataClass implements Insertable<Message> {
     if (!nullToAbsent || opensAtMs != null) {
       map['opens_at_ms'] = Variable<int>(opensAtMs);
     }
+    map['forward_count'] = Variable<int>(forwardCount);
+    map['origin_hidden'] = Variable<bool>(originHidden);
     return map;
   }
 
@@ -2083,6 +2144,8 @@ class Message extends DataClass implements Insertable<Message> {
       opensAtMs: opensAtMs == null && nullToAbsent
           ? const Value.absent()
           : Value(opensAtMs),
+      forwardCount: Value(forwardCount),
+      originHidden: Value(originHidden),
     );
   }
 
@@ -2112,6 +2175,8 @@ class Message extends DataClass implements Insertable<Message> {
       quoteChatId: serializer.fromJson<String?>(json['quoteChatId']),
       silent: serializer.fromJson<bool>(json['silent']),
       opensAtMs: serializer.fromJson<int?>(json['opensAtMs']),
+      forwardCount: serializer.fromJson<int>(json['forwardCount']),
+      originHidden: serializer.fromJson<bool>(json['originHidden']),
     );
   }
   @override
@@ -2138,6 +2203,8 @@ class Message extends DataClass implements Insertable<Message> {
       'quoteChatId': serializer.toJson<String?>(quoteChatId),
       'silent': serializer.toJson<bool>(silent),
       'opensAtMs': serializer.toJson<int?>(opensAtMs),
+      'forwardCount': serializer.toJson<int>(forwardCount),
+      'originHidden': serializer.toJson<bool>(originHidden),
     };
   }
 
@@ -2162,6 +2229,8 @@ class Message extends DataClass implements Insertable<Message> {
     Value<String?> quoteChatId = const Value.absent(),
     bool? silent,
     Value<int?> opensAtMs = const Value.absent(),
+    int? forwardCount,
+    bool? originHidden,
   }) => Message(
     id: id ?? this.id,
     chatId: chatId ?? this.chatId,
@@ -2183,6 +2252,8 @@ class Message extends DataClass implements Insertable<Message> {
     quoteChatId: quoteChatId.present ? quoteChatId.value : this.quoteChatId,
     silent: silent ?? this.silent,
     opensAtMs: opensAtMs.present ? opensAtMs.value : this.opensAtMs,
+    forwardCount: forwardCount ?? this.forwardCount,
+    originHidden: originHidden ?? this.originHidden,
   );
   Message copyWithCompanion(MessagesCompanion data) {
     return Message(
@@ -2210,6 +2281,12 @@ class Message extends DataClass implements Insertable<Message> {
           : this.quoteChatId,
       silent: data.silent.present ? data.silent.value : this.silent,
       opensAtMs: data.opensAtMs.present ? data.opensAtMs.value : this.opensAtMs,
+      forwardCount: data.forwardCount.present
+          ? data.forwardCount.value
+          : this.forwardCount,
+      originHidden: data.originHidden.present
+          ? data.originHidden.value
+          : this.originHidden,
     );
   }
 
@@ -2235,13 +2312,15 @@ class Message extends DataClass implements Insertable<Message> {
           ..write('quoteId: $quoteId, ')
           ..write('quoteChatId: $quoteChatId, ')
           ..write('silent: $silent, ')
-          ..write('opensAtMs: $opensAtMs')
+          ..write('opensAtMs: $opensAtMs, ')
+          ..write('forwardCount: $forwardCount, ')
+          ..write('originHidden: $originHidden')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode => Object.hash(
+  int get hashCode => Object.hashAll([
     id,
     chatId,
     $driftBlobEquality.hash(payload),
@@ -2262,7 +2341,9 @@ class Message extends DataClass implements Insertable<Message> {
     quoteChatId,
     silent,
     opensAtMs,
-  );
+    forwardCount,
+    originHidden,
+  ]);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -2286,7 +2367,9 @@ class Message extends DataClass implements Insertable<Message> {
           other.quoteId == this.quoteId &&
           other.quoteChatId == this.quoteChatId &&
           other.silent == this.silent &&
-          other.opensAtMs == this.opensAtMs);
+          other.opensAtMs == this.opensAtMs &&
+          other.forwardCount == this.forwardCount &&
+          other.originHidden == this.originHidden);
 }
 
 class MessagesCompanion extends UpdateCompanion<Message> {
@@ -2310,6 +2393,8 @@ class MessagesCompanion extends UpdateCompanion<Message> {
   final Value<String?> quoteChatId;
   final Value<bool> silent;
   final Value<int?> opensAtMs;
+  final Value<int> forwardCount;
+  final Value<bool> originHidden;
   final Value<int> rowid;
   const MessagesCompanion({
     this.id = const Value.absent(),
@@ -2332,6 +2417,8 @@ class MessagesCompanion extends UpdateCompanion<Message> {
     this.quoteChatId = const Value.absent(),
     this.silent = const Value.absent(),
     this.opensAtMs = const Value.absent(),
+    this.forwardCount = const Value.absent(),
+    this.originHidden = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   MessagesCompanion.insert({
@@ -2355,6 +2442,8 @@ class MessagesCompanion extends UpdateCompanion<Message> {
     this.quoteChatId = const Value.absent(),
     this.silent = const Value.absent(),
     this.opensAtMs = const Value.absent(),
+    this.forwardCount = const Value.absent(),
+    this.originHidden = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        chatId = Value(chatId),
@@ -2382,6 +2471,8 @@ class MessagesCompanion extends UpdateCompanion<Message> {
     Expression<String>? quoteChatId,
     Expression<bool>? silent,
     Expression<int>? opensAtMs,
+    Expression<int>? forwardCount,
+    Expression<bool>? originHidden,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -2405,6 +2496,8 @@ class MessagesCompanion extends UpdateCompanion<Message> {
       if (quoteChatId != null) 'quote_chat_id': quoteChatId,
       if (silent != null) 'silent': silent,
       if (opensAtMs != null) 'opens_at_ms': opensAtMs,
+      if (forwardCount != null) 'forward_count': forwardCount,
+      if (originHidden != null) 'origin_hidden': originHidden,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -2430,6 +2523,8 @@ class MessagesCompanion extends UpdateCompanion<Message> {
     Value<String?>? quoteChatId,
     Value<bool>? silent,
     Value<int?>? opensAtMs,
+    Value<int>? forwardCount,
+    Value<bool>? originHidden,
     Value<int>? rowid,
   }) {
     return MessagesCompanion(
@@ -2453,6 +2548,8 @@ class MessagesCompanion extends UpdateCompanion<Message> {
       quoteChatId: quoteChatId ?? this.quoteChatId,
       silent: silent ?? this.silent,
       opensAtMs: opensAtMs ?? this.opensAtMs,
+      forwardCount: forwardCount ?? this.forwardCount,
+      originHidden: originHidden ?? this.originHidden,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -2520,6 +2617,12 @@ class MessagesCompanion extends UpdateCompanion<Message> {
     if (opensAtMs.present) {
       map['opens_at_ms'] = Variable<int>(opensAtMs.value);
     }
+    if (forwardCount.present) {
+      map['forward_count'] = Variable<int>(forwardCount.value);
+    }
+    if (originHidden.present) {
+      map['origin_hidden'] = Variable<bool>(originHidden.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -2549,6 +2652,8 @@ class MessagesCompanion extends UpdateCompanion<Message> {
           ..write('quoteChatId: $quoteChatId, ')
           ..write('silent: $silent, ')
           ..write('opensAtMs: $opensAtMs, ')
+          ..write('forwardCount: $forwardCount, ')
+          ..write('originHidden: $originHidden, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -19106,6 +19211,8 @@ typedef $$MessagesTableCreateCompanionBuilder = MessagesCompanion Function({
   Value<String?> quoteChatId,
   Value<bool> silent,
   Value<int?> opensAtMs,
+  Value<int> forwardCount,
+  Value<bool> originHidden,
   Value<int> rowid,
 });
 typedef $$MessagesTableUpdateCompanionBuilder = MessagesCompanion Function({
@@ -19129,6 +19236,8 @@ typedef $$MessagesTableUpdateCompanionBuilder = MessagesCompanion Function({
   Value<String?> quoteChatId,
   Value<bool> silent,
   Value<int?> opensAtMs,
+  Value<int> forwardCount,
+  Value<bool> originHidden,
   Value<int> rowid,
 });
 
@@ -19309,6 +19418,16 @@ class $$MessagesTableFilterComposer
 
   ColumnFilters<int> get opensAtMs => $composableBuilder(
     column: $table.opensAtMs,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get forwardCount => $composableBuilder(
+    column: $table.forwardCount,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get originHidden => $composableBuilder(
+    column: $table.originHidden,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -19515,6 +19634,16 @@ class $$MessagesTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<int> get forwardCount => $composableBuilder(
+    column: $table.forwardCount,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get originHidden => $composableBuilder(
+    column: $table.originHidden,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   $$ChatsTableOrderingComposer get chatId {
     final $$ChatsTableOrderingComposer composer = $composerBuilder(
       composer: this,
@@ -19608,6 +19737,16 @@ class $$MessagesTableAnnotationComposer
 
   GeneratedColumn<int> get opensAtMs =>
       $composableBuilder(column: $table.opensAtMs, builder: (column) => column);
+
+  GeneratedColumn<int> get forwardCount => $composableBuilder(
+    column: $table.forwardCount,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get originHidden => $composableBuilder(
+    column: $table.originHidden,
+    builder: (column) => column,
+  );
 
   $$ChatsTableAnnotationComposer get chatId {
     final $$ChatsTableAnnotationComposer composer = $composerBuilder(
@@ -19761,6 +19900,8 @@ class $$MessagesTableTableManager
                 Value<String?> quoteChatId = const Value.absent(),
                 Value<bool> silent = const Value.absent(),
                 Value<int?> opensAtMs = const Value.absent(),
+                Value<int> forwardCount = const Value.absent(),
+                Value<bool> originHidden = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => MessagesCompanion(
                 id: id,
@@ -19783,6 +19924,8 @@ class $$MessagesTableTableManager
                 quoteChatId: quoteChatId,
                 silent: silent,
                 opensAtMs: opensAtMs,
+                forwardCount: forwardCount,
+                originHidden: originHidden,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -19807,6 +19950,8 @@ class $$MessagesTableTableManager
                 Value<String?> quoteChatId = const Value.absent(),
                 Value<bool> silent = const Value.absent(),
                 Value<int?> opensAtMs = const Value.absent(),
+                Value<int> forwardCount = const Value.absent(),
+                Value<bool> originHidden = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => MessagesCompanion.insert(
                 id: id,
@@ -19829,6 +19974,8 @@ class $$MessagesTableTableManager
                 quoteChatId: quoteChatId,
                 silent: silent,
                 opensAtMs: opensAtMs,
+                forwardCount: forwardCount,
+                originHidden: originHidden,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0

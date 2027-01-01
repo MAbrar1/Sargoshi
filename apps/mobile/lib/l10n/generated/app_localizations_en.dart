@@ -4371,7 +4371,7 @@ class SgLocalizationsEn extends SgLocalizations {
 
   @override
   String get ruleHonestySearchAiStops =>
-      'Stops the message appearing in search and AI tools in Sargoshi.';
+      'Stops the message appearing in search and AI tools inside Sargoshi. AI tools arrive in a later version, so the AI part waits as a gate.';
 
   @override
   String get ruleHonestySearchAiDoesNotStop =>
@@ -4443,4 +4443,114 @@ class SgLocalizationsEn extends SgLocalizations {
 
   @override
   String get ruleBadgeSeen => 'Seen';
+
+  @override
+  String get whisperSendArmed => 'Release to send as Whisper';
+
+  @override
+  String get whisperSendHint => 'Hold send and slide up for Whisper';
+
+  @override
+  String get whisperPreviewLabel => 'Whisper preview';
+
+  @override
+  String get whisperDefaultAction => 'Make Whisper my default for this chat';
+
+  @override
+  String get whisperDefaultSetAction => 'Set default';
+
+  @override
+  String get whisperDefaultOn => 'Whisper is the default for this chat';
+
+  @override
+  String get whisperDefaultOff => 'Whisper default removed';
+
+  @override
+  String get whisperBadge => 'Whisper';
+
+  @override
+  String get forwardedLabel => 'Forwarded';
+
+  @override
+  String get forwardedManyTimes => 'Forwarded many times';
+
+  @override
+  String get forwardAsNew => 'Forward as new (hide origin)';
+
+  @override
+  String get forwardManyPauseBody =>
+      'This message was forwarded many times. Take a moment before sending.';
+
+  @override
+  String get forwardManyPauseWait => 'Please wait a moment.';
+
+  @override
+  String get peekTitle => 'Peek';
+
+  @override
+  String get peekNoReceipt =>
+      'Peek does not send a read receipt. The message stays unread until you open the chat.';
+
+  @override
+  String get peekEmpty => 'No messages to peek at yet.';
+
+  @override
+  String get peekOpen => 'Open chat';
+
+  @override
+  String get peekLabel => 'Peek at chat';
+
+  @override
+  String get peekDisabled => 'Peek is off in settings.';
+
+  @override
+  String get quickToolsSection => 'Quick tools';
+
+  @override
+  String get stb24Label => 'Peek without read receipt';
+
+  @override
+  String get ste41Label => 'Forwarded many times pause';
+
+  @override
+  String get voiceHoldToRecord => 'Hold the mic to reply with a voice note';
+
+  @override
+  String get voiceRecording => 'Recording… release to send';
+
+  @override
+  String get voiceNoteLabel => 'Voice note';
+
+  @override
+  String get voicePlay => 'Play voice note';
+
+  @override
+  String get voiceFailed => 'Could not record a voice note.';
+
+  @override
+  String get voiceTooLarge => 'This voice note is too long.';
+
+  @override
+  String get ruleHonestyExportStops =>
+      'Stops chat export tools inside Sargoshi. This version has no chat export tool yet, so the rule waits as a gate.';
+
+  @override
+  String get ruleHonestyExportDoesNotStop =>
+      'Server account export, screenshots, screen recording or copying by hand.';
+
+  @override
+  String get ruleHonestyExportExample =>
+      'The chat rule says block export before an export tool exists.';
+
+  @override
+  String get ruleHonestyAutoDownloadStops =>
+      'Stops automatic media downloads inside Sargoshi. This version has no media auto-download engine yet, so the rule waits as a gate.';
+
+  @override
+  String get ruleHonestyAutoDownloadDoesNotStop =>
+      'Saving a file by hand, screenshots or another app.';
+
+  @override
+  String get ruleHonestyAutoDownloadExample =>
+      'Photos never download by themselves in this chat.';
 }

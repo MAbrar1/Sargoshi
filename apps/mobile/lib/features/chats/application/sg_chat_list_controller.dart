@@ -10,6 +10,8 @@
 // SG:STF-03 — mute presets from settings.csv metadata.
 // SG:STE-30 — density option read and saved through the bridge and the encrypted database.
 // SG:ORG-08 — many colour labels per chat: load labels, create labels, assign them and filter label folders.
+// SG:MSG-34 STB-24 — peek setting and read-only peek loader from the chat list.
+// SG:MSG-35 STE-41 — forwarded many times pause setting for the forward picker.
 import 'dart:async';
 import 'dart:math';
 
@@ -18,12 +20,21 @@ import 'package:flutter/foundation.dart';
 import '../../../data/sg_chat_list_models.dart';
 import '../../../data/sg_chat_list_repository.dart';
 import '../../../data/sg_gateway_http.dart';
+import '../../../data/sg_messaging_models.dart';
 import '../../../data/sg_organisation.dart';
 import '../../../data/sg_organisation_repository.dart';
+import '../../../data/sg_quick_tools.dart';
 import '../../../data/sg_transport.dart';
 import '../../../platform/sg_platform_bridge.dart';
 
-enum SgChatListStatus { loading, ready, empty, error, offline, permissionDenied }
+enum SgChatListStatus {
+  loading,
+  ready,
+  empty,
+  error,
+  offline,
+  permissionDenied,
+}
 
 bool _isOffline(Object error) =>
     (error is SgGatewayHttpException && error.offline) ||
@@ -31,7 +42,7 @@ bool _isOffline(Object error) =>
 
 bool _isPermission(Object error) =>
     (error is SgGatewayHttpException &&
-        (error.statusCode == 401 || error.statusCode == 403));
+    (error.statusCode == 401 || error.statusCode == 403));
 
 /// Drives the chat list at /chats, the folders manager and archived chats.
 /// SG:PRF-04 SG:ORG-01 SG:ORG-02 SG:ORG-05 SG:ORG-07 SG:ORG-13
@@ -44,6 +55,7 @@ class SgChatListController extends ChangeNotifier {
     this.pageSize = sgChatPageSize,
     this.onSync,
     this.organisation,
+    this.peekLoader,
     Random? random,
   }) : clockMs = clockMs ?? (() => DateTime.now().millisecondsSinceEpoch),
        _random = random ?? Random.secure();
@@ -56,6 +68,9 @@ class SgChatListController extends ChangeNotifier {
 
   /// Labels store for multi-label assignment and label smart folders. SG:ORG-08
   final SgOrganisationBackend? organisation;
+
+  /// Read-only loader for the newest message shown by Peek. SG:MSG-34
+  final Future<SgStoredMessage?> Function(String chatId)? peekLoader;
   final int Function() clockMs;
   final bool archivedMode;
   final int pageSize;
@@ -83,6 +98,8 @@ class SgChatListController extends ChangeNotifier {
   SgArchiveBehavior archiveBehavior = SgArchiveSetting.defaultValue;
   SgSwipeMapping swipeMapping = const SgSwipeMapping.defaults();
   bool swipePreviewed = true;
+  bool peekEnabled = SgPeekWithoutReceiptSetting.defaultValue;
+  bool forwardManyPause = SgForwardManyPauseSetting.defaultValue;
 
   List<SgChatSummary> pinned = <SgChatSummary>[];
   List<SgChatSummary> items = <SgChatSummary>[];
@@ -135,8 +152,11 @@ class SgChatListController extends ChangeNotifier {
         final prefs = SgChatListPrefs(bridge!);
         swipeMapping = await prefs.loadSwipeMapping();
         swipePreviewed = await prefs.swipePreviewed();
+        peekEnabled = await sgReadPeekWithoutReceipt(bridge);
+        forwardManyPause = await sgReadForwardManyPause(bridge);
       } else {
-        density = await backend.readSpaceDensity(spaceId) ??
+        density =
+            await backend.readSpaceDensity(spaceId) ??
             SgDensitySetting.defaultValue;
       }
       folders = await backend.listFolders(spaceId: spaceId);
@@ -152,6 +172,47 @@ class SgChatListController extends ChangeNotifier {
           : SgChatListStatus.error;
     }
     _notify();
+  }
+
+  /// Turns Peek without read receipt on or off (STB-24). SG:MSG-34
+  Future<void> setPeekEnabled(bool value) async {
+    final target = bridge;
+    if (target != null) {
+      try {
+        await sgWritePeekWithoutReceipt(target, value);
+      } on Object {
+        return;
+      }
+    }
+    peekEnabled = value;
+    _notify();
+  }
+
+  /// Turns the Forwarded many times pause on or off (STE-41). SG:MSG-35
+  Future<void> setForwardManyPause(bool value) async {
+    final target = bridge;
+    if (target != null) {
+      try {
+        await sgWriteForwardManyPause(target, value);
+      } on Object {
+        return;
+      }
+    }
+    forwardManyPause = value;
+    _notify();
+  }
+
+  /// Loads the newest message for Peek without reading or writing row state.
+  /// Returns null when Peek is off or there is no message. SG:MSG-34
+  Future<SgStoredMessage?> peekMessage(String chatId) async {
+    if (!peekEnabled) return null;
+    final loader = peekLoader;
+    if (loader == null) return null;
+    try {
+      return await loader(chatId);
+    } on Object {
+      return null;
+    }
   }
 
   Future<void> _loadFirstPage() async {
@@ -332,9 +393,8 @@ class SgChatListController extends ChangeNotifier {
       _run(() => backend.archiveChat(chat.chatId, archived, nowMs: clockMs()));
 
   /// One-tap mark as unread. SG:ORG-07
-  Future<void> toggleMarkUnread(SgChatSummary chat) => _run(
-    () => backend.markUnread(chat.chatId, unread: !chat.markedUnread),
-  );
+  Future<void> toggleMarkUnread(SgChatSummary chat) =>
+      _run(() => backend.markUnread(chat.chatId, unread: !chat.markedUnread));
 
   /// Clears the unread count, unread mark and until-I-read mute. SG:ORG-07 ORG-01
   Future<void> markRead(SgChatSummary chat) =>

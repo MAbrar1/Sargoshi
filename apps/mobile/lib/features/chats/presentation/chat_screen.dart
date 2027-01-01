@@ -30,6 +30,10 @@
 // SG:ORG-04 — save a message into Saved Messages from the menu.
 // SG:ORG-06 — stacked pinned bar with tap-to-cycle and the full pinned list sheet.
 // SG:PER-01 — persona strip in the composer header with a clear speaking-as label.
+// SG:MSG-17 — Whisper Send gesture sends with the Whisper rule set, fades the preview and offers a one-tap chat default.
+// SG:MSG-34 — peek is read from the chat list and never marks read.
+// SG:MSG-35 — forwarded labels and Forward as new reach the bubble and the forward sheet.
+// SG:MSG-38 — swipe a bubble to reply, then hold the mic to send a voice note that quotes it.
 import 'dart:async';
 
 import 'package:flutter/services.dart';
@@ -43,6 +47,7 @@ import '../../../data/sg_conversation_signals.dart';
 import '../../../data/sg_database_providers.dart';
 import '../../../data/sg_message_tools.dart';
 import '../../../data/sg_messaging_models.dart';
+import '../../../data/sg_quick_tools.dart';
 import '../../../data/sg_scheduling.dart';
 import '../../../data/sg_wallpapers.dart';
 import '../../../l10n/generated/app_localizations.dart';
@@ -76,11 +81,15 @@ class SgChatScreen extends ConsumerStatefulWidget {
     required this.chatId,
     this.controller,
     this.rulesController,
+    this.voiceRecorder,
   });
 
   final String chatId;
   final SgChatController? controller;
   final SgRulesController? rulesController;
+
+  /// Voice recorder bridge for voice-first replies; tests pass a fake.
+  final SgVoiceRecorderBackend? voiceRecorder;
 
   @override
   ConsumerState<SgChatScreen> createState() => _SgChatScreenState();
@@ -100,6 +109,7 @@ class _SgChatScreenState extends ConsumerState<SgChatScreen> {
         chatId: widget.chatId,
         controller: widget.controller!,
         rules: rules,
+        voiceRecorder: widget.voiceRecorder,
       );
     }
     final async = ref.watch(sgChatControllerProvider(widget.chatId));
@@ -144,6 +154,7 @@ class _SgChatScreenState extends ConsumerState<SgChatScreen> {
           chatId: widget.chatId,
           controller: controller,
           rules: rules,
+          voiceRecorder: widget.voiceRecorder,
         );
       },
     );
@@ -197,10 +208,8 @@ class _ChatScaffold extends StatelessWidget {
           children: [
             SgBidiText(
               chatId,
-              style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                color: theme.text,
-                fontWeight: FontWeight.w600,
-              ),
+              style: Theme.of(context).textTheme.titleMedium
+                  ?.copyWith(color: theme.text, fontWeight: FontWeight.w600),
             ),
             if (theirTimeLine != null)
               Row(
@@ -216,9 +225,8 @@ class _ChatScaffold extends StatelessWidget {
                   Flexible(
                     child: SgBidiText(
                       theirTimeLine!,
-                      style: Theme.of(
-                        context,
-                      ).textTheme.labelSmall?.copyWith(color: theme.text2),
+                      style: Theme.of(context).textTheme.labelSmall
+                          ?.copyWith(color: theme.text2),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),
@@ -229,9 +237,8 @@ class _ChatScaffold extends StatelessWidget {
                       child: SgBidiText(
                         l10n.chatTheirTimeQuiet,
                         key: const ValueKey('sg-chat-quiet-hint'),
-                        style: Theme.of(
-                          context,
-                        ).textTheme.labelSmall?.copyWith(color: theme.warning),
+                        style: Theme.of(context).textTheme.labelSmall
+                            ?.copyWith(color: theme.warning),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                       ),
@@ -362,9 +369,8 @@ class _ChatStatePanel extends StatelessWidget {
             SizedBox(height: SgTokens.space[3]),
             SgBidiText(
               title,
-              style: Theme.of(
-                context,
-              ).textTheme.bodyMedium?.copyWith(color: theme.text),
+              style: Theme.of(context).textTheme.bodyMedium
+                  ?.copyWith(color: theme.text),
               textAlign: TextAlign.center,
               direction: Directionality.of(context),
             ),
@@ -388,20 +394,28 @@ class _ChatBody extends ConsumerStatefulWidget {
     required this.chatId,
     required this.controller,
     this.rules,
+    this.voiceRecorder,
   });
 
   final String chatId;
   final SgChatController controller;
   final SgRulesController? rules;
+  final SgVoiceRecorderBackend? voiceRecorder;
 
   @override
   ConsumerState<_ChatBody> createState() => _ChatBodyState();
 }
 
-class _ChatBodyState extends ConsumerState<_ChatBody> {
+class _ChatBodyState extends ConsumerState<_ChatBody>
+    with WidgetsBindingObserver {
   final TextEditingController _composer = TextEditingController();
   final List<String> _recentReactions = <String>[];
   String? _lastEditingId;
+  late final SgVoiceRecorderBackend _recorder =
+      widget.voiceRecorder ?? SgPlatformVoiceRecorder();
+  bool _recordingVoice = false;
+  bool _playingVoice = false;
+  int _lastRulesRevision = 0;
 
   SgChatController get _controller => widget.controller;
   SgRulesController? get _rules => widget.rules;
@@ -413,6 +427,8 @@ class _ChatBodyState extends ConsumerState<_ChatBody> {
     _controller.addListener(_onComposerStateChanged);
     _composer.addListener(_onComposerControllerChanged);
     widget.rules?.addListener(_onRulesChanged);
+    WidgetsBinding.instance.addObserver(this);
+    _lastRulesRevision = widget.rules?.enforcementRevision ?? 0;
     _lastEditingId = _controller.editingId;
     final draft = _controller.draft;
     if (draft != null && draft.text.isNotEmpty) {
@@ -425,8 +441,33 @@ class _ChatBodyState extends ConsumerState<_ChatBody> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       unawaited(_controller.markRead());
-      unawaited(_rules?.runEnforcement());
+      unawaited(_runEnforcementAndRefresh());
     });
+  }
+
+  /// Runs rule enforcement and reloads the thread when rows were hidden. SG:RSL-01
+  Future<void> _runEnforcementAndRefresh() async {
+    final rules = _rules;
+    if (rules == null) return;
+    await rules.runEnforcement();
+    _syncEnforcement();
+  }
+
+  void _syncEnforcement() {
+    final rules = _rules;
+    if (rules == null || !mounted) return;
+    if (rules.enforcementRevision != _lastRulesRevision) {
+      _lastRulesRevision = rules.enforcementRevision;
+      unawaited(_controller.refreshMessages());
+    }
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed && mounted) {
+      // Time events and return-to-foreground re-run expiry and delete-after-read. SG:RSL-01
+      unawaited(_runEnforcementAndRefresh());
+    }
   }
 
   @override
@@ -440,11 +481,13 @@ class _ChatBodyState extends ConsumerState<_ChatBody> {
 
   void _onRulesChanged() {
     if (!mounted) return;
+    _syncEnforcement();
     setState(() {});
   }
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _controller.removeListener(_onControllerChanged);
     _controller.removeListener(_onComposerStateChanged);
     _composer.removeListener(_onComposerControllerChanged);
@@ -638,9 +681,8 @@ class _ChatBodyState extends ConsumerState<_ChatBody> {
       ),
     );
     if (!mounted) return;
-    ScaffoldMessenger.maybeOf(
-      context,
-    )?.showSnackBar(SnackBar(content: Text(l10n.chatCopied)));
+    ScaffoldMessenger.maybeOf(context)
+        ?.showSnackBar(SnackBar(content: Text(l10n.chatCopied)));
   }
 
   void _applyMarkup(SgMarkupCommand command) {
@@ -676,19 +718,11 @@ class _ChatBodyState extends ConsumerState<_ChatBody> {
   }
 
   Future<void> _openReminder(SgTimelineEntry entry) async {
-    await showSgReminderSheet(
-      context,
-      entry: entry,
-      controller: _controller,
-    );
+    await showSgReminderSheet(context, entry: entry, controller: _controller);
   }
 
   Future<void> _openMessageInfo(SgTimelineEntry entry) async {
-    await showSgMessageInfo(
-      context,
-      entry: entry,
-      controller: _controller,
-    );
+    await showSgMessageInfo(context, entry: entry, controller: _controller);
   }
 
   Future<void> _openAppearance() async {
@@ -775,9 +809,8 @@ class _ChatBodyState extends ConsumerState<_ChatBody> {
                       value: settings.globalReadReceipts,
                       explanation: l10n.stb06Label,
                       semanticLabel: l10n.stb06Label,
-                      onChanged: (value) => unawaited(
-                        _setGlobalReceipts(value),
-                      ),
+                      onChanged: (value) =>
+                          unawaited(_setGlobalReceipts(value)),
                     ),
                     SgToggle(
                       key: const ValueKey('sg-chat-show-delivered'),
@@ -803,9 +836,8 @@ class _ChatBodyState extends ConsumerState<_ChatBody> {
                           child: SgGhostButton(
                             key: const ValueKey('sg-chat-receipts-reset'),
                             label: l10n.chatReceiptsResetDefault,
-                            onPressed: () => unawaited(
-                              _controller.clearReceiptOverrides(),
-                            ),
+                            onPressed: () =>
+                                unawaited(_controller.clearReceiptOverrides()),
                           ),
                         ),
                         SizedBox(width: SgTokens.space[1]),
@@ -837,8 +869,9 @@ class _ChatBodyState extends ConsumerState<_ChatBody> {
                       value: settings.theirTimeVisible,
                       explanation: l10n.ste42Label,
                       semanticLabel: l10n.ste42Label,
-                      onChanged: (value) =>
-                          unawaited(_controller.setChatTheirTimeOverride(value)),
+                      onChanged: (value) => unawaited(
+                        _controller.setChatTheirTimeOverride(value),
+                      ),
                     ),
                     SgToggle(
                       key: const ValueKey('sg-chat-link-previews'),
@@ -939,9 +972,8 @@ class _ChatBodyState extends ConsumerState<_ChatBody> {
   Future<void> _openMessageMenu(SgTimelineEntry entry) async {
     final l10n = SgLocalizations.of(context);
     final theme = SgTheme.of(context);
-  final canEdit =
-        entry.direction == SgMessageDirection.outgoing &&
-        !entry.isTombstone;
+    final canEdit =
+        entry.direction == SgMessageDirection.outgoing && !entry.isTombstone;
     final starred = _controller.isStarred(entry.id);
     final pinned = _controller.isPinned(entry.id);
     final rules = _rules;
@@ -1159,9 +1191,8 @@ class _ChatBodyState extends ConsumerState<_ChatBody> {
               Expanded(
                 child: SgBidiText(
                   label,
-                  style: Theme.of(
-                    context,
-                  ).textTheme.bodyMedium?.copyWith(color: color),
+                  style: Theme.of(context).textTheme.bodyMedium
+                      ?.copyWith(color: color),
                   direction: Directionality.of(context),
                 ),
               ),
@@ -1198,7 +1229,12 @@ class _ChatBodyState extends ConsumerState<_ChatBody> {
 
   Widget _richToolbar(SgLocalizations l10n) {
     final theme = SgTheme.of(context);
-    Widget button(String glyph, String label, SgMarkupCommand command, String key) {
+    Widget button(
+      String glyph,
+      String label,
+      SgMarkupCommand command,
+      String key,
+    ) {
       return Padding(
         padding: EdgeInsets.only(right: SgTokens.space[1]),
         child: SgPressable(
@@ -1219,9 +1255,8 @@ class _ChatBodyState extends ConsumerState<_ChatBody> {
               alignment: Alignment.center,
               child: Text(
                 glyph,
-                style: Theme.of(
-                  context,
-                ).textTheme.labelMedium?.copyWith(color: theme.text),
+                style: Theme.of(context).textTheme.labelMedium
+                    ?.copyWith(color: theme.text),
               ),
             );
           },
@@ -1242,11 +1277,31 @@ class _ChatBodyState extends ConsumerState<_ChatBody> {
         child: Row(
           children: [
             button('B', l10n.richBold, SgMarkupCommand.bold, 'sg-rich-bold'),
-            button('I', l10n.richItalic, SgMarkupCommand.italic, 'sg-rich-italic'),
-            button('</>', l10n.richMonospace, SgMarkupCommand.monospace, 'sg-rich-monospace'),
-            button('S', l10n.richStrikethrough, SgMarkupCommand.strikethrough, 'sg-rich-strike'),
+            button(
+              'I',
+              l10n.richItalic,
+              SgMarkupCommand.italic,
+              'sg-rich-italic',
+            ),
+            button(
+              '</>',
+              l10n.richMonospace,
+              SgMarkupCommand.monospace,
+              'sg-rich-monospace',
+            ),
+            button(
+              'S',
+              l10n.richStrikethrough,
+              SgMarkupCommand.strikethrough,
+              'sg-rich-strike',
+            ),
             button('>', l10n.richQuote, SgMarkupCommand.quote, 'sg-rich-quote'),
-            button('||', l10n.richSpoiler, SgMarkupCommand.spoiler, 'sg-rich-spoiler'),
+            button(
+              '||',
+              l10n.richSpoiler,
+              SgMarkupCommand.spoiler,
+              'sg-rich-spoiler',
+            ),
           ],
         ),
       ),
@@ -1264,6 +1319,181 @@ class _ChatBodyState extends ConsumerState<_ChatBody> {
     _composer.clear();
     _controller.onTextChanged('');
     unawaited(_controller.stopComposerActivity(SgActivityKind.typing));
+  }
+
+  /// Sends the composer text with the Whisper rule set and offers the one-tap
+  /// chat default. SG:MSG-17
+  void _sendWhisperFromComposer(String text) {
+    unawaited(_controller.send(text, whisper: true));
+    _composer.clear();
+    _controller.onTextChanged('');
+    unawaited(_controller.stopComposerActivity(SgActivityKind.typing));
+    final l10n = SgLocalizations.of(context);
+    final messenger = ScaffoldMessenger.maybeOf(context);
+    if (messenger == null) return;
+    messenger.clearSnackBars();
+    messenger.showSnackBar(
+      SnackBar(
+        content: Text(l10n.whisperDefaultAction),
+        action: SnackBarAction(
+          key: const ValueKey('sg-whisper-default-action'),
+          label: l10n.whisperDefaultSetAction,
+          onPressed: () => unawaited(_setWhisperDefault(true)),
+        ),
+      ),
+    );
+  }
+
+  Future<void> _setWhisperDefault(bool value) async {
+    await _controller.setChatWhisperDefault(value);
+    if (!mounted) return;
+    final l10n = SgLocalizations.of(context);
+    ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+      SnackBar(
+        content: Text(value ? l10n.whisperDefaultOn : l10n.whisperDefaultOff),
+      ),
+    );
+  }
+
+  /// Starts recording a voice-first reply. SG:MSG-38
+  Future<void> _startVoiceReply() async {
+    if (_recordingVoice) return;
+    _controller.onComposerActivity(SgActivityKind.recording);
+    try {
+      await _recorder.start();
+      if (!mounted) return;
+      setState(() => _recordingVoice = true);
+    } on Object {
+      if (!mounted) return;
+      ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+        SnackBar(content: Text(SgLocalizations.of(context).voiceFailed)),
+      );
+    }
+  }
+
+  Future<void> _finishVoiceReply() async {
+    if (!_recordingVoice) return;
+    setState(() => _recordingVoice = false);
+    unawaited(_controller.stopComposerActivity(SgActivityKind.recording));
+    final l10n = SgLocalizations.of(context);
+    try {
+      final voice = await _recorder.stop();
+      if (voice == null) {
+        if (mounted) {
+          ScaffoldMessenger.maybeOf(context)
+              ?.showSnackBar(SnackBar(content: Text(l10n.voiceFailed)));
+        }
+        return;
+      }
+      if (voice.base64.length > sgMaxVoiceNoteBytes * 2 ||
+          voice.durationMs > sgMaxVoiceNoteMs) {
+        if (mounted) {
+          ScaffoldMessenger.maybeOf(context)
+              ?.showSnackBar(SnackBar(content: Text(l10n.voiceTooLarge)));
+        }
+        return;
+      }
+      await _controller.sendVoiceNote(
+        base64: voice.base64,
+        durationMs: voice.durationMs,
+      );
+    } on Object {
+      if (mounted) {
+        ScaffoldMessenger.maybeOf(context)
+            ?.showSnackBar(SnackBar(content: Text(l10n.voiceFailed)));
+      }
+    }
+  }
+
+  Future<void> _cancelVoiceReply() async {
+    if (!_recordingVoice) return;
+    setState(() => _recordingVoice = false);
+    unawaited(_controller.stopComposerActivity(SgActivityKind.recording));
+    try {
+      await _recorder.cancel();
+    } on Object {
+      // Nothing was recorded.
+    }
+  }
+
+  Future<void> _playVoice(String base64) async {
+    if (_playingVoice) {
+      await _recorder.stopPlay();
+      if (mounted) setState(() => _playingVoice = false);
+      return;
+    }
+    try {
+      await _recorder.play(base64);
+      if (mounted) setState(() => _playingVoice = true);
+    } on Object {
+      if (mounted) {
+        ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+          SnackBar(content: Text(SgLocalizations.of(context).voiceFailed)),
+        );
+      }
+    }
+  }
+
+  /// Voice-first reply strip shown while replying: hold the mic, release to
+  /// send a voice note that quotes the replied message. SG:MSG-38
+  Widget _voiceReplyStrip(SgLocalizations l10n) {
+    final theme = SgTheme.of(context);
+    return Container(
+      key: const ValueKey('sg-voice-reply-strip'),
+      width: double.infinity,
+      color: theme.s1,
+      padding: EdgeInsets.symmetric(
+        horizontal: SgTokens.space[2],
+        vertical: SgTokens.space[1],
+      ),
+      child: Row(
+        children: [
+          SgIcon(
+            _recordingVoice ? 'microphone-stage' : 'microphone',
+            size: SgTokens.space[5],
+            color: _recordingVoice ? theme.danger : theme.accentFill,
+          ),
+          SizedBox(width: SgTokens.space[2]),
+          Expanded(
+            child: SgBidiText(
+              _recordingVoice ? l10n.voiceRecording : l10n.voiceHoldToRecord,
+              key: const ValueKey('sg-voice-reply-label'),
+              style: Theme.of(context).textTheme.labelMedium
+                  ?.copyWith(color: theme.text),
+              direction: Directionality.of(context),
+            ),
+          ),
+          GestureDetector(
+            key: const ValueKey('sg-composer-hold-mic'),
+            behavior: HitTestBehavior.opaque,
+            onLongPressStart: (_) => unawaited(_startVoiceReply()),
+            onLongPressEnd: (_) => unawaited(_finishVoiceReply()),
+            onLongPressCancel: () => unawaited(_cancelVoiceReply()),
+            child: Semantics(
+              button: true,
+              label: l10n.voiceHoldToRecord,
+              child: Container(
+                constraints: BoxConstraints(
+                  minWidth: SgTokens.target.min,
+                  minHeight: SgTokens.target.min,
+                ),
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  color: _recordingVoice ? theme.danger : theme.s2,
+                  borderRadius: BorderRadius.circular(SgTokens.target.min),
+                  border: Border.all(color: theme.line),
+                ),
+                child: SgIcon(
+                  'microphone',
+                  size: SgTokens.space[5],
+                  color: _recordingVoice ? theme.onVault : theme.accentFill,
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
   }
 
   void _applyMention(String username) {
@@ -1423,7 +1653,8 @@ class _ChatBodyState extends ConsumerState<_ChatBody> {
                                   ? 1
                                   : 0),
                           itemBuilder: (context, index) {
-                            final older = _controller.hasOlder ||
+                            final older =
+                                _controller.hasOlder ||
                                 _controller.loadingOlder;
                             if (older && index == 0) {
                               return Padding(
@@ -1435,12 +1666,14 @@ class _ChatBodyState extends ConsumerState<_ChatBody> {
                               );
                             }
                             final entry = entries[index - (older ? 1 : 0)];
-                            final url = entry.kind == SgMessageKind.text &&
+                            final url =
+                                entry.kind == SgMessageKind.text &&
                                     !entry.isTombstone
                                 ? sgFirstLinkUrl(entry.text)
                                 : null;
                             final rule = _rules?.chatMessageRules[entry.id];
-                            final locked = rule?.requireUnlock == true &&
+                            final locked =
+                                rule?.requireUnlock == true &&
                                 !(_rules?.isUnlocked(entry.id) ?? false);
                             return _MessageBubble(
                               key: ValueKey('sg-message-${entry.id}'),
@@ -1456,6 +1689,14 @@ class _ChatBodyState extends ConsumerState<_ChatBody> {
                               highlighted:
                                   _controller.highlightedId == entry.id,
                               rule: rule,
+                              whisper:
+                                  _controller.isWhisper(entry.id) ||
+                                  (rule?.isWhisper ?? false),
+                              voicePlaying: _playingVoice,
+                              onPlayVoice: _playVoice,
+                              onSwipeReply: entry.isTombstone
+                                  ? null
+                                  : () => _controller.selectReply(entry),
                               onUnlock: locked
                                   ? () => _rules?.unlockMessage(entry.id)
                                   : null,
@@ -1476,76 +1717,104 @@ class _ChatBodyState extends ConsumerState<_ChatBody> {
                 l10n: l10n,
               ),
               _mentionBar(l10n),
+              if (replyTarget != null) _voiceReplyStrip(l10n),
               SgPersonaStrip(controller: _controller),
               CallbackShortcuts(
                 bindings: <ShortcutActivator, VoidCallback>{
                   const SingleActivator(
                     LogicalKeyboardKey.keyB,
                     control: true,
-                  ): () => _applyMarkup(SgMarkupCommand.bold),
+                  ): () =>
+                      _applyMarkup(SgMarkupCommand.bold),
                   const SingleActivator(
                     LogicalKeyboardKey.keyI,
                     control: true,
-                  ): () => _applyMarkup(SgMarkupCommand.italic),
+                  ): () =>
+                      _applyMarkup(SgMarkupCommand.italic),
                   const SingleActivator(
                     LogicalKeyboardKey.keyE,
                     control: true,
-                  ): () => _applyMarkup(SgMarkupCommand.monospace),
+                  ): () =>
+                      _applyMarkup(SgMarkupCommand.monospace),
                   const SingleActivator(
                     LogicalKeyboardKey.keyX,
                     control: true,
                     shift: true,
-                  ): () => _applyMarkup(SgMarkupCommand.strikethrough),
+                  ): () =>
+                      _applyMarkup(SgMarkupCommand.strikethrough),
                   const SingleActivator(
                     LogicalKeyboardKey.keyQ,
                     control: true,
                     shift: true,
-                  ): () => _applyMarkup(SgMarkupCommand.quote),
+                  ): () =>
+                      _applyMarkup(SgMarkupCommand.quote),
                 },
                 child: Focus(
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-              if (_toolbarVisible && _controller.richTextEnabled)
-                _richToolbar(l10n),
-              SgComposer(
-                key: const ValueKey('sg-chat-composer'),
-                variant: editing
-                    ? SgComposerVariant.edit
-                    : quote != null || replyTarget != null
-                    ? SgComposerVariant.reply
-                    : SgComposerVariant.text,
-                controller: _composer,
-                hintText: l10n.chatInputHint,
-                sendLabel: l10n.chatSendLabel,
-                onSend: _sendFromComposer,
-                onChanged: _onComposerTextChanged,
-                onSendLongPress: () =>
-                    unawaited(showSgSilentSendSheet(context, _controller)),
-                contextLabel: editing
-                    ? l10n.chatEditLabel
-                    : quote != null
-                    ? l10n.chatQuoteLabel
-                    : l10n.chatReplyLabel,
-                contextText: editing
-                    ? (editingTarget?.text ?? '')
-                    : quote != null
-                    ? quote.text
-                    : (replyTarget?.text ?? ''),
-                cancelLabel: l10n.chatCancelLabel,
-                onCancel: editing
-                    ? _controller.cancelEdit
-                    : quote != null
-                    ? _controller.cancelQuote
-                    : _controller.cancelReply,
-                undoProgress: _controller.isUndoing
-                    ? _controller.undoProgress
-                    : null,
-                onUndo: _controller.isUndoing
-                    ? () => unawaited(_controller.undoSend())
-                    : null,
-                undoLabel: l10n.chatUndoLabel,
-              ),
+                      if (_toolbarVisible && _controller.richTextEnabled)
+                        _richToolbar(l10n),
+                      if (_controller.chatDefaultTemplateId ==
+                          sgRuleTemplateWhisper)
+                        Padding(
+                          padding: EdgeInsets.symmetric(
+                            horizontal: SgTokens.space[2],
+                            vertical: SgTokens.space[0],
+                          ),
+                          child: SgBidiText(
+                            l10n.whisperDefaultOn,
+                            key: const ValueKey('sg-whisper-default-active'),
+                            style: Theme.of(context).textTheme.labelSmall
+                                ?.copyWith(
+                                  color: SgTheme.of(context).accentFill,
+                                ),
+                            direction: Directionality.of(context),
+                          ),
+                        ),
+                      SgComposer(
+                        key: const ValueKey('sg-chat-composer'),
+                        variant: editing
+                            ? SgComposerVariant.edit
+                            : quote != null || replyTarget != null
+                            ? SgComposerVariant.reply
+                            : SgComposerVariant.text,
+                        controller: _composer,
+                        hintText: l10n.chatInputHint,
+                        sendLabel: l10n.chatSendLabel,
+                        onSend: _sendFromComposer,
+                        onChanged: _onComposerTextChanged,
+                        onSendLongPress: () => unawaited(
+                          showSgSilentSendSheet(context, _controller),
+                        ),
+                        onWhisperSend: _sendWhisperFromComposer,
+                        whisperPreviewLabel: l10n.whisperPreviewLabel,
+                        whisperArmedLabel: l10n.whisperSendArmed,
+                        whisperHint: l10n.whisperSendHint,
+                        contextLabel: editing
+                            ? l10n.chatEditLabel
+                            : quote != null
+                            ? l10n.chatQuoteLabel
+                            : l10n.chatReplyLabel,
+                        contextText: editing
+                            ? (editingTarget?.text ?? '')
+                            : quote != null
+                            ? quote.text
+                            : (replyTarget?.text ?? ''),
+                        cancelLabel: l10n.chatCancelLabel,
+                        onCancel: editing
+                            ? _controller.cancelEdit
+                            : quote != null
+                            ? _controller.cancelQuote
+                            : _controller.cancelReply,
+                        undoProgress: _controller.isUndoing
+                            ? _controller.undoProgress
+                            : null,
+                        onUndo: _controller.isUndoing
+                            ? () => unawaited(_controller.undoSend())
+                            : null,
+                        undoLabel: l10n.chatUndoLabel,
+                      ),
                     ],
                   ),
                 ),
@@ -1572,9 +1841,9 @@ class _ChatBodyState extends ConsumerState<_ChatBody> {
             final rules = _rules;
             if (rules != null) unawaited(rules.markChatBadgeSeen());
             unawaited(
-              Navigator.of(context).pushNamed(
-                '/chats/${Uri.encodeComponent(widget.chatId)}/rules',
-              ),
+              Navigator.of(
+                context,
+              ).pushNamed('/chats/${Uri.encodeComponent(widget.chatId)}/rules'),
             );
           },
           child: content,
@@ -1608,6 +1877,10 @@ class _MessageBubble extends StatelessWidget {
     this.rule,
     this.onUnlock,
     this.onBadgeSeen,
+    this.whisper = false,
+    this.onSwipeReply,
+    this.voicePlaying = false,
+    this.onPlayVoice,
   });
 
   final SgTimelineEntry entry;
@@ -1623,6 +1896,10 @@ class _MessageBubble extends StatelessWidget {
   final VoidCallback? onBadgeSeen;
   final VoidCallback onOpenMenu;
   final VoidCallback onDoubleTap;
+  final bool whisper;
+  final VoidCallback? onSwipeReply;
+  final bool voicePlaying;
+  final Future<void> Function(String base64)? onPlayVoice;
 
   String _timeLabel(BuildContext context) {
     final localizations = MaterialLocalizations.of(context);
@@ -1641,19 +1918,30 @@ class _MessageBubble extends StatelessWidget {
     final outgoing = entry.direction == SgMessageDirection.outgoing;
     final bubbleKind = entry.isTombstone
         ? SgChatBubbleKind.system
+        : whisper
+        ? SgChatBubbleKind.whisper
         : outgoing
         ? SgChatBubbleKind.outgoing
         : SgChatBubbleKind.incoming;
-    final covered = sgCapsuleCovered(
-      entry.opensAtMs,
-      controller.clockMs(),
-    );
+    final voiceNote = entry.kind == SgMessageKind.voice
+        ? SgVoiceNote.decode(entry.text)
+        : null;
+    final showForwardedMany =
+        !entry.isTombstone &&
+        !entry.originHidden &&
+        entry.forwardCount >= sgForwardManyThreshold;
+    final showForwarded =
+        !entry.isTombstone &&
+        !entry.originHidden &&
+        entry.forwardCount > 0 &&
+        !showForwardedMany;
+    final covered = sgCapsuleCovered(entry.opensAtMs, controller.clockMs());
     final locked = rule?.requireUnlock == true && onUnlock != null;
     final capsuleLabel = covered
         ? l10n.scheduleCapsuleCover(
-            MaterialLocalizations.of(
-              context,
-            ).formatMediumDate(DateTime.fromMillisecondsSinceEpoch(entry.opensAtMs!)),
+            MaterialLocalizations.of(context).formatMediumDate(
+              DateTime.fromMillisecondsSinceEpoch(entry.opensAtMs!),
+            ),
           )
         : null;
     final text = entry.isTombstone
@@ -1665,9 +1953,8 @@ class _MessageBubble extends StatelessWidget {
       showDelivered: settings.showDelivered,
       showRead: settings.showRead,
     );
-    final outgoingTextStyle = Theme.of(context).textTheme.bodyMedium?.copyWith(
-      color: outgoing ? theme.onVault : theme.onBubbleIn,
-    );
+    final outgoingTextStyle = Theme.of(context).textTheme.bodyMedium
+        ?.copyWith(color: outgoing ? theme.onVault : theme.onBubbleIn);
     return Padding(
       padding: EdgeInsets.only(bottom: SgTokens.space[2]),
       child: Column(
@@ -1698,15 +1985,13 @@ class _MessageBubble extends StatelessWidget {
                 children: [
                   SgBidiText(
                     l10n.chatReplyLabel,
-                    style: Theme.of(
-                      context,
-                    ).textTheme.labelSmall?.copyWith(color: theme.accentFill),
+                    style: Theme.of(context).textTheme.labelSmall
+                        ?.copyWith(color: theme.accentFill),
                   ),
                   SgBidiText(
                     entry.replyPreview!,
-                    style: Theme.of(
-                      context,
-                    ).textTheme.bodySmall?.copyWith(color: theme.text2),
+                    style: Theme.of(context).textTheme.bodySmall
+                        ?.copyWith(color: theme.text2),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     direction: Directionality.of(context),
@@ -1730,6 +2015,12 @@ class _MessageBubble extends StatelessWidget {
             behavior: HitTestBehavior.opaque,
             onDoubleTap: onDoubleTap,
             onLongPress: onOpenMenu,
+            onHorizontalDragEnd: onSwipeReply == null
+                ? null
+                : (details) {
+                    final velocity = details.primaryVelocity ?? 0;
+                    if (velocity.abs() >= 250) onSwipeReply!();
+                  },
             child: Container(
               decoration: highlighted
                   ? BoxDecoration(
@@ -1743,16 +2034,14 @@ class _MessageBubble extends StatelessWidget {
                 text: text,
                 time: _timeLabel(context),
                 kind: bubbleKind,
+                whisperLabel: whisper ? l10n.whisperBadge : null,
                 semanticLabel: locked
                     ? l10n.rulesLockedMessage
                     : entry.isContactCard
                     ? l10n.chatContactCard
                     : covered
                     ? capsuleLabel!
-                    : sgPlainTextOf(
-                        text,
-                        enabled: controller.richTextEnabled,
-                      ),
+                    : sgPlainTextOf(text, enabled: controller.richTextEnabled),
                 body: entry.isTombstone
                     ? null
                     : locked
@@ -1763,9 +2052,7 @@ class _MessageBubble extends StatelessWidget {
                           SgIcon(
                             'lock-key',
                             size: SgTokens.component.bubbleIcon,
-                            color: outgoing
-                                ? theme.onVault
-                                : theme.onBubbleIn,
+                            color: outgoing ? theme.onVault : theme.onBubbleIn,
                           ),
                           SizedBox(width: SgTokens.space[0]),
                           Flexible(
@@ -1791,9 +2078,7 @@ class _MessageBubble extends StatelessWidget {
                           SgIcon(
                             'hourglass',
                             size: SgTokens.component.bubbleIcon,
-                            color: outgoing
-                                ? theme.onVault
-                                : theme.onBubbleIn,
+                            color: outgoing ? theme.onVault : theme.onBubbleIn,
                           ),
                           SizedBox(width: SgTokens.space[0]),
                           Flexible(
@@ -1810,11 +2095,66 @@ class _MessageBubble extends StatelessWidget {
                         messageId: entry.id,
                         rawBody: entry.text,
                       )
-                    : SgRichTextView(
-                        key: ValueKey('sg-rich-${entry.id}'),
-                        text: entry.text,
-                        style: outgoingTextStyle,
-                        enabled: controller.richTextEnabled,
+                    : Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          if (showForwardedMany || showForwarded)
+                            SgBidiText(
+                              showForwardedMany
+                                  ? l10n.forwardedManyTimes
+                                  : l10n.forwardedLabel,
+                              key: ValueKey('sg-forwarded-label-${entry.id}'),
+                              style: Theme.of(context).textTheme.labelSmall
+                                  ?.copyWith(
+                                    color: outgoing
+                                        ? theme.onVault
+                                        : theme.text2,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                              direction: Directionality.of(context),
+                            ),
+                          if (voiceNote != null)
+                            Row(
+                              key: ValueKey('sg-voice-note-${entry.id}'),
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                SgPressable(
+                                  key: ValueKey('sg-voice-play-${entry.id}'),
+                                  semanticLabel: l10n.voicePlay,
+                                  onTap: () => unawaited(
+                                    onPlayVoice?.call(voiceNote.base64) ??
+                                        Future<void>.value(),
+                                  ),
+                                  minWidth: SgTokens.target.min,
+                                  minHeight: SgTokens.target.min,
+                                  builder: (context, state) => SgIcon(
+                                    voicePlaying
+                                        ? 'microphone-stage'
+                                        : 'speaker-high',
+                                    size: SgTokens.space[5],
+                                    color: outgoing
+                                        ? theme.onVault
+                                        : theme.onBubbleIn,
+                                  ),
+                                ),
+                                Flexible(
+                                  child: SgBidiText(
+                                    '${l10n.voiceNoteLabel} · ${(voiceNote.durationMs / 1000).ceil()}s',
+                                    style: outgoingTextStyle,
+                                    direction: Directionality.of(context),
+                                  ),
+                                ),
+                              ],
+                            )
+                          else
+                            SgRichTextView(
+                              key: ValueKey('sg-rich-${entry.id}'),
+                              text: entry.text,
+                              style: outgoingTextStyle,
+                              enabled: controller.richTextEnabled,
+                            ),
+                        ],
                       ),
               ),
             ),
@@ -1837,9 +2177,8 @@ class _MessageBubble extends StatelessWidget {
               child: SgBidiText(
                 l10n.chatMessageEdited,
                 key: ValueKey('sg-message-edited-${entry.id}'),
-                style: Theme.of(
-                  context,
-                ).textTheme.labelSmall?.copyWith(color: theme.text2),
+                style: Theme.of(context).textTheme.labelSmall
+                    ?.copyWith(color: theme.text2),
                 direction: Directionality.of(context),
               ),
             ),

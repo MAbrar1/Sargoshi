@@ -93,17 +93,16 @@ class FakeChatBackend implements SgChatBackend {
         final byTime = a.createdAtMs.compareTo(b.createdAtMs);
         return byTime != 0 ? byTime : a.id.compareTo(b.id);
       });
-    final older = all.where((row) {
-      if (beforeCreatedAtMs == null || beforeId == null) return true;
-      return row.createdAtMs < beforeCreatedAtMs ||
-          (row.createdAtMs == beforeCreatedAtMs &&
-              row.id.compareTo(beforeId) < 0);
-    }).toList(growable: false);
+    final older = all
+        .where((row) {
+          if (beforeCreatedAtMs == null || beforeId == null) return true;
+          return row.createdAtMs < beforeCreatedAtMs ||
+              (row.createdAtMs == beforeCreatedAtMs &&
+                  row.id.compareTo(beforeId) < 0);
+        })
+        .toList(growable: false);
     final start = older.length > limit ? older.length - limit : 0;
-    return SgMessagePage(
-      rows: older.sublist(start),
-      hasMore: start > 0,
-    );
+    return SgMessagePage(rows: older.sublist(start), hasMore: start > 0);
   }
 
   @override
@@ -256,10 +255,7 @@ class FakeChatBackend implements SgChatBackend {
   }
 
   @override
-  Future<SgDeliveryPass> sendNow(
-    String messageId, {
-    required int nowMs,
-  }) async {
+  Future<SgDeliveryPass> sendNow(String messageId, {required int nowMs}) async {
     final error = deliveryError;
     if (error != null) throw error;
     sentNowIds.add(messageId);
@@ -382,7 +378,9 @@ class FakeChatBackend implements SgChatBackend {
       }
       final activity = overrides[SgSettingKeys.activityIndicators];
       if (activity != null) {
-        settings = settings.copyWith(activity: SgActivityPrefs.decode(activity));
+        settings = settings.copyWith(
+          activity: SgActivityPrefs.decode(activity),
+        );
       }
     }
     return settings;
@@ -507,5 +505,30 @@ class FakeChatBackend implements SgChatBackend {
     rows.add(message);
     queue.add(_queueFor(message));
   }
-}
 
+  /// Message ids blocked from forwarding by message or chat rules. SG:MSG-35
+  final Set<String> forwardBlockedIds = <String>{};
+
+  /// Chat ids whose chat rule blocks forwarding. SG:RSL-02
+  final Set<String> forwardingBlockedChats = <String>{};
+
+  /// Read recorder: peeking must never touch these lists. SG:MSG-34
+  final List<String> peekedChats = <String>[];
+
+  @override
+  Future<bool> canForwardMessage(String messageId) async =>
+      !forwardBlockedIds.contains(messageId);
+
+  @override
+  Future<Set<String>> chatsBlockingForwarding(Iterable<String> chatIds) async =>
+      forwardingBlockedChats.where(chatIds.contains).toSet();
+
+  @override
+  Future<SgStoredMessage?> peekLatestMessage(String chatId) async {
+    peekedChats.add(chatId);
+    final matching = rows.where((row) => row.chatId == chatId).toList()
+      ..sort((a, b) => b.createdAtMs.compareTo(a.createdAtMs));
+    if (matching.isEmpty) return null;
+    return matching.first;
+  }
+}

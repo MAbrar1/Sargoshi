@@ -13,6 +13,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../core/theme/generated/sargoshi_tokens.g.dart';
 import '../core/theme/sg_theme.dart';
+import '../data/sg_quick_tools.dart';
 import 'sg_bidi_text.dart';
 import 'sg_buttons.dart';
 import 'sg_icon.dart';
@@ -388,6 +389,10 @@ class SgComposer extends StatefulWidget {
     this.onUndo,
     this.undoLabel,
     this.onSendLongPress,
+    this.onWhisperSend,
+    this.whisperPreviewLabel,
+    this.whisperArmedLabel,
+    this.whisperHint,
   }) : assert(
          (undoProgress == null) == (onUndo == null),
          'Undo countdown needs a callback and progress',
@@ -432,6 +437,12 @@ class SgComposer extends StatefulWidget {
   /// Long-press on the send button opens the silent-send quick toggle. SG:MSG-21
   final VoidCallback? onSendLongPress;
 
+  /// Hold send and slide up to send as Whisper. SG:MSG-17
+  final ValueChanged<String>? onWhisperSend;
+  final String? whisperPreviewLabel;
+  final String? whisperArmedLabel;
+  final String? whisperHint;
+
   @override
   State<SgComposer> createState() => _SgComposerState();
 }
@@ -441,6 +452,8 @@ class _SgComposerState extends State<SgComposer> {
       TextEditingController();
   late List<SgComposerQuickAction> _actions;
   bool _ownsController = false;
+  SgWhisperGestureState _whisper = const SgWhisperGestureState();
+  int _hapticStep = 0;
 
   TextEditingController get _controller =>
       widget.controller ?? _internalController;
@@ -491,6 +504,107 @@ class _SgComposerState extends State<SgComposer> {
     if (text.isEmpty) return;
     widget.onSend(text);
     if (_ownsController) _internalController.clear();
+  }
+
+  /// Hold send and slide up: tracks the upward drag, plays rising haptics on
+  /// each step and fires Whisper on release when armed. A release without a
+  /// slide still runs the silent-send sheet. SG:MSG-17
+  void _onWhisperStart(LongPressStartDetails details) {
+    if (widget.undoProgress != null) return;
+    setState(() {
+      _whisper = const SgWhisperGestureState(active: true);
+      _hapticStep = 0;
+    });
+  }
+
+  void _onWhisperMove(LongPressMoveUpdateDetails details) {
+    if (!_whisper.active) return;
+    final up = -details.offsetFromOrigin.dy;
+    final next = _whisper.copyWith(dy: up < 0 ? 0 : up);
+    final step = next.hapticStep;
+    if (step != _hapticStep) {
+      _hapticStep = step;
+      unawaited(sgWhisperHapticStep(step));
+    }
+    setState(() => _whisper = next);
+  }
+
+  void _onWhisperEnd(LongPressEndDetails details) {
+    if (!_whisper.active) return;
+    final armed = _whisper.armed;
+    setState(() {
+      _whisper = const SgWhisperGestureState();
+      _hapticStep = 0;
+    });
+    final text = _controller.text.trim();
+    if (armed && text.isNotEmpty && widget.onWhisperSend != null) {
+      if (_ownsController) _internalController.clear();
+      widget.onWhisperSend!(text);
+      return;
+    }
+    widget.onSendLongPress?.call();
+  }
+
+  void _onWhisperCancel() {
+    if (!_whisper.active) return;
+    setState(() {
+      _whisper = const SgWhisperGestureState();
+      _hapticStep = 0;
+    });
+  }
+
+  /// Faded Whisper preview shown above the composer while sliding up. SG:MSG-17
+  Widget _whisperPreview() {
+    if (!_whisper.active) return const SizedBox.shrink();
+    final theme = SgTheme.of(context);
+    final text = _controller.text.trim();
+    final opacity =
+        (SgTokens.component.bubbleWhisperOpacity *
+                (1 - _whisper.progress * 0.45))
+            .clamp(0.25, 1.0)
+            .toDouble();
+    return Container(
+      key: const ValueKey('sg-whisper-preview'),
+      width: double.infinity,
+      margin: EdgeInsets.only(bottom: SgTokens.space[1]),
+      padding: EdgeInsets.all(SgTokens.space[2]),
+      decoration: BoxDecoration(
+        color: theme.s1.withValues(alpha: opacity),
+        borderRadius: BorderRadius.circular(SgTokens.radius['bubble']!),
+        border: Border.all(
+          color: _whisper.armed ? theme.accentFill : theme.line,
+        ),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          SgBidiText(
+            _whisper.armed
+                ? (widget.whisperArmedLabel ?? '')
+                : (widget.whisperPreviewLabel ?? ''),
+            style: Theme.of(context).textTheme.labelSmall
+                ?.copyWith(color: theme.accentFill),
+          ),
+          if (text.isNotEmpty)
+            Opacity(
+              opacity: opacity,
+              child: SgBidiText(
+                text,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: Theme.of(context).textTheme.bodySmall
+                    ?.copyWith(color: theme.text),
+              ),
+            )
+          else if (widget.whisperHint != null)
+            SgBidiText(
+              widget.whisperHint!,
+              style: Theme.of(context).textTheme.bodySmall
+                  ?.copyWith(color: theme.text2),
+            ),
+        ],
+      ),
+    );
   }
 
   Widget _quickActionsBar() {
@@ -676,9 +790,7 @@ class _SgComposerState extends State<SgComposer> {
     );
     final sendButton = SgPressable(
       key: const ValueKey('sg-composer-send-target'),
-      onTap: canSend
-          ? (undoing ? widget.onUndo : _handleSend)
-          : null,
+      onTap: canSend ? (undoing ? widget.onUndo : _handleSend) : null,
       semanticLabel: undoing
           ? (widget.undoLabel ?? widget.sendLabel)
           : widget.sendLabel,
@@ -752,12 +864,18 @@ class _SgComposerState extends State<SgComposer> {
         );
       },
     );
-    final sendTarget = widget.onSendLongPress == null
+    final hasGesture =
+        widget.onSendLongPress != null || widget.onWhisperSend != null;
+    final sendTarget = !hasGesture
         ? sendButton
         : GestureDetector(
             key: const ValueKey('sg-composer-send-long-press'),
-            // Long-press opens the silent send sheet even before typing starts.
-            onLongPress: undoing ? null : widget.onSendLongPress,
+            // Hold send and slide up for Whisper; a still long-press opens the
+            // silent send sheet even before typing starts. SG:MSG-17 SG:MSG-21
+            onLongPressStart: undoing ? null : _onWhisperStart,
+            onLongPressMoveUpdate: undoing ? null : _onWhisperMove,
+            onLongPressEnd: undoing ? null : _onWhisperEnd,
+            onLongPressCancel: _onWhisperCancel,
             child: sendButton,
           );
     final attach = widget.attachLabel != null && widget.onAttach != null
@@ -826,6 +944,7 @@ class _SgComposerState extends State<SgComposer> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             _contextPreview(),
+            _whisperPreview(),
             _quickActionsBar(),
             widget.variant == SgComposerVariant.voice
                 ? _voiceRow()

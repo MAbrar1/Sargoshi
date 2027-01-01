@@ -14,6 +14,10 @@
 // SG:MSG-19 — contact cards travel as sealed contact messages.
 // SG:MSG-04 — forwarded messages insert straight into the outbox for each target chat.
 // SG:JNY-02 — journey send and receive: send message offline, receive when app is closed, duplicate or out-of-order delivery, edit or delete after delivery.
+// SG:RSL-01 — markChatRead stamps incoming messages read and hides delete-after-read rows; read receipts hide delete-after-read outgoing rows; incoming rows run expiry.
+// SG:MSG-35 — forwarding checks per-message and per-chat rules and stores forward count and hidden origin.
+// SG:MSG-34 — peekLatestMessage reads the latest message without writes or receipts.
+// SG:MSG-38 — voice note messages share the sealed message path and preview marker.
 import 'dart:convert';
 import 'dart:math';
 
@@ -27,6 +31,7 @@ import 'sg_database.dart';
 import 'sg_messaging_models.dart';
 import 'sg_outbox_delivery.dart';
 import 'sg_ratchet_sealer.dart';
+import 'sg_rule_queries.dart';
 import 'sg_transport.dart';
 
 /// Chat backend used by the chat controller and queue screen. Production code
@@ -49,7 +54,11 @@ abstract interface class SgChatBackend {
   Future<void> cancelQueued(String messageId);
   Future<void> retryQueued(String messageId, {required int nowMs});
   Future<SgDeliveryPass> sendNow(String messageId, {required int nowMs});
-  Future<void> setWifiOnly(String messageId, bool wifiOnly, {required int nowMs});
+  Future<void> setWifiOnly(
+    String messageId,
+    bool wifiOnly, {
+    required int nowMs,
+  });
   Future<SgDeliveryPass> deliverDue();
   Future<void> applyIncomingEnvelope({
     required String chatId,
@@ -65,6 +74,7 @@ abstract interface class SgChatBackend {
   Future<void> saveDraft(SgComposerDraft draft);
   Future<void> clearDraft(String chatId);
   Future<SgSignalSettings> loadSignalSettings(String chatId);
+
   /// Writes or clears one per-chat signal override (null clears). SG:MSG-07 SG:MSG-33 SG:STE-42
   Future<void> saveSignalOverride(String chatId, String key, String? value);
   Future<void> saveChatSignalSettings(
@@ -103,6 +113,11 @@ abstract interface class SgChatBackend {
 
   // P07A-S04 message tools. SG:MSG-04
   Future<void> forwardMessage(SgStoredMessage message, {required int nowMs});
+
+  // P07B rules and quick tools. SG:RSL-01 SG:RSL-02 SG:MSG-34 SG:MSG-35
+  Future<bool> canForwardMessage(String messageId);
+  Future<Set<String>> chatsBlockingForwarding(Iterable<String> chatIds);
+  Future<SgStoredMessage?> peekLatestMessage(String chatId);
 }
 
 const String _controlKindsIn = "('typing','activity')";
@@ -160,10 +175,13 @@ class SgMessagingRepository implements SgChatBackend {
     quoteChatId: row.quoteChatId,
     silent: row.silent,
     opensAtMs: row.opensAtMs,
+    forwardCount: row.forwardCount,
+    originHidden: row.originHidden,
   );
 
-  Future<void> _ensureChat(SgDatabase db, String chatId, int nowMs) =>
-      db.into(db.chats).insert(
+  Future<void> _ensureChat(SgDatabase db, String chatId, int nowMs) => db
+      .into(db.chats)
+      .insert(
         ChatsCompanion.insert(id: chatId, createdAt: nowMs, updatedAt: nowMs),
         mode: InsertMode.insertOrIgnore,
       );
@@ -207,13 +225,14 @@ class SgMessagingRepository implements SgChatBackend {
   @override
   Future<List<SgStoredMessage>> loadMessages(String chatId) async {
     final db = await _db();
-    final rows = await (db.select(db.messages)
-          ..where((t) => t.chatId.equals(chatId))
-          ..orderBy([
-            (t) => OrderingTerm.asc(t.createdAt),
-            (t) => OrderingTerm.asc(t.id),
-          ]))
-        .get();
+    final rows =
+        await (db.select(db.messages)
+              ..where((t) => t.chatId.equals(chatId))
+              ..orderBy([
+                (t) => OrderingTerm.asc(t.createdAt),
+                (t) => OrderingTerm.asc(t.id),
+              ]))
+            .get();
     return rows.map(_fromRow).toList(growable: false);
   }
 
@@ -260,10 +279,9 @@ class SgMessagingRepository implements SgChatBackend {
     required bool incoming,
     required String body,
   }) async {
-    final existing =
-        await (db.select(db.chats)
-              ..where((t) => t.id.equals(chatId)))
-            .getSingleOrNull();
+    final existing = await (db.select(
+      db.chats,
+    )..where((t) => t.id.equals(chatId))).getSingleOrNull();
     if (existing == null) return;
     final mentions = sgBodyMentions(body, selfUsername);
     var archived = existing.archived;
@@ -313,16 +331,21 @@ class SgMessagingRepository implements SgChatBackend {
               quoteChatId: Value(message.quoteChatId),
               silent: Value(message.silent),
               opensAtMs: Value(message.opensAtMs),
+              forwardCount: Value(message.forwardCount),
+              originHidden: Value(message.originHidden),
             ),
             mode: InsertMode.insertOrIgnore,
           );
       if (message.kind == SgMessageKind.text ||
-          message.kind == SgMessageKind.contact) {
+          message.kind == SgMessageKind.contact ||
+          message.kind == SgMessageKind.voice) {
         await _touchChat(
           db,
           chatId: message.chatId,
           preview: message.kind == SgMessageKind.contact
               ? sgContactPreviewMarker
+              : message.kind == SgMessageKind.voice
+              ? sgVoicePreviewMarker
               : message.body,
           nowMs: message.createdAtMs,
           incoming: message.direction == SgMessageDirection.incoming,
@@ -336,10 +359,9 @@ class SgMessagingRepository implements SgChatBackend {
   Future<void> commitOutgoing(String messageId, {required int nowMs}) async {
     final db = await _db();
     await db.transaction(() async {
-      final row =
-          await (db.select(db.messages)
-                ..where((t) => t.id.equals(messageId)))
-              .getSingleOrNull();
+      final row = await (db.select(
+        db.messages,
+      )..where((t) => t.id.equals(messageId))).getSingleOrNull();
       if (row == null) return;
       await (db.update(db.messages)..where((t) => t.id.equals(messageId)))
           .write(const MessagesCompanion(state: Value('pending')));
@@ -430,12 +452,15 @@ class SgMessagingRepository implements SgChatBackend {
         return;
       }
       if (control.kind == SgMessageKind.text ||
-          control.kind == SgMessageKind.contact) {
+          control.kind == SgMessageKind.contact ||
+          control.kind == SgMessageKind.voice) {
         await _touchChat(
           db,
           chatId: control.chatId,
           preview: control.kind == SgMessageKind.contact
               ? sgContactPreviewMarker
+              : control.kind == SgMessageKind.voice
+              ? sgVoicePreviewMarker
               : control.body,
           nowMs: nowMs,
           incoming: false,
@@ -463,18 +488,18 @@ class SgMessagingRepository implements SgChatBackend {
   @override
   Future<List<SgQueueItem>> loadQueue() async {
     final db = await _db();
-    final entries = await (db.select(db.outboxEntries)..orderBy([
-          (t) => OrderingTerm.asc(t.chatId),
-          (t) => OrderingTerm.asc(t.sortOrder),
-          (t) => OrderingTerm.asc(t.createdAt),
-        ]))
-        .get();
+    final entries =
+        await (db.select(db.outboxEntries)..orderBy([
+              (t) => OrderingTerm.asc(t.chatId),
+              (t) => OrderingTerm.asc(t.sortOrder),
+              (t) => OrderingTerm.asc(t.createdAt),
+            ]))
+            .get();
     final items = <SgQueueItem>[];
     for (final entry in entries) {
-      final row =
-          await (db.select(db.messages)
-                ..where((t) => t.id.equals(entry.messageId)))
-              .getSingleOrNull();
+      final row = await (db.select(
+        db.messages,
+      )..where((t) => t.id.equals(entry.messageId))).getSingleOrNull();
       if (row == null) continue;
       items.add(
         SgQueueItem(
@@ -509,11 +534,9 @@ class SgMessagingRepository implements SgChatBackend {
         if (entry == null) continue;
         final next = perChatIndex[entry.chatId] ?? 0;
         perChatIndex[entry.chatId] = next + 1;
-        await (db.update(
-          db.outboxEntries,
-        )..where((t) => t.messageId.equals(id))).write(
-          OutboxEntriesCompanion(sortOrder: Value(next)),
-        );
+        await (db.update(db.outboxEntries)
+              ..where((t) => t.messageId.equals(id)))
+            .write(OutboxEntriesCompanion(sortOrder: Value(next)));
       }
     });
   }
@@ -533,23 +556,28 @@ class SgMessagingRepository implements SgChatBackend {
   @override
   Future<void> retryQueued(String messageId, {required int nowMs}) async {
     final db = await _db();
-    await (db.update(db.outboxEntries)
-          ..where((t) => t.messageId.equals(messageId)))
-        .write(OutboxEntriesCompanion(attempts: const Value(0), nextAttemptAt: Value(nowMs)));
+    await (db.update(
+      db.outboxEntries,
+    )..where((t) => t.messageId.equals(messageId))).write(
+      OutboxEntriesCompanion(
+        attempts: const Value(0),
+        nextAttemptAt: Value(nowMs),
+      ),
+    );
   }
 
   @override
   Future<SgDeliveryPass> sendNow(String messageId, {required int nowMs}) async {
     final db = await _db();
-    await (db.update(db.outboxEntries)
-          ..where((t) => t.messageId.equals(messageId)))
-        .write(
-          OutboxEntriesCompanion(
-            attempts: const Value(0),
-            nextAttemptAt: Value(nowMs),
-            wifiOnly: const Value(false),
-          ),
-        );
+    await (db.update(
+      db.outboxEntries,
+    )..where((t) => t.messageId.equals(messageId))).write(
+      OutboxEntriesCompanion(
+        attempts: const Value(0),
+        nextAttemptAt: Value(nowMs),
+        wifiOnly: const Value(false),
+      ),
+    );
     return deliverDue();
   }
 
@@ -560,14 +588,14 @@ class SgMessagingRepository implements SgChatBackend {
     required int nowMs,
   }) async {
     final db = await _db();
-    await (db.update(db.outboxEntries)
-          ..where((t) => t.messageId.equals(messageId)))
-        .write(
-          OutboxEntriesCompanion(
-            wifiOnly: Value(wifiOnly),
-            nextAttemptAt: Value(nowMs),
-          ),
-        );
+    await (db.update(
+      db.outboxEntries,
+    )..where((t) => t.messageId.equals(messageId))).write(
+      OutboxEntriesCompanion(
+        wifiOnly: Value(wifiOnly),
+        nextAttemptAt: Value(nowMs),
+      ),
+    );
   }
 
   @override
@@ -640,13 +668,13 @@ class SgMessagingRepository implements SgChatBackend {
         // A read receipt updates the target message and never touches previews.
         final targetId = message.targetId;
         if (targetId != null && message.body == 'read') {
-          await (db.update(db.messages)..where((t) => t.id.equals(targetId)))
-              .write(
-                MessagesCompanion(
-                  state: const Value('read'),
-                  readAt: Value(now),
-                ),
-              );
+          await (db.update(
+            db.messages,
+          )..where((t) => t.id.equals(targetId))).write(
+            MessagesCompanion(state: const Value('read'), readAt: Value(now)),
+          );
+          // Delete-after-read hides the outgoing message when the reader reads it. SG:RSL-01
+          await sgHideIfDeleteAfterRead(db, targetId);
           return;
         }
         return;
@@ -672,9 +700,17 @@ class SgMessagingRepository implements SgChatBackend {
               quoteChatId: Value(message.quoteChatId),
               silent: Value(message.silent),
               opensAtMs: Value(message.opensAtMs),
+              forwardCount: Value(message.forwardCount),
+              originHidden: Value(message.originHidden),
             ),
             mode: InsertMode.insertOrIgnore,
           );
+      if (message.kind == SgMessageKind.text ||
+          message.kind == SgMessageKind.contact ||
+          message.kind == SgMessageKind.voice) {
+        // New incoming content can be due for expiry at once when a rule exists. SG:RSL-01
+        await sgEnforceExpiry(db, nowMs: now, chatId: chatId);
+      }
       if (message.kind == SgMessageKind.typing ||
           message.kind == SgMessageKind.activity) {
         // Activity rows are ephemeral: keep only the last hour. SG:MSG-07
@@ -685,12 +721,15 @@ class SgMessagingRepository implements SgChatBackend {
         return;
       }
       if (message.kind == SgMessageKind.text ||
-          message.kind == SgMessageKind.contact) {
+          message.kind == SgMessageKind.contact ||
+          message.kind == SgMessageKind.voice) {
         await _touchChat(
           db,
           chatId: chatId,
           preview: message.kind == SgMessageKind.contact
               ? sgContactPreviewMarker
+              : message.kind == SgMessageKind.voice
+              ? sgVoicePreviewMarker
               : message.body,
           nowMs: message.createdAtMs,
           incoming: true,
@@ -713,13 +752,13 @@ class SgMessagingRepository implements SgChatBackend {
   @override
   Future<void> finalizeExpiredUndo(int nowMs) async {
     final db = await _db();
-    final rows = await (db.select(db.messages)
-          ..where(
-            (t) =>
-                t.state.equals(SgMessageState.undo.wireValue) &
-                t.createdAt.isSmallerOrEqualValue(nowMs - sgUndoSendWindowMs),
-          ))
-        .get();
+    final rows =
+        await (db.select(db.messages)..where(
+              (t) =>
+                  t.state.equals(SgMessageState.undo.wireValue) &
+                  t.createdAt.isSmallerOrEqualValue(nowMs - sgUndoSendWindowMs),
+            ))
+            .get();
     for (final row in rows) {
       await commitOutgoing(row.id, nowMs: nowMs);
     }
@@ -875,17 +914,18 @@ class SgMessagingRepository implements SgChatBackend {
       ),
     );
     if (contactShowDelivered != null || contactShowRead != null) {
-      await (db.update(db.contacts)..where((t) => t.username.equals(chatId)))
-          .write(
-            ContactsCompanion(
-              showDelivered: contactShowDelivered == null
-                  ? const Value.absent()
-                  : Value(contactShowDelivered),
-              showRead: contactShowRead == null
-                  ? const Value.absent()
-                  : Value(contactShowRead),
-            ),
-          );
+      await (db.update(
+        db.contacts,
+      )..where((t) => t.username.equals(chatId))).write(
+        ContactsCompanion(
+          showDelivered: contactShowDelivered == null
+              ? const Value.absent()
+              : Value(contactShowDelivered),
+          showRead: contactShowRead == null
+              ? const Value.absent()
+              : Value(contactShowRead),
+        ),
+      );
     }
   }
 
@@ -900,9 +940,7 @@ class SgMessagingRepository implements SgChatBackend {
     await (db.update(db.messages)..where((t) => t.id.equals(messageId))).write(
       MessagesCompanion(
         state: Value(state),
-        deliveredAt: state == 'delivered'
-            ? Value(stamp)
-            : const Value.absent(),
+        deliveredAt: state == 'delivered' ? Value(stamp) : const Value.absent(),
         readAt: state == 'read' ? Value(stamp) : const Value.absent(),
       ),
     );
@@ -911,14 +949,21 @@ class SgMessagingRepository implements SgChatBackend {
   @override
   Future<void> markChatRead(String chatId) async {
     final db = await _db();
-    await (db.update(db.chats)..where((t) => t.id.equals(chatId))).write(
-      const ChatsCompanion(
-        unreadCount: Value(0),
-        markedUnread: Value(false),
-        muteUntilRead: Value(false),
-        muteUntilMs: Value(0),
-      ),
-    );
+    final now = clockMs();
+    await db.transaction(() async {
+      await (db.update(db.chats)..where((t) => t.id.equals(chatId))).write(
+        const ChatsCompanion(
+          unreadCount: Value(0),
+          markedUnread: Value(false),
+          muteUntilRead: Value(false),
+          muteUntilMs: Value(0),
+        ),
+      );
+      // Reading a chat stamps incoming messages read, then delete-after-read
+      // hides the rows that qualify. SG:RSL-01
+      await sgMarkChatMessagesRead(db, chatId, nowMs: now);
+      await sgEnforceDeleteAfterRead(db, chatId: chatId);
+    });
   }
 
   @override
@@ -971,18 +1016,19 @@ class SgMessagingRepository implements SgChatBackend {
     required int sinceMs,
   }) async {
     final db = await _db();
-    final rows = await (db.select(db.messages)
-          ..where(
-            (t) =>
-                t.chatId.equals(chatId) &
-                t.createdAt.isBiggerOrEqualValue(sinceMs) &
-                t.kind.isIn(const <String>['typing', 'activity']),
-          )
-          ..orderBy([
-            (t) => OrderingTerm.asc(t.createdAt),
-            (t) => OrderingTerm.asc(t.id),
-          ]))
-        .get();
+    final rows =
+        await (db.select(db.messages)
+              ..where(
+                (t) =>
+                    t.chatId.equals(chatId) &
+                    t.createdAt.isBiggerOrEqualValue(sinceMs) &
+                    t.kind.isIn(const <String>['typing', 'activity']),
+              )
+              ..orderBy([
+                (t) => OrderingTerm.asc(t.createdAt),
+                (t) => OrderingTerm.asc(t.id),
+              ]))
+            .get();
     return rows.map(_fromRow).toList(growable: false);
   }
 
@@ -1021,7 +1067,10 @@ class SgMessagingRepository implements SgChatBackend {
   }
 
   @override
-  Future<void> forwardMessage(SgStoredMessage message, {required int nowMs}) async {
+  Future<void> forwardMessage(
+    SgStoredMessage message, {
+    required int nowMs,
+  }) async {
     final db = await _db();
     await db.transaction(() async {
       await _ensureChat(db, message.chatId, nowMs);
@@ -1045,6 +1094,8 @@ class SgMessagingRepository implements SgChatBackend {
               quoteChatId: Value(message.quoteChatId),
               silent: Value(message.silent),
               actor: Value(message.actor),
+              forwardCount: Value(message.forwardCount),
+              originHidden: Value(message.originHidden),
             ),
             mode: InsertMode.insertOrIgnore,
           );
@@ -1055,7 +1106,9 @@ class SgMessagingRepository implements SgChatBackend {
       await _touchChat(
         db,
         chatId: message.chatId,
-        preview: message.body,
+        preview: message.kind == SgMessageKind.voice
+            ? sgVoicePreviewMarker
+            : message.body,
         nowMs: nowMs,
         incoming: false,
         body: message.body,
@@ -1068,6 +1121,26 @@ class SgMessagingRepository implements SgChatBackend {
         wifiOnly: false,
       );
     });
+  }
+
+  @override
+  Future<bool> canForwardMessage(String messageId) async {
+    final db = await _db();
+    return sgMessageAllowsForward(db, messageId);
+  }
+
+  @override
+  Future<Set<String>> chatsBlockingForwarding(Iterable<String> chatIds) async {
+    final db = await _db();
+    return sgChatsBlockingForwarding(db, chatIds);
+  }
+
+  /// Reads the newest visible message in a chat for the Peek overlay. Never
+  /// writes, never marks read and never sends a receipt. SG:MSG-34
+  @override
+  Future<SgStoredMessage?> peekLatestMessage(String chatId) async {
+    final db = await _db();
+    return sgPeekLatestMessage(db, chatId);
   }
 
   @override

@@ -126,9 +126,8 @@ class SgChatStatePanel extends StatelessWidget {
             SizedBox(height: SgTokens.space[3]),
             SgBidiText(
               title,
-              style: Theme.of(
-                context,
-              ).textTheme.titleMedium?.copyWith(color: theme.text),
+              style: Theme.of(context).textTheme.titleMedium
+                  ?.copyWith(color: theme.text),
               textAlign: TextAlign.center,
               direction: Directionality.of(context),
             ),
@@ -136,9 +135,8 @@ class SgChatStatePanel extends StatelessWidget {
               SizedBox(height: SgTokens.space[1]),
               SgBidiText(
                 body!,
-                style: Theme.of(
-                  context,
-                ).textTheme.bodySmall?.copyWith(color: theme.text2),
+                style: Theme.of(context).textTheme.bodySmall
+                    ?.copyWith(color: theme.text2),
                 textAlign: TextAlign.center,
                 direction: Directionality.of(context),
               ),
@@ -169,9 +167,7 @@ class SgDensityPreview extends StatelessWidget {
     final theme = SgTheme.of(context);
     final compact = density == SgChatDensity.compact;
     final cards = density == SgChatDensity.cards;
-    final height = compact
-        ? SgTokens.space[9]
-        : SgTokens.space[10];
+    final height = compact ? SgTokens.space[9] : SgTokens.space[10];
     final inner = Row(
       children: [
         Container(
@@ -184,9 +180,8 @@ class SgDensityPreview extends StatelessWidget {
           ),
           child: Text(
             'S',
-            style: Theme.of(
-              context,
-            ).textTheme.labelMedium?.copyWith(color: theme.accentInk),
+            style: Theme.of(context).textTheme.labelMedium
+                ?.copyWith(color: theme.accentInk),
           ),
         ),
         SizedBox(width: SgTokens.space[2]),
@@ -197,18 +192,16 @@ class SgDensityPreview extends StatelessWidget {
             children: [
               SgBidiText(
                 'Sara Khan',
-                style: Theme.of(
-                  context,
-                ).textTheme.bodyMedium?.copyWith(color: theme.text),
+                style: Theme.of(context).textTheme.bodyMedium
+                    ?.copyWith(color: theme.text),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
               ),
               if (!compact)
                 SgBidiText(
                   'Salam, how are you?',
-                  style: Theme.of(
-                    context,
-                  ).textTheme.bodySmall?.copyWith(color: theme.text2),
+                  style: Theme.of(context).textTheme.bodySmall
+                      ?.copyWith(color: theme.text2),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),
@@ -259,6 +252,8 @@ class SgChatRow extends StatelessWidget {
     this.actionLabel,
     this.actionKey,
     this.onAction,
+    this.onPeek,
+    this.peekLabel,
   });
 
   final SgChatSummary chat;
@@ -274,9 +269,15 @@ class SgChatRow extends StatelessWidget {
   final Key? actionKey;
   final VoidCallback? onAction;
 
+  /// Peek action when STB-24 is On. SG:MSG-34
+  final VoidCallback? onPeek;
+  final String? peekLabel;
+
   String _previewText(SgLocalizations l10n, SgChatSummary chat) {
     final preview = chat.lastPreview == sgContactPreviewMarker
         ? l10n.chatContactCard
+        : chat.lastPreview == sgVoicePreviewMarker
+        ? l10n.voiceNoteLabel
         : chat.lastPreview;
     if (chat.hasDraft) {
       return preview.isEmpty
@@ -316,9 +317,8 @@ class SgChatRow extends StatelessWidget {
           SizedBox(width: SgTokens.space[1]),
           SgBidiText(
             sgSwipeName(l10n, action),
-            style: Theme.of(
-              context,
-            ).textTheme.labelMedium?.copyWith(color: theme.text),
+            style: Theme.of(context).textTheme.labelMedium
+                ?.copyWith(color: theme.text),
           ),
         ],
       ),
@@ -333,12 +333,10 @@ class SgChatRow extends StatelessWidget {
     final cards = density == SgChatDensity.cards;
     final muted = chat.isMutedAt(nowMs);
     final dotColor = sgLabelColor(theme, chat.labelColor);
-    final titleStyle = Theme.of(
-      context,
-    ).textTheme.bodyMedium?.copyWith(color: theme.text, fontWeight: FontWeight.w600);
-    final previewStyle = Theme.of(
-      context,
-    ).textTheme.bodySmall?.copyWith(color: theme.text2);
+    final titleStyle = Theme.of(context).textTheme.bodyMedium
+        ?.copyWith(color: theme.text, fontWeight: FontWeight.w600);
+    final previewStyle = Theme.of(context).textTheme.bodySmall
+        ?.copyWith(color: theme.text2);
     final minHeight = compact ? SgTokens.space[9] : SgTokens.space[10];
     final content = Container(
       constraints: BoxConstraints(minHeight: minHeight),
@@ -359,15 +357,11 @@ class SgChatRow extends StatelessWidget {
             width: SgTokens.space[8],
             height: SgTokens.space[8],
             alignment: Alignment.center,
-            decoration: BoxDecoration(
-              color: dotColor,
-              shape: BoxShape.circle,
-            ),
+            decoration: BoxDecoration(color: dotColor, shape: BoxShape.circle),
             child: SgBidiText(
               chat.displayTitle.substring(0, 1).toUpperCase(),
-              style: Theme.of(
-                context,
-              ).textTheme.labelMedium?.copyWith(color: theme.accentInk),
+              style: Theme.of(context).textTheme.labelMedium
+                  ?.copyWith(color: theme.accentInk),
             ),
           ),
           SizedBox(width: SgTokens.space[2]),
@@ -442,8 +436,7 @@ class SgChatRow extends StatelessWidget {
                       ),
                   ],
                 ),
-                if (!compact &&
-                    (chat.hasDraft || chat.lastPreview.isNotEmpty))
+                if (!compact && (chat.hasDraft || chat.lastPreview.isNotEmpty))
                   SgBidiText(
                     _previewText(l10n, chat),
                     key: ValueKey('sg-chat-preview-${chat.chatId}'),
@@ -462,9 +455,8 @@ class SgChatRow extends StatelessWidget {
             children: [
               SgBidiText(
                 _timeLabel(context),
-                style: Theme.of(
-                  context,
-                ).textTheme.labelSmall?.copyWith(color: theme.text2),
+                style: Theme.of(context).textTheme.labelSmall
+                    ?.copyWith(color: theme.text2),
               ),
               if (chat.unreadCount > 0)
                 Container(
@@ -482,9 +474,8 @@ class SgChatRow extends StatelessWidget {
                   ),
                   child: SgBidiText(
                     '${chat.unreadCount}',
-                    style: Theme.of(
-                      context,
-                    ).textTheme.labelSmall?.copyWith(color: theme.accentInk),
+                    style: Theme.of(context).textTheme.labelSmall
+                        ?.copyWith(color: theme.accentInk),
                   ),
                 )
               else if (chat.markedUnread)
@@ -496,6 +487,13 @@ class SgChatRow extends StatelessWidget {
                     size: SgTokens.component.bubbleIcon,
                     color: dotColor,
                   ),
+                ),
+              if (onPeek != null)
+                SgIconButton(
+                  key: ValueKey('sg-chat-peek-${chat.chatId}'),
+                  icon: 'binoculars',
+                  semanticLabel: peekLabel ?? '',
+                  onPressed: onPeek,
                 ),
               ?pinHandle,
             ],
@@ -641,9 +639,8 @@ Future<void> showSgChatActionsSheet(
               final target = current ?? chat;
               final nowMs = DateTime.now().millisecondsSinceEpoch;
               final muted = target.isMutedAt(nowMs);
-              final sectionStyle = Theme.of(
-                context,
-              ).textTheme.labelMedium?.copyWith(color: theme.text2);
+              final sectionStyle = Theme.of(context).textTheme.labelMedium
+                  ?.copyWith(color: theme.text2);
               return Column(
                 key: const ValueKey('sg-chat-actions'),
                 mainAxisSize: MainAxisSize.min,
@@ -717,8 +714,7 @@ Future<void> showSgChatActionsSheet(
                               ? 'bell'
                               : 'bell-slash',
                           variant: SgChipVariant.filter,
-                          selected:
-                              choice == SgMuteChoice.off
+                          selected: choice == SgMuteChoice.off
                               ? !muted
                               : muted && choice != SgMuteChoice.off,
                           onSelected: (_) {
@@ -793,9 +789,7 @@ Future<void> showSgChatActionsSheet(
                               } else {
                                 next.remove(label.id);
                               }
-                              unawaited(
-                                controller.setChatLabels(target, next),
-                              );
+                              unawaited(controller.setChatLabels(target, next));
                             },
                           ),
                         SgChip(
@@ -861,8 +855,7 @@ Future<void> showSgChatActionsSheet(
                                     color: target.labelColor == colorId
                                         ? theme.text
                                         : theme.line,
-                                    width:
-                                        target.labelColor == colorId
+                                    width: target.labelColor == colorId
                                         ? SgTokens.component.controlBorderWidth
                                         : 1,
                                   ),

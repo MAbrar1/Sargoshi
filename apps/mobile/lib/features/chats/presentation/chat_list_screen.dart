@@ -25,9 +25,11 @@ import '../../../shared/sg_chips.dart';
 import '../../../shared/sg_feedback.dart';
 import '../../../shared/sg_icon.dart';
 import '../../../shared/sg_indicators.dart';
+import '../../../shared/sg_inputs.dart';
 import '../application/sg_chat_list_controller.dart';
 import '../application/sg_messaging_providers.dart';
 import 'chat_list_widgets.dart';
+import 'peek_overlay.dart';
 
 class SgChatListScreen extends ConsumerWidget {
   const SgChatListScreen({super.key, this.controller});
@@ -258,14 +260,37 @@ class _ChatListBody extends StatelessWidget {
       rightSwipe: controller.swipeMapping.startToEnd,
       leftSwipe: controller.swipeMapping.endToStart,
       pinHandle: pinHandle,
-      onTap: () => Navigator.of(
-        context,
-      ).pushNamed('/chats/${Uri.encodeComponent(chat.chatId)}'),
-      onLongPress: () => unawaited(
-        showSgChatActionsSheet(context, controller, chat),
-      ),
+      onTap: () =>
+          Navigator.of(context)
+              .pushNamed('/chats/${Uri.encodeComponent(chat.chatId)}'),
+      onLongPress: () =>
+          unawaited(showSgChatActionsSheet(context, controller, chat)),
       onSwipe: (action) => _onSwipe(context, chat, action),
+      onPeek: controller.peekEnabled
+          ? () => unawaited(_peek(context, chat, l10n))
+          : null,
+      peekLabel: l10n.peekLabel,
     );
+  }
+
+  /// Opens the Peek overlay without marking the chat read or sending a receipt.
+  /// SG:MSG-34 SCR-207
+  Future<void> _peek(
+    BuildContext context,
+    SgChatSummary chat,
+    SgLocalizations l10n,
+  ) async {
+    final message = await controller.peekMessage(chat.chatId);
+    if (!context.mounted) return;
+    final opened = await showSgPeekOverlay(
+      context,
+      chat: chat,
+      message: message,
+    );
+    if (opened == true && context.mounted) {
+      await Navigator.of(context)
+          .pushNamed('/chats/${Uri.encodeComponent(chat.chatId)}');
+    }
   }
 
   @override
@@ -335,7 +360,9 @@ class _ChatListBody extends StatelessWidget {
                                 child: SgBidiText(
                                   l10n.chatPinnedLabel,
                                   style: Theme.of(context).textTheme.labelMedium
-                                      ?.copyWith(color: SgTheme.of(context).text2),
+                                      ?.copyWith(
+                                        color: SgTheme.of(context).text2,
+                                      ),
                                 ),
                               ),
                             ),
@@ -355,7 +382,9 @@ class _ChatListBody extends StatelessWidget {
                               itemBuilder: (context, index) {
                                 final chat = controller.pinned[index];
                                 return KeyedSubtree(
-                                  key: ValueKey('sg-chat-pinned-${chat.chatId}'),
+                                  key: ValueKey(
+                                    'sg-chat-pinned-${chat.chatId}',
+                                  ),
                                   child: _row(
                                     context,
                                     chat,
@@ -513,9 +542,8 @@ Future<void> showSgChatListSettingsSheet(
             listenable: controller,
             builder: (context, _) {
               final theme = SgTheme.of(context);
-              final labelStyle = Theme.of(
-                context,
-              ).textTheme.labelMedium?.copyWith(color: theme.text2);
+              final labelStyle = Theme.of(context).textTheme.labelMedium
+                  ?.copyWith(color: theme.text2);
               return Column(
                 key: const ValueKey('sg-chatlist-settings-sheet'),
                 mainAxisSize: MainAxisSize.min,
@@ -622,6 +650,42 @@ Future<void> showSgChatListSettingsSheet(
                     ),
                     options: _swipeSegments(l10n),
                   ),
+                  SizedBox(height: SgTokens.space[3]),
+                  SgBidiText(
+                    l10n.quickToolsSection,
+                    style: labelStyle,
+                    direction: Directionality.of(context),
+                  ),
+                  SizedBox(height: SgTokens.space[1]),
+                  SgBidiText(
+                    l10n.stb24Label,
+                    style: Theme.of(
+                      context,
+                    ).textTheme.bodyMedium?.copyWith(color: theme.text),
+                  ),
+                  SgToggle(
+                    key: const ValueKey('sg-setting-peek'),
+                    semanticLabel: l10n.stb24Label,
+                    explanation: l10n.peekNoReceipt,
+                    value: controller.peekEnabled,
+                    onChanged: (value) =>
+                        unawaited(controller.setPeekEnabled(value)),
+                  ),
+                  SizedBox(height: SgTokens.space[2]),
+                  SgBidiText(
+                    l10n.ste41Label,
+                    style: Theme.of(
+                      context,
+                    ).textTheme.bodyMedium?.copyWith(color: theme.text),
+                  ),
+                  SgToggle(
+                    key: const ValueKey('sg-setting-forward-pause'),
+                    semanticLabel: l10n.ste41Label,
+                    explanation: l10n.forwardManyPauseBody,
+                    value: controller.forwardManyPause,
+                    onChanged: (value) =>
+                        unawaited(controller.setForwardManyPause(value)),
+                  ),
                 ],
               );
             },
@@ -632,19 +696,17 @@ Future<void> showSgChatListSettingsSheet(
   );
 }
 
-List<SgSegment<SgSwipeAction>> _swipeSegments(SgLocalizations l10n) =>
-    <SgSegment<SgSwipeAction>>[
-      SgSegment<SgSwipeAction>(
-        value: SgSwipeAction.archive,
-        label: l10n.swipeArchive,
-      ),
-      SgSegment<SgSwipeAction>(value: SgSwipeAction.pin, label: l10n.swipePin),
-      SgSegment<SgSwipeAction>(
-        value: SgSwipeAction.mute,
-        label: l10n.swipeMute,
-      ),
-      SgSegment<SgSwipeAction>(
-        value: SgSwipeAction.markUnread,
-        label: l10n.swipeMarkUnread,
-      ),
-    ];
+List<SgSegment<SgSwipeAction>> _swipeSegments(
+  SgLocalizations l10n,
+) => <SgSegment<SgSwipeAction>>[
+  SgSegment<SgSwipeAction>(
+    value: SgSwipeAction.archive,
+    label: l10n.swipeArchive,
+  ),
+  SgSegment<SgSwipeAction>(value: SgSwipeAction.pin, label: l10n.swipePin),
+  SgSegment<SgSwipeAction>(value: SgSwipeAction.mute, label: l10n.swipeMute),
+  SgSegment<SgSwipeAction>(
+    value: SgSwipeAction.markUnread,
+    label: l10n.swipeMarkUnread,
+  ),
+];

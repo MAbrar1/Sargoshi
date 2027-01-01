@@ -128,7 +128,7 @@ class MainActivity : FlutterActivity() {
         "chat_swipe_previewed", "chat_folders",
         "read_receipts", "typing_indicator", "link_previews", "activity_indicators",
         "show_their_time", "rich_text", "forward_max_recipients",
-        "message_info",
+        "message_info", "peek_without_read", "forward_many_pause",
     )
     private val allowedLiteModes = setOf("auto", "on", "off")
     private val allowedTiers = setOf("", "t1", "t2", "t3")
@@ -229,6 +229,7 @@ class MainActivity : FlutterActivity() {
                     "pickPhoto" -> pickPhoto(result)
                     "startAudioRecording" -> startAudioRecording(result)
                     "stopAudioRecording" -> stopAudioRecording(result)
+                    "playVoiceNote" -> playVoiceNote(call.argument<String>("base64"), result)
                     "playAudio" -> playAudio(call.argument<String>("path"), result)
                     "stopAudio" -> {
                         stopPlayback()
@@ -463,7 +464,16 @@ class MainActivity : FlutterActivity() {
             recorder.release()
             val file = File(filesDir, "name_pronunciation.m4a")
             val duration = maxOf(1L, System.currentTimeMillis() - audioStartedAtMs)
-            result.success(mapOf("path" to file.absolutePath, "durationMs" to duration))
+            // SG:MSG-38 — return the recorded bytes so a voice note never needs a UI-isolate read.
+            val bytes = if (file.length() <= 2L * 1024 * 1024) file.readBytes() else ByteArray(0)
+            val encoded = if (bytes.isEmpty()) "" else Base64.encodeToString(bytes, Base64.NO_WRAP)
+            result.success(
+                mapOf(
+                    "path" to file.absolutePath,
+                    "durationMs" to duration,
+                    "base64" to encoded,
+                ),
+            )
         } catch (error: Exception) {
             try {
                 recorder.release()
@@ -472,6 +482,21 @@ class MainActivity : FlutterActivity() {
             }
             File(filesDir, "name_pronunciation.m4a").delete()
             result.success(null)
+        }
+    }
+
+    private fun playVoiceNote(encoded: String?, result: MethodChannel.Result) {
+        if (encoded.isNullOrEmpty()) {
+            result.error("bad_audio", "Missing audio data", null)
+            return
+        }
+        try {
+            val bytes = Base64.decode(encoded, Base64.NO_WRAP)
+            val file = File(cacheDir, "voice_note_play.m4a")
+            file.writeBytes(bytes)
+            playAudio(file.absolutePath, result)
+        } catch (error: Exception) {
+            result.error("play_failed", "Could not play audio", null)
         }
     }
 
@@ -735,7 +760,7 @@ class MainActivity : FlutterActivity() {
         "chat_swipe_previewed" -> value == "true" || value == "false"
         "chat_folders" -> value == "none" || value == "manual" || value == "auto_rules"
         "read_receipts", "typing_indicator", "link_previews", "show_their_time", "rich_text",
-        "message_info" ->
+        "message_info", "peek_without_read", "forward_many_pause" ->
             value == "on" || value == "off"
         "activity_indicators" -> Regex("^(on|off),(on|off),(on|off)$").matches(value)
         "forward_max_recipients" -> value == "1" || value == "2" || value == "3" || value == "4" ||

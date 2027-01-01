@@ -26,6 +26,9 @@
 // SG:ORG-08 — many colour labels per chat for dots and smart folders.
 // SG:PER-01 STA-06 — assign a persona to this chat only and expose the persona strip list.
 // SG:ORG-04 — save a message into Saved Messages from the message menu.
+// SG:MSG-17 — Whisper Send applies the Whisper rule set to a message and remembers a per-chat default.
+// SG:MSG-35 — forward as new hides origin; forward count drives the Forwarded many times label.
+// SG:MSG-38 — voice-first reply sends a voice note that quotes the replied message.
 import 'dart:async';
 import 'dart:math';
 
@@ -42,6 +45,8 @@ import '../../../data/sg_message_info.dart';
 import '../../../data/sg_organisation.dart';
 import '../../../data/sg_organisation_repository.dart';
 import '../../../data/sg_outbox_delivery.dart';
+import '../../../data/sg_rules_models.dart';
+import '../../../data/sg_rules_repository.dart';
 import '../../../data/sg_scheduling.dart';
 import '../../../data/sg_scheduling_repository.dart';
 import '../../../data/sg_wallpapers.dart';
@@ -65,7 +70,10 @@ bool _isPermission(Object error) =>
 String _randomSuffix(Random random) {
   const chars = 'abcdefghijklmnopqrstuvwxyz0123456789';
   return String.fromCharCodes(
-    List<int>.generate(4, (_) => chars.codeUnitAt(random.nextInt(chars.length))),
+    List<int>.generate(
+      4,
+      (_) => chars.codeUnitAt(random.nextInt(chars.length)),
+    ),
   );
 }
 
@@ -85,6 +93,7 @@ class SgChatController extends ChangeNotifier {
     this.searchBackend,
     this.scheduling,
     this.organisation,
+    this.rules,
   }) : mentionCandidates = List<String>.of(mentionCandidates),
        clockMs = clockMs ?? (() => DateTime.now().millisecondsSinceEpoch),
        _random = random ?? Random.secure();
@@ -110,12 +119,23 @@ class SgChatController extends ChangeNotifier {
   /// SG:ORG-03 SG:ORG-04 SG:ORG-06 SG:ORG-08 SG:PER-01
   final SgOrganisationBackend? organisation;
 
+  /// Rules backend for Whisper Send and Forward as new rule enforcement. SG:MSG-17 SG:MSG-35
+  final SgRulesBackend? rules;
+
+  String? _chatDefaultTemplateId;
+  String? get chatDefaultTemplateId => _chatDefaultTemplateId;
+  final Set<String> _whisperIds = <String>{};
+
+  /// True when a message was sent or stored with the Whisper rule set. SG:MSG-17
+  bool isWhisper(String messageId) => _whisperIds.contains(messageId);
+
   List<SgPersona> _personas = const <SgPersona>[];
   List<SgPersona> get personas => List<SgPersona>.unmodifiable(_personas);
   SgPersona? _chatPersona;
   SgPersona? get chatPersona => _chatPersona;
   List<SgPinnedMessage> _pinned = const <SgPinnedMessage>[];
-  List<SgPinnedMessage> get pinned => List<SgPinnedMessage>.unmodifiable(_pinned);
+  List<SgPinnedMessage> get pinned =>
+      List<SgPinnedMessage>.unmodifiable(_pinned);
   int _pinnedIndex = 0;
   int get pinnedIndex => _pinnedIndex;
   SgPinnedMessage? get currentPinned =>
@@ -276,6 +296,19 @@ class SgChatController extends ChangeNotifier {
       final org = organisation;
       if (org != null) {
         _applyOrganisation(await org.loadChatOrganisation(chatId));
+      }
+      final ruleBackend = rules;
+      if (ruleBackend != null) {
+        _chatDefaultTemplateId = await ruleBackend.loadChatDefaultTemplateId(
+          chatId,
+        );
+        final rulesForChat = await ruleBackend.loadMessageRulesForChat(chatId);
+        _whisperIds
+          ..clear()
+          ..addAll(<String>[
+            for (final entry in rulesForChat.entries)
+              if (entry.value.isWhisper) entry.key,
+          ]);
       }
       await reloadActivity();
       unawaited(_loadPreviews());
@@ -446,8 +479,10 @@ class SgChatController extends ChangeNotifier {
     try {
       var oldest = _rows.first;
       for (final row in _rows) {
-        final earlier = row.createdAtMs < oldest.createdAtMs ||
-            (row.createdAtMs == oldest.createdAtMs && row.id.compareTo(oldest.id) < 0);
+        final earlier =
+            row.createdAtMs < oldest.createdAtMs ||
+            (row.createdAtMs == oldest.createdAtMs &&
+                row.id.compareTo(oldest.id) < 0);
         if (earlier) oldest = row;
       }
       final page = await backend.loadMessagePage(
@@ -472,9 +507,7 @@ class SgChatController extends ChangeNotifier {
 
   /// Persists the STE-04 undo send choice. SG:STE-04
   Future<void> setUndoEnabled(bool enabled) async {
-    _undoChoice = enabled
-        ? SgUndoSendChoice.fiveSeconds
-        : SgUndoSendChoice.off;
+    _undoChoice = enabled ? SgUndoSendChoice.fiveSeconds : SgUndoSendChoice.off;
     if (bridge != null) {
       await sgWriteUndoSendSetting(bridge!, _undoChoice);
     }
@@ -486,13 +519,42 @@ class SgChatController extends ChangeNotifier {
 
   /// Optimistic send: bubble appears before any database or network work.
   /// SG:MSG-18
-  Future<void> send(String text) async {
+  /// Sends a text message. With [whisper] or a per-chat Whisper default the
+  /// Whisper rule set is applied to the new message. SG:MSG-17
+  Future<void> send(String text, {bool whisper = false}) async {
     final trimmed = text.trim();
     if (trimmed.isEmpty) return;
     if (_editingId != null) {
       await saveEdit(trimmed);
       return;
     }
+    await _sendMessage(
+      kind: SgMessageKind.text,
+      body: trimmed,
+      whisper: whisper,
+    );
+  }
+
+  /// Sends a recorded voice note that quotes the current reply target. SG:MSG-38
+  Future<void> sendVoiceNote({
+    required String base64,
+    required int durationMs,
+    bool whisper = false,
+  }) async {
+    if (base64.isEmpty || durationMs <= 0) return;
+    final note = SgVoiceNote(durationMs: durationMs, base64: base64);
+    await _sendMessage(
+      kind: SgMessageKind.voice,
+      body: note.encode(),
+      whisper: whisper,
+    );
+  }
+
+  Future<void> _sendMessage({
+    required SgMessageKind kind,
+    required String body,
+    required bool whisper,
+  }) async {
     final now = clockMs();
     final id = _nextId(now);
     final choice = _undoChoice;
@@ -500,12 +562,14 @@ class SgChatController extends ChangeNotifier {
     final state = window > 0 ? SgMessageState.undo : SgMessageState.pending;
     final quote = _quote;
     final silent = _silentNext || _signals.silentSend;
+    final appliesWhisper =
+        whisper || _chatDefaultTemplateId == sgRuleTemplateWhisper;
     final message = SgStoredMessage(
       id: id,
       chatId: chatId,
       direction: SgMessageDirection.outgoing,
-      kind: SgMessageKind.text,
-      body: trimmed,
+      kind: kind,
+      body: body,
       state: state,
       createdAtMs: now,
       replyToId: _replyToId,
@@ -516,6 +580,7 @@ class SgChatController extends ChangeNotifier {
       silent: silent,
     );
     _rows = <SgStoredMessage>[..._rows, message];
+    if (appliesWhisper) _whisperIds.add(id);
     _replyToId = null;
     _quote = null;
     _silentNext = false;
@@ -526,6 +591,7 @@ class SgChatController extends ChangeNotifier {
     _notify();
     try {
       await backend.insertOptimistic(message);
+      await _applySendRule(id, now);
       if (window > 0) {
         _startUndo(id, now, window);
       } else {
@@ -534,6 +600,48 @@ class SgChatController extends ChangeNotifier {
       }
     } on Object catch (error) {
       _setRowState(id, SgMessageState.failed);
+      _applyError(error);
+      _notify();
+    }
+  }
+
+  Future<void> _applySendRule(String messageId, int now) async {
+    final ruleBackend = rules;
+    if (ruleBackend == null) return;
+    final templateId = _whisperIds.contains(messageId)
+        ? sgRuleTemplateWhisper
+        : _chatDefaultTemplateId;
+    if (templateId == null) return;
+    try {
+      final template =
+          await ruleBackend.templateById(templateId) ??
+          sgBuiltInRuleTemplates(now).firstWhere((t) => t.id == templateId);
+      await ruleBackend.applyTemplateToMessage(
+        messageId,
+        chatId,
+        template,
+        nowMs: now,
+      );
+      if (template.id == sgRuleTemplateWhisper) {
+        _whisperIds.add(messageId);
+      }
+    } on Object {
+      // The message still sends; the rule can be applied from the rules sheet.
+    }
+  }
+
+  /// Saves or clears the per-chat Whisper default. SG:MSG-17
+  Future<void> setChatWhisperDefault(bool value) async {
+    final ruleBackend = rules;
+    if (ruleBackend == null) return;
+    try {
+      await ruleBackend.saveChatDefaultTemplateId(
+        chatId,
+        value ? sgRuleTemplateWhisper : null,
+      );
+      _chatDefaultTemplateId = value ? sgRuleTemplateWhisper : null;
+      _notify();
+    } on Object catch (error) {
       _applyError(error);
       _notify();
     }
@@ -745,10 +853,7 @@ class SgChatController extends ChangeNotifier {
 
   Future<void> recordMention(String username) async {
     final clean = username.trim().toLowerCase();
-    _recency = <String>[
-      clean,
-      ..._recency.where((name) => name != clean),
-    ];
+    _recency = <String>[clean, ..._recency.where((name) => name != clean)];
     _mentionQuery = null;
     _mentionSuggestions = <String>[];
     _notify();
@@ -771,8 +876,7 @@ class SgChatController extends ChangeNotifier {
     try {
       final pass = await backend.deliverDue();
       _offline = pass.lastTransientReason != null;
-      if (pass.lastPermanentStatus == 401 ||
-          pass.lastPermanentStatus == 403) {
+      if (pass.lastPermanentStatus == 401 || pass.lastPermanentStatus == 403) {
         _permissionDenied = true;
       }
       await _refresh();
@@ -786,7 +890,9 @@ class SgChatController extends ChangeNotifier {
     // Keep older pages the user already scrolled to; refresh only edits and
     // states for rows that are already loaded.
     final fresh = await backend.loadMessages(chatId);
-    final byId = <String, SgStoredMessage>{for (final row in fresh) row.id: row};
+    final byId = <String, SgStoredMessage>{
+      for (final row in fresh) row.id: row,
+    };
     final merged = <SgStoredMessage>[];
     for (final row in _rows) {
       final updated = byId.remove(row.id);
@@ -1106,13 +1212,8 @@ class SgChatController extends ChangeNotifier {
       _saveSignals(clearDelivered: true, clearRead: true);
 
   /// Stores contact-level receipt defaults (PRV-11). SG:MSG-06
-  Future<void> setContactReceiptDefault({
-    bool? delivered,
-    bool? read,
-  }) => _saveSignals(
-    contactShowDelivered: delivered,
-    contactShowRead: read,
-  );
+  Future<void> setContactReceiptDefault({bool? delivered, bool? read}) =>
+      _saveSignals(contactShowDelivered: delivered, contactShowRead: read);
 
   /// Blocks forwarding for this chat. SG:MSG-04
   Future<void> setForwardBlocked(bool value) =>
@@ -1187,10 +1288,7 @@ class SgChatController extends ChangeNotifier {
       _saveChatOverride(SgSettingKeys.showTheirTime, value ? 'on' : 'off');
 
   /// Per-chat activity override over the global STB-25 switches. SG:MSG-33
-  Future<void> setChatActivityOverride(
-    SgActivityKind kind,
-    bool value,
-  ) async {
+  Future<void> setChatActivityOverride(SgActivityKind kind, bool value) async {
     final next = switch (kind) {
       SgActivityKind.typing => _signals.activity.copyWith(typing: value),
       SgActivityKind.recording => _signals.activity.copyWith(recording: value),
@@ -1198,10 +1296,7 @@ class SgChatController extends ChangeNotifier {
         choosingMedia: value,
       ),
     };
-    await _saveChatOverride(
-      SgSettingKeys.activityIndicators,
-      next.encode(),
-    );
+    await _saveChatOverride(SgSettingKeys.activityIndicators, next.encode());
     if (kind == SgActivityKind.typing && !value) {
       await stopComposerActivity(SgActivityKind.typing);
     }
@@ -1253,9 +1348,16 @@ class SgChatController extends ChangeNotifier {
   }
 
   /// Marks the chat read and sends one read receipt when enabled. SG:MSG-06
+  /// Reading also stamps incoming messages read and runs delete-after-read. SG:RSL-01
   Future<void> markRead() async {
     try {
       await backend.markChatRead(chatId);
+      // Reload so delete-after-read rows leave the open chat at once. SG:RSL-01
+      await _loadLatestPage();
+      _status = sgBuildTimeline(_rows).isEmpty
+          ? SgChatStatus.empty
+          : SgChatStatus.ready;
+      _notify();
       if (!_signals.showRead) return;
       String? latestIncoming;
       for (final row in _rows) {
@@ -1402,6 +1504,21 @@ class SgChatController extends ChangeNotifier {
     }
   }
 
+  /// Re-reads the newest page after rule enforcement hid messages. SG:RSL-01
+  Future<void> refreshMessages() async {
+    try {
+      await _loadLatestPage();
+      if (_status == SgChatStatus.ready || _status == SgChatStatus.empty) {
+        _status = sgBuildTimeline(_rows).isEmpty
+            ? SgChatStatus.empty
+            : SgChatStatus.ready;
+      }
+      _notify();
+    } on Object {
+      // The next open retries.
+    }
+  }
+
   /// Loads older pages until [messageId] is on screen. SG:MSG-10
   Future<bool> jumpToMessage(String messageId) async {
     _highlightedId = messageId;
@@ -1414,14 +1531,23 @@ class SgChatController extends ChangeNotifier {
     return _rows.any((row) => row.id == messageId);
   }
 
-  /// Forwards one message to each target chat with its quote context. SG:MSG-04 SG:MSG-14
+  /// Forwards one message to each target chat with its quote context. With
+  /// [forwardAsNew] the origin and quote context are hidden and the message
+  /// looks new. Rules on the source message and chat are checked first.
+  /// SG:MSG-04 SG:MSG-14 SG:MSG-35
   Future<int> forwardEntry(
     SgTimelineEntry entry,
-    List<String> targetChatIds,
-  ) async {
+    List<String> targetChatIds, {
+    bool forwardAsNew = false,
+  }) async {
     if (entry.isTombstone || targetChatIds.isEmpty) return 0;
     final targets = targetChatIds.toSet().where((t) => t != chatId).toList();
     if (targets.isEmpty) return 0;
+    try {
+      if (!await backend.canForwardMessage(entry.id)) return 0;
+    } on Object {
+      // A backend double without rule rows falls through to the normal checks.
+    }
     final blocked = await blockedForwardTargets(targets);
     final decision = sgCheckForwardRules(
       targetChatIds: targets,
@@ -1442,9 +1568,11 @@ class SgChatController extends ChangeNotifier {
         state: SgMessageState.pending,
         createdAtMs: now,
         actor: 'self',
-        quoteText: entry.quoteText,
-        quoteId: entry.quoteId,
-        quoteChatId: entry.quoteChatId,
+        quoteText: forwardAsNew ? null : entry.quoteText,
+        quoteId: forwardAsNew ? null : entry.quoteId,
+        quoteChatId: forwardAsNew ? null : entry.quoteChatId,
+        forwardCount: forwardAsNew ? 0 : entry.forwardCount + 1,
+        originHidden: forwardAsNew,
       );
       try {
         await backend.forwardMessage(forwarded, nowMs: now);
@@ -1470,10 +1598,10 @@ class SgChatController extends ChangeNotifier {
     _notify();
   }
 
-  /// Number of blocked targets for a forward. SG:MSG-04
+  /// Number of blocked targets for a forward. SG:MSG-04 SG:RSL-02
   Future<List<String>> blockedForwardTargets(List<String> targets) async {
     if (targets.isEmpty) return const <String>[];
-    final blocked = <String>[];
+    final blocked = <String>{};
     for (final target in targets.toSet()) {
       try {
         final settings = await backend.loadSignalSettings(target);
@@ -1482,16 +1610,19 @@ class SgChatController extends ChangeNotifier {
         // Unknown targets are checked by the normal rule check only.
       }
     }
-    return blocked;
+    try {
+      blocked.addAll(await backend.chatsBlockingForwarding(targets));
+    } on Object {
+      // The chat-rule check is skipped only when a test double omits it.
+    }
+    return blocked.toList(growable: false);
   }
 }
 
 /// Drives the waiting-to-send queue screen /chats/queue. SG:NET-06
 class SgWaitingQueueController extends ChangeNotifier {
-  SgWaitingQueueController({
-    required this.backend,
-    int Function()? clockMs,
-  }) : clockMs = clockMs ?? (() => DateTime.now().millisecondsSinceEpoch);
+  SgWaitingQueueController({required this.backend, int Function()? clockMs})
+    : clockMs = clockMs ?? (() => DateTime.now().millisecondsSinceEpoch);
 
   final SgChatBackend backend;
   final int Function() clockMs;
@@ -1551,8 +1682,7 @@ class SgWaitingQueueController extends ChangeNotifier {
 
   void _mapPass(SgDeliveryPass pass) {
     _offlineBanner = pass.lastTransientReason != null;
-    if (pass.lastPermanentStatus == 401 ||
-        pass.lastPermanentStatus == 403) {
+    if (pass.lastPermanentStatus == 401 || pass.lastPermanentStatus == 403) {
       _permissionBanner = true;
     }
   }

@@ -7910,7 +7910,7 @@ abstract class SgLocalizations {
   /// No description provided for @ruleHonestySearchAiStops.
   ///
   /// In en, this message translates to:
-  /// **'Stops the message appearing in search and AI tools in Sargoshi.'**
+  /// **'Stops the message appearing in search and AI tools inside Sargoshi. AI tools arrive in a later version, so the AI part waits as a gate.'**
   String get ruleHonestySearchAiStops;
 
   /// No description provided for @ruleHonestySearchAiDoesNotStop.
@@ -8026,6 +8026,210 @@ abstract class SgLocalizations {
   /// In en, this message translates to:
   /// **'Seen'**
   String get ruleBadgeSeen;
+
+  /// No description provided for @whisperSendArmed.
+  ///
+  /// In en, this message translates to:
+  /// **'Release to send as Whisper'**
+  String get whisperSendArmed;
+
+  /// No description provided for @whisperSendHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Hold send and slide up for Whisper'**
+  String get whisperSendHint;
+
+  /// No description provided for @whisperPreviewLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Whisper preview'**
+  String get whisperPreviewLabel;
+
+  /// No description provided for @whisperDefaultAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Make Whisper my default for this chat'**
+  String get whisperDefaultAction;
+
+  /// No description provided for @whisperDefaultSetAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Set default'**
+  String get whisperDefaultSetAction;
+
+  /// No description provided for @whisperDefaultOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Whisper is the default for this chat'**
+  String get whisperDefaultOn;
+
+  /// No description provided for @whisperDefaultOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Whisper default removed'**
+  String get whisperDefaultOff;
+
+  /// No description provided for @whisperBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Whisper'**
+  String get whisperBadge;
+
+  /// No description provided for @forwardedLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Forwarded'**
+  String get forwardedLabel;
+
+  /// No description provided for @forwardedManyTimes.
+  ///
+  /// In en, this message translates to:
+  /// **'Forwarded many times'**
+  String get forwardedManyTimes;
+
+  /// No description provided for @forwardAsNew.
+  ///
+  /// In en, this message translates to:
+  /// **'Forward as new (hide origin)'**
+  String get forwardAsNew;
+
+  /// No description provided for @forwardManyPauseBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This message was forwarded many times. Take a moment before sending.'**
+  String get forwardManyPauseBody;
+
+  /// No description provided for @forwardManyPauseWait.
+  ///
+  /// In en, this message translates to:
+  /// **'Please wait a moment.'**
+  String get forwardManyPauseWait;
+
+  /// No description provided for @peekTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Peek'**
+  String get peekTitle;
+
+  /// No description provided for @peekNoReceipt.
+  ///
+  /// In en, this message translates to:
+  /// **'Peek does not send a read receipt. The message stays unread until you open the chat.'**
+  String get peekNoReceipt;
+
+  /// No description provided for @peekEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No messages to peek at yet.'**
+  String get peekEmpty;
+
+  /// No description provided for @peekOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Open chat'**
+  String get peekOpen;
+
+  /// No description provided for @peekLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Peek at chat'**
+  String get peekLabel;
+
+  /// No description provided for @peekDisabled.
+  ///
+  /// In en, this message translates to:
+  /// **'Peek is off in settings.'**
+  String get peekDisabled;
+
+  /// No description provided for @quickToolsSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Quick tools'**
+  String get quickToolsSection;
+
+  /// No description provided for @stb24Label.
+  ///
+  /// In en, this message translates to:
+  /// **'Peek without read receipt'**
+  String get stb24Label;
+
+  /// No description provided for @ste41Label.
+  ///
+  /// In en, this message translates to:
+  /// **'Forwarded many times pause'**
+  String get ste41Label;
+
+  /// No description provided for @voiceHoldToRecord.
+  ///
+  /// In en, this message translates to:
+  /// **'Hold the mic to reply with a voice note'**
+  String get voiceHoldToRecord;
+
+  /// No description provided for @voiceRecording.
+  ///
+  /// In en, this message translates to:
+  /// **'Recording… release to send'**
+  String get voiceRecording;
+
+  /// No description provided for @voiceNoteLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice note'**
+  String get voiceNoteLabel;
+
+  /// No description provided for @voicePlay.
+  ///
+  /// In en, this message translates to:
+  /// **'Play voice note'**
+  String get voicePlay;
+
+  /// No description provided for @voiceFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not record a voice note.'**
+  String get voiceFailed;
+
+  /// No description provided for @voiceTooLarge.
+  ///
+  /// In en, this message translates to:
+  /// **'This voice note is too long.'**
+  String get voiceTooLarge;
+
+  /// No description provided for @ruleHonestyExportStops.
+  ///
+  /// In en, this message translates to:
+  /// **'Stops chat export tools inside Sargoshi. This version has no chat export tool yet, so the rule waits as a gate.'**
+  String get ruleHonestyExportStops;
+
+  /// No description provided for @ruleHonestyExportDoesNotStop.
+  ///
+  /// In en, this message translates to:
+  /// **'Server account export, screenshots, screen recording or copying by hand.'**
+  String get ruleHonestyExportDoesNotStop;
+
+  /// No description provided for @ruleHonestyExportExample.
+  ///
+  /// In en, this message translates to:
+  /// **'The chat rule says block export before an export tool exists.'**
+  String get ruleHonestyExportExample;
+
+  /// No description provided for @ruleHonestyAutoDownloadStops.
+  ///
+  /// In en, this message translates to:
+  /// **'Stops automatic media downloads inside Sargoshi. This version has no media auto-download engine yet, so the rule waits as a gate.'**
+  String get ruleHonestyAutoDownloadStops;
+
+  /// No description provided for @ruleHonestyAutoDownloadDoesNotStop.
+  ///
+  /// In en, this message translates to:
+  /// **'Saving a file by hand, screenshots or another app.'**
+  String get ruleHonestyAutoDownloadDoesNotStop;
+
+  /// No description provided for @ruleHonestyAutoDownloadExample.
+  ///
+  /// In en, this message translates to:
+  /// **'Photos never download by themselves in this chat.'**
+  String get ruleHonestyAutoDownloadExample;
 }
 
 class _SgLocalizationsDelegate extends LocalizationsDelegate<SgLocalizations> {

@@ -230,9 +230,8 @@ class _QueueStatePanel extends StatelessWidget {
           children: [
             SgBidiText(
               title,
-              style: Theme.of(
-                context,
-              ).textTheme.bodyMedium?.copyWith(color: theme.text),
+              style: Theme.of(context).textTheme.bodyMedium
+                  ?.copyWith(color: theme.text),
               textAlign: TextAlign.center,
               direction: Directionality.of(context),
             ),
@@ -330,6 +329,7 @@ class _QueueTile extends StatelessWidget {
     SgMessageKind.delete => l10n.queueKindDelete,
     SgMessageKind.reaction => l10n.queueKindReaction,
     SgMessageKind.contact => l10n.chatContactCard,
+    SgMessageKind.voice => l10n.voiceNoteLabel,
     SgMessageKind.text ||
     SgMessageKind.typing ||
     SgMessageKind.activity ||
@@ -360,17 +360,15 @@ class _QueueTile extends StatelessWidget {
               children: [
                 SgBidiText(
                   item.chatId,
-                  style: Theme.of(
-                    context,
-                  ).textTheme.labelSmall?.copyWith(color: theme.text2),
+                  style: Theme.of(context).textTheme.labelSmall
+                      ?.copyWith(color: theme.text2),
                   direction: Directionality.of(context),
                 ),
                 SizedBox(height: SgTokens.space[0] / 2),
                 SgBidiText(
                   preview,
-                  style: Theme.of(
-                    context,
-                  ).textTheme.bodyMedium?.copyWith(color: theme.text),
+                  style: Theme.of(context).textTheme.bodyMedium
+                      ?.copyWith(color: theme.text),
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   direction: Directionality.of(context),
@@ -410,9 +408,8 @@ class _QueueTile extends StatelessWidget {
                 padding: EdgeInsets.only(top: SgTokens.space[0]),
                 child: SgBidiText(
                   l10n.queueWifiOnlyHint,
-                  style: Theme.of(
-                    context,
-                  ).textTheme.bodySmall?.copyWith(color: theme.text2),
+                  style: Theme.of(context).textTheme.bodySmall
+                      ?.copyWith(color: theme.text2),
                   direction: Directionality.of(context),
                 ),
               ),
@@ -441,8 +438,7 @@ class _QueueTile extends StatelessWidget {
                   key: ValueKey('sg-queue-retry-${item.messageId}'),
                   icon: 'clock-counter-clockwise',
                   semanticLabel: l10n.queueRetry,
-                  onPressed: () =>
-                      unawaited(controller.retry(item.messageId)),
+                  onPressed: () => unawaited(controller.retry(item.messageId)),
                 ),
                 SgIconButton(
                   key: ValueKey('sg-queue-send-now-${item.messageId}'),
@@ -456,8 +452,7 @@ class _QueueTile extends StatelessWidget {
                   key: ValueKey('sg-queue-cancel-${item.messageId}'),
                   icon: 'trash',
                   semanticLabel: l10n.queueCancel,
-                  onPressed: () =>
-                      unawaited(controller.cancel(item.messageId)),
+                  onPressed: () => unawaited(controller.cancel(item.messageId)),
                 ),
               ],
             ),

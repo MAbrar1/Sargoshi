@@ -89,9 +89,7 @@ class _HundredKBackend implements SgChatBackend {
     }
     final start = (end - limit).clamp(0, end);
     return SgMessagePage(
-      rows: <SgStoredMessage>[
-        for (var i = start; i < end; i++) _row(i),
-      ],
+      rows: <SgStoredMessage>[for (var i = start; i < end; i++) _row(i)],
       hasMore: start > 0,
     );
   }
@@ -110,7 +108,10 @@ class _HundredKBackend implements SgChatBackend {
   Future<void> cancelOutgoing(String messageId) async {}
 
   @override
-  Future<void> sendControl(SgStoredMessage control, {required int nowMs}) async {}
+  Future<void> sendControl(
+    SgStoredMessage control, {
+    required int nowMs,
+  }) async {}
 
   @override
   Future<void> hideTombstone(String messageId) async {}
@@ -157,6 +158,16 @@ class _HundredKBackend implements SgChatBackend {
 
   @override
   Future<void> close() async {}
+
+  @override
+  Future<bool> canForwardMessage(String messageId) async => true;
+
+  @override
+  Future<Set<String>> chatsBlockingForwarding(Iterable<String> chatIds) async =>
+      const <String>{};
+
+  @override
+  Future<SgStoredMessage?> peekLatestMessage(String chatId) async => null;
 
   @override
   Future<SgComposerDraft?> loadDraft(String chatId) async => null;

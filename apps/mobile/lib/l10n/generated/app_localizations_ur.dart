@@ -4364,7 +4364,7 @@ class SgLocalizationsUr extends SgLocalizations {
 
   @override
   String get ruleHonestySearchAiStops =>
-      'پیغام کو سرگوشی کی تلاش اور اے آئی ٹولز سے روکتا ہے۔';
+      'سرگوشی کے اندر سرچ اور اے آئی اوزاروں میں پیغام کو روکتا ہے۔ اے آئی اوزار بعد کے ورژن میں آئیں گے، اس لیے اے آئی حصہ دروازے کے طور پر محفوظ رہتا ہے۔';
 
   @override
   String get ruleHonestySearchAiDoesNotStop =>
@@ -4436,4 +4436,116 @@ class SgLocalizationsUr extends SgLocalizations {
 
   @override
   String get ruleBadgeSeen => 'دیکھا';
+
+  @override
+  String get whisperSendArmed => 'سرگوشی کے طور پر بھیجنے کے لیے چھوڑیں';
+
+  @override
+  String get whisperSendHint =>
+      'سرگوشی کے لیے بھیجنے کا بٹن دبائے رکھیں اور اوپر سلائیڈ کریں';
+
+  @override
+  String get whisperPreviewLabel => 'سرگوشی کا پیش منظر';
+
+  @override
+  String get whisperDefaultAction =>
+      'اس چیٹ کے لیے سرگوشی کو میرا معمول بنائیں';
+
+  @override
+  String get whisperDefaultSetAction => 'ڈیفالٹ بنائیں';
+
+  @override
+  String get whisperDefaultOn => 'اس چیٹ میں سرگوشی معمول ہے';
+
+  @override
+  String get whisperDefaultOff => 'سرگوشی کا معمول ہٹا دیا گیا';
+
+  @override
+  String get whisperBadge => 'سرگوشی';
+
+  @override
+  String get forwardedLabel => 'فارورڈ شدہ';
+
+  @override
+  String get forwardedManyTimes => 'کئی بار فارورڈ شدہ';
+
+  @override
+  String get forwardAsNew => 'نئے کے طور پر فارورڈ کریں (اصل مخفی رکھیں)';
+
+  @override
+  String get forwardManyPauseBody =>
+      'یہ پیغام کئی بار فارورڈ ہو چکا ہے۔ بھیجنے سے پہلے ایک لمحہ سوچیں۔';
+
+  @override
+  String get forwardManyPauseWait => 'براہ کرم ایک لمحہ انتظار کریں۔';
+
+  @override
+  String get peekTitle => 'جھانک';
+
+  @override
+  String get peekNoReceipt =>
+      'جھانک پڑھنے کی اطلاع نہیں بھیجتی۔ جب تک آپ چیٹ نہ کھولیں پیغام ان پڑھا رہتا ہے۔';
+
+  @override
+  String get peekEmpty => 'ابھی جھانکنے کے لیے کوئی پیغام نہیں۔';
+
+  @override
+  String get peekOpen => 'چیٹ کھولیں';
+
+  @override
+  String get peekLabel => 'چیٹ میں جھانکیں';
+
+  @override
+  String get peekDisabled => 'جھانک سیٹنگز میں بند ہے۔';
+
+  @override
+  String get quickToolsSection => 'فوری اوزار';
+
+  @override
+  String get stb24Label => 'پڑھنے کی اطلاع کے بغیر جھانک';
+
+  @override
+  String get ste41Label => 'کئی بار فارورڈ شدہ پیغام میں وقفہ';
+
+  @override
+  String get voiceHoldToRecord => 'وائس نوٹ کے جواب کے لیے مائیک دبائے رکھیں';
+
+  @override
+  String get voiceRecording => 'ریکارڈنگ… بھیجنے کے لیے چھوڑیں';
+
+  @override
+  String get voiceNoteLabel => 'وائس نوٹ';
+
+  @override
+  String get voicePlay => 'وائس نوٹ چلائیں';
+
+  @override
+  String get voiceFailed => 'وائس نوٹ ریکارڈ نہیں ہو سکا۔';
+
+  @override
+  String get voiceTooLarge => 'یہ وائس نوٹ بہت طویل ہے۔';
+
+  @override
+  String get ruleHonestyExportStops =>
+      'سرگوشی کے اندر چیٹ ایکسپورٹ اوزار روکتا ہے۔ اس ورژن میں چیٹ ایکسپورٹ اوزار ابھی نہیں، اس لیے یہ اصول دروازے کے طور پر محفوظ رہتا ہے۔';
+
+  @override
+  String get ruleHonestyExportDoesNotStop =>
+      'سرور سے اکاؤنٹ ایکسپورٹ، اسکرین شاٹ، اسکرین ریکارڈنگ یا ہاتھ سے کاپی کرنا۔';
+
+  @override
+  String get ruleHonestyExportExample =>
+      'چیٹ اصول ایکسپورٹ ٹول آنے سے پہلے ایکسپورٹ روکتا ہے۔';
+
+  @override
+  String get ruleHonestyAutoDownloadStops =>
+      'سرگوشی کے اندر میڈیا خودکار ڈاؤن لوڈ روکتا ہے۔ اس ورژن میں میڈیا خودکار ڈاؤن لوڈ انجن ابھی نہیں، اس لیے یہ اصول دروازے کے طور پر محفوظ رہتا ہے۔';
+
+  @override
+  String get ruleHonestyAutoDownloadDoesNotStop =>
+      'ہاتھ سے فائل محفوظ کرنا، اسکرین شاٹ یا کوئی دوسری ایپ۔';
+
+  @override
+  String get ruleHonestyAutoDownloadExample =>
+      'اس چیٹ میں تصویریں خودبخود ڈاؤن لوڈ نہیں ہوتیں۔';
 }

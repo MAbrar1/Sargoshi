@@ -14,6 +14,9 @@
 // SG:MSG-14 SG:MSG-21 — quote context and the silent flag travel in the sealed message JSON.
 // SG:MSG-19 — contact cards travel as sealed contact messages.
 // SG:MSG-11 — time capsules travel as sealed text messages with an open stamp.
+// SG:MSG-35 — forward count and hidden origin travel in the sealed message JSON.
+// SG:MSG-38 — voice notes travel as sealed voice messages with duration and audio data.
+// SG:MSG-34 — peeking reads a message without changing its read state.
 import 'dart:convert';
 import 'dart:typed_data';
 
@@ -27,10 +30,37 @@ enum SgMessageKind {
   delete,
   reaction,
   contact,
+  voice,
   typing,
   activity,
   presence,
   receipt,
+}
+
+/// Minimum forward count that shows the "Forwarded many times" label. SG:MSG-35
+const int sgForwardManyThreshold = 4;
+
+/// Largest voice note accepted in a sealed message body. SG:MSG-38
+const int sgMaxVoiceNoteBytes = 1024 * 1024;
+const int sgMaxVoiceNoteMs = 120000;
+
+/// Decoded voice note body. SG:MSG-38
+class SgVoiceNote {
+  const SgVoiceNote({required this.durationMs, required this.base64});
+  final int durationMs;
+  final String base64;
+
+  String encode() => 'voice:$durationMs:$base64';
+
+  static SgVoiceNote? decode(String body) {
+    if (!body.startsWith('voice:')) return null;
+    final first = body.indexOf(':', 6);
+    if (first <= 6) return null;
+    final ms = int.tryParse(body.substring(6, first));
+    final data = body.substring(first + 1).trim();
+    if (ms == null || ms <= 0 || data.isEmpty) return null;
+    return SgVoiceNote(durationMs: ms, base64: data);
+  }
 }
 
 enum SgMessageState { undo, pending, sent, delivered, read, failed, cancelled }
@@ -97,6 +127,8 @@ class SgStoredMessage {
     this.quoteChatId,
     this.silent = false,
     this.opensAtMs,
+    this.forwardCount = 0,
+    this.originHidden = false,
   });
 
   final String id;
@@ -121,6 +153,12 @@ class SgStoredMessage {
 
   /// Open time of a time capsule; null for a normal message. SG:MSG-11
   final int? opensAtMs;
+
+  /// How many times this message was forwarded. SG:MSG-35
+  final int forwardCount;
+
+  /// True when Forward as new hid the origin. SG:MSG-35
+  final bool originHidden;
 
   SgStoredMessage copyWith({
     SgMessageState? state,
@@ -151,6 +189,8 @@ class SgStoredMessage {
     quoteChatId: quoteChatId,
     silent: silent,
     opensAtMs: opensAtMs,
+    forwardCount: forwardCount,
+    originHidden: originHidden,
   );
 
   /// Plain message JSON sealed by the Rust ratchet before upload. SG:MSG-18
@@ -171,6 +211,8 @@ class SgStoredMessage {
       },
     if (silent) 'silent': true,
     if (opensAtMs != null) 'opens_at': opensAtMs,
+    if (forwardCount > 0) 'forward_count': forwardCount,
+    if (originHidden) 'origin_hidden': true,
     'actor': actor,
   };
 
@@ -227,6 +269,10 @@ class SgStoredMessage {
       quoteChatId: quoteChatId,
       silent: json['silent'] == true,
       opensAtMs: opensAt is int && opensAt > 0 ? opensAt : null,
+      forwardCount: json['forward_count'] is int
+          ? (json['forward_count'] as int).clamp(0, 100000)
+          : 0,
+      originHidden: json['origin_hidden'] == true,
       actor: actor is String && actor.isNotEmpty && actor != 'self'
           ? actor
           : senderUsername,
@@ -257,6 +303,8 @@ class SgTimelineEntry {
     this.deliveredAtMs,
     this.readAtMs,
     this.opensAtMs,
+    this.forwardCount = 0,
+    this.originHidden = false,
   });
 
   final String id;
@@ -281,6 +329,12 @@ class SgTimelineEntry {
   /// Open time of a time capsule; null for a normal message. SG:MSG-11
   final int? opensAtMs;
 
+  /// How many times this message was forwarded. SG:MSG-35
+  final int forwardCount;
+
+  /// True when Forward as new hid the origin. SG:MSG-35
+  final bool originHidden;
+
   /// True for contact card messages. SG:MSG-19
   bool get isContactCard => kind == SgMessageKind.contact;
 }
@@ -298,7 +352,9 @@ List<SgTimelineEntry> sgBuildTimeline(List<SgStoredMessage> rows) {
   final deleted = <String>{};
   final reactions = <String, Map<String, Set<String>>>{};
   for (final row in ordered) {
-    if (row.kind == SgMessageKind.text || row.kind == SgMessageKind.contact) {
+    if (row.kind == SgMessageKind.text ||
+        row.kind == SgMessageKind.contact ||
+        row.kind == SgMessageKind.voice) {
       bases[row.id] = row;
     }
   }
@@ -320,7 +376,9 @@ List<SgTimelineEntry> sgBuildTimeline(List<SgStoredMessage> rows) {
   }
   final result = <SgTimelineEntry>[];
   for (final row in ordered) {
-    if (row.kind != SgMessageKind.text && row.kind != SgMessageKind.contact) {
+    if (row.kind != SgMessageKind.text &&
+        row.kind != SgMessageKind.contact &&
+        row.kind != SgMessageKind.voice) {
       continue;
     }
     if (row.hidden) continue;
@@ -357,6 +415,8 @@ List<SgTimelineEntry> sgBuildTimeline(List<SgStoredMessage> rows) {
         deliveredAtMs: isDeleted ? null : row.deliveredAtMs,
         readAtMs: isDeleted ? null : row.readAtMs,
         opensAtMs: isDeleted ? null : row.opensAtMs,
+        forwardCount: isDeleted ? 0 : row.forwardCount,
+        originHidden: isDeleted ? false : row.originHidden,
       ),
     );
   }
@@ -400,6 +460,9 @@ const int sgMessagePageSize = 50;
 
 /// Chat list preview marker for a contact card message. SG:MSG-19
 const String sgContactPreviewMarker = '\u0001contact';
+
+/// Chat list preview marker for a voice note message. SG:MSG-38
+const String sgVoicePreviewMarker = '\u0001voice';
 
 /// One cursor page of messages in time order with a has-more flag. SG:PRF-04
 class SgMessagePage {

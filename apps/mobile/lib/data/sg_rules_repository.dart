@@ -5,9 +5,11 @@
 // SG:RSL-04 — templates are editable, shareable and assignable per Space; STE-03 stores the default template.
 // SG:STE-02 — chat rule toggles match the four chat rule options.
 // SG:STE-03 — the default template is persisted in setting overrides.
+// SG:MSG-17 — per-chat default rule template is persisted in setting overrides.
 import 'package:drift/drift.dart';
 
 import 'sg_database.dart';
+import 'sg_rule_queries.dart';
 import 'sg_rules_models.dart';
 
 /// Typed rule errors shown by screens. SG:RSL-01 SG:RSL-02
@@ -52,14 +54,15 @@ abstract interface class SgRulesBackend {
   Future<bool> chatBlocks(String chatId, String rule);
   Future<int> enforceExpiry({required int nowMs, String? chatId});
   Future<int> enforceDeleteAfterRead({String? chatId});
+  Future<int?> nextExpiryMs(String chatId);
+  Future<String?> loadChatDefaultTemplateId(String chatId);
+  Future<void> saveChatDefaultTemplateId(String chatId, String? id);
 }
 
 /// Real repository over the encrypted database. SG:RSL-01 SG:RSL-02 SG:RSL-04
 class SgRulesRepository implements SgRulesBackend {
-  SgRulesRepository({
-    required this.openDatabase,
-    int Function()? clockMs,
-  }) : clockMs = clockMs ?? (() => DateTime.now().millisecondsSinceEpoch);
+  SgRulesRepository({required this.openDatabase, int Function()? clockMs})
+    : clockMs = clockMs ?? (() => DateTime.now().millisecondsSinceEpoch);
 
   final Future<SgDatabase> Function() openDatabase;
   final int Function() clockMs;
@@ -146,7 +149,10 @@ class SgRulesRepository implements SgRulesBackend {
         for (final template in sgBuiltInRuleTemplates(nowMs)) {
           await db
               .into(db.ruleTemplates)
-              .insert(templateCompanionFor(template), mode: InsertMode.insertOrIgnore);
+              .insert(
+                templateCompanionFor(template),
+                mode: InsertMode.insertOrIgnore,
+              );
         }
       });
     }
@@ -233,7 +239,9 @@ class SgRulesRepository implements SgRulesBackend {
   }
 
   @override
-  Future<Map<String, SgMessageRule>> loadMessageRulesForChat(String chatId) async {
+  Future<Map<String, SgMessageRule>> loadMessageRulesForChat(
+    String chatId,
+  ) async {
     final db = await _db();
     final rows = await (db.select(
       db.messageRules,
@@ -344,45 +352,38 @@ class SgRulesRepository implements SgRulesBackend {
   }
 
   @override
-  Future<void> markMessageBadgeSeen(String messageId, {required int nowMs}) async {
+  Future<void> markMessageBadgeSeen(
+    String messageId, {
+    required int nowMs,
+  }) async {
     final db = await _db();
-    await (db.update(db.messageRules)..where((t) => t.messageId.equals(messageId)))
-        .write(
-          MessageRulesCompanion(
-            badgeSeen: const Value(true),
-            updatedAtMs: Value(nowMs),
-          ),
-        );
+    await (db.update(
+      db.messageRules,
+    )..where((t) => t.messageId.equals(messageId))).write(
+      MessageRulesCompanion(
+        badgeSeen: const Value(true),
+        updatedAtMs: Value(nowMs),
+      ),
+    );
   }
 
   @override
   Future<void> markChatBadgeSeen(String chatId, {required int nowMs}) async {
     final db = await _db();
-    await (db.update(db.chatRules)..where((t) => t.chatId.equals(chatId)))
-        .write(
-          ChatRulesCompanion(
-            badgeSeen: const Value(true),
-            updatedAtMs: Value(nowMs),
-          ),
-        );
+    await (db.update(
+      db.chatRules,
+    )..where((t) => t.chatId.equals(chatId))).write(
+      ChatRulesCompanion(
+        badgeSeen: const Value(true),
+        updatedAtMs: Value(nowMs),
+      ),
+    );
   }
 
   @override
   Future<bool> canForwardMessage(String messageId) async {
     final db = await _db();
-    final message = await (db.select(db.messages)
-          ..where((t) => t.id.equals(messageId)))
-        .getSingleOrNull();
-    if (message == null) return false;
-    final chat = await (db.select(db.chats)
-          ..where((t) => t.id.equals(message.chatId)))
-        .getSingleOrNull();
-    if (chat != null && chat.forwardBlocked) return false;
-    final chatRule = await loadChatRule(message.chatId);
-    if (chatRule.blockForwarding) return false;
-    final rule = await loadMessageRule(messageId);
-    if (rule != null && !rule.allowForward) return false;
-    return true;
+    return sgMessageAllowsForward(db, messageId);
   }
 
   @override
@@ -405,9 +406,9 @@ class SgRulesRepository implements SgRulesBackend {
     if (rule != null && rule.hideFromAi) return false;
     var targetChat = chatId ?? rule?.chatId;
     if (targetChat == null) {
-      final message = await (db.select(db.messages)
-            ..where((t) => t.id.equals(messageId)))
-          .getSingleOrNull();
+      final message = await (db.select(
+        db.messages,
+      )..where((t) => t.id.equals(messageId))).getSingleOrNull();
       targetChat = message?.chatId;
     }
     if (targetChat == null) return true;
@@ -418,74 +419,37 @@ class SgRulesRepository implements SgRulesBackend {
 
   @override
   Future<bool> chatBlocks(String chatId, String rule) async {
-    final chatRule = await loadChatRule(chatId);
-    return switch (rule) {
-      'export' => chatRule.blockExport,
-      'auto_download' => chatRule.blockAutoDownload,
-      'ai' => chatRule.blockAi,
-      'forwarding' => chatRule.blockForwarding,
-      _ => false,
-    };
+    final db = await _db();
+    return sgChatRuleBlocks(db, chatId, rule);
   }
 
   @override
   Future<int> enforceExpiry({required int nowMs, String? chatId}) async {
     final db = await _db();
-    final chatClause = chatId == null ? '' : 'AND r.chat_id = ?';
-    final variables = <Variable<Object>>[
-      if (chatId != null) Variable<String>(chatId),
-      Variable<int>(nowMs),
-    ];
-    final rows = await db
-        .customSelect(
-          'SELECT m.id AS id FROM message_rules r '
-          'JOIN messages m ON m.id = r.message_id '
-          'WHERE r.expire_after_seconds IS NOT NULL '
-          'AND r.expire_after_seconds > 0 '
-          'AND m.hidden = 0 '
-          '$chatClause '
-          'AND (m.created_at + r.expire_after_seconds * 1000) <= ?',
-          variables: variables,
-        )
-        .get();
-    if (rows.isEmpty) return 0;
-    await db.transaction(() async {
-      for (final row in rows) {
-        final id = row.read<String>('id');
-        await (db.update(db.messages)..where((t) => t.id.equals(id))).write(
-          const MessagesCompanion(hidden: Value(true)),
-        );
-      }
-    });
-    return rows.length;
+    return sgEnforceExpiry(db, nowMs: nowMs, chatId: chatId);
   }
 
   @override
   Future<int> enforceDeleteAfterRead({String? chatId}) async {
     final db = await _db();
-    final chatClause = chatId == null ? '' : 'AND r.chat_id = ?';
-    final variables = <Variable<Object>>[
-      if (chatId != null) Variable<String>(chatId),
-    ];
-    final rows = await db
-        .customSelect(
-          'SELECT m.id AS id FROM message_rules r '
-          'JOIN messages m ON m.id = r.message_id '
-          'WHERE r.delete_after_read = 1 AND m.hidden = 0 '
-          'AND m.read_at IS NOT NULL '
-          '$chatClause',
-          variables: variables,
-        )
-        .get();
-    if (rows.isEmpty) return 0;
-    await db.transaction(() async {
-      for (final row in rows) {
-        final id = row.read<String>('id');
-        await (db.update(db.messages)..where((t) => t.id.equals(id))).write(
-          const MessagesCompanion(hidden: Value(true)),
-        );
-      }
-    });
-    return rows.length;
+    return sgEnforceDeleteAfterRead(db, chatId: chatId);
+  }
+
+  @override
+  Future<int?> nextExpiryMs(String chatId) async {
+    final db = await _db();
+    return sgNextRuleExpiryMs(db, chatId);
+  }
+
+  @override
+  Future<String?> loadChatDefaultTemplateId(String chatId) async {
+    final db = await _db();
+    return sgLoadChatDefaultTemplateId(db, chatId);
+  }
+
+  @override
+  Future<void> saveChatDefaultTemplateId(String chatId, String? id) async {
+    final db = await _db();
+    await sgSaveChatDefaultTemplateId(db, chatId, id);
   }
 }

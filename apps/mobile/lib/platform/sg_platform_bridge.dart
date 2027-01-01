@@ -67,6 +67,12 @@ class SgSettingKeys {
   /// SG:MSG-37 STE-42 — show the contact local time in the chat header (`on`, `off`).
   static const String showTheirTime = 'show_their_time';
 
+  /// SG:MSG-34 STB-24 — peek from the chat list without sending a read receipt (`on`, `off`).
+  static const String peekWithoutReceipt = 'peek_without_read';
+
+  /// SG:MSG-35 STE-41 — short pause before sending highly forwarded content (`on`, `off`).
+  static const String forwardManyPause = 'forward_many_pause';
+
   /// SG:MSG-20 STE-06 — rich text on or off (`on`, `off`).
   static const String richText = 'rich_text';
 

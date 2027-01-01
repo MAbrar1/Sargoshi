@@ -197,6 +197,11 @@ class SgDatabase extends _$SgDatabase {
           await customStatement(statement);
         }
       }
+      if (from < 17) {
+        for (final statement in sgMigrationV16ToV17Statements) {
+          await customStatement(statement);
+        }
+      }
     },
     beforeOpen: (details) async {
       await customStatement('PRAGMA foreign_keys = ON');
@@ -213,11 +218,7 @@ class SgDatabase extends _$SgDatabase {
   }) async {
     await transaction(() async {
       await into(chats).insert(
-        ChatsCompanion.insert(
-          id: chatId,
-          createdAt: nowMs,
-          updatedAt: nowMs,
-        ),
+        ChatsCompanion.insert(id: chatId, createdAt: nowMs, updatedAt: nowMs),
         mode: InsertMode.insertOrIgnore,
       );
       await into(messages).insert(
@@ -256,7 +257,9 @@ class SgDatabase extends _$SgDatabase {
       await (update(messages)..where((t) => t.id.equals(messageId))).write(
         const MessagesCompanion(state: Value('sent')),
       );
-      await (delete(outboxEntries)..where((t) => t.messageId.equals(messageId))).go();
+      await (delete(
+        outboxEntries,
+      )..where((t) => t.messageId.equals(messageId))).go();
       if (entry != null) {
         await (update(chats)..where((t) => t.id.equals(entry.chatId))).write(
           ChatsCompanion(updatedAt: Value(nowMs)),
@@ -299,7 +302,9 @@ class SgDatabase extends _$SgDatabase {
       await (update(messages)..where((t) => t.id.equals(messageId))).write(
         const MessagesCompanion(state: Value('failed')),
       );
-      await (delete(outboxEntries)..where((t) => t.messageId.equals(messageId))).go();
+      await (delete(
+        outboxEntries,
+      )..where((t) => t.messageId.equals(messageId))).go();
       if (entry != null) {
         await (update(chats)..where((t) => t.id.equals(entry.chatId))).write(
           ChatsCompanion(updatedAt: Value(nowMs)),
@@ -314,8 +319,14 @@ class SgDatabase extends _$SgDatabase {
     required int attempts,
     required int nextAttemptAt,
   }) {
-    return (update(outboxEntries)..where((t) => t.messageId.equals(messageId)))
-        .write(OutboxEntriesCompanion(attempts: Value(attempts), nextAttemptAt: Value(nextAttemptAt)));
+    return (update(
+      outboxEntries,
+    )..where((t) => t.messageId.equals(messageId))).write(
+      OutboxEntriesCompanion(
+        attempts: Value(attempts),
+        nextAttemptAt: Value(nextAttemptAt),
+      ),
+    );
   }
 
   /// Adds a security alert record (ALR-25 uses alert id `ALR-25`).
@@ -349,9 +360,9 @@ class SgDatabase extends _$SgDatabase {
 
   /// All persisted alerts newest first for the Security centre.
   Future<List<SecurityAlert>> allSecurityAlerts() {
-    return (select(securityAlerts)
-          ..orderBy([(t) => OrderingTerm.desc(t.createdAt)]))
-        .get();
+    return (select(
+      securityAlerts,
+    )..orderBy([(t) => OrderingTerm.desc(t.createdAt)])).get();
   }
 
   /// Acknowledges an alert so it no longer shows on open.
@@ -363,8 +374,9 @@ class SgDatabase extends _$SgDatabase {
 
   /// Reads the single check-state row, or null before the first check.
   Future<DatabaseCheckState?> checkState() {
-    return (select(databaseCheckStates)..where((t) => t.id.equals(1)))
-        .getSingleOrNull();
+    return (select(
+      databaseCheckStates,
+    )..where((t) => t.id.equals(1))).getSingleOrNull();
   }
 
   /// Writes the single check-state row.
@@ -408,14 +420,17 @@ class SgDatabase extends _$SgDatabase {
   /// Reads the saved composer draft for a chat, or null when none exists.
   /// SG:PRF-06
   Future<ComposerJournal?> composerDraft(String chatId) {
-    return (select(composerJournals)..where((t) => t.chatId.equals(chatId)))
-        .getSingleOrNull();
+    return (select(
+      composerJournals,
+    )..where((t) => t.chatId.equals(chatId))).getSingleOrNull();
   }
 
   /// Removes the saved draft after it is sent or discarded.
   /// SG:PRF-06
   Future<void> clearComposerDraft(String chatId) async {
-    await (delete(composerJournals)..where((t) => t.chatId.equals(chatId))).go();
+    await (delete(
+      composerJournals,
+    )..where((t) => t.chatId.equals(chatId))).go();
   }
 
   /// Reads a chat by id, or null when unknown. SG:ORG-01 SG:MSG-05
@@ -429,10 +444,9 @@ class SgDatabase extends _$SgDatabase {
     String scope,
     String targetId,
   ) async {
-    final rows = await (select(settingOverrides)..where(
-          (t) => t.scope.equals(scope) & t.targetId.equals(targetId),
-        ))
-        .get();
+    final rows = await (select(
+      settingOverrides,
+    )..where((t) => t.scope.equals(scope) & t.targetId.equals(targetId))).get();
     return <String, String>{for (final row in rows) row.key: row.value};
   }
 
@@ -456,13 +470,14 @@ class SgDatabase extends _$SgDatabase {
     required String scope,
     required String targetId,
     required String key,
-  }) => (delete(settingOverrides)..where(
-        (t) =>
-            t.scope.equals(scope) &
-            t.targetId.equals(targetId) &
-            t.key.equals(key),
-      ))
-      .go();
+  }) =>
+      (delete(settingOverrides)..where(
+            (t) =>
+                t.scope.equals(scope) &
+                t.targetId.equals(targetId) &
+                t.key.equals(key),
+          ))
+          .go();
 
   /// Colour rings assigned to accounts in order. SG:ACC-08
   static const List<String> accountColorRings = <String>[
@@ -494,9 +509,8 @@ class SgDatabase extends _$SgDatabase {
       final existing = await (select(
         localAccounts,
       )..where((t) => t.accountId.equals(accountId))).getSingleOrNull();
-      await update(
-        localAccounts,
-      ).write(const LocalAccountsCompanion(active: Value(false)));
+      await update(localAccounts)
+          .write(const LocalAccountsCompanion(active: Value(false)));
       if (existing != null) {
         await (update(
           localAccounts,
@@ -542,17 +556,17 @@ class SgDatabase extends _$SgDatabase {
 
   /// Lists every local account ordered by row id. SG:ACC-08
   Future<List<LocalAccount>> listLocalAccounts() =>
-      (select(localAccounts)..orderBy(<OrderingTerm Function($LocalAccountsTable)>[
-            (table) => OrderingTerm.asc(table.id),
-          ]))
+      (select(localAccounts)
+            ..orderBy(<OrderingTerm Function($LocalAccountsTable)>[
+              (table) => OrderingTerm.asc(table.id),
+            ]))
           .get();
 
   /// Marks one account active for the switcher. SG:ACC-08
   Future<void> setActiveLocalAccount(int id) async {
     await transaction(() async {
-      await update(
-        localAccounts,
-      ).write(const LocalAccountsCompanion(active: Value(false)));
+      await update(localAccounts)
+          .write(const LocalAccountsCompanion(active: Value(false)));
       await (update(localAccounts)..where((t) => t.id.equals(id))).write(
         const LocalAccountsCompanion(active: Value(true)),
       );
@@ -616,13 +630,14 @@ class SgDatabase extends _$SgDatabase {
   /// Reads the local account row, or null before sign-up.
   /// SG:ACC-01
   Future<LocalAccount?> localAccount() async {
-    final active = await (select(localAccounts)
-          ..where((t) => t.active.equals(true))
-          ..orderBy(<OrderingTerm Function($LocalAccountsTable)>[
-            (table) => OrderingTerm.asc(table.id),
-          ])
-          ..limit(1))
-        .getSingleOrNull();
+    final active =
+        await (select(localAccounts)
+              ..where((t) => t.active.equals(true))
+              ..orderBy(<OrderingTerm Function($LocalAccountsTable)>[
+                (table) => OrderingTerm.asc(table.id),
+              ])
+              ..limit(1))
+            .getSingleOrNull();
     if (active != null) return active;
     return (select(localAccounts)
           ..orderBy(<OrderingTerm Function($LocalAccountsTable)>[
@@ -654,7 +669,9 @@ class SgDatabase extends _$SgDatabase {
   /// Reads the stored date of birth and age band, or null before the age gate.
   /// SG:STC-15
   Future<AgeProfile?> ageProfile() {
-    return (select(ageProfiles)..where((t) => t.id.equals(1))).getSingleOrNull();
+    return (select(
+      ageProfiles,
+    )..where((t) => t.id.equals(1))).getSingleOrNull();
   }
 
   /// Writes or replaces the single profile row.
@@ -778,10 +795,10 @@ class SgDatabase extends _$SgDatabase {
 
   /// Counts for the repair "what changed" summary.
   Future<SgDatabaseCounts> rowCounts() async {
-    final chatRows = await customSelect('SELECT COUNT(*) AS c FROM chats').get();
-    final messageRows = await customSelect(
-      'SELECT COUNT(*) AS c FROM messages',
-    ).get();
+    final chatRows = await customSelect('SELECT COUNT(*) AS c FROM chats')
+        .get();
+    final messageRows = await customSelect('SELECT COUNT(*) AS c FROM messages')
+        .get();
     final outboxRows = await customSelect(
       'SELECT COUNT(*) AS c FROM outbox_entries',
     ).get();
@@ -802,12 +819,11 @@ class SgDatabase extends _$SgDatabase {
       final name = table.data.values.first.toString();
       final escaped = name.replaceAll('"', '""');
       final columns = await customSelect('PRAGMA table_info("$escaped")').get();
-      result[name] = columns
-          .map((row) => row.data['name'].toString())
-          .toSet();
+      result[name] = columns.map((row) => row.data['name'].toString()).toSet();
     }
     return result;
   }
+
   /// Lists saved contacts ordered by username. SG:ACC-02
   Future<List<Contact>> listContacts() =>
       (select(contacts)..orderBy(<OrderingTerm Function($ContactsTable)>[
@@ -904,7 +920,9 @@ class SgDatabase extends _$SgDatabase {
 
   /// Removes one saved contact. SG:ACC-02
   Future<void> removeContact(String username) async {
-    await (delete(contacts)..where((table) => table.username.equals(username))).go();
+    await (delete(
+      contacts,
+    )..where((table) => table.username.equals(username))).go();
   }
 }
 

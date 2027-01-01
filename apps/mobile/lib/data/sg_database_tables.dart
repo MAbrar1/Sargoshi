@@ -38,7 +38,8 @@ class Chats extends Table {
   IntColumn get pinnedAt => integer().nullable()();
   IntColumn get pinOrder => integer().withDefault(const Constant(0))();
   IntColumn get muteUntilMs => integer().withDefault(const Constant(0))();
-  BoolColumn get muteUntilRead => boolean().withDefault(const Constant(false))();
+  BoolColumn get muteUntilRead =>
+      boolean().withDefault(const Constant(false))();
   BoolColumn get archived => boolean().withDefault(const Constant(false))();
 
   // SG:ORG-07 — mark as unread and label colour for the unread dot.
@@ -66,10 +67,12 @@ class Chats extends Table {
 
   // SG:MSG-21 — silent send remembered per chat. SG:MSG-04 — block forwarding.
   BoolColumn get silentSend => boolean().withDefault(const Constant(false))();
-  BoolColumn get forwardBlocked => boolean().withDefault(const Constant(false))();
+  BoolColumn get forwardBlocked =>
+      boolean().withDefault(const Constant(false))();
 
   // SG:MSG-37 — contact shared local time and quiet hours in the chat header.
-  BoolColumn get shareLocalTime => boolean().withDefault(const Constant(false))();
+  BoolColumn get shareLocalTime =>
+      boolean().withDefault(const Constant(false))();
   IntColumn get theirUtcOffsetMin => integer().nullable()();
   IntColumn get theirQuietStartMin => integer().nullable()();
   IntColumn get theirQuietEndMin => integer().nullable()();
@@ -113,7 +116,8 @@ class SpacePrefs extends Table {
 /// text, edit, delete and reaction rows inside the SQLCipher database.
 class Messages extends Table {
   TextColumn get id => text()();
-  TextColumn get chatId => text().references(Chats, #id, onDelete: KeyAction.cascade)();
+  TextColumn get chatId =>
+      text().references(Chats, #id, onDelete: KeyAction.cascade)();
   BlobColumn get payload => blob()();
   TextColumn get state => text()();
   IntColumn get createdAt => integer()();
@@ -141,6 +145,10 @@ class Messages extends Table {
   // SG:MSG-11 — time capsule open time; null for a normal message.
   IntColumn get opensAtMs => integer().nullable()();
 
+  // SG:MSG-35 — forward count for the "Forwarded many times" label and hidden origin for Forward as new.
+  IntColumn get forwardCount => integer().withDefault(const Constant(0))();
+  BoolColumn get originHidden => boolean().withDefault(const Constant(false))();
+
   @override
   Set<Column<Object>> get primaryKey => {id};
 }
@@ -148,7 +156,8 @@ class Messages extends Table {
 /// Durable outbox entries written atomically with their message row.
 /// SG:MSG-09 SG:NET-06 — sort order, Wi-Fi-only and large-item flags drive the queue view.
 class OutboxEntries extends Table {
-  TextColumn get messageId => text().references(Messages, #id, onDelete: KeyAction.cascade)();
+  TextColumn get messageId =>
+      text().references(Messages, #id, onDelete: KeyAction.cascade)();
   TextColumn get chatId => text()();
   BlobColumn get payload => blob()();
   IntColumn get attempts => integer().withDefault(const Constant(0))();
@@ -201,7 +210,6 @@ class DatabaseCheckStates extends Table {
   @override
   Set<Column<Object>> get primaryKey => {id};
 }
-
 
 /// Local account row for the signed-in device. Secret key material and tokens
 /// stay inside the SQLCipher database and are never logged.
@@ -394,11 +402,14 @@ class MessageRules extends Table {
   TextColumn get chatId => text()();
   BoolColumn get allowForward => boolean().withDefault(const Constant(true))();
   BoolColumn get allowCopy => boolean().withDefault(const Constant(true))();
-  BoolColumn get hideFromSearch => boolean().withDefault(const Constant(false))();
+  BoolColumn get hideFromSearch =>
+      boolean().withDefault(const Constant(false))();
   BoolColumn get hideFromAi => boolean().withDefault(const Constant(false))();
   IntColumn get expireAfterSeconds => integer().nullable()();
-  BoolColumn get deleteAfterRead => boolean().withDefault(const Constant(false))();
-  BoolColumn get requireUnlock => boolean().withDefault(const Constant(false))();
+  BoolColumn get deleteAfterRead =>
+      boolean().withDefault(const Constant(false))();
+  BoolColumn get requireUnlock =>
+      boolean().withDefault(const Constant(false))();
   TextColumn get templateId => text().nullable()();
   BoolColumn get badgeSeen => boolean().withDefault(const Constant(false))();
   IntColumn get createdAtMs => integer()();
@@ -413,11 +424,15 @@ class MessageRules extends Table {
 class ChatRules extends Table {
   TextColumn get chatId => text()();
   BoolColumn get blockExport => boolean().withDefault(const Constant(false))();
-  BoolColumn get blockAutoDownload => boolean().withDefault(const Constant(false))();
+  BoolColumn get blockAutoDownload =>
+      boolean().withDefault(const Constant(false))();
   BoolColumn get blockAi => boolean().withDefault(const Constant(false))();
-  BoolColumn get blockForwarding => boolean().withDefault(const Constant(false))();
-  BoolColumn get mutualAgreement => boolean().withDefault(const Constant(false))();
-  BoolColumn get agreedByOther => boolean().withDefault(const Constant(false))();
+  BoolColumn get blockForwarding =>
+      boolean().withDefault(const Constant(false))();
+  BoolColumn get mutualAgreement =>
+      boolean().withDefault(const Constant(false))();
+  BoolColumn get agreedByOther =>
+      boolean().withDefault(const Constant(false))();
   TextColumn get templateId => text().nullable()();
   BoolColumn get badgeSeen => boolean().withDefault(const Constant(false))();
   IntColumn get updatedAtMs => integer()();
@@ -433,15 +448,20 @@ class RuleTemplates extends Table {
   TextColumn get name => text()();
   BoolColumn get allowForward => boolean().withDefault(const Constant(true))();
   BoolColumn get allowCopy => boolean().withDefault(const Constant(true))();
-  BoolColumn get hideFromSearch => boolean().withDefault(const Constant(false))();
+  BoolColumn get hideFromSearch =>
+      boolean().withDefault(const Constant(false))();
   BoolColumn get hideFromAi => boolean().withDefault(const Constant(false))();
   IntColumn get expireAfterSeconds => integer().nullable()();
-  BoolColumn get deleteAfterRead => boolean().withDefault(const Constant(false))();
-  BoolColumn get requireUnlock => boolean().withDefault(const Constant(false))();
+  BoolColumn get deleteAfterRead =>
+      boolean().withDefault(const Constant(false))();
+  BoolColumn get requireUnlock =>
+      boolean().withDefault(const Constant(false))();
   BoolColumn get blockExport => boolean().withDefault(const Constant(false))();
-  BoolColumn get blockAutoDownload => boolean().withDefault(const Constant(false))();
+  BoolColumn get blockAutoDownload =>
+      boolean().withDefault(const Constant(false))();
   BoolColumn get blockAi => boolean().withDefault(const Constant(false))();
-  BoolColumn get blockForwarding => boolean().withDefault(const Constant(false))();
+  BoolColumn get blockForwarding =>
+      boolean().withDefault(const Constant(false))();
   BoolColumn get builtin => boolean().withDefault(const Constant(false))();
   TextColumn get spaceId => text().nullable()();
   IntColumn get createdAtMs => integer()();
@@ -497,8 +517,10 @@ class ChatLabels extends Table {
 
 /// Many labels per chat. SG:ORG-08
 class ChatLabelLinks extends Table {
-  TextColumn get labelId => text().references(ChatLabels, #id, onDelete: KeyAction.cascade)();
-  TextColumn get chatId => text().references(Chats, #id, onDelete: KeyAction.cascade)();
+  TextColumn get labelId =>
+      text().references(ChatLabels, #id, onDelete: KeyAction.cascade)();
+  TextColumn get chatId =>
+      text().references(Chats, #id, onDelete: KeyAction.cascade)();
 
   @override
   Set<Column<Object>> get primaryKey => {labelId, chatId};
@@ -506,7 +528,8 @@ class ChatLabelLinks extends Table {
 
 /// Starred messages shown in the Starred view. SG:ORG-03
 class MessageStars extends Table {
-  TextColumn get messageId => text().references(Messages, #id, onDelete: KeyAction.cascade)();
+  TextColumn get messageId =>
+      text().references(Messages, #id, onDelete: KeyAction.cascade)();
   TextColumn get chatId => text()();
   IntColumn get starredAtMs => integer()();
 
@@ -516,7 +539,8 @@ class MessageStars extends Table {
 
 /// Several pinned messages per chat, newest pin first. SG:ORG-06
 class PinnedMessages extends Table {
-  TextColumn get messageId => text().references(Messages, #id, onDelete: KeyAction.cascade)();
+  TextColumn get messageId =>
+      text().references(Messages, #id, onDelete: KeyAction.cascade)();
   TextColumn get chatId => text()();
   IntColumn get pinnedAtMs => integer()();
 
@@ -541,8 +565,10 @@ class Personas extends Table {
 
 /// Persona assigned to one chat (scope C). SG:PER-01 STA-06
 class ChatPersonas extends Table {
-  TextColumn get chatId => text().references(Chats, #id, onDelete: KeyAction.cascade)();
-  TextColumn get personaId => text().references(Personas, #id, onDelete: KeyAction.cascade)();
+  TextColumn get chatId =>
+      text().references(Chats, #id, onDelete: KeyAction.cascade)();
+  TextColumn get personaId =>
+      text().references(Personas, #id, onDelete: KeyAction.cascade)();
   IntColumn get assignedAtMs => integer()();
 
   @override
@@ -557,7 +583,8 @@ class BurnerUsernames extends Table {
   IntColumn get expiresAtMs => integer()();
   BoolColumn get extendedOnce => boolean().withDefault(const Constant(false))();
   IntColumn get revokedAtMs => integer().nullable()();
-  BoolColumn get chatsArchived => boolean().withDefault(const Constant(false))();
+  BoolColumn get chatsArchived =>
+      boolean().withDefault(const Constant(false))();
 
   @override
   Set<Column<Object>> get primaryKey => {username};
@@ -579,7 +606,8 @@ class SavedItems extends Table {
 
 /// Tags on Saved Messages entries. SG:ORG-04
 class SavedItemTags extends Table {
-  TextColumn get itemId => text().references(SavedItems, #id, onDelete: KeyAction.cascade)();
+  TextColumn get itemId =>
+      text().references(SavedItems, #id, onDelete: KeyAction.cascade)();
   TextColumn get tag => text()();
 
   @override
@@ -602,4 +630,3 @@ class MediaAttachments extends Table {
   @override
   Set<Column<Object>> get primaryKey => {id};
 }
-

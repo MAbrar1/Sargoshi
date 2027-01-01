@@ -11,7 +11,9 @@ class FakeRulesBackend implements SgRulesBackend {
     Map<String, SgChatRule>? chatRules,
     Map<String, int>? messageCreatedAtMs,
     Set<String>? messageRead,
-  }) : templates = List<SgRuleTemplate>.of(templates ?? const <SgRuleTemplate>[]),
+  }) : templates = List<SgRuleTemplate>.of(
+         templates ?? const <SgRuleTemplate>[],
+       ),
        messageRules = <String, SgMessageRule>{...?messageRules},
        chatRules = <String, SgChatRule>{...?chatRules},
        messageCreatedAtMs = <String, int>{...?messageCreatedAtMs},
@@ -19,6 +21,7 @@ class FakeRulesBackend implements SgRulesBackend {
 
   List<SgRuleTemplate> templates;
   String? defaultTemplateId;
+  final Map<String, String?> chatDefaultTemplates = <String, String?>{};
   Map<String, SgMessageRule> messageRules;
   Map<String, SgChatRule> chatRules;
   Map<String, int> messageCreatedAtMs;
@@ -116,7 +119,8 @@ class FakeRulesBackend implements SgRulesBackend {
     SgRuleTemplate template, {
     required int nowMs,
   }) async {
-    final current = chatRules[chatId] ?? SgChatRule(chatId: chatId, updatedAtMs: 0);
+    final current =
+        chatRules[chatId] ?? SgChatRule(chatId: chatId, updatedAtMs: 0);
     chatRules[chatId] = current.copyWith(
       blockExport: template.blockExport,
       blockAutoDownload: template.blockAutoDownload,
@@ -152,11 +156,17 @@ class FakeRulesBackend implements SgRulesBackend {
   }
 
   @override
-  Future<void> markMessageBadgeSeen(String messageId, {required int nowMs}) async {
+  Future<void> markMessageBadgeSeen(
+    String messageId, {
+    required int nowMs,
+  }) async {
     seenMessages.add(messageId);
     final rule = messageRules[messageId];
     if (rule != null) {
-      messageRules[messageId] = rule.copyWith(badgeSeen: true, updatedAtMs: nowMs);
+      messageRules[messageId] = rule.copyWith(
+        badgeSeen: true,
+        updatedAtMs: nowMs,
+      );
     }
   }
 
@@ -213,6 +223,30 @@ class FakeRulesBackend implements SgRulesBackend {
       'forwarding' => cr.blockForwarding,
       _ => false,
     };
+  }
+
+  @override
+  Future<int?> nextExpiryMs(String chatId) async {
+    int? earliest;
+    for (final rule in messageRules.values) {
+      if (rule.chatId != chatId) continue;
+      final seconds = rule.expireAfterSeconds;
+      final created = messageCreatedAtMs[rule.messageId];
+      if (seconds == null || created == null) continue;
+      if (hiddenMessageIds.contains(rule.messageId)) continue;
+      final at = created + seconds * 1000;
+      if (earliest == null || at < earliest) earliest = at;
+    }
+    return earliest;
+  }
+
+  @override
+  Future<String?> loadChatDefaultTemplateId(String chatId) async =>
+      chatDefaultTemplates[chatId];
+
+  @override
+  Future<void> saveChatDefaultTemplateId(String chatId, String? id) async {
+    chatDefaultTemplates[chatId] = id;
   }
 
   @override

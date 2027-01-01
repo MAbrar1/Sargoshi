@@ -71,6 +71,9 @@ class SgMessageRule {
       deleteAfterRead ||
       requireUnlock;
 
+  /// True when this message carries the Whisper rule set. SG:MSG-17
+  bool get isWhisper => templateId == sgRuleTemplateWhisper;
+
   /// Expiry moment for a message created at [createdAtMs], or null. SG:RSL-01
   int? expiresAtMs(int createdAtMs) {
     final seconds = expireAfterSeconds;
@@ -158,9 +161,9 @@ class SgChatRule {
     if (loosened(blockForwarding, next.blockForwarding)) return true;
     // No rule got tighter either, so treat as allowed.
     return !(next.blockExport ||
-        next.blockAutoDownload ||
-        next.blockAi ||
-        next.blockForwarding) ||
+            next.blockAutoDownload ||
+            next.blockAi ||
+            next.blockForwarding) ||
         (blockExport == next.blockExport &&
             blockAutoDownload == next.blockAutoDownload &&
             blockAi == next.blockAi &&
@@ -315,6 +318,18 @@ const List<SgRuleHonestyItem> sgRuleHonestyItems = <SgRuleHonestyItem>[
     exampleKey: 'ruleHonestyExpiryExample',
   ),
   SgRuleHonestyItem(
+    id: 'export',
+    stopsKey: 'ruleHonestyExportStops',
+    doesNotStopKey: 'ruleHonestyExportDoesNotStop',
+    exampleKey: 'ruleHonestyExportExample',
+  ),
+  SgRuleHonestyItem(
+    id: 'auto_download',
+    stopsKey: 'ruleHonestyAutoDownloadStops',
+    doesNotStopKey: 'ruleHonestyAutoDownloadDoesNotStop',
+    exampleKey: 'ruleHonestyAutoDownloadExample',
+  ),
+  SgRuleHonestyItem(
     id: 'unlock',
     stopsKey: 'ruleHonestyUnlockStops',
     doesNotStopKey: 'ruleHonestyUnlockDoesNotStop',
@@ -442,6 +457,10 @@ SgRuleTemplate sgRuleTemplateFromFile(String raw, {required int nowMs}) {
   }
 
   final expire = map['expire_after_seconds'];
+  if (expire != null &&
+      (expire is! int || !sgRuleExpirySeconds.contains(expire))) {
+    throw const FormatException('Unsupported expiry value');
+  }
   final seconds = expire is int ? expire : null;
   final space = map['space_id'];
   return SgRuleTemplate(

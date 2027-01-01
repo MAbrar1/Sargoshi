@@ -5,6 +5,8 @@
 // SG:RSL-04 — template edit, name, share file, import and per-Space assignment.
 // SG:STE-02 — chat rule toggles for export, auto-download, AI and forwarding.
 // SG:STE-03 — default rule template selection for new chats.
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 
 import '../../../data/sg_rules_models.dart';
@@ -15,10 +17,8 @@ enum SgRulesStatus { loading, ready, error, offline, permissionDenied }
 /// Drives SCR-040, the message rules sheet and the honesty sheet. SG:RSL-01
 /// SG:RSL-02 SG:RSL-04
 class SgRulesController extends ChangeNotifier {
-  SgRulesController({
-    required this.backend,
-    int Function()? clockMs,
-  }) : clockMs = clockMs ?? (() => DateTime.now().millisecondsSinceEpoch);
+  SgRulesController({required this.backend, int Function()? clockMs})
+    : clockMs = clockMs ?? (() => DateTime.now().millisecondsSinceEpoch);
 
   final SgRulesBackend backend;
   final int Function() clockMs;
@@ -35,6 +35,8 @@ class SgRulesController extends ChangeNotifier {
   @override
   void dispose() {
     _disposed = true;
+    _expiryTimer?.cancel();
+    _expiryTimer = null;
     super.dispose();
   }
 
@@ -48,6 +50,44 @@ class SgRulesController extends ChangeNotifier {
   final Set<String> _unlocked = <String>{};
   int enforceExpired = 0;
   int enforceDeletedAfterRead = 0;
+
+  /// Increases when enforcement hid one or more messages. SG:RSL-01
+  int enforcementRevision = 0;
+  Timer? _expiryTimer;
+
+  /// Schedules one timer for the next expiry moment in this chat, so an
+  /// expired message hides from time alone while the chat stays open. SG:RSL-01
+  Future<void> _scheduleExpiry() async {
+    _expiryTimer?.cancel();
+    _expiryTimer = null;
+    final id = chatId;
+    if (id == null || _disposed) return;
+    int? nextMs;
+    try {
+      nextMs = await backend.nextExpiryMs(id);
+    } on Object {
+      nextMs = null;
+    }
+    if (nextMs == null || _disposed) return;
+    final delayMs = nextMs - clockMs();
+    _expiryTimer = Timer(
+      Duration(milliseconds: delayMs <= 0 ? 1 : delayMs),
+      () {
+        unawaited(_onExpiryDue());
+      },
+    );
+  }
+
+  Future<void> _onExpiryDue() async {
+    await runEnforcement();
+    await _scheduleExpiry();
+  }
+
+  /// Cancels any pending expiry timer, for screens that stop watching.
+  void stopWatch() {
+    _expiryTimer?.cancel();
+    _expiryTimer = null;
+  }
 
   bool isUnlocked(String id) => _unlocked.contains(id);
 
@@ -109,6 +149,7 @@ class SgRulesController extends ChangeNotifier {
       templates = await backend.loadTemplates(nowMs: now);
       defaultTemplateId = await backend.loadDefaultTemplateId();
     });
+    await _scheduleExpiry();
   }
 
   Future<void> _saveChat(SgChatRule next) async {
@@ -205,6 +246,7 @@ class SgRulesController extends ChangeNotifier {
         mid: messageRule!,
       };
       _notify();
+      unawaited(_scheduleExpiry());
     } on Object catch (error) {
       _status = error is SgRulesOfflineSignal
           ? SgRulesStatus.offline
@@ -238,6 +280,7 @@ class SgRulesController extends ChangeNotifier {
         mid: messageRule!,
       };
       _notify();
+      unawaited(_scheduleExpiry());
     } on Object catch (error) {
       _status = error is SgRulesOfflineSignal
           ? SgRulesStatus.offline
@@ -246,20 +289,45 @@ class SgRulesController extends ChangeNotifier {
     }
   }
 
-  /// Applies a template's chat rules to this chat. SG:RSL-04
-  Future<void> applyTemplateToChat(SgRuleTemplate template) async {
+  /// Applies a template's chat rules to this chat. Tightening waits for
+  /// agreement when mutual agreement is on. SG:RSL-04 SG:RSL-02
+  Future<bool> applyTemplateToChat(SgRuleTemplate template) async {
     final id = chatId;
-    if (id == null) return;
+    final current = chatRule;
+    if (id == null || current == null) return false;
+    final next = current.copyWith(
+      blockExport: template.blockExport,
+      blockAutoDownload: template.blockAutoDownload,
+      blockAi: template.blockAi,
+      blockForwarding: template.blockForwarding,
+      templateId: template.id,
+      updatedAtMs: clockMs(),
+    );
+    if (!current.tighteningAllowed(next)) {
+      mutualAgreementErrorCode = 'mutual_agreement_required';
+      _notify();
+      return false;
+    }
     try {
       await backend.applyTemplateToChat(id, template, nowMs: clockMs());
       chatRule = await backend.loadChatRule(id);
       _notify();
+      return true;
     } on Object catch (error) {
       _status = error is SgRulesOfflineSignal
           ? SgRulesStatus.offline
           : SgRulesStatus.error;
       _notify();
+      return false;
     }
+  }
+
+  /// Per-chat default send template, for the Whisper default action. SG:MSG-17
+  Future<String?> loadChatDefaultTemplate(String chatId) =>
+      backend.loadChatDefaultTemplateId(chatId);
+
+  Future<void> setChatDefaultTemplate(String chatId, String? id) async {
+    await backend.saveChatDefaultTemplateId(chatId, id);
   }
 
   /// Applies a template to the current message. SG:RSL-04
@@ -282,6 +350,7 @@ class SgRulesController extends ChangeNotifier {
         };
       }
       _notify();
+      unawaited(_scheduleExpiry());
     } on Object catch (error) {
       _status = error is SgRulesOfflineSignal
           ? SgRulesStatus.offline
@@ -290,10 +359,18 @@ class SgRulesController extends ChangeNotifier {
     }
   }
 
-  /// Saves an edited or new template. SG:RSL-04
+  /// Saves an edited or new template. Validates name and expiry. SG:RSL-04
   Future<void> saveTemplate(SgRuleTemplate template) async {
+    if (template.name.trim().isEmpty ||
+        (template.expireAfterSeconds != null &&
+            !sgRuleExpirySeconds.contains(template.expireAfterSeconds))) {
+      errorCode = 'invalid_template';
+      _status = SgRulesStatus.error;
+      _notify();
+      return;
+    }
     await _expose(() async {
-      await backend.saveTemplate(template);
+      await backend.saveTemplate(template.copyWith(name: template.name.trim()));
       templates = await backend.loadTemplates(nowMs: clockMs());
     });
   }
@@ -369,9 +446,20 @@ class SgRulesController extends ChangeNotifier {
     final id = chatId;
     final now = clockMs();
     if (id == null) return;
-    enforceExpired = await backend.enforceExpiry(nowMs: now, chatId: id);
-    enforceDeletedAfterRead = await backend.enforceDeleteAfterRead(chatId: id);
-    _notify();
+    try {
+      final expired = await backend.enforceExpiry(nowMs: now, chatId: id);
+      final deleted = await backend.enforceDeleteAfterRead(chatId: id);
+      if (expired != enforceExpired || deleted != enforceDeletedAfterRead) {
+        enforceExpired = expired;
+        enforceDeletedAfterRead = deleted;
+        if (expired > 0 || deleted > 0) {
+          enforcementRevision++;
+        }
+        _notify();
+      }
+    } on Object {
+      // Enforcement retries on the next tick or chat open.
+    }
   }
 }
 
