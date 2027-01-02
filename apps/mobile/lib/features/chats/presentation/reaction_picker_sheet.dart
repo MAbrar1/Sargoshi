@@ -28,6 +28,7 @@ Future<String?> showSgReactionPickerSheet(
   SgReactionCatalogLoader? loader,
   SgEmojiPrefsStore? prefs,
   List<SgStickerMeaning> stickers = const <SgStickerMeaning>[],
+  List<String> favourites = const <String>[],
 }) {
   return showModalBottomSheet<String>(
     context: context,
@@ -39,6 +40,7 @@ Future<String?> showSgReactionPickerSheet(
       loader: loader,
       prefs: prefs,
       stickers: stickers,
+      favourites: favourites,
     ),
   );
 }
@@ -51,6 +53,7 @@ class SgReactionPickerSheet extends StatefulWidget {
     this.loader,
     this.prefs,
     this.stickers = const <SgStickerMeaning>[],
+    this.favourites = const <String>[],
   });
 
   final String? chosenEmoji;
@@ -63,6 +66,9 @@ class SgReactionPickerSheet extends StatefulWidget {
   /// Sticker meanings from installed packs. Empty until sticker packs arrive.
   /// SG:EXP-05
   final List<SgStickerMeaning> stickers;
+
+  /// Custom reaction favourites from MSG-29. Empty keeps the default quick bar.
+  final List<String> favourites;
 
   @override
   State<SgReactionPickerSheet> createState() => _SgReactionPickerSheetState();
@@ -277,7 +283,9 @@ class _SgReactionPickerSheetState extends State<SgReactionPickerSheet> {
         _sectionTitle(l10n.reactionQuickFavourites),
         SgReactionBar(
           key: const ValueKey('sg-reaction-quick'),
-          emojis: sgQuickReactionEmojis,
+          emojis: widget.favourites.isEmpty
+              ? sgQuickReactionEmojis
+              : widget.favourites.take(6).toList(growable: false),
           chosenEmoji: widget.chosenEmoji,
           semanticLabel: l10n.reactionQuickFavourites,
           onReact: _pick,

@@ -101,6 +101,17 @@ QueryExecutor sgOpenEncryptedExecutor(File file, SgDatabaseKey key) {
     RuleTemplates,
     TransliterationIndex,
     SavedSearches,
+    MessageEdits,
+    MessageThreads,
+    KeepRequests,
+    MessageLinks,
+    SavedCollections,
+    CollectionItems,
+    RepeatingSchedules,
+    TextStickers,
+    ReactionFavourites,
+    ReactionAllowedSets,
+    SharedThemeProposals,
   ],
 )
 class SgDatabase extends _$SgDatabase {
@@ -207,6 +218,21 @@ class SgDatabase extends _$SgDatabase {
       }
       if (from < 18) {
         for (final statement in sgMigrationV17ToV18Statements) {
+          await customStatement(statement);
+        }
+      }
+      if (from < 19) {
+        for (final statement in sgMigrationV18ToV19Statements) {
+          await customStatement(statement);
+        }
+      }
+      if (from < 20) {
+        for (final statement in sgMigrationV19ToV20Statements) {
+          await customStatement(statement);
+        }
+      }
+      if (from < 21) {
+        for (final statement in sgMigrationV20ToV21Statements) {
           await customStatement(statement);
         }
       }

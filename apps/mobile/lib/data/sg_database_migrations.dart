@@ -18,9 +18,12 @@
 // SG:ORG-03 SG:ORG-04 SG:ORG-06 SG:ORG-08 SG:PER-01 SG:PER-02 — schema v15 adds stars, pins, labels, Saved Messages, media attachments, personas, burner usernames and the message page index.
 // SG:RSL-01 SG:RSL-02 SG:RSL-04 — schema v16 adds per-message rules, per-chat rules and rule templates.
 // SG:MSG-35 — schema v17 adds message forward count and hidden origin flag.
+// SG:MSG-23 SG:MSG-24 SG:MSG-25 SG:MSG-30 — schema v19 adds edit history, threads, keep requests and private message links.
+// SG:MSG-26 SG:MSG-27 SG:MSG-28 SG:MSG-29 SG:EXP-11 — schema v20 adds collections, repeating schedules, text stickers, custom reaction favourites and allowed sets, shared theme proposals and the message sticker style.
+// SG:ORG-09 ORG-10 ORG-11 ORG-12 ORG-15 — schema v21 adds light chat lock, needs-reply and smart-folder columns.
 
 /// Current schema version. Bump this and add a migration plus a new golden DB.
-const int sgDatabaseSchemaVersion = 18;
+const int sgDatabaseSchemaVersion = 21;
 
 /// Schema versions that have a frozen golden database under test/data/golden.
 const List<int> sgGoldenSchemaVersions = <int>[1, 2];
@@ -186,6 +189,7 @@ const List<String> sgCoreIndexStatements = <String>[
   'CREATE INDEX IF NOT EXISTS idx_starred_chat_date ON message_stars (chat_id, starred_at_ms)',
   'CREATE INDEX IF NOT EXISTS idx_media_chat_created ON media_attachments (chat_id, created_at_ms)',
   'CREATE INDEX IF NOT EXISTS idx_transliteration_normalized ON transliteration_index (normalized)',
+  'CREATE INDEX IF NOT EXISTS idx_messages_thread_root ON messages (thread_root_id)',
 ];
 
 /// Forward migration from schema version 15 to version 16. SG:RSL-01 SG:RSL-02 SG:RSL-04
@@ -206,6 +210,43 @@ const List<String> sgMigrationV17ToV18Statements = <String>[
   'CREATE TABLE "transliteration_index" ("term" TEXT NOT NULL, "normalized" TEXT NOT NULL, "source" TEXT NOT NULL, "lang" TEXT NOT NULL, "group_key" TEXT NOT NULL, PRIMARY KEY ("term", "group_key"))',
   'CREATE TABLE "saved_searches" ("id" TEXT NOT NULL, "name" TEXT NOT NULL, "query" TEXT NOT NULL, "filters_json" TEXT NOT NULL, "pinned_to_today" INTEGER NOT NULL DEFAULT 0, "created_at_ms" INTEGER NOT NULL, PRIMARY KEY ("id"))',
   'CREATE INDEX IF NOT EXISTS idx_transliteration_normalized ON transliteration_index (normalized)',
+];
+
+/// Forward migration from schema version 18 to version 19.
+/// SG:MSG-23 SG:MSG-24 SG:MSG-25 SG:MSG-30
+const List<String> sgMigrationV18ToV19Statements = <String>[
+  'ALTER TABLE "messages" ADD COLUMN "thread_root_id" TEXT NULL',
+  'ALTER TABLE "messages" ADD COLUMN "kept_copy" INTEGER NOT NULL DEFAULT 0',
+  'CREATE INDEX IF NOT EXISTS idx_messages_thread_root ON messages (thread_root_id)',
+  'CREATE TABLE "message_edits" ("message_id" TEXT NOT NULL, "chat_id" TEXT NOT NULL, "version" INTEGER NOT NULL, "body" TEXT NOT NULL, "edited_at_ms" INTEGER NOT NULL, PRIMARY KEY ("message_id", "version"))',
+  'CREATE TABLE "message_threads" ("root_message_id" TEXT NOT NULL, "chat_id" TEXT NOT NULL, "followed" INTEGER NOT NULL DEFAULT 1, "last_read_at_ms" INTEGER NOT NULL DEFAULT 0, "created_at_ms" INTEGER NOT NULL, "updated_at_ms" INTEGER NOT NULL, PRIMARY KEY ("root_message_id"))',
+  'CREATE TABLE "keep_requests" ("id" TEXT NOT NULL, "message_id" TEXT NOT NULL, "chat_id" TEXT NOT NULL, "asked_by" TEXT NOT NULL, "duration_seconds" INTEGER NOT NULL, "asked_at_ms" INTEGER NOT NULL, "expires_at_ms" INTEGER NOT NULL, "state" TEXT NOT NULL, "decided_at_ms" INTEGER NULL, PRIMARY KEY ("id"))',
+  'CREATE TABLE "message_links" ("token" TEXT NOT NULL, "chat_id" TEXT NOT NULL, "message_id" TEXT NOT NULL, "created_by" TEXT NOT NULL, "created_at_ms" INTEGER NOT NULL, PRIMARY KEY ("token"))',
+];
+
+/// Forward migration from schema version 19 to version 20.
+/// SG:MSG-26 SG:MSG-27 SG:MSG-28 SG:MSG-29 SG:EXP-11
+const List<String> sgMigrationV19ToV20Statements = <String>[
+  'ALTER TABLE "messages" ADD COLUMN "sticker_style" TEXT NULL',
+  'CREATE TABLE "saved_collections" ("id" TEXT NOT NULL, "name" TEXT NOT NULL, "color_id" TEXT NOT NULL DEFAULT \'slate\', "sort_order" INTEGER NOT NULL DEFAULT 0, "created_at_ms" INTEGER NOT NULL, "updated_at_ms" INTEGER NOT NULL, "share_token" TEXT NULL, "shared_chat_id" TEXT NULL, PRIMARY KEY ("id"))',
+  'CREATE TABLE "collection_items" ("collection_id" TEXT NOT NULL REFERENCES saved_collections (id) ON DELETE CASCADE, "item_kind" TEXT NOT NULL, "item_id" TEXT NOT NULL, "sort_order" INTEGER NOT NULL DEFAULT 0, "added_at_ms" INTEGER NOT NULL, PRIMARY KEY ("collection_id", "item_kind", "item_id"))',
+  'CREATE TABLE "repeating_schedules" ("id" TEXT NOT NULL, "chat_id" TEXT NOT NULL, "body" TEXT NOT NULL, "frequency" TEXT NOT NULL, "hour" INTEGER NOT NULL, "minute" INTEGER NOT NULL, "weekday" INTEGER NULL, "day_of_month" INTEGER NULL, "start_at_ms" INTEGER NOT NULL, "next_at_ms" INTEGER NOT NULL, "end_at_ms" INTEGER NULL, "tz_offset_min" INTEGER NOT NULL DEFAULT 0, "paused" INTEGER NOT NULL DEFAULT 0, "created_at_ms" INTEGER NOT NULL, "updated_at_ms" INTEGER NOT NULL, PRIMARY KEY ("id"))',
+  'CREATE TABLE "text_stickers" ("id" TEXT NOT NULL, "phrase" TEXT NOT NULL, "style_id" TEXT NOT NULL, "favourite" INTEGER NOT NULL DEFAULT 0, "created_at_ms" INTEGER NOT NULL, PRIMARY KEY ("id"))',
+  'CREATE TABLE "reaction_favourites" ("reaction" TEXT NOT NULL, "sort_order" INTEGER NOT NULL DEFAULT 0, "created_at_ms" INTEGER NOT NULL, PRIMARY KEY ("reaction"))',
+  'CREATE TABLE "reaction_allowed_sets" ("chat_id" TEXT NOT NULL, "reaction" TEXT NOT NULL, PRIMARY KEY ("chat_id", "reaction"))',
+  'CREATE TABLE "shared_theme_proposals" ("id" TEXT NOT NULL, "chat_id" TEXT NOT NULL, "wallpaper_id" TEXT NOT NULL, "accent_id" TEXT NOT NULL, "bubble_style" TEXT NOT NULL DEFAULT \'rounded\', "proposed_by" TEXT NOT NULL, "state" TEXT NOT NULL, "created_at_ms" INTEGER NOT NULL, "decided_at_ms" INTEGER NULL, PRIMARY KEY ("id"))',
+];
+
+/// Forward migration from schema version 20 to version 21.
+/// SG:ORG-09 ORG-10 ORG-11 ORG-12 ORG-15
+const List<String> sgMigrationV20ToV21Statements = <String>[
+  'ALTER TABLE "chats" ADD COLUMN "lock_light" INTEGER NOT NULL DEFAULT 0',
+  'ALTER TABLE "chats" ADD COLUMN "lock_idle_minutes" INTEGER NOT NULL DEFAULT 0',
+  'ALTER TABLE "chats" ADD COLUMN "lock_neutral_row" INTEGER NOT NULL DEFAULT 0',
+  'ALTER TABLE "chats" ADD COLUMN "needs_reply" INTEGER NOT NULL DEFAULT 0',
+  'ALTER TABLE "chats" ADD COLUMN "needs_reply_at_ms" INTEGER NULL',
+  'ALTER TABLE "chat_folders" ADD COLUMN "smart_rule_json" TEXT NULL',
+  'ALTER TABLE "chat_folders" ADD COLUMN "pinned_to_today" INTEGER NOT NULL DEFAULT 0',
 ];
 
 /// SQL expression that normalizes Arabic and Urdu letter variants and digits
@@ -312,6 +353,11 @@ const Map<String, Set<String>> sgExpectedSchemaColumns = <String, Set<String>>{
     'their_quiet_end_min',
     'state_updated_at_ms',
     'burner_username',
+    'lock_light',
+    'lock_idle_minutes',
+    'lock_neutral_row',
+    'needs_reply',
+    'needs_reply_at_ms',
   },
   'setting_overrides': <String>{'scope', 'target_id', 'key', 'value'},
   'link_previews': <String>{
@@ -346,6 +392,8 @@ const Map<String, Set<String>> sgExpectedSchemaColumns = <String, Set<String>>{
     'sort_order',
     'auto_rule',
     'label_id',
+    'smart_rule_json',
+    'pinned_to_today',
     'space_id',
     'created_at_ms',
     'updated_at_ms',
@@ -417,6 +465,96 @@ const Map<String, Set<String>> sgExpectedSchemaColumns = <String, Set<String>>{
     'opens_at_ms',
     'forward_count',
     'origin_hidden',
+    'thread_root_id',
+    'kept_copy',
+    'sticker_style',
+  },
+  'saved_collections': <String>{
+    'id',
+    'name',
+    'color_id',
+    'sort_order',
+    'created_at_ms',
+    'updated_at_ms',
+    'share_token',
+    'shared_chat_id',
+  },
+  'collection_items': <String>{
+    'collection_id',
+    'item_kind',
+    'item_id',
+    'sort_order',
+    'added_at_ms',
+  },
+  'repeating_schedules': <String>{
+    'id',
+    'chat_id',
+    'body',
+    'frequency',
+    'hour',
+    'minute',
+    'weekday',
+    'day_of_month',
+    'start_at_ms',
+    'next_at_ms',
+    'end_at_ms',
+    'tz_offset_min',
+    'paused',
+    'created_at_ms',
+    'updated_at_ms',
+  },
+  'text_stickers': <String>{
+    'id',
+    'phrase',
+    'style_id',
+    'favourite',
+    'created_at_ms',
+  },
+  'reaction_favourites': <String>{'reaction', 'sort_order', 'created_at_ms'},
+  'reaction_allowed_sets': <String>{'chat_id', 'reaction'},
+  'shared_theme_proposals': <String>{
+    'id',
+    'chat_id',
+    'wallpaper_id',
+    'accent_id',
+    'bubble_style',
+    'proposed_by',
+    'state',
+    'created_at_ms',
+    'decided_at_ms',
+  },
+  'message_edits': <String>{
+    'message_id',
+    'chat_id',
+    'version',
+    'body',
+    'edited_at_ms',
+  },
+  'message_threads': <String>{
+    'root_message_id',
+    'chat_id',
+    'followed',
+    'last_read_at_ms',
+    'created_at_ms',
+    'updated_at_ms',
+  },
+  'keep_requests': <String>{
+    'id',
+    'message_id',
+    'chat_id',
+    'asked_by',
+    'duration_seconds',
+    'asked_at_ms',
+    'expires_at_ms',
+    'state',
+    'decided_at_ms',
+  },
+  'message_links': <String>{
+    'token',
+    'chat_id',
+    'message_id',
+    'created_by',
+    'created_at_ms',
   },
   'scheduled_messages': <String>{
     'id',

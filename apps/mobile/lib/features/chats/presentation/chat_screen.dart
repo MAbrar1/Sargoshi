@@ -45,6 +45,9 @@ import '../../../core/theme/sg_theme.dart';
 import '../../../data/sg_chat_list_models.dart';
 import '../../../data/sg_conversation_signals.dart';
 import '../../../data/sg_database_providers.dart';
+import '../../../data/sg_expressions.dart';
+import '../../../data/sg_expressions_repository.dart';
+import '../../../data/sg_message_structure.dart';
 import '../../../data/sg_message_tools.dart';
 import '../../../data/sg_messaging_models.dart';
 import '../../../data/sg_quick_tools.dart';
@@ -63,12 +66,16 @@ import '../../../shared/sg_pressable.dart';
 import '../application/sg_chat_controller.dart';
 import '../application/sg_messaging_providers.dart';
 import '../../../data/sg_rules_models.dart';
+import '../application/sg_message_structure_controller.dart';
 import '../application/sg_rules_controller.dart';
 import 'rules_widgets.dart';
 import '../application/sg_search_controller.dart';
 import 'chat_appearance_widgets.dart';
 import 'chat_tools_widgets.dart';
+import 'expression_sheets.dart';
+import 'expression_widgets.dart';
 import 'forward_picker_sheet.dart';
+import 'message_structure_widgets.dart';
 import 'message_info_sheet.dart';
 import 'organisation_widgets.dart';
 import 'reaction_picker_sheet.dart';
@@ -82,11 +89,15 @@ class SgChatScreen extends ConsumerStatefulWidget {
     this.controller,
     this.rulesController,
     this.voiceRecorder,
+    this.initialMessageId,
   });
 
   final String chatId;
   final SgChatController? controller;
   final SgRulesController? rulesController;
+
+  /// Scroll-to and highlight target from a message link. SG:MSG-30
+  final String? initialMessageId;
 
   /// Voice recorder bridge for voice-first replies; tests pass a fake.
   final SgVoiceRecorderBackend? voiceRecorder;
@@ -110,6 +121,7 @@ class _SgChatScreenState extends ConsumerState<SgChatScreen> {
         controller: widget.controller!,
         rules: rules,
         voiceRecorder: widget.voiceRecorder,
+        initialMessageId: widget.initialMessageId,
       );
     }
     final async = ref.watch(sgChatControllerProvider(widget.chatId));
@@ -155,6 +167,7 @@ class _SgChatScreenState extends ConsumerState<SgChatScreen> {
           controller: controller,
           rules: rules,
           voiceRecorder: widget.voiceRecorder,
+          initialMessageId: widget.initialMessageId,
         );
       },
     );
@@ -395,12 +408,14 @@ class _ChatBody extends ConsumerStatefulWidget {
     required this.controller,
     this.rules,
     this.voiceRecorder,
+    this.initialMessageId,
   });
 
   final String chatId;
   final SgChatController controller;
   final SgRulesController? rules;
   final SgVoiceRecorderBackend? voiceRecorder;
+  final String? initialMessageId;
 
   @override
   ConsumerState<_ChatBody> createState() => _ChatBodyState();
@@ -416,6 +431,14 @@ class _ChatBodyState extends ConsumerState<_ChatBody>
   bool _recordingVoice = false;
   bool _playingVoice = false;
   int _lastRulesRevision = 0;
+  bool _threadsEnabled = SgThreadsEnabledSetting.defaultValue;
+  SgStructureController? _structure;
+  SgExpressionsBackend? _expressions;
+  SgChatAppearance? _appearance;
+  SgNastaliqStyle _nastaliq = SgNastaliqStyle.off;
+  List<String> _reactionFavourites = sgDefaultReactionFavourites;
+  List<String>? _allowedReactions;
+  Map<String, SgTextSticker> _stickersById = const <String, SgTextSticker>{};
 
   SgChatController get _controller => widget.controller;
   SgRulesController? get _rules => widget.rules;
@@ -438,11 +461,32 @@ class _ChatBodyState extends ConsumerState<_ChatBody>
         extentOffset: draft.selectionEnd,
       );
     }
+    final structureBackend = _controller.structure;
+    if (structureBackend != null) {
+      _structure = SgStructureController(
+        backend: structureBackend,
+        chatId: widget.chatId,
+      );
+      unawaited(_structure!.loadSettings());
+    }
+    unawaited(_loadThreadsEnabled());
+    unawaited(_loadExpressions());
+    final initialMessage = widget.initialMessageId;
+    if (initialMessage != null) {
+      unawaited(_controller.jumpToMessage(initialMessage));
+    }
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       unawaited(_controller.markRead());
       unawaited(_runEnforcementAndRefresh());
     });
+  }
+
+  Future<void> _loadThreadsEnabled() async {
+    final enabled = await sgReadThreadsEnabled(_controller.bridge);
+    if (mounted && enabled != _threadsEnabled) {
+      setState(() => _threadsEnabled = enabled);
+    }
   }
 
   /// Runs rule enforcement and reloads the thread when rows were hidden. SG:RSL-01
@@ -492,6 +536,7 @@ class _ChatBodyState extends ConsumerState<_ChatBody>
     _controller.removeListener(_onComposerStateChanged);
     _composer.removeListener(_onComposerControllerChanged);
     widget.rules?.removeListener(_onRulesChanged);
+    _structure?.dispose();
     _composer.dispose();
     super.dispose();
   }
@@ -572,6 +617,53 @@ class _ChatBodyState extends ConsumerState<_ChatBody>
       onOpen: (hit) => unawaited(_controller.jumpToMessage(hit.messageId)),
     );
     if (_controller.searchBackend != null) controller.dispose();
+  }
+
+  Future<void> _openThread(SgTimelineEntry entry) async {
+    await Navigator.of(
+      context,
+    ).pushNamed('/chats/${widget.chatId}/thread/${entry.id}');
+    if (mounted) {
+      unawaited(_controller.refreshMessages());
+      unawaited(_controller.reloadStructure());
+    }
+  }
+
+  Future<void> _openEditHistory(SgTimelineEntry entry) async {
+    final structure = _structure;
+    if (structure == null) return;
+    final rules = _rules;
+    final locked =
+        rules?.chatMessageRules[entry.id]?.requireUnlock == true &&
+        !(rules?.isUnlocked(entry.id) ?? false);
+    await showSgEditHistorySheet(
+      context,
+      controller: structure,
+      entry: entry,
+      locked: locked,
+    );
+  }
+
+  Future<void> _openKeep(SgTimelineEntry entry) async {
+    final structure = _structure;
+    if (structure == null) return;
+    await showSgKeepConsentSheet(
+      context,
+      controller: structure,
+      entry: entry,
+      chatTitle: widget.chatId,
+      alreadyKept: entry.keptCopy,
+      onChanged: () {
+        unawaited(_controller.refreshMessages());
+        unawaited(_controller.reloadStructure());
+      },
+    );
+  }
+
+  Future<void> _openMessageLink(SgTimelineEntry entry) async {
+    final structure = _structure;
+    if (structure == null) return;
+    await showSgMessageLinkSheet(context, controller: structure, entry: entry);
   }
 
   Future<void> _openForwardPicker(SgTimelineEntry entry) async {
@@ -727,6 +819,58 @@ class _ChatBodyState extends ConsumerState<_ChatBody>
 
   Future<void> _openAppearance() async {
     await showSgAppearanceSheet(context, _controller);
+  }
+
+  /// Loads shared theme appearance, Nastaliq style and reaction prefs from the
+  /// expressions backend. SG:EXP-09 SG:EXP-11 SG:MSG-29
+  Future<void> _loadExpressions() async {
+    try {
+      final backend = await ref.read(sgExpressionsBackendProvider.future);
+      if (backend == null) return;
+      final appearance = await backend.loadAppearance(widget.chatId);
+      final nastaliq = await backend.nastaliqStyleFor(widget.chatId);
+      final favourites = await backend.loadReactionFavourites();
+      final allowed = await backend.loadAllowedReactions(widget.chatId);
+      final stickers = await backend.loadTextStickers();
+      if (!mounted) return;
+      setState(() {
+        _expressions = backend;
+        _appearance = appearance;
+        _nastaliq = nastaliq;
+        _reactionFavourites = favourites;
+        _allowedReactions = allowed;
+        _stickersById = <String, SgTextSticker>{
+          for (final sticker in stickers) sticker.id: sticker,
+        };
+      });
+    } on Object {
+      // Expression preferences are best effort; chat still works without them.
+    }
+  }
+
+  Future<void> _openExpressions() async {
+    final backend = _expressions;
+    if (backend == null) return;
+    await showSgExpressionsSheet(
+      context,
+      backend: backend,
+      chatId: widget.chatId,
+      onSendSticker: (phrase, styleId) =>
+          _controller.sendTextSticker(phrase, styleId),
+    );
+    if (mounted) unawaited(_loadExpressions());
+  }
+
+  Future<void> _openSharedTheme() async {
+    final backend = _expressions;
+    if (backend == null) return;
+    await showSgSharedThemeSheet(
+      context,
+      backend: backend,
+      chatId: widget.chatId,
+      onThemeChanged: _controller.reloadAppearance,
+    );
+    if (mounted) unawaited(_loadExpressions());
   }
 
   Future<void> _openInfo() async {
@@ -959,6 +1103,61 @@ class _ChatBodyState extends ConsumerState<_ChatBody>
                         unawaited(_openAppearance());
                       },
                     ),
+                    SgTonalButton(
+                      key: const ValueKey('sg-chat-repeating-button'),
+                      icon: 'timer',
+                      label: l10n.chatMenuRepeating,
+                      onPressed: () {
+                        Navigator.of(sheetContext).pop();
+                        unawaited(
+                          Navigator.of(context).pushNamed(
+                            '/chats/${Uri.encodeComponent(widget.chatId)}/scheduled',
+                          ),
+                        );
+                      },
+                    ),
+                    SgTonalButton(
+                      key: const ValueKey('sg-chat-expressions-button'),
+                      icon: 'smiley',
+                      label: l10n.chatMenuExpressions,
+                      onPressed: () {
+                        Navigator.of(sheetContext).pop();
+                        unawaited(_openExpressions());
+                      },
+                    ),
+                    SgTonalButton(
+                      key: const ValueKey('sg-chat-shared-theme-button'),
+                      icon: 'palette',
+                      label: l10n.chatMenuSharedTheme,
+                      onPressed: () {
+                        Navigator.of(sheetContext).pop();
+                        unawaited(_openSharedTheme());
+                      },
+                    ),
+                    if (_expressions != null)
+                      SgNastaliqSettingsSection(
+                        backend: _expressions!,
+                        chatId: widget.chatId,
+                        onChatStyleChanged: (style) =>
+                            setState(() => _nastaliq = style),
+                      ),
+                    SgToggle(
+                      key: const ValueKey('sg-chat-edit-history-toggle'),
+                      value: _controller.editHistoryEnabled,
+                      explanation: l10n.ste16Body,
+                      semanticLabel: l10n.ste16Label,
+                      onChanged: (value) => unawaited(
+                        _controller.setEditHistoryEnabled(value),
+                      ),
+                    ),
+                    SgToggle(
+                      key: const ValueKey('sg-chat-keep-allowed-toggle'),
+                      value: _controller.keepAllowed,
+                      explanation: l10n.ste17Body,
+                      semanticLabel: l10n.ste17Label,
+                      onChanged: (value) =>
+                          unawaited(_controller.setKeepAllowed(value)),
+                    ),
                   ],
                 ),
               );
@@ -1011,6 +1210,38 @@ class _ChatBodyState extends ConsumerState<_ChatBody>
                 color: theme.text,
                 onTap: () => Navigator.of(sheetContext).pop('reply'),
               ),
+              if (!entry.isTombstone && _threadsEnabled)
+                _menuItem(
+                  keyName: 'sg-chat-menu-thread',
+                  icon: 'chat-circle-dots',
+                  label: l10n.chatMenuThread,
+                  color: theme.text,
+                  onTap: () => Navigator.of(sheetContext).pop('thread'),
+                ),
+              if (!entry.isTombstone && entry.edited)
+                _menuItem(
+                  keyName: 'sg-chat-menu-edit-history',
+                  icon: 'clock-counter-clockwise',
+                  label: l10n.chatMenuEditHistory,
+                  color: theme.text,
+                  onTap: () => Navigator.of(sheetContext).pop('edits'),
+                ),
+              if (!entry.isTombstone && _controller.keepAllowed)
+                _menuItem(
+                  keyName: 'sg-chat-menu-keep',
+                  icon: 'seal-check',
+                  label: l10n.chatMenuKeep,
+                  color: theme.text,
+                  onTap: () => Navigator.of(sheetContext).pop('keep'),
+                ),
+              if (!entry.isTombstone)
+                _menuItem(
+                  keyName: 'sg-chat-menu-link',
+                  icon: 'link',
+                  label: l10n.chatMenuLink,
+                  color: theme.text,
+                  onTap: () => Navigator.of(sheetContext).pop('link'),
+                ),
               if (canEdit)
                 _menuItem(
                   keyName: 'sg-chat-menu-edit',
@@ -1124,6 +1355,14 @@ class _ChatBodyState extends ConsumerState<_ChatBody>
     switch (action) {
       case 'reply':
         _controller.selectReply(entry);
+      case 'thread':
+        unawaited(_openThread(entry));
+      case 'edits':
+        unawaited(_openEditHistory(entry));
+      case 'keep':
+        unawaited(_openKeep(entry));
+      case 'link':
+        unawaited(_openMessageLink(entry));
       case 'edit':
         _controller.beginEdit(entry);
       case 'rules':
@@ -1204,10 +1443,19 @@ class _ChatBodyState extends ConsumerState<_ChatBody>
   }
 
   Future<void> _openReactionPicker(SgTimelineEntry entry) async {
+    final allowed = _allowedReactions;
     final emoji = await showSgReactionPickerSheet(
       context,
       chosenEmoji: entry.myReactions.isEmpty ? null : entry.myReactions.first,
       recents: List<String>.unmodifiable(_recentReactions),
+      favourites: _reactionFavourites
+          .where((reaction) => !reaction.startsWith('sticker:'))
+          .toList(growable: false),
+      loader: allowed == null
+          ? null
+          : () async => sgEmojiCatalog
+                .where((item) => allowed.contains(item.emoji))
+                .toList(growable: false),
     );
     if (emoji == null || !mounted) return;
     setState(() {
@@ -1694,6 +1942,10 @@ class _ChatBodyState extends ConsumerState<_ChatBody>
                                   (rule?.isWhisper ?? false),
                               voicePlaying: _playingVoice,
                               onPlayVoice: _playVoice,
+                              nastaliq: _nastaliq,
+                              bubbleStyle: (_appearance ?? _controller.appearance)
+                                  .effectiveBubbleStyleId,
+                              stickerPhrases: _stickersById,
                               onSwipeReply: entry.isTombstone
                                   ? null
                                   : () => _controller.selectReply(entry),
@@ -1707,6 +1959,10 @@ class _ChatBodyState extends ConsumerState<_ChatBody>
                                     ),
                               onOpenMenu: () => _openMessageMenu(entry),
                               onDoubleTap: () => _openReactionPicker(entry),
+                              chatTitle: widget.chatId,
+                              threadSummary:
+                                  _controller.threadSummaries[entry.id],
+                              onOpenThread: () => unawaited(_openThread(entry)),
                             );
                           },
                         ),
@@ -1823,7 +2079,7 @@ class _ChatBodyState extends ConsumerState<_ChatBody>
           );
         }
         final theme = SgTheme.of(context);
-        final appearance = _controller.appearance;
+        final appearance = _appearance ?? _controller.appearance;
         final accentId = appearance.effectiveAccentId;
         final scaffold = _ChatScaffold(
           chatId: widget.chatId,
@@ -1864,6 +2120,9 @@ class _ChatBodyState extends ConsumerState<_ChatBody>
 class _MessageBubble extends StatelessWidget {
   const _MessageBubble({
     super.key,
+    this.nastaliq = SgNastaliqStyle.off,
+    this.bubbleStyle = 'rounded',
+    this.stickerPhrases = const <String, SgTextSticker>{},
     required this.entry,
     required this.controller,
     required this.l10n,
@@ -1881,6 +2140,9 @@ class _MessageBubble extends StatelessWidget {
     this.onSwipeReply,
     this.voicePlaying = false,
     this.onPlayVoice,
+    this.chatTitle = '',
+    this.threadSummary,
+    this.onOpenThread,
   });
 
   final SgTimelineEntry entry;
@@ -1900,6 +2162,12 @@ class _MessageBubble extends StatelessWidget {
   final VoidCallback? onSwipeReply;
   final bool voicePlaying;
   final Future<void> Function(String base64)? onPlayVoice;
+  final String chatTitle;
+  final SgThreadSummary? threadSummary;
+  final VoidCallback? onOpenThread;
+  final SgNastaliqStyle nastaliq;
+  final String bubbleStyle;
+  final Map<String, SgTextSticker> stickerPhrases;
 
   String _timeLabel(BuildContext context) {
     final localizations = MaterialLocalizations.of(context);
@@ -2033,6 +2301,7 @@ class _MessageBubble extends StatelessWidget {
               child: SgChatBubble(
                 text: text,
                 time: _timeLabel(context),
+                bubbleStyle: bubbleStyle,
                 kind: bubbleKind,
                 whisperLabel: whisper ? l10n.whisperBadge : null,
                 semanticLabel: locked
@@ -2147,6 +2416,23 @@ class _MessageBubble extends StatelessWidget {
                                 ),
                               ],
                             )
+                          else if (entry.stickerStyle != null)
+                            SgStickerText(
+                              key: ValueKey('sg-sticker-bubble-${entry.id}'),
+                              phrase: entry.text,
+                              styleId: entry.stickerStyle!,
+                              fontSize: 26,
+                              color: outgoing ? theme.onVault : theme.onBubbleIn,
+                              textAlign: TextAlign.start,
+                            )
+                          else if (nastaliq != SgNastaliqStyle.off)
+                            SgBidiText(
+                              entry.text,
+                              key: ValueKey('sg-nastaliq-${entry.id}'),
+                              style: outgoingTextStyle,
+                              nastaliq: nastaliq,
+                              direction: Directionality.of(context),
+                            )
                           else
                             SgRichTextView(
                               key: ValueKey('sg-rich-${entry.id}'),
@@ -2169,6 +2455,24 @@ class _MessageBubble extends StatelessWidget {
                 url: linkUrl!,
                 preview: preview,
                 loading: previewLoading,
+              ),
+            ),
+          if (entry.keptCopy && !entry.isTombstone)
+            Padding(
+              padding: EdgeInsets.only(top: SgTokens.space[0]),
+              child: SgKeptBadge(
+                key: ValueKey('sg-kept-badge-${entry.id}'),
+                label: l10n.keptBadge,
+              ),
+            ),
+          if (threadSummary != null && !entry.isTombstone)
+            Padding(
+              padding: EdgeInsets.only(top: SgTokens.space[0]),
+              child: SgThreadChip(
+                summary: threadSummary!,
+                l10n: l10n,
+                chatTitle: chatTitle,
+                onTap: onOpenThread,
               ),
             ),
           if (entry.edited && !entry.isTombstone)
@@ -2242,7 +2546,8 @@ class _MessageBubble extends StatelessWidget {
                       key: ValueKey(
                         'sg-reaction-chip-${entry.id}-${reaction.key}',
                       ),
-                      label: '${reaction.key} ${reaction.value}',
+                      label:
+                          '${sgReactionDisplayText(reaction.key, stickerPhrases)} ${reaction.value}',
                       variant: SgChipVariant.filter,
                       selected: entry.myReactions.contains(reaction.key),
                       onSelected: (_) => unawaited(

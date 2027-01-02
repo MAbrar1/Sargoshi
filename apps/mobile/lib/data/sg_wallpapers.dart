@@ -76,6 +76,9 @@ SgWallpaperPreset sgWallpaperById(String? id) {
 const String sgKeyWallpaperAccent = 'wallpaper_accent';
 const String sgKeyWallpaperId = 'wallpaper_id';
 const String sgKeyAccentId = 'accent_id';
+
+/// Per-chat bubble style key set by the shared chat theme. SG:EXP-11
+const String sgKeyBubbleStyle = 'bubble_style';
 const String sgWallpaperPerChatValue = 'per_chat';
 
 /// True for an accent id from accents.csv. SG:MSG-15
@@ -88,17 +91,26 @@ class SgChatAppearance {
     this.perChat = false,
     this.wallpaperId,
     this.accentId,
+    this.bubbleStyleId,
   });
 
   final bool perChat;
   final String? wallpaperId;
   final String? accentId;
 
+  /// Bubble style wire value from a shared chat theme. SG:EXP-11
+  final String? bubbleStyleId;
+
   String get effectiveWallpaperId => perChat
       ? (wallpaperId ?? sgWallpaperDefaultId)
       : sgWallpaperDefaultId;
 
   String? get effectiveAccentId => perChat ? accentId : null;
+
+  /// Effective bubble style; rounded when no shared theme is active.
+  /// SG:EXP-11
+  String get effectiveBubbleStyleId =>
+      perChat ? (bubbleStyleId ?? 'rounded') : 'rounded';
 }
 
 /// Resolves the chat appearance: STE-14 must be Per chat, then the wallpaper
@@ -126,6 +138,12 @@ Future<SgChatAppearance> sgResolveChatAppearance({
     chatId: chatId,
     contactUsername: chatId,
   );
+  final bubble = await sgResolveOverrideValue(
+    db: db,
+    key: sgKeyBubbleStyle,
+    chatId: chatId,
+    contactUsername: chatId,
+  );
   final knownWallpaper = sgWallpaperById(wallpaper).id;
   return SgChatAppearance(
     perChat: true,
@@ -133,6 +151,7 @@ Future<SgChatAppearance> sgResolveChatAppearance({
         ? null
         : (knownWallpaper == sgWallpaperDefaultId ? null : knownWallpaper),
     accentId: accent != null && sgIsKnownAccent(accent) ? accent : null,
+    bubbleStyleId: bubble == 'compact' || bubble == 'pill' ? bubble : null,
   );
 }
 
@@ -144,12 +163,14 @@ Future<void> sgSaveChatAppearance({
   required bool perChat,
   String? wallpaperId,
   String? accentId,
+  String? bubbleStyleId,
 }) async {
   if (!perChat) {
     for (final key in <String>[
       sgKeyWallpaperAccent,
       sgKeyWallpaperId,
       sgKeyAccentId,
+      sgKeyBubbleStyle,
     ]) {
       await db.clearSettingOverride(
         scope: sgOverrideScopeChat,
@@ -192,6 +213,21 @@ Future<void> sgSaveChatAppearance({
       scope: sgOverrideScopeChat,
       targetId: chatId,
       key: sgKeyAccentId,
+    );
+  }
+  if (bubbleStyleId != null &&
+      (bubbleStyleId == 'compact' || bubbleStyleId == 'pill')) {
+    await db.saveSettingOverride(
+      scope: sgOverrideScopeChat,
+      targetId: chatId,
+      key: sgKeyBubbleStyle,
+      value: bubbleStyleId,
+    );
+  } else if (bubbleStyleId == 'rounded') {
+    await db.clearSettingOverride(
+      scope: sgOverrideScopeChat,
+      targetId: chatId,
+      key: sgKeyBubbleStyle,
     );
   }
 }

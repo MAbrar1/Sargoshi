@@ -58,6 +58,22 @@ Future<bool> sgReadForwardManyPause(SgPlatformBridge? bridge) => _readOnOff(
 Future<void> sgWriteForwardManyPause(SgPlatformBridge bridge, bool value) =>
     _writeOnOff(bridge, SgForwardManyPauseSetting.key, value);
 
+/// STE-18 global setting: Threads. SG:MSG-25
+abstract final class SgThreadsEnabledSetting {
+  static const String id = 'STE-18';
+  static const String key = 'threads_enabled';
+  static const bool defaultValue = true;
+}
+
+Future<bool> sgReadThreadsEnabled(SgPlatformBridge? bridge) => _readOnOff(
+  bridge,
+  SgThreadsEnabledSetting.key,
+  SgThreadsEnabledSetting.defaultValue,
+);
+
+Future<void> sgWriteThreadsEnabled(SgPlatformBridge bridge, bool value) =>
+    _writeOnOff(bridge, SgThreadsEnabledSetting.key, value);
+
 /// Distance the finger must slide up before Whisper Send arms. SG:MSG-17
 const double sgWhisperSlideUpPx = 48;
 
@@ -157,7 +173,14 @@ class SgPlatformVoiceRecorder implements SgVoiceRecorderBackend {
   }
 
   @override
-  Future<void> cancel() => stopPlay();
+  Future<void> cancel() async {
+    // Stop the recorder and discard the audio; playback is not involved.
+    try {
+      await _channel.invokeMethod<Object?>('stopAudioRecording');
+    } on Object {
+      // A recorder that already stopped needs no second stop.
+    }
+  }
 
   @override
   Future<void> play(String base64) => _channel.invokeMethod<void>(

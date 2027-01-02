@@ -4743,4 +4743,1191 @@ class SgLocalizationsEn extends SgLocalizations {
 
   @override
   String get stl07Body => 'CNIC mask, phone format and rupee words in Urdu.';
+
+  @override
+  String get ste16Label => 'Edit history';
+
+  @override
+  String get ste16Body =>
+      'Shows earlier versions of an edited message to everyone in this chat.';
+
+  @override
+  String get ste17Label => 'Keep this message';
+
+  @override
+  String get ste17Body =>
+      'In a disappearing chat, a person can ask the sender to keep a message. The sender approves.';
+
+  @override
+  String get ste18Label => 'Threads';
+
+  @override
+  String get ste18Body =>
+      'Reply in a side thread without flooding the timeline.';
+
+  @override
+  String get chatMenuThread => 'Reply in thread';
+
+  @override
+  String get chatMenuEditHistory => 'Edit history';
+
+  @override
+  String get chatMenuKeep => 'Keep this message';
+
+  @override
+  String get chatMenuLink => 'Link to message';
+
+  @override
+  String get threadTitle => 'Thread';
+
+  @override
+  String get threadRootLabel => 'Original message';
+
+  @override
+  String get threadReplyHint => 'Reply in thread';
+
+  @override
+  String get threadSend => 'Send reply';
+
+  @override
+  String get threadEmpty => 'No replies yet. Start the thread.';
+
+  @override
+  String get threadError => 'This thread could not load.';
+
+  @override
+  String get threadOffline =>
+      'You are offline. The thread will load when the connection returns.';
+
+  @override
+  String get threadNotFound => 'This thread is not available.';
+
+  @override
+  String get threadFollow => 'Follow thread';
+
+  @override
+  String get threadUnfollow => 'Unfollow thread';
+
+  @override
+  String get threadFollowed => 'Following';
+
+  @override
+  String get threadUnread => 'New replies';
+
+  @override
+  String get threadSelfLabel => 'You';
+
+  @override
+  String get threadOtherLabel => 'The other person';
+
+  @override
+  String threadParticipants(String participants) {
+    return 'With $participants';
+  }
+
+  @override
+  String threadReplyCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count replies',
+      one: '1 reply',
+      zero: 'No replies',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get threadsInboxTitle => 'Threads';
+
+  @override
+  String get threadsInboxEmpty =>
+      'No threads yet. Replies in side threads appear here.';
+
+  @override
+  String get threadsInboxError => 'Threads could not load.';
+
+  @override
+  String get threadsInboxOffline =>
+      'You are offline. Threads will load when the connection returns.';
+
+  @override
+  String get threadsOpenInbox => 'Open threads';
+
+  @override
+  String get editHistoryTitle => 'Edit history';
+
+  @override
+  String get editHistoryOff =>
+      'Edit history is off for this chat. Turn it on in chat settings.';
+
+  @override
+  String get editHistoryEmpty => 'No earlier versions yet.';
+
+  @override
+  String get editHistoryError => 'Edit history could not load.';
+
+  @override
+  String get editHistoryLocked =>
+      'This message is locked by Message Rules. Unlock it to read the edit history.';
+
+  @override
+  String editHistoryVersion(int version) {
+    return 'Version $version';
+  }
+
+  @override
+  String get editHistoryCurrent => 'Current';
+
+  @override
+  String get editHistoryBefore => 'Before';
+
+  @override
+  String get editHistoryAfter => 'After';
+
+  @override
+  String get editHistoryRulesNote =>
+      'Respects Message Rules: hidden messages show no history.';
+
+  @override
+  String get editHistoryOffline =>
+      'You are offline. Edit history will load when the connection returns.';
+
+  @override
+  String get editHistoryRetry => 'Try again';
+
+  @override
+  String get keepTitle => 'Keep this message';
+
+  @override
+  String get keepIntro =>
+      'In a disappearing chat, ask the sender to keep this message. The sender approves.';
+
+  @override
+  String get keepDuration7d => '7 days';
+
+  @override
+  String get keepDuration30d => '30 days';
+
+  @override
+  String get keepDurationForever => 'Forever';
+
+  @override
+  String get keepAskButton => 'Ask to keep';
+
+  @override
+  String keepAskedBySelf(String duration) {
+    return 'You asked to keep this message for $duration. Waiting for the sender to approve.';
+  }
+
+  @override
+  String keepAskedByOther(String who, String duration) {
+    return '$who asked to keep this message for $duration.';
+  }
+
+  @override
+  String get keepApprove => 'Approve';
+
+  @override
+  String get keepDecline => 'Decline';
+
+  @override
+  String get keepApproved => 'Kept';
+
+  @override
+  String get keepDeclined =>
+      'Keep request declined. The message stays as it was.';
+
+  @override
+  String get keepDisabled =>
+      'Keep requests are off for this chat. You can allow them in chat settings.';
+
+  @override
+  String get keepApprovedNote =>
+      'The kept copy is marked on both sides and stays after the timer.';
+
+  @override
+  String get keepError => 'The keep request could not be saved.';
+
+  @override
+  String get keepOffline =>
+      'You are offline. Try the keep request again when the connection returns.';
+
+  @override
+  String get keepRequestLabel => 'Keep request';
+
+  @override
+  String get keepWaitingShort => 'Waiting for approval';
+
+  @override
+  String get linkTitle => 'Link to message';
+
+  @override
+  String get linkBody =>
+      'Anyone in this chat can open this link. People without access see a simple notice.';
+
+  @override
+  String get linkCreateButton => 'Create link';
+
+  @override
+  String get linkCopied => 'Link copied';
+
+  @override
+  String get linkCopy => 'Copy link';
+
+  @override
+  String get linkError => 'The link could not be created.';
+
+  @override
+  String get linkOffline =>
+      'You are offline. Try again when the connection returns.';
+
+  @override
+  String get linkNoAccessTitle => 'This link is not available';
+
+  @override
+  String get linkNoAccessBody =>
+      'It opens private messages only for people in that chat. Check that you are signed in to the right account.';
+
+  @override
+  String get linkOpenChats => 'Go to chats';
+
+  @override
+  String get linkOpening => 'Opening link…';
+
+  @override
+  String get linkLoadError => 'The link could not be checked.';
+
+  @override
+  String get linkRetry => 'Try again';
+
+  @override
+  String get linkReadyNote => 'Anyone without access sees a simple notice.';
+
+  @override
+  String get keptBadge => 'Kept';
+
+  @override
+  String peekVoiceDuration(int seconds) {
+    return 'Voice note, $seconds s';
+  }
+
+  @override
+  String get collectionsTitle => 'Saved collections';
+
+  @override
+  String get collectionsCreate => 'New collection';
+
+  @override
+  String get collectionsNameHint => 'Collection name';
+
+  @override
+  String get collectionsCreateAction => 'Create';
+
+  @override
+  String get collectionsEmpty =>
+      'No collections yet. Create one to group starred messages and saved items.';
+
+  @override
+  String get collectionsError => 'Could not load collections. Try again.';
+
+  @override
+  String get collectionsOffline =>
+      'You are offline. Collections load again when the connection is back.';
+
+  @override
+  String get collectionsRetry => 'Retry';
+
+  @override
+  String get collectionsReadOnly => 'Shared collection · read only';
+
+  @override
+  String get collectionsReadOnlyDenied =>
+      'This shared collection is read only.';
+
+  @override
+  String get collectionsShare => 'Share in chat';
+
+  @override
+  String get collectionsShareHint => 'Chat username';
+
+  @override
+  String get collectionsShared => 'Read-only link sent to chat.';
+
+  @override
+  String get collectionsEmptyShareError => 'Add an item before sharing.';
+
+  @override
+  String get collectionsExport => 'Export offline';
+
+  @override
+  String collectionsExported(String path) {
+    return 'Exported to $path';
+  }
+
+  @override
+  String get collectionsDelete => 'Delete collection';
+
+  @override
+  String get collectionsRename => 'Rename';
+
+  @override
+  String get collectionsColor => 'Colour';
+
+  @override
+  String get collectionsItemsEmpty =>
+      'No items yet. Add starred messages or saved items.';
+
+  @override
+  String get collectionsAddStarred => 'Add starred message';
+
+  @override
+  String get collectionsAddSaved => 'Add saved item';
+
+  @override
+  String get collectionsItemUnavailable => 'Unavailable';
+
+  @override
+  String get collectionsReorderHint =>
+      'Use move up and move down to change the order.';
+
+  @override
+  String get collectionsMoveUp => 'Move up';
+
+  @override
+  String get collectionsMoveDown => 'Move down';
+
+  @override
+  String get collectionsRemoveItem => 'Remove from collection';
+
+  @override
+  String get collectionsNameRequired => 'Enter a collection name.';
+
+  @override
+  String collectionsItemCount(int count) {
+    return 'Items: $count';
+  }
+
+  @override
+  String get collectionsPermissionDenied =>
+      'Collections are not available right now.';
+
+  @override
+  String get scheduledTitle => 'Scheduled and repeating';
+
+  @override
+  String get scheduledRepeatingSection => 'Repeating messages';
+
+  @override
+  String get scheduledUpcomingSection => 'Scheduled messages';
+
+  @override
+  String get scheduledEmpty => 'No repeating messages yet.';
+
+  @override
+  String get scheduledError => 'Could not load repeating messages. Try again.';
+
+  @override
+  String get scheduledOffline =>
+      'You are offline. Repeating messages load when the connection is back.';
+
+  @override
+  String get scheduledPermissionDenied =>
+      'Repeating messages are not available for this chat.';
+
+  @override
+  String get scheduledRetry => 'Retry';
+
+  @override
+  String get scheduledNew => 'New repeating message';
+
+  @override
+  String get scheduledBodyHint => 'Message text';
+
+  @override
+  String get scheduledDaily => 'Daily';
+
+  @override
+  String get scheduledWeekly => 'Weekly';
+
+  @override
+  String get scheduledMonthly => 'Monthly';
+
+  @override
+  String get scheduledEndNone => 'No end date';
+
+  @override
+  String get scheduledEnd7Days => 'Continue for 7 days';
+
+  @override
+  String get scheduledNextTimes => 'Next 3 send times';
+
+  @override
+  String get scheduledSkipNext => 'Skip next';
+
+  @override
+  String get scheduledPause => 'Pause';
+
+  @override
+  String get scheduledResume => 'Resume';
+
+  @override
+  String get scheduledPausedBadge => 'Paused';
+
+  @override
+  String get scheduledEndedBadge => 'Ended';
+
+  @override
+  String get scheduledDelete => 'Delete';
+
+  @override
+  String get scheduledSave => 'Save repeat';
+
+  @override
+  String get scheduledBodyRequired => 'Enter the message text.';
+
+  @override
+  String get scheduledWeekday => 'Day of week';
+
+  @override
+  String get scheduledDayOfMonth => 'Day of month';
+
+  @override
+  String get scheduledTime => 'Time';
+
+  @override
+  String get scheduledEdit => 'Edit';
+
+  @override
+  String get expressionsSheetTitle => 'Text stickers and reactions';
+
+  @override
+  String get expressionsStickerSection => 'Text sticker';
+
+  @override
+  String get expressionsStickerPhraseHint => 'Short phrase';
+
+  @override
+  String get expressionsStickerPreview => 'Live preview';
+
+  @override
+  String get expressionsStickerSave => 'Save sticker';
+
+  @override
+  String get expressionsStickerSaved => 'Sticker saved.';
+
+  @override
+  String get expressionsStickerSend => 'Send to chat';
+
+  @override
+  String get expressionsStickerFavourite => 'Add to favourites';
+
+  @override
+  String get expressionsStickerUnfavourite => 'Remove from favourites';
+
+  @override
+  String get expressionsStickerDelete => 'Delete sticker';
+
+  @override
+  String get expressionsStickerStyle => 'Style';
+
+  @override
+  String get expressionsStickerFavourites => 'Favourite stickers';
+
+  @override
+  String get expressionsStickerEmpty => 'No saved stickers yet.';
+
+  @override
+  String get expressionsStickerPhraseRequired => 'Enter a short phrase.';
+
+  @override
+  String get expressionsError => 'Could not load expressions. Try again.';
+
+  @override
+  String get expressionsRetry => 'Retry';
+
+  @override
+  String get expressionsReactionsSection => 'Custom reactions';
+
+  @override
+  String get expressionsReactionsHint =>
+      'Tap an emoji to add or remove it from your favourites.';
+
+  @override
+  String get expressionsReactionFavourites => 'Reaction favourites';
+
+  @override
+  String get expressionsReactionAllowed => 'Allowed in this chat';
+
+  @override
+  String get expressionsReactionAllowedDefault => 'Use default set';
+
+  @override
+  String get expressionsReactionAllowedClear => 'Allow all reactions';
+
+  @override
+  String get expressionsReactionSaved => 'Favourites saved.';
+
+  @override
+  String expressionsReactionSticker(String phrase) {
+    return 'Sticker: $phrase';
+  }
+
+  @override
+  String get expressionsOffline =>
+      'You are offline. Stickers and reactions load when the connection is back.';
+
+  @override
+  String get expressionsClose => 'Close';
+
+  @override
+  String get sharedThemeTitle => 'Shared chat theme';
+
+  @override
+  String get sharedThemeIntro =>
+      'Both people see the wallpaper, accent and bubble style you agree on. Either person can switch it off.';
+
+  @override
+  String get sharedThemeWallpaper => 'Wallpaper';
+
+  @override
+  String get sharedThemeAccent => 'Accent';
+
+  @override
+  String get sharedThemeBubbleStyle => 'Bubble style';
+
+  @override
+  String get sharedThemeBubbleRounded => 'Rounded';
+
+  @override
+  String get sharedThemeBubbleCompact => 'Compact';
+
+  @override
+  String get sharedThemeBubblePill => 'Pill';
+
+  @override
+  String get sharedThemePropose => 'Propose theme';
+
+  @override
+  String get sharedThemePending => 'Waiting for their answer';
+
+  @override
+  String get sharedThemeIncoming => 'They proposed a theme';
+
+  @override
+  String get sharedThemeAccept => 'Accept';
+
+  @override
+  String get sharedThemeDecline => 'Decline';
+
+  @override
+  String get sharedThemeSwitchOff => 'Switch off shared theme';
+
+  @override
+  String get sharedThemeSwitchedOff =>
+      'Shared theme is off. This chat uses the theme default.';
+
+  @override
+  String get sharedThemeOffMode =>
+      'Shared theme proposals are off for this chat.';
+
+  @override
+  String get sharedThemeMode => 'When they propose a theme';
+
+  @override
+  String get sharedThemeModeAsk => 'Ask me';
+
+  @override
+  String get sharedThemeModeAuto => 'Auto-accept from contacts';
+
+  @override
+  String get sharedThemeModeOff => 'Off';
+
+  @override
+  String get sharedThemeError => 'Could not load the shared theme. Try again.';
+
+  @override
+  String get sharedThemeNotDecider =>
+      'The person who proposed the theme cannot accept it.';
+
+  @override
+  String get sharedThemeSaved => 'Theme applied.';
+
+  @override
+  String get sharedThemeDeclinedMsg => 'Theme declined.';
+
+  @override
+  String get sharedThemeRetry => 'Retry';
+
+  @override
+  String get sharedThemeClose => 'Close';
+
+  @override
+  String get chatFontNastaliq => 'Nastaliq message style';
+
+  @override
+  String get chatFontScopeChat => 'This chat';
+
+  @override
+  String get chatFontScopeGlobal => 'All chats';
+
+  @override
+  String get nastaliqOff => 'Off';
+
+  @override
+  String get nastaliqUrdu => 'Urdu only';
+
+  @override
+  String get nastaliqEverywhere => 'Everywhere';
+
+  @override
+  String get nastaliqFallbackNote => 'Small text uses Naskh for legibility.';
+
+  @override
+  String get reactionCustomFavourites => 'Your favourites';
+
+  @override
+  String get chatMenuRepeating => 'Repeating messages';
+
+  @override
+  String get chatMenuExpressions => 'Text stickers and reactions';
+
+  @override
+  String get chatMenuSharedTheme => 'Shared chat theme';
+
+  @override
+  String get chatListCollections => 'Saved collections';
+
+  @override
+  String get collectionsSaveName => 'Save';
+
+  @override
+  String get collectionsEmptyTitle => 'No collections yet';
+
+  @override
+  String get collectionsEmptyBody =>
+      'Create a collection for starred messages and saved items.';
+
+  @override
+  String get collectionsEdit => 'Edit collection';
+
+  @override
+  String get collectionsNameLabel => 'Name';
+
+  @override
+  String get collectionsColorLabel => 'Colour';
+
+  @override
+  String get collectionsSave => 'Save';
+
+  @override
+  String get collectionsNoItems => 'No items yet';
+
+  @override
+  String get collectionsNoItemsBody =>
+      'Add starred messages and saved items to this collection.';
+
+  @override
+  String get collectionsShareChat => 'Chat username';
+
+  @override
+  String get collectionsShareChatHint => 'Type a chat username';
+
+  @override
+  String get collectionsShareDone => 'Read-only link ready for that chat';
+
+  @override
+  String get scheduledEmptyTitle => 'Nothing scheduled';
+
+  @override
+  String get scheduledEmptyBody =>
+      'Repeating messages you add here appear with their next send times.';
+
+  @override
+  String get scheduledRepeatNone => 'Does not repeat';
+
+  @override
+  String get scheduledRepeatDaily => 'Daily';
+
+  @override
+  String get scheduledRepeatWeekly => 'Weekly';
+
+  @override
+  String get scheduledRepeatMonthly => 'Monthly';
+
+  @override
+  String get scheduledPaused => 'Paused';
+
+  @override
+  String get scheduledBodyLabel => 'Message';
+
+  @override
+  String get scheduledNoEnd => 'No end date';
+
+  @override
+  String get scheduledCreate => 'Add repeating message';
+
+  @override
+  String get expressionSheetTitle => 'Text stickers and reactions';
+
+  @override
+  String get expressionError => 'Stickers and reactions could not be loaded.';
+
+  @override
+  String get expressionOffline =>
+      'You are offline. Try again when the connection returns.';
+
+  @override
+  String get stickerMakerTitle => 'Text sticker maker';
+
+  @override
+  String get stickerPhraseLabel => 'Phrase';
+
+  @override
+  String get stickerPhraseHint => 'Short phrase';
+
+  @override
+  String get stickerLivePreview => 'Live preview';
+
+  @override
+  String get stickerStyleLabel => 'Style';
+
+  @override
+  String get stickerSave => 'Save sticker';
+
+  @override
+  String get stickerFavourite => 'Favourite';
+
+  @override
+  String get stickerFavourites => 'Saved favourites';
+
+  @override
+  String get reactionsTitle => 'Custom reactions';
+
+  @override
+  String get reactionAddLabel => 'Emoji or sticker';
+
+  @override
+  String get reactionAddHint => 'Type an emoji';
+
+  @override
+  String get reactionAddButton => 'Add reaction';
+
+  @override
+  String get reactionEmpty => 'No custom reactions yet.';
+
+  @override
+  String get reactionAllowedAll => 'All reactions allowed in this chat';
+
+  @override
+  String get ste39Label => 'Nastaliq message style';
+
+  @override
+  String get ste39Body =>
+      'Show Urdu text in Nastaliq. Small text uses Naskh for legibility.';
+
+  @override
+  String get nastaliqUrduOnly => 'Urdu only';
+
+  @override
+  String get ste40Label => 'Shared chat theme';
+
+  @override
+  String get ste40Body =>
+      'Both people see the same wallpaper, accent and bubble style. Either of you can switch it off.';
+
+  @override
+  String get sharedThemeBody =>
+      'Both people see the same wallpaper, accent and bubble style. Either of you can switch it off.';
+
+  @override
+  String get sharedThemeConsentLabel => 'Who can propose';
+
+  @override
+  String get sharedThemeConsentAsk => 'Ask';
+
+  @override
+  String get sharedThemeConsentAuto => 'Auto-accept from contacts';
+
+  @override
+  String get sharedThemeConsentOff => 'Off';
+
+  @override
+  String get sharedThemeWallpaperLabel => 'Wallpaper';
+
+  @override
+  String get sharedThemeAccentLabel => 'Accent';
+
+  @override
+  String get sharedThemeBubbleLabel => 'Bubbles';
+
+  @override
+  String get sharedThemeWaitingOther => 'Waiting for the other person';
+
+  @override
+  String get sharedThemeAskedYou => 'The other person proposed a shared theme';
+
+  @override
+  String get sharedThemeAccepted => 'Theme accepted';
+
+  @override
+  String get sharedThemeDeclined => 'Theme declined';
+
+  @override
+  String get sharedThemeOff => 'No shared theme is active';
+
+  @override
+  String get sharedThemeOffline =>
+      'You are offline. Try again when the connection returns.';
+
+  @override
+  String get chatMenuScheduled => 'Scheduled and repeating';
+
+  @override
+  String get chatMenuExpression => 'Text stickers and reactions';
+
+  @override
+  String get chatMenuCollections => 'Saved collections';
+
+  @override
+  String get stickerStyleClean => 'Clean';
+
+  @override
+  String get stickerStyleBold => 'Bold';
+
+  @override
+  String get stickerStyleLight => 'Light';
+
+  @override
+  String get stickerStyleItalic => 'Italic';
+
+  @override
+  String get stickerStyleCaps => 'Caps';
+
+  @override
+  String get stickerStyleWide => 'Wide';
+
+  @override
+  String get stickerStyleUnder => 'Underline';
+
+  @override
+  String get stickerStyleBoxed => 'Boxed';
+
+  @override
+  String get stickerStyleBadge => 'Badge';
+
+  @override
+  String get stickerStyleMono => 'Mono';
+
+  @override
+  String get stickerStyleSerif => 'Serif';
+
+  @override
+  String get stickerStyleHeavy => 'Heavy';
+
+  @override
+  String get stickerStyleNastaliq => 'Nastaliq';
+
+  @override
+  String get stickerStyleNastaliqBold => 'Nastaliq bold';
+
+  @override
+  String get stickerStyleNastaliqBoxed => 'Nastaliq boxed';
+
+  @override
+  String get stickerStyleNastaliqBadge => 'Nastaliq badge';
+
+  @override
+  String get stickerStyleNaskh => 'Naskh';
+
+  @override
+  String get stickerStyleNaskhBold => 'Naskh bold';
+
+  @override
+  String get stickerStyleNaskhBoxed => 'Naskh boxed';
+
+  @override
+  String get stickerStyleNaskhBadge => 'Naskh badge';
+
+  @override
+  String get stickerStyleUrduWide => 'Urdu wide';
+
+  @override
+  String get stickerStyleUrduUnder => 'Urdu underline';
+
+  @override
+  String get stickerStyleAir => 'Air';
+
+  @override
+  String get stickerStylePunch => 'Punch';
+
+  @override
+  String scheduledEndDays(int days) {
+    return 'Ends in $days days';
+  }
+
+  @override
+  String sharedThemeActive(String wallpaper, String accent, String bubble) {
+    return '$wallpaper wallpaper · $accent accent · $bubble bubbles';
+  }
+
+  @override
+  String reactionAllowed(String list) {
+    return 'Allowed in this chat: $list';
+  }
+
+  @override
+  String get ste22Label => 'Chat lock (light)';
+
+  @override
+  String get ste24Label => 'Mentions and replies filter';
+
+  @override
+  String get ste25Label => 'Needs-reply markers';
+
+  @override
+  String get ste43Label => 'Auto-archive inactive chats';
+
+  @override
+  String get chatCleanupTitle => 'Clean-up rules';
+
+  @override
+  String get chatCleanupOpen => 'Open clean-up rules';
+
+  @override
+  String get smartFoldersTitle => 'Smart folders';
+
+  @override
+  String get smartFoldersCreate => 'New smart folder';
+
+  @override
+  String get smartFoldersEmptyTitle => 'No smart folders yet';
+
+  @override
+  String get smartFoldersEmptyBody =>
+      'Create a folder that fills itself with rules.';
+
+  @override
+  String get smartFoldersError => 'Smart folders could not be loaded.';
+
+  @override
+  String get smartFoldersDelete => 'Delete smart folder';
+
+  @override
+  String get smartFolderNameLabel => 'Folder name';
+
+  @override
+  String get smartFolderNameHint => 'e.g. Unread from family';
+
+  @override
+  String get smartFolderSave => 'Save folder';
+
+  @override
+  String get smartFolderCancel => 'Cancel';
+
+  @override
+  String get smartFolderMatchLabel => 'Match chats';
+
+  @override
+  String get smartFolderMatchAll => 'All rules (AND)';
+
+  @override
+  String get smartFolderMatchAny => 'Any rule (OR)';
+
+  @override
+  String get smartFolderRuleLabel => 'Rules';
+
+  @override
+  String get smartFolderRulesEmpty => 'Pick at least one rule.';
+
+  @override
+  String get smartFolderFieldUnread => 'Unread';
+
+  @override
+  String get smartFolderFieldMentions => 'Mentions';
+
+  @override
+  String get smartFolderFieldGroups => 'Groups';
+
+  @override
+  String get smartFolderFieldPeople => 'People';
+
+  @override
+  String get smartFolderFieldLabels => 'Labels';
+
+  @override
+  String get smartFolderPinToday => 'Pin to Today';
+
+  @override
+  String get smartFolderUnpinToday => 'Unpin from Today';
+
+  @override
+  String get smartFolderEdit => 'Edit smart folder';
+
+  @override
+  String get smartFolderDelete => 'Delete';
+
+  @override
+  String get cleanupAutoArchiveLabel => 'Auto-archive inactive chats';
+
+  @override
+  String get cleanupOff => 'Off';
+
+  @override
+  String get cleanupArchiveNow => 'Archive inactive chats';
+
+  @override
+  String get cleanupMediaTitle => 'Large media';
+
+  @override
+  String get cleanupMediaBody => 'Suggestions to clear media over 25 MB.';
+
+  @override
+  String get cleanupMediaClear => 'Clear selected media';
+
+  @override
+  String get cleanupSuggestionsEmpty => 'Nothing to clean up.';
+
+  @override
+  String get cleanupUndo => 'Undo';
+
+  @override
+  String get cleanupError => 'Clean-up rules could not be loaded.';
+
+  @override
+  String get cleanupInactiveChat => 'Inactive chat';
+
+  @override
+  String get cleanupLargeMedia => 'Large file';
+
+  @override
+  String get mentionsRepliesTitle => 'Mentions and replies';
+
+  @override
+  String get mentionsClear => 'Mark read';
+
+  @override
+  String get mentionLabel => 'Mention';
+
+  @override
+  String get replyLabel => 'Reply';
+
+  @override
+  String get mentionsEmpty => 'No mentions or replies waiting.';
+
+  @override
+  String get needsReplyTitle => 'Needs reply';
+
+  @override
+  String get needsReplyMarker => 'Needs reply';
+
+  @override
+  String get needsReplyQuick => 'Quick reply';
+
+  @override
+  String get needsReplyQuickHint => 'Write a quick reply';
+
+  @override
+  String get needsReplySend => 'Send';
+
+  @override
+  String get needsReplyDue => 'Waiting for your reply';
+
+  @override
+  String get needsReplyToday => 'In Today';
+
+  @override
+  String get needsReplyEmpty => 'No chats need a reply.';
+
+  @override
+  String get bulkSelectChats => 'Select chats';
+
+  @override
+  String get bulkDone => 'Done';
+
+  @override
+  String get bulkArchive => 'Archive';
+
+  @override
+  String get bulkMute => 'Mute';
+
+  @override
+  String get bulkMarkRead => 'Mark read';
+
+  @override
+  String get bulkMoveFolder => 'Move to folder';
+
+  @override
+  String get bulkUndo => 'Undo';
+
+  @override
+  String get bulkArchived => 'Chats archived';
+
+  @override
+  String get bulkUndone => 'Action undone';
+
+  @override
+  String get bulkLabel => 'Label';
+
+  @override
+  String get chatLockTitle => 'Chat lock (light)';
+
+  @override
+  String get chatLockOff => 'Off';
+
+  @override
+  String get chatLockOn => 'Lock chat';
+
+  @override
+  String get chatLockIdleLabel => 'Ask biometrics after';
+
+  @override
+  String get chatLockIdleNever => 'Every open';
+
+  @override
+  String get chatLockNeutral => 'Show as neutral row';
+
+  @override
+  String get chatLockedRow => 'Locked chat';
+
+  @override
+  String get chatLockedBody => 'Unlock to see this chat';
+
+  @override
+  String get chatLockUnlock => 'Unlock';
+
+  @override
+  String smartFolderPreview(int count) {
+    return 'Matches $count chats';
+  }
+
+  @override
+  String cleanupDays(int days) {
+    return '$days days';
+  }
+
+  @override
+  String cleanupArchivedCount(int count) {
+    return 'Archived $count chats';
+  }
+
+  @override
+  String cleanupMediaCleared(int count) {
+    return 'Cleared $count items';
+  }
+
+  @override
+  String mentionsJump(int count) {
+    return '$count waiting';
+  }
+
+  @override
+  String bulkBarTitle(int count) {
+    return '$count selected';
+  }
+
+  @override
+  String chatLockIdle(int minutes) {
+    return '$minutes minutes';
+  }
 }

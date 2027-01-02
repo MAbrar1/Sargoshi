@@ -28,10 +28,15 @@ import '../../../data/sg_transport.dart';
 import '../../../platform/sg_platform_bridge.dart';
 import '../../profile/application/sg_profile_providers.dart';
 import '../../security/application/sg_account_security_providers.dart';
+import '../../../data/sg_chat_management_repository.dart';
+import '../../../data/sg_expressions_repository.dart';
 import '../../../data/sg_organisation_repository.dart';
+import '../../../data/sg_message_structure_repository.dart';
 import '../../../data/sg_rule_queries.dart';
 import '../../../data/sg_rules_repository.dart';
 import 'sg_chat_controller.dart';
+import 'sg_chat_management_controller.dart';
+import 'sg_message_structure_controller.dart';
 import 'sg_chat_list_controller.dart';
 import 'sg_rules_controller.dart';
 import 'sg_advanced_search_controller.dart';
@@ -106,6 +111,9 @@ final sgChatControllerProvider = FutureProvider.autoDispose
       final rules = runtime != null && runtime.isStarted
           ? SgRulesRepository(openDatabase: runtime.database)
           : null;
+      final structure = runtime != null && runtime.isStarted
+          ? SgMessageStructureRepository(openDatabase: runtime.database)
+          : null;
       final controller = SgChatController(
         chatId: chatId,
         backend: backend,
@@ -115,11 +123,49 @@ final sgChatControllerProvider = FutureProvider.autoDispose
         previewFetcher: HttpLinkPreviewFetcher(),
         organisation: organisation,
         rules: rules,
+        structure: structure,
       );
       await controller.load();
       ref.onDispose(controller.dispose);
       return controller;
     });
+
+/// Real expressions backend for collections, repeating messages, stickers,
+/// custom reactions, Nastaliq style and shared chat theme. SG:MSG-26 SG:MSG-27 SG:MSG-28 SG:MSG-29 SG:EXP-09 SG:EXP-11
+final sgExpressionsBackendProvider = FutureProvider<SgExpressionsBackend?>((
+  ref,
+) async {
+  final runtime = ref.watch(sgDatabaseRuntimeProvider);
+  if (runtime == null || !runtime.isStarted) return null;
+  final repository = SgExpressionsRepository(
+    openDatabase: runtime.database,
+    clockMs: runtime.clockMs,
+    exportDirectory: () async =>
+        sgExpressionExportDirectory(runtime.supportDirectory.path),
+    repeatSender: ({
+      required String chatId,
+      required String body,
+      required int releaseAtMs,
+      required int tzOffsetMin,
+    }) async {
+      final backend = await ref.read(sgChatBackendProvider.future);
+      if (backend == null) throw StateError('offline');
+      final now = runtime.clockMs();
+      final message = SgStoredMessage(
+        id: 'rep_${now}_${DateTime.now().microsecondsSinceEpoch}',
+        chatId: chatId,
+        direction: SgMessageDirection.outgoing,
+        kind: SgMessageKind.text,
+        body: body,
+        state: SgMessageState.pending,
+        createdAtMs: releaseAtMs,
+      );
+      await backend.insertOptimistic(message);
+      await backend.commitOutgoing(message.id, nowMs: now);
+    },
+  );
+  return repository;
+});
 
 /// Real chat list backend over the encrypted database. SG:PRF-04
 final sgChatListBackendProvider = FutureProvider<SgChatListBackend?>((
@@ -308,6 +354,93 @@ final sgRulesControllerProvider = FutureProvider.autoDispose
       if (tag.startsWith('rules:')) {
         await controller.load(chat: tag.substring('rules:'.length));
       }
+      ref.onDispose(controller.dispose);
+      return controller;
+    });
+
+
+/// Real structure backend over the encrypted database. SG:MSG-23 SG:MSG-24 SG:MSG-25 SG:MSG-30
+final sgStructureBackendProvider =
+    FutureProvider<SgMessageStructureBackend?>((ref) async {
+      final runtime = ref.watch(sgDatabaseRuntimeProvider);
+      final account = await ref.watch(sgLocalAccountProvider.future);
+      if (runtime == null || !runtime.isStarted || account == null) return null;
+      return SgMessageStructureRepository(openDatabase: runtime.database);
+    });
+
+/// Structure controller for edit history, Keep consent and message links in
+/// one chat. SG:MSG-23 SG:MSG-24 SG:MSG-30 STE-16 STE-17
+final sgStructureControllerProvider = FutureProvider.autoDispose
+    .family<SgStructureController?, String>((ref, chatId) async {
+      final backend = await ref.watch(sgStructureBackendProvider.future);
+      if (backend == null) return null;
+      final controller = SgStructureController(
+        backend: backend,
+        chatId: chatId,
+      );
+      await controller.loadSettings();
+      ref.onDispose(controller.dispose);
+      return controller;
+    });
+
+/// Thread controller for SCR-044. Tag format: `chatId|rootMessageId`.
+/// SG:MSG-25 SCR-044
+final sgThreadControllerProvider = FutureProvider.autoDispose
+    .family<SgThreadController?, String>((ref, tag) async {
+      final backend = await ref.watch(sgStructureBackendProvider.future);
+      if (backend == null) return null;
+      final parts = tag.split('|');
+      if (parts.length != 2) return null;
+      final controller = SgThreadController(
+        backend: backend,
+        chatId: parts[0],
+        rootMessageId: parts[1],
+      );
+      await controller.load(markRead: true);
+      ref.onDispose(controller.dispose);
+      return controller;
+    });
+
+/// Threads inbox controller for /chats/threads. SG:MSG-25
+final sgThreadsInboxControllerProvider =
+    FutureProvider.autoDispose<SgThreadsInboxController?>((ref) async {
+      final backend = await ref.watch(sgStructureBackendProvider.future);
+      if (backend == null) return null;
+      final controller = SgThreadsInboxController(backend: backend);
+      await controller.load();
+      ref.onDispose(controller.dispose);
+      return controller;
+    });
+
+/// Real chat management backend over the encrypted database.
+/// SG:ORG-09 ORG-10 ORG-11 ORG-12 ORG-14 ORG-15
+final sgChatManagementBackendProvider =
+    FutureProvider<SgChatManagementBackend?>((ref) async {
+      final runtime = ref.watch(sgDatabaseRuntimeProvider);
+      final account = await ref.watch(sgLocalAccountProvider.future);
+      if (runtime == null || !runtime.isStarted || account == null) return null;
+      final repository = SgChatManagementRepository(
+        openDatabase: runtime.database,
+      );
+      ref.onDispose(() {
+        unawaited(repository.close());
+      });
+      return repository;
+    });
+
+/// Chat management controller for chat lock, smart folders, mentions and
+/// replies, needs-reply markers, bulk actions and clean-up.
+/// SG:ORG-09 ORG-10 ORG-11 ORG-12 ORG-14 ORG-15 STE-22 STE-23 STE-24 STE-25 STE-43
+final sgChatManagementControllerProvider =
+    FutureProvider.autoDispose<SgChatManagementController?>((ref) async {
+      final backend = await ref.watch(sgChatManagementBackendProvider.future);
+      if (backend == null) return null;
+      final account = await ref.watch(sgLocalAccountProvider.future);
+      final controller = SgChatManagementController(
+        backend: backend,
+        username: account?.username ?? 'me',
+      );
+      await controller.load();
       ref.onDispose(controller.dispose);
       return controller;
     });

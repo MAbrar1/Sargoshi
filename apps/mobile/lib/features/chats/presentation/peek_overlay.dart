@@ -48,7 +48,7 @@ class _SgPeekDialog extends StatelessWidget {
       final note = SgVoiceNote.decode(message.body);
       body = note == null
           ? l10n.voiceNoteLabel
-          : '${l10n.voiceNoteLabel} · ${(note.durationMs / 1000).ceil()}s';
+          : l10n.peekVoiceDuration((note.durationMs / 1000).ceil());
     } else {
       body = message.body;
     }

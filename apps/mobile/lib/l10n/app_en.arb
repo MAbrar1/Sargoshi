@@ -2207,9 +2207,21 @@
   "advancedSearchDatesLabel": "Date range",
   "advancedSearchAnyDate": "Any date",
   "advancedSearchFromDate": "From {date}",
-  "@advancedSearchFromDate": {"placeholders": {"date": {"type": "String"}}},
+  "@advancedSearchFromDate": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
   "advancedSearchToDate": "To {date}",
-  "@advancedSearchToDate": {"placeholders": {"date": {"type": "String"}}},
+  "@advancedSearchToDate": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
   "advancedSearchPickFrom": "Choose start date",
   "advancedSearchPickTo": "Choose end date",
   "advancedSearchJumpLabel": "Jump to date",
@@ -2256,5 +2268,514 @@
   "skinToneMediumDark": "Medium dark",
   "skinToneDark": "Dark",
   "stl07Label": "Pakistani formats",
-  "stl07Body": "CNIC mask, phone format and rupee words in Urdu."
+  "stl07Body": "CNIC mask, phone format and rupee words in Urdu.",
+  "ste16Label": "Edit history",
+  "ste16Body": "Shows earlier versions of an edited message to everyone in this chat.",
+  "ste17Label": "Keep this message",
+  "ste17Body": "In a disappearing chat, a person can ask the sender to keep a message. The sender approves.",
+  "ste18Label": "Threads",
+  "ste18Body": "Reply in a side thread without flooding the timeline.",
+  "chatMenuThread": "Reply in thread",
+  "chatMenuEditHistory": "Edit history",
+  "chatMenuKeep": "Keep this message",
+  "chatMenuLink": "Link to message",
+  "threadTitle": "Thread",
+  "threadRootLabel": "Original message",
+  "threadReplyHint": "Reply in thread",
+  "threadSend": "Send reply",
+  "threadEmpty": "No replies yet. Start the thread.",
+  "threadError": "This thread could not load.",
+  "threadOffline": "You are offline. The thread will load when the connection returns.",
+  "threadNotFound": "This thread is not available.",
+  "threadFollow": "Follow thread",
+  "threadUnfollow": "Unfollow thread",
+  "threadFollowed": "Following",
+  "threadUnread": "New replies",
+  "threadSelfLabel": "You",
+  "threadOtherLabel": "The other person",
+  "threadParticipants": "With {participants}",
+  "@threadParticipants": {
+    "placeholders": {
+      "participants": {
+        "type": "String"
+      }
+    }
+  },
+  "threadReplyCount": "{count, plural, =0{No replies} =1{1 reply} other{{count} replies}}",
+  "@threadReplyCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "threadsInboxTitle": "Threads",
+  "threadsInboxEmpty": "No threads yet. Replies in side threads appear here.",
+  "threadsInboxError": "Threads could not load.",
+  "threadsInboxOffline": "You are offline. Threads will load when the connection returns.",
+  "threadsOpenInbox": "Open threads",
+  "editHistoryTitle": "Edit history",
+  "editHistoryOff": "Edit history is off for this chat. Turn it on in chat settings.",
+  "editHistoryEmpty": "No earlier versions yet.",
+  "editHistoryError": "Edit history could not load.",
+  "editHistoryLocked": "This message is locked by Message Rules. Unlock it to read the edit history.",
+  "editHistoryVersion": "Version {version}",
+  "@editHistoryVersion": {
+    "placeholders": {
+      "version": {
+        "type": "int"
+      }
+    }
+  },
+  "editHistoryCurrent": "Current",
+  "editHistoryBefore": "Before",
+  "editHistoryAfter": "After",
+  "editHistoryRulesNote": "Respects Message Rules: hidden messages show no history.",
+  "editHistoryOffline": "You are offline. Edit history will load when the connection returns.",
+  "editHistoryRetry": "Try again",
+  "keepTitle": "Keep this message",
+  "keepIntro": "In a disappearing chat, ask the sender to keep this message. The sender approves.",
+  "keepDuration7d": "7 days",
+  "keepDuration30d": "30 days",
+  "keepDurationForever": "Forever",
+  "keepAskButton": "Ask to keep",
+  "keepAskedBySelf": "You asked to keep this message for {duration}. Waiting for the sender to approve.",
+  "@keepAskedBySelf": {
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "keepAskedByOther": "{who} asked to keep this message for {duration}.",
+  "@keepAskedByOther": {
+    "placeholders": {
+      "who": {
+        "type": "String"
+      },
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "keepApprove": "Approve",
+  "keepDecline": "Decline",
+  "keepApproved": "Kept",
+  "keepDeclined": "Keep request declined. The message stays as it was.",
+  "keepDisabled": "Keep requests are off for this chat. You can allow them in chat settings.",
+  "keepApprovedNote": "The kept copy is marked on both sides and stays after the timer.",
+  "keepError": "The keep request could not be saved.",
+  "keepOffline": "You are offline. Try the keep request again when the connection returns.",
+  "keepRequestLabel": "Keep request",
+  "keepWaitingShort": "Waiting for approval",
+  "linkTitle": "Link to message",
+  "linkBody": "Anyone in this chat can open this link. People without access see a simple notice.",
+  "linkCreateButton": "Create link",
+  "linkCopied": "Link copied",
+  "linkCopy": "Copy link",
+  "linkError": "The link could not be created.",
+  "linkOffline": "You are offline. Try again when the connection returns.",
+  "linkNoAccessTitle": "This link is not available",
+  "linkNoAccessBody": "It opens private messages only for people in that chat. Check that you are signed in to the right account.",
+  "linkOpenChats": "Go to chats",
+  "linkOpening": "Opening link…",
+  "linkLoadError": "The link could not be checked.",
+  "linkRetry": "Try again",
+  "linkReadyNote": "Anyone without access sees a simple notice.",
+  "keptBadge": "Kept",
+  "peekVoiceDuration": "Voice note, {seconds} s",
+  "@peekVoiceDuration": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "collectionsTitle": "Saved collections",
+  "collectionsCreate": "New collection",
+  "collectionsNameHint": "Collection name",
+  "collectionsCreateAction": "Create",
+  "collectionsEmpty": "No collections yet. Create one to group starred messages and saved items.",
+  "collectionsError": "Could not load collections. Try again.",
+  "collectionsOffline": "You are offline. Collections load again when the connection is back.",
+  "collectionsRetry": "Retry",
+  "collectionsReadOnly": "Shared collection · read only",
+  "collectionsReadOnlyDenied": "This shared collection is read only.",
+  "collectionsShare": "Share in chat",
+  "collectionsShareHint": "Chat username",
+  "collectionsShared": "Read-only link sent to chat.",
+  "collectionsEmptyShareError": "Add an item before sharing.",
+  "collectionsExport": "Export offline",
+  "collectionsExported": "Exported to {path}",
+  "@collectionsExported": {
+    "placeholders": {
+      "path": {
+        "type": "String"
+      }
+    }
+  },
+  "collectionsDelete": "Delete collection",
+  "collectionsRename": "Rename",
+  "collectionsColor": "Colour",
+  "collectionsItemsEmpty": "No items yet. Add starred messages or saved items.",
+  "collectionsAddStarred": "Add starred message",
+  "collectionsAddSaved": "Add saved item",
+  "collectionsItemUnavailable": "Unavailable",
+  "collectionsReorderHint": "Use move up and move down to change the order.",
+  "collectionsMoveUp": "Move up",
+  "collectionsMoveDown": "Move down",
+  "collectionsRemoveItem": "Remove from collection",
+  "collectionsNameRequired": "Enter a collection name.",
+  "collectionsItemCount": "Items: {count}",
+  "@collectionsItemCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "collectionsPermissionDenied": "Collections are not available right now.",
+  "scheduledTitle": "Scheduled and repeating",
+  "scheduledRepeatingSection": "Repeating messages",
+  "scheduledUpcomingSection": "Scheduled messages",
+  "scheduledEmpty": "No repeating messages yet.",
+  "scheduledError": "Could not load repeating messages. Try again.",
+  "scheduledOffline": "You are offline. Repeating messages load when the connection is back.",
+  "scheduledPermissionDenied": "Repeating messages are not available for this chat.",
+  "scheduledRetry": "Retry",
+  "scheduledNew": "New repeating message",
+  "scheduledBodyHint": "Message text",
+  "scheduledDaily": "Daily",
+  "scheduledWeekly": "Weekly",
+  "scheduledMonthly": "Monthly",
+  "scheduledEndNone": "No end date",
+  "scheduledEnd7Days": "Continue for 7 days",
+  "scheduledNextTimes": "Next 3 send times",
+  "scheduledSkipNext": "Skip next",
+  "scheduledPause": "Pause",
+  "scheduledResume": "Resume",
+  "scheduledPausedBadge": "Paused",
+  "scheduledEndedBadge": "Ended",
+  "scheduledDelete": "Delete",
+  "scheduledSave": "Save repeat",
+  "scheduledBodyRequired": "Enter the message text.",
+  "scheduledWeekday": "Day of week",
+  "scheduledDayOfMonth": "Day of month",
+  "scheduledTime": "Time",
+  "scheduledEdit": "Edit",
+  "expressionsSheetTitle": "Text stickers and reactions",
+  "expressionsStickerSection": "Text sticker",
+  "expressionsStickerPhraseHint": "Short phrase",
+  "expressionsStickerPreview": "Live preview",
+  "expressionsStickerSave": "Save sticker",
+  "expressionsStickerSaved": "Sticker saved.",
+  "expressionsStickerSend": "Send to chat",
+  "expressionsStickerFavourite": "Add to favourites",
+  "expressionsStickerUnfavourite": "Remove from favourites",
+  "expressionsStickerDelete": "Delete sticker",
+  "expressionsStickerStyle": "Style",
+  "expressionsStickerFavourites": "Favourite stickers",
+  "expressionsStickerEmpty": "No saved stickers yet.",
+  "expressionsStickerPhraseRequired": "Enter a short phrase.",
+  "expressionsError": "Could not load expressions. Try again.",
+  "expressionsRetry": "Retry",
+  "expressionsReactionsSection": "Custom reactions",
+  "expressionsReactionsHint": "Tap an emoji to add or remove it from your favourites.",
+  "expressionsReactionFavourites": "Reaction favourites",
+  "expressionsReactionAllowed": "Allowed in this chat",
+  "expressionsReactionAllowedDefault": "Use default set",
+  "expressionsReactionAllowedClear": "Allow all reactions",
+  "expressionsReactionSaved": "Favourites saved.",
+  "expressionsReactionSticker": "Sticker: {phrase}",
+  "@expressionsReactionSticker": {
+    "placeholders": {
+      "phrase": {
+        "type": "String"
+      }
+    }
+  },
+  "expressionsOffline": "You are offline. Stickers and reactions load when the connection is back.",
+  "expressionsClose": "Close",
+  "sharedThemeTitle": "Shared chat theme",
+  "sharedThemeIntro": "Both people see the wallpaper, accent and bubble style you agree on. Either person can switch it off.",
+  "sharedThemeWallpaper": "Wallpaper",
+  "sharedThemeAccent": "Accent",
+  "sharedThemeBubbleStyle": "Bubble style",
+  "sharedThemeBubbleRounded": "Rounded",
+  "sharedThemeBubbleCompact": "Compact",
+  "sharedThemeBubblePill": "Pill",
+  "sharedThemePropose": "Propose theme",
+  "sharedThemePending": "Waiting for their answer",
+  "sharedThemeIncoming": "They proposed a theme",
+  "sharedThemeAccept": "Accept",
+  "sharedThemeDecline": "Decline",
+  "sharedThemeSwitchOff": "Switch off shared theme",
+  "sharedThemeSwitchedOff": "Shared theme is off. This chat uses the theme default.",
+  "sharedThemeOffMode": "Shared theme proposals are off for this chat.",
+  "sharedThemeMode": "When they propose a theme",
+  "sharedThemeModeAsk": "Ask me",
+  "sharedThemeModeAuto": "Auto-accept from contacts",
+  "sharedThemeModeOff": "Off",
+  "sharedThemeError": "Could not load the shared theme. Try again.",
+  "sharedThemeNotDecider": "The person who proposed the theme cannot accept it.",
+  "sharedThemeSaved": "Theme applied.",
+  "sharedThemeDeclinedMsg": "Theme declined.",
+  "sharedThemeRetry": "Retry",
+  "sharedThemeClose": "Close",
+  "chatFontNastaliq": "Nastaliq message style",
+  "chatFontScopeChat": "This chat",
+  "chatFontScopeGlobal": "All chats",
+  "nastaliqOff": "Off",
+  "nastaliqUrdu": "Urdu only",
+  "nastaliqEverywhere": "Everywhere",
+  "nastaliqFallbackNote": "Small text uses Naskh for legibility.",
+  "reactionCustomFavourites": "Your favourites",
+  "chatMenuRepeating": "Repeating messages",
+  "chatMenuExpressions": "Text stickers and reactions",
+  "chatMenuSharedTheme": "Shared chat theme",
+  "chatListCollections": "Saved collections",
+  "collectionsSaveName": "Save",
+  "collectionsEmptyTitle": "No collections yet",
+  "collectionsEmptyBody": "Create a collection for starred messages and saved items.",
+  "collectionsEdit": "Edit collection",
+  "collectionsNameLabel": "Name",
+  "collectionsColorLabel": "Colour",
+  "collectionsSave": "Save",
+  "collectionsNoItems": "No items yet",
+  "collectionsNoItemsBody": "Add starred messages and saved items to this collection.",
+  "collectionsShareChat": "Chat username",
+  "collectionsShareChatHint": "Type a chat username",
+  "collectionsShareDone": "Read-only link ready for that chat",
+  "scheduledEmptyTitle": "Nothing scheduled",
+  "scheduledEmptyBody": "Repeating messages you add here appear with their next send times.",
+  "scheduledRepeatNone": "Does not repeat",
+  "scheduledRepeatDaily": "Daily",
+  "scheduledRepeatWeekly": "Weekly",
+  "scheduledRepeatMonthly": "Monthly",
+  "scheduledPaused": "Paused",
+  "scheduledBodyLabel": "Message",
+  "scheduledNoEnd": "No end date",
+  "scheduledCreate": "Add repeating message",
+  "expressionSheetTitle": "Text stickers and reactions",
+  "expressionError": "Stickers and reactions could not be loaded.",
+  "expressionOffline": "You are offline. Try again when the connection returns.",
+  "stickerMakerTitle": "Text sticker maker",
+  "stickerPhraseLabel": "Phrase",
+  "stickerPhraseHint": "Short phrase",
+  "stickerLivePreview": "Live preview",
+  "stickerStyleLabel": "Style",
+  "stickerSave": "Save sticker",
+  "stickerFavourite": "Favourite",
+  "stickerFavourites": "Saved favourites",
+  "reactionsTitle": "Custom reactions",
+  "reactionAddLabel": "Emoji or sticker",
+  "reactionAddHint": "Type an emoji",
+  "reactionAddButton": "Add reaction",
+  "reactionEmpty": "No custom reactions yet.",
+  "reactionAllowedAll": "All reactions allowed in this chat",
+  "ste39Label": "Nastaliq message style",
+  "ste39Body": "Show Urdu text in Nastaliq. Small text uses Naskh for legibility.",
+  "nastaliqUrduOnly": "Urdu only",
+  "ste40Label": "Shared chat theme",
+  "ste40Body": "Both people see the same wallpaper, accent and bubble style. Either of you can switch it off.",
+  "sharedThemeBody": "Both people see the same wallpaper, accent and bubble style. Either of you can switch it off.",
+  "sharedThemeConsentLabel": "Who can propose",
+  "sharedThemeConsentAsk": "Ask",
+  "sharedThemeConsentAuto": "Auto-accept from contacts",
+  "sharedThemeConsentOff": "Off",
+  "sharedThemeWallpaperLabel": "Wallpaper",
+  "sharedThemeAccentLabel": "Accent",
+  "sharedThemeBubbleLabel": "Bubbles",
+  "sharedThemeWaitingOther": "Waiting for the other person",
+  "sharedThemeAskedYou": "The other person proposed a shared theme",
+  "sharedThemeAccepted": "Theme accepted",
+  "sharedThemeDeclined": "Theme declined",
+  "sharedThemeOff": "No shared theme is active",
+  "sharedThemeOffline": "You are offline. Try again when the connection returns.",
+  "chatMenuScheduled": "Scheduled and repeating",
+  "chatMenuExpression": "Text stickers and reactions",
+  "chatMenuCollections": "Saved collections",
+  "stickerStyleClean": "Clean",
+  "stickerStyleBold": "Bold",
+  "stickerStyleLight": "Light",
+  "stickerStyleItalic": "Italic",
+  "stickerStyleCaps": "Caps",
+  "stickerStyleWide": "Wide",
+  "stickerStyleUnder": "Underline",
+  "stickerStyleBoxed": "Boxed",
+  "stickerStyleBadge": "Badge",
+  "stickerStyleMono": "Mono",
+  "stickerStyleSerif": "Serif",
+  "stickerStyleHeavy": "Heavy",
+  "stickerStyleNastaliq": "Nastaliq",
+  "stickerStyleNastaliqBold": "Nastaliq bold",
+  "stickerStyleNastaliqBoxed": "Nastaliq boxed",
+  "stickerStyleNastaliqBadge": "Nastaliq badge",
+  "stickerStyleNaskh": "Naskh",
+  "stickerStyleNaskhBold": "Naskh bold",
+  "stickerStyleNaskhBoxed": "Naskh boxed",
+  "stickerStyleNaskhBadge": "Naskh badge",
+  "stickerStyleUrduWide": "Urdu wide",
+  "stickerStyleUrduUnder": "Urdu underline",
+  "stickerStyleAir": "Air",
+  "stickerStylePunch": "Punch",
+  "@scheduledEndDays": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "@sharedThemeActive": {
+    "placeholders": {
+      "wallpaper": {
+        "type": "String"
+      },
+      "accent": {
+        "type": "String"
+      },
+      "bubble": {
+        "type": "String"
+      }
+    }
+  },
+  "@reactionAllowed": {
+    "placeholders": {
+      "list": {
+        "type": "String"
+      }
+    }
+  },
+  "scheduledEndDays": "Ends in {days} days",
+  "sharedThemeActive": "{wallpaper} wallpaper · {accent} accent · {bubble} bubbles",
+  "reactionAllowed": "Allowed in this chat: {list}",
+  "ste22Label": "Chat lock (light)",
+  "ste24Label": "Mentions and replies filter",
+  "ste25Label": "Needs-reply markers",
+  "ste43Label": "Auto-archive inactive chats",
+  "chatCleanupTitle": "Clean-up rules",
+  "chatCleanupOpen": "Open clean-up rules",
+  "smartFoldersTitle": "Smart folders",
+  "smartFoldersCreate": "New smart folder",
+  "smartFoldersEmptyTitle": "No smart folders yet",
+  "smartFoldersEmptyBody": "Create a folder that fills itself with rules.",
+  "smartFoldersError": "Smart folders could not be loaded.",
+  "smartFoldersDelete": "Delete smart folder",
+  "smartFolderNameLabel": "Folder name",
+  "smartFolderNameHint": "e.g. Unread from family",
+  "smartFolderSave": "Save folder",
+  "smartFolderCancel": "Cancel",
+  "smartFolderMatchLabel": "Match chats",
+  "smartFolderMatchAll": "All rules (AND)",
+  "smartFolderMatchAny": "Any rule (OR)",
+  "smartFolderRuleLabel": "Rules",
+  "smartFolderRulesEmpty": "Pick at least one rule.",
+  "smartFolderFieldUnread": "Unread",
+  "smartFolderFieldMentions": "Mentions",
+  "smartFolderFieldGroups": "Groups",
+  "smartFolderFieldPeople": "People",
+  "smartFolderFieldLabels": "Labels",
+  "smartFolderPinToday": "Pin to Today",
+  "smartFolderUnpinToday": "Unpin from Today",
+  "smartFolderEdit": "Edit smart folder",
+  "smartFolderDelete": "Delete",
+  "cleanupAutoArchiveLabel": "Auto-archive inactive chats",
+  "cleanupOff": "Off",
+  "cleanupArchiveNow": "Archive inactive chats",
+  "cleanupMediaTitle": "Large media",
+  "cleanupMediaBody": "Suggestions to clear media over 25 MB.",
+  "cleanupMediaClear": "Clear selected media",
+  "cleanupSuggestionsEmpty": "Nothing to clean up.",
+  "cleanupUndo": "Undo",
+  "cleanupError": "Clean-up rules could not be loaded.",
+  "cleanupInactiveChat": "Inactive chat",
+  "cleanupLargeMedia": "Large file",
+  "mentionsRepliesTitle": "Mentions and replies",
+  "mentionsClear": "Mark read",
+  "mentionLabel": "Mention",
+  "replyLabel": "Reply",
+  "mentionsEmpty": "No mentions or replies waiting.",
+  "needsReplyTitle": "Needs reply",
+  "needsReplyMarker": "Needs reply",
+  "needsReplyQuick": "Quick reply",
+  "needsReplyQuickHint": "Write a quick reply",
+  "needsReplySend": "Send",
+  "needsReplyDue": "Waiting for your reply",
+  "needsReplyToday": "In Today",
+  "needsReplyEmpty": "No chats need a reply.",
+  "bulkSelectChats": "Select chats",
+  "bulkDone": "Done",
+  "bulkArchive": "Archive",
+  "bulkMute": "Mute",
+  "bulkMarkRead": "Mark read",
+  "bulkMoveFolder": "Move to folder",
+  "bulkUndo": "Undo",
+  "bulkArchived": "Chats archived",
+  "bulkUndone": "Action undone",
+  "bulkLabel": "Label",
+  "chatLockTitle": "Chat lock (light)",
+  "chatLockOff": "Off",
+  "chatLockOn": "Lock chat",
+  "chatLockIdleLabel": "Ask biometrics after",
+  "chatLockIdleNever": "Every open",
+  "chatLockNeutral": "Show as neutral row",
+  "chatLockedRow": "Locked chat",
+  "chatLockedBody": "Unlock to see this chat",
+  "chatLockUnlock": "Unlock",
+  "smartFolderPreview": "Matches {count} chats",
+  "@smartFolderPreview": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "cleanupDays": "{days} days",
+  "@cleanupDays": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "cleanupArchivedCount": "Archived {count} chats",
+  "@cleanupArchivedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "cleanupMediaCleared": "Cleared {count} items",
+  "@cleanupMediaCleared": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "mentionsJump": "{count} waiting",
+  "@mentionsJump": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "bulkBarTitle": "{count} selected",
+  "@bulkBarTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "chatLockIdle": "{minutes} minutes",
+  "@chatLockIdle": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  }
 }

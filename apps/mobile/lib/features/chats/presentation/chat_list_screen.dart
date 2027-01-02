@@ -27,22 +27,29 @@ import '../../../shared/sg_icon.dart';
 import '../../../shared/sg_indicators.dart';
 import '../../../shared/sg_inputs.dart';
 import '../application/sg_chat_list_controller.dart';
+import '../application/sg_chat_management_controller.dart';
 import '../application/sg_messaging_providers.dart';
 import 'chat_list_widgets.dart';
+import 'chat_management_widgets.dart';
 import 'peek_overlay.dart';
 
 class SgChatListScreen extends ConsumerWidget {
-  const SgChatListScreen({super.key, this.controller});
+  const SgChatListScreen({super.key, this.controller, this.management});
 
   final SgChatListController? controller;
+  final SgChatManagementController? management;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = SgLocalizations.of(context);
     if (controller != null) {
-      return _ChatListBody(controller: controller!);
+      return _ChatListBody(controller: controller!, management: management);
     }
     final async = ref.watch(sgChatListControllerProvider);
+    final managementController = ref
+        .watch(sgChatManagementControllerProvider)
+        .asData
+        ?.value;
     return async.when(
       loading: () => _ChatListScaffold(
         l10n: l10n,
@@ -83,7 +90,10 @@ class SgChatListScreen extends ConsumerWidget {
             ),
           );
         }
-        return _ChatListBody(controller: controller);
+        return _ChatListBody(
+          controller: controller,
+          management: managementController,
+        );
       },
     );
   }
@@ -117,6 +127,7 @@ class _ChatListScaffold extends StatelessWidget {
     this.onArchived,
     this.onSettings,
     this.onSearch,
+    this.onSelect,
     this.unreadFilterOn = false,
   });
 
@@ -127,6 +138,7 @@ class _ChatListScaffold extends StatelessWidget {
   final VoidCallback? onArchived;
   final VoidCallback? onSettings;
   final VoidCallback? onSearch;
+  final VoidCallback? onSelect;
   final bool unreadFilterOn;
 
   @override
@@ -140,6 +152,13 @@ class _ChatListScaffold extends StatelessWidget {
         foregroundColor: theme.text,
         title: SgBidiText(l10n.chatsTitle),
         actions: [
+          if (onSelect != null)
+            SgIconButton(
+              key: const ValueKey('sg-chatlist-select'),
+              icon: 'list-checks',
+              semanticLabel: l10n.bulkSelectChats,
+              onPressed: onSelect,
+            ),
           SgIconButton(
             key: const ValueKey('sg-chatlist-search'),
             icon: 'magnifying-glass',
@@ -180,12 +199,13 @@ class _ChatListScaffold extends StatelessWidget {
 }
 
 class _ChatListBody extends StatelessWidget {
-  const _ChatListBody({required this.controller});
+  const _ChatListBody({required this.controller, this.management});
 
   final SgChatListController controller;
+  final SgChatManagementController? management;
 
   Future<void> _openSettings(BuildContext context) =>
-      showSgChatListSettingsSheet(context, controller);
+      showSgChatListSettingsSheet(context, controller, management: management);
 
   Widget _stateContent(
     BuildContext context,
@@ -253,23 +273,123 @@ class _ChatListBody extends StatelessWidget {
     required int nowMs,
     Widget? pinHandle,
   }) {
-    return SgChatRow(
+    final mgmt = management;
+    void openChat() => Navigator.of(context)
+        .pushNamed('/chats/${Uri.encodeComponent(chat.chatId)}');
+    if (mgmt != null) {
+      final lock = mgmt.lockFor(chat.chatId);
+      if (lock != null && lock.locked && lock.neutralRow) {
+        final theme = SgTheme.of(context);
+        return Container(
+          key: ValueKey('sg-chat-locked-${chat.chatId}'),
+          margin: EdgeInsets.only(bottom: SgTokens.space[1]),
+          padding: EdgeInsets.all(SgTokens.space[3]),
+          decoration: BoxDecoration(
+            color: theme.s1,
+            borderRadius: BorderRadius.circular(SgTokens.radius['card']!),
+            border: Border.all(color: theme.line),
+          ),
+          child: Row(
+            children: [
+              SgIcon(
+                'lock-key',
+                size: SgTokens.space[5],
+                color: theme.text2,
+              ),
+              SizedBox(width: SgTokens.space[2]),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    SgBidiText(
+                      l10n.chatLockedRow,
+                      style: Theme.of(
+                        context,
+                      ).textTheme.bodyMedium?.copyWith(color: theme.text),
+                    ),
+                    SgBidiText(
+                      l10n.chatLockedBody,
+                      style: Theme.of(
+                        context,
+                      ).textTheme.bodySmall?.copyWith(color: theme.text2),
+                    ),
+                  ],
+                ),
+              ),
+              SgTonalButton(
+                key: ValueKey('sg-chat-unlock-${chat.chatId}'),
+                label: l10n.chatLockUnlock,
+                onPressed: () {
+                  mgmt.markUnlocked(chat.chatId, nowMs);
+                  openChat();
+                },
+              ),
+            ],
+          ),
+        );
+      }
+    }
+    final row = SgChatRow(
       chat: chat,
       density: controller.density,
       nowMs: nowMs,
       rightSwipe: controller.swipeMapping.startToEnd,
       leftSwipe: controller.swipeMapping.endToStart,
       pinHandle: pinHandle,
-      onTap: () =>
-          Navigator.of(context)
-              .pushNamed('/chats/${Uri.encodeComponent(chat.chatId)}'),
-      onLongPress: () =>
-          unawaited(showSgChatActionsSheet(context, controller, chat)),
+      onTap: () {
+        if (mgmt != null && mgmt.selecting) {
+          mgmt.toggleSelected(chat.chatId);
+          return;
+        }
+        openChat();
+      },
+      onLongPress: () => unawaited(
+        showSgChatActionsSheet(
+          context,
+          controller,
+          chat,
+          management: mgmt,
+        ),
+      ),
       onSwipe: (action) => _onSwipe(context, chat, action),
       onPeek: controller.peekEnabled
           ? () => unawaited(_peek(context, chat, l10n))
           : null,
       peekLabel: l10n.peekLabel,
+    );
+    if (mgmt == null) return row;
+    final waiting = mgmt.needsReplyVisible &&
+        mgmt.needsReplyItems.any((item) => item.chatId == chat.chatId);
+    if (!mgmt.selecting && !waiting) return row;
+    final theme = SgTheme.of(context);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (mgmt.selecting)
+          SgChip(
+            key: ValueKey('sg-chat-select-${chat.chatId}'),
+            label: chat.displayTitle,
+            icon: 'list-checks',
+            variant: SgChipVariant.filter,
+            selected: mgmt.selectedChatIds.contains(chat.chatId),
+            onSelected: (_) => mgmt.toggleSelected(chat.chatId),
+          ),
+        if (waiting)
+          Padding(
+            padding: EdgeInsetsDirectional.only(
+              start: SgTokens.space[2],
+              bottom: SgTokens.space[1],
+            ),
+            child: SgBidiText(
+              l10n.needsReplyMarker,
+              key: ValueKey('sg-needs-reply-marker-${chat.chatId}'),
+              style: Theme.of(
+                context,
+              ).textTheme.labelSmall?.copyWith(color: theme.accentFill),
+            ),
+          ),
+        row,
+      ],
     );
   }
 
@@ -297,7 +417,9 @@ class _ChatListBody extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = SgLocalizations.of(context);
     return ListenableBuilder(
-      listenable: controller,
+      listenable: management == null
+          ? controller
+          : Listenable.merge(<Listenable>[controller, management!]),
       builder: (context, _) {
         final status = controller.status;
         final nowMs = DateTime.now().millisecondsSinceEpoch;
@@ -310,6 +432,9 @@ class _ChatListBody extends StatelessWidget {
           onArchived: () => Navigator.of(context).pushNamed('/chats/archived'),
           onSettings: () => unawaited(_openSettings(context)),
           onSearch: () => Navigator.of(context).pushNamed('/search'),
+          onSelect: management == null
+              ? null
+              : () => management!.setSelecting(!management!.selecting),
           child: Column(
             children: [
               if (controller.offlineBanner)
@@ -342,6 +467,30 @@ class _ChatListBody extends StatelessWidget {
                   ),
                 ),
               _SpaceSwitcher(controller: controller, l10n: l10n),
+              if (management != null)
+                SgBulkChatBar(
+                  controller: management!,
+                  labelId: controller.labels.firstOrNull?.id,
+                  folderId: controller.folders.firstOrNull?.id,
+                ),
+              if (management != null)
+                SgMentionsRepliesStrip(
+                  controller: management!,
+                  onJump: (chatId) => unawaited(
+                    Navigator.of(
+                      context,
+                    ).pushNamed('/chats/${Uri.encodeComponent(chatId)}'),
+                  ),
+                ),
+              if (management != null)
+                SgNeedsReplyStrip(
+                  controller: management!,
+                  onOpenChat: (chatId) => unawaited(
+                    Navigator.of(
+                      context,
+                    ).pushNamed('/chats/${Uri.encodeComponent(chatId)}'),
+                  ),
+                ),
               Expanded(
                 child: !ready
                     ? _stateContent(context, l10n, status)
@@ -519,8 +668,9 @@ class _SpaceSwitcher extends StatelessWidget {
 /// SG:ORG-13 SG:ORG-01 SG:ORG-05 SG:STE-12 SG:STE-30
 Future<void> showSgChatListSettingsSheet(
   BuildContext context,
-  SgChatListController controller,
-) async {
+  SgChatListController controller, {
+  SgChatManagementController? management,
+}) async {
   final l10n = SgLocalizations.of(context);
   await showModalBottomSheet<void>(
     context: context,
@@ -663,6 +813,42 @@ Future<void> showSgChatListSettingsSheet(
                       context,
                     ).textTheme.bodyMedium?.copyWith(color: theme.text),
                   ),
+                  SgBidiText(
+                    l10n.ste18Label,
+                    style: Theme.of(
+                      context,
+                    ).textTheme.bodyMedium?.copyWith(color: theme.text),
+                  ),
+                  SgToggle(
+                    key: const ValueKey('sg-setting-threads'),
+                    semanticLabel: l10n.ste18Label,
+                    explanation: l10n.ste18Body,
+                    value: controller.threadsEnabled,
+                    onChanged: (value) =>
+                        unawaited(controller.setThreadsEnabled(value)),
+                  ),
+                  SizedBox(height: SgTokens.space[1]),
+                  SgTonalButton(
+                    key: const ValueKey('sg-chatlist-threads'),
+                    icon: 'chat-circle-dots',
+                    label: l10n.threadsOpenInbox,
+                    onPressed: () {
+                      Navigator.of(sheetContext).pop();
+                      unawaited(Navigator.of(context).pushNamed('/chats/threads'));
+                    },
+                  ),
+                  SgTonalButton(
+                    key: const ValueKey('sg-chatlist-collections'),
+                    icon: 'star',
+                    label: l10n.chatMenuCollections,
+                    onPressed: () {
+                      Navigator.of(sheetContext).pop();
+                      unawaited(
+                        Navigator.of(context).pushNamed('/chats/collections'),
+                      );
+                    },
+                  ),
+                  SizedBox(height: SgTokens.space[2]),
                   SgToggle(
                     key: const ValueKey('sg-setting-peek'),
                     semanticLabel: l10n.stb24Label,
@@ -701,6 +887,66 @@ Future<void> showSgChatListSettingsSheet(
                     onChanged: (value) =>
                         unawaited(controller.setPakistaniFormats(value)),
                   ),
+                  if (management != null) ...[
+                    SizedBox(height: SgTokens.space[2]),
+                    SgBidiText(
+                      l10n.ste24Label,
+                      style: Theme.of(
+                        context,
+                      ).textTheme.bodyMedium?.copyWith(color: theme.text),
+                    ),
+                    SgToggle(
+                      key: const ValueKey('sg-setting-mentions-filter'),
+                      semanticLabel: l10n.ste24Label,
+                      explanation: l10n.mentionsRepliesTitle,
+                      value: management.mentionsFilterOn,
+                      onChanged: (value) =>
+                          unawaited(management.setMentionsFilter(value)),
+                    ),
+                    SizedBox(height: SgTokens.space[1]),
+                    SgBidiText(
+                      l10n.ste25Label,
+                      style: Theme.of(
+                        context,
+                      ).textTheme.bodyMedium?.copyWith(color: theme.text),
+                    ),
+                    SgToggle(
+                      key: const ValueKey('sg-setting-needs-reply'),
+                      semanticLabel: l10n.ste25Label,
+                      explanation: l10n.needsReplyMarker,
+                      value: management.needsReplyOn,
+                      onChanged: (value) =>
+                          unawaited(management.setNeedsReplyEnabled(value)),
+                    ),
+                    SizedBox(height: SgTokens.space[1]),
+                    SgTonalButton(
+                      key: const ValueKey('sg-chatlist-smart-folders'),
+                      icon: 'funnel',
+                      label: l10n.smartFoldersTitle,
+                      onPressed: () {
+                        Navigator.of(sheetContext).pop();
+                        unawaited(
+                          Navigator.of(
+                            context,
+                          ).pushNamed('/chats/folders/smart'),
+                        );
+                      },
+                    ),
+                    SizedBox(height: SgTokens.space[1]),
+                    SgTonalButton(
+                      key: const ValueKey('sg-chatlist-cleanup'),
+                      icon: 'trash',
+                      label: l10n.chatCleanupOpen,
+                      onPressed: () {
+                        Navigator.of(sheetContext).pop();
+                        unawaited(
+                          Navigator.of(
+                            context,
+                          ).pushNamed('/settings/chats/cleanup'),
+                        );
+                      },
+                    ),
+                  ],
                 ],
               );
             },
