@@ -5063,4 +5063,172 @@ class SgLocalizationsEn extends SgLocalizations {
 
   @override
   String get spacePermission => 'Spaces are not available for this account.';
+
+  @override
+  String get editHistoryTitle => 'Edit history';
+
+  @override
+  String get editHistoryEmpty => 'No earlier versions yet.';
+
+  @override
+  String get editHistoryOff =>
+      'Edit history is off for this chat. Turn it on in settings.';
+
+  @override
+  String editHistoryVersion(int index) {
+    return 'Version $index';
+  }
+
+  @override
+  String editHistoryEditedBy(String name) {
+    return 'Edited by $name';
+  }
+
+  @override
+  String get editHistoryBefore => 'Before';
+
+  @override
+  String get editHistoryAfter => 'After';
+
+  @override
+  String get keepTitle => 'Keep this message?';
+
+  @override
+  String keepAskBody(String name) {
+    return 'Ask $name to keep this disappearing message. The request stays open for 24 hours.';
+  }
+
+  @override
+  String get keepAskAction => 'Ask to keep';
+
+  @override
+  String get keepRequested => 'Keep request sent';
+
+  @override
+  String keepRequestIncomingTitle(String name) {
+    return '$name wants to keep this message';
+  }
+
+  @override
+  String get keepRequestWindow =>
+      'The request stays open for 24 hours. Approve or decline below.';
+
+  @override
+  String get keepApprove => 'Approve and keep';
+
+  @override
+  String get keepDecline => 'Decline';
+
+  @override
+  String get keepNoAsk => 'Keep requests are off for this chat.';
+
+  @override
+  String get keptBadge => 'Kept';
+
+  @override
+  String get keepRequestFailed =>
+      'Could not update the keep request. Try again.';
+
+  @override
+  String keepBanner(String name) {
+    return '$name asked to keep a message. Tap to answer.';
+  }
+
+  @override
+  String get threadReplyAction => 'Reply in thread';
+
+  @override
+  String get threadTitle => 'Thread';
+
+  @override
+  String threadReplies(int count) {
+    return 'Replies: $count';
+  }
+
+  @override
+  String threadParticipants(String names) {
+    return 'With $names';
+  }
+
+  @override
+  String get threadUnread => 'Unread replies';
+
+  @override
+  String get threadEmpty => 'No replies yet.';
+
+  @override
+  String get threadReplyHint => 'Reply in thread';
+
+  @override
+  String get threadSend => 'Send reply';
+
+  @override
+  String get threadsInboxTitle => 'Threads';
+
+  @override
+  String get threadsInboxEmpty => 'No followed threads yet.';
+
+  @override
+  String get threadsInboxEmptyBody =>
+      'Reply to a message to start a thread and follow it here.';
+
+  @override
+  String get threadsInboxAction => 'Threads';
+
+  @override
+  String get threadError => 'Could not load this thread.';
+
+  @override
+  String get threadPermission => 'You do not have access to this thread.';
+
+  @override
+  String get threadOffline => 'You are offline. Reconnect and try again.';
+
+  @override
+  String get threadRetry => 'Retry';
+
+  @override
+  String get threadSendFailed => 'Reply not sent. Try again.';
+
+  @override
+  String get linkAction => 'Copy link';
+
+  @override
+  String get linkCopied => 'Link copied';
+
+  @override
+  String get linkNoAccessTitle => 'This chat is not available';
+
+  @override
+  String get linkNoAccessBody =>
+      'This link only opens for members of the chat.';
+
+  @override
+  String get linkMissingMessage => 'Message not found';
+
+  @override
+  String get structureSettingsTitle => 'Keep, history and threads';
+
+  @override
+  String get ste16Label => 'Edit history';
+
+  @override
+  String get ste16Body =>
+      'Let chat members see earlier versions of edited messages.';
+
+  @override
+  String get ste17Label => 'Keep requests in disappearing chats';
+
+  @override
+  String get ste17Body =>
+      'Let chat members ask to keep a disappearing message; one tap approves.';
+
+  @override
+  String get ste18Label => 'Threads';
+
+  @override
+  String get ste18Body => 'Group replies into threads with a Threads inbox.';
+
+  @override
+  String get structureSaveFailed => 'Could not save this setting. Try again.';
 }

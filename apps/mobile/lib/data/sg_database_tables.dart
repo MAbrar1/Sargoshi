@@ -27,6 +27,7 @@
 // SG:PER-02 STA-05 — burner_usernames keeps temporary usernames, end dates and one-time extend state.
 // SG:SPC-01 SG:STE-31 SG:STE-32 — schema v19 adds spaces and chat_spaces so a chat can belong to more than one Space.
 // SG:ORG-16 SG:STB-26 — schema v19 adds audience_lists, audience_list_members and status_audience_lists.
+// SG:MSG-23 SG:MSG-24 SG:MSG-25 SG:STE-16 — schema v20 adds kept copies, thread roots, edit history, keep requests and message threads.
 import 'package:drift/drift.dart';
 
 /// Chats known on this device. Only opaque identifiers and local timestamps are stored.
@@ -150,6 +151,12 @@ class Messages extends Table {
   // SG:MSG-35 — forward count for the "Forwarded many times" label and hidden origin for Forward as new.
   IntColumn get forwardCount => integer().withDefault(const Constant(0))();
   BoolColumn get originHidden => boolean().withDefault(const Constant(false))();
+
+  // SG:MSG-25 — thread root for a reply; null for a main-timeline message.
+  TextColumn get threadRootId => text().nullable()();
+
+  // SG:MSG-23 — original message id for a kept copy; null for normal rows.
+  TextColumn get keptFromId => text().nullable()();
 
   @override
   Set<Column<Object>> get primaryKey => {id};
@@ -730,4 +737,48 @@ class MediaAttachments extends Table {
 
   @override
   Set<Column<Object>> get primaryKey => {id};
+}
+
+/// Earlier versions of an edited message. SG:MSG-24 STE-16
+class MessageEdits extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  TextColumn get messageId => text()();
+  TextColumn get chatId => text()();
+  TextColumn get body => text()();
+  IntColumn get editedAtMs => integer()();
+  TextColumn get editor => text().withDefault(const Constant('self'))();
+  IntColumn get createdAtMs => integer()();
+}
+
+/// Keep requests for disappearing messages. SG:MSG-23 SCR-048
+class MessageKeepRequests extends Table {
+  TextColumn get id => text()();
+  TextColumn get chatId => text()();
+  TextColumn get messageId => text()();
+  TextColumn get requestedBy => text().withDefault(const Constant('self'))();
+  IntColumn get requestedAtMs => integer()();
+  IntColumn get expiresAtMs => integer()();
+  TextColumn get status => text().withDefault(const Constant('pending'))();
+  IntColumn get decidedAtMs => integer().nullable()();
+  TextColumn get keptMessageId => text().nullable()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}
+
+/// Followed threads and their summary for the Threads inbox. SG:MSG-25
+class MessageThreads extends Table {
+  TextColumn get rootMessageId => text()();
+  TextColumn get chatId => text()();
+  TextColumn get rootAuthor => text().withDefault(const Constant('self'))();
+  TextColumn get rootPreview => text().withDefault(const Constant(''))();
+  BoolColumn get followed => boolean().withDefault(const Constant(true))();
+  IntColumn get unreadCount => integer().withDefault(const Constant(0))();
+  IntColumn get replyCount => integer().withDefault(const Constant(0))();
+  TextColumn get participants => text().withDefault(const Constant('[]'))();
+  IntColumn get createdAtMs => integer()();
+  IntColumn get updatedAtMs => integer()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {rootMessageId};
 }

@@ -17,10 +17,12 @@
 // SG:MSG-35 — forward count and hidden origin travel in the sealed message JSON.
 // SG:MSG-38 — voice notes travel as sealed voice messages with duration and audio data.
 // SG:MSG-34 — peeking reads a message without changing its read state.
+// SG:MSG-23 SG:MSG-24 SG:MSG-25 — kept copies, thread replies, edit history and keep controls travel in the sealed row model.
 import 'dart:convert';
 import 'dart:typed_data';
 
 import '../platform/sg_platform_bridge.dart';
+import 'sg_conversation_structure.dart';
 
 enum SgMessageDirection { outgoing, incoming }
 
@@ -35,6 +37,8 @@ enum SgMessageKind {
   activity,
   presence,
   receipt,
+  keepRequest,
+  keepResponse,
 }
 
 /// Minimum forward count that shows the "Forwarded many times" label. SG:MSG-35
@@ -129,6 +133,8 @@ class SgStoredMessage {
     this.opensAtMs,
     this.forwardCount = 0,
     this.originHidden = false,
+    this.threadRootId,
+    this.keptFromId,
   });
 
   final String id;
@@ -159,6 +165,12 @@ class SgStoredMessage {
 
   /// True when Forward as new hid the origin. SG:MSG-35
   final bool originHidden;
+
+  /// Root message id for a thread reply. SG:MSG-25
+  final String? threadRootId;
+
+  /// Original message id for a kept copy. SG:MSG-23
+  final String? keptFromId;
 
   SgStoredMessage copyWith({
     SgMessageState? state,
@@ -191,6 +203,8 @@ class SgStoredMessage {
     opensAtMs: opensAtMs,
     forwardCount: forwardCount,
     originHidden: originHidden,
+    threadRootId: threadRootId,
+    keptFromId: keptFromId,
   );
 
   /// Plain message JSON sealed by the Rust ratchet before upload. SG:MSG-18
@@ -213,6 +227,8 @@ class SgStoredMessage {
     if (opensAtMs != null) 'opens_at': opensAtMs,
     if (forwardCount > 0) 'forward_count': forwardCount,
     if (originHidden) 'origin_hidden': true,
+    if (threadRootId != null) 'thread_root': threadRootId,
+    if (keptFromId != null) 'kept_from': keptFromId,
     'actor': actor,
   };
 
@@ -240,6 +256,8 @@ class SgStoredMessage {
     final target = json['target'];
     final quote = json['quote'];
     final opensAt = json['opens_at'];
+    final threadRoot = json['thread_root'];
+    final keptFrom = json['kept_from'];
     String? quoteText;
     String? quoteId;
     String? quoteChatId;
@@ -273,6 +291,10 @@ class SgStoredMessage {
           ? (json['forward_count'] as int).clamp(0, 100000)
           : 0,
       originHidden: json['origin_hidden'] == true,
+      threadRootId: threadRoot is String && threadRoot.isNotEmpty
+          ? threadRoot
+          : null,
+      keptFromId: keptFrom is String && keptFrom.isNotEmpty ? keptFrom : null,
       actor: actor is String && actor.isNotEmpty && actor != 'self'
           ? actor
           : senderUsername,
@@ -305,6 +327,11 @@ class SgTimelineEntry {
     this.opensAtMs,
     this.forwardCount = 0,
     this.originHidden = false,
+    this.threadRootId,
+    this.keptFromId,
+    this.threadReplyCount = 0,
+    this.threadParticipants = const <String>[],
+    this.threadUnread = 0,
   });
 
   final String id;
@@ -335,13 +362,38 @@ class SgTimelineEntry {
   /// True when Forward as new hid the origin. SG:MSG-35
   final bool originHidden;
 
+  /// Root message id for a thread reply. SG:MSG-25
+  final String? threadRootId;
+
+  /// Original message id when this row is a kept copy. SG:MSG-23
+  final String? keptFromId;
+
+  /// Number of replies in this message's thread. SG:MSG-25
+  final int threadReplyCount;
+  final List<String> threadParticipants;
+  final int threadUnread;
+
+  /// True for a kept copy shown with the Kept badge. SG:MSG-23
+  bool get isKept => keptFromId != null;
+
+  /// True when this message has a thread summary to show. SG:MSG-25
+  bool get hasThread => threadReplyCount > 0 || threadUnread > 0;
+
   /// True for contact card messages. SG:MSG-19
   bool get isContactCard => kind == SgMessageKind.contact;
 }
 
 /// Builds the visible timeline from stored rows sorted by time then id.
-List<SgTimelineEntry> sgBuildTimeline(List<SgStoredMessage> rows) {
-  final ordered = List<SgStoredMessage>.of(rows)
+List<SgTimelineEntry> sgBuildTimeline(
+  List<SgStoredMessage> rows, {
+  Map<String, SgThreadSummary> threads = const <String, SgThreadSummary>{},
+  bool includeThreadReplies = false,
+}) {
+  final ordered = List<SgStoredMessage>.of(
+    includeThreadReplies
+        ? rows
+        : rows.where((row) => row.threadRootId == null),
+  )
     ..sort((a, b) {
       final byTime = a.createdAtMs.compareTo(b.createdAtMs);
       return byTime != 0 ? byTime : a.id.compareTo(b.id);
@@ -417,6 +469,12 @@ List<SgTimelineEntry> sgBuildTimeline(List<SgStoredMessage> rows) {
         opensAtMs: isDeleted ? null : row.opensAtMs,
         forwardCount: isDeleted ? 0 : row.forwardCount,
         originHidden: isDeleted ? false : row.originHidden,
+        threadRootId: row.threadRootId,
+        keptFromId: isDeleted ? null : row.keptFromId,
+        threadReplyCount: threads[row.id]?.replyCount ?? 0,
+        threadParticipants:
+            threads[row.id]?.participantsWithRoot ?? const <String>[],
+        threadUnread: threads[row.id]?.unreadCount ?? 0,
       ),
     );
   }

@@ -29,12 +29,14 @@
 // SG:MSG-17 — Whisper Send applies the Whisper rule set to a message and remembers a per-chat default.
 // SG:MSG-35 — forward as new hides origin; forward count drives the Forwarded many times label.
 // SG:MSG-38 — voice-first reply sends a voice note that quotes the replied message.
+// SG:MSG-23 SG:MSG-24 SG:MSG-25 SG:MSG-30 — keep requests and kept copies, edit history, thread summaries and replies, private links.
 import 'dart:async';
 import 'dart:math';
 
 import 'package:flutter/foundation.dart';
 
 import '../../../data/sg_composer_journal.dart';
+import '../../../data/sg_conversation_structure.dart';
 import '../../../data/sg_search_repository.dart';
 import '../../../data/sg_conversation_signals.dart';
 import '../../../data/sg_gateway_http.dart';
@@ -190,7 +192,26 @@ class SgChatController extends ChangeNotifier {
   bool _loadingOlder = false;
   bool get loadingOlder => _loadingOlder;
   List<SgQueueItem> _queue = <SgQueueItem>[];
-  List<SgTimelineEntry> get timeline => sgBuildTimeline(_rows);
+  Map<String, SgThreadSummary> _threads = const <String, SgThreadSummary>{};
+  Map<String, SgThreadSummary> get threads => _threads;
+  List<SgKeepRequest> _keepRequests = const <SgKeepRequest>[];
+  List<SgKeepRequest> get keepRequests =>
+      List<SgKeepRequest>.unmodifiable(_keepRequests);
+  List<SgKeepRequest> get pendingIncomingKeepRequests => _keepRequests
+      .where((r) => r.isPending && !r.bySelf && !r.isExpiredAt(clockMs()))
+      .toList(growable: false);
+  bool _editHistoryEnabled = SgEditHistorySetting.defaultValue;
+  bool get editHistoryEnabled => _editHistoryEnabled;
+  bool _keepRequestsAsk = SgKeepRequestsSetting.defaultValue;
+  bool get keepRequestsAsk => _keepRequestsAsk;
+  bool _threadsEnabled = SgThreadsSetting.defaultValue;
+  bool get threadsEnabled => _threadsEnabled;
+  List<SgTimelineEntry> get timeline => sgBuildTimeline(
+    _rows,
+    threads: _threadsEnabled
+        ? _threads
+        : const <String, SgThreadSummary>{},
+  );
   List<SgQueueItem> get queue => List<SgQueueItem>.unmodifiable(_queue);
   int get waitingCount => _queue.length;
 
@@ -267,6 +288,11 @@ class SgChatController extends ChangeNotifier {
     _status = SgChatStatus.loading;
     _notify();
     try {
+      if (!await backend.canAccessChat(chatId)) {
+        _status = SgChatStatus.permissionDenied;
+        _notify();
+        return;
+      }
       if (bridge != null) {
         _undoChoice = await sgReadUndoSendSetting(bridge!);
       }
@@ -310,6 +336,7 @@ class SgChatController extends ChangeNotifier {
               if (entry.value.isWhisper) entry.key,
           ]);
       }
+      await _loadStructure();
       await reloadActivity();
       unawaited(_loadPreviews());
       _status = sgBuildTimeline(_rows).isEmpty
@@ -462,6 +489,157 @@ class SgChatController extends ChangeNotifier {
   }
 
   /// Loads the newest message page. SG:PRF-04
+  Future<void> _loadStructure() async {
+    try {
+      _threads = await backend.loadThreadSummaries(chatId);
+      _keepRequests = await backend.loadKeepRequests(
+        chatId,
+        nowMs: clockMs(),
+      );
+      _editHistoryEnabled = await backend.editHistoryEnabled(chatId);
+      _keepRequestsAsk = await backend.keepRequestsAskSender(chatId);
+      _threadsEnabled = await backend.threadsEnabled();
+    } on Object {
+      // Structure data is optional for older accounts when tables are empty.
+    }
+  }
+
+  /// Reloads threads, keep requests and structure settings. SG:MSG-23 SG:MSG-25
+  Future<void> reloadStructure() async {
+    try {
+      await _loadLatestPage();
+      await _loadStructure();
+      _status = timeline.isEmpty ? SgChatStatus.empty : SgChatStatus.ready;
+    } on Object catch (error) {
+      _applyError(error);
+    }
+    _notify();
+  }
+
+  /// Requests a kept copy of a disappearing message. SG:MSG-23
+  Future<bool> requestKeep(SgTimelineEntry entry) async {
+    if (!_keepRequestsAsk || entry.isTombstone) return false;
+    final now = clockMs();
+    final request = SgKeepRequest(
+      id: 'keep_${entry.id}_$now',
+      chatId: chatId,
+      messageId: entry.id,
+      requestedBy: 'self',
+      requestedAtMs: now,
+      expiresAtMs: now + sgKeepRequestWindowMs,
+      status: SgKeepRequestStatus.pending,
+    );
+    try {
+      await backend.saveKeepRequest(request);
+      _keepRequests = <SgKeepRequest>[request, ..._keepRequests];
+      _notify();
+      await _sendControl(
+        kind: SgMessageKind.keepRequest,
+        targetId: entry.id,
+        body: request.id,
+      );
+      return true;
+    } on Object catch (error) {
+      _applyError(error);
+      _notify();
+      return false;
+    }
+  }
+
+  /// Approves or declines another member's keep request. One tap creates the
+  /// kept copy on both sides when approved. SG:MSG-23 SCR-048
+  Future<bool> decideKeep(SgKeepRequest request, {required bool approve}) async {
+    if (!request.isPending) return false;
+    final now = clockMs();
+    try {
+      final updated = await backend.decideKeepRequest(
+        request.id,
+        approve: approve,
+        nowMs: now,
+      );
+      if (updated != null) {
+        _keepRequests = <SgKeepRequest>[
+          for (final item in _keepRequests)
+            if (item.id == updated.id) updated else item,
+        ];
+      }
+      await _sendControl(
+        kind: SgMessageKind.keepResponse,
+        targetId: request.messageId,
+        body: '${request.id}:${approve ? 'approved' : 'declined'}',
+      );
+      await reloadStructure();
+      return true;
+    } on Object catch (error) {
+      _applyError(error);
+      _notify();
+      return false;
+    }
+  }
+
+  /// Loads earlier versions of one edited message when history is On.
+  /// Returns empty when history is Off or rules hid or deleted the message. SG:MSG-24
+  Future<List<SgEditVersion>> editHistory(String messageId) async {
+    if (!_editHistoryEnabled) return const <SgEditVersion>[];
+    try {
+      return await backend.loadEditHistory(messageId);
+    } on Object {
+      return const <SgEditVersion>[];
+    }
+  }
+
+  Future<void> setEditHistoryEnabled(bool value) async {
+    try {
+      await backend.setEditHistoryEnabled(chatId, value);
+      _editHistoryEnabled = value;
+    } on Object catch (error) {
+      _applyError(error);
+    }
+    _notify();
+  }
+
+  Future<void> setKeepRequestsAsk(bool value) async {
+    try {
+      await backend.setKeepRequestsAskSender(chatId, value);
+      _keepRequestsAsk = value;
+    } on Object catch (error) {
+      _applyError(error);
+    }
+    _notify();
+  }
+
+  Future<void> setThreadsEnabled(bool value) async {
+    try {
+      await backend.setThreadsEnabled(value);
+      _threadsEnabled = value;
+    } on Object catch (error) {
+      _applyError(error);
+    }
+    _notify();
+  }
+
+  /// Sends a reply inside a thread; the main timeline shows the root with a
+  /// reply count and participants. SG:MSG-25
+  Future<void> sendThreadReply(String rootId, String text) async {
+    final trimmed = text.trim();
+    if (trimmed.isEmpty || !_threadsEnabled) return;
+    await _sendMessage(
+      kind: SgMessageKind.text,
+      body: trimmed,
+      whisper: false,
+      threadRootId: rootId,
+    );
+  }
+
+  Future<void> _reloadThreads() async {
+    try {
+      _threads = await backend.loadThreadSummaries(chatId);
+      _notify();
+    } on Object {
+      // The thread summary catches up on the next load.
+    }
+  }
+
   Future<void> _loadLatestPage() async {
     final page = await backend.loadMessagePage(
       chatId,
@@ -554,6 +732,7 @@ class SgChatController extends ChangeNotifier {
     required SgMessageKind kind,
     required String body,
     required bool whisper,
+    String? threadRootId,
   }) async {
     final now = clockMs();
     final id = _nextId(now);
@@ -572,12 +751,13 @@ class SgChatController extends ChangeNotifier {
       body: body,
       state: state,
       createdAtMs: now,
-      replyToId: _replyToId,
+      replyToId: threadRootId == null ? _replyToId : null,
       actor: 'self',
-      quoteText: quote?.text,
-      quoteId: quote?.messageId,
-      quoteChatId: quote?.chatId,
+      quoteText: threadRootId == null ? quote?.text : null,
+      quoteId: threadRootId == null ? quote?.messageId : null,
+      quoteChatId: threadRootId == null ? quote?.chatId : null,
       silent: silent,
+      threadRootId: threadRootId,
     );
     _rows = <SgStoredMessage>[..._rows, message];
     if (appliesWhisper) _whisperIds.add(id);
@@ -591,6 +771,7 @@ class SgChatController extends ChangeNotifier {
     _notify();
     try {
       await backend.insertOptimistic(message);
+      if (threadRootId != null) await _reloadThreads();
       await _applySendRule(id, now);
       if (window > 0) {
         _startUndo(id, now, window);
@@ -1350,6 +1531,8 @@ class SgChatController extends ChangeNotifier {
   /// Marks the chat read and sends one read receipt when enabled. SG:MSG-06
   /// Reading also stamps incoming messages read and runs delete-after-read. SG:RSL-01
   Future<void> markRead() async {
+    // A non-member never opens or updates the chat from a link. SG:MSG-30
+    if (_status == SgChatStatus.permissionDenied) return;
     try {
       await backend.markChatRead(chatId);
       // Reload so delete-after-read rows leave the open chat at once. SG:RSL-01

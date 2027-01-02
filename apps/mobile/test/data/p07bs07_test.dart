@@ -148,11 +148,11 @@ void main() {
   test('SPC-01 ORG-16 STE-31 STE-32 STB-26 schema v19 adds Space and audience list tables with indexes', () async {
     final device = await _Db.open();
     addTearDown(device.dispose);
-    expect(sgDatabaseSchemaVersion, 19);
+    expect(sgDatabaseSchemaVersion, 20);
     final version = await device.db
         .customSelect('PRAGMA user_version')
         .getSingle();
-    expect(version.data.values.first, 19);
+    expect(version.data.values.first, 20);
     final columns = await device.db.schemaColumns();
     expect(columns.keys.toSet(), sgExpectedSchemaColumns.keys.toSet());
     for (final entry in sgExpectedSchemaColumns.entries) {

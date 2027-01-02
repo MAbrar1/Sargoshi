@@ -131,7 +131,7 @@ void main() {
 
   test('schema v18 keeps forward_count and origin_hidden on messages', () async {
     final device = await _seed('schema', now: now);
-    expect(sgDatabaseSchemaVersion, 19);
+    expect(sgDatabaseSchemaVersion, 20);
     final columns = await device.db
         .customSelect('PRAGMA table_info(messages)')
         .get();

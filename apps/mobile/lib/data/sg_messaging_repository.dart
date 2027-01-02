@@ -18,6 +18,7 @@
 // SG:MSG-35 — forwarding checks per-message and per-chat rules and stores forward count and hidden origin.
 // SG:MSG-34 — peekLatestMessage reads the latest message without writes or receipts.
 // SG:MSG-38 — voice note messages share the sealed message path and preview marker.
+// SG:MSG-23 SG:MSG-24 SG:MSG-25 SG:MSG-30 — keep requests, kept copies, edit history, threads and member-only message links.
 import 'dart:convert';
 import 'dart:math';
 
@@ -27,6 +28,7 @@ import '../platform/sg_platform_bridge.dart';
 import 'sg_chat_list_models.dart';
 import 'sg_composer_journal.dart';
 import 'sg_conversation_signals.dart';
+import 'sg_conversation_structure.dart';
 import 'sg_database.dart';
 import 'sg_messaging_models.dart';
 import 'sg_notifications.dart';
@@ -75,6 +77,36 @@ abstract interface class SgChatBackend {
   Future<void> saveDraft(SgComposerDraft draft);
   Future<void> clearDraft(String chatId);
   Future<SgSignalSettings> loadSignalSettings(String chatId);
+
+  // P07B-S04 keep, edit history, threads and links.
+  // SG:MSG-23 SG:MSG-24 SG:MSG-25 SG:MSG-30 SG:STE-16 SG:STE-17 SG:STE-18
+  Future<bool> editHistoryEnabled(String chatId);
+  Future<void> setEditHistoryEnabled(String chatId, bool value);
+  Future<bool> keepRequestsAskSender(String chatId);
+  Future<void> setKeepRequestsAskSender(String chatId, bool value);
+  Future<bool> threadsEnabled();
+  Future<void> setThreadsEnabled(bool value);
+  Future<List<SgEditVersion>> loadEditHistory(String messageId);
+  Future<List<SgKeepRequest>> loadKeepRequests(
+    String chatId, {
+    required int nowMs,
+  });
+  Future<void> saveKeepRequest(SgKeepRequest request);
+  Future<SgKeepRequest?> decideKeepRequest(
+    String requestId, {
+    required bool approve,
+    required int nowMs,
+  });
+  Future<Map<String, SgThreadSummary>> loadThreadSummaries(String chatId);
+  Future<List<SgStoredMessage>> loadThread(String chatId, String rootId);
+  Future<void> markThreadRead(
+    String chatId,
+    String rootId, {
+    required int nowMs,
+    bool follow = true,
+  });
+  Future<List<SgThreadSummary>> loadThreadsInbox();
+  Future<bool> canAccessChat(String chatId);
 
   /// Writes or clears one per-chat signal override (null clears). SG:MSG-07 SG:MSG-33 SG:STE-42
   Future<void> saveSignalOverride(String chatId, String key, String? value);
@@ -183,6 +215,8 @@ class SgMessagingRepository implements SgChatBackend {
     opensAtMs: row.opensAtMs,
     forwardCount: row.forwardCount,
     originHidden: row.originHidden,
+    threadRootId: row.threadRootId,
+    keptFromId: row.keptFromId,
   );
 
   Future<void> _ensureChat(SgDatabase db, String chatId, int nowMs) => db
@@ -339,9 +373,19 @@ class SgMessagingRepository implements SgChatBackend {
               opensAtMs: Value(message.opensAtMs),
               forwardCount: Value(message.forwardCount),
               originHidden: Value(message.originHidden),
+              threadRootId: Value(message.threadRootId),
+              keptFromId: Value(message.keptFromId),
             ),
             mode: InsertMode.insertOrIgnore,
           );
+      if (message.threadRootId != null) {
+        await _recordThreadReply(
+          db,
+          message: message,
+          rootId: message.threadRootId!,
+          incoming: false,
+        );
+      }
       if (message.kind == SgMessageKind.text ||
           message.kind == SgMessageKind.contact ||
           message.kind == SgMessageKind.voice) {
@@ -434,9 +478,31 @@ class SgMessagingRepository implements SgChatBackend {
       if (target != null) {
         if (control.kind == SgMessageKind.edit) {
           // Edit rows update the stored text so search and previews show the
-          // latest wording. The timeline still labels the message as edited.
+          // latest wording. Keep the earlier wording for edit history. SG:MSG-24
+          final targetRow = await (db.select(
+            db.messages,
+          )..where((t) => t.id.equals(target))).getSingleOrNull();
+          if (targetRow != null &&
+              targetRow.body.isNotEmpty &&
+              targetRow.body != control.body) {
+            await db.into(db.messageEdits).insert(
+              MessageEditsCompanion.insert(
+                messageId: target,
+                chatId: control.chatId,
+                body: targetRow.body,
+                editedAtMs: control.createdAtMs,
+                editor: Value('self'),
+                createdAtMs: nowMs,
+              ),
+            );
+          }
           await (db.update(db.messages)..where((t) => t.id.equals(target)))
-              .write(MessagesCompanion(body: Value(control.body)));
+              .write(
+                MessagesCompanion(
+                  body: Value(control.body),
+                  editedAt: Value(control.createdAtMs),
+                ),
+              );
         } else if (control.kind == SgMessageKind.delete) {
           // Deleted text leaves the search index at once.
           await (db.update(db.messages)..where((t) => t.id.equals(target)))
@@ -445,7 +511,9 @@ class SgMessagingRepository implements SgChatBackend {
       }
       if (control.kind == SgMessageKind.receipt ||
           control.kind == SgMessageKind.typing ||
-          control.kind == SgMessageKind.activity) {
+          control.kind == SgMessageKind.activity ||
+          control.kind == SgMessageKind.keepRequest ||
+          control.kind == SgMessageKind.keepResponse) {
         // Receipt and activity controls still travel through the outbox but
         // never change the chat preview or unread count.
         await _insertOutbox(
@@ -714,9 +782,19 @@ class SgMessagingRepository implements SgChatBackend {
               opensAtMs: Value(message.opensAtMs),
               forwardCount: Value(message.forwardCount),
               originHidden: Value(message.originHidden),
+              threadRootId: Value(message.threadRootId),
+              keptFromId: Value(message.keptFromId),
             ),
             mode: InsertMode.insertOrIgnore,
           );
+      if (message.threadRootId != null) {
+        await _recordThreadReply(
+          db,
+          message: message,
+          rootId: message.threadRootId!,
+          incoming: true,
+        );
+      }
       if (message.kind == SgMessageKind.text ||
           message.kind == SgMessageKind.contact ||
           message.kind == SgMessageKind.voice) {
@@ -749,9 +827,35 @@ class SgMessagingRepository implements SgChatBackend {
         );
       } else if (message.kind == SgMessageKind.edit &&
           message.targetId != null) {
+        final targetRow = await (db.select(
+          db.messages,
+        )..where((t) => t.id.equals(message.targetId!))).getSingleOrNull();
+        if (targetRow != null &&
+            targetRow.body.isNotEmpty &&
+            targetRow.body != message.body) {
+          await db.into(db.messageEdits).insert(
+            MessageEditsCompanion.insert(
+              messageId: message.targetId!,
+              chatId: chatId,
+              body: targetRow.body,
+              editedAtMs: message.editedAtMs ?? message.createdAtMs,
+              editor: Value(message.actor),
+              createdAtMs: now,
+            ),
+          );
+        }
         await (db.update(db.messages)
               ..where((t) => t.id.equals(message.targetId!)))
-            .write(MessagesCompanion(body: Value(message.body)));
+            .write(
+              MessagesCompanion(
+                body: Value(message.body),
+                editedAt: Value(message.editedAtMs ?? message.createdAtMs),
+              ),
+            );
+      } else if (message.kind == SgMessageKind.keepRequest) {
+        await _applyIncomingKeepRequest(db, message, chatId);
+      } else if (message.kind == SgMessageKind.keepResponse) {
+        await _applyIncomingKeepResponse(db, message, chatId);
       } else if (message.kind == SgMessageKind.delete &&
           message.targetId != null) {
         await (db.update(db.messages)
@@ -779,6 +883,442 @@ class SgMessagingRepository implements SgChatBackend {
         // A notification failure never loses or blocks a stored message.
       }
     }
+  }
+
+  Future<void> _recordThreadReply(
+    SgDatabase db, {
+    required SgStoredMessage message,
+    required String rootId,
+    required bool incoming,
+  }) async {
+    final root = await (db.select(
+      db.messages,
+    )..where((t) => t.id.equals(rootId))).getSingleOrNull();
+    final existing = await (db.select(
+      db.messageThreads,
+    )..where((t) => t.rootMessageId.equals(rootId))).getSingleOrNull();
+    final actor = incoming ? message.actor : 'self';
+    final participants = existing == null
+        ? <String>[]
+        : List<String>.of(
+            SgThreadSummary.decodeParticipants(existing.participants),
+          );
+    if (!participants.contains(actor)) participants.add(actor);
+    final follow =
+        existing?.followed ??
+        (!incoming || root?.direction == SgMessageDirection.outgoing.wireValue);
+    final row = MessageThreadsCompanion(
+      rootMessageId: Value(rootId),
+      chatId: Value(message.chatId),
+      rootAuthor: Value(existing?.rootAuthor ?? root?.actor ?? actor),
+      rootPreview: Value(existing?.rootPreview ?? root?.body ?? ''),
+      followed: Value(follow),
+      unreadCount: Value((existing?.unreadCount ?? 0) + (incoming ? 1 : 0)),
+      replyCount: Value((existing?.replyCount ?? 0) + 1),
+      participants: Value(jsonEncode(participants)),
+      createdAtMs: Value(
+        existing?.createdAtMs ?? root?.createdAt ?? message.createdAtMs,
+      ),
+      updatedAtMs: Value(message.createdAtMs),
+    );
+    await db.into(db.messageThreads).insertOnConflictUpdate(row);
+  }
+
+  Future<String?> _createKeptCopy(
+    SgDatabase db, {
+    required String messageId,
+    required int nowMs,
+  }) async {
+    final original = await (db.select(
+      db.messages,
+    )..where((t) => t.id.equals(messageId))).getSingleOrNull();
+    if (original == null) return null;
+    final newId = 'kept_${original.id}_$nowMs';
+    await db
+        .into(db.messages)
+        .insert(
+          MessagesCompanion.insert(
+            id: newId,
+            chatId: original.chatId,
+            payload: original.payload,
+            state: original.state,
+            createdAt: nowMs,
+            direction: Value(original.direction),
+            kind: Value(original.kind),
+            body: Value(original.body),
+            replyToId: Value(original.replyToId),
+            actor: Value(original.actor),
+            quoteText: Value(original.quoteText),
+            quoteId: Value(original.quoteId),
+            quoteChatId: Value(original.quoteChatId),
+            silent: Value(original.silent),
+            keptFromId: Value(original.id),
+          ),
+          mode: InsertMode.insertOrIgnore,
+        );
+    await _touchChat(
+      db,
+      chatId: original.chatId,
+      preview: original.body,
+      nowMs: nowMs,
+      incoming: original.direction == SgMessageDirection.incoming.wireValue,
+      body: original.body,
+    );
+    return newId;
+  }
+
+  Future<void> _applyIncomingKeepRequest(
+    SgDatabase db,
+    SgStoredMessage message,
+    String chatId,
+  ) async {
+    final targetId = message.targetId;
+    if (targetId == null) return;
+    final requestId = message.body.trim().isEmpty
+        ? message.id
+        : message.body.trim();
+    final existing = await (db.select(
+      db.messageKeepRequests,
+    )..where((t) => t.id.equals(requestId))).getSingleOrNull();
+    if (existing != null) return;
+    await db.into(db.messageKeepRequests).insert(
+      MessageKeepRequestsCompanion.insert(
+        id: requestId,
+        chatId: chatId,
+        messageId: targetId,
+        requestedBy: Value(message.actor.isEmpty ? 'peer' : message.actor),
+        requestedAtMs: message.createdAtMs,
+        expiresAtMs: message.createdAtMs + sgKeepRequestWindowMs,
+      ),
+      mode: InsertMode.insertOrIgnore,
+    );
+  }
+
+  Future<void> _applyIncomingKeepResponse(
+    SgDatabase db,
+    SgStoredMessage message,
+    String chatId,
+  ) async {
+    final targetId = message.targetId;
+    if (targetId == null) return;
+    final body = message.body;
+    final sep = body.lastIndexOf(':');
+    if (sep <= 0) return;
+    final requestId = body.substring(0, sep);
+    final approved = body.substring(sep + 1) == 'approved';
+    final existing = await (db.select(
+      db.messageKeepRequests,
+    )..where((t) => t.id.equals(requestId))).getSingleOrNull();
+    if (existing == null || existing.status != 'pending') return;
+    String? keptId;
+    if (approved) {
+      keptId = await _createKeptCopy(
+        db,
+        messageId: targetId,
+        nowMs: message.createdAtMs,
+      );
+    }
+    await (db.update(db.messageKeepRequests)
+          ..where((t) => t.id.equals(requestId)))
+        .write(
+          MessageKeepRequestsCompanion(
+            status: Value(approved ? 'approved' : 'declined'),
+            decidedAtMs: Value(message.createdAtMs),
+            keptMessageId: Value(keptId),
+          ),
+        );
+  }
+
+  @override
+  Future<bool> editHistoryEnabled(String chatId) async {
+    final db = await _db();
+    return sgReadChatStructureFlag(
+      db: db,
+      chatId: chatId,
+      key: sgKeyEditHistory,
+      fallback: SgEditHistorySetting.defaultValue,
+    );
+  }
+
+  @override
+  Future<void> setEditHistoryEnabled(String chatId, bool value) async {
+    final db = await _db();
+    await db.saveSettingOverride(
+      scope: sgOverrideScopeChat,
+      targetId: chatId,
+      key: sgKeyEditHistory,
+      value: value ? 'on' : 'off',
+    );
+  }
+
+  @override
+  Future<bool> keepRequestsAskSender(String chatId) async {
+    final db = await _db();
+    return sgReadChatStructureFlag(
+      db: db,
+      chatId: chatId,
+      key: sgKeyKeepRequests,
+      fallback: SgKeepRequestsSetting.defaultValue,
+    );
+  }
+
+  @override
+  Future<void> setKeepRequestsAskSender(String chatId, bool value) async {
+    final db = await _db();
+    await db.saveSettingOverride(
+      scope: sgOverrideScopeChat,
+      targetId: chatId,
+      key: sgKeyKeepRequests,
+      value: value ? 'on' : 'off',
+    );
+  }
+
+  @override
+  Future<bool> threadsEnabled() async {
+    final db = await _db();
+    return sgReadGlobalStructureFlag(
+      db: db,
+      key: sgKeyThreads,
+      fallback: SgThreadsSetting.defaultValue,
+    );
+  }
+
+  @override
+  Future<void> setThreadsEnabled(bool value) async {
+    final db = await _db();
+    await db.saveSettingOverride(
+      scope: sgGlobalOverrideScope,
+      targetId: sgGlobalOverrideTarget,
+      key: sgKeyThreads,
+      value: value ? 'on' : 'off',
+    );
+  }
+
+  @override
+  Future<List<SgEditVersion>> loadEditHistory(String messageId) async {
+    final db = await _db();
+    final message = await (db.select(
+      db.messages,
+    )..where((t) => t.id.equals(messageId))).getSingleOrNull();
+    if (message == null || message.hidden || message.body.isEmpty) {
+      return const <SgEditVersion>[];
+    }
+    final edits =
+        await (db.select(db.messageEdits)
+              ..where((t) => t.messageId.equals(messageId))
+              ..orderBy([
+                (t) => OrderingTerm.asc(t.editedAtMs),
+                (t) => OrderingTerm.asc(t.id),
+              ]))
+            .get();
+    return edits
+        .map(
+          (row) => SgEditVersion(
+            body: row.body,
+            editedAtMs: row.editedAtMs,
+            editor: row.editor,
+            createdAtMs: row.createdAtMs,
+          ),
+        )
+        .toList(growable: false);
+  }
+
+  @override
+  Future<List<SgKeepRequest>> loadKeepRequests(
+    String chatId, {
+    required int nowMs,
+  }) async {
+    final db = await _db();
+    await (db.update(db.messageKeepRequests)..where(
+          (t) =>
+              t.chatId.equals(chatId) &
+              t.status.equals('pending') &
+              t.expiresAtMs.isSmallerThanValue(nowMs),
+        ))
+        .write(const MessageKeepRequestsCompanion(status: Value('expired')));
+    final rows =
+        await (db.select(db.messageKeepRequests)
+              ..where((t) => t.chatId.equals(chatId))
+              ..orderBy([(t) => OrderingTerm.desc(t.requestedAtMs)]))
+            .get();
+    return rows.map(_keepFromRow).toList(growable: false);
+  }
+
+  SgKeepRequest _keepFromRow(MessageKeepRequest row) => SgKeepRequest(
+    id: row.id,
+    chatId: row.chatId,
+    messageId: row.messageId,
+    requestedBy: row.requestedBy,
+    requestedAtMs: row.requestedAtMs,
+    expiresAtMs: row.expiresAtMs,
+    status: SgKeepRequestStatusWire.fromWire(row.status),
+    decidedAtMs: row.decidedAtMs,
+    keptMessageId: row.keptMessageId,
+  );
+
+  @override
+  Future<void> saveKeepRequest(SgKeepRequest request) async {
+    final db = await _db();
+    await db.into(db.messageKeepRequests).insertOnConflictUpdate(
+      MessageKeepRequestsCompanion.insert(
+        id: request.id,
+        chatId: request.chatId,
+        messageId: request.messageId,
+        requestedBy: Value(request.requestedBy),
+        requestedAtMs: request.requestedAtMs,
+        expiresAtMs: request.expiresAtMs,
+        status: Value(request.status.wireValue),
+        decidedAtMs: Value(request.decidedAtMs),
+        keptMessageId: Value(request.keptMessageId),
+      ),
+    );
+  }
+
+  @override
+  Future<SgKeepRequest?> decideKeepRequest(
+    String requestId, {
+    required bool approve,
+    required int nowMs,
+  }) async {
+    final db = await _db();
+    SgKeepRequest? result;
+    await db.transaction(() async {
+      final row = await (db.select(
+        db.messageKeepRequests,
+      )..where((t) => t.id.equals(requestId))).getSingleOrNull();
+      if (row == null) return;
+      if (row.status != 'pending') {
+        result = _keepFromRow(row);
+        return;
+      }
+      String? keptId;
+      if (approve) {
+        keptId = await _createKeptCopy(
+          db,
+          messageId: row.messageId,
+          nowMs: nowMs,
+        );
+      }
+      await (db.update(db.messageKeepRequests)
+            ..where((t) => t.id.equals(requestId)))
+          .write(
+            MessageKeepRequestsCompanion(
+              status: Value(approve ? 'approved' : 'declined'),
+              decidedAtMs: Value(nowMs),
+              keptMessageId: Value(keptId),
+            ),
+          );
+      final updated = await (db.select(
+        db.messageKeepRequests,
+      )..where((t) => t.id.equals(requestId))).getSingle();
+      result = _keepFromRow(updated);
+    });
+    return result;
+  }
+
+  SgThreadSummary _threadFromRow(MessageThread row) => SgThreadSummary(
+    rootMessageId: row.rootMessageId,
+    chatId: row.chatId,
+    rootAuthor: row.rootAuthor,
+    rootPreview: row.rootPreview,
+    followed: row.followed,
+    unreadCount: row.unreadCount,
+    replyCount: row.replyCount,
+    participants: SgThreadSummary.decodeParticipants(row.participants),
+    createdAtMs: row.createdAtMs,
+    updatedAtMs: row.updatedAtMs,
+  );
+
+  @override
+  Future<Map<String, SgThreadSummary>> loadThreadSummaries(
+    String chatId,
+  ) async {
+    final db = await _db();
+    final rows = await (db.select(
+      db.messageThreads,
+    )..where((t) => t.chatId.equals(chatId))).get();
+    return <String, SgThreadSummary>{
+      for (final row in rows) row.rootMessageId: _threadFromRow(row),
+    };
+  }
+
+  @override
+  Future<List<SgStoredMessage>> loadThread(String chatId, String rootId) async {
+    final db = await _db();
+    final rows =
+        await (db.select(db.messages)
+              ..where(
+                (t) =>
+                    t.chatId.equals(chatId) &
+                    (t.id.equals(rootId) | t.threadRootId.equals(rootId)),
+              )
+              ..orderBy([
+                (t) => OrderingTerm.asc(t.createdAt),
+                (t) => OrderingTerm.asc(t.id),
+              ]))
+            .get();
+    return rows.map(_fromRow).toList(growable: false);
+  }
+
+  @override
+  Future<void> markThreadRead(
+    String chatId,
+    String rootId, {
+    required int nowMs,
+    bool follow = true,
+  }) async {
+    final db = await _db();
+    final existing = await (db.select(
+      db.messageThreads,
+    )..where((t) => t.rootMessageId.equals(rootId))).getSingleOrNull();
+    if (existing != null) {
+      await (db.update(db.messageThreads)
+            ..where((t) => t.rootMessageId.equals(rootId)))
+          .write(
+            MessageThreadsCompanion(
+              unreadCount: const Value(0),
+              followed: Value(follow ? true : existing.followed),
+            ),
+          );
+      return;
+    }
+    final root = await (db.select(
+      db.messages,
+    )..where((t) => t.id.equals(rootId))).getSingleOrNull();
+    if (root == null) return;
+    await db.into(db.messageThreads).insertOnConflictUpdate(
+      MessageThreadsCompanion.insert(
+        rootMessageId: rootId,
+        chatId: chatId,
+        rootAuthor: Value(root.actor),
+        rootPreview: Value(root.body),
+        followed: Value(follow),
+        unreadCount: const Value(0),
+        replyCount: const Value(0),
+        createdAtMs: root.createdAt,
+        updatedAtMs: nowMs,
+      ),
+    );
+  }
+
+  @override
+  Future<List<SgThreadSummary>> loadThreadsInbox() async {
+    final db = await _db();
+    final rows =
+        await (db.select(db.messageThreads)
+              ..where((t) => t.followed.equals(true))
+              ..orderBy([(t) => OrderingTerm.desc(t.updatedAtMs)]))
+            .get();
+    return rows.map(_threadFromRow).toList(growable: false);
+  }
+
+  @override
+  Future<bool> canAccessChat(String chatId) async {
+    final db = await _db();
+    final row = await (db.select(
+      db.chats,
+    )..where((t) => t.id.equals(chatId))).getSingleOrNull();
+    return row != null;
   }
 
   @override

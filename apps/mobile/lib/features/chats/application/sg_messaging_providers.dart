@@ -41,6 +41,7 @@ import 'sg_rules_controller.dart';
 import 'sg_advanced_search_controller.dart';
 import 'sg_search_controller.dart';
 import 'sg_spaces_controller.dart';
+import 'sg_thread_controllers.dart';
 
 /// Real Spaces and audience list backend over the encrypted database.
 /// SG:SPC-01 ORG-16
@@ -363,6 +364,37 @@ final sgRulesControllerProvider = FutureProvider.autoDispose
       if (tag.startsWith('rules:')) {
         await controller.load(chat: tag.substring('rules:'.length));
       }
+      ref.onDispose(controller.dispose);
+      return controller;
+    });
+
+
+/// Thread screen controller for /chats/{chatId}/thread/{msgId}. Returns null
+/// when the local account is not a member of the chat. SG:MSG-25 SG:SCR-044
+final sgThreadControllerProvider = FutureProvider.autoDispose
+    .family<SgThreadController?, (String, String)>((ref, key) async {
+      final backend = await ref.watch(sgChatBackendProvider.future);
+      if (backend == null) return null;
+      final chatId = key.$1;
+      final rootId = key.$2;
+      if (!await backend.canAccessChat(chatId)) return null;
+      final controller = SgThreadController(
+        chatId: chatId,
+        rootId: rootId,
+        backend: backend,
+      );
+      await controller.load();
+      ref.onDispose(controller.dispose);
+      return controller;
+    });
+
+/// Threads inbox controller for the followed threads screen. SG:MSG-25
+final sgThreadsInboxControllerProvider =
+    FutureProvider.autoDispose<SgThreadsInboxController?>((ref) async {
+      final backend = await ref.watch(sgChatBackendProvider.future);
+      if (backend == null) return null;
+      final controller = SgThreadsInboxController(backend: backend);
+      await controller.load();
       ref.onDispose(controller.dispose);
       return controller;
     });

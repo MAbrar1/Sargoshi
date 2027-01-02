@@ -2402,5 +2402,103 @@
   "spaceIconUsers": "People",
   "spaceIconHealth": "Health",
   "spaceBuiltinNameNote": "The built-in Personal Space keeps its name.",
-  "spacePermission": "Spaces are not available for this account."
+  "spacePermission": "Spaces are not available for this account.",
+  "editHistoryTitle": "Edit history",
+  "editHistoryEmpty": "No earlier versions yet.",
+  "editHistoryOff": "Edit history is off for this chat. Turn it on in settings.",
+  "editHistoryVersion": "Version {index}",
+  "@editHistoryVersion": {
+    "placeholders": {
+      "index": {
+        "type": "int"
+      }
+    }
+  },
+  "editHistoryEditedBy": "Edited by {name}",
+  "@editHistoryEditedBy": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "editHistoryBefore": "Before",
+  "editHistoryAfter": "After",
+  "keepTitle": "Keep this message?",
+  "keepAskBody": "Ask {name} to keep this disappearing message. The request stays open for 24 hours.",
+  "@keepAskBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "keepAskAction": "Ask to keep",
+  "keepRequested": "Keep request sent",
+  "keepRequestIncomingTitle": "{name} wants to keep this message",
+  "@keepRequestIncomingTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "keepRequestWindow": "The request stays open for 24 hours. Approve or decline below.",
+  "keepApprove": "Approve and keep",
+  "keepDecline": "Decline",
+  "keepNoAsk": "Keep requests are off for this chat.",
+  "keptBadge": "Kept",
+  "keepRequestFailed": "Could not update the keep request. Try again.",
+  "keepBanner": "{name} asked to keep a message. Tap to answer.",
+  "@keepBanner": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "threadReplyAction": "Reply in thread",
+  "threadTitle": "Thread",
+  "threadReplies": "Replies: {count}",
+  "@threadReplies": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "threadParticipants": "With {names}",
+  "@threadParticipants": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "threadUnread": "Unread replies",
+  "threadEmpty": "No replies yet.",
+  "threadReplyHint": "Reply in thread",
+  "threadSend": "Send reply",
+  "threadsInboxTitle": "Threads",
+  "threadsInboxEmpty": "No followed threads yet.",
+  "threadsInboxEmptyBody": "Reply to a message to start a thread and follow it here.",
+  "threadsInboxAction": "Threads",
+  "threadError": "Could not load this thread.",
+  "threadPermission": "You do not have access to this thread.",
+  "threadOffline": "You are offline. Reconnect and try again.",
+  "threadRetry": "Retry",
+  "threadSendFailed": "Reply not sent. Try again.",
+  "linkAction": "Copy link",
+  "linkCopied": "Link copied",
+  "linkNoAccessTitle": "This chat is not available",
+  "linkNoAccessBody": "This link only opens for members of the chat.",
+  "linkMissingMessage": "Message not found",
+  "structureSettingsTitle": "Keep, history and threads",
+  "ste16Label": "Edit history",
+  "ste16Body": "Let chat members see earlier versions of edited messages.",
+  "ste17Label": "Keep requests in disappearing chats",
+  "ste17Body": "Let chat members ask to keep a disappearing message; one tap approves.",
+  "ste18Label": "Threads",
+  "ste18Body": "Group replies into threads with a Threads inbox.",
+  "structureSaveFailed": "Could not save this setting. Try again."
 }

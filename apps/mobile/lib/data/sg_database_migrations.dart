@@ -20,9 +20,10 @@
 // SG:MSG-35 — schema v17 adds message forward count and hidden origin flag.
 // SG:SPC-01 SG:STE-31 SG:STE-32 — schema v19 adds spaces and chat_spaces so chats can join several Spaces.
 // SG:ORG-16 SG:STB-26 — schema v19 adds audience lists, their members and status audience links.
+// SG:MSG-23 SG:MSG-24 SG:MSG-25 SG:STE-16 — schema v20 adds kept copies, threads, edit history and keep requests.
 
 /// Current schema version. Bump this and add a migration plus a new golden DB.
-const int sgDatabaseSchemaVersion = 19;
+const int sgDatabaseSchemaVersion = 20;
 
 /// Schema versions that have a frozen golden database under test/data/golden.
 const List<int> sgGoldenSchemaVersions = <int>[1, 2];
@@ -190,6 +191,10 @@ const List<String> sgCoreIndexStatements = <String>[
   'CREATE INDEX IF NOT EXISTS idx_transliteration_normalized ON transliteration_index (normalized)',
   'CREATE INDEX IF NOT EXISTS idx_chat_spaces_space ON chat_spaces (space_id, chat_id)',
   'CREATE INDEX IF NOT EXISTS idx_audience_members_list ON audience_list_members (list_id)',
+  'CREATE INDEX IF NOT EXISTS idx_message_edits_message ON message_edits (message_id, edited_at_ms)',
+  'CREATE INDEX IF NOT EXISTS idx_message_keep_requests_chat ON message_keep_requests (chat_id, message_id)',
+  'CREATE INDEX IF NOT EXISTS idx_message_threads_chat ON message_threads (chat_id, updated_at_ms)',
+  'CREATE INDEX IF NOT EXISTS idx_message_threads_inbox ON message_threads (followed, updated_at_ms)',
 ];
 
 /// Forward migration from schema version 15 to version 16. SG:RSL-01 SG:RSL-02 SG:RSL-04
@@ -225,6 +230,20 @@ const List<String> sgMigrationV18ToV19Statements = <String>[
   'CREATE TABLE "audience_list_members" ("list_id" TEXT NOT NULL REFERENCES audience_lists (id) ON DELETE CASCADE, "username" TEXT NOT NULL, "added_at_ms" INTEGER NOT NULL, PRIMARY KEY ("list_id", "username"))',
   'CREATE INDEX IF NOT EXISTS idx_audience_members_list ON audience_list_members (list_id)',
   'CREATE TABLE "status_audience_lists" ("status_id" INTEGER NOT NULL, "list_id" TEXT NOT NULL REFERENCES audience_lists (id) ON DELETE CASCADE, "assigned_at_ms" INTEGER NOT NULL, PRIMARY KEY ("status_id", "list_id"))',
+];
+
+/// Forward migration from schema version 19 to version 20.
+/// SG:MSG-23 SG:MSG-24 SG:MSG-25 SG:STE-16
+const List<String> sgMigrationV19ToV20Statements = <String>[
+  'ALTER TABLE "messages" ADD COLUMN "thread_root_id" TEXT NULL',
+  'ALTER TABLE "messages" ADD COLUMN "kept_from_id" TEXT NULL',
+  'CREATE TABLE "message_edits" ("id" INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT, "message_id" TEXT NOT NULL, "chat_id" TEXT NOT NULL, "body" TEXT NOT NULL, "edited_at_ms" INTEGER NOT NULL, "editor" TEXT NOT NULL DEFAULT \'self\', "created_at_ms" INTEGER NOT NULL)',
+  'CREATE TABLE "message_keep_requests" ("id" TEXT NOT NULL, "chat_id" TEXT NOT NULL, "message_id" TEXT NOT NULL, "requested_by" TEXT NOT NULL DEFAULT \'self\', "requested_at_ms" INTEGER NOT NULL, "expires_at_ms" INTEGER NOT NULL, "status" TEXT NOT NULL DEFAULT \'pending\', "decided_at_ms" INTEGER NULL, "kept_message_id" TEXT NULL, PRIMARY KEY ("id"))',
+  'CREATE TABLE "message_threads" ("root_message_id" TEXT NOT NULL, "chat_id" TEXT NOT NULL, "root_author" TEXT NOT NULL DEFAULT \'self\', "root_preview" TEXT NOT NULL DEFAULT \'\', "followed" INTEGER NOT NULL DEFAULT 1, "unread_count" INTEGER NOT NULL DEFAULT 0, "reply_count" INTEGER NOT NULL DEFAULT 0, "participants" TEXT NOT NULL DEFAULT \'[]\', "created_at_ms" INTEGER NOT NULL, "updated_at_ms" INTEGER NOT NULL, PRIMARY KEY ("root_message_id"))',
+  'CREATE INDEX IF NOT EXISTS idx_message_edits_message ON message_edits (message_id, edited_at_ms)',
+  'CREATE INDEX IF NOT EXISTS idx_message_keep_requests_chat ON message_keep_requests (chat_id, message_id)',
+  'CREATE INDEX IF NOT EXISTS idx_message_threads_chat ON message_threads (chat_id, updated_at_ms)',
+  'CREATE INDEX IF NOT EXISTS idx_message_threads_inbox ON message_threads (followed, updated_at_ms)',
 ];
 
 /// SQL expression that normalizes Arabic and Urdu letter variants and digits
@@ -465,6 +484,8 @@ const Map<String, Set<String>> sgExpectedSchemaColumns = <String, Set<String>>{
     'opens_at_ms',
     'forward_count',
     'origin_hidden',
+    'thread_root_id',
+    'kept_from_id',
   },
   'scheduled_messages': <String>{
     'id',
@@ -653,5 +674,37 @@ const Map<String, Set<String>> sgExpectedSchemaColumns = <String, Set<String>>{
     'last_repair_source',
     'last_repair_summary',
     'last_snapshot_at',
+  },
+  'message_edits': <String>{
+    'id',
+    'message_id',
+    'chat_id',
+    'body',
+    'edited_at_ms',
+    'editor',
+    'created_at_ms',
+  },
+  'message_keep_requests': <String>{
+    'id',
+    'chat_id',
+    'message_id',
+    'requested_by',
+    'requested_at_ms',
+    'expires_at_ms',
+    'status',
+    'decided_at_ms',
+    'kept_message_id',
+  },
+  'message_threads': <String>{
+    'root_message_id',
+    'chat_id',
+    'root_author',
+    'root_preview',
+    'followed',
+    'unread_count',
+    'reply_count',
+    'participants',
+    'created_at_ms',
+    'updated_at_ms',
   },
 };

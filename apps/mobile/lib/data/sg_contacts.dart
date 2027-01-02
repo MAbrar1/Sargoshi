@@ -165,8 +165,14 @@ String? sgNormalizeDeepLinkRoute(String name) {
   String? path;
   if (uri.scheme == 'sargoshi') {
     final host = uri.host.toLowerCase();
-    if (host != 'add' && host != 'u' && host != 'c') return null;
-    path = host == 'add' ? '/add' : '/$host${uri.path}';
+    if (host != 'add' && host != 'u' && host != 'c' && host != 'chat' && host != 'chats') {
+      return null;
+    }
+    path = host == 'add'
+        ? '/add'
+        : host == 'chat'
+        ? '/chats${uri.path}'
+        : '/$host${uri.path}';
   } else if (uri.scheme == 'https' && uri.host == 'sargoshi.app') {
     path = uri.path;
   } else {

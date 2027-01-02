@@ -10,6 +10,7 @@ import 'package:sargoshi/data/sg_conversation_signals.dart';
 import 'package:sargoshi/data/sg_database.dart';
 import 'package:sargoshi/data/sg_database_key_file.dart';
 import 'package:sargoshi/data/sg_database_runtime.dart';
+import 'package:sargoshi/data/sg_conversation_structure.dart';
 import 'package:sargoshi/data/sg_messaging_models.dart';
 import 'package:sargoshi/data/sg_messaging_repository.dart';
 import 'package:sargoshi/data/sg_outbox_delivery.dart';
@@ -144,6 +145,55 @@ class _HundredKBackend implements SgChatBackend {
   @override
   Future<SgDeliveryPass> deliverDue() async =>
       const SgDeliveryPass(sent: 0, deferred: 0, failed: 0, expired: 0);
+
+  @override
+  Future<bool> editHistoryEnabled(String chatId) async => false;
+  @override
+  Future<void> setEditHistoryEnabled(String chatId, bool value) async {}
+  @override
+  Future<bool> keepRequestsAskSender(String chatId) async => true;
+  @override
+  Future<void> setKeepRequestsAskSender(String chatId, bool value) async {}
+  @override
+  Future<bool> threadsEnabled() async => true;
+  @override
+  Future<void> setThreadsEnabled(bool value) async {}
+  @override
+  Future<List<SgEditVersion>> loadEditHistory(String messageId) async =>
+      const <SgEditVersion>[];
+  @override
+  Future<List<SgKeepRequest>> loadKeepRequests(
+    String chatId, {
+    required int nowMs,
+  }) async => const <SgKeepRequest>[];
+  @override
+  Future<void> saveKeepRequest(SgKeepRequest request) async {}
+  @override
+  Future<SgKeepRequest?> decideKeepRequest(
+    String requestId, {
+    required bool approve,
+    required int nowMs,
+  }) async => null;
+  @override
+  Future<Map<String, SgThreadSummary>> loadThreadSummaries(String chatId) async =>
+      const <String, SgThreadSummary>{};
+  @override
+  Future<List<SgStoredMessage>> loadThread(String chatId, String rootId) async =>
+      const <SgStoredMessage>[];
+  @override
+  Future<void> markThreadRead(
+    String chatId,
+    String rootId, {
+    required int nowMs,
+    bool follow = true,
+  }) async {}
+  @override
+  Future<List<SgThreadSummary>> loadThreadsInbox() async =>
+      const <SgThreadSummary>[];
+  @override
+  Future<bool> canAccessChat(String chatId) async => true;
+
+
 
   @override
   Future<void> applyIncomingEnvelope({

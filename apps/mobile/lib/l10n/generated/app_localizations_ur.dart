@@ -5056,4 +5056,173 @@ class SgLocalizationsUr extends SgLocalizations {
 
   @override
   String get spacePermission => 'اس اکاؤنٹ کے لیے اسپیسز دستیاب نہیں۔';
+
+  @override
+  String get editHistoryTitle => 'تبدیلیوں کی تاریخ';
+
+  @override
+  String get editHistoryEmpty => 'ابھی کوئی پرانا نسخہ نہیں ہے۔';
+
+  @override
+  String get editHistoryOff =>
+      'اس چیٹ میں تبدیلیوں کی تاریخ بند ہے۔ اسے ترتیبات میں آن کریں۔';
+
+  @override
+  String editHistoryVersion(int index) {
+    return 'نسخہ $index';
+  }
+
+  @override
+  String editHistoryEditedBy(String name) {
+    return '$name نے تبدیل کیا';
+  }
+
+  @override
+  String get editHistoryBefore => 'پہلے';
+
+  @override
+  String get editHistoryAfter => 'بعد میں';
+
+  @override
+  String get keepTitle => 'یہ پیغام رکھنا ہے؟';
+
+  @override
+  String keepAskBody(String name) {
+    return '$name سے درخواست کریں کہ یہ غائب ہونے والا پیغام رکھا جائے۔ درخواست 24 گھنٹے کھلی رہتی ہے۔';
+  }
+
+  @override
+  String get keepAskAction => 'رکھنے کی درخواست کریں';
+
+  @override
+  String get keepRequested => 'رکھنے کی درخواست بھیج دی گئی';
+
+  @override
+  String keepRequestIncomingTitle(String name) {
+    return '$name یہ پیغام رکھنا چاہتا ہے';
+  }
+
+  @override
+  String get keepRequestWindow =>
+      'درخواست 24 گھنٹے کھلی رہتی ہے۔ نیچے سے منظور یا مسترد کریں۔';
+
+  @override
+  String get keepApprove => 'منظور کریں اور رکھیں';
+
+  @override
+  String get keepDecline => 'مسترد کریں';
+
+  @override
+  String get keepNoAsk => 'اس چیٹ میں رکھنے کی درخواستیں بند ہیں۔';
+
+  @override
+  String get keptBadge => 'محفوظ';
+
+  @override
+  String get keepRequestFailed =>
+      'درخواست اپ ڈیٹ نہیں ہو سکی۔ دوبارہ کوشش کریں۔';
+
+  @override
+  String keepBanner(String name) {
+    return '$name نے ایک پیغام رکھنے کی درخواست کی ہے۔ جواب دینے کے لیے ٹیپ کریں۔';
+  }
+
+  @override
+  String get threadReplyAction => 'تھریڈ میں جواب دیں';
+
+  @override
+  String get threadTitle => 'تھریڈ';
+
+  @override
+  String threadReplies(int count) {
+    return 'جوابات: $count';
+  }
+
+  @override
+  String threadParticipants(String names) {
+    return '$names کے ساتھ';
+  }
+
+  @override
+  String get threadUnread => 'نہ پڑھے جوابات';
+
+  @override
+  String get threadEmpty => 'ابھی کوئی جواب نہیں ہے۔';
+
+  @override
+  String get threadReplyHint => 'تھریڈ میں جواب لکھیں';
+
+  @override
+  String get threadSend => 'جواب بھیجیں';
+
+  @override
+  String get threadsInboxTitle => 'تھریڈز';
+
+  @override
+  String get threadsInboxEmpty => 'ابھی کوئی فالو کیا ہوا تھریڈ نہیں ہے۔';
+
+  @override
+  String get threadsInboxEmptyBody =>
+      'تھریڈ شروع کرنے کے لیے کسی پیغام کا جواب دیں، پھر وہ یہاں نظر آئے گا۔';
+
+  @override
+  String get threadsInboxAction => 'تھریڈز';
+
+  @override
+  String get threadError => 'یہ تھریڈ لوڈ نہیں ہو سکا۔';
+
+  @override
+  String get threadPermission => 'آپ کو اس تھریڈ تک رسائی نہیں ہے۔';
+
+  @override
+  String get threadOffline => 'آپ آف لائن ہیں۔ دوبارہ جڑ کر کوشش کریں۔';
+
+  @override
+  String get threadRetry => 'دوبارہ کوشش کریں';
+
+  @override
+  String get threadSendFailed => 'جواب نہیں بھیجا جا سکا۔ دوبارہ کوشش کریں۔';
+
+  @override
+  String get linkAction => 'لنک کاپی کریں';
+
+  @override
+  String get linkCopied => 'لنک کاپی ہو گیا';
+
+  @override
+  String get linkNoAccessTitle => 'یہ چیٹ دستیاب نہیں ہے';
+
+  @override
+  String get linkNoAccessBody => 'یہ لنک صرف چیٹ کے ممبروں کے لیے کھلتا ہے۔';
+
+  @override
+  String get linkMissingMessage => 'پیغام نہیں ملا';
+
+  @override
+  String get structureSettingsTitle => 'رکھنا، تاریخ اور تھریڈز';
+
+  @override
+  String get ste16Label => 'تبدیلیوں کی تاریخ';
+
+  @override
+  String get ste16Body =>
+      'چیٹ ممبروں کو تبدیل شدہ پیغامات کے پرانے نسخے دکھائیں۔';
+
+  @override
+  String get ste17Label => 'غائب ہونے والی چیٹس میں رکھنے کی درخواستیں';
+
+  @override
+  String get ste17Body =>
+      'ممبروں کو غائب ہونے والا پیغام رکھنے کی درخواست دینے دیں؛ ایک ٹیپ سے منظوری ہو۔';
+
+  @override
+  String get ste18Label => 'تھریڈز';
+
+  @override
+  String get ste18Body =>
+      'جوابات کو تھریڈز میں رکھیں اور تھریڈز ان باکس استعمال کریں۔';
+
+  @override
+  String get structureSaveFailed =>
+      'یہ ترتیب محفوظ نہیں ہو سکی۔ دوبارہ کوشش کریں۔';
 }

@@ -44,6 +44,7 @@ import '../../../core/theme/generated/sargoshi_tokens.g.dart';
 import '../../../core/theme/sg_theme.dart';
 import '../../../data/sg_chat_list_models.dart';
 import '../../../data/sg_conversation_signals.dart';
+import '../../../data/sg_conversation_structure.dart';
 import '../../../data/sg_database_providers.dart';
 import '../../../data/sg_message_tools.dart';
 import '../../../data/sg_messaging_models.dart';
@@ -70,6 +71,7 @@ import 'chat_appearance_widgets.dart';
 import 'chat_tools_widgets.dart';
 import 'forward_picker_sheet.dart';
 import 'message_info_sheet.dart';
+import 'message_structure_widgets.dart';
 import 'organisation_widgets.dart';
 import 'reaction_picker_sheet.dart';
 import 'schedule_sheet.dart';
@@ -82,11 +84,15 @@ class SgChatScreen extends ConsumerStatefulWidget {
     this.controller,
     this.rulesController,
     this.voiceRecorder,
+    this.initialMessageId,
   });
 
   final String chatId;
   final SgChatController? controller;
   final SgRulesController? rulesController;
+
+  /// Message to jump to and highlight when opened from a private link. SG:MSG-30
+  final String? initialMessageId;
 
   /// Voice recorder bridge for voice-first replies; tests pass a fake.
   final SgVoiceRecorderBackend? voiceRecorder;
@@ -110,6 +116,7 @@ class _SgChatScreenState extends ConsumerState<SgChatScreen> {
         controller: widget.controller!,
         rules: rules,
         voiceRecorder: widget.voiceRecorder,
+        initialMessageId: widget.initialMessageId,
       );
     }
     final async = ref.watch(sgChatControllerProvider(widget.chatId));
@@ -155,6 +162,7 @@ class _SgChatScreenState extends ConsumerState<SgChatScreen> {
           controller: controller,
           rules: rules,
           voiceRecorder: widget.voiceRecorder,
+          initialMessageId: widget.initialMessageId,
         );
       },
     );
@@ -395,12 +403,14 @@ class _ChatBody extends ConsumerStatefulWidget {
     required this.controller,
     this.rules,
     this.voiceRecorder,
+    this.initialMessageId,
   });
 
   final String chatId;
   final SgChatController controller;
   final SgRulesController? rules;
   final SgVoiceRecorderBackend? voiceRecorder;
+  final String? initialMessageId;
 
   @override
   ConsumerState<_ChatBody> createState() => _ChatBodyState();
@@ -416,6 +426,8 @@ class _ChatBodyState extends ConsumerState<_ChatBody>
   bool _recordingVoice = false;
   bool _playingVoice = false;
   int _lastRulesRevision = 0;
+  final GlobalKey _highlightKey = GlobalKey();
+  bool _missingLinkedMessage = false;
 
   SgChatController get _controller => widget.controller;
   SgRulesController? get _rules => widget.rules;
@@ -442,7 +454,51 @@ class _ChatBodyState extends ConsumerState<_ChatBody>
       if (!mounted) return;
       unawaited(_controller.markRead());
       unawaited(_runEnforcementAndRefresh());
+      final initial = widget.initialMessageId;
+      if (initial != null) unawaited(_jumpToLinkedMessage(initial));
     });
+  }
+
+  /// Loads older pages until the linked message is visible, then scrolls it
+  /// into view and keeps its highlight. SG:MSG-30
+  Future<void> _jumpToLinkedMessage(String messageId) async {
+    await _controller.jumpToMessage(messageId);
+    if (!mounted) return;
+    final found = _controller.timeline.any((entry) => entry.id == messageId);
+    setState(() {
+      _missingLinkedMessage = !found;
+    });
+    if (!found) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      if (!mounted) return;
+      final target = _highlightKey.currentContext;
+      if (target != null) {
+        await Scrollable.ensureVisible(
+          target,
+          alignment: 0.5,
+          duration: const Duration(milliseconds: 150),
+        );
+      }
+    });
+  }
+
+  Future<void> _openThread(SgTimelineEntry entry) async {
+    await Navigator.of(context).pushNamed(
+      '/chats/${Uri.encodeComponent(widget.chatId)}/thread/${Uri.encodeComponent(entry.id)}',
+    );
+    if (!mounted) return;
+    await _controller.reloadStructure();
+  }
+
+  Future<void> _copyMessageLink(SgTimelineEntry entry) async {
+    final l10n = SgLocalizations.of(context);
+    await Clipboard.setData(
+      ClipboardData(text: sgMessageLink(widget.chatId, entry.id)),
+    );
+    if (!mounted) return;
+    ScaffoldMessenger.maybeOf(
+      context,
+    )?.showSnackBar(SnackBar(content: Text(l10n.linkCopied)));
   }
 
   /// Runs rule enforcement and reloads the thread when rows were hidden. SG:RSL-01
@@ -959,6 +1015,16 @@ class _ChatBodyState extends ConsumerState<_ChatBody>
                         unawaited(_openAppearance());
                       },
                     ),
+                    SgTonalButton(
+                      key: const ValueKey('sg-chat-open-threads'),
+                      icon: 'chat-circle-dots',
+                      label: l10n.threadsInboxTitle,
+                      onPressed: () {
+                        Navigator.of(sheetContext).pop();
+                        unawaited(Navigator.of(context).pushNamed('/chats/threads'));
+                      },
+                    ),
+                    SgStructureSettingsToggles(controller: _controller),
                   ],
                 ),
               );
@@ -1107,6 +1173,46 @@ class _ChatBodyState extends ConsumerState<_ChatBody>
                   color: theme.text,
                   onTap: () => Navigator.of(sheetContext).pop('rules'),
                 ),
+              if (!entry.isTombstone &&
+                  (_controller.keepRequestsAsk ||
+                      _controller.pendingIncomingKeepRequests.any(
+                        (item) => item.messageId == entry.id,
+                      )))
+                _menuItem(
+                  keyName: 'sg-chat-menu-keep',
+                  icon: 'archive',
+                  label: l10n.keepAskAction,
+                  color: theme.text,
+                  onTap: () => Navigator.of(sheetContext).pop('keep'),
+                ),
+              if (!entry.isTombstone &&
+                  entry.edited &&
+                  _controller.editHistoryEnabled)
+                _menuItem(
+                  keyName: 'sg-chat-menu-history',
+                  icon: 'clock-counter-clockwise',
+                  label: l10n.editHistoryTitle,
+                  color: theme.text,
+                  onTap: () => Navigator.of(sheetContext).pop('history'),
+                ),
+              if (!entry.isTombstone &&
+                  _controller.threadsEnabled &&
+                  entry.threadRootId == null)
+                _menuItem(
+                  keyName: 'sg-chat-menu-thread',
+                  icon: 'chat-circle-dots',
+                  label: l10n.threadReplyAction,
+                  color: theme.text,
+                  onTap: () => Navigator.of(sheetContext).pop('thread'),
+                ),
+              if (!entry.isTombstone)
+                _menuItem(
+                  keyName: 'sg-chat-menu-link',
+                  icon: 'link',
+                  label: l10n.linkAction,
+                  color: theme.text,
+                  onTap: () => Navigator.of(sheetContext).pop('link'),
+                ),
               if (!entry.isTombstone)
                 _menuItem(
                   keyName: 'sg-chat-menu-delete',
@@ -1159,6 +1265,22 @@ class _ChatBodyState extends ConsumerState<_ChatBody>
         unawaited(_openReminder(entry));
       case 'info':
         unawaited(_openMessageInfo(entry));
+      case 'keep':
+        unawaited(
+          showSgKeepSheet(context, controller: _controller, entry: entry),
+        );
+      case 'history':
+        unawaited(
+          showSgEditHistorySheet(
+            context,
+            controller: _controller,
+            entry: entry,
+          ),
+        );
+      case 'thread':
+        unawaited(_openThread(entry));
+      case 'link':
+        unawaited(_copyMessageLink(entry));
     }
   }
 
@@ -1619,6 +1741,56 @@ class _ChatBodyState extends ConsumerState<_ChatBody>
                     message: l10n.chatPermissionDenied,
                   ),
                 ),
+              if (_missingLinkedMessage)
+                Padding(
+                  padding: EdgeInsets.all(SgTokens.space[2]),
+                  child: SgBanner(
+                    key: const ValueKey('sg-chat-missing-message'),
+                    variant: SgBannerVariant.warning,
+                    message: l10n.linkMissingMessage,
+                  ),
+                ),
+              if (_controller.pendingIncomingKeepRequests.isNotEmpty)
+                Padding(
+                  padding: EdgeInsets.all(SgTokens.space[2]),
+                  child: SgBanner(
+                    key: const ValueKey('sg-keep-request-banner'),
+                    variant: SgBannerVariant.warning,
+                    message: l10n.keepBanner(
+                      _controller
+                          .pendingIncomingKeepRequests
+                          .first
+                          .requestedBy,
+                    ),
+                    actionLabel: l10n.keepApprove,
+                    onAction: () {
+                      final request =
+                          _controller.pendingIncomingKeepRequests.first;
+                      final matching = entries
+                          .where((item) => item.id == request.messageId)
+                          .firstOrNull;
+                      final entry =
+                          matching ??
+                          SgTimelineEntry(
+                            id: request.messageId,
+                            direction: SgMessageDirection.incoming,
+                            text: '',
+                            timeMs: request.requestedAtMs,
+                            state: SgMessageState.sent,
+                            edited: false,
+                            isTombstone: false,
+                          );
+                      unawaited(
+                        showSgKeepSheet(
+                          context,
+                          controller: _controller,
+                          entry: entry,
+                          request: request,
+                        ),
+                      );
+                    },
+                  ),
+                ),
               SgPinnedBar(
                 controller: _controller,
                 onOpenList: () =>
@@ -1675,7 +1847,7 @@ class _ChatBodyState extends ConsumerState<_ChatBody>
                             final locked =
                                 rule?.requireUnlock == true &&
                                 !(_rules?.isUnlocked(entry.id) ?? false);
-                            return _MessageBubble(
+                            final bubble = _MessageBubble(
                               key: ValueKey('sg-message-${entry.id}'),
                               entry: entry,
                               controller: _controller,
@@ -1707,7 +1879,18 @@ class _ChatBodyState extends ConsumerState<_ChatBody>
                                     ),
                               onOpenMenu: () => _openMessageMenu(entry),
                               onDoubleTap: () => _openReactionPicker(entry),
+                              onOpenThread:
+                                  _controller.threadsEnabled && entry.hasThread
+                                  ? () => unawaited(_openThread(entry))
+                                  : null,
                             );
+                            if (_controller.highlightedId == entry.id) {
+                              return Container(
+                                key: _highlightKey,
+                                child: bubble,
+                              );
+                            }
+                            return bubble;
                           },
                         ),
                       ),
@@ -1881,6 +2064,7 @@ class _MessageBubble extends StatelessWidget {
     this.onSwipeReply,
     this.voicePlaying = false,
     this.onPlayVoice,
+    this.onOpenThread,
   });
 
   final SgTimelineEntry entry;
@@ -1900,6 +2084,7 @@ class _MessageBubble extends StatelessWidget {
   final VoidCallback? onSwipeReply;
   final bool voicePlaying;
   final Future<void> Function(String base64)? onPlayVoice;
+  final VoidCallback? onOpenThread;
 
   String _timeLabel(BuildContext context) {
     final localizations = MaterialLocalizations.of(context);
@@ -2251,6 +2436,35 @@ class _MessageBubble extends StatelessWidget {
                     ),
                 ],
               ),
+            ),
+          if (entry.isKept)
+            Padding(
+              padding: EdgeInsets.only(top: SgTokens.space[0]),
+              child: Row(
+                key: ValueKey('sg-message-kept-${entry.id}'),
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  SgIcon(
+                    'archive',
+                    size: SgTokens.component.bubbleIcon,
+                    color: theme.text2,
+                  ),
+                  SizedBox(width: SgTokens.space[0]),
+                  SgBidiText(
+                    l10n.keptBadge,
+                    style: Theme.of(
+                      context,
+                    ).textTheme.labelSmall?.copyWith(color: theme.text2),
+                    direction: Directionality.of(context),
+                  ),
+                ],
+              ),
+            ),
+          if (entry.hasThread && onOpenThread != null)
+            SgThreadSummaryBar(
+              entry: entry,
+              l10n: l10n,
+              onOpen: onOpenThread!,
             ),
         ],
       ),

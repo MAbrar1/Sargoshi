@@ -1,9 +1,11 @@
 // @summary Test doubles for messaging widget tests: in-memory chat backend, mention recency store and helpers.
 // SG:MSG-02 SG:MSG-03 SG:MSG-09 SG:MSG-18 SG:NET-06 SG:SCR-027 SG:SCR-034 SG:PRF-04 SG:MSG-04 SG:MSG-05 SG:MSG-06 SG:MSG-07 SG:MSG-08 SG:MSG-14 SG:MSG-19 SG:MSG-20 SG:MSG-21 SG:MSG-33 SG:MSG-37
+// SG:MSG-23 SG:MSG-24 SG:MSG-25 SG:MSG-30 SG:STE-16 SG:STE-17 SG:STE-18 — in-memory keep, edit history, thread and link stubs.
 import 'dart:typed_data';
 
 import 'package:sargoshi/data/sg_composer_journal.dart';
 import 'package:sargoshi/data/sg_conversation_signals.dart';
+import 'package:sargoshi/data/sg_conversation_structure.dart';
 import 'package:sargoshi/data/sg_messaging_models.dart';
 import 'package:sargoshi/data/sg_messaging_repository.dart';
 import 'package:sargoshi/data/sg_outbox_delivery.dart';
@@ -112,6 +114,9 @@ class FakeChatBackend implements SgChatBackend {
     }
     insertedIds.add(message.id);
     rows.add(message);
+    if (message.threadRootId != null) {
+      _recordFakeThread(message, incoming: false);
+    }
   }
 
   SgQueueItem _queueFor(SgStoredMessage row, {bool wifiOnly = false}) =>
@@ -327,6 +332,203 @@ class FakeChatBackend implements SgChatBackend {
 
   @override
   Future<void> finalizeExpiredUndo(int nowMs) async {}
+
+  // P07B-S04 in-memory stubs. SG:MSG-23 SG:MSG-24 SG:MSG-25 SG:MSG-30
+  final Map<String, List<SgEditVersion>> editVersions =
+      <String, List<SgEditVersion>>{};
+  final List<SgKeepRequest> keepRequests = <SgKeepRequest>[];
+  final Map<String, SgThreadSummary> threads = <String, SgThreadSummary>{};
+  final Map<String, bool> editHistoryFlags = <String, bool>{};
+  final Map<String, bool> keepAskFlags = <String, bool>{};
+  bool threadsOn = true;
+  bool accessible = true;
+  Object? editHistoryError;
+  Object? threadLoadError;
+  Object? threadInboxError;
+
+  void _recordFakeThread(SgStoredMessage message, {required bool incoming}) {
+    final rootId = message.threadRootId;
+    if (rootId == null) return;
+    final root = _find(rootId);
+    final existing = threads[rootId];
+    final actor = incoming ? message.actor : 'self';
+    final participants = existing == null
+        ? <String>[]
+        : List<String>.of(existing.participants);
+    if (!participants.contains(actor)) participants.add(actor);
+    threads[rootId] = SgThreadSummary(
+      rootMessageId: rootId,
+      chatId: message.chatId,
+      rootAuthor: existing?.rootAuthor ?? root?.actor ?? actor,
+      rootPreview: existing?.rootPreview ?? root?.body ?? '',
+      followed: existing?.followed ?? true,
+      unreadCount: (existing?.unreadCount ?? 0) + (incoming ? 1 : 0),
+      replyCount: (existing?.replyCount ?? 0) + 1,
+      participants: participants,
+      createdAtMs: existing?.createdAtMs ?? message.createdAtMs,
+      updatedAtMs: message.createdAtMs,
+    );
+  }
+
+  @override
+  Future<bool> editHistoryEnabled(String chatId) async =>
+      editHistoryFlags[chatId] ?? SgEditHistorySetting.defaultValue;
+
+  @override
+  Future<void> setEditHistoryEnabled(String chatId, bool value) async {
+    editHistoryFlags[chatId] = value;
+  }
+
+  @override
+  Future<bool> keepRequestsAskSender(String chatId) async =>
+      keepAskFlags[chatId] ?? SgKeepRequestsSetting.defaultValue;
+
+  @override
+  Future<void> setKeepRequestsAskSender(String chatId, bool value) async {
+    keepAskFlags[chatId] = value;
+  }
+
+  @override
+  Future<bool> threadsEnabled() async => threadsOn;
+
+  @override
+  Future<void> setThreadsEnabled(bool value) async {
+    threadsOn = value;
+  }
+
+  @override
+  Future<List<SgEditVersion>> loadEditHistory(String messageId) async {
+    final error = editHistoryError;
+    if (error != null) throw error;
+    return List<SgEditVersion>.of(
+      editVersions[messageId] ?? const <SgEditVersion>[],
+    );
+  }
+
+  @override
+  Future<List<SgKeepRequest>> loadKeepRequests(
+    String chatId, {
+    required int nowMs,
+  }) async {
+    for (var i = 0; i < keepRequests.length; i++) {
+      final r = keepRequests[i];
+      if (r.chatId == chatId && r.isExpiredAt(nowMs)) {
+        keepRequests[i] = r.copyWith(status: SgKeepRequestStatus.expired);
+      }
+    }
+    return keepRequests
+        .where((r) => r.chatId == chatId)
+        .toList(growable: false);
+  }
+
+  @override
+  Future<void> saveKeepRequest(SgKeepRequest request) async {
+    final index = keepRequests.indexWhere((r) => r.id == request.id);
+    if (index >= 0) {
+      keepRequests[index] = request;
+    } else {
+      keepRequests.add(request);
+    }
+  }
+
+  @override
+  Future<SgKeepRequest?> decideKeepRequest(
+    String requestId, {
+    required bool approve,
+    required int nowMs,
+  }) async {
+    final index = keepRequests.indexWhere((r) => r.id == requestId);
+    if (index < 0) return null;
+    final request = keepRequests[index];
+    if (!request.isPending) return request;
+    String? keptId;
+    if (approve) {
+      final original = _find(request.messageId);
+      if (original == null) return request;
+      final id = 'kept_${original.id}_$nowMs';
+      keptId = id;
+      rows.add(
+        SgStoredMessage(
+          id: id,
+          chatId: original.chatId,
+          direction: original.direction,
+          kind: original.kind,
+          body: original.body,
+          state: SgMessageState.sent,
+          createdAtMs: nowMs,
+          actor: original.actor,
+          keptFromId: original.id,
+        ),
+      );
+    }
+    final updated = request.copyWith(
+      status: approve
+          ? SgKeepRequestStatus.approved
+          : SgKeepRequestStatus.declined,
+      decidedAtMs: nowMs,
+      keptMessageId: keptId,
+    );
+    keepRequests[index] = updated;
+    return updated;
+  }
+
+  @override
+  Future<Map<String, SgThreadSummary>> loadThreadSummaries(
+    String chatId,
+  ) async => <String, SgThreadSummary>{
+    for (final entry in threads.entries)
+      if (entry.value.chatId == chatId) entry.key: entry.value,
+  };
+
+  @override
+  Future<List<SgStoredMessage>> loadThread(String chatId, String rootId) async {
+    final error = threadLoadError;
+    if (error != null) throw error;
+    return rows
+        .where(
+          (row) =>
+              row.chatId == chatId &&
+              (row.id == rootId || row.threadRootId == rootId),
+        )
+        .toList(growable: false);
+  }
+
+  @override
+  Future<void> markThreadRead(
+    String chatId,
+    String rootId, {
+    required int nowMs,
+    bool follow = true,
+  }) async {
+    final error = threadLoadError;
+    if (error != null) throw error;
+    final existing = threads[rootId];
+    if (existing == null) return;
+    threads[rootId] = SgThreadSummary(
+      rootMessageId: existing.rootMessageId,
+      chatId: existing.chatId,
+      rootAuthor: existing.rootAuthor,
+      rootPreview: existing.rootPreview,
+      followed: follow ? true : existing.followed,
+      unreadCount: 0,
+      replyCount: existing.replyCount,
+      participants: existing.participants,
+      createdAtMs: existing.createdAtMs,
+      updatedAtMs: existing.updatedAtMs,
+    );
+  }
+
+  @override
+  Future<List<SgThreadSummary>> loadThreadsInbox() async {
+    final error = threadInboxError;
+    if (error != null) throw error;
+    final list = threads.values.where((t) => t.followed).toList()
+      ..sort((a, b) => b.updatedAtMs.compareTo(a.updatedAtMs));
+    return list;
+  }
+
+  @override
+  Future<bool> canAccessChat(String chatId) async => accessible;
 
   @override
   Future<void> close() async {}

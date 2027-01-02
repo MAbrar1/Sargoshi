@@ -9172,6 +9172,300 @@ abstract class SgLocalizations {
   /// In en, this message translates to:
   /// **'Spaces are not available for this account.'**
   String get spacePermission;
+
+  /// No description provided for @editHistoryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit history'**
+  String get editHistoryTitle;
+
+  /// No description provided for @editHistoryEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No earlier versions yet.'**
+  String get editHistoryEmpty;
+
+  /// No description provided for @editHistoryOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit history is off for this chat. Turn it on in settings.'**
+  String get editHistoryOff;
+
+  /// No description provided for @editHistoryVersion.
+  ///
+  /// In en, this message translates to:
+  /// **'Version {index}'**
+  String editHistoryVersion(int index);
+
+  /// No description provided for @editHistoryEditedBy.
+  ///
+  /// In en, this message translates to:
+  /// **'Edited by {name}'**
+  String editHistoryEditedBy(String name);
+
+  /// No description provided for @editHistoryBefore.
+  ///
+  /// In en, this message translates to:
+  /// **'Before'**
+  String get editHistoryBefore;
+
+  /// No description provided for @editHistoryAfter.
+  ///
+  /// In en, this message translates to:
+  /// **'After'**
+  String get editHistoryAfter;
+
+  /// No description provided for @keepTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep this message?'**
+  String get keepTitle;
+
+  /// No description provided for @keepAskBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask {name} to keep this disappearing message. The request stays open for 24 hours.'**
+  String keepAskBody(String name);
+
+  /// No description provided for @keepAskAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask to keep'**
+  String get keepAskAction;
+
+  /// No description provided for @keepRequested.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep request sent'**
+  String get keepRequested;
+
+  /// No description provided for @keepRequestIncomingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} wants to keep this message'**
+  String keepRequestIncomingTitle(String name);
+
+  /// No description provided for @keepRequestWindow.
+  ///
+  /// In en, this message translates to:
+  /// **'The request stays open for 24 hours. Approve or decline below.'**
+  String get keepRequestWindow;
+
+  /// No description provided for @keepApprove.
+  ///
+  /// In en, this message translates to:
+  /// **'Approve and keep'**
+  String get keepApprove;
+
+  /// No description provided for @keepDecline.
+  ///
+  /// In en, this message translates to:
+  /// **'Decline'**
+  String get keepDecline;
+
+  /// No description provided for @keepNoAsk.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep requests are off for this chat.'**
+  String get keepNoAsk;
+
+  /// No description provided for @keptBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Kept'**
+  String get keptBadge;
+
+  /// No description provided for @keepRequestFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not update the keep request. Try again.'**
+  String get keepRequestFailed;
+
+  /// No description provided for @keepBanner.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} asked to keep a message. Tap to answer.'**
+  String keepBanner(String name);
+
+  /// No description provided for @threadReplyAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Reply in thread'**
+  String get threadReplyAction;
+
+  /// No description provided for @threadTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Thread'**
+  String get threadTitle;
+
+  /// No description provided for @threadReplies.
+  ///
+  /// In en, this message translates to:
+  /// **'Replies: {count}'**
+  String threadReplies(int count);
+
+  /// No description provided for @threadParticipants.
+  ///
+  /// In en, this message translates to:
+  /// **'With {names}'**
+  String threadParticipants(String names);
+
+  /// No description provided for @threadUnread.
+  ///
+  /// In en, this message translates to:
+  /// **'Unread replies'**
+  String get threadUnread;
+
+  /// No description provided for @threadEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No replies yet.'**
+  String get threadEmpty;
+
+  /// No description provided for @threadReplyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Reply in thread'**
+  String get threadReplyHint;
+
+  /// No description provided for @threadSend.
+  ///
+  /// In en, this message translates to:
+  /// **'Send reply'**
+  String get threadSend;
+
+  /// No description provided for @threadsInboxTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Threads'**
+  String get threadsInboxTitle;
+
+  /// No description provided for @threadsInboxEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No followed threads yet.'**
+  String get threadsInboxEmpty;
+
+  /// No description provided for @threadsInboxEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Reply to a message to start a thread and follow it here.'**
+  String get threadsInboxEmptyBody;
+
+  /// No description provided for @threadsInboxAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Threads'**
+  String get threadsInboxAction;
+
+  /// No description provided for @threadError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load this thread.'**
+  String get threadError;
+
+  /// No description provided for @threadPermission.
+  ///
+  /// In en, this message translates to:
+  /// **'You do not have access to this thread.'**
+  String get threadPermission;
+
+  /// No description provided for @threadOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'You are offline. Reconnect and try again.'**
+  String get threadOffline;
+
+  /// No description provided for @threadRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry'**
+  String get threadRetry;
+
+  /// No description provided for @threadSendFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Reply not sent. Try again.'**
+  String get threadSendFailed;
+
+  /// No description provided for @linkAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy link'**
+  String get linkAction;
+
+  /// No description provided for @linkCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Link copied'**
+  String get linkCopied;
+
+  /// No description provided for @linkNoAccessTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'This chat is not available'**
+  String get linkNoAccessTitle;
+
+  /// No description provided for @linkNoAccessBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This link only opens for members of the chat.'**
+  String get linkNoAccessBody;
+
+  /// No description provided for @linkMissingMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Message not found'**
+  String get linkMissingMessage;
+
+  /// No description provided for @structureSettingsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep, history and threads'**
+  String get structureSettingsTitle;
+
+  /// No description provided for @ste16Label.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit history'**
+  String get ste16Label;
+
+  /// No description provided for @ste16Body.
+  ///
+  /// In en, this message translates to:
+  /// **'Let chat members see earlier versions of edited messages.'**
+  String get ste16Body;
+
+  /// No description provided for @ste17Label.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep requests in disappearing chats'**
+  String get ste17Label;
+
+  /// No description provided for @ste17Body.
+  ///
+  /// In en, this message translates to:
+  /// **'Let chat members ask to keep a disappearing message; one tap approves.'**
+  String get ste17Body;
+
+  /// No description provided for @ste18Label.
+  ///
+  /// In en, this message translates to:
+  /// **'Threads'**
+  String get ste18Label;
+
+  /// No description provided for @ste18Body.
+  ///
+  /// In en, this message translates to:
+  /// **'Group replies into threads with a Threads inbox.'**
+  String get ste18Body;
+
+  /// No description provided for @structureSaveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save this setting. Try again.'**
+  String get structureSaveFailed;
 }
 
 class _SgLocalizationsDelegate extends LocalizationsDelegate<SgLocalizations> {

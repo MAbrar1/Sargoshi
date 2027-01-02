@@ -96,11 +96,11 @@ void main() {
   test('MSG-22 MSG-36 schema v18 adds saved_searches and transliteration_index', () async {
     final ctx = await _Db.open();
     try {
-      expect(sgDatabaseSchemaVersion, 19);
+      expect(sgDatabaseSchemaVersion, 20);
       final version = await ctx.db
           .customSelect('PRAGMA user_version')
           .getSingle();
-      expect(version.data.values.first, 19);
+      expect(version.data.values.first, 20);
       final columns = await ctx.db.schemaColumns();
       expect(columns.keys.toSet(), sgExpectedSchemaColumns.keys.toSet());
       expect(

@@ -334,7 +334,9 @@ class _QueueTile extends StatelessWidget {
     SgMessageKind.typing ||
     SgMessageKind.activity ||
     SgMessageKind.presence ||
-    SgMessageKind.receipt => '',
+    SgMessageKind.receipt ||
+    SgMessageKind.keepRequest ||
+    SgMessageKind.keepResponse => '',
   };
 
   @override
