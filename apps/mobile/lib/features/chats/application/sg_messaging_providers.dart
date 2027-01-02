@@ -9,6 +9,7 @@
 // SG:ORG-01 SG:ORG-07 SG:MSG-05 — encrypted chat state and draft sync over the backup blob endpoint.
 // SG:ORG-03 SG:ORG-04 SG:ORG-06 SG:ORG-08 SG:PER-01 — chat controllers receive the organisation backend for stars, pins, labels, personas and Saved Messages.
 // SG:MSG-22 SG:MSG-36 — advanced search backend and controller for SCR-046.
+// SG:SPC-01 ORG-16 STE-31 STE-32 STB-26 CMP-33 CMP-41 — Spaces backend, controller and audience lists provider.
 import 'dart:async';
 import 'dart:typed_data';
 
@@ -31,11 +32,62 @@ import '../../security/application/sg_account_security_providers.dart';
 import '../../../data/sg_organisation_repository.dart';
 import '../../../data/sg_rule_queries.dart';
 import '../../../data/sg_rules_repository.dart';
+import '../../../data/sg_spaces_models.dart';
+import '../../../data/sg_spaces_repository.dart';
 import 'sg_chat_controller.dart';
 import 'sg_chat_list_controller.dart';
 import 'sg_rules_controller.dart';
 import 'sg_advanced_search_controller.dart';
 import 'sg_search_controller.dart';
+import 'sg_spaces_controller.dart';
+
+/// Real Spaces and audience list backend over the encrypted database.
+/// SG:SPC-01 ORG-16
+final sgSpacesBackendProvider = FutureProvider.autoDispose<SgSpacesBackend?>((
+  ref,
+) async {
+  final runtime = ref.watch(sgDatabaseRuntimeProvider);
+  final account = await ref.watch(sgLocalAccountProvider.future);
+  if (runtime == null || !runtime.isStarted || account == null) return null;
+  final repository = SgSpacesRepository(openDatabase: runtime.database);
+  ref.onDispose(() {
+    unawaited(repository.close());
+  });
+  return repository;
+});
+
+/// Spaces controller shared by the chat list chip, switcher sheet, Space
+/// editor and chat info. SG:SPC-01 STE-31 STE-32
+final sgSpacesControllerProvider =
+    FutureProvider.autoDispose<SgSpacesController?>((ref) async {
+      final backend = await ref.watch(sgSpacesBackendProvider.future);
+      if (backend == null) return null;
+      final controller = SgSpacesController(backend: backend);
+      await controller.load();
+      ref.onDispose(controller.dispose);
+      return controller;
+    });
+
+/// Audience lists for the status picker CMP-41; empty when no account or
+/// database is ready. SG:ORG-16 CMP-41
+final sgAudienceListsProvider = FutureProvider<List<SgAudienceList>>((
+  ref,
+) async {
+  final runtime = ref.watch(sgDatabaseRuntimeProvider);
+  if (runtime == null || !runtime.isStarted) return const <SgAudienceList>[];
+  try {
+    final account = await ref.watch(sgLocalAccountProvider.future);
+    if (account == null) return const <SgAudienceList>[];
+    final repository = SgSpacesRepository(openDatabase: runtime.database);
+    try {
+      return await repository.listAudienceLists();
+    } finally {
+      await repository.close();
+    }
+  } on Object {
+    return const <SgAudienceList>[];
+  }
+});
 
 /// Real messaging backend, or null before sign-in or database start.
 final sgChatBackendProvider = FutureProvider<SgChatBackend?>((ref) async {
@@ -189,6 +241,7 @@ final sgChatListControllerProvider =
         bridge: ref.watch(sgPlatformBridgeProvider),
         onSync: _chatSyncCallback(ref),
         organisation: ref.watch(sgChatListOrganisationProvider),
+        spacesController: await ref.watch(sgSpacesControllerProvider.future),
         peekLoader: runtime != null && runtime.isStarted
             ? (chatId) async {
                 final db = await runtime.database();

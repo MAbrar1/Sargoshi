@@ -18,6 +18,7 @@
 // SG:RSL-01 SG:RSL-02 SG:RSL-04 — schema v16 keeps message rules, chat rules and rule templates in SQLCipher.
 // SG:ORG-03 SG:ORG-04 SG:ORG-06 SG:ORG-08 SG:PER-01 SG:PER-02 — schema v15 keeps stars, pins, labels, Saved Messages, media attachments, personas and burner usernames in SQLCipher.
 // SG:MSG-22 SG:MSG-36 — schema v18 keeps saved advanced searches and the on-device transliteration index in SQLCipher.
+// SG:SPC-01 SG:ORG-16 SG:STE-31 SG:STE-32 SG:STB-26 — schema v19 keeps Spaces, Space membership and audience lists in SQLCipher.
 import 'dart:io';
 
 import 'package:drift/drift.dart';
@@ -101,6 +102,11 @@ QueryExecutor sgOpenEncryptedExecutor(File file, SgDatabaseKey key) {
     RuleTemplates,
     TransliterationIndex,
     SavedSearches,
+    Spaces,
+    ChatSpaces,
+    AudienceLists,
+    AudienceListMembers,
+    StatusAudienceLists,
   ],
 )
 class SgDatabase extends _$SgDatabase {
@@ -207,6 +213,11 @@ class SgDatabase extends _$SgDatabase {
       }
       if (from < 18) {
         for (final statement in sgMigrationV17ToV18Statements) {
+          await customStatement(statement);
+        }
+      }
+      if (from < 19) {
+        for (final statement in sgMigrationV18ToV19Statements) {
           await customStatement(statement);
         }
       }
@@ -760,10 +771,47 @@ class SgDatabase extends _$SgDatabase {
     return (select(statuses)..where((t) => t.id.equals(1))).getSingleOrNull();
   }
 
-  /// Removes the current status row.
-  /// SG:EXP-06
-  Future<void> clearStatus() {
-    return (delete(statuses)..where((t) => t.id.equals(1))).go();
+  /// Removes the current status row and its audience list links.
+  /// SG:EXP-06 SG:ORG-16
+  Future<void> clearStatus() async {
+    await transaction(() async {
+      await (delete(
+        statusAudienceLists,
+      )..where((t) => t.statusId.equals(1))).go();
+      await (delete(statuses)..where((t) => t.id.equals(1))).go();
+    });
+  }
+
+  /// Replaces the audience lists chosen for the current Status. SG:ORG-16
+  Future<void> setStatusAudienceLists(
+    Iterable<String> listIds, {
+    required int nowMs,
+  }) async {
+    await transaction(() async {
+      await (delete(
+        statusAudienceLists,
+      )..where((t) => t.statusId.equals(1))).go();
+      for (final listId in listIds) {
+        await into(statusAudienceLists).insert(
+          StatusAudienceListsCompanion.insert(
+            statusId: 1,
+            listId: listId,
+            assignedAtMs: nowMs,
+          ),
+          mode: InsertMode.insertOrIgnore,
+        );
+      }
+    });
+  }
+
+  /// Audience list ids chosen for the current Status, in picker order.
+  /// SG:ORG-16
+  Future<List<String>> statusAudienceListIds() async {
+    final rows = await (select(statusAudienceLists)
+          ..where((t) => t.statusId.equals(1))
+          ..orderBy([(t) => OrderingTerm.asc(t.assignedAtMs)]))
+        .get();
+    return rows.map((row) => row.listId).toList(growable: false);
   }
 
   /// Updates the local account username, cooldown and old-name reservation.

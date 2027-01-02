@@ -10,6 +10,7 @@
 // SG:MSG-10 — search entry opens the global search overlay (SCR-030).
 // SG:SCR-024 — the chat list at /chats shows label dots, starred and saved entries and the chat row actions.
 // SG:ORG-08 — each chat row draws small dots for its many colour labels.
+// SG:SPC-01 STE-31 STE-32 CMP-33 STB-26 — Space chip opens the Space switcher, locked Spaces show the unlock panel, and options link Spaces and audience lists.
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -30,6 +31,8 @@ import '../application/sg_chat_list_controller.dart';
 import '../application/sg_messaging_providers.dart';
 import 'chat_list_widgets.dart';
 import 'peek_overlay.dart';
+import 'space_switcher_sheet.dart';
+import 'spaces_widgets.dart';
 
 class SgChatListScreen extends ConsumerWidget {
   const SgChatListScreen({super.key, this.controller});
@@ -215,6 +218,14 @@ class _ChatListBody extends StatelessWidget {
         key: const ValueKey('sg-chatlist-permission'),
         title: l10n.chatsPermissionDenied,
         icon: 'lock-key',
+      );
+    }
+    if (status == SgChatListStatus.locked) {
+      return SgSpaceLockedPanel(
+        space: controller.currentSpace,
+        onUnlock: () => unawaited(
+          showSgSpaceUnlockSheet(context, controller: controller),
+        ),
       );
     }
     if (controller.unreadOnly) {
@@ -476,40 +487,63 @@ class _SpaceSwitcher extends StatelessWidget {
         horizontal: SgTokens.space[2],
         vertical: SgTokens.space[1],
       ),
-      child: SingleChildScrollView(
-        scrollDirection: Axis.horizontal,
-        child: Row(
-          children: [
-            SgChip(
-              key: const ValueKey('sg-folder-chip-all'),
-              label: l10n.chatsAll,
-              icon: 'chat-circle-dots',
-              variant: SgChipVariant.filter,
-              selected: controller.folderId == null,
-              onSelected: (_) => unawaited(controller.openFolder(null)),
-            ),
-            for (final folder in controller.folders) ...[
-              SizedBox(width: SgTokens.space[1]),
-              Builder(
-                builder: (context) {
-                  final count = controller.folderUnread[folder.id] ?? 0;
-                  final label = count > 0
-                      ? '${folder.name} · ${l10n.foldersUnreadCount(count)}'
-                      : folder.name;
-                  return SgChip(
-                    key: ValueKey('sg-folder-chip-${folder.id}'),
-                    label: label,
-                    icon: folder.icon,
-                    variant: SgChipVariant.filter,
-                    inVault: folder.color == 'vault',
-                    selected: controller.folderId == folder.id,
-                    onSelected: (_) => unawaited(controller.openFolder(folder)),
-                  );
-                },
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: SgChip(
+              key: const ValueKey('sg-space-chip'),
+              label: sgSpaceName(l10n, controller.currentSpace),
+              icon: controller.currentSpace.icon,
+              semanticLabel: l10n.spaceChipSemantic(
+                sgSpaceName(l10n, controller.currentSpace),
               ),
-            ],
-          ],
-        ),
+              variant: SgChipVariant.filter,
+              selected: true,
+              onSelected: (_) => unawaited(
+                showSgSpaceSwitcherSheet(context, controller: controller),
+              ),
+            ),
+          ),
+          SizedBox(height: SgTokens.space[1]),
+          SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: Row(
+              children: [
+                SgChip(
+                  key: const ValueKey('sg-folder-chip-all'),
+                  label: l10n.chatsAll,
+                  icon: 'chat-circle-dots',
+                  variant: SgChipVariant.filter,
+                  selected: controller.folderId == null,
+                  onSelected: (_) => unawaited(controller.openFolder(null)),
+                ),
+                for (final folder in controller.folders) ...[
+                  SizedBox(width: SgTokens.space[1]),
+                  Builder(
+                    builder: (context) {
+                      final count = controller.folderUnread[folder.id] ?? 0;
+                      final label = count > 0
+                          ? '${folder.name} · ${l10n.foldersUnreadCount(count)}'
+                          : folder.name;
+                      return SgChip(
+                        key: ValueKey('sg-folder-chip-${folder.id}'),
+                        label: label,
+                        icon: folder.icon,
+                        variant: SgChipVariant.filter,
+                        inVault: folder.color == 'vault',
+                        selected: controller.folderId == folder.id,
+                        onSelected: (_) =>
+                            unawaited(controller.openFolder(folder)),
+                      );
+                    },
+                  ),
+                ],
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -549,6 +583,31 @@ Future<void> showSgChatListSettingsSheet(
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
+                  SgTonalButton(
+                    key: const ValueKey('sg-setting-spaces'),
+                    label: l10n.ste32Label,
+                    icon: 'squares-four',
+                    onPressed: () {
+                      Navigator.of(sheetContext).pop();
+                      unawaited(
+                        showSgSpaceSwitcherSheet(
+                          context,
+                          controller: controller,
+                        ),
+                      );
+                    },
+                  ),
+                  SizedBox(height: SgTokens.space[1]),
+                  SgTonalButton(
+                    key: const ValueKey('sg-chatlist-audience-lists'),
+                    label: l10n.stb26Label,
+                    icon: 'list-checks',
+                    onPressed: () {
+                      Navigator.of(sheetContext).pop();
+                      Navigator.of(context).pushNamed('/chats/lists');
+                    },
+                  ),
+                  SizedBox(height: SgTokens.space[3]),
                   SgBidiText(
                     l10n.densityLabel,
                     style: labelStyle,

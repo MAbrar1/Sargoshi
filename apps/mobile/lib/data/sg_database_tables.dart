@@ -25,6 +25,8 @@
 // SG:ORG-08 — chat_labels and chat_label_links keep many colour labels per chat.
 // SG:PER-01 STA-06 — personas and chat_personas keep per-chat identity choices.
 // SG:PER-02 STA-05 — burner_usernames keeps temporary usernames, end dates and one-time extend state.
+// SG:SPC-01 SG:STE-31 SG:STE-32 — schema v19 adds spaces and chat_spaces so a chat can belong to more than one Space.
+// SG:ORG-16 SG:STB-26 — schema v19 adds audience_lists, audience_list_members and status_audience_lists.
 import 'package:drift/drift.dart';
 
 /// Chats known on this device. Only opaque identifiers and local timestamps are stored.
@@ -638,6 +640,79 @@ class SavedItemTags extends Table {
 
   @override
   Set<Column<Object>> get primaryKey => {itemId, tag};
+}
+
+/// Spaces: Personal, Work, Family, School and custom. Each Space keeps its own
+/// folders, notification profile, lock and accent colour. SG:SPC-01 SG:STE-32
+class Spaces extends Table {
+  TextColumn get id => text()();
+  TextColumn get name => text()();
+  TextColumn get icon => text()();
+  TextColumn get color => text()();
+  IntColumn get sortOrder => integer().withDefault(const Constant(0))();
+  BoolColumn get builtin => boolean().withDefault(const Constant(false))();
+  BoolColumn get locked => boolean().withDefault(const Constant(false))();
+  TextColumn get notifyProfile => text().withDefault(const Constant('all'))();
+  IntColumn get quietStartMin => integer().nullable()();
+  IntColumn get quietEndMin => integer().nullable()();
+  IntColumn get createdAtMs => integer()();
+  IntColumn get updatedAtMs => integer()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}
+
+/// Many-to-many Space membership: a chat can belong to more than one Space.
+/// SG:SPC-01 SG:STE-31
+class ChatSpaces extends Table {
+  TextColumn get chatId =>
+      text().references(Chats, #id, onDelete: KeyAction.cascade)();
+  TextColumn get spaceId =>
+      text().references(Spaces, #id, onDelete: KeyAction.cascade)();
+  IntColumn get assignedAtMs => integer()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {chatId, spaceId};
+}
+
+/// Named audience lists (Family, Colleagues) reused by Status, Moments,
+/// Broadcast, last seen and call permissions. SG:ORG-16 SG:STB-26
+class AudienceLists extends Table {
+  TextColumn get id => text()();
+  TextColumn get name => text()();
+  TextColumn get color => text()();
+  BoolColumn get useLastSeen => boolean().withDefault(const Constant(false))();
+  BoolColumn get useMoments => boolean().withDefault(const Constant(false))();
+  BoolColumn get useCalls => boolean().withDefault(const Constant(false))();
+  BoolColumn get useStatus => boolean().withDefault(const Constant(false))();
+  BoolColumn get useBroadcast => boolean().withDefault(const Constant(false))();
+  IntColumn get createdAtMs => integer()();
+  IntColumn get updatedAtMs => integer()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}
+
+/// People on one audience list. SG:ORG-16
+class AudienceListMembers extends Table {
+  TextColumn get listId =>
+      text().references(AudienceLists, #id, onDelete: KeyAction.cascade)();
+  TextColumn get username => text()();
+  IntColumn get addedAtMs => integer()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {listId, username};
+}
+
+/// Audience lists selected for the current Status. SG:ORG-16 CMP-41
+class StatusAudienceLists extends Table {
+  IntColumn get statusId => integer()();
+  TextColumn get listId =>
+      text().references(AudienceLists, #id, onDelete: KeyAction.cascade)();
+  IntColumn get assignedAtMs => integer()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {statusId, listId};
 }
 
 /// Media and file attachment records per chat for the gallery and Saved

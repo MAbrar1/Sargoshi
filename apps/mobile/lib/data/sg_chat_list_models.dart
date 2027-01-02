@@ -330,6 +330,7 @@ class SgChatSummary {
     this.labelColors = const <String>[],
     this.folderId,
     this.spaceId = sgDefaultSpaceId,
+    this.spaceIds = const <String>[],
     this.hasDraft = false,
     this.forwardBlocked = false,
   });
@@ -355,6 +356,14 @@ class SgChatSummary {
   final List<String> labelColors;
   final String? folderId;
   final String spaceId;
+
+  /// Additional Spaces beyond the primary [spaceId]. SG:SPC-01
+  final List<String> spaceIds;
+
+  /// True when the chat belongs to [target], directly or through multi-Space
+  /// membership. SG:SPC-01 STE-31
+  bool belongsToSpace(String target) =>
+      spaceId == target || spaceIds.contains(target);
 
   /// True when the composer has an unsent draft for this chat. SG:MSG-05
   final bool hasDraft;
@@ -385,6 +394,7 @@ class SgChatSummary {
     List<String>? labelColors,
     String? folderId,
     bool clearFolder = false,
+    List<String>? spaceIds,
     bool? hasDraft,
     bool? forwardBlocked,
   }) => SgChatSummary(
@@ -405,6 +415,7 @@ class SgChatSummary {
     labelColors: labelColors ?? this.labelColors,
     folderId: clearFolder ? null : (folderId ?? this.folderId),
     spaceId: spaceId,
+    spaceIds: spaceIds ?? this.spaceIds,
     hasDraft: hasDraft ?? this.hasDraft,
     forwardBlocked: forwardBlocked ?? this.forwardBlocked,
   );

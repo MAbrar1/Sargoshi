@@ -13,6 +13,7 @@
 // SG:MSG-34 STB-24 — peek setting and read-only peek loader from the chat list.
 // SG:MSG-35 STE-41 — forwarded many times pause setting for the forward picker.
 // SG:LOC-13 STL-07 — Pakistani formats setting Read/write through the bridge.
+// SG:SPC-01 STE-32 CMP-33 — Spaces switch the chat list, carry unread dots and hide locked Spaces until unlocked.
 import 'dart:async';
 import 'dart:math';
 
@@ -26,8 +27,10 @@ import '../../../data/sg_messaging_models.dart';
 import '../../../data/sg_organisation.dart';
 import '../../../data/sg_organisation_repository.dart';
 import '../../../data/sg_quick_tools.dart';
+import '../../../data/sg_spaces_models.dart';
 import '../../../data/sg_transport.dart';
 import '../../../platform/sg_platform_bridge.dart';
+import 'sg_spaces_controller.dart';
 
 enum SgChatListStatus {
   loading,
@@ -36,6 +39,7 @@ enum SgChatListStatus {
   error,
   offline,
   permissionDenied,
+  locked,
 }
 
 bool _isOffline(Object error) =>
@@ -57,10 +61,13 @@ class SgChatListController extends ChangeNotifier {
     this.pageSize = sgChatPageSize,
     this.onSync,
     this.organisation,
+    this.spacesController,
     this.peekLoader,
     Random? random,
   }) : clockMs = clockMs ?? (() => DateTime.now().millisecondsSinceEpoch),
-       _random = random ?? Random.secure();
+       _random = random ?? Random.secure() {
+    spacesController?.addListener(_onSpacesChanged);
+  }
 
   final SgChatListBackend backend;
   final SgPlatformBridge? bridge;
@@ -70,6 +77,9 @@ class SgChatListController extends ChangeNotifier {
 
   /// Labels store for multi-label assignment and label smart folders. SG:ORG-08
   final SgOrganisationBackend? organisation;
+
+  /// Shared Spaces state: active Space, lock session, unread dots. SG:SPC-01
+  final SgSpacesController? spacesController;
 
   /// Read-only loader for the newest message shown by Peek. SG:MSG-34
   final Future<SgStoredMessage?> Function(String chatId)? peekLoader;
@@ -81,6 +91,8 @@ class SgChatListController extends ChangeNotifier {
   SgChatListStatus _status = SgChatListStatus.loading;
   SgChatListStatus get status => _status;
   bool _disposed = false;
+  bool _spaceLocked = false;
+  Future<void>? _spaceTask;
 
   String spaceId = sgDefaultSpaceId;
   bool unreadOnly = false;
@@ -123,7 +135,113 @@ class SgChatListController extends ChangeNotifier {
   @override
   void dispose() {
     _disposed = true;
+    spacesController?.removeListener(_onSpacesChanged);
     super.dispose();
+  }
+
+  /// Spaces shown in the CMP-33 chip and SCR-187 sheet. SG:SPC-01
+  List<SgSpace> get spaces =>
+      spacesController?.spaces ?? const <SgSpace>[SgSpace.personal];
+
+  /// Unread chat counts per Space for the switcher dots. SG:CMP-33
+  Map<String, int> get spaceUnread =>
+      spacesController?.unreadCounts ?? const <String, int>{};
+
+  /// Space currently filtered in the chat list. SG:SPC-01
+  SgSpace get currentSpace =>
+      spacesController?.spaceById(spaceId) ??
+      (spaceId == sgPersonalSpaceId
+          ? SgSpace.personal
+          : spaces.firstWhere(
+              (space) => space.id == spaceId,
+              orElse: () => SgSpace.personal,
+            ));
+
+  /// True when the current Space is locked for this session. SG:SPC-01
+  bool get currentSpaceLocked =>
+      spacesController?.isSpaceLocked(currentSpace) ?? _spaceLocked;
+
+  void _onSpacesChanged() {
+    final controller = spacesController;
+    if (controller == null || _disposed) return;
+    final locked = controller.isSpaceLocked(controller.activeSpace);
+    if (controller.activeSpaceId == spaceId && locked == _spaceLocked) {
+      return;
+    }
+    unawaited(_applySpaceState());
+  }
+
+  /// Switches to another Space and reloads its folders, density and page.
+  /// SG:SPC-01 CMP-33
+  Future<void> selectSpace(String spaceId) async {
+    final controller = spacesController;
+    if (controller != null) {
+      controller.selectSpace(spaceId);
+    } else {
+      this.spaceId = spaceId;
+    }
+    await _applySpaceState();
+  }
+
+  /// Marks the current Space unlocked for this session after the app lock
+  /// check succeeded, then loads its chats. SG:SPC-01 STE-32
+  Future<void> unlockCurrentSpace() async {
+    final controller = spacesController;
+    controller?.markSpaceUnlocked(spaceId);
+    await _applySpaceState();
+  }
+
+  Future<void> _applySpaceState() {
+    final running = _spaceTask;
+    if (running != null) return running;
+    late final Future<void> task;
+    task = _runSpaceState().whenComplete(() {
+      if (identical(_spaceTask, task)) _spaceTask = null;
+    });
+    _spaceTask = task;
+    return task;
+  }
+
+  Future<void> _runSpaceState() async {
+    final controller = spacesController;
+    final nextId = controller?.activeSpaceId ?? spaceId;
+    final locked =
+        controller?.isSpaceLocked(controller.activeSpace) ?? _spaceLocked;
+    spaceId = nextId;
+    _spaceLocked = locked;
+    folderId = null;
+    folderRule = null;
+    folderLabelId = null;
+    if (locked) {
+      pinned = <SgChatSummary>[];
+      items = <SgChatSummary>[];
+      _cursor = null;
+      hasMore = false;
+      _status = SgChatListStatus.locked;
+      offlineBanner = false;
+      permissionBanner = false;
+      _notify();
+      return;
+    }
+    try {
+      final global = bridge != null
+          ? await sgReadChatDensityGlobal(bridge!)
+          : SgDensitySetting.defaultValue;
+      final perSpace = await backend.readSpaceDensity(spaceId);
+      density = perSpace ?? global;
+      folders = await backend.listFolders(spaceId: spaceId);
+      folderUnread = await backend.folderUnreadCounts(spaceId: spaceId);
+      await _loadFirstPage();
+      offlineBanner = false;
+      permissionBanner = false;
+    } on Object catch (error) {
+      _status = _isOffline(error)
+          ? SgChatListStatus.offline
+          : _isPermission(error)
+          ? SgChatListStatus.permissionDenied
+          : SgChatListStatus.error;
+    }
+    _notify();
   }
 
   SgChatListFilter get _filter => SgChatListFilter(
@@ -147,6 +265,23 @@ class SgChatListController extends ChangeNotifier {
     permissionBanner = false;
     _notify();
     try {
+      final spaces = spacesController;
+      if (spaces != null) {
+        await spaces.load();
+        spaceId = spaces.activeSpaceId;
+        _spaceLocked = spaces.isSpaceLocked(spaces.activeSpace);
+      }
+      if (_spaceLocked) {
+        pinned = <SgChatSummary>[];
+        items = <SgChatSummary>[];
+        _cursor = null;
+        hasMore = false;
+        folders = <SgChatFolder>[];
+        folderUnread = <String, int>{};
+        _status = SgChatListStatus.locked;
+        _notify();
+        return;
+      }
       if (bridge != null) {
         final global = await sgReadChatDensityGlobal(bridge!);
         final perSpace = await backend.readSpaceDensity(spaceId);
@@ -316,6 +451,7 @@ class SgChatListController extends ChangeNotifier {
       final org = organisation;
       if (org != null) labels = await org.listLabels();
       await _loadFirstPage();
+      await spacesController?.refreshUnread();
       offlineBanner = false;
       permissionBanner = false;
     } on Object catch (error) {

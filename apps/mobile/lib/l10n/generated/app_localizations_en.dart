@@ -4743,4 +4743,321 @@ class SgLocalizationsEn extends SgLocalizations {
 
   @override
   String get stl07Body => 'CNIC mask, phone format and rupee words in Urdu.';
+
+  @override
+  String get spaceSwitcherTitle => 'Spaces';
+
+  @override
+  String get spacePersonal => 'Personal';
+
+  @override
+  String get spaceWork => 'Work';
+
+  @override
+  String get spaceFamily => 'Family';
+
+  @override
+  String get spaceSchool => 'School';
+
+  @override
+  String get spaceCustom => 'New Space';
+
+  @override
+  String get spaceQuickCreate => 'Add a Space';
+
+  @override
+  String get spaceNameLabel => 'Space name';
+
+  @override
+  String get spaceNameHint => 'Work, Family, School';
+
+  @override
+  String get spaceNameError => 'Enter a Space name of up to 24 characters.';
+
+  @override
+  String get spaceIconLabel => 'Icon';
+
+  @override
+  String get spaceColorLabel => 'Accent colour';
+
+  @override
+  String get spaceNotifyLabel => 'Notifications';
+
+  @override
+  String get spaceNotifyAll => 'All';
+
+  @override
+  String get spaceNotifyAfterHours => 'After hours';
+
+  @override
+  String get spaceNotifyMuted => 'Muted';
+
+  @override
+  String get spaceNotifyAfterHoursBody =>
+      'Muted from 6 pm to 8 am on this phone.';
+
+  @override
+  String get spaceNotifyMutedBody => 'No notifications from this Space.';
+
+  @override
+  String get spaceLockLabel => 'Lock this Space';
+
+  @override
+  String get spaceLockBody =>
+      'Chats stay hidden behind app lock until you unlock them for this session.';
+
+  @override
+  String get spaceEditTitle => 'Edit Space';
+
+  @override
+  String get spaceSave => 'Save';
+
+  @override
+  String get spaceCancel => 'Cancel';
+
+  @override
+  String get spaceDelete => 'Delete Space';
+
+  @override
+  String get spaceDeleteTitle => 'Delete this Space?';
+
+  @override
+  String get spaceDeleteBody =>
+      'Chats stay in their other Spaces, or move back to Personal.';
+
+  @override
+  String get spaceError => 'Spaces could not load.';
+
+  @override
+  String get spaceOffline => 'You are offline. Spaces stay on this phone.';
+
+  @override
+  String get spaceEmptyTitle => 'No Spaces yet';
+
+  @override
+  String get spaceEmptyBody => 'Create a Space for work, family or school.';
+
+  @override
+  String get spaceNotFoundTitle => 'Space not found';
+
+  @override
+  String get spaceNotFoundBody => 'It may have been deleted.';
+
+  @override
+  String get spaceLockedTitle => 'This Space is locked';
+
+  @override
+  String get spaceLockedBody =>
+      'Unlock with app lock to see its chats for this session.';
+
+  @override
+  String get spaceUnlock => 'Unlock';
+
+  @override
+  String spaceUnlockTitle(String name) {
+    return 'Unlock $name';
+  }
+
+  @override
+  String get spaceUnlockBody => 'Enter your app lock PIN.';
+
+  @override
+  String get spaceUnlockPinHint => '6-digit PIN';
+
+  @override
+  String get spaceUnlockWrong => 'Wrong PIN. Try again.';
+
+  @override
+  String get spaceUnlockNeedsAppLock =>
+      'Turn on app lock first to unlock this Space.';
+
+  @override
+  String get spaceOpenAppLock => 'Open app lock';
+
+  @override
+  String get spaceUnlockBiometricFallback => 'Use PIN';
+
+  @override
+  String get spaceFoldersButton => 'Folders for this Space';
+
+  @override
+  String get spaceMoveUp => 'Move Space up';
+
+  @override
+  String get spaceMoveDown => 'Move Space down';
+
+  @override
+  String get spaceEdit => 'Edit Space';
+
+  @override
+  String get spaceCreate => 'Create Space';
+
+  @override
+  String spaceChipSemantic(String name) {
+    return 'Space: $name';
+  }
+
+  @override
+  String spaceUnreadSemantic(String name, String count) {
+    return '$name, $count unread';
+  }
+
+  @override
+  String get ste31Label => 'Space for this chat';
+
+  @override
+  String get ste32Label => 'Spaces';
+
+  @override
+  String get stb26Label => 'Audience lists';
+
+  @override
+  String get chatSpacesLabel => 'Spaces for this chat';
+
+  @override
+  String get chatSpacesBody => 'A chat can belong to more than one Space.';
+
+  @override
+  String get chatSpacesEdit => 'Change Spaces';
+
+  @override
+  String get audienceListsTitle => 'Audience lists';
+
+  @override
+  String get audienceListsBody =>
+      'Named lists for Status, Moments, Broadcast, last seen and calls.';
+
+  @override
+  String get audienceCreate => 'New list';
+
+  @override
+  String get audienceEdit => 'Edit list';
+
+  @override
+  String get audienceNameLabel => 'List name';
+
+  @override
+  String get audienceNameHint => 'Family, Colleagues';
+
+  @override
+  String get audienceNameError => 'Enter a list name of up to 32 characters.';
+
+  @override
+  String get audienceDelete => 'Delete list';
+
+  @override
+  String get audienceDeleteTitle => 'Delete this list?';
+
+  @override
+  String get audienceDeleteBody => 'The people stay in your contacts.';
+
+  @override
+  String get audienceEmptyTitle => 'No audience lists yet';
+
+  @override
+  String get audienceEmptyBody =>
+      'Create a list like Family or Colleagues and reuse it everywhere.';
+
+  @override
+  String get audienceError => 'Audience lists could not load.';
+
+  @override
+  String get audiencePermission =>
+      'Audience lists are not available for this account.';
+
+  @override
+  String get audienceOffline =>
+      'You are offline. Audience lists stay on this phone.';
+
+  @override
+  String get audienceMembersLabel => 'People';
+
+  @override
+  String audienceMembersCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count people',
+      one: '1 person',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get audienceMembersNone => 'No people yet';
+
+  @override
+  String get audiencePickPeople => 'Choose people';
+
+  @override
+  String get audienceUseLastSeen => 'Last seen';
+
+  @override
+  String get audienceUseMoments => 'Moments';
+
+  @override
+  String get audienceUseCalls => 'Calls';
+
+  @override
+  String get audienceUseStatus => 'Status';
+
+  @override
+  String get audienceUseBroadcast => 'Broadcast';
+
+  @override
+  String get audiencePickerTitle => 'Choose audience';
+
+  @override
+  String get audiencePickerLists => 'Lists';
+
+  @override
+  String get audiencePickerPeople => 'People';
+
+  @override
+  String get audiencePickerListsEmpty => 'No audience lists yet.';
+
+  @override
+  String get audiencePickerPeopleEmpty => 'No saved contacts yet.';
+
+  @override
+  String get audiencePickerDone => 'Done';
+
+  @override
+  String get audiencePickerClear => 'Clear';
+
+  @override
+  String get statusAudienceLists => 'Limit to audience lists';
+
+  @override
+  String get statusAudienceListsChoose => 'Choose lists';
+
+  @override
+  String get statusAudienceListsAll => 'All contacts';
+
+  @override
+  String statusAudienceListsSummary(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count lists',
+      one: '1 list',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get spaceIconPerson => 'Person';
+
+  @override
+  String get spaceIconStar => 'Star';
+
+  @override
+  String get spaceIconUsers => 'People';
+
+  @override
+  String get spaceIconHealth => 'Health';
+
+  @override
+  String get spaceBuiltinNameNote =>
+      'The built-in Personal Space keeps its name.';
 }

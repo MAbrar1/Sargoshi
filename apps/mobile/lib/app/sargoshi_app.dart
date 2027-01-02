@@ -71,7 +71,9 @@ import '../features/chats/presentation/chat_list_screen.dart';
 import '../features/chats/presentation/chat_info_screen.dart';
 import '../features/chats/presentation/message_rules_screen.dart';
 import '../features/chats/presentation/chat_screen.dart';
+import '../features/chats/presentation/audience_lists_screen.dart';
 import '../features/chats/presentation/folders_screen.dart';
+import '../features/chats/presentation/space_editor_screen.dart';
 import '../features/chats/presentation/media_gallery_screen.dart';
 import '../features/chats/presentation/personas_screen.dart';
 import '../features/chats/presentation/saved_screen.dart';
@@ -518,6 +520,10 @@ class _SargoshiAppState extends ConsumerState<SargoshiApp>
             logEvent: 'chats_saved',
             child: SgSavedScreen(),
           ),
+          '/chats/lists': (_) => const SgRouteErrorBoundary(
+            logEvent: 'chats_lists',
+            child: SgAudienceListsScreen(),
+          ),
           '/you/personas': (_) => const SgRouteErrorBoundary(
             logEvent: 'you_personas',
             child: SgPersonasScreen(),
@@ -702,7 +708,8 @@ class _SargoshiAppState extends ConsumerState<SargoshiApp>
               name != '/chats/folders' &&
               name != '/chats/archived' &&
               name != '/chats/starred' &&
-              name != '/chats/saved') {
+              name != '/chats/saved' &&
+              name != '/chats/lists') {
             final chatId = Uri.decodeComponent(
               name.substring(chatPrefix.length),
             );
@@ -710,6 +717,18 @@ class _SargoshiAppState extends ConsumerState<SargoshiApp>
               settings: settings,
               logEvent: 'chat_thread',
               builder: (_) => SgChatScreen(chatId: chatId),
+            );
+          }
+          const spacesPrefix = '/spaces/';
+          if (name.startsWith(spacesPrefix) &&
+              name.length > spacesPrefix.length) {
+            final spaceId = Uri.decodeComponent(
+              name.substring(spacesPrefix.length),
+            );
+            return SgErrorRoute<void>(
+              settings: settings,
+              logEvent: 'space_editor',
+              builder: (_) => SgSpaceEditorScreen(spaceId: spaceId),
             );
           }
           const prefix = '/you/devices/';

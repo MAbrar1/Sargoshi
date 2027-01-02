@@ -18,9 +18,11 @@
 // SG:ORG-03 SG:ORG-04 SG:ORG-06 SG:ORG-08 SG:PER-01 SG:PER-02 — schema v15 adds stars, pins, labels, Saved Messages, media attachments, personas, burner usernames and the message page index.
 // SG:RSL-01 SG:RSL-02 SG:RSL-04 — schema v16 adds per-message rules, per-chat rules and rule templates.
 // SG:MSG-35 — schema v17 adds message forward count and hidden origin flag.
+// SG:SPC-01 SG:STE-31 SG:STE-32 — schema v19 adds spaces and chat_spaces so chats can join several Spaces.
+// SG:ORG-16 SG:STB-26 — schema v19 adds audience lists, their members and status audience links.
 
 /// Current schema version. Bump this and add a migration plus a new golden DB.
-const int sgDatabaseSchemaVersion = 18;
+const int sgDatabaseSchemaVersion = 19;
 
 /// Schema versions that have a frozen golden database under test/data/golden.
 const List<int> sgGoldenSchemaVersions = <int>[1, 2];
@@ -186,6 +188,8 @@ const List<String> sgCoreIndexStatements = <String>[
   'CREATE INDEX IF NOT EXISTS idx_starred_chat_date ON message_stars (chat_id, starred_at_ms)',
   'CREATE INDEX IF NOT EXISTS idx_media_chat_created ON media_attachments (chat_id, created_at_ms)',
   'CREATE INDEX IF NOT EXISTS idx_transliteration_normalized ON transliteration_index (normalized)',
+  'CREATE INDEX IF NOT EXISTS idx_chat_spaces_space ON chat_spaces (space_id, chat_id)',
+  'CREATE INDEX IF NOT EXISTS idx_audience_members_list ON audience_list_members (list_id)',
 ];
 
 /// Forward migration from schema version 15 to version 16. SG:RSL-01 SG:RSL-02 SG:RSL-04
@@ -206,6 +210,21 @@ const List<String> sgMigrationV17ToV18Statements = <String>[
   'CREATE TABLE "transliteration_index" ("term" TEXT NOT NULL, "normalized" TEXT NOT NULL, "source" TEXT NOT NULL, "lang" TEXT NOT NULL, "group_key" TEXT NOT NULL, PRIMARY KEY ("term", "group_key"))',
   'CREATE TABLE "saved_searches" ("id" TEXT NOT NULL, "name" TEXT NOT NULL, "query" TEXT NOT NULL, "filters_json" TEXT NOT NULL, "pinned_to_today" INTEGER NOT NULL DEFAULT 0, "created_at_ms" INTEGER NOT NULL, PRIMARY KEY ("id"))',
   'CREATE INDEX IF NOT EXISTS idx_transliteration_normalized ON transliteration_index (normalized)',
+];
+
+/// Forward migration from schema version 18 to version 19.
+/// SG:SPC-01 SG:ORG-16 SG:STE-31 SG:STE-32 SG:STB-26
+const List<String> sgMigrationV18ToV19Statements = <String>[
+  'CREATE TABLE "spaces" ("id" TEXT NOT NULL, "name" TEXT NOT NULL, "icon" TEXT NOT NULL, "color" TEXT NOT NULL, "sort_order" INTEGER NOT NULL DEFAULT 0, "builtin" INTEGER NOT NULL DEFAULT 0, "locked" INTEGER NOT NULL DEFAULT 0, "notify_profile" TEXT NOT NULL DEFAULT \'all\', "quiet_start_min" INTEGER NULL, "quiet_end_min" INTEGER NULL, "created_at_ms" INTEGER NOT NULL, "updated_at_ms" INTEGER NOT NULL, PRIMARY KEY ("id"))',
+  'INSERT INTO "spaces" ("id", "name", "icon", "color", "sort_order", "builtin", "locked", "notify_profile", "quiet_start_min", "quiet_end_min", "created_at_ms", "updated_at_ms") VALUES (\'personal\', \'Personal\', \'user-circle\', \'accent\', 0, 1, 0, \'all\', NULL, NULL, 0, 0)',
+  'CREATE TABLE "chat_spaces" ("chat_id" TEXT NOT NULL REFERENCES chats (id) ON DELETE CASCADE, "space_id" TEXT NOT NULL REFERENCES spaces (id) ON DELETE CASCADE, "assigned_at_ms" INTEGER NOT NULL, PRIMARY KEY ("chat_id", "space_id"))',
+  'CREATE INDEX IF NOT EXISTS idx_chat_spaces_space ON chat_spaces (space_id, chat_id)',
+  'UPDATE "chats" SET "space_id" = \'personal\' WHERE "space_id" NOT IN (SELECT "id" FROM "spaces")',
+  'INSERT OR IGNORE INTO "chat_spaces" ("chat_id", "space_id", "assigned_at_ms") SELECT id, space_id, updated_at FROM chats',
+  'CREATE TABLE "audience_lists" ("id" TEXT NOT NULL, "name" TEXT NOT NULL, "color" TEXT NOT NULL, "use_last_seen" INTEGER NOT NULL DEFAULT 0, "use_moments" INTEGER NOT NULL DEFAULT 0, "use_calls" INTEGER NOT NULL DEFAULT 0, "use_status" INTEGER NOT NULL DEFAULT 0, "use_broadcast" INTEGER NOT NULL DEFAULT 0, "created_at_ms" INTEGER NOT NULL, "updated_at_ms" INTEGER NOT NULL, PRIMARY KEY ("id"))',
+  'CREATE TABLE "audience_list_members" ("list_id" TEXT NOT NULL REFERENCES audience_lists (id) ON DELETE CASCADE, "username" TEXT NOT NULL, "added_at_ms" INTEGER NOT NULL, PRIMARY KEY ("list_id", "username"))',
+  'CREATE INDEX IF NOT EXISTS idx_audience_members_list ON audience_list_members (list_id)',
+  'CREATE TABLE "status_audience_lists" ("status_id" INTEGER NOT NULL, "list_id" TEXT NOT NULL REFERENCES audience_lists (id) ON DELETE CASCADE, "assigned_at_ms" INTEGER NOT NULL, PRIMARY KEY ("status_id", "list_id"))',
 ];
 
 /// SQL expression that normalizes Arabic and Urdu letter variants and digits
@@ -338,6 +357,35 @@ const Map<String, Set<String>> sgExpectedSchemaColumns = <String, Set<String>>{
     'pinned_to_today',
     'created_at_ms',
   },
+  'spaces': <String>{
+    'id',
+    'name',
+    'icon',
+    'color',
+    'sort_order',
+    'builtin',
+    'locked',
+    'notify_profile',
+    'quiet_start_min',
+    'quiet_end_min',
+    'created_at_ms',
+    'updated_at_ms',
+  },
+  'chat_spaces': <String>{'chat_id', 'space_id', 'assigned_at_ms'},
+  'audience_lists': <String>{
+    'id',
+    'name',
+    'color',
+    'use_last_seen',
+    'use_moments',
+    'use_calls',
+    'use_status',
+    'use_broadcast',
+    'created_at_ms',
+    'updated_at_ms',
+  },
+  'audience_list_members': <String>{'list_id', 'username', 'added_at_ms'},
+  'status_audience_lists': <String>{'status_id', 'list_id', 'assigned_at_ms'},
   'chat_folders': <String>{
     'id',
     'name',

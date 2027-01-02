@@ -4739,4 +4739,318 @@ class SgLocalizationsUr extends SgLocalizations {
   @override
   String get stl07Body =>
       'شناختی کارڈ ماسک، فون نمبر کی طرز اور روپے الفاظ میں۔';
+
+  @override
+  String get spaceSwitcherTitle => 'اسپیسز';
+
+  @override
+  String get spacePersonal => 'ذاتی';
+
+  @override
+  String get spaceWork => 'کام';
+
+  @override
+  String get spaceFamily => 'فیملی';
+
+  @override
+  String get spaceSchool => 'اسکول';
+
+  @override
+  String get spaceCustom => 'نئی اسپیس';
+
+  @override
+  String get spaceQuickCreate => 'اسپیس شامل کریں';
+
+  @override
+  String get spaceNameLabel => 'اسپیس کا نام';
+
+  @override
+  String get spaceNameHint => 'کام، فیملی، اسکول';
+
+  @override
+  String get spaceNameError => 'اسپیس کا نام 24 حروف تک لکھیں۔';
+
+  @override
+  String get spaceIconLabel => 'آئیکن';
+
+  @override
+  String get spaceColorLabel => 'رنگ';
+
+  @override
+  String get spaceNotifyLabel => 'اطلاعات';
+
+  @override
+  String get spaceNotifyAll => 'سب';
+
+  @override
+  String get spaceNotifyAfterHours => 'اوقات کے بعد';
+
+  @override
+  String get spaceNotifyMuted => 'خاموش';
+
+  @override
+  String get spaceNotifyAfterHoursBody =>
+      'اس فون پر شام 6 بجے سے صبح 8 بجے تک خاموش۔';
+
+  @override
+  String get spaceNotifyMutedBody => 'اس اسپیس سے کوئی اطلاع نہیں آئے گی۔';
+
+  @override
+  String get spaceLockLabel => 'اس اسپیس کو مقفل کریں';
+
+  @override
+  String get spaceLockBody =>
+      'جب تک آپ اس سیشن کے لیے کھولیں، چیٹس ایپ لاک کے پیچھے رہتی ہیں۔';
+
+  @override
+  String get spaceEditTitle => 'اسپیس میں ترمیم';
+
+  @override
+  String get spaceSave => 'محفوظ کریں';
+
+  @override
+  String get spaceCancel => 'منسوخ';
+
+  @override
+  String get spaceDelete => 'اسپیس حذف کریں';
+
+  @override
+  String get spaceDeleteTitle => 'یہ اسپیس حذف کریں؟';
+
+  @override
+  String get spaceDeleteBody =>
+      'چیٹس اپنی دوسری اسپیسز میں رہتی ہیں یا ذاتی میں لوٹ آتی ہیں۔';
+
+  @override
+  String get spaceError => 'اسپیسز لوڈ نہیں ہو سکیں۔';
+
+  @override
+  String get spaceOffline => 'آپ آف لائن ہیں۔ اسپیسز اسی فون پر محفوظ ہیں۔';
+
+  @override
+  String get spaceEmptyTitle => 'ابھی کوئی اسپیس نہیں';
+
+  @override
+  String get spaceEmptyBody => 'کام، فیملی یا اسکول کے لیے اسپیس بنائیں۔';
+
+  @override
+  String get spaceNotFoundTitle => 'اسپیس نہیں ملی';
+
+  @override
+  String get spaceNotFoundBody => 'ممکن ہے یہ حذف ہو گئی ہو۔';
+
+  @override
+  String get spaceLockedTitle => 'یہ اسپیس مقفل ہے';
+
+  @override
+  String get spaceLockedBody =>
+      'اس سیشن میں چیٹس دیکھنے کے لیے ایپ لاک سے کھولیں۔';
+
+  @override
+  String get spaceUnlock => 'کھولیں';
+
+  @override
+  String spaceUnlockTitle(String name) {
+    return '$name کھولیں';
+  }
+
+  @override
+  String get spaceUnlockBody => 'اپنا ایپ لاک پن درج کریں۔';
+
+  @override
+  String get spaceUnlockPinHint => '6 ہندسی پن';
+
+  @override
+  String get spaceUnlockWrong => 'پن غلط ہے۔ دوبارہ کوشش کریں۔';
+
+  @override
+  String get spaceUnlockNeedsAppLock =>
+      'اس اسپیس کو کھولنے کے لیے پہلے ایپ لاک آن کریں۔';
+
+  @override
+  String get spaceOpenAppLock => 'ایپ لاک کھولیں';
+
+  @override
+  String get spaceUnlockBiometricFallback => 'پن استعمال کریں';
+
+  @override
+  String get spaceFoldersButton => 'اس اسپیس کے فولڈرز';
+
+  @override
+  String get spaceMoveUp => 'اسپیس اوپر لے جائیں';
+
+  @override
+  String get spaceMoveDown => 'اسپیس نیچے لے جائیں';
+
+  @override
+  String get spaceEdit => 'اسپیس میں ترمیم';
+
+  @override
+  String get spaceCreate => 'اسپیس بنائیں';
+
+  @override
+  String spaceChipSemantic(String name) {
+    return 'اسپیس: $name';
+  }
+
+  @override
+  String spaceUnreadSemantic(String name, String count) {
+    return '$name، $count غیر پڑھے';
+  }
+
+  @override
+  String get ste31Label => 'اس چیٹ کی اسپیس';
+
+  @override
+  String get ste32Label => 'اسپیسز';
+
+  @override
+  String get stb26Label => 'آڈینس لسٹیں';
+
+  @override
+  String get chatSpacesLabel => 'اس چیٹ کی اسپیسز';
+
+  @override
+  String get chatSpacesBody => 'ایک چیٹ ایک سے زیادہ اسپیسز میں ہو سکتی ہے۔';
+
+  @override
+  String get chatSpacesEdit => 'اسپیسز بدلیں';
+
+  @override
+  String get audienceListsTitle => 'آڈینس لسٹیں';
+
+  @override
+  String get audienceListsBody =>
+      'اسٹیٹس، موومنٹس، براڈکاسٹ، آخری بار دیکھا اور کالز کے لیے نامزد لسٹیں۔';
+
+  @override
+  String get audienceCreate => 'نئی لسٹ';
+
+  @override
+  String get audienceEdit => 'لٹ میں ترمیم';
+
+  @override
+  String get audienceNameLabel => 'لسٹ کا نام';
+
+  @override
+  String get audienceNameHint => 'فیملی، ساتھی';
+
+  @override
+  String get audienceNameError => 'لسٹ کا نام 32 حروف تک لکھیں۔';
+
+  @override
+  String get audienceDelete => 'لسٹ حذف کریں';
+
+  @override
+  String get audienceDeleteTitle => 'یہ لسٹ حذف کریں؟';
+
+  @override
+  String get audienceDeleteBody => 'لوگ آپ کے روابط میں رہیں گے۔';
+
+  @override
+  String get audienceEmptyTitle => 'ابھی کوئی آڈینس لسٹ نہیں';
+
+  @override
+  String get audienceEmptyBody =>
+      'فیملی یا ساتھیوں جیسی لسٹ بنائیں اور ہر جگہ استعمال کریں۔';
+
+  @override
+  String get audienceError => 'آڈینس لسٹیں لوڈ نہیں ہو سکیں۔';
+
+  @override
+  String get audiencePermission => 'اس اکاؤنٹ کے لیے آڈینس لسٹیں دستیاب نہیں۔';
+
+  @override
+  String get audienceOffline => 'آپ آف لائن ہیں۔ آڈینس لسٹیں اسی فون پر ہیں۔';
+
+  @override
+  String get audienceMembersLabel => 'لوگ';
+
+  @override
+  String audienceMembersCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count لوگ',
+      one: '1 شخص',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get audienceMembersNone => 'ابھی کوئی شخص نہیں';
+
+  @override
+  String get audiencePickPeople => 'لوگ منتخب کریں';
+
+  @override
+  String get audienceUseLastSeen => 'آخری بار دیکھا';
+
+  @override
+  String get audienceUseMoments => 'موومنٹس';
+
+  @override
+  String get audienceUseCalls => 'کالز';
+
+  @override
+  String get audienceUseStatus => 'اسٹیٹس';
+
+  @override
+  String get audienceUseBroadcast => 'براڈکاسٹ';
+
+  @override
+  String get audiencePickerTitle => 'آڈینس منتخب کریں';
+
+  @override
+  String get audiencePickerLists => 'لسٹیں';
+
+  @override
+  String get audiencePickerPeople => 'لوگ';
+
+  @override
+  String get audiencePickerListsEmpty => 'ابھی کوئی آڈینس لسٹ نہیں۔';
+
+  @override
+  String get audiencePickerPeopleEmpty => 'ابھی کوئی محفوظ رابطہ نہیں۔';
+
+  @override
+  String get audiencePickerDone => 'ہو گیا';
+
+  @override
+  String get audiencePickerClear => 'صاف کریں';
+
+  @override
+  String get statusAudienceLists => 'آڈینس لسٹوں تک محدود کریں';
+
+  @override
+  String get statusAudienceListsChoose => 'لسٹیں منتخب کریں';
+
+  @override
+  String get statusAudienceListsAll => 'تمام روابط';
+
+  @override
+  String statusAudienceListsSummary(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count لسٹیں',
+      one: '1 لسٹ',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get spaceIconPerson => 'شخص';
+
+  @override
+  String get spaceIconStar => 'ستارہ';
+
+  @override
+  String get spaceIconUsers => 'لوگ';
+
+  @override
+  String get spaceIconHealth => 'صحت';
+
+  @override
+  String get spaceBuiltinNameNote => 'بلٹ ان ذاتی اسپیس اپنا نام نہیں بدلتی۔';
 }

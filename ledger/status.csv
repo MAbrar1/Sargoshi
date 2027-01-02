@@ -367,7 +367,7 @@ PRF-15,REG,P19,NOT_STARTED,,
 PRF-16,REG,P22,NOT_STARTED,,
 PRF-17,REG,P19,NOT_STARTED,,
 PRF-18,REG,P22,NOT_STARTED,,
-SPC-01,REG,P07B,NOT_STARTED,,
+SPC-01,REG,P07B,DONE,"Schema v19 Spaces, per-Space lock and notifications, audience lists, SCR-187/188/208, CMP-33/41 picker; focused analyze+tests pass; full flutter test run passed with FFI host; real SQLCipher",2027-01-02
 SPC-02,REG,P07B,NOT_STARTED,,
 SPC-03,REG,P07B,NOT_STARTED,,
 SPC-04,REG,P07B,NOT_STARTED,,
@@ -427,7 +427,7 @@ SAF-20,REG,P20,NOT_STARTED,,
 ORG-13,REG,P07A,DONE,,2026-12-28
 ORG-14,REG,P07B,NOT_STARTED,,
 ORG-15,REG,P07B,NOT_STARTED,,
-ORG-16,REG,P07B,NOT_STARTED,,
+ORG-16,REG,P07B,DONE,"Schema v19 Spaces, per-Space lock and notifications, audience lists, SCR-187/188/208, CMP-33/41 picker; focused analyze+tests pass; full flutter test run passed with FFI host; real SQLCipher",2027-01-02
 NTF-20,REG,P09,NOT_STARTED,,
 NTF-21,REG,P09,NOT_STARTED,,
 SET-22,REG,P18,NOT_STARTED,,
@@ -811,12 +811,12 @@ STB-22,ST,P07C,NOT_STARTED,,
 STB-23,ST,P07C,NOT_STARTED,,
 STB-24,ST,P07B,DONE,,2027-01-01
 STB-25,ST,P07A,DONE,,2026-12-30
-STB-26,ST,P07B,NOT_STARTED,,
+STB-26,ST,P07B,DONE,"Schema v19 Spaces, per-Space lock and notifications, audience lists, SCR-187/188/208, CMP-33/41 picker; focused analyze+tests pass; full flutter test run passed with FFI host; real SQLCipher",2027-01-02
 STC-16,ST,P07C,NOT_STARTED,,
 STC-17,ST,P08,NOT_STARTED,,
 STE-30,ST,P07A,DONE,,2026-12-28
-STE-31,ST,P07B,NOT_STARTED,,
-STE-32,ST,P07B,NOT_STARTED,,
+STE-31,ST,P07B,DONE,"Schema v19 Spaces, per-Space lock and notifications, audience lists, SCR-187/188/208, CMP-33/41 picker; focused analyze+tests pass; full flutter test run passed with FFI host; real SQLCipher",2027-01-02
+STE-32,ST,P07B,DONE,"Schema v19 Spaces, per-Space lock and notifications, audience lists, SCR-187/188/208, CMP-33/41 picker; focused analyze+tests pass; full flutter test run passed with FFI host; real SQLCipher",2027-01-02
 STE-33,ST,P07B,NOT_STARTED,,
 STE-34,ST,P07B,NOT_STARTED,,
 STE-35,ST,P07B,NOT_STARTED,,
@@ -950,7 +950,7 @@ CMP-29,CMP,P01,DONE,,2026-12-19
 CMP-30,CMP,P01,DONE,,2026-12-19
 CMP-31,CMP,P01,DONE,,2026-12-19
 CMP-32,CMP,P01,DONE,,2026-12-19
-CMP-33,CMP,P07B,NOT_STARTED,,
+CMP-33,CMP,P07B,DONE,"Schema v19 Spaces, per-Space lock and notifications, audience lists, SCR-187/188/208, CMP-33/41 picker; focused analyze+tests pass; full flutter test run passed with FFI host; real SQLCipher",2027-01-02
 CMP-34,CMP,P06,DONE,,2026-12-25
 CMP-35,CMP,P07B,NOT_STARTED,,
 CMP-36,CMP,P08,NOT_STARTED,,
@@ -958,7 +958,7 @@ CMP-37,CMP,P15,NOT_STARTED,,
 CMP-38,CMP,P08,NOT_STARTED,,
 CMP-39,CMP,P07B,NOT_STARTED,,
 CMP-40,CMP,P18,NOT_STARTED,,
-CMP-41,CMP,P07B,NOT_STARTED,,
+CMP-41,CMP,P07B,DONE,"Schema v19 Spaces, per-Space lock and notifications, audience lists, SCR-187/188/208, CMP-33/41 picker; focused analyze+tests pass; full flutter test run passed with FFI host; real SQLCipher",2027-01-02
 CMP-42,CMP,P08,NOT_STARTED,,
 CMP-43,CMP,P01,DONE,,2026-12-19
 CMP-44,CMP,P17,NOT_STARTED,,
@@ -1149,8 +1149,8 @@ SCR-183,SCR,P22,NOT_STARTED,,
 SCR-184,SCR,P05,DONE,,2026-12-24
 SCR-185,SCR,P05,DONE,,2026-12-23
 SCR-186,SCR,P19,NOT_STARTED,,
-SCR-187,SCR,P07B,NOT_STARTED,,
-SCR-188,SCR,P07B,NOT_STARTED,,
+SCR-187,SCR,P07B,DONE,"Schema v19 Spaces, per-Space lock and notifications, audience lists, SCR-187/188/208, CMP-33/41 picker; focused analyze+tests pass; full flutter test run passed with FFI host; real SQLCipher",2027-01-02
+SCR-188,SCR,P07B,DONE,"Schema v19 Spaces, per-Space lock and notifications, audience lists, SCR-187/188/208, CMP-33/41 picker; focused analyze+tests pass; full flutter test run passed with FFI host; real SQLCipher",2027-01-02
 SCR-189,SCR,P07B,NOT_STARTED,,
 SCR-190,SCR,P07B,NOT_STARTED,,
 SCR-191,SCR,P07B,NOT_STARTED,,
@@ -1170,7 +1170,7 @@ SCR-204,SCR,P08,NOT_STARTED,,
 SCR-205,SCR,P07B,NOT_STARTED,,
 SCR-206,SCR,P07B,NOT_STARTED,,
 SCR-207,SCR,P07B,DONE,,2027-01-01
-SCR-208,SCR,P07B,NOT_STARTED,,
+SCR-208,SCR,P07B,DONE,"Schema v19 Spaces, per-Space lock and notifications, audience lists, SCR-187/188/208, CMP-33/41 picker; focused analyze+tests pass; full flutter test run passed with FFI host; real SQLCipher",2027-01-02
 SCR-209,SCR,P07B,NOT_STARTED,,
 SCR-210,SCR,P07B,NOT_STARTED,,
 SCR-211,SCR,P08,NOT_STARTED,,

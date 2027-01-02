@@ -44,7 +44,7 @@ class FakeChatListBackend implements SgChatListBackend {
 
   bool _matches(SgChatSummary chat, SgChatListFilter filter, int nowMs) {
     if (chat.archived != filter.archived) return false;
-    if (chat.spaceId != filter.spaceId) return false;
+    if (!chat.belongsToSpace(filter.spaceId)) return false;
     if (filter.unreadOnly && !chat.isUnread) return false;
     final folderId = filter.folderId;
     final rule = filter.folderRule;
@@ -158,7 +158,7 @@ class FakeChatListBackend implements SgChatListBackend {
   }) async {
     final nowMs = DateTime.now().millisecondsSinceEpoch;
     final active = chats
-        .where((chat) => !chat.archived && chat.spaceId == spaceId)
+        .where((chat) => !chat.archived && chat.belongsToSpace(spaceId))
         .toList(growable: false);
     final counts = <String, int>{};
     for (final folder in folders.where((f) => f.spaceId == spaceId)) {
@@ -323,6 +323,7 @@ SgChatSummary testChat(
   List<String> labelColors = const <String>[],
   String? folderId,
   String spaceId = sgDefaultSpaceId,
+  List<String> spaceIds = const <String>[],
   bool hasDraft = false,
   bool forwardBlocked = false,
 }) => SgChatSummary(
@@ -343,6 +344,7 @@ SgChatSummary testChat(
   labelColors: labelColors,
   folderId: folderId,
   spaceId: spaceId,
+  spaceIds: spaceIds,
   hasDraft: hasDraft,
   forwardBlocked: forwardBlocked,
 );

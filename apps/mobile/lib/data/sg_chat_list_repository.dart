@@ -136,14 +136,36 @@ class SgChatListRepository implements SgChatListBackend {
       t.muteUntilMs.isSmallerThanValue(0) |
       t.muteUntilMs.isBiggerThanValue(nowMs);
 
+  /// True when a chat joins [spaceId] through the legacy primary column or a
+  /// chat_spaces link. SG:SPC-01 STE-31
+  Expression<bool> _spaceClause(
+    $ChatsTable t,
+    String spaceId,
+    Set<String>? spaceChatIds,
+  ) {
+    final base = t.spaceId.equals(spaceId);
+    if (spaceChatIds == null || spaceChatIds.isEmpty) return base;
+    return base | t.id.isIn(spaceChatIds);
+  }
+
+  /// Chat ids linked to [spaceId] in chat_spaces. SG:SPC-01
+  Future<Set<String>> _spaceChatIds(SgDatabase db, String spaceId) async {
+    final links = await (db.select(
+      db.chatSpaces,
+    )..where((t) => t.spaceId.equals(spaceId))).get();
+    return links.map((link) => link.chatId).toSet();
+  }
+
   Expression<bool> _filterClause(
     $ChatsTable t,
     SgChatListFilter filter, {
     required int nowMs,
     Set<String>? labelChatIds,
+    Set<String>? spaceChatIds,
   }) {
     var clause =
-        t.archived.equals(filter.archived) & t.spaceId.equals(filter.spaceId);
+        t.archived.equals(filter.archived) &
+        _spaceClause(t, filter.spaceId, spaceChatIds);
     if (filter.unreadOnly) {
       clause = clause & _unreadClause(t);
     }
@@ -174,6 +196,7 @@ class SgChatListRepository implements SgChatListBackend {
   }) async {
     final db = await _db();
     final nowMs = clockMs();
+    final spaceChatIds = await _spaceChatIds(db, filter.spaceId);
     Set<String>? labelChatIds;
     if (filter.folderId != null &&
         filter.folderRule == SgFolderRule.label &&
@@ -191,6 +214,7 @@ class SgChatListRepository implements SgChatListBackend {
               filter,
               nowMs: nowMs,
               labelChatIds: labelChatIds,
+              spaceChatIds: spaceChatIds,
             ) &
             t.pinnedAt.isNotNull(),
       )
@@ -217,6 +241,7 @@ class SgChatListRepository implements SgChatListBackend {
               filter,
               nowMs: nowMs,
               labelChatIds: labelChatIds,
+              spaceChatIds: spaceChatIds,
             ) &
             t.pinnedAt.isNull();
         if (cursor != null) {
@@ -327,12 +352,18 @@ class SgChatListRepository implements SgChatListBackend {
     final db = await _db();
     final folders = await listFolders(spaceId: spaceId);
     if (folders.isEmpty) return const <String, int>{};
-    final chats = await (db.select(
-      db.chats,
-    )..where((t) => t.archived.equals(false) & t.spaceId.equals(spaceId)))
+    final spaceChatIds = await _spaceChatIds(db, spaceId);
+    final chats = await (db.select(db.chats)
+          ..where((t) => t.archived.equals(false)))
         .get();
+    final members = chats
+        .where(
+          (chat) =>
+              chat.spaceId == spaceId || spaceChatIds.contains(chat.id),
+        )
+        .toList(growable: false);
     final summaries = await _withLabels(
-      chats.map(_fromRow).toList(growable: false),
+      members.map(_fromRow).toList(growable: false),
     );
     final nowMs = clockMs();
     final counts = <String, int>{};

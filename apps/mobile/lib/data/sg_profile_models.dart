@@ -377,6 +377,7 @@ class SgStatus {
     required this.emoji,
     this.endAtMs,
     this.audience = SgStatusAudience.contacts,
+    this.audienceListIds = const <String>[],
     this.source = SgStatusSource.manual,
     this.presetId,
     required this.setAtMs,
@@ -387,6 +388,10 @@ class SgStatus {
   final String emoji;
   final int? endAtMs;
   final SgStatusAudience audience;
+
+  /// Audience lists chosen with the CMP-41 picker; empty means all contacts.
+  /// SG:ORG-16 CMP-41
+  final List<String> audienceListIds;
   final SgStatusSource source;
   final String? presetId;
   final int setAtMs;

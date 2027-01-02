@@ -3,6 +3,7 @@
 // SG:ORG-06 — pinned messages count with the full list sheet and unpin.
 // SG:PER-01 — shows the persona assigned to this chat.
 // SG:ORG-08 — shows the labels assigned to this chat.
+// SG:STE-31 — shows the Spaces of this chat and lets the user change them.
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -17,10 +18,13 @@ import '../../../shared/sg_buttons.dart';
 import '../../../shared/sg_feedback.dart';
 import '../../../shared/sg_icon.dart';
 import '../../../shared/sg_indicators.dart';
+import '../application/sg_messaging_providers.dart';
 import '../application/sg_organisation_controller.dart';
 import '../application/sg_organisation_providers.dart';
+import '../application/sg_spaces_controller.dart';
 import 'chat_list_widgets.dart';
 import 'organisation_widgets.dart';
+import 'spaces_widgets.dart';
 
 class SgChatInfoScreen extends ConsumerWidget {
   const SgChatInfoScreen({
@@ -34,8 +38,16 @@ class SgChatInfoScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final spacesController = ref
+        .watch(sgSpacesControllerProvider)
+        .asData
+        ?.value;
     if (controller != null) {
-      return _ChatInfoBody(chatId: chatId, controller: controller!);
+      return _ChatInfoBody(
+        chatId: chatId,
+        controller: controller!,
+        spacesController: spacesController,
+      );
     }
     final async = ref.watch(sgChatInfoControllerProvider(chatId));
     return async.when(
@@ -61,7 +73,11 @@ class SgChatInfoScreen extends ConsumerWidget {
             ),
           );
         }
-        return _ChatInfoBody(chatId: chatId, controller: controller);
+        return _ChatInfoBody(
+          chatId: chatId,
+          controller: controller,
+          spacesController: spacesController,
+        );
       },
     );
   }
@@ -118,10 +134,15 @@ class _ChatInfoScaffold extends StatelessWidget {
 }
 
 class _ChatInfoBody extends StatelessWidget {
-  const _ChatInfoBody({required this.chatId, required this.controller});
+  const _ChatInfoBody({
+    required this.chatId,
+    required this.controller,
+    this.spacesController,
+  });
 
   final String chatId;
   final SgChatInfoController controller;
+  final SgSpacesController? spacesController;
 
   Future<void> _openPinned(BuildContext context, SgChatInfoData data) async {
     final l10n = SgLocalizations.of(context);
@@ -319,6 +340,13 @@ class _ChatInfoBody extends StatelessWidget {
                   ),
                 ],
               ),
+              if (spacesController != null) ...<Widget>[
+                SizedBox(height: SgTokens.space[3]),
+                SgChatSpacesSection(
+                  chatId: chatId,
+                  spacesController: spacesController!,
+                ),
+              ],
               SizedBox(height: SgTokens.space[3]),
               SgTonalButton(
                 key: const ValueKey('sg-info-pinned'),

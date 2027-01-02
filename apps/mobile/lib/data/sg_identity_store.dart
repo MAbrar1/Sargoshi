@@ -152,6 +152,7 @@ class RuntimeSgIdentityStore implements SgIdentityStore {
       emoji: row.emoji,
       endAtMs: row.endAtMs,
       audience: SgStatusAudience.fromWire(row.audience),
+      audienceListIds: await db.statusAudienceListIds(),
       source: SgStatusSource.fromWire(row.source),
       presetId: row.presetId,
       setAtMs: row.setAtMs,
@@ -171,6 +172,10 @@ class RuntimeSgIdentityStore implements SgIdentityStore {
       presetId: status.presetId,
       setAtMs: status.setAtMs,
       updatedAtMs: status.updatedAtMs,
+    );
+    await db.setStatusAudienceLists(
+      status.audienceListIds,
+      nowMs: status.updatedAtMs,
     );
     sgBumpIdentityRevision();
   }

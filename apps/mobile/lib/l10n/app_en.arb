@@ -2207,9 +2207,21 @@
   "advancedSearchDatesLabel": "Date range",
   "advancedSearchAnyDate": "Any date",
   "advancedSearchFromDate": "From {date}",
-  "@advancedSearchFromDate": {"placeholders": {"date": {"type": "String"}}},
+  "@advancedSearchFromDate": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
   "advancedSearchToDate": "To {date}",
-  "@advancedSearchToDate": {"placeholders": {"date": {"type": "String"}}},
+  "@advancedSearchToDate": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
   "advancedSearchPickFrom": "Choose start date",
   "advancedSearchPickTo": "Choose end date",
   "advancedSearchJumpLabel": "Jump to date",
@@ -2256,5 +2268,138 @@
   "skinToneMediumDark": "Medium dark",
   "skinToneDark": "Dark",
   "stl07Label": "Pakistani formats",
-  "stl07Body": "CNIC mask, phone format and rupee words in Urdu."
+  "stl07Body": "CNIC mask, phone format and rupee words in Urdu.",
+  "spaceSwitcherTitle": "Spaces",
+  "spacePersonal": "Personal",
+  "spaceWork": "Work",
+  "spaceFamily": "Family",
+  "spaceSchool": "School",
+  "spaceCustom": "New Space",
+  "spaceQuickCreate": "Add a Space",
+  "spaceNameLabel": "Space name",
+  "spaceNameHint": "Work, Family, School",
+  "spaceNameError": "Enter a Space name of up to 24 characters.",
+  "spaceIconLabel": "Icon",
+  "spaceColorLabel": "Accent colour",
+  "spaceNotifyLabel": "Notifications",
+  "spaceNotifyAll": "All",
+  "spaceNotifyAfterHours": "After hours",
+  "spaceNotifyMuted": "Muted",
+  "spaceNotifyAfterHoursBody": "Muted from 6 pm to 8 am on this phone.",
+  "spaceNotifyMutedBody": "No notifications from this Space.",
+  "spaceLockLabel": "Lock this Space",
+  "spaceLockBody": "Chats stay hidden behind app lock until you unlock them for this session.",
+  "spaceEditTitle": "Edit Space",
+  "spaceSave": "Save",
+  "spaceCancel": "Cancel",
+  "spaceDelete": "Delete Space",
+  "spaceDeleteTitle": "Delete this Space?",
+  "spaceDeleteBody": "Chats stay in their other Spaces, or move back to Personal.",
+  "spaceError": "Spaces could not load.",
+  "spaceOffline": "You are offline. Spaces stay on this phone.",
+  "spaceEmptyTitle": "No Spaces yet",
+  "spaceEmptyBody": "Create a Space for work, family or school.",
+  "spaceNotFoundTitle": "Space not found",
+  "spaceNotFoundBody": "It may have been deleted.",
+  "spaceLockedTitle": "This Space is locked",
+  "spaceLockedBody": "Unlock with app lock to see its chats for this session.",
+  "spaceUnlock": "Unlock",
+  "spaceUnlockTitle": "Unlock {name}",
+  "@spaceUnlockTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "spaceUnlockBody": "Enter your app lock PIN.",
+  "spaceUnlockPinHint": "6-digit PIN",
+  "spaceUnlockWrong": "Wrong PIN. Try again.",
+  "spaceUnlockNeedsAppLock": "Turn on app lock first to unlock this Space.",
+  "spaceOpenAppLock": "Open app lock",
+  "spaceUnlockBiometricFallback": "Use PIN",
+  "spaceFoldersButton": "Folders for this Space",
+  "spaceMoveUp": "Move Space up",
+  "spaceMoveDown": "Move Space down",
+  "spaceEdit": "Edit Space",
+  "spaceCreate": "Create Space",
+  "spaceChipSemantic": "Space: {name}",
+  "@spaceChipSemantic": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "spaceUnreadSemantic": "{name}, {count} unread",
+  "@spaceUnreadSemantic": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "ste31Label": "Space for this chat",
+  "ste32Label": "Spaces",
+  "stb26Label": "Audience lists",
+  "chatSpacesLabel": "Spaces for this chat",
+  "chatSpacesBody": "A chat can belong to more than one Space.",
+  "chatSpacesEdit": "Change Spaces",
+  "audienceListsTitle": "Audience lists",
+  "audienceListsBody": "Named lists for Status, Moments, Broadcast, last seen and calls.",
+  "audienceCreate": "New list",
+  "audienceEdit": "Edit list",
+  "audienceNameLabel": "List name",
+  "audienceNameHint": "Family, Colleagues",
+  "audienceNameError": "Enter a list name of up to 32 characters.",
+  "audienceDelete": "Delete list",
+  "audienceDeleteTitle": "Delete this list?",
+  "audienceDeleteBody": "The people stay in your contacts.",
+  "audienceEmptyTitle": "No audience lists yet",
+  "audienceEmptyBody": "Create a list like Family or Colleagues and reuse it everywhere.",
+  "audienceError": "Audience lists could not load.",
+  "audiencePermission": "Audience lists are not available for this account.",
+  "audienceOffline": "You are offline. Audience lists stay on this phone.",
+  "audienceMembersLabel": "People",
+  "audienceMembersCount": "{count, plural, =1{1 person} other{{count} people}}",
+  "@audienceMembersCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "audienceMembersNone": "No people yet",
+  "audiencePickPeople": "Choose people",
+  "audienceUseLastSeen": "Last seen",
+  "audienceUseMoments": "Moments",
+  "audienceUseCalls": "Calls",
+  "audienceUseStatus": "Status",
+  "audienceUseBroadcast": "Broadcast",
+  "audiencePickerTitle": "Choose audience",
+  "audiencePickerLists": "Lists",
+  "audiencePickerPeople": "People",
+  "audiencePickerListsEmpty": "No audience lists yet.",
+  "audiencePickerPeopleEmpty": "No saved contacts yet.",
+  "audiencePickerDone": "Done",
+  "audiencePickerClear": "Clear",
+  "statusAudienceLists": "Limit to audience lists",
+  "statusAudienceListsChoose": "Choose lists",
+  "statusAudienceListsAll": "All contacts",
+  "statusAudienceListsSummary": "{count, plural, =1{1 list} other{{count} lists}}",
+  "@statusAudienceListsSummary": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "spaceIconPerson": "Person",
+  "spaceIconStar": "Star",
+  "spaceIconUsers": "People",
+  "spaceIconHealth": "Health",
+  "spaceBuiltinNameNote": "The built-in Personal Space keeps its name."
 }

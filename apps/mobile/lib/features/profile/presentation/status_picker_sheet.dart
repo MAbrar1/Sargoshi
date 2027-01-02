@@ -2,12 +2,16 @@
 // SG:SCR-201 — status picker sheet opened by the status chip.
 // SG:EXP-06 — manual status with emoji, text, optional end time and audience.
 // SG:STA-01 — quick focus-profile statuses stored with focus source.
+// SG:ORG-16 CMP-41 — limit status audience to named audience lists chosen with the reusable picker.
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/theme/generated/sargoshi_tokens.g.dart';
 import '../../../core/theme/sg_theme.dart';
 import '../../../data/sg_profile_models.dart';
+import '../../../data/sg_spaces_models.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../../shared/sg_bidi_text.dart';
 import '../../../shared/sg_buttons.dart';
@@ -15,6 +19,8 @@ import '../../../shared/sg_chips.dart';
 import '../../../shared/sg_feedback.dart';
 import '../../../shared/sg_inputs.dart';
 import '../../../shared/sg_status_chip.dart';
+import '../../chats/application/sg_messaging_providers.dart';
+import '../../chats/presentation/audience_picker_sheet.dart';
 import '../application/sg_profile_providers.dart';
 import 'sg_profile_widgets.dart';
 
@@ -47,6 +53,8 @@ class _SgStatusPickerSheetState extends ConsumerState<SgStatusPickerSheet> {
   String _emoji = '';
   String _durationId = '4h';
   SgStatusAudience _audience = SgStatusAudience.contacts;
+  List<SgAudienceList> _lists = const <SgAudienceList>[];
+  Set<String> _audienceListIds = <String>{};
   SgStatusSource _source = SgStatusSource.manual;
   String? _presetId;
   String? _textError;
@@ -76,15 +84,23 @@ class _SgStatusPickerSheetState extends ConsumerState<SgStatusPickerSheet> {
     });
     try {
       final existing = await ref.read(sgStatusProvider.future);
+      List<SgAudienceList> lists = const <SgAudienceList>[];
+      try {
+        lists = await ref.read(sgAudienceListsProvider.future);
+      } on Object {
+        lists = const <SgAudienceList>[];
+      }
       if (!mounted) return;
       final now = _now();
       final active = existing != null && existing.isActiveAt(now);
       setState(() {
         _existing = active ? existing : null;
+        _lists = lists;
         if (active) {
           _text.text = existing.text;
           _emoji = existing.emoji;
           _audience = existing.audience;
+          _audienceListIds = existing.audienceListIds.toSet();
           _source = existing.source;
           _presetId = existing.presetId;
           _durationId = _durationFor(existing.endAtMs, now);
@@ -166,6 +182,7 @@ class _SgStatusPickerSheetState extends ConsumerState<SgStatusPickerSheet> {
       emoji: _emoji,
       endAtMs: sgStatusEndAtMs(now, _durationMinutes()),
       audience: _audience,
+      audienceListIds: _audienceListIds.toList(growable: false)..sort(),
       source: _source,
       presetId: _source == SgStatusSource.focus ? _presetId : null,
       setAtMs: now,
@@ -188,6 +205,19 @@ class _SgStatusPickerSheetState extends ConsumerState<SgStatusPickerSheet> {
         _notice = l10n.statusError;
       });
     }
+  }
+
+  Future<void> _chooseAudienceLists() async {
+    final picked = await showSgAudiencePicker(
+      context,
+      lists: _lists,
+      people: const <String>[],
+      initial: SgAudienceSelection(listIds: _audienceListIds),
+    );
+    if (picked == null || !mounted) return;
+    setState(() {
+      _audienceListIds = picked.listIds;
+    });
   }
 
   Future<void> _clear(SgLocalizations l10n) async {
@@ -366,6 +396,24 @@ class _SgStatusPickerSheetState extends ConsumerState<SgStatusPickerSheet> {
                 ),
               ],
             ),
+            if (_lists.isNotEmpty) ...<Widget>[
+              SgProfileSectionLabel(l10n.statusAudienceLists),
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: SgChip(
+                  key: const ValueKey('sg-status-audience-lists'),
+                  label: _audienceListIds.isEmpty
+                      ? l10n.statusAudienceListsChoose
+                      : l10n.statusAudienceListsSummary(
+                          _audienceListIds.length,
+                        ),
+                  icon: 'list-checks',
+                  variant: SgChipVariant.assist,
+                  selected: _audienceListIds.isNotEmpty,
+                  onPressed: () => unawaited(_chooseAudienceLists()),
+                ),
+              ),
+            ],
             SizedBox(height: SgTokens.space[4]),
             SgPrimaryButton(
               key: const Key('sg-status-save'),

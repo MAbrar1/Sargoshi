@@ -221,6 +221,7 @@ Widget sgLockTestApp({
   GlobalKey<NavigatorState>? navigatorKey,
   FakeAppLockPlatform? appLockPlatform,
   RecordingPlatformBridge? bridge,
+  SgInitialSettings initialSettings = const SgInitialSettings(),
 }) {
   final resolved = SgThemeData.resolve(themeId: themeId, accentId: 'dawn');
   return ProviderScope(
@@ -228,7 +229,7 @@ Widget sgLockTestApp({
     overrides: <Override>[
       ...sgLockOverrides(platform: appLockPlatform, bridge: bridge),
       sgDeviceFactsProvider.overrideWithValue(testT2Facts),
-      sgInitialSettingsProvider.overrideWithValue(const SgInitialSettings()),
+      sgInitialSettingsProvider.overrideWithValue(initialSettings),
       ...overrides,
     ],
     child: SgThemeScope(

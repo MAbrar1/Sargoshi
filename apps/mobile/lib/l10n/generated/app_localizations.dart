@@ -8596,6 +8596,576 @@ abstract class SgLocalizations {
   /// In en, this message translates to:
   /// **'CNIC mask, phone format and rupee words in Urdu.'**
   String get stl07Body;
+
+  /// No description provided for @spaceSwitcherTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Spaces'**
+  String get spaceSwitcherTitle;
+
+  /// No description provided for @spacePersonal.
+  ///
+  /// In en, this message translates to:
+  /// **'Personal'**
+  String get spacePersonal;
+
+  /// No description provided for @spaceWork.
+  ///
+  /// In en, this message translates to:
+  /// **'Work'**
+  String get spaceWork;
+
+  /// No description provided for @spaceFamily.
+  ///
+  /// In en, this message translates to:
+  /// **'Family'**
+  String get spaceFamily;
+
+  /// No description provided for @spaceSchool.
+  ///
+  /// In en, this message translates to:
+  /// **'School'**
+  String get spaceSchool;
+
+  /// No description provided for @spaceCustom.
+  ///
+  /// In en, this message translates to:
+  /// **'New Space'**
+  String get spaceCustom;
+
+  /// No description provided for @spaceQuickCreate.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a Space'**
+  String get spaceQuickCreate;
+
+  /// No description provided for @spaceNameLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Space name'**
+  String get spaceNameLabel;
+
+  /// No description provided for @spaceNameHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Work, Family, School'**
+  String get spaceNameHint;
+
+  /// No description provided for @spaceNameError.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a Space name of up to 24 characters.'**
+  String get spaceNameError;
+
+  /// No description provided for @spaceIconLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Icon'**
+  String get spaceIconLabel;
+
+  /// No description provided for @spaceColorLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Accent colour'**
+  String get spaceColorLabel;
+
+  /// No description provided for @spaceNotifyLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications'**
+  String get spaceNotifyLabel;
+
+  /// No description provided for @spaceNotifyAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get spaceNotifyAll;
+
+  /// No description provided for @spaceNotifyAfterHours.
+  ///
+  /// In en, this message translates to:
+  /// **'After hours'**
+  String get spaceNotifyAfterHours;
+
+  /// No description provided for @spaceNotifyMuted.
+  ///
+  /// In en, this message translates to:
+  /// **'Muted'**
+  String get spaceNotifyMuted;
+
+  /// No description provided for @spaceNotifyAfterHoursBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Muted from 6 pm to 8 am on this phone.'**
+  String get spaceNotifyAfterHoursBody;
+
+  /// No description provided for @spaceNotifyMutedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'No notifications from this Space.'**
+  String get spaceNotifyMutedBody;
+
+  /// No description provided for @spaceLockLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Lock this Space'**
+  String get spaceLockLabel;
+
+  /// No description provided for @spaceLockBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Chats stay hidden behind app lock until you unlock them for this session.'**
+  String get spaceLockBody;
+
+  /// No description provided for @spaceEditTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit Space'**
+  String get spaceEditTitle;
+
+  /// No description provided for @spaceSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get spaceSave;
+
+  /// No description provided for @spaceCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get spaceCancel;
+
+  /// No description provided for @spaceDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete Space'**
+  String get spaceDelete;
+
+  /// No description provided for @spaceDeleteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this Space?'**
+  String get spaceDeleteTitle;
+
+  /// No description provided for @spaceDeleteBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Chats stay in their other Spaces, or move back to Personal.'**
+  String get spaceDeleteBody;
+
+  /// No description provided for @spaceError.
+  ///
+  /// In en, this message translates to:
+  /// **'Spaces could not load.'**
+  String get spaceError;
+
+  /// No description provided for @spaceOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'You are offline. Spaces stay on this phone.'**
+  String get spaceOffline;
+
+  /// No description provided for @spaceEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No Spaces yet'**
+  String get spaceEmptyTitle;
+
+  /// No description provided for @spaceEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Create a Space for work, family or school.'**
+  String get spaceEmptyBody;
+
+  /// No description provided for @spaceNotFoundTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Space not found'**
+  String get spaceNotFoundTitle;
+
+  /// No description provided for @spaceNotFoundBody.
+  ///
+  /// In en, this message translates to:
+  /// **'It may have been deleted.'**
+  String get spaceNotFoundBody;
+
+  /// No description provided for @spaceLockedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'This Space is locked'**
+  String get spaceLockedTitle;
+
+  /// No description provided for @spaceLockedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlock with app lock to see its chats for this session.'**
+  String get spaceLockedBody;
+
+  /// No description provided for @spaceUnlock.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlock'**
+  String get spaceUnlock;
+
+  /// No description provided for @spaceUnlockTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlock {name}'**
+  String spaceUnlockTitle(String name);
+
+  /// No description provided for @spaceUnlockBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your app lock PIN.'**
+  String get spaceUnlockBody;
+
+  /// No description provided for @spaceUnlockPinHint.
+  ///
+  /// In en, this message translates to:
+  /// **'6-digit PIN'**
+  String get spaceUnlockPinHint;
+
+  /// No description provided for @spaceUnlockWrong.
+  ///
+  /// In en, this message translates to:
+  /// **'Wrong PIN. Try again.'**
+  String get spaceUnlockWrong;
+
+  /// No description provided for @spaceUnlockNeedsAppLock.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on app lock first to unlock this Space.'**
+  String get spaceUnlockNeedsAppLock;
+
+  /// No description provided for @spaceOpenAppLock.
+  ///
+  /// In en, this message translates to:
+  /// **'Open app lock'**
+  String get spaceOpenAppLock;
+
+  /// No description provided for @spaceUnlockBiometricFallback.
+  ///
+  /// In en, this message translates to:
+  /// **'Use PIN'**
+  String get spaceUnlockBiometricFallback;
+
+  /// No description provided for @spaceFoldersButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Folders for this Space'**
+  String get spaceFoldersButton;
+
+  /// No description provided for @spaceMoveUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Move Space up'**
+  String get spaceMoveUp;
+
+  /// No description provided for @spaceMoveDown.
+  ///
+  /// In en, this message translates to:
+  /// **'Move Space down'**
+  String get spaceMoveDown;
+
+  /// No description provided for @spaceEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit Space'**
+  String get spaceEdit;
+
+  /// No description provided for @spaceCreate.
+  ///
+  /// In en, this message translates to:
+  /// **'Create Space'**
+  String get spaceCreate;
+
+  /// No description provided for @spaceChipSemantic.
+  ///
+  /// In en, this message translates to:
+  /// **'Space: {name}'**
+  String spaceChipSemantic(String name);
+
+  /// No description provided for @spaceUnreadSemantic.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}, {count} unread'**
+  String spaceUnreadSemantic(String name, String count);
+
+  /// No description provided for @ste31Label.
+  ///
+  /// In en, this message translates to:
+  /// **'Space for this chat'**
+  String get ste31Label;
+
+  /// No description provided for @ste32Label.
+  ///
+  /// In en, this message translates to:
+  /// **'Spaces'**
+  String get ste32Label;
+
+  /// No description provided for @stb26Label.
+  ///
+  /// In en, this message translates to:
+  /// **'Audience lists'**
+  String get stb26Label;
+
+  /// No description provided for @chatSpacesLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Spaces for this chat'**
+  String get chatSpacesLabel;
+
+  /// No description provided for @chatSpacesBody.
+  ///
+  /// In en, this message translates to:
+  /// **'A chat can belong to more than one Space.'**
+  String get chatSpacesBody;
+
+  /// No description provided for @chatSpacesEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Change Spaces'**
+  String get chatSpacesEdit;
+
+  /// No description provided for @audienceListsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Audience lists'**
+  String get audienceListsTitle;
+
+  /// No description provided for @audienceListsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Named lists for Status, Moments, Broadcast, last seen and calls.'**
+  String get audienceListsBody;
+
+  /// No description provided for @audienceCreate.
+  ///
+  /// In en, this message translates to:
+  /// **'New list'**
+  String get audienceCreate;
+
+  /// No description provided for @audienceEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit list'**
+  String get audienceEdit;
+
+  /// No description provided for @audienceNameLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'List name'**
+  String get audienceNameLabel;
+
+  /// No description provided for @audienceNameHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Family, Colleagues'**
+  String get audienceNameHint;
+
+  /// No description provided for @audienceNameError.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a list name of up to 32 characters.'**
+  String get audienceNameError;
+
+  /// No description provided for @audienceDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete list'**
+  String get audienceDelete;
+
+  /// No description provided for @audienceDeleteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this list?'**
+  String get audienceDeleteTitle;
+
+  /// No description provided for @audienceDeleteBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The people stay in your contacts.'**
+  String get audienceDeleteBody;
+
+  /// No description provided for @audienceEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No audience lists yet'**
+  String get audienceEmptyTitle;
+
+  /// No description provided for @audienceEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Create a list like Family or Colleagues and reuse it everywhere.'**
+  String get audienceEmptyBody;
+
+  /// No description provided for @audienceError.
+  ///
+  /// In en, this message translates to:
+  /// **'Audience lists could not load.'**
+  String get audienceError;
+
+  /// No description provided for @audiencePermission.
+  ///
+  /// In en, this message translates to:
+  /// **'Audience lists are not available for this account.'**
+  String get audiencePermission;
+
+  /// No description provided for @audienceOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'You are offline. Audience lists stay on this phone.'**
+  String get audienceOffline;
+
+  /// No description provided for @audienceMembersLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'People'**
+  String get audienceMembersLabel;
+
+  /// No description provided for @audienceMembersCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 person} other{{count} people}}'**
+  String audienceMembersCount(int count);
+
+  /// No description provided for @audienceMembersNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No people yet'**
+  String get audienceMembersNone;
+
+  /// No description provided for @audiencePickPeople.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose people'**
+  String get audiencePickPeople;
+
+  /// No description provided for @audienceUseLastSeen.
+  ///
+  /// In en, this message translates to:
+  /// **'Last seen'**
+  String get audienceUseLastSeen;
+
+  /// No description provided for @audienceUseMoments.
+  ///
+  /// In en, this message translates to:
+  /// **'Moments'**
+  String get audienceUseMoments;
+
+  /// No description provided for @audienceUseCalls.
+  ///
+  /// In en, this message translates to:
+  /// **'Calls'**
+  String get audienceUseCalls;
+
+  /// No description provided for @audienceUseStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Status'**
+  String get audienceUseStatus;
+
+  /// No description provided for @audienceUseBroadcast.
+  ///
+  /// In en, this message translates to:
+  /// **'Broadcast'**
+  String get audienceUseBroadcast;
+
+  /// No description provided for @audiencePickerTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose audience'**
+  String get audiencePickerTitle;
+
+  /// No description provided for @audiencePickerLists.
+  ///
+  /// In en, this message translates to:
+  /// **'Lists'**
+  String get audiencePickerLists;
+
+  /// No description provided for @audiencePickerPeople.
+  ///
+  /// In en, this message translates to:
+  /// **'People'**
+  String get audiencePickerPeople;
+
+  /// No description provided for @audiencePickerListsEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No audience lists yet.'**
+  String get audiencePickerListsEmpty;
+
+  /// No description provided for @audiencePickerPeopleEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No saved contacts yet.'**
+  String get audiencePickerPeopleEmpty;
+
+  /// No description provided for @audiencePickerDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get audiencePickerDone;
+
+  /// No description provided for @audiencePickerClear.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear'**
+  String get audiencePickerClear;
+
+  /// No description provided for @statusAudienceLists.
+  ///
+  /// In en, this message translates to:
+  /// **'Limit to audience lists'**
+  String get statusAudienceLists;
+
+  /// No description provided for @statusAudienceListsChoose.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose lists'**
+  String get statusAudienceListsChoose;
+
+  /// No description provided for @statusAudienceListsAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All contacts'**
+  String get statusAudienceListsAll;
+
+  /// No description provided for @statusAudienceListsSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 list} other{{count} lists}}'**
+  String statusAudienceListsSummary(int count);
+
+  /// No description provided for @spaceIconPerson.
+  ///
+  /// In en, this message translates to:
+  /// **'Person'**
+  String get spaceIconPerson;
+
+  /// No description provided for @spaceIconStar.
+  ///
+  /// In en, this message translates to:
+  /// **'Star'**
+  String get spaceIconStar;
+
+  /// No description provided for @spaceIconUsers.
+  ///
+  /// In en, this message translates to:
+  /// **'People'**
+  String get spaceIconUsers;
+
+  /// No description provided for @spaceIconHealth.
+  ///
+  /// In en, this message translates to:
+  /// **'Health'**
+  String get spaceIconHealth;
+
+  /// No description provided for @spaceBuiltinNameNote.
+  ///
+  /// In en, this message translates to:
+  /// **'The built-in Personal Space keeps its name.'**
+  String get spaceBuiltinNameNote;
 }
 
 class _SgLocalizationsDelegate extends LocalizationsDelegate<SgLocalizations> {

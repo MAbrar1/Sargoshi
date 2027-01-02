@@ -10,6 +10,10 @@ Commands:
 | Date | Slice | Ids | Command | Result | Output tail |
 |---|---|---|---|---|---|
 <!-- LOG -->
+| 2027-01-02 | P07B-S07 | note | INFO | Full flutter test passed: 927 tests, 0 failures in 10:00 with host FFI built (node tools/build-ffi.mjs --host); flutter analyze --fatal-infos clean; focused P07B-S07 data/widget/golden 33 tests pass; tap response 8-70 ms under 100 ms, Space switch 0 ms on in-memory backend under 300 ms. |
+| 2027-01-02 | P07B-S07 | `bash -c export PATH=$HOME/toolchains/flutter/bin:$HOME/.cargo/bin:$PATH; node tools/gate.mjs` | PASS | ids: SPC-01 ORG-16 STB-26 STE-31 STE-32 CMP-33 CMP-41 SCR-187 SCR-188 SCR-208. / GATE PASSED / Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.50s (out#606397aebc) |
+| 2027-01-02 | P07B-S07 | `bash -c export PATH=$HOME/toolchains/flutter/bin:$HOME/.cargo/bin:$PATH; node tools/gate.mjs` | FAIL | ids: SPC-01 ORG-16 STB-26 STE-31 STE-32 CMP-33 CMP-41 SCR-187 SCR-188 SCR-208. Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.31s / / GATE FAILED: 1 step(s). Fix them. Do not claim completion. (out#35ebf20cbc) |
+| 2027-01-02 | P07B-S07 | `bash -c export PATH=$HOME/toolchains/flutter/bin:$HOME/.cargo/bin:$PATH; node tools/gate.mjs` | FAIL | ids: SPC-01 ORG-16 STB-26 STE-31 STE-32 CMP-33 CMP-41 SCR-187 SCR-188 SCR-208. Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.37s / / GATE FAILED: 1 step(s). Fix them. Do not claim completion. (out#395795bc62) |
 | 2027-01-01 | P07B-S03 | `node tools/gate.mjs --full` | PASS | Doc-tests sg_proto / Doc-tests sg_store / Doc-tests sg_testvec (out#b0a5b24e8f) |
 | 2027-01-01 | P07B-S03 | `node tools/gate.mjs --full` | FAIL | Doc-tests sg_testvec / / GATE FAILED: 1 step(s). Fix them. Do not claim completion. (out#5ca30ab6cd) |
 | 2027-01-01 | P07B-S03 | `node tools/gate.mjs --full` | PASS | Doc-tests sg_proto / Doc-tests sg_store / Doc-tests sg_testvec (out#22fd8df93a) |
