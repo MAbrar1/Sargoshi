@@ -74,6 +74,10 @@ import '../features/chats/presentation/chat_screen.dart';
 import '../features/chats/presentation/message_link_screen.dart';
 import '../features/chats/presentation/thread_screen.dart';
 import '../features/chats/presentation/threads_inbox_screen.dart';
+import '../features/chats/presentation/cleanup_screen.dart';
+import '../features/chats/presentation/collections_screen.dart';
+import '../features/chats/presentation/smart_folders_screen.dart';
+import '../features/chats/presentation/scheduled_screen.dart';
 import '../features/chats/presentation/folders_screen.dart';
 import '../features/chats/presentation/media_gallery_screen.dart';
 import '../features/chats/presentation/personas_screen.dart';
@@ -533,6 +537,18 @@ class _SargoshiAppState extends ConsumerState<SargoshiApp>
             logEvent: 'chats_threads',
             child: SgThreadsInboxScreen(),
           ),
+          '/chats/collections': (_) => const SgRouteErrorBoundary(
+            logEvent: 'chats_collections',
+            child: SgCollectionsScreen(),
+          ),
+          '/chats/folders/smart': (_) => const SgRouteErrorBoundary(
+            logEvent: 'chats_smart_folders',
+            child: SgSmartFoldersScreen(),
+          ),
+          '/settings/chats/cleanup': (_) => const SgRouteErrorBoundary(
+            logEvent: 'chats_cleanup',
+            child: SgCleanupScreen(),
+          ),
           '/search': (_) => const SgRouteErrorBoundary(
             logEvent: 'search',
             child: SgGlobalSearchScreen(),
@@ -720,6 +736,13 @@ class _SargoshiAppState extends ConsumerState<SargoshiApp>
                   builder: (_) => SgMessageRulesScreen(chatId: chatId),
                 );
               }
+              if (sub == 'scheduled') {
+                return SgErrorRoute<void>(
+                  settings: settings,
+                  logEvent: 'chat_scheduled',
+                  builder: (_) => SgScheduledScreen(chatId: chatId),
+                );
+              }
               const threadPrefix = 'thread/';
               if (sub.startsWith(threadPrefix) &&
                   sub.length > threadPrefix.length) {
@@ -745,7 +768,9 @@ class _SargoshiAppState extends ConsumerState<SargoshiApp>
               routePath != '/chats/archived' &&
               routePath != '/chats/starred' &&
               routePath != '/chats/saved' &&
-              routePath != '/chats/threads') {
+              routePath != '/chats/threads' &&
+              routePath != '/chats/collections' &&
+              routePath != '/chats/folders/smart') {
             final chatId = Uri.decodeComponent(
               routePath.substring(chatPrefix.length),
             );

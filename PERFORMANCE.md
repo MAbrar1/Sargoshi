@@ -104,3 +104,13 @@ See ARCHITECTURE.md "Performance rules". Regression of more than 10% against the
 | P07B-S02 tap response on the Peek button from the chat list (host x86_64, debug widget test; warm) | Tap response under 100 ms acceptance | Measured `SG_TAP_RESPONSE_MS P07B-S02 peek=<ms>` in the widget test and asserted under 100 ms; Peek runs one read-only query and opens the dialog with no network call. 60 fps on the low-end reference phone is not measured (no phone or KVM in this VM). | Host x86_64 debug widget test | `cd apps/mobile && flutter test test/app/p07bs02_widget_test.dart` |
 | P07B-S03 tap on the advanced search funnel from global search (host x86_64, debug widget test; warm) | Tap response under 100 ms acceptance | Measured `SG_TAP_RESPONSE_MS P07B-S03 funnel=<ms>` in the widget test and asserted under 100 ms (3-7 ms across local runs). 60 fps on the low-end reference phone is not measured (no phone or KVM in this VM). |
 | P07B-S04 tap response to open a followed thread from the Threads inbox (host x86_64, debug widget test; warm) | Tap response under 100 ms acceptance | Measured `SG_TAP_RESPONSE_MS P07B-S04 inbox=4` (4 ms across local runs) in the widget test and asserted under 100 ms; the inbox item only pushes the thread route and the thread data loads off the paint path. 60 fps on the low-end reference phone is not measured (no phone or KVM in this VM); structure writes go through local SQLCipher queries off the paint path. | Host x86_64 debug widget test | `cd apps/mobile && flutter test test/app/p07bs04_widget_test.dart` |
+
+## P07B-S05 timing test reliability (2027-01-02)
+
+The shared helper `apps/mobile/test/support/sg_timing.dart` keeps the fastest sample (or fastest batch median) for timing-budget tests: search < 100 ms, optimistic bubble tap < 100 ms, database open < 2 s, outbox p95 < 100 ms, chat page median < 500 ms and frame median < 16.67 ms. Budgets are unchanged. Under the full `flutter test` parallel run the timing tests now pass with the other suites; the S05 collections tap response measured 2 ms in the widget test.
+
+## P07B-S06 chat list management (2027-01-02)
+
+- Bulk archive of 200 chats in SQLCipher (`test/data/p07bs06_test.dart`): 145.60 ms fastest sample, budget 300 ms perceived.
+- Smart folder create tap response in the widget test: 2–4 ms, budget 100 ms.
+- S05 collections tap response: 2–3 ms, budget 100 ms.

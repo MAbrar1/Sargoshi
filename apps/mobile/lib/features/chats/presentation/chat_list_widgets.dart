@@ -16,6 +16,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/theme/generated/sargoshi_tokens.g.dart';
 import '../../../core/theme/sg_theme.dart';
 import '../../../data/sg_chat_list_models.dart';
+import '../../../data/sg_chat_management.dart';
 import '../../../data/sg_messaging_models.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../../shared/sg_bidi_text.dart';
@@ -25,6 +26,7 @@ import '../../../shared/sg_feedback.dart';
 import '../../../shared/sg_icon.dart';
 import '../../../shared/sg_pressable.dart';
 import '../application/sg_chat_list_controller.dart';
+import '../application/sg_chat_management_controller.dart';
 import 'organisation_widgets.dart';
 
 /// Maps a label colour id to a theme colour. SG:ORG-02 SG:ORG-07
@@ -610,8 +612,9 @@ Future<void> showSgSwipePreviewSheet(
 Future<void> showSgChatActionsSheet(
   BuildContext context,
   SgChatListController controller,
-  SgChatSummary chat,
-) async {
+  SgChatSummary chat, {
+  SgChatManagementController? management,
+}) async {
   final l10n = SgLocalizations.of(context);
   await showModalBottomSheet<void>(
     context: context,
@@ -630,7 +633,9 @@ Future<void> showSgChatActionsSheet(
             SgTokens.space[3],
           ),
           child: ListenableBuilder(
-            listenable: controller,
+            listenable: management == null
+                ? controller
+                : Listenable.merge(<Listenable>[controller, management]),
             builder: (context, _) {
               final theme = SgTheme.of(context);
               final current = controller.allChats
@@ -866,6 +871,112 @@ Future<void> showSgChatActionsSheet(
                         ),
                     ],
                   ),
+                  if (management != null) ...[
+                    SizedBox(height: SgTokens.space[3]),
+                    SgBidiText(
+                      l10n.chatLockTitle,
+                      style: sectionStyle,
+                      direction: Directionality.of(context),
+                    ),
+                    SizedBox(height: SgTokens.space[1]),
+                    Wrap(
+                      spacing: SgTokens.space[1],
+                      runSpacing: SgTokens.space[1],
+                      children: [
+                        SgChip(
+                          key: const ValueKey('sg-chat-lock-off'),
+                          label: l10n.chatLockOff,
+                          variant: SgChipVariant.filter,
+                          selected: !(management.lockFor(target.chatId)?.locked ??
+                              false),
+                          onSelected: (_) => unawaited(
+                            management.setChatLock(target.chatId, locked: false),
+                          ),
+                        ),
+                        SgChip(
+                          key: const ValueKey('sg-chat-lock-on'),
+                          label: l10n.chatLockOn,
+                          variant: SgChipVariant.filter,
+                          selected:
+                              management.lockFor(target.chatId)?.locked ?? false,
+                          onSelected: (_) => unawaited(
+                            management.setChatLock(
+                              target.chatId,
+                              locked: true,
+                              idleMinutes:
+                                  management.lockFor(target.chatId)?.idleMinutes ??
+                                  0,
+                              neutralRow:
+                                  management.lockFor(target.chatId)?.neutralRow ??
+                                  false,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    if (management.lockFor(target.chatId)?.locked ?? false) ...[
+                      SizedBox(height: SgTokens.space[2]),
+                      SgBidiText(
+                        l10n.chatLockIdleLabel,
+                        style: sectionStyle,
+                        direction: Directionality.of(context),
+                      ),
+                      SizedBox(height: SgTokens.space[1]),
+                      Wrap(
+                        spacing: SgTokens.space[1],
+                        runSpacing: SgTokens.space[1],
+                        children: [
+                          for (final minutes in sgChatLockIdleOptions)
+                            SgChip(
+                              key: ValueKey('sg-chat-lock-idle-$minutes'),
+                              label: minutes == 0
+                                  ? l10n.chatLockIdleNever
+                                  : l10n.chatLockIdle(minutes),
+                              variant: SgChipVariant.filter,
+                              selected:
+                                  (management.lockFor(target.chatId)
+                                          ?.idleMinutes ??
+                                      0) ==
+                                  minutes,
+                              onSelected: (_) => unawaited(
+                                management.setChatLock(
+                                  target.chatId,
+                                  locked: true,
+                                  idleMinutes: minutes,
+                                  neutralRow:
+                                      management
+                                          .lockFor(target.chatId)
+                                          ?.neutralRow ??
+                                      false,
+                                ),
+                              ),
+                            ),
+                        ],
+                      ),
+                      SizedBox(height: SgTokens.space[1]),
+                      SgChip(
+                        key: const ValueKey('sg-chat-lock-neutral'),
+                        label: l10n.chatLockNeutral,
+                        icon: 'lock-key',
+                        variant: SgChipVariant.filter,
+                        selected:
+                            management.lockFor(target.chatId)?.neutralRow ??
+                            false,
+                        onSelected: (selected) => unawaited(
+                          management.setChatLock(
+                            target.chatId,
+                            locked: true,
+                            idleMinutes:
+                                management
+                                    .lockFor(target.chatId)
+                                    ?.idleMinutes ??
+                                0,
+                            neutralRow: selected,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ],
                 ],
               );
             },

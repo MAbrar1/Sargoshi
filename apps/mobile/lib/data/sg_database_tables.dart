@@ -77,6 +77,17 @@ class Chats extends Table {
   IntColumn get theirQuietStartMin => integer().nullable()();
   IntColumn get theirQuietEndMin => integer().nullable()();
 
+  // SG:ORG-09 STE-22 — light chat lock: hide behind app unlock, re-auth after
+  // idle time and neutral row option.
+  BoolColumn get lockLight => boolean().withDefault(const Constant(false))();
+  IntColumn get lockIdleMinutes => integer().withDefault(const Constant(0))();
+  BoolColumn get lockNeutralRow =>
+      boolean().withDefault(const Constant(false))();
+
+  // SG:ORG-12 — needs-reply marker and the time the chat started waiting.
+  BoolColumn get needsReply => boolean().withDefault(const Constant(false))();
+  IntColumn get needsReplyAtMs => integer().nullable()();
+
   @override
   Set<Column<Object>> get primaryKey => {id};
 }
@@ -92,6 +103,11 @@ class ChatFolders extends Table {
   TextColumn get autoRule => text().withDefault(const Constant('manual'))();
   // SG:ORG-08 — label auto-rule: folder holds chats that carry this label.
   TextColumn get labelId => text().nullable()();
+
+  // SG:ORG-10 STE-23 — smart folder AND/OR rule JSON and Today pin.
+  TextColumn get smartRuleJson => text().nullable()();
+  BoolColumn get pinnedToToday =>
+      boolean().withDefault(const Constant(false))();
   TextColumn get spaceId => text().withDefault(const Constant('personal'))();
   IntColumn get createdAtMs => integer()();
   IntColumn get updatedAtMs => integer()();
@@ -447,6 +463,13 @@ class ScheduledMessages extends Table {
   TextColumn get state => text()();
   IntColumn get createdAtMs => integer()();
 
+  // SG:MSG-27 — repeating scheduled messages: daily, weekly or monthly with an
+  // optional end date, skip-next and pause without deleting.
+  TextColumn get repeatRule => text().withDefault(const Constant('none'))();
+  IntColumn get repeatEndAtMs => integer().nullable()();
+  BoolColumn get repeatPaused => boolean().withDefault(const Constant(false))();
+  IntColumn get repeatSkippedCount => integer().withDefault(const Constant(0))();
+
   @override
   Set<Column<Object>> get primaryKey => {id};
 }
@@ -709,6 +732,104 @@ class MediaAttachments extends Table {
   IntColumn get sizeBytes => integer().withDefault(const Constant(0))();
   IntColumn get durationMs => integer().nullable()();
   IntColumn get createdAtMs => integer()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}
+
+/// Named collections of starred messages and saved items with colour and drag
+/// order; shared read-only within a chat and exportable offline. SG:MSG-26
+class SavedCollections extends Table {
+  TextColumn get id => text()();
+  TextColumn get name => text()();
+  TextColumn get color => text()();
+  IntColumn get sortOrder => integer().withDefault(const Constant(0))();
+  IntColumn get createdAtMs => integer()();
+  IntColumn get updatedAtMs => integer()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}
+
+/// Items inside a saved collection: a starred message or a Saved Messages
+/// entry. SG:MSG-26
+class CollectionItems extends Table {
+  TextColumn get collectionId =>
+      text().references(SavedCollections, #id, onDelete: KeyAction.cascade)();
+  TextColumn get kind => text()();
+  TextColumn get refId => text()();
+  IntColumn get addedAtMs => integer()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {collectionId, kind, refId};
+}
+
+/// Read-only collection share links scoped to one chat. SG:MSG-26
+class CollectionShares extends Table {
+  TextColumn get token => text()();
+  TextColumn get collectionId =>
+      text().references(SavedCollections, #id, onDelete: KeyAction.cascade)();
+  TextColumn get chatId => text()();
+  TextColumn get createdBy => text()();
+  IntColumn get createdAtMs => integer()();
+  BoolColumn get revoked => boolean().withDefault(const Constant(false))();
+
+  @override
+  Set<Column<Object>> get primaryKey => {token};
+}
+
+/// Text stickers: a short phrase in one of 24 typographic styles, with saved
+/// favourites. SG:MSG-28
+class TextStickers extends Table {
+  TextColumn get id => text()();
+  TextColumn get phrase => text()();
+  TextColumn get style => text()();
+  BoolColumn get favourite => boolean().withDefault(const Constant(false))();
+  IntColumn get createdAtMs => integer()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}
+
+/// Custom reactions: any emoji or sticker with favourite and per-chat allowed
+/// sets. SG:MSG-29
+class CustomReactions extends Table {
+  TextColumn get id => text()();
+  TextColumn get emoji => text()();
+  TextColumn get stickerId => text().nullable()();
+  BoolColumn get favourite => boolean().withDefault(const Constant(false))();
+  IntColumn get createdAtMs => integer()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}
+
+/// Agreed shared chat theme: wallpaper, accent and bubble style both sides
+/// see. Either side can switch it off. SG:EXP-11
+class ChatThemes extends Table {
+  TextColumn get chatId => text()();
+  TextColumn get wallpaper => text()();
+  TextColumn get accent => text()();
+  TextColumn get bubbleStyle => text()();
+  TextColumn get agreedBy => text()();
+  IntColumn get updatedAtMs => integer()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {chatId};
+}
+
+/// Shared chat theme proposals that wait for the other person's consent.
+/// SG:EXP-11
+class SharedThemeProposals extends Table {
+  TextColumn get id => text()();
+  TextColumn get chatId => text()();
+  TextColumn get wallpaper => text()();
+  TextColumn get accent => text()();
+  TextColumn get bubbleStyle => text()();
+  TextColumn get proposedBy => text()();
+  TextColumn get state => text()();
+  IntColumn get createdAtMs => integer()();
+  IntColumn get decidedAtMs => integer().nullable()();
 
   @override
   Set<Column<Object>> get primaryKey => {id};

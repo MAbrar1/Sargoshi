@@ -138,11 +138,11 @@ void main() {
   test('MSG-23 MSG-24 MSG-25 MSG-30 schema v19 adds structure columns and tables', () async {
     final ctx = await _Db.open();
     try {
-      expect(sgDatabaseSchemaVersion, 19);
+      expect(sgDatabaseSchemaVersion, 21);
       final version = await ctx.db
           .customSelect('PRAGMA user_version')
           .getSingle();
-      expect(version.data.values.first, 19);
+      expect(version.data.values.first, 21);
       final columns = await ctx.db.schemaColumns();
       expect(columns.keys.toSet(), sgExpectedSchemaColumns.keys.toSet());
       expect(columns['messages'], containsAll(<String>['thread_root_id', 'kept_copy']));

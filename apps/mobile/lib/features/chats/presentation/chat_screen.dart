@@ -45,6 +45,7 @@ import '../../../core/theme/sg_theme.dart';
 import '../../../data/sg_chat_list_models.dart';
 import '../../../data/sg_conversation_signals.dart';
 import '../../../data/sg_database_providers.dart';
+import '../../../data/sg_expression.dart';
 import '../../../data/sg_message_structure.dart';
 import '../../../data/sg_message_tools.dart';
 import '../../../data/sg_messaging_models.dart';
@@ -64,12 +65,14 @@ import '../../../shared/sg_pressable.dart';
 import '../application/sg_chat_controller.dart';
 import '../application/sg_messaging_providers.dart';
 import '../../../data/sg_rules_models.dart';
+import '../application/sg_expression_controller.dart';
 import '../application/sg_message_structure_controller.dart';
 import '../application/sg_rules_controller.dart';
 import 'rules_widgets.dart';
 import '../application/sg_search_controller.dart';
 import 'chat_appearance_widgets.dart';
 import 'chat_tools_widgets.dart';
+import 'expression_widgets.dart';
 import 'forward_picker_sheet.dart';
 import 'message_structure_widgets.dart';
 import 'message_info_sheet.dart';
@@ -828,6 +831,17 @@ class _ChatBodyState extends ConsumerState<_ChatBody>
   Future<void> _openSettings() async {
     final l10n = SgLocalizations.of(context);
     final theme = SgTheme.of(context);
+    SgExpressionController? loadedExpression;
+    try {
+      loadedExpression = await ref.read(
+        sgExpressionControllerProvider(widget.chatId).future,
+      );
+      await loadedExpression?.load();
+    } on Object {
+      loadedExpression = null;
+    }
+    if (!mounted) return;
+    final expression = loadedExpression;
     await showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
@@ -844,7 +858,10 @@ class _ChatBodyState extends ConsumerState<_ChatBody>
             SgTokens.space[3],
           ),
           child: ListenableBuilder(
-            listenable: _controller,
+            listenable: Listenable.merge(<Listenable>[
+              _controller,
+              ?expression,
+            ]),
             builder: (context, _) {
               final settings = _controller.signals;
               return SingleChildScrollView(
@@ -1057,6 +1074,80 @@ class _ChatBodyState extends ConsumerState<_ChatBody>
                       onChanged: (value) =>
                           unawaited(_controller.setKeepAllowed(value)),
                     ),
+                    SgTonalButton(
+                      key: const ValueKey('sg-chat-scheduled-button'),
+                      icon: 'calendar-dots',
+                      label: l10n.chatMenuScheduled,
+                      onPressed: () {
+                        Navigator.of(sheetContext).pop();
+                        unawaited(
+                          Navigator.of(context).pushNamed(
+                            '/chats/${widget.chatId}/scheduled',
+                          ),
+                        );
+                      },
+                    ),
+                    if (expression != null) ...[
+                      SgTonalButton(
+                        key: const ValueKey('sg-chat-expression-button'),
+                        icon: 'star',
+                        label: l10n.chatMenuExpression,
+                        onPressed: () {
+                          Navigator.of(sheetContext).pop();
+                          unawaited(
+                            showSgExpressionSheet(
+                              context,
+                              controller: expression,
+                            ),
+                          );
+                        },
+                      ),
+                      SgTonalButton(
+                        key: const ValueKey('sg-chat-shared-theme-button'),
+                        icon: 'palette',
+                        label: l10n.chatMenuSharedTheme,
+                        onPressed: () {
+                          Navigator.of(sheetContext).pop();
+                          unawaited(
+                            showSgSharedThemeSheet(
+                              context,
+                              controller: expression,
+                            ),
+                          );
+                        },
+                      ),
+                      SgBidiText(
+                        l10n.ste39Label,
+                        style: Theme.of(context).textTheme.bodyMedium
+                            ?.copyWith(color: theme.text),
+                        direction: Directionality.of(context),
+                      ),
+                      Wrap(
+                        spacing: SgTokens.space[1],
+                        runSpacing: SgTokens.space[1],
+                        children: [
+                          for (final style in SgNastaliqStyle.values)
+                            KeyedSubtree(
+                              key: ValueKey(
+                                'sg-chat-nastaliq-${style.wireValue}',
+                              ),
+                              child: SgChip(
+                                label: switch (style) {
+                                  SgNastaliqStyle.off => l10n.nastaliqOff,
+                                  SgNastaliqStyle.urduOnly =>
+                                    l10n.nastaliqUrduOnly,
+                                  SgNastaliqStyle.everywhere =>
+                                    l10n.nastaliqEverywhere,
+                                },
+                                selected: expression.nastaliq == style,
+                                onSelected: (_) => unawaited(
+                                  expression.setNastaliq(style),
+                                ),
+                              ),
+                            ),
+                        ],
+                      ),
+                    ],
                   ],
                 ),
               );

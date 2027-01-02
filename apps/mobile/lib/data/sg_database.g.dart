@@ -326,6 +326,74 @@ class $ChatsTable extends Chats with TableInfo<$ChatsTable, Chat> {
     type: DriftSqlType.int,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _lockLightMeta = const VerificationMeta(
+    'lockLight',
+  );
+  @override
+  late final GeneratedColumn<bool> lockLight = GeneratedColumn<bool>(
+    'lock_light',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("lock_light" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _lockIdleMinutesMeta = const VerificationMeta(
+    'lockIdleMinutes',
+  );
+  @override
+  late final GeneratedColumn<int> lockIdleMinutes = GeneratedColumn<int>(
+    'lock_idle_minutes',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _lockNeutralRowMeta = const VerificationMeta(
+    'lockNeutralRow',
+  );
+  @override
+  late final GeneratedColumn<bool> lockNeutralRow = GeneratedColumn<bool>(
+    'lock_neutral_row',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("lock_neutral_row" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _needsReplyMeta = const VerificationMeta(
+    'needsReply',
+  );
+  @override
+  late final GeneratedColumn<bool> needsReply = GeneratedColumn<bool>(
+    'needs_reply',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("needs_reply" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _needsReplyAtMsMeta = const VerificationMeta(
+    'needsReplyAtMs',
+  );
+  @override
+  late final GeneratedColumn<int> needsReplyAtMs = GeneratedColumn<int>(
+    'needs_reply_at_ms',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -354,6 +422,11 @@ class $ChatsTable extends Chats with TableInfo<$ChatsTable, Chat> {
     theirUtcOffsetMin,
     theirQuietStartMin,
     theirQuietEndMin,
+    lockLight,
+    lockIdleMinutes,
+    lockNeutralRow,
+    needsReply,
+    needsReplyAtMs,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -568,6 +641,45 @@ class $ChatsTable extends Chats with TableInfo<$ChatsTable, Chat> {
         ),
       );
     }
+    if (data.containsKey('lock_light')) {
+      context.handle(
+        _lockLightMeta,
+        lockLight.isAcceptableOrUnknown(data['lock_light']!, _lockLightMeta),
+      );
+    }
+    if (data.containsKey('lock_idle_minutes')) {
+      context.handle(
+        _lockIdleMinutesMeta,
+        lockIdleMinutes.isAcceptableOrUnknown(
+          data['lock_idle_minutes']!,
+          _lockIdleMinutesMeta,
+        ),
+      );
+    }
+    if (data.containsKey('lock_neutral_row')) {
+      context.handle(
+        _lockNeutralRowMeta,
+        lockNeutralRow.isAcceptableOrUnknown(
+          data['lock_neutral_row']!,
+          _lockNeutralRowMeta,
+        ),
+      );
+    }
+    if (data.containsKey('needs_reply')) {
+      context.handle(
+        _needsReplyMeta,
+        needsReply.isAcceptableOrUnknown(data['needs_reply']!, _needsReplyMeta),
+      );
+    }
+    if (data.containsKey('needs_reply_at_ms')) {
+      context.handle(
+        _needsReplyAtMsMeta,
+        needsReplyAtMs.isAcceptableOrUnknown(
+          data['needs_reply_at_ms']!,
+          _needsReplyAtMsMeta,
+        ),
+      );
+    }
     return context;
   }
 
@@ -681,6 +793,26 @@ class $ChatsTable extends Chats with TableInfo<$ChatsTable, Chat> {
         DriftSqlType.int,
         data['${effectivePrefix}their_quiet_end_min'],
       ),
+      lockLight: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}lock_light'],
+      )!,
+      lockIdleMinutes: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}lock_idle_minutes'],
+      )!,
+      lockNeutralRow: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}lock_neutral_row'],
+      )!,
+      needsReply: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}needs_reply'],
+      )!,
+      needsReplyAtMs: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}needs_reply_at_ms'],
+      ),
     );
   }
 
@@ -717,6 +849,11 @@ class Chat extends DataClass implements Insertable<Chat> {
   final int? theirUtcOffsetMin;
   final int? theirQuietStartMin;
   final int? theirQuietEndMin;
+  final bool lockLight;
+  final int lockIdleMinutes;
+  final bool lockNeutralRow;
+  final bool needsReply;
+  final int? needsReplyAtMs;
   const Chat({
     required this.id,
     this.title,
@@ -744,6 +881,11 @@ class Chat extends DataClass implements Insertable<Chat> {
     this.theirUtcOffsetMin,
     this.theirQuietStartMin,
     this.theirQuietEndMin,
+    required this.lockLight,
+    required this.lockIdleMinutes,
+    required this.lockNeutralRow,
+    required this.needsReply,
+    this.needsReplyAtMs,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -793,6 +935,13 @@ class Chat extends DataClass implements Insertable<Chat> {
     }
     if (!nullToAbsent || theirQuietEndMin != null) {
       map['their_quiet_end_min'] = Variable<int>(theirQuietEndMin);
+    }
+    map['lock_light'] = Variable<bool>(lockLight);
+    map['lock_idle_minutes'] = Variable<int>(lockIdleMinutes);
+    map['lock_neutral_row'] = Variable<bool>(lockNeutralRow);
+    map['needs_reply'] = Variable<bool>(needsReply);
+    if (!nullToAbsent || needsReplyAtMs != null) {
+      map['needs_reply_at_ms'] = Variable<int>(needsReplyAtMs);
     }
     return map;
   }
@@ -845,6 +994,13 @@ class Chat extends DataClass implements Insertable<Chat> {
       theirQuietEndMin: theirQuietEndMin == null && nullToAbsent
           ? const Value.absent()
           : Value(theirQuietEndMin),
+      lockLight: Value(lockLight),
+      lockIdleMinutes: Value(lockIdleMinutes),
+      lockNeutralRow: Value(lockNeutralRow),
+      needsReply: Value(needsReply),
+      needsReplyAtMs: needsReplyAtMs == null && nullToAbsent
+          ? const Value.absent()
+          : Value(needsReplyAtMs),
     );
   }
 
@@ -880,6 +1036,11 @@ class Chat extends DataClass implements Insertable<Chat> {
       theirUtcOffsetMin: serializer.fromJson<int?>(json['theirUtcOffsetMin']),
       theirQuietStartMin: serializer.fromJson<int?>(json['theirQuietStartMin']),
       theirQuietEndMin: serializer.fromJson<int?>(json['theirQuietEndMin']),
+      lockLight: serializer.fromJson<bool>(json['lockLight']),
+      lockIdleMinutes: serializer.fromJson<int>(json['lockIdleMinutes']),
+      lockNeutralRow: serializer.fromJson<bool>(json['lockNeutralRow']),
+      needsReply: serializer.fromJson<bool>(json['needsReply']),
+      needsReplyAtMs: serializer.fromJson<int?>(json['needsReplyAtMs']),
     );
   }
   @override
@@ -912,6 +1073,11 @@ class Chat extends DataClass implements Insertable<Chat> {
       'theirUtcOffsetMin': serializer.toJson<int?>(theirUtcOffsetMin),
       'theirQuietStartMin': serializer.toJson<int?>(theirQuietStartMin),
       'theirQuietEndMin': serializer.toJson<int?>(theirQuietEndMin),
+      'lockLight': serializer.toJson<bool>(lockLight),
+      'lockIdleMinutes': serializer.toJson<int>(lockIdleMinutes),
+      'lockNeutralRow': serializer.toJson<bool>(lockNeutralRow),
+      'needsReply': serializer.toJson<bool>(needsReply),
+      'needsReplyAtMs': serializer.toJson<int?>(needsReplyAtMs),
     };
   }
 
@@ -942,6 +1108,11 @@ class Chat extends DataClass implements Insertable<Chat> {
     Value<int?> theirUtcOffsetMin = const Value.absent(),
     Value<int?> theirQuietStartMin = const Value.absent(),
     Value<int?> theirQuietEndMin = const Value.absent(),
+    bool? lockLight,
+    int? lockIdleMinutes,
+    bool? lockNeutralRow,
+    bool? needsReply,
+    Value<int?> needsReplyAtMs = const Value.absent(),
   }) => Chat(
     id: id ?? this.id,
     title: title.present ? title.value : this.title,
@@ -979,6 +1150,13 @@ class Chat extends DataClass implements Insertable<Chat> {
     theirQuietEndMin: theirQuietEndMin.present
         ? theirQuietEndMin.value
         : this.theirQuietEndMin,
+    lockLight: lockLight ?? this.lockLight,
+    lockIdleMinutes: lockIdleMinutes ?? this.lockIdleMinutes,
+    lockNeutralRow: lockNeutralRow ?? this.lockNeutralRow,
+    needsReply: needsReply ?? this.needsReply,
+    needsReplyAtMs: needsReplyAtMs.present
+        ? needsReplyAtMs.value
+        : this.needsReplyAtMs,
   );
   Chat copyWithCompanion(ChatsCompanion data) {
     return Chat(
@@ -1040,6 +1218,19 @@ class Chat extends DataClass implements Insertable<Chat> {
       theirQuietEndMin: data.theirQuietEndMin.present
           ? data.theirQuietEndMin.value
           : this.theirQuietEndMin,
+      lockLight: data.lockLight.present ? data.lockLight.value : this.lockLight,
+      lockIdleMinutes: data.lockIdleMinutes.present
+          ? data.lockIdleMinutes.value
+          : this.lockIdleMinutes,
+      lockNeutralRow: data.lockNeutralRow.present
+          ? data.lockNeutralRow.value
+          : this.lockNeutralRow,
+      needsReply: data.needsReply.present
+          ? data.needsReply.value
+          : this.needsReply,
+      needsReplyAtMs: data.needsReplyAtMs.present
+          ? data.needsReplyAtMs.value
+          : this.needsReplyAtMs,
     );
   }
 
@@ -1071,7 +1262,12 @@ class Chat extends DataClass implements Insertable<Chat> {
           ..write('shareLocalTime: $shareLocalTime, ')
           ..write('theirUtcOffsetMin: $theirUtcOffsetMin, ')
           ..write('theirQuietStartMin: $theirQuietStartMin, ')
-          ..write('theirQuietEndMin: $theirQuietEndMin')
+          ..write('theirQuietEndMin: $theirQuietEndMin, ')
+          ..write('lockLight: $lockLight, ')
+          ..write('lockIdleMinutes: $lockIdleMinutes, ')
+          ..write('lockNeutralRow: $lockNeutralRow, ')
+          ..write('needsReply: $needsReply, ')
+          ..write('needsReplyAtMs: $needsReplyAtMs')
           ..write(')'))
         .toString();
   }
@@ -1104,6 +1300,11 @@ class Chat extends DataClass implements Insertable<Chat> {
     theirUtcOffsetMin,
     theirQuietStartMin,
     theirQuietEndMin,
+    lockLight,
+    lockIdleMinutes,
+    lockNeutralRow,
+    needsReply,
+    needsReplyAtMs,
   ]);
   @override
   bool operator ==(Object other) =>
@@ -1134,7 +1335,12 @@ class Chat extends DataClass implements Insertable<Chat> {
           other.shareLocalTime == this.shareLocalTime &&
           other.theirUtcOffsetMin == this.theirUtcOffsetMin &&
           other.theirQuietStartMin == this.theirQuietStartMin &&
-          other.theirQuietEndMin == this.theirQuietEndMin);
+          other.theirQuietEndMin == this.theirQuietEndMin &&
+          other.lockLight == this.lockLight &&
+          other.lockIdleMinutes == this.lockIdleMinutes &&
+          other.lockNeutralRow == this.lockNeutralRow &&
+          other.needsReply == this.needsReply &&
+          other.needsReplyAtMs == this.needsReplyAtMs);
 }
 
 class ChatsCompanion extends UpdateCompanion<Chat> {
@@ -1164,6 +1370,11 @@ class ChatsCompanion extends UpdateCompanion<Chat> {
   final Value<int?> theirUtcOffsetMin;
   final Value<int?> theirQuietStartMin;
   final Value<int?> theirQuietEndMin;
+  final Value<bool> lockLight;
+  final Value<int> lockIdleMinutes;
+  final Value<bool> lockNeutralRow;
+  final Value<bool> needsReply;
+  final Value<int?> needsReplyAtMs;
   final Value<int> rowid;
   const ChatsCompanion({
     this.id = const Value.absent(),
@@ -1192,6 +1403,11 @@ class ChatsCompanion extends UpdateCompanion<Chat> {
     this.theirUtcOffsetMin = const Value.absent(),
     this.theirQuietStartMin = const Value.absent(),
     this.theirQuietEndMin = const Value.absent(),
+    this.lockLight = const Value.absent(),
+    this.lockIdleMinutes = const Value.absent(),
+    this.lockNeutralRow = const Value.absent(),
+    this.needsReply = const Value.absent(),
+    this.needsReplyAtMs = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   ChatsCompanion.insert({
@@ -1221,6 +1437,11 @@ class ChatsCompanion extends UpdateCompanion<Chat> {
     this.theirUtcOffsetMin = const Value.absent(),
     this.theirQuietStartMin = const Value.absent(),
     this.theirQuietEndMin = const Value.absent(),
+    this.lockLight = const Value.absent(),
+    this.lockIdleMinutes = const Value.absent(),
+    this.lockNeutralRow = const Value.absent(),
+    this.needsReply = const Value.absent(),
+    this.needsReplyAtMs = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        createdAt = Value(createdAt),
@@ -1252,6 +1473,11 @@ class ChatsCompanion extends UpdateCompanion<Chat> {
     Expression<int>? theirUtcOffsetMin,
     Expression<int>? theirQuietStartMin,
     Expression<int>? theirQuietEndMin,
+    Expression<bool>? lockLight,
+    Expression<int>? lockIdleMinutes,
+    Expression<bool>? lockNeutralRow,
+    Expression<bool>? needsReply,
+    Expression<int>? needsReplyAtMs,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -1282,6 +1508,11 @@ class ChatsCompanion extends UpdateCompanion<Chat> {
       if (theirQuietStartMin != null)
         'their_quiet_start_min': theirQuietStartMin,
       if (theirQuietEndMin != null) 'their_quiet_end_min': theirQuietEndMin,
+      if (lockLight != null) 'lock_light': lockLight,
+      if (lockIdleMinutes != null) 'lock_idle_minutes': lockIdleMinutes,
+      if (lockNeutralRow != null) 'lock_neutral_row': lockNeutralRow,
+      if (needsReply != null) 'needs_reply': needsReply,
+      if (needsReplyAtMs != null) 'needs_reply_at_ms': needsReplyAtMs,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -1313,6 +1544,11 @@ class ChatsCompanion extends UpdateCompanion<Chat> {
     Value<int?>? theirUtcOffsetMin,
     Value<int?>? theirQuietStartMin,
     Value<int?>? theirQuietEndMin,
+    Value<bool>? lockLight,
+    Value<int>? lockIdleMinutes,
+    Value<bool>? lockNeutralRow,
+    Value<bool>? needsReply,
+    Value<int?>? needsReplyAtMs,
     Value<int>? rowid,
   }) {
     return ChatsCompanion(
@@ -1342,6 +1578,11 @@ class ChatsCompanion extends UpdateCompanion<Chat> {
       theirUtcOffsetMin: theirUtcOffsetMin ?? this.theirUtcOffsetMin,
       theirQuietStartMin: theirQuietStartMin ?? this.theirQuietStartMin,
       theirQuietEndMin: theirQuietEndMin ?? this.theirQuietEndMin,
+      lockLight: lockLight ?? this.lockLight,
+      lockIdleMinutes: lockIdleMinutes ?? this.lockIdleMinutes,
+      lockNeutralRow: lockNeutralRow ?? this.lockNeutralRow,
+      needsReply: needsReply ?? this.needsReply,
+      needsReplyAtMs: needsReplyAtMs ?? this.needsReplyAtMs,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -1427,6 +1668,21 @@ class ChatsCompanion extends UpdateCompanion<Chat> {
     if (theirQuietEndMin.present) {
       map['their_quiet_end_min'] = Variable<int>(theirQuietEndMin.value);
     }
+    if (lockLight.present) {
+      map['lock_light'] = Variable<bool>(lockLight.value);
+    }
+    if (lockIdleMinutes.present) {
+      map['lock_idle_minutes'] = Variable<int>(lockIdleMinutes.value);
+    }
+    if (lockNeutralRow.present) {
+      map['lock_neutral_row'] = Variable<bool>(lockNeutralRow.value);
+    }
+    if (needsReply.present) {
+      map['needs_reply'] = Variable<bool>(needsReply.value);
+    }
+    if (needsReplyAtMs.present) {
+      map['needs_reply_at_ms'] = Variable<int>(needsReplyAtMs.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -1462,6 +1718,11 @@ class ChatsCompanion extends UpdateCompanion<Chat> {
           ..write('theirUtcOffsetMin: $theirUtcOffsetMin, ')
           ..write('theirQuietStartMin: $theirQuietStartMin, ')
           ..write('theirQuietEndMin: $theirQuietEndMin, ')
+          ..write('lockLight: $lockLight, ')
+          ..write('lockIdleMinutes: $lockIdleMinutes, ')
+          ..write('lockNeutralRow: $lockNeutralRow, ')
+          ..write('needsReply: $needsReply, ')
+          ..write('needsReplyAtMs: $needsReplyAtMs, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -8950,6 +9211,32 @@ class $ChatFoldersTable extends ChatFolders
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _smartRuleJsonMeta = const VerificationMeta(
+    'smartRuleJson',
+  );
+  @override
+  late final GeneratedColumn<String> smartRuleJson = GeneratedColumn<String>(
+    'smart_rule_json',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _pinnedToTodayMeta = const VerificationMeta(
+    'pinnedToToday',
+  );
+  @override
+  late final GeneratedColumn<bool> pinnedToToday = GeneratedColumn<bool>(
+    'pinned_to_today',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("pinned_to_today" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
   static const VerificationMeta _spaceIdMeta = const VerificationMeta(
     'spaceId',
   );
@@ -8993,6 +9280,8 @@ class $ChatFoldersTable extends ChatFolders
     sortOrder,
     autoRule,
     labelId,
+    smartRuleJson,
+    pinnedToToday,
     spaceId,
     createdAtMs,
     updatedAtMs,
@@ -9054,6 +9343,24 @@ class $ChatFoldersTable extends ChatFolders
       context.handle(
         _labelIdMeta,
         labelId.isAcceptableOrUnknown(data['label_id']!, _labelIdMeta),
+      );
+    }
+    if (data.containsKey('smart_rule_json')) {
+      context.handle(
+        _smartRuleJsonMeta,
+        smartRuleJson.isAcceptableOrUnknown(
+          data['smart_rule_json']!,
+          _smartRuleJsonMeta,
+        ),
+      );
+    }
+    if (data.containsKey('pinned_to_today')) {
+      context.handle(
+        _pinnedToTodayMeta,
+        pinnedToToday.isAcceptableOrUnknown(
+          data['pinned_to_today']!,
+          _pinnedToTodayMeta,
+        ),
       );
     }
     if (data.containsKey('space_id')) {
@@ -9121,6 +9428,14 @@ class $ChatFoldersTable extends ChatFolders
         DriftSqlType.string,
         data['${effectivePrefix}label_id'],
       ),
+      smartRuleJson: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}smart_rule_json'],
+      ),
+      pinnedToToday: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}pinned_to_today'],
+      )!,
       spaceId: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}space_id'],
@@ -9150,6 +9465,8 @@ class ChatFolder extends DataClass implements Insertable<ChatFolder> {
   final int sortOrder;
   final String autoRule;
   final String? labelId;
+  final String? smartRuleJson;
+  final bool pinnedToToday;
   final String spaceId;
   final int createdAtMs;
   final int updatedAtMs;
@@ -9161,6 +9478,8 @@ class ChatFolder extends DataClass implements Insertable<ChatFolder> {
     required this.sortOrder,
     required this.autoRule,
     this.labelId,
+    this.smartRuleJson,
+    required this.pinnedToToday,
     required this.spaceId,
     required this.createdAtMs,
     required this.updatedAtMs,
@@ -9177,6 +9496,10 @@ class ChatFolder extends DataClass implements Insertable<ChatFolder> {
     if (!nullToAbsent || labelId != null) {
       map['label_id'] = Variable<String>(labelId);
     }
+    if (!nullToAbsent || smartRuleJson != null) {
+      map['smart_rule_json'] = Variable<String>(smartRuleJson);
+    }
+    map['pinned_to_today'] = Variable<bool>(pinnedToToday);
     map['space_id'] = Variable<String>(spaceId);
     map['created_at_ms'] = Variable<int>(createdAtMs);
     map['updated_at_ms'] = Variable<int>(updatedAtMs);
@@ -9194,6 +9517,10 @@ class ChatFolder extends DataClass implements Insertable<ChatFolder> {
       labelId: labelId == null && nullToAbsent
           ? const Value.absent()
           : Value(labelId),
+      smartRuleJson: smartRuleJson == null && nullToAbsent
+          ? const Value.absent()
+          : Value(smartRuleJson),
+      pinnedToToday: Value(pinnedToToday),
       spaceId: Value(spaceId),
       createdAtMs: Value(createdAtMs),
       updatedAtMs: Value(updatedAtMs),
@@ -9213,6 +9540,8 @@ class ChatFolder extends DataClass implements Insertable<ChatFolder> {
       sortOrder: serializer.fromJson<int>(json['sortOrder']),
       autoRule: serializer.fromJson<String>(json['autoRule']),
       labelId: serializer.fromJson<String?>(json['labelId']),
+      smartRuleJson: serializer.fromJson<String?>(json['smartRuleJson']),
+      pinnedToToday: serializer.fromJson<bool>(json['pinnedToToday']),
       spaceId: serializer.fromJson<String>(json['spaceId']),
       createdAtMs: serializer.fromJson<int>(json['createdAtMs']),
       updatedAtMs: serializer.fromJson<int>(json['updatedAtMs']),
@@ -9229,6 +9558,8 @@ class ChatFolder extends DataClass implements Insertable<ChatFolder> {
       'sortOrder': serializer.toJson<int>(sortOrder),
       'autoRule': serializer.toJson<String>(autoRule),
       'labelId': serializer.toJson<String?>(labelId),
+      'smartRuleJson': serializer.toJson<String?>(smartRuleJson),
+      'pinnedToToday': serializer.toJson<bool>(pinnedToToday),
       'spaceId': serializer.toJson<String>(spaceId),
       'createdAtMs': serializer.toJson<int>(createdAtMs),
       'updatedAtMs': serializer.toJson<int>(updatedAtMs),
@@ -9243,6 +9574,8 @@ class ChatFolder extends DataClass implements Insertable<ChatFolder> {
     int? sortOrder,
     String? autoRule,
     Value<String?> labelId = const Value.absent(),
+    Value<String?> smartRuleJson = const Value.absent(),
+    bool? pinnedToToday,
     String? spaceId,
     int? createdAtMs,
     int? updatedAtMs,
@@ -9254,6 +9587,10 @@ class ChatFolder extends DataClass implements Insertable<ChatFolder> {
     sortOrder: sortOrder ?? this.sortOrder,
     autoRule: autoRule ?? this.autoRule,
     labelId: labelId.present ? labelId.value : this.labelId,
+    smartRuleJson: smartRuleJson.present
+        ? smartRuleJson.value
+        : this.smartRuleJson,
+    pinnedToToday: pinnedToToday ?? this.pinnedToToday,
     spaceId: spaceId ?? this.spaceId,
     createdAtMs: createdAtMs ?? this.createdAtMs,
     updatedAtMs: updatedAtMs ?? this.updatedAtMs,
@@ -9267,6 +9604,12 @@ class ChatFolder extends DataClass implements Insertable<ChatFolder> {
       sortOrder: data.sortOrder.present ? data.sortOrder.value : this.sortOrder,
       autoRule: data.autoRule.present ? data.autoRule.value : this.autoRule,
       labelId: data.labelId.present ? data.labelId.value : this.labelId,
+      smartRuleJson: data.smartRuleJson.present
+          ? data.smartRuleJson.value
+          : this.smartRuleJson,
+      pinnedToToday: data.pinnedToToday.present
+          ? data.pinnedToToday.value
+          : this.pinnedToToday,
       spaceId: data.spaceId.present ? data.spaceId.value : this.spaceId,
       createdAtMs: data.createdAtMs.present
           ? data.createdAtMs.value
@@ -9287,6 +9630,8 @@ class ChatFolder extends DataClass implements Insertable<ChatFolder> {
           ..write('sortOrder: $sortOrder, ')
           ..write('autoRule: $autoRule, ')
           ..write('labelId: $labelId, ')
+          ..write('smartRuleJson: $smartRuleJson, ')
+          ..write('pinnedToToday: $pinnedToToday, ')
           ..write('spaceId: $spaceId, ')
           ..write('createdAtMs: $createdAtMs, ')
           ..write('updatedAtMs: $updatedAtMs')
@@ -9303,6 +9648,8 @@ class ChatFolder extends DataClass implements Insertable<ChatFolder> {
     sortOrder,
     autoRule,
     labelId,
+    smartRuleJson,
+    pinnedToToday,
     spaceId,
     createdAtMs,
     updatedAtMs,
@@ -9318,6 +9665,8 @@ class ChatFolder extends DataClass implements Insertable<ChatFolder> {
           other.sortOrder == this.sortOrder &&
           other.autoRule == this.autoRule &&
           other.labelId == this.labelId &&
+          other.smartRuleJson == this.smartRuleJson &&
+          other.pinnedToToday == this.pinnedToToday &&
           other.spaceId == this.spaceId &&
           other.createdAtMs == this.createdAtMs &&
           other.updatedAtMs == this.updatedAtMs);
@@ -9331,6 +9680,8 @@ class ChatFoldersCompanion extends UpdateCompanion<ChatFolder> {
   final Value<int> sortOrder;
   final Value<String> autoRule;
   final Value<String?> labelId;
+  final Value<String?> smartRuleJson;
+  final Value<bool> pinnedToToday;
   final Value<String> spaceId;
   final Value<int> createdAtMs;
   final Value<int> updatedAtMs;
@@ -9343,6 +9694,8 @@ class ChatFoldersCompanion extends UpdateCompanion<ChatFolder> {
     this.sortOrder = const Value.absent(),
     this.autoRule = const Value.absent(),
     this.labelId = const Value.absent(),
+    this.smartRuleJson = const Value.absent(),
+    this.pinnedToToday = const Value.absent(),
     this.spaceId = const Value.absent(),
     this.createdAtMs = const Value.absent(),
     this.updatedAtMs = const Value.absent(),
@@ -9356,6 +9709,8 @@ class ChatFoldersCompanion extends UpdateCompanion<ChatFolder> {
     this.sortOrder = const Value.absent(),
     this.autoRule = const Value.absent(),
     this.labelId = const Value.absent(),
+    this.smartRuleJson = const Value.absent(),
+    this.pinnedToToday = const Value.absent(),
     this.spaceId = const Value.absent(),
     required int createdAtMs,
     required int updatedAtMs,
@@ -9374,6 +9729,8 @@ class ChatFoldersCompanion extends UpdateCompanion<ChatFolder> {
     Expression<int>? sortOrder,
     Expression<String>? autoRule,
     Expression<String>? labelId,
+    Expression<String>? smartRuleJson,
+    Expression<bool>? pinnedToToday,
     Expression<String>? spaceId,
     Expression<int>? createdAtMs,
     Expression<int>? updatedAtMs,
@@ -9387,6 +9744,8 @@ class ChatFoldersCompanion extends UpdateCompanion<ChatFolder> {
       if (sortOrder != null) 'sort_order': sortOrder,
       if (autoRule != null) 'auto_rule': autoRule,
       if (labelId != null) 'label_id': labelId,
+      if (smartRuleJson != null) 'smart_rule_json': smartRuleJson,
+      if (pinnedToToday != null) 'pinned_to_today': pinnedToToday,
       if (spaceId != null) 'space_id': spaceId,
       if (createdAtMs != null) 'created_at_ms': createdAtMs,
       if (updatedAtMs != null) 'updated_at_ms': updatedAtMs,
@@ -9402,6 +9761,8 @@ class ChatFoldersCompanion extends UpdateCompanion<ChatFolder> {
     Value<int>? sortOrder,
     Value<String>? autoRule,
     Value<String?>? labelId,
+    Value<String?>? smartRuleJson,
+    Value<bool>? pinnedToToday,
     Value<String>? spaceId,
     Value<int>? createdAtMs,
     Value<int>? updatedAtMs,
@@ -9415,6 +9776,8 @@ class ChatFoldersCompanion extends UpdateCompanion<ChatFolder> {
       sortOrder: sortOrder ?? this.sortOrder,
       autoRule: autoRule ?? this.autoRule,
       labelId: labelId ?? this.labelId,
+      smartRuleJson: smartRuleJson ?? this.smartRuleJson,
+      pinnedToToday: pinnedToToday ?? this.pinnedToToday,
       spaceId: spaceId ?? this.spaceId,
       createdAtMs: createdAtMs ?? this.createdAtMs,
       updatedAtMs: updatedAtMs ?? this.updatedAtMs,
@@ -9446,6 +9809,12 @@ class ChatFoldersCompanion extends UpdateCompanion<ChatFolder> {
     if (labelId.present) {
       map['label_id'] = Variable<String>(labelId.value);
     }
+    if (smartRuleJson.present) {
+      map['smart_rule_json'] = Variable<String>(smartRuleJson.value);
+    }
+    if (pinnedToToday.present) {
+      map['pinned_to_today'] = Variable<bool>(pinnedToToday.value);
+    }
     if (spaceId.present) {
       map['space_id'] = Variable<String>(spaceId.value);
     }
@@ -9471,6 +9840,8 @@ class ChatFoldersCompanion extends UpdateCompanion<ChatFolder> {
           ..write('sortOrder: $sortOrder, ')
           ..write('autoRule: $autoRule, ')
           ..write('labelId: $labelId, ')
+          ..write('smartRuleJson: $smartRuleJson, ')
+          ..write('pinnedToToday: $pinnedToToday, ')
           ..write('spaceId: $spaceId, ')
           ..write('createdAtMs: $createdAtMs, ')
           ..write('updatedAtMs: $updatedAtMs, ')
@@ -10822,6 +11193,55 @@ class $ScheduledMessagesTable extends ScheduledMessages
     type: DriftSqlType.int,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _repeatRuleMeta = const VerificationMeta(
+    'repeatRule',
+  );
+  @override
+  late final GeneratedColumn<String> repeatRule = GeneratedColumn<String>(
+    'repeat_rule',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('none'),
+  );
+  static const VerificationMeta _repeatEndAtMsMeta = const VerificationMeta(
+    'repeatEndAtMs',
+  );
+  @override
+  late final GeneratedColumn<int> repeatEndAtMs = GeneratedColumn<int>(
+    'repeat_end_at_ms',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _repeatPausedMeta = const VerificationMeta(
+    'repeatPaused',
+  );
+  @override
+  late final GeneratedColumn<bool> repeatPaused = GeneratedColumn<bool>(
+    'repeat_paused',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("repeat_paused" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _repeatSkippedCountMeta =
+      const VerificationMeta('repeatSkippedCount');
+  @override
+  late final GeneratedColumn<int> repeatSkippedCount = GeneratedColumn<int>(
+    'repeat_skipped_count',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -10835,6 +11255,10 @@ class $ScheduledMessagesTable extends ScheduledMessages
     serverId,
     state,
     createdAtMs,
+    repeatRule,
+    repeatEndAtMs,
+    repeatPaused,
+    repeatSkippedCount,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -10934,6 +11358,39 @@ class $ScheduledMessagesTable extends ScheduledMessages
     } else if (isInserting) {
       context.missing(_createdAtMsMeta);
     }
+    if (data.containsKey('repeat_rule')) {
+      context.handle(
+        _repeatRuleMeta,
+        repeatRule.isAcceptableOrUnknown(data['repeat_rule']!, _repeatRuleMeta),
+      );
+    }
+    if (data.containsKey('repeat_end_at_ms')) {
+      context.handle(
+        _repeatEndAtMsMeta,
+        repeatEndAtMs.isAcceptableOrUnknown(
+          data['repeat_end_at_ms']!,
+          _repeatEndAtMsMeta,
+        ),
+      );
+    }
+    if (data.containsKey('repeat_paused')) {
+      context.handle(
+        _repeatPausedMeta,
+        repeatPaused.isAcceptableOrUnknown(
+          data['repeat_paused']!,
+          _repeatPausedMeta,
+        ),
+      );
+    }
+    if (data.containsKey('repeat_skipped_count')) {
+      context.handle(
+        _repeatSkippedCountMeta,
+        repeatSkippedCount.isAcceptableOrUnknown(
+          data['repeat_skipped_count']!,
+          _repeatSkippedCountMeta,
+        ),
+      );
+    }
     return context;
   }
 
@@ -10987,6 +11444,22 @@ class $ScheduledMessagesTable extends ScheduledMessages
         DriftSqlType.int,
         data['${effectivePrefix}created_at_ms'],
       )!,
+      repeatRule: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}repeat_rule'],
+      )!,
+      repeatEndAtMs: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}repeat_end_at_ms'],
+      ),
+      repeatPaused: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}repeat_paused'],
+      )!,
+      repeatSkippedCount: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}repeat_skipped_count'],
+      )!,
     );
   }
 
@@ -11009,6 +11482,10 @@ class ScheduledMessage extends DataClass
   final String? serverId;
   final String state;
   final int createdAtMs;
+  final String repeatRule;
+  final int? repeatEndAtMs;
+  final bool repeatPaused;
+  final int repeatSkippedCount;
   const ScheduledMessage({
     required this.id,
     required this.chatId,
@@ -11021,6 +11498,10 @@ class ScheduledMessage extends DataClass
     this.serverId,
     required this.state,
     required this.createdAtMs,
+    required this.repeatRule,
+    this.repeatEndAtMs,
+    required this.repeatPaused,
+    required this.repeatSkippedCount,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -11040,6 +11521,12 @@ class ScheduledMessage extends DataClass
     }
     map['state'] = Variable<String>(state);
     map['created_at_ms'] = Variable<int>(createdAtMs);
+    map['repeat_rule'] = Variable<String>(repeatRule);
+    if (!nullToAbsent || repeatEndAtMs != null) {
+      map['repeat_end_at_ms'] = Variable<int>(repeatEndAtMs);
+    }
+    map['repeat_paused'] = Variable<bool>(repeatPaused);
+    map['repeat_skipped_count'] = Variable<int>(repeatSkippedCount);
     return map;
   }
 
@@ -11060,6 +11547,12 @@ class ScheduledMessage extends DataClass
           : Value(serverId),
       state: Value(state),
       createdAtMs: Value(createdAtMs),
+      repeatRule: Value(repeatRule),
+      repeatEndAtMs: repeatEndAtMs == null && nullToAbsent
+          ? const Value.absent()
+          : Value(repeatEndAtMs),
+      repeatPaused: Value(repeatPaused),
+      repeatSkippedCount: Value(repeatSkippedCount),
     );
   }
 
@@ -11080,6 +11573,10 @@ class ScheduledMessage extends DataClass
       serverId: serializer.fromJson<String?>(json['serverId']),
       state: serializer.fromJson<String>(json['state']),
       createdAtMs: serializer.fromJson<int>(json['createdAtMs']),
+      repeatRule: serializer.fromJson<String>(json['repeatRule']),
+      repeatEndAtMs: serializer.fromJson<int?>(json['repeatEndAtMs']),
+      repeatPaused: serializer.fromJson<bool>(json['repeatPaused']),
+      repeatSkippedCount: serializer.fromJson<int>(json['repeatSkippedCount']),
     );
   }
   @override
@@ -11097,6 +11594,10 @@ class ScheduledMessage extends DataClass
       'serverId': serializer.toJson<String?>(serverId),
       'state': serializer.toJson<String>(state),
       'createdAtMs': serializer.toJson<int>(createdAtMs),
+      'repeatRule': serializer.toJson<String>(repeatRule),
+      'repeatEndAtMs': serializer.toJson<int?>(repeatEndAtMs),
+      'repeatPaused': serializer.toJson<bool>(repeatPaused),
+      'repeatSkippedCount': serializer.toJson<int>(repeatSkippedCount),
     };
   }
 
@@ -11112,6 +11613,10 @@ class ScheduledMessage extends DataClass
     Value<String?> serverId = const Value.absent(),
     String? state,
     int? createdAtMs,
+    String? repeatRule,
+    Value<int?> repeatEndAtMs = const Value.absent(),
+    bool? repeatPaused,
+    int? repeatSkippedCount,
   }) => ScheduledMessage(
     id: id ?? this.id,
     chatId: chatId ?? this.chatId,
@@ -11124,6 +11629,12 @@ class ScheduledMessage extends DataClass
     serverId: serverId.present ? serverId.value : this.serverId,
     state: state ?? this.state,
     createdAtMs: createdAtMs ?? this.createdAtMs,
+    repeatRule: repeatRule ?? this.repeatRule,
+    repeatEndAtMs: repeatEndAtMs.present
+        ? repeatEndAtMs.value
+        : this.repeatEndAtMs,
+    repeatPaused: repeatPaused ?? this.repeatPaused,
+    repeatSkippedCount: repeatSkippedCount ?? this.repeatSkippedCount,
   );
   ScheduledMessage copyWithCompanion(ScheduledMessagesCompanion data) {
     return ScheduledMessage(
@@ -11144,6 +11655,18 @@ class ScheduledMessage extends DataClass
       createdAtMs: data.createdAtMs.present
           ? data.createdAtMs.value
           : this.createdAtMs,
+      repeatRule: data.repeatRule.present
+          ? data.repeatRule.value
+          : this.repeatRule,
+      repeatEndAtMs: data.repeatEndAtMs.present
+          ? data.repeatEndAtMs.value
+          : this.repeatEndAtMs,
+      repeatPaused: data.repeatPaused.present
+          ? data.repeatPaused.value
+          : this.repeatPaused,
+      repeatSkippedCount: data.repeatSkippedCount.present
+          ? data.repeatSkippedCount.value
+          : this.repeatSkippedCount,
     );
   }
 
@@ -11160,7 +11683,11 @@ class ScheduledMessage extends DataClass
           ..write('opensAtMs: $opensAtMs, ')
           ..write('serverId: $serverId, ')
           ..write('state: $state, ')
-          ..write('createdAtMs: $createdAtMs')
+          ..write('createdAtMs: $createdAtMs, ')
+          ..write('repeatRule: $repeatRule, ')
+          ..write('repeatEndAtMs: $repeatEndAtMs, ')
+          ..write('repeatPaused: $repeatPaused, ')
+          ..write('repeatSkippedCount: $repeatSkippedCount')
           ..write(')'))
         .toString();
   }
@@ -11178,6 +11705,10 @@ class ScheduledMessage extends DataClass
     serverId,
     state,
     createdAtMs,
+    repeatRule,
+    repeatEndAtMs,
+    repeatPaused,
+    repeatSkippedCount,
   );
   @override
   bool operator ==(Object other) =>
@@ -11193,7 +11724,11 @@ class ScheduledMessage extends DataClass
           other.opensAtMs == this.opensAtMs &&
           other.serverId == this.serverId &&
           other.state == this.state &&
-          other.createdAtMs == this.createdAtMs);
+          other.createdAtMs == this.createdAtMs &&
+          other.repeatRule == this.repeatRule &&
+          other.repeatEndAtMs == this.repeatEndAtMs &&
+          other.repeatPaused == this.repeatPaused &&
+          other.repeatSkippedCount == this.repeatSkippedCount);
 }
 
 class ScheduledMessagesCompanion extends UpdateCompanion<ScheduledMessage> {
@@ -11208,6 +11743,10 @@ class ScheduledMessagesCompanion extends UpdateCompanion<ScheduledMessage> {
   final Value<String?> serverId;
   final Value<String> state;
   final Value<int> createdAtMs;
+  final Value<String> repeatRule;
+  final Value<int?> repeatEndAtMs;
+  final Value<bool> repeatPaused;
+  final Value<int> repeatSkippedCount;
   final Value<int> rowid;
   const ScheduledMessagesCompanion({
     this.id = const Value.absent(),
@@ -11221,6 +11760,10 @@ class ScheduledMessagesCompanion extends UpdateCompanion<ScheduledMessage> {
     this.serverId = const Value.absent(),
     this.state = const Value.absent(),
     this.createdAtMs = const Value.absent(),
+    this.repeatRule = const Value.absent(),
+    this.repeatEndAtMs = const Value.absent(),
+    this.repeatPaused = const Value.absent(),
+    this.repeatSkippedCount = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   ScheduledMessagesCompanion.insert({
@@ -11235,6 +11778,10 @@ class ScheduledMessagesCompanion extends UpdateCompanion<ScheduledMessage> {
     this.serverId = const Value.absent(),
     required String state,
     required int createdAtMs,
+    this.repeatRule = const Value.absent(),
+    this.repeatEndAtMs = const Value.absent(),
+    this.repeatPaused = const Value.absent(),
+    this.repeatSkippedCount = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        chatId = Value(chatId),
@@ -11255,6 +11802,10 @@ class ScheduledMessagesCompanion extends UpdateCompanion<ScheduledMessage> {
     Expression<String>? serverId,
     Expression<String>? state,
     Expression<int>? createdAtMs,
+    Expression<String>? repeatRule,
+    Expression<int>? repeatEndAtMs,
+    Expression<bool>? repeatPaused,
+    Expression<int>? repeatSkippedCount,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -11269,6 +11820,11 @@ class ScheduledMessagesCompanion extends UpdateCompanion<ScheduledMessage> {
       if (serverId != null) 'server_id': serverId,
       if (state != null) 'state': state,
       if (createdAtMs != null) 'created_at_ms': createdAtMs,
+      if (repeatRule != null) 'repeat_rule': repeatRule,
+      if (repeatEndAtMs != null) 'repeat_end_at_ms': repeatEndAtMs,
+      if (repeatPaused != null) 'repeat_paused': repeatPaused,
+      if (repeatSkippedCount != null)
+        'repeat_skipped_count': repeatSkippedCount,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -11285,6 +11841,10 @@ class ScheduledMessagesCompanion extends UpdateCompanion<ScheduledMessage> {
     Value<String?>? serverId,
     Value<String>? state,
     Value<int>? createdAtMs,
+    Value<String>? repeatRule,
+    Value<int?>? repeatEndAtMs,
+    Value<bool>? repeatPaused,
+    Value<int>? repeatSkippedCount,
     Value<int>? rowid,
   }) {
     return ScheduledMessagesCompanion(
@@ -11299,6 +11859,10 @@ class ScheduledMessagesCompanion extends UpdateCompanion<ScheduledMessage> {
       serverId: serverId ?? this.serverId,
       state: state ?? this.state,
       createdAtMs: createdAtMs ?? this.createdAtMs,
+      repeatRule: repeatRule ?? this.repeatRule,
+      repeatEndAtMs: repeatEndAtMs ?? this.repeatEndAtMs,
+      repeatPaused: repeatPaused ?? this.repeatPaused,
+      repeatSkippedCount: repeatSkippedCount ?? this.repeatSkippedCount,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -11339,6 +11903,18 @@ class ScheduledMessagesCompanion extends UpdateCompanion<ScheduledMessage> {
     if (createdAtMs.present) {
       map['created_at_ms'] = Variable<int>(createdAtMs.value);
     }
+    if (repeatRule.present) {
+      map['repeat_rule'] = Variable<String>(repeatRule.value);
+    }
+    if (repeatEndAtMs.present) {
+      map['repeat_end_at_ms'] = Variable<int>(repeatEndAtMs.value);
+    }
+    if (repeatPaused.present) {
+      map['repeat_paused'] = Variable<bool>(repeatPaused.value);
+    }
+    if (repeatSkippedCount.present) {
+      map['repeat_skipped_count'] = Variable<int>(repeatSkippedCount.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -11359,6 +11935,10 @@ class ScheduledMessagesCompanion extends UpdateCompanion<ScheduledMessage> {
           ..write('serverId: $serverId, ')
           ..write('state: $state, ')
           ..write('createdAtMs: $createdAtMs, ')
+          ..write('repeatRule: $repeatRule, ')
+          ..write('repeatEndAtMs: $repeatEndAtMs, ')
+          ..write('repeatPaused: $repeatPaused, ')
+          ..write('repeatSkippedCount: $repeatSkippedCount, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -20748,6 +21328,2896 @@ class MessageLinksCompanion extends UpdateCompanion<MessageLink> {
   }
 }
 
+class $SavedCollectionsTable extends SavedCollections
+    with TableInfo<$SavedCollectionsTable, SavedCollection> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $SavedCollectionsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _nameMeta = const VerificationMeta('name');
+  @override
+  late final GeneratedColumn<String> name = GeneratedColumn<String>(
+    'name',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _colorMeta = const VerificationMeta('color');
+  @override
+  late final GeneratedColumn<String> color = GeneratedColumn<String>(
+    'color',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _sortOrderMeta = const VerificationMeta(
+    'sortOrder',
+  );
+  @override
+  late final GeneratedColumn<int> sortOrder = GeneratedColumn<int>(
+    'sort_order',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _createdAtMsMeta = const VerificationMeta(
+    'createdAtMs',
+  );
+  @override
+  late final GeneratedColumn<int> createdAtMs = GeneratedColumn<int>(
+    'created_at_ms',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _updatedAtMsMeta = const VerificationMeta(
+    'updatedAtMs',
+  );
+  @override
+  late final GeneratedColumn<int> updatedAtMs = GeneratedColumn<int>(
+    'updated_at_ms',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    name,
+    color,
+    sortOrder,
+    createdAtMs,
+    updatedAtMs,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'saved_collections';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<SavedCollection> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('name')) {
+      context.handle(
+        _nameMeta,
+        name.isAcceptableOrUnknown(data['name']!, _nameMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_nameMeta);
+    }
+    if (data.containsKey('color')) {
+      context.handle(
+        _colorMeta,
+        color.isAcceptableOrUnknown(data['color']!, _colorMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_colorMeta);
+    }
+    if (data.containsKey('sort_order')) {
+      context.handle(
+        _sortOrderMeta,
+        sortOrder.isAcceptableOrUnknown(data['sort_order']!, _sortOrderMeta),
+      );
+    }
+    if (data.containsKey('created_at_ms')) {
+      context.handle(
+        _createdAtMsMeta,
+        createdAtMs.isAcceptableOrUnknown(
+          data['created_at_ms']!,
+          _createdAtMsMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtMsMeta);
+    }
+    if (data.containsKey('updated_at_ms')) {
+      context.handle(
+        _updatedAtMsMeta,
+        updatedAtMs.isAcceptableOrUnknown(
+          data['updated_at_ms']!,
+          _updatedAtMsMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_updatedAtMsMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  SavedCollection map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return SavedCollection(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      name: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}name'],
+      )!,
+      color: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}color'],
+      )!,
+      sortOrder: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}sort_order'],
+      )!,
+      createdAtMs: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}created_at_ms'],
+      )!,
+      updatedAtMs: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}updated_at_ms'],
+      )!,
+    );
+  }
+
+  @override
+  $SavedCollectionsTable createAlias(String alias) {
+    return $SavedCollectionsTable(attachedDatabase, alias);
+  }
+}
+
+class SavedCollection extends DataClass implements Insertable<SavedCollection> {
+  final String id;
+  final String name;
+  final String color;
+  final int sortOrder;
+  final int createdAtMs;
+  final int updatedAtMs;
+  const SavedCollection({
+    required this.id,
+    required this.name,
+    required this.color,
+    required this.sortOrder,
+    required this.createdAtMs,
+    required this.updatedAtMs,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['name'] = Variable<String>(name);
+    map['color'] = Variable<String>(color);
+    map['sort_order'] = Variable<int>(sortOrder);
+    map['created_at_ms'] = Variable<int>(createdAtMs);
+    map['updated_at_ms'] = Variable<int>(updatedAtMs);
+    return map;
+  }
+
+  SavedCollectionsCompanion toCompanion(bool nullToAbsent) {
+    return SavedCollectionsCompanion(
+      id: Value(id),
+      name: Value(name),
+      color: Value(color),
+      sortOrder: Value(sortOrder),
+      createdAtMs: Value(createdAtMs),
+      updatedAtMs: Value(updatedAtMs),
+    );
+  }
+
+  factory SavedCollection.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return SavedCollection(
+      id: serializer.fromJson<String>(json['id']),
+      name: serializer.fromJson<String>(json['name']),
+      color: serializer.fromJson<String>(json['color']),
+      sortOrder: serializer.fromJson<int>(json['sortOrder']),
+      createdAtMs: serializer.fromJson<int>(json['createdAtMs']),
+      updatedAtMs: serializer.fromJson<int>(json['updatedAtMs']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'name': serializer.toJson<String>(name),
+      'color': serializer.toJson<String>(color),
+      'sortOrder': serializer.toJson<int>(sortOrder),
+      'createdAtMs': serializer.toJson<int>(createdAtMs),
+      'updatedAtMs': serializer.toJson<int>(updatedAtMs),
+    };
+  }
+
+  SavedCollection copyWith({
+    String? id,
+    String? name,
+    String? color,
+    int? sortOrder,
+    int? createdAtMs,
+    int? updatedAtMs,
+  }) => SavedCollection(
+    id: id ?? this.id,
+    name: name ?? this.name,
+    color: color ?? this.color,
+    sortOrder: sortOrder ?? this.sortOrder,
+    createdAtMs: createdAtMs ?? this.createdAtMs,
+    updatedAtMs: updatedAtMs ?? this.updatedAtMs,
+  );
+  SavedCollection copyWithCompanion(SavedCollectionsCompanion data) {
+    return SavedCollection(
+      id: data.id.present ? data.id.value : this.id,
+      name: data.name.present ? data.name.value : this.name,
+      color: data.color.present ? data.color.value : this.color,
+      sortOrder: data.sortOrder.present ? data.sortOrder.value : this.sortOrder,
+      createdAtMs: data.createdAtMs.present
+          ? data.createdAtMs.value
+          : this.createdAtMs,
+      updatedAtMs: data.updatedAtMs.present
+          ? data.updatedAtMs.value
+          : this.updatedAtMs,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SavedCollection(')
+          ..write('id: $id, ')
+          ..write('name: $name, ')
+          ..write('color: $color, ')
+          ..write('sortOrder: $sortOrder, ')
+          ..write('createdAtMs: $createdAtMs, ')
+          ..write('updatedAtMs: $updatedAtMs')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode =>
+      Object.hash(id, name, color, sortOrder, createdAtMs, updatedAtMs);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is SavedCollection &&
+          other.id == this.id &&
+          other.name == this.name &&
+          other.color == this.color &&
+          other.sortOrder == this.sortOrder &&
+          other.createdAtMs == this.createdAtMs &&
+          other.updatedAtMs == this.updatedAtMs);
+}
+
+class SavedCollectionsCompanion extends UpdateCompanion<SavedCollection> {
+  final Value<String> id;
+  final Value<String> name;
+  final Value<String> color;
+  final Value<int> sortOrder;
+  final Value<int> createdAtMs;
+  final Value<int> updatedAtMs;
+  final Value<int> rowid;
+  const SavedCollectionsCompanion({
+    this.id = const Value.absent(),
+    this.name = const Value.absent(),
+    this.color = const Value.absent(),
+    this.sortOrder = const Value.absent(),
+    this.createdAtMs = const Value.absent(),
+    this.updatedAtMs = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  SavedCollectionsCompanion.insert({
+    required String id,
+    required String name,
+    required String color,
+    this.sortOrder = const Value.absent(),
+    required int createdAtMs,
+    required int updatedAtMs,
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       name = Value(name),
+       color = Value(color),
+       createdAtMs = Value(createdAtMs),
+       updatedAtMs = Value(updatedAtMs);
+  static Insertable<SavedCollection> custom({
+    Expression<String>? id,
+    Expression<String>? name,
+    Expression<String>? color,
+    Expression<int>? sortOrder,
+    Expression<int>? createdAtMs,
+    Expression<int>? updatedAtMs,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (name != null) 'name': name,
+      if (color != null) 'color': color,
+      if (sortOrder != null) 'sort_order': sortOrder,
+      if (createdAtMs != null) 'created_at_ms': createdAtMs,
+      if (updatedAtMs != null) 'updated_at_ms': updatedAtMs,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  SavedCollectionsCompanion copyWith({
+    Value<String>? id,
+    Value<String>? name,
+    Value<String>? color,
+    Value<int>? sortOrder,
+    Value<int>? createdAtMs,
+    Value<int>? updatedAtMs,
+    Value<int>? rowid,
+  }) {
+    return SavedCollectionsCompanion(
+      id: id ?? this.id,
+      name: name ?? this.name,
+      color: color ?? this.color,
+      sortOrder: sortOrder ?? this.sortOrder,
+      createdAtMs: createdAtMs ?? this.createdAtMs,
+      updatedAtMs: updatedAtMs ?? this.updatedAtMs,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (name.present) {
+      map['name'] = Variable<String>(name.value);
+    }
+    if (color.present) {
+      map['color'] = Variable<String>(color.value);
+    }
+    if (sortOrder.present) {
+      map['sort_order'] = Variable<int>(sortOrder.value);
+    }
+    if (createdAtMs.present) {
+      map['created_at_ms'] = Variable<int>(createdAtMs.value);
+    }
+    if (updatedAtMs.present) {
+      map['updated_at_ms'] = Variable<int>(updatedAtMs.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SavedCollectionsCompanion(')
+          ..write('id: $id, ')
+          ..write('name: $name, ')
+          ..write('color: $color, ')
+          ..write('sortOrder: $sortOrder, ')
+          ..write('createdAtMs: $createdAtMs, ')
+          ..write('updatedAtMs: $updatedAtMs, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $CollectionItemsTable extends CollectionItems
+    with TableInfo<$CollectionItemsTable, CollectionItem> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $CollectionItemsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _collectionIdMeta = const VerificationMeta(
+    'collectionId',
+  );
+  @override
+  late final GeneratedColumn<String> collectionId = GeneratedColumn<String>(
+    'collection_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES saved_collections (id) ON DELETE CASCADE',
+    ),
+  );
+  static const VerificationMeta _kindMeta = const VerificationMeta('kind');
+  @override
+  late final GeneratedColumn<String> kind = GeneratedColumn<String>(
+    'kind',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _refIdMeta = const VerificationMeta('refId');
+  @override
+  late final GeneratedColumn<String> refId = GeneratedColumn<String>(
+    'ref_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _addedAtMsMeta = const VerificationMeta(
+    'addedAtMs',
+  );
+  @override
+  late final GeneratedColumn<int> addedAtMs = GeneratedColumn<int>(
+    'added_at_ms',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [collectionId, kind, refId, addedAtMs];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'collection_items';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<CollectionItem> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('collection_id')) {
+      context.handle(
+        _collectionIdMeta,
+        collectionId.isAcceptableOrUnknown(
+          data['collection_id']!,
+          _collectionIdMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_collectionIdMeta);
+    }
+    if (data.containsKey('kind')) {
+      context.handle(
+        _kindMeta,
+        kind.isAcceptableOrUnknown(data['kind']!, _kindMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_kindMeta);
+    }
+    if (data.containsKey('ref_id')) {
+      context.handle(
+        _refIdMeta,
+        refId.isAcceptableOrUnknown(data['ref_id']!, _refIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_refIdMeta);
+    }
+    if (data.containsKey('added_at_ms')) {
+      context.handle(
+        _addedAtMsMeta,
+        addedAtMs.isAcceptableOrUnknown(data['added_at_ms']!, _addedAtMsMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_addedAtMsMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {collectionId, kind, refId};
+  @override
+  CollectionItem map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return CollectionItem(
+      collectionId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}collection_id'],
+      )!,
+      kind: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}kind'],
+      )!,
+      refId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}ref_id'],
+      )!,
+      addedAtMs: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}added_at_ms'],
+      )!,
+    );
+  }
+
+  @override
+  $CollectionItemsTable createAlias(String alias) {
+    return $CollectionItemsTable(attachedDatabase, alias);
+  }
+}
+
+class CollectionItem extends DataClass implements Insertable<CollectionItem> {
+  final String collectionId;
+  final String kind;
+  final String refId;
+  final int addedAtMs;
+  const CollectionItem({
+    required this.collectionId,
+    required this.kind,
+    required this.refId,
+    required this.addedAtMs,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['collection_id'] = Variable<String>(collectionId);
+    map['kind'] = Variable<String>(kind);
+    map['ref_id'] = Variable<String>(refId);
+    map['added_at_ms'] = Variable<int>(addedAtMs);
+    return map;
+  }
+
+  CollectionItemsCompanion toCompanion(bool nullToAbsent) {
+    return CollectionItemsCompanion(
+      collectionId: Value(collectionId),
+      kind: Value(kind),
+      refId: Value(refId),
+      addedAtMs: Value(addedAtMs),
+    );
+  }
+
+  factory CollectionItem.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return CollectionItem(
+      collectionId: serializer.fromJson<String>(json['collectionId']),
+      kind: serializer.fromJson<String>(json['kind']),
+      refId: serializer.fromJson<String>(json['refId']),
+      addedAtMs: serializer.fromJson<int>(json['addedAtMs']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'collectionId': serializer.toJson<String>(collectionId),
+      'kind': serializer.toJson<String>(kind),
+      'refId': serializer.toJson<String>(refId),
+      'addedAtMs': serializer.toJson<int>(addedAtMs),
+    };
+  }
+
+  CollectionItem copyWith({
+    String? collectionId,
+    String? kind,
+    String? refId,
+    int? addedAtMs,
+  }) => CollectionItem(
+    collectionId: collectionId ?? this.collectionId,
+    kind: kind ?? this.kind,
+    refId: refId ?? this.refId,
+    addedAtMs: addedAtMs ?? this.addedAtMs,
+  );
+  CollectionItem copyWithCompanion(CollectionItemsCompanion data) {
+    return CollectionItem(
+      collectionId: data.collectionId.present
+          ? data.collectionId.value
+          : this.collectionId,
+      kind: data.kind.present ? data.kind.value : this.kind,
+      refId: data.refId.present ? data.refId.value : this.refId,
+      addedAtMs: data.addedAtMs.present ? data.addedAtMs.value : this.addedAtMs,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CollectionItem(')
+          ..write('collectionId: $collectionId, ')
+          ..write('kind: $kind, ')
+          ..write('refId: $refId, ')
+          ..write('addedAtMs: $addedAtMs')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(collectionId, kind, refId, addedAtMs);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is CollectionItem &&
+          other.collectionId == this.collectionId &&
+          other.kind == this.kind &&
+          other.refId == this.refId &&
+          other.addedAtMs == this.addedAtMs);
+}
+
+class CollectionItemsCompanion extends UpdateCompanion<CollectionItem> {
+  final Value<String> collectionId;
+  final Value<String> kind;
+  final Value<String> refId;
+  final Value<int> addedAtMs;
+  final Value<int> rowid;
+  const CollectionItemsCompanion({
+    this.collectionId = const Value.absent(),
+    this.kind = const Value.absent(),
+    this.refId = const Value.absent(),
+    this.addedAtMs = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  CollectionItemsCompanion.insert({
+    required String collectionId,
+    required String kind,
+    required String refId,
+    required int addedAtMs,
+    this.rowid = const Value.absent(),
+  }) : collectionId = Value(collectionId),
+       kind = Value(kind),
+       refId = Value(refId),
+       addedAtMs = Value(addedAtMs);
+  static Insertable<CollectionItem> custom({
+    Expression<String>? collectionId,
+    Expression<String>? kind,
+    Expression<String>? refId,
+    Expression<int>? addedAtMs,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (collectionId != null) 'collection_id': collectionId,
+      if (kind != null) 'kind': kind,
+      if (refId != null) 'ref_id': refId,
+      if (addedAtMs != null) 'added_at_ms': addedAtMs,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  CollectionItemsCompanion copyWith({
+    Value<String>? collectionId,
+    Value<String>? kind,
+    Value<String>? refId,
+    Value<int>? addedAtMs,
+    Value<int>? rowid,
+  }) {
+    return CollectionItemsCompanion(
+      collectionId: collectionId ?? this.collectionId,
+      kind: kind ?? this.kind,
+      refId: refId ?? this.refId,
+      addedAtMs: addedAtMs ?? this.addedAtMs,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (collectionId.present) {
+      map['collection_id'] = Variable<String>(collectionId.value);
+    }
+    if (kind.present) {
+      map['kind'] = Variable<String>(kind.value);
+    }
+    if (refId.present) {
+      map['ref_id'] = Variable<String>(refId.value);
+    }
+    if (addedAtMs.present) {
+      map['added_at_ms'] = Variable<int>(addedAtMs.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CollectionItemsCompanion(')
+          ..write('collectionId: $collectionId, ')
+          ..write('kind: $kind, ')
+          ..write('refId: $refId, ')
+          ..write('addedAtMs: $addedAtMs, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $CollectionSharesTable extends CollectionShares
+    with TableInfo<$CollectionSharesTable, CollectionShare> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $CollectionSharesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _tokenMeta = const VerificationMeta('token');
+  @override
+  late final GeneratedColumn<String> token = GeneratedColumn<String>(
+    'token',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _collectionIdMeta = const VerificationMeta(
+    'collectionId',
+  );
+  @override
+  late final GeneratedColumn<String> collectionId = GeneratedColumn<String>(
+    'collection_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES saved_collections (id) ON DELETE CASCADE',
+    ),
+  );
+  static const VerificationMeta _chatIdMeta = const VerificationMeta('chatId');
+  @override
+  late final GeneratedColumn<String> chatId = GeneratedColumn<String>(
+    'chat_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _createdByMeta = const VerificationMeta(
+    'createdBy',
+  );
+  @override
+  late final GeneratedColumn<String> createdBy = GeneratedColumn<String>(
+    'created_by',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _createdAtMsMeta = const VerificationMeta(
+    'createdAtMs',
+  );
+  @override
+  late final GeneratedColumn<int> createdAtMs = GeneratedColumn<int>(
+    'created_at_ms',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _revokedMeta = const VerificationMeta(
+    'revoked',
+  );
+  @override
+  late final GeneratedColumn<bool> revoked = GeneratedColumn<bool>(
+    'revoked',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("revoked" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    token,
+    collectionId,
+    chatId,
+    createdBy,
+    createdAtMs,
+    revoked,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'collection_shares';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<CollectionShare> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('token')) {
+      context.handle(
+        _tokenMeta,
+        token.isAcceptableOrUnknown(data['token']!, _tokenMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_tokenMeta);
+    }
+    if (data.containsKey('collection_id')) {
+      context.handle(
+        _collectionIdMeta,
+        collectionId.isAcceptableOrUnknown(
+          data['collection_id']!,
+          _collectionIdMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_collectionIdMeta);
+    }
+    if (data.containsKey('chat_id')) {
+      context.handle(
+        _chatIdMeta,
+        chatId.isAcceptableOrUnknown(data['chat_id']!, _chatIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_chatIdMeta);
+    }
+    if (data.containsKey('created_by')) {
+      context.handle(
+        _createdByMeta,
+        createdBy.isAcceptableOrUnknown(data['created_by']!, _createdByMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_createdByMeta);
+    }
+    if (data.containsKey('created_at_ms')) {
+      context.handle(
+        _createdAtMsMeta,
+        createdAtMs.isAcceptableOrUnknown(
+          data['created_at_ms']!,
+          _createdAtMsMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtMsMeta);
+    }
+    if (data.containsKey('revoked')) {
+      context.handle(
+        _revokedMeta,
+        revoked.isAcceptableOrUnknown(data['revoked']!, _revokedMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {token};
+  @override
+  CollectionShare map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return CollectionShare(
+      token: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}token'],
+      )!,
+      collectionId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}collection_id'],
+      )!,
+      chatId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}chat_id'],
+      )!,
+      createdBy: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}created_by'],
+      )!,
+      createdAtMs: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}created_at_ms'],
+      )!,
+      revoked: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}revoked'],
+      )!,
+    );
+  }
+
+  @override
+  $CollectionSharesTable createAlias(String alias) {
+    return $CollectionSharesTable(attachedDatabase, alias);
+  }
+}
+
+class CollectionShare extends DataClass implements Insertable<CollectionShare> {
+  final String token;
+  final String collectionId;
+  final String chatId;
+  final String createdBy;
+  final int createdAtMs;
+  final bool revoked;
+  const CollectionShare({
+    required this.token,
+    required this.collectionId,
+    required this.chatId,
+    required this.createdBy,
+    required this.createdAtMs,
+    required this.revoked,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['token'] = Variable<String>(token);
+    map['collection_id'] = Variable<String>(collectionId);
+    map['chat_id'] = Variable<String>(chatId);
+    map['created_by'] = Variable<String>(createdBy);
+    map['created_at_ms'] = Variable<int>(createdAtMs);
+    map['revoked'] = Variable<bool>(revoked);
+    return map;
+  }
+
+  CollectionSharesCompanion toCompanion(bool nullToAbsent) {
+    return CollectionSharesCompanion(
+      token: Value(token),
+      collectionId: Value(collectionId),
+      chatId: Value(chatId),
+      createdBy: Value(createdBy),
+      createdAtMs: Value(createdAtMs),
+      revoked: Value(revoked),
+    );
+  }
+
+  factory CollectionShare.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return CollectionShare(
+      token: serializer.fromJson<String>(json['token']),
+      collectionId: serializer.fromJson<String>(json['collectionId']),
+      chatId: serializer.fromJson<String>(json['chatId']),
+      createdBy: serializer.fromJson<String>(json['createdBy']),
+      createdAtMs: serializer.fromJson<int>(json['createdAtMs']),
+      revoked: serializer.fromJson<bool>(json['revoked']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'token': serializer.toJson<String>(token),
+      'collectionId': serializer.toJson<String>(collectionId),
+      'chatId': serializer.toJson<String>(chatId),
+      'createdBy': serializer.toJson<String>(createdBy),
+      'createdAtMs': serializer.toJson<int>(createdAtMs),
+      'revoked': serializer.toJson<bool>(revoked),
+    };
+  }
+
+  CollectionShare copyWith({
+    String? token,
+    String? collectionId,
+    String? chatId,
+    String? createdBy,
+    int? createdAtMs,
+    bool? revoked,
+  }) => CollectionShare(
+    token: token ?? this.token,
+    collectionId: collectionId ?? this.collectionId,
+    chatId: chatId ?? this.chatId,
+    createdBy: createdBy ?? this.createdBy,
+    createdAtMs: createdAtMs ?? this.createdAtMs,
+    revoked: revoked ?? this.revoked,
+  );
+  CollectionShare copyWithCompanion(CollectionSharesCompanion data) {
+    return CollectionShare(
+      token: data.token.present ? data.token.value : this.token,
+      collectionId: data.collectionId.present
+          ? data.collectionId.value
+          : this.collectionId,
+      chatId: data.chatId.present ? data.chatId.value : this.chatId,
+      createdBy: data.createdBy.present ? data.createdBy.value : this.createdBy,
+      createdAtMs: data.createdAtMs.present
+          ? data.createdAtMs.value
+          : this.createdAtMs,
+      revoked: data.revoked.present ? data.revoked.value : this.revoked,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CollectionShare(')
+          ..write('token: $token, ')
+          ..write('collectionId: $collectionId, ')
+          ..write('chatId: $chatId, ')
+          ..write('createdBy: $createdBy, ')
+          ..write('createdAtMs: $createdAtMs, ')
+          ..write('revoked: $revoked')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode =>
+      Object.hash(token, collectionId, chatId, createdBy, createdAtMs, revoked);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is CollectionShare &&
+          other.token == this.token &&
+          other.collectionId == this.collectionId &&
+          other.chatId == this.chatId &&
+          other.createdBy == this.createdBy &&
+          other.createdAtMs == this.createdAtMs &&
+          other.revoked == this.revoked);
+}
+
+class CollectionSharesCompanion extends UpdateCompanion<CollectionShare> {
+  final Value<String> token;
+  final Value<String> collectionId;
+  final Value<String> chatId;
+  final Value<String> createdBy;
+  final Value<int> createdAtMs;
+  final Value<bool> revoked;
+  final Value<int> rowid;
+  const CollectionSharesCompanion({
+    this.token = const Value.absent(),
+    this.collectionId = const Value.absent(),
+    this.chatId = const Value.absent(),
+    this.createdBy = const Value.absent(),
+    this.createdAtMs = const Value.absent(),
+    this.revoked = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  CollectionSharesCompanion.insert({
+    required String token,
+    required String collectionId,
+    required String chatId,
+    required String createdBy,
+    required int createdAtMs,
+    this.revoked = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : token = Value(token),
+       collectionId = Value(collectionId),
+       chatId = Value(chatId),
+       createdBy = Value(createdBy),
+       createdAtMs = Value(createdAtMs);
+  static Insertable<CollectionShare> custom({
+    Expression<String>? token,
+    Expression<String>? collectionId,
+    Expression<String>? chatId,
+    Expression<String>? createdBy,
+    Expression<int>? createdAtMs,
+    Expression<bool>? revoked,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (token != null) 'token': token,
+      if (collectionId != null) 'collection_id': collectionId,
+      if (chatId != null) 'chat_id': chatId,
+      if (createdBy != null) 'created_by': createdBy,
+      if (createdAtMs != null) 'created_at_ms': createdAtMs,
+      if (revoked != null) 'revoked': revoked,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  CollectionSharesCompanion copyWith({
+    Value<String>? token,
+    Value<String>? collectionId,
+    Value<String>? chatId,
+    Value<String>? createdBy,
+    Value<int>? createdAtMs,
+    Value<bool>? revoked,
+    Value<int>? rowid,
+  }) {
+    return CollectionSharesCompanion(
+      token: token ?? this.token,
+      collectionId: collectionId ?? this.collectionId,
+      chatId: chatId ?? this.chatId,
+      createdBy: createdBy ?? this.createdBy,
+      createdAtMs: createdAtMs ?? this.createdAtMs,
+      revoked: revoked ?? this.revoked,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (token.present) {
+      map['token'] = Variable<String>(token.value);
+    }
+    if (collectionId.present) {
+      map['collection_id'] = Variable<String>(collectionId.value);
+    }
+    if (chatId.present) {
+      map['chat_id'] = Variable<String>(chatId.value);
+    }
+    if (createdBy.present) {
+      map['created_by'] = Variable<String>(createdBy.value);
+    }
+    if (createdAtMs.present) {
+      map['created_at_ms'] = Variable<int>(createdAtMs.value);
+    }
+    if (revoked.present) {
+      map['revoked'] = Variable<bool>(revoked.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CollectionSharesCompanion(')
+          ..write('token: $token, ')
+          ..write('collectionId: $collectionId, ')
+          ..write('chatId: $chatId, ')
+          ..write('createdBy: $createdBy, ')
+          ..write('createdAtMs: $createdAtMs, ')
+          ..write('revoked: $revoked, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $TextStickersTable extends TextStickers
+    with TableInfo<$TextStickersTable, TextSticker> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $TextStickersTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _phraseMeta = const VerificationMeta('phrase');
+  @override
+  late final GeneratedColumn<String> phrase = GeneratedColumn<String>(
+    'phrase',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _styleMeta = const VerificationMeta('style');
+  @override
+  late final GeneratedColumn<String> style = GeneratedColumn<String>(
+    'style',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _favouriteMeta = const VerificationMeta(
+    'favourite',
+  );
+  @override
+  late final GeneratedColumn<bool> favourite = GeneratedColumn<bool>(
+    'favourite',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("favourite" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _createdAtMsMeta = const VerificationMeta(
+    'createdAtMs',
+  );
+  @override
+  late final GeneratedColumn<int> createdAtMs = GeneratedColumn<int>(
+    'created_at_ms',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    phrase,
+    style,
+    favourite,
+    createdAtMs,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'text_stickers';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<TextSticker> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('phrase')) {
+      context.handle(
+        _phraseMeta,
+        phrase.isAcceptableOrUnknown(data['phrase']!, _phraseMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_phraseMeta);
+    }
+    if (data.containsKey('style')) {
+      context.handle(
+        _styleMeta,
+        style.isAcceptableOrUnknown(data['style']!, _styleMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_styleMeta);
+    }
+    if (data.containsKey('favourite')) {
+      context.handle(
+        _favouriteMeta,
+        favourite.isAcceptableOrUnknown(data['favourite']!, _favouriteMeta),
+      );
+    }
+    if (data.containsKey('created_at_ms')) {
+      context.handle(
+        _createdAtMsMeta,
+        createdAtMs.isAcceptableOrUnknown(
+          data['created_at_ms']!,
+          _createdAtMsMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtMsMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  TextSticker map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return TextSticker(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      phrase: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}phrase'],
+      )!,
+      style: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}style'],
+      )!,
+      favourite: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}favourite'],
+      )!,
+      createdAtMs: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}created_at_ms'],
+      )!,
+    );
+  }
+
+  @override
+  $TextStickersTable createAlias(String alias) {
+    return $TextStickersTable(attachedDatabase, alias);
+  }
+}
+
+class TextSticker extends DataClass implements Insertable<TextSticker> {
+  final String id;
+  final String phrase;
+  final String style;
+  final bool favourite;
+  final int createdAtMs;
+  const TextSticker({
+    required this.id,
+    required this.phrase,
+    required this.style,
+    required this.favourite,
+    required this.createdAtMs,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['phrase'] = Variable<String>(phrase);
+    map['style'] = Variable<String>(style);
+    map['favourite'] = Variable<bool>(favourite);
+    map['created_at_ms'] = Variable<int>(createdAtMs);
+    return map;
+  }
+
+  TextStickersCompanion toCompanion(bool nullToAbsent) {
+    return TextStickersCompanion(
+      id: Value(id),
+      phrase: Value(phrase),
+      style: Value(style),
+      favourite: Value(favourite),
+      createdAtMs: Value(createdAtMs),
+    );
+  }
+
+  factory TextSticker.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return TextSticker(
+      id: serializer.fromJson<String>(json['id']),
+      phrase: serializer.fromJson<String>(json['phrase']),
+      style: serializer.fromJson<String>(json['style']),
+      favourite: serializer.fromJson<bool>(json['favourite']),
+      createdAtMs: serializer.fromJson<int>(json['createdAtMs']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'phrase': serializer.toJson<String>(phrase),
+      'style': serializer.toJson<String>(style),
+      'favourite': serializer.toJson<bool>(favourite),
+      'createdAtMs': serializer.toJson<int>(createdAtMs),
+    };
+  }
+
+  TextSticker copyWith({
+    String? id,
+    String? phrase,
+    String? style,
+    bool? favourite,
+    int? createdAtMs,
+  }) => TextSticker(
+    id: id ?? this.id,
+    phrase: phrase ?? this.phrase,
+    style: style ?? this.style,
+    favourite: favourite ?? this.favourite,
+    createdAtMs: createdAtMs ?? this.createdAtMs,
+  );
+  TextSticker copyWithCompanion(TextStickersCompanion data) {
+    return TextSticker(
+      id: data.id.present ? data.id.value : this.id,
+      phrase: data.phrase.present ? data.phrase.value : this.phrase,
+      style: data.style.present ? data.style.value : this.style,
+      favourite: data.favourite.present ? data.favourite.value : this.favourite,
+      createdAtMs: data.createdAtMs.present
+          ? data.createdAtMs.value
+          : this.createdAtMs,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('TextSticker(')
+          ..write('id: $id, ')
+          ..write('phrase: $phrase, ')
+          ..write('style: $style, ')
+          ..write('favourite: $favourite, ')
+          ..write('createdAtMs: $createdAtMs')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(id, phrase, style, favourite, createdAtMs);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is TextSticker &&
+          other.id == this.id &&
+          other.phrase == this.phrase &&
+          other.style == this.style &&
+          other.favourite == this.favourite &&
+          other.createdAtMs == this.createdAtMs);
+}
+
+class TextStickersCompanion extends UpdateCompanion<TextSticker> {
+  final Value<String> id;
+  final Value<String> phrase;
+  final Value<String> style;
+  final Value<bool> favourite;
+  final Value<int> createdAtMs;
+  final Value<int> rowid;
+  const TextStickersCompanion({
+    this.id = const Value.absent(),
+    this.phrase = const Value.absent(),
+    this.style = const Value.absent(),
+    this.favourite = const Value.absent(),
+    this.createdAtMs = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  TextStickersCompanion.insert({
+    required String id,
+    required String phrase,
+    required String style,
+    this.favourite = const Value.absent(),
+    required int createdAtMs,
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       phrase = Value(phrase),
+       style = Value(style),
+       createdAtMs = Value(createdAtMs);
+  static Insertable<TextSticker> custom({
+    Expression<String>? id,
+    Expression<String>? phrase,
+    Expression<String>? style,
+    Expression<bool>? favourite,
+    Expression<int>? createdAtMs,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (phrase != null) 'phrase': phrase,
+      if (style != null) 'style': style,
+      if (favourite != null) 'favourite': favourite,
+      if (createdAtMs != null) 'created_at_ms': createdAtMs,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  TextStickersCompanion copyWith({
+    Value<String>? id,
+    Value<String>? phrase,
+    Value<String>? style,
+    Value<bool>? favourite,
+    Value<int>? createdAtMs,
+    Value<int>? rowid,
+  }) {
+    return TextStickersCompanion(
+      id: id ?? this.id,
+      phrase: phrase ?? this.phrase,
+      style: style ?? this.style,
+      favourite: favourite ?? this.favourite,
+      createdAtMs: createdAtMs ?? this.createdAtMs,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (phrase.present) {
+      map['phrase'] = Variable<String>(phrase.value);
+    }
+    if (style.present) {
+      map['style'] = Variable<String>(style.value);
+    }
+    if (favourite.present) {
+      map['favourite'] = Variable<bool>(favourite.value);
+    }
+    if (createdAtMs.present) {
+      map['created_at_ms'] = Variable<int>(createdAtMs.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('TextStickersCompanion(')
+          ..write('id: $id, ')
+          ..write('phrase: $phrase, ')
+          ..write('style: $style, ')
+          ..write('favourite: $favourite, ')
+          ..write('createdAtMs: $createdAtMs, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $CustomReactionsTable extends CustomReactions
+    with TableInfo<$CustomReactionsTable, CustomReaction> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $CustomReactionsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _emojiMeta = const VerificationMeta('emoji');
+  @override
+  late final GeneratedColumn<String> emoji = GeneratedColumn<String>(
+    'emoji',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _stickerIdMeta = const VerificationMeta(
+    'stickerId',
+  );
+  @override
+  late final GeneratedColumn<String> stickerId = GeneratedColumn<String>(
+    'sticker_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _favouriteMeta = const VerificationMeta(
+    'favourite',
+  );
+  @override
+  late final GeneratedColumn<bool> favourite = GeneratedColumn<bool>(
+    'favourite',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("favourite" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _createdAtMsMeta = const VerificationMeta(
+    'createdAtMs',
+  );
+  @override
+  late final GeneratedColumn<int> createdAtMs = GeneratedColumn<int>(
+    'created_at_ms',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    emoji,
+    stickerId,
+    favourite,
+    createdAtMs,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'custom_reactions';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<CustomReaction> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('emoji')) {
+      context.handle(
+        _emojiMeta,
+        emoji.isAcceptableOrUnknown(data['emoji']!, _emojiMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_emojiMeta);
+    }
+    if (data.containsKey('sticker_id')) {
+      context.handle(
+        _stickerIdMeta,
+        stickerId.isAcceptableOrUnknown(data['sticker_id']!, _stickerIdMeta),
+      );
+    }
+    if (data.containsKey('favourite')) {
+      context.handle(
+        _favouriteMeta,
+        favourite.isAcceptableOrUnknown(data['favourite']!, _favouriteMeta),
+      );
+    }
+    if (data.containsKey('created_at_ms')) {
+      context.handle(
+        _createdAtMsMeta,
+        createdAtMs.isAcceptableOrUnknown(
+          data['created_at_ms']!,
+          _createdAtMsMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtMsMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  CustomReaction map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return CustomReaction(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      emoji: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}emoji'],
+      )!,
+      stickerId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}sticker_id'],
+      ),
+      favourite: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}favourite'],
+      )!,
+      createdAtMs: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}created_at_ms'],
+      )!,
+    );
+  }
+
+  @override
+  $CustomReactionsTable createAlias(String alias) {
+    return $CustomReactionsTable(attachedDatabase, alias);
+  }
+}
+
+class CustomReaction extends DataClass implements Insertable<CustomReaction> {
+  final String id;
+  final String emoji;
+  final String? stickerId;
+  final bool favourite;
+  final int createdAtMs;
+  const CustomReaction({
+    required this.id,
+    required this.emoji,
+    this.stickerId,
+    required this.favourite,
+    required this.createdAtMs,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['emoji'] = Variable<String>(emoji);
+    if (!nullToAbsent || stickerId != null) {
+      map['sticker_id'] = Variable<String>(stickerId);
+    }
+    map['favourite'] = Variable<bool>(favourite);
+    map['created_at_ms'] = Variable<int>(createdAtMs);
+    return map;
+  }
+
+  CustomReactionsCompanion toCompanion(bool nullToAbsent) {
+    return CustomReactionsCompanion(
+      id: Value(id),
+      emoji: Value(emoji),
+      stickerId: stickerId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(stickerId),
+      favourite: Value(favourite),
+      createdAtMs: Value(createdAtMs),
+    );
+  }
+
+  factory CustomReaction.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return CustomReaction(
+      id: serializer.fromJson<String>(json['id']),
+      emoji: serializer.fromJson<String>(json['emoji']),
+      stickerId: serializer.fromJson<String?>(json['stickerId']),
+      favourite: serializer.fromJson<bool>(json['favourite']),
+      createdAtMs: serializer.fromJson<int>(json['createdAtMs']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'emoji': serializer.toJson<String>(emoji),
+      'stickerId': serializer.toJson<String?>(stickerId),
+      'favourite': serializer.toJson<bool>(favourite),
+      'createdAtMs': serializer.toJson<int>(createdAtMs),
+    };
+  }
+
+  CustomReaction copyWith({
+    String? id,
+    String? emoji,
+    Value<String?> stickerId = const Value.absent(),
+    bool? favourite,
+    int? createdAtMs,
+  }) => CustomReaction(
+    id: id ?? this.id,
+    emoji: emoji ?? this.emoji,
+    stickerId: stickerId.present ? stickerId.value : this.stickerId,
+    favourite: favourite ?? this.favourite,
+    createdAtMs: createdAtMs ?? this.createdAtMs,
+  );
+  CustomReaction copyWithCompanion(CustomReactionsCompanion data) {
+    return CustomReaction(
+      id: data.id.present ? data.id.value : this.id,
+      emoji: data.emoji.present ? data.emoji.value : this.emoji,
+      stickerId: data.stickerId.present ? data.stickerId.value : this.stickerId,
+      favourite: data.favourite.present ? data.favourite.value : this.favourite,
+      createdAtMs: data.createdAtMs.present
+          ? data.createdAtMs.value
+          : this.createdAtMs,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CustomReaction(')
+          ..write('id: $id, ')
+          ..write('emoji: $emoji, ')
+          ..write('stickerId: $stickerId, ')
+          ..write('favourite: $favourite, ')
+          ..write('createdAtMs: $createdAtMs')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(id, emoji, stickerId, favourite, createdAtMs);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is CustomReaction &&
+          other.id == this.id &&
+          other.emoji == this.emoji &&
+          other.stickerId == this.stickerId &&
+          other.favourite == this.favourite &&
+          other.createdAtMs == this.createdAtMs);
+}
+
+class CustomReactionsCompanion extends UpdateCompanion<CustomReaction> {
+  final Value<String> id;
+  final Value<String> emoji;
+  final Value<String?> stickerId;
+  final Value<bool> favourite;
+  final Value<int> createdAtMs;
+  final Value<int> rowid;
+  const CustomReactionsCompanion({
+    this.id = const Value.absent(),
+    this.emoji = const Value.absent(),
+    this.stickerId = const Value.absent(),
+    this.favourite = const Value.absent(),
+    this.createdAtMs = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  CustomReactionsCompanion.insert({
+    required String id,
+    required String emoji,
+    this.stickerId = const Value.absent(),
+    this.favourite = const Value.absent(),
+    required int createdAtMs,
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       emoji = Value(emoji),
+       createdAtMs = Value(createdAtMs);
+  static Insertable<CustomReaction> custom({
+    Expression<String>? id,
+    Expression<String>? emoji,
+    Expression<String>? stickerId,
+    Expression<bool>? favourite,
+    Expression<int>? createdAtMs,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (emoji != null) 'emoji': emoji,
+      if (stickerId != null) 'sticker_id': stickerId,
+      if (favourite != null) 'favourite': favourite,
+      if (createdAtMs != null) 'created_at_ms': createdAtMs,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  CustomReactionsCompanion copyWith({
+    Value<String>? id,
+    Value<String>? emoji,
+    Value<String?>? stickerId,
+    Value<bool>? favourite,
+    Value<int>? createdAtMs,
+    Value<int>? rowid,
+  }) {
+    return CustomReactionsCompanion(
+      id: id ?? this.id,
+      emoji: emoji ?? this.emoji,
+      stickerId: stickerId ?? this.stickerId,
+      favourite: favourite ?? this.favourite,
+      createdAtMs: createdAtMs ?? this.createdAtMs,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (emoji.present) {
+      map['emoji'] = Variable<String>(emoji.value);
+    }
+    if (stickerId.present) {
+      map['sticker_id'] = Variable<String>(stickerId.value);
+    }
+    if (favourite.present) {
+      map['favourite'] = Variable<bool>(favourite.value);
+    }
+    if (createdAtMs.present) {
+      map['created_at_ms'] = Variable<int>(createdAtMs.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CustomReactionsCompanion(')
+          ..write('id: $id, ')
+          ..write('emoji: $emoji, ')
+          ..write('stickerId: $stickerId, ')
+          ..write('favourite: $favourite, ')
+          ..write('createdAtMs: $createdAtMs, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $ChatThemesTable extends ChatThemes
+    with TableInfo<$ChatThemesTable, ChatTheme> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $ChatThemesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _chatIdMeta = const VerificationMeta('chatId');
+  @override
+  late final GeneratedColumn<String> chatId = GeneratedColumn<String>(
+    'chat_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _wallpaperMeta = const VerificationMeta(
+    'wallpaper',
+  );
+  @override
+  late final GeneratedColumn<String> wallpaper = GeneratedColumn<String>(
+    'wallpaper',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _accentMeta = const VerificationMeta('accent');
+  @override
+  late final GeneratedColumn<String> accent = GeneratedColumn<String>(
+    'accent',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _bubbleStyleMeta = const VerificationMeta(
+    'bubbleStyle',
+  );
+  @override
+  late final GeneratedColumn<String> bubbleStyle = GeneratedColumn<String>(
+    'bubble_style',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _agreedByMeta = const VerificationMeta(
+    'agreedBy',
+  );
+  @override
+  late final GeneratedColumn<String> agreedBy = GeneratedColumn<String>(
+    'agreed_by',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _updatedAtMsMeta = const VerificationMeta(
+    'updatedAtMs',
+  );
+  @override
+  late final GeneratedColumn<int> updatedAtMs = GeneratedColumn<int>(
+    'updated_at_ms',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    chatId,
+    wallpaper,
+    accent,
+    bubbleStyle,
+    agreedBy,
+    updatedAtMs,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'chat_themes';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<ChatTheme> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('chat_id')) {
+      context.handle(
+        _chatIdMeta,
+        chatId.isAcceptableOrUnknown(data['chat_id']!, _chatIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_chatIdMeta);
+    }
+    if (data.containsKey('wallpaper')) {
+      context.handle(
+        _wallpaperMeta,
+        wallpaper.isAcceptableOrUnknown(data['wallpaper']!, _wallpaperMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_wallpaperMeta);
+    }
+    if (data.containsKey('accent')) {
+      context.handle(
+        _accentMeta,
+        accent.isAcceptableOrUnknown(data['accent']!, _accentMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_accentMeta);
+    }
+    if (data.containsKey('bubble_style')) {
+      context.handle(
+        _bubbleStyleMeta,
+        bubbleStyle.isAcceptableOrUnknown(
+          data['bubble_style']!,
+          _bubbleStyleMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_bubbleStyleMeta);
+    }
+    if (data.containsKey('agreed_by')) {
+      context.handle(
+        _agreedByMeta,
+        agreedBy.isAcceptableOrUnknown(data['agreed_by']!, _agreedByMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_agreedByMeta);
+    }
+    if (data.containsKey('updated_at_ms')) {
+      context.handle(
+        _updatedAtMsMeta,
+        updatedAtMs.isAcceptableOrUnknown(
+          data['updated_at_ms']!,
+          _updatedAtMsMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_updatedAtMsMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {chatId};
+  @override
+  ChatTheme map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return ChatTheme(
+      chatId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}chat_id'],
+      )!,
+      wallpaper: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}wallpaper'],
+      )!,
+      accent: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}accent'],
+      )!,
+      bubbleStyle: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}bubble_style'],
+      )!,
+      agreedBy: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}agreed_by'],
+      )!,
+      updatedAtMs: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}updated_at_ms'],
+      )!,
+    );
+  }
+
+  @override
+  $ChatThemesTable createAlias(String alias) {
+    return $ChatThemesTable(attachedDatabase, alias);
+  }
+}
+
+class ChatTheme extends DataClass implements Insertable<ChatTheme> {
+  final String chatId;
+  final String wallpaper;
+  final String accent;
+  final String bubbleStyle;
+  final String agreedBy;
+  final int updatedAtMs;
+  const ChatTheme({
+    required this.chatId,
+    required this.wallpaper,
+    required this.accent,
+    required this.bubbleStyle,
+    required this.agreedBy,
+    required this.updatedAtMs,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['chat_id'] = Variable<String>(chatId);
+    map['wallpaper'] = Variable<String>(wallpaper);
+    map['accent'] = Variable<String>(accent);
+    map['bubble_style'] = Variable<String>(bubbleStyle);
+    map['agreed_by'] = Variable<String>(agreedBy);
+    map['updated_at_ms'] = Variable<int>(updatedAtMs);
+    return map;
+  }
+
+  ChatThemesCompanion toCompanion(bool nullToAbsent) {
+    return ChatThemesCompanion(
+      chatId: Value(chatId),
+      wallpaper: Value(wallpaper),
+      accent: Value(accent),
+      bubbleStyle: Value(bubbleStyle),
+      agreedBy: Value(agreedBy),
+      updatedAtMs: Value(updatedAtMs),
+    );
+  }
+
+  factory ChatTheme.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return ChatTheme(
+      chatId: serializer.fromJson<String>(json['chatId']),
+      wallpaper: serializer.fromJson<String>(json['wallpaper']),
+      accent: serializer.fromJson<String>(json['accent']),
+      bubbleStyle: serializer.fromJson<String>(json['bubbleStyle']),
+      agreedBy: serializer.fromJson<String>(json['agreedBy']),
+      updatedAtMs: serializer.fromJson<int>(json['updatedAtMs']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'chatId': serializer.toJson<String>(chatId),
+      'wallpaper': serializer.toJson<String>(wallpaper),
+      'accent': serializer.toJson<String>(accent),
+      'bubbleStyle': serializer.toJson<String>(bubbleStyle),
+      'agreedBy': serializer.toJson<String>(agreedBy),
+      'updatedAtMs': serializer.toJson<int>(updatedAtMs),
+    };
+  }
+
+  ChatTheme copyWith({
+    String? chatId,
+    String? wallpaper,
+    String? accent,
+    String? bubbleStyle,
+    String? agreedBy,
+    int? updatedAtMs,
+  }) => ChatTheme(
+    chatId: chatId ?? this.chatId,
+    wallpaper: wallpaper ?? this.wallpaper,
+    accent: accent ?? this.accent,
+    bubbleStyle: bubbleStyle ?? this.bubbleStyle,
+    agreedBy: agreedBy ?? this.agreedBy,
+    updatedAtMs: updatedAtMs ?? this.updatedAtMs,
+  );
+  ChatTheme copyWithCompanion(ChatThemesCompanion data) {
+    return ChatTheme(
+      chatId: data.chatId.present ? data.chatId.value : this.chatId,
+      wallpaper: data.wallpaper.present ? data.wallpaper.value : this.wallpaper,
+      accent: data.accent.present ? data.accent.value : this.accent,
+      bubbleStyle: data.bubbleStyle.present
+          ? data.bubbleStyle.value
+          : this.bubbleStyle,
+      agreedBy: data.agreedBy.present ? data.agreedBy.value : this.agreedBy,
+      updatedAtMs: data.updatedAtMs.present
+          ? data.updatedAtMs.value
+          : this.updatedAtMs,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ChatTheme(')
+          ..write('chatId: $chatId, ')
+          ..write('wallpaper: $wallpaper, ')
+          ..write('accent: $accent, ')
+          ..write('bubbleStyle: $bubbleStyle, ')
+          ..write('agreedBy: $agreedBy, ')
+          ..write('updatedAtMs: $updatedAtMs')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    chatId,
+    wallpaper,
+    accent,
+    bubbleStyle,
+    agreedBy,
+    updatedAtMs,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is ChatTheme &&
+          other.chatId == this.chatId &&
+          other.wallpaper == this.wallpaper &&
+          other.accent == this.accent &&
+          other.bubbleStyle == this.bubbleStyle &&
+          other.agreedBy == this.agreedBy &&
+          other.updatedAtMs == this.updatedAtMs);
+}
+
+class ChatThemesCompanion extends UpdateCompanion<ChatTheme> {
+  final Value<String> chatId;
+  final Value<String> wallpaper;
+  final Value<String> accent;
+  final Value<String> bubbleStyle;
+  final Value<String> agreedBy;
+  final Value<int> updatedAtMs;
+  final Value<int> rowid;
+  const ChatThemesCompanion({
+    this.chatId = const Value.absent(),
+    this.wallpaper = const Value.absent(),
+    this.accent = const Value.absent(),
+    this.bubbleStyle = const Value.absent(),
+    this.agreedBy = const Value.absent(),
+    this.updatedAtMs = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  ChatThemesCompanion.insert({
+    required String chatId,
+    required String wallpaper,
+    required String accent,
+    required String bubbleStyle,
+    required String agreedBy,
+    required int updatedAtMs,
+    this.rowid = const Value.absent(),
+  }) : chatId = Value(chatId),
+       wallpaper = Value(wallpaper),
+       accent = Value(accent),
+       bubbleStyle = Value(bubbleStyle),
+       agreedBy = Value(agreedBy),
+       updatedAtMs = Value(updatedAtMs);
+  static Insertable<ChatTheme> custom({
+    Expression<String>? chatId,
+    Expression<String>? wallpaper,
+    Expression<String>? accent,
+    Expression<String>? bubbleStyle,
+    Expression<String>? agreedBy,
+    Expression<int>? updatedAtMs,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (chatId != null) 'chat_id': chatId,
+      if (wallpaper != null) 'wallpaper': wallpaper,
+      if (accent != null) 'accent': accent,
+      if (bubbleStyle != null) 'bubble_style': bubbleStyle,
+      if (agreedBy != null) 'agreed_by': agreedBy,
+      if (updatedAtMs != null) 'updated_at_ms': updatedAtMs,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  ChatThemesCompanion copyWith({
+    Value<String>? chatId,
+    Value<String>? wallpaper,
+    Value<String>? accent,
+    Value<String>? bubbleStyle,
+    Value<String>? agreedBy,
+    Value<int>? updatedAtMs,
+    Value<int>? rowid,
+  }) {
+    return ChatThemesCompanion(
+      chatId: chatId ?? this.chatId,
+      wallpaper: wallpaper ?? this.wallpaper,
+      accent: accent ?? this.accent,
+      bubbleStyle: bubbleStyle ?? this.bubbleStyle,
+      agreedBy: agreedBy ?? this.agreedBy,
+      updatedAtMs: updatedAtMs ?? this.updatedAtMs,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (chatId.present) {
+      map['chat_id'] = Variable<String>(chatId.value);
+    }
+    if (wallpaper.present) {
+      map['wallpaper'] = Variable<String>(wallpaper.value);
+    }
+    if (accent.present) {
+      map['accent'] = Variable<String>(accent.value);
+    }
+    if (bubbleStyle.present) {
+      map['bubble_style'] = Variable<String>(bubbleStyle.value);
+    }
+    if (agreedBy.present) {
+      map['agreed_by'] = Variable<String>(agreedBy.value);
+    }
+    if (updatedAtMs.present) {
+      map['updated_at_ms'] = Variable<int>(updatedAtMs.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ChatThemesCompanion(')
+          ..write('chatId: $chatId, ')
+          ..write('wallpaper: $wallpaper, ')
+          ..write('accent: $accent, ')
+          ..write('bubbleStyle: $bubbleStyle, ')
+          ..write('agreedBy: $agreedBy, ')
+          ..write('updatedAtMs: $updatedAtMs, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $SharedThemeProposalsTable extends SharedThemeProposals
+    with TableInfo<$SharedThemeProposalsTable, SharedThemeProposal> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $SharedThemeProposalsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _chatIdMeta = const VerificationMeta('chatId');
+  @override
+  late final GeneratedColumn<String> chatId = GeneratedColumn<String>(
+    'chat_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _wallpaperMeta = const VerificationMeta(
+    'wallpaper',
+  );
+  @override
+  late final GeneratedColumn<String> wallpaper = GeneratedColumn<String>(
+    'wallpaper',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _accentMeta = const VerificationMeta('accent');
+  @override
+  late final GeneratedColumn<String> accent = GeneratedColumn<String>(
+    'accent',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _bubbleStyleMeta = const VerificationMeta(
+    'bubbleStyle',
+  );
+  @override
+  late final GeneratedColumn<String> bubbleStyle = GeneratedColumn<String>(
+    'bubble_style',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _proposedByMeta = const VerificationMeta(
+    'proposedBy',
+  );
+  @override
+  late final GeneratedColumn<String> proposedBy = GeneratedColumn<String>(
+    'proposed_by',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _stateMeta = const VerificationMeta('state');
+  @override
+  late final GeneratedColumn<String> state = GeneratedColumn<String>(
+    'state',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _createdAtMsMeta = const VerificationMeta(
+    'createdAtMs',
+  );
+  @override
+  late final GeneratedColumn<int> createdAtMs = GeneratedColumn<int>(
+    'created_at_ms',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _decidedAtMsMeta = const VerificationMeta(
+    'decidedAtMs',
+  );
+  @override
+  late final GeneratedColumn<int> decidedAtMs = GeneratedColumn<int>(
+    'decided_at_ms',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    chatId,
+    wallpaper,
+    accent,
+    bubbleStyle,
+    proposedBy,
+    state,
+    createdAtMs,
+    decidedAtMs,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'shared_theme_proposals';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<SharedThemeProposal> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('chat_id')) {
+      context.handle(
+        _chatIdMeta,
+        chatId.isAcceptableOrUnknown(data['chat_id']!, _chatIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_chatIdMeta);
+    }
+    if (data.containsKey('wallpaper')) {
+      context.handle(
+        _wallpaperMeta,
+        wallpaper.isAcceptableOrUnknown(data['wallpaper']!, _wallpaperMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_wallpaperMeta);
+    }
+    if (data.containsKey('accent')) {
+      context.handle(
+        _accentMeta,
+        accent.isAcceptableOrUnknown(data['accent']!, _accentMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_accentMeta);
+    }
+    if (data.containsKey('bubble_style')) {
+      context.handle(
+        _bubbleStyleMeta,
+        bubbleStyle.isAcceptableOrUnknown(
+          data['bubble_style']!,
+          _bubbleStyleMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_bubbleStyleMeta);
+    }
+    if (data.containsKey('proposed_by')) {
+      context.handle(
+        _proposedByMeta,
+        proposedBy.isAcceptableOrUnknown(data['proposed_by']!, _proposedByMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_proposedByMeta);
+    }
+    if (data.containsKey('state')) {
+      context.handle(
+        _stateMeta,
+        state.isAcceptableOrUnknown(data['state']!, _stateMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_stateMeta);
+    }
+    if (data.containsKey('created_at_ms')) {
+      context.handle(
+        _createdAtMsMeta,
+        createdAtMs.isAcceptableOrUnknown(
+          data['created_at_ms']!,
+          _createdAtMsMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtMsMeta);
+    }
+    if (data.containsKey('decided_at_ms')) {
+      context.handle(
+        _decidedAtMsMeta,
+        decidedAtMs.isAcceptableOrUnknown(
+          data['decided_at_ms']!,
+          _decidedAtMsMeta,
+        ),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  SharedThemeProposal map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return SharedThemeProposal(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      chatId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}chat_id'],
+      )!,
+      wallpaper: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}wallpaper'],
+      )!,
+      accent: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}accent'],
+      )!,
+      bubbleStyle: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}bubble_style'],
+      )!,
+      proposedBy: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}proposed_by'],
+      )!,
+      state: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}state'],
+      )!,
+      createdAtMs: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}created_at_ms'],
+      )!,
+      decidedAtMs: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}decided_at_ms'],
+      ),
+    );
+  }
+
+  @override
+  $SharedThemeProposalsTable createAlias(String alias) {
+    return $SharedThemeProposalsTable(attachedDatabase, alias);
+  }
+}
+
+class SharedThemeProposal extends DataClass
+    implements Insertable<SharedThemeProposal> {
+  final String id;
+  final String chatId;
+  final String wallpaper;
+  final String accent;
+  final String bubbleStyle;
+  final String proposedBy;
+  final String state;
+  final int createdAtMs;
+  final int? decidedAtMs;
+  const SharedThemeProposal({
+    required this.id,
+    required this.chatId,
+    required this.wallpaper,
+    required this.accent,
+    required this.bubbleStyle,
+    required this.proposedBy,
+    required this.state,
+    required this.createdAtMs,
+    this.decidedAtMs,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['chat_id'] = Variable<String>(chatId);
+    map['wallpaper'] = Variable<String>(wallpaper);
+    map['accent'] = Variable<String>(accent);
+    map['bubble_style'] = Variable<String>(bubbleStyle);
+    map['proposed_by'] = Variable<String>(proposedBy);
+    map['state'] = Variable<String>(state);
+    map['created_at_ms'] = Variable<int>(createdAtMs);
+    if (!nullToAbsent || decidedAtMs != null) {
+      map['decided_at_ms'] = Variable<int>(decidedAtMs);
+    }
+    return map;
+  }
+
+  SharedThemeProposalsCompanion toCompanion(bool nullToAbsent) {
+    return SharedThemeProposalsCompanion(
+      id: Value(id),
+      chatId: Value(chatId),
+      wallpaper: Value(wallpaper),
+      accent: Value(accent),
+      bubbleStyle: Value(bubbleStyle),
+      proposedBy: Value(proposedBy),
+      state: Value(state),
+      createdAtMs: Value(createdAtMs),
+      decidedAtMs: decidedAtMs == null && nullToAbsent
+          ? const Value.absent()
+          : Value(decidedAtMs),
+    );
+  }
+
+  factory SharedThemeProposal.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return SharedThemeProposal(
+      id: serializer.fromJson<String>(json['id']),
+      chatId: serializer.fromJson<String>(json['chatId']),
+      wallpaper: serializer.fromJson<String>(json['wallpaper']),
+      accent: serializer.fromJson<String>(json['accent']),
+      bubbleStyle: serializer.fromJson<String>(json['bubbleStyle']),
+      proposedBy: serializer.fromJson<String>(json['proposedBy']),
+      state: serializer.fromJson<String>(json['state']),
+      createdAtMs: serializer.fromJson<int>(json['createdAtMs']),
+      decidedAtMs: serializer.fromJson<int?>(json['decidedAtMs']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'chatId': serializer.toJson<String>(chatId),
+      'wallpaper': serializer.toJson<String>(wallpaper),
+      'accent': serializer.toJson<String>(accent),
+      'bubbleStyle': serializer.toJson<String>(bubbleStyle),
+      'proposedBy': serializer.toJson<String>(proposedBy),
+      'state': serializer.toJson<String>(state),
+      'createdAtMs': serializer.toJson<int>(createdAtMs),
+      'decidedAtMs': serializer.toJson<int?>(decidedAtMs),
+    };
+  }
+
+  SharedThemeProposal copyWith({
+    String? id,
+    String? chatId,
+    String? wallpaper,
+    String? accent,
+    String? bubbleStyle,
+    String? proposedBy,
+    String? state,
+    int? createdAtMs,
+    Value<int?> decidedAtMs = const Value.absent(),
+  }) => SharedThemeProposal(
+    id: id ?? this.id,
+    chatId: chatId ?? this.chatId,
+    wallpaper: wallpaper ?? this.wallpaper,
+    accent: accent ?? this.accent,
+    bubbleStyle: bubbleStyle ?? this.bubbleStyle,
+    proposedBy: proposedBy ?? this.proposedBy,
+    state: state ?? this.state,
+    createdAtMs: createdAtMs ?? this.createdAtMs,
+    decidedAtMs: decidedAtMs.present ? decidedAtMs.value : this.decidedAtMs,
+  );
+  SharedThemeProposal copyWithCompanion(SharedThemeProposalsCompanion data) {
+    return SharedThemeProposal(
+      id: data.id.present ? data.id.value : this.id,
+      chatId: data.chatId.present ? data.chatId.value : this.chatId,
+      wallpaper: data.wallpaper.present ? data.wallpaper.value : this.wallpaper,
+      accent: data.accent.present ? data.accent.value : this.accent,
+      bubbleStyle: data.bubbleStyle.present
+          ? data.bubbleStyle.value
+          : this.bubbleStyle,
+      proposedBy: data.proposedBy.present
+          ? data.proposedBy.value
+          : this.proposedBy,
+      state: data.state.present ? data.state.value : this.state,
+      createdAtMs: data.createdAtMs.present
+          ? data.createdAtMs.value
+          : this.createdAtMs,
+      decidedAtMs: data.decidedAtMs.present
+          ? data.decidedAtMs.value
+          : this.decidedAtMs,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SharedThemeProposal(')
+          ..write('id: $id, ')
+          ..write('chatId: $chatId, ')
+          ..write('wallpaper: $wallpaper, ')
+          ..write('accent: $accent, ')
+          ..write('bubbleStyle: $bubbleStyle, ')
+          ..write('proposedBy: $proposedBy, ')
+          ..write('state: $state, ')
+          ..write('createdAtMs: $createdAtMs, ')
+          ..write('decidedAtMs: $decidedAtMs')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    chatId,
+    wallpaper,
+    accent,
+    bubbleStyle,
+    proposedBy,
+    state,
+    createdAtMs,
+    decidedAtMs,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is SharedThemeProposal &&
+          other.id == this.id &&
+          other.chatId == this.chatId &&
+          other.wallpaper == this.wallpaper &&
+          other.accent == this.accent &&
+          other.bubbleStyle == this.bubbleStyle &&
+          other.proposedBy == this.proposedBy &&
+          other.state == this.state &&
+          other.createdAtMs == this.createdAtMs &&
+          other.decidedAtMs == this.decidedAtMs);
+}
+
+class SharedThemeProposalsCompanion
+    extends UpdateCompanion<SharedThemeProposal> {
+  final Value<String> id;
+  final Value<String> chatId;
+  final Value<String> wallpaper;
+  final Value<String> accent;
+  final Value<String> bubbleStyle;
+  final Value<String> proposedBy;
+  final Value<String> state;
+  final Value<int> createdAtMs;
+  final Value<int?> decidedAtMs;
+  final Value<int> rowid;
+  const SharedThemeProposalsCompanion({
+    this.id = const Value.absent(),
+    this.chatId = const Value.absent(),
+    this.wallpaper = const Value.absent(),
+    this.accent = const Value.absent(),
+    this.bubbleStyle = const Value.absent(),
+    this.proposedBy = const Value.absent(),
+    this.state = const Value.absent(),
+    this.createdAtMs = const Value.absent(),
+    this.decidedAtMs = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  SharedThemeProposalsCompanion.insert({
+    required String id,
+    required String chatId,
+    required String wallpaper,
+    required String accent,
+    required String bubbleStyle,
+    required String proposedBy,
+    required String state,
+    required int createdAtMs,
+    this.decidedAtMs = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       chatId = Value(chatId),
+       wallpaper = Value(wallpaper),
+       accent = Value(accent),
+       bubbleStyle = Value(bubbleStyle),
+       proposedBy = Value(proposedBy),
+       state = Value(state),
+       createdAtMs = Value(createdAtMs);
+  static Insertable<SharedThemeProposal> custom({
+    Expression<String>? id,
+    Expression<String>? chatId,
+    Expression<String>? wallpaper,
+    Expression<String>? accent,
+    Expression<String>? bubbleStyle,
+    Expression<String>? proposedBy,
+    Expression<String>? state,
+    Expression<int>? createdAtMs,
+    Expression<int>? decidedAtMs,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (chatId != null) 'chat_id': chatId,
+      if (wallpaper != null) 'wallpaper': wallpaper,
+      if (accent != null) 'accent': accent,
+      if (bubbleStyle != null) 'bubble_style': bubbleStyle,
+      if (proposedBy != null) 'proposed_by': proposedBy,
+      if (state != null) 'state': state,
+      if (createdAtMs != null) 'created_at_ms': createdAtMs,
+      if (decidedAtMs != null) 'decided_at_ms': decidedAtMs,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  SharedThemeProposalsCompanion copyWith({
+    Value<String>? id,
+    Value<String>? chatId,
+    Value<String>? wallpaper,
+    Value<String>? accent,
+    Value<String>? bubbleStyle,
+    Value<String>? proposedBy,
+    Value<String>? state,
+    Value<int>? createdAtMs,
+    Value<int?>? decidedAtMs,
+    Value<int>? rowid,
+  }) {
+    return SharedThemeProposalsCompanion(
+      id: id ?? this.id,
+      chatId: chatId ?? this.chatId,
+      wallpaper: wallpaper ?? this.wallpaper,
+      accent: accent ?? this.accent,
+      bubbleStyle: bubbleStyle ?? this.bubbleStyle,
+      proposedBy: proposedBy ?? this.proposedBy,
+      state: state ?? this.state,
+      createdAtMs: createdAtMs ?? this.createdAtMs,
+      decidedAtMs: decidedAtMs ?? this.decidedAtMs,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (chatId.present) {
+      map['chat_id'] = Variable<String>(chatId.value);
+    }
+    if (wallpaper.present) {
+      map['wallpaper'] = Variable<String>(wallpaper.value);
+    }
+    if (accent.present) {
+      map['accent'] = Variable<String>(accent.value);
+    }
+    if (bubbleStyle.present) {
+      map['bubble_style'] = Variable<String>(bubbleStyle.value);
+    }
+    if (proposedBy.present) {
+      map['proposed_by'] = Variable<String>(proposedBy.value);
+    }
+    if (state.present) {
+      map['state'] = Variable<String>(state.value);
+    }
+    if (createdAtMs.present) {
+      map['created_at_ms'] = Variable<int>(createdAtMs.value);
+    }
+    if (decidedAtMs.present) {
+      map['decided_at_ms'] = Variable<int>(decidedAtMs.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SharedThemeProposalsCompanion(')
+          ..write('id: $id, ')
+          ..write('chatId: $chatId, ')
+          ..write('wallpaper: $wallpaper, ')
+          ..write('accent: $accent, ')
+          ..write('bubbleStyle: $bubbleStyle, ')
+          ..write('proposedBy: $proposedBy, ')
+          ..write('state: $state, ')
+          ..write('createdAtMs: $createdAtMs, ')
+          ..write('decidedAtMs: $decidedAtMs, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$SgDatabase extends GeneratedDatabase {
   _$SgDatabase(QueryExecutor e) : super(e);
   $SgDatabaseManager get managers => $SgDatabaseManager(this);
@@ -20808,6 +24278,22 @@ abstract class _$SgDatabase extends GeneratedDatabase {
   late final $MessageThreadsTable messageThreads = $MessageThreadsTable(this);
   late final $KeepRequestsTable keepRequests = $KeepRequestsTable(this);
   late final $MessageLinksTable messageLinks = $MessageLinksTable(this);
+  late final $SavedCollectionsTable savedCollections = $SavedCollectionsTable(
+    this,
+  );
+  late final $CollectionItemsTable collectionItems = $CollectionItemsTable(
+    this,
+  );
+  late final $CollectionSharesTable collectionShares = $CollectionSharesTable(
+    this,
+  );
+  late final $TextStickersTable textStickers = $TextStickersTable(this);
+  late final $CustomReactionsTable customReactions = $CustomReactionsTable(
+    this,
+  );
+  late final $ChatThemesTable chatThemes = $ChatThemesTable(this);
+  late final $SharedThemeProposalsTable sharedThemeProposals =
+      $SharedThemeProposalsTable(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -20853,6 +24339,13 @@ abstract class _$SgDatabase extends GeneratedDatabase {
     messageThreads,
     keepRequests,
     messageLinks,
+    savedCollections,
+    collectionItems,
+    collectionShares,
+    textStickers,
+    customReactions,
+    chatThemes,
+    sharedThemeProposals,
   ];
   @override
   StreamQueryUpdateRules get streamUpdateRules => const StreamQueryUpdateRules([
@@ -20919,6 +24412,20 @@ abstract class _$SgDatabase extends GeneratedDatabase {
       ),
       result: [TableUpdate('saved_item_tags', kind: UpdateKind.delete)],
     ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'saved_collections',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('collection_items', kind: UpdateKind.delete)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'saved_collections',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('collection_shares', kind: UpdateKind.delete)],
+    ),
   ]);
 }
 
@@ -20949,6 +24456,11 @@ typedef $$ChatsTableCreateCompanionBuilder = ChatsCompanion Function({
   Value<int?> theirUtcOffsetMin,
   Value<int?> theirQuietStartMin,
   Value<int?> theirQuietEndMin,
+  Value<bool> lockLight,
+  Value<int> lockIdleMinutes,
+  Value<bool> lockNeutralRow,
+  Value<bool> needsReply,
+  Value<int?> needsReplyAtMs,
   Value<int> rowid,
 });
 typedef $$ChatsTableUpdateCompanionBuilder = ChatsCompanion Function({
@@ -20978,6 +24490,11 @@ typedef $$ChatsTableUpdateCompanionBuilder = ChatsCompanion Function({
   Value<int?> theirUtcOffsetMin,
   Value<int?> theirQuietStartMin,
   Value<int?> theirQuietEndMin,
+  Value<bool> lockLight,
+  Value<int> lockIdleMinutes,
+  Value<bool> lockNeutralRow,
+  Value<bool> needsReply,
+  Value<int?> needsReplyAtMs,
   Value<int> rowid,
 });
 
@@ -21176,6 +24693,31 @@ class $$ChatsTableFilterComposer extends Composer<_$SgDatabase, $ChatsTable> {
 
   ColumnFilters<int> get theirQuietEndMin => $composableBuilder(
     column: $table.theirQuietEndMin,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get lockLight => $composableBuilder(
+    column: $table.lockLight,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get lockIdleMinutes => $composableBuilder(
+    column: $table.lockIdleMinutes,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get lockNeutralRow => $composableBuilder(
+    column: $table.lockNeutralRow,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get needsReply => $composableBuilder(
+    column: $table.needsReply,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get needsReplyAtMs => $composableBuilder(
+    column: $table.needsReplyAtMs,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -21392,6 +24934,31 @@ class $$ChatsTableOrderingComposer extends Composer<_$SgDatabase, $ChatsTable> {
     column: $table.theirQuietEndMin,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<bool> get lockLight => $composableBuilder(
+    column: $table.lockLight,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get lockIdleMinutes => $composableBuilder(
+    column: $table.lockIdleMinutes,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get lockNeutralRow => $composableBuilder(
+    column: $table.lockNeutralRow,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get needsReply => $composableBuilder(
+    column: $table.needsReply,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get needsReplyAtMs => $composableBuilder(
+    column: $table.needsReplyAtMs,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$ChatsTableAnnotationComposer
@@ -21510,6 +25077,29 @@ class $$ChatsTableAnnotationComposer
 
   GeneratedColumn<int> get theirQuietEndMin => $composableBuilder(
     column: $table.theirQuietEndMin,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get lockLight =>
+      $composableBuilder(column: $table.lockLight, builder: (column) => column);
+
+  GeneratedColumn<int> get lockIdleMinutes => $composableBuilder(
+    column: $table.lockIdleMinutes,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get lockNeutralRow => $composableBuilder(
+    column: $table.lockNeutralRow,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get needsReply => $composableBuilder(
+    column: $table.needsReply,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get needsReplyAtMs => $composableBuilder(
+    column: $table.needsReplyAtMs,
     builder: (column) => column,
   );
 
@@ -21647,6 +25237,11 @@ class $$ChatsTableTableManager
                 Value<int?> theirUtcOffsetMin = const Value.absent(),
                 Value<int?> theirQuietStartMin = const Value.absent(),
                 Value<int?> theirQuietEndMin = const Value.absent(),
+                Value<bool> lockLight = const Value.absent(),
+                Value<int> lockIdleMinutes = const Value.absent(),
+                Value<bool> lockNeutralRow = const Value.absent(),
+                Value<bool> needsReply = const Value.absent(),
+                Value<int?> needsReplyAtMs = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => ChatsCompanion(
                 id: id,
@@ -21675,6 +25270,11 @@ class $$ChatsTableTableManager
                 theirUtcOffsetMin: theirUtcOffsetMin,
                 theirQuietStartMin: theirQuietStartMin,
                 theirQuietEndMin: theirQuietEndMin,
+                lockLight: lockLight,
+                lockIdleMinutes: lockIdleMinutes,
+                lockNeutralRow: lockNeutralRow,
+                needsReply: needsReply,
+                needsReplyAtMs: needsReplyAtMs,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -21705,6 +25305,11 @@ class $$ChatsTableTableManager
                 Value<int?> theirUtcOffsetMin = const Value.absent(),
                 Value<int?> theirQuietStartMin = const Value.absent(),
                 Value<int?> theirQuietEndMin = const Value.absent(),
+                Value<bool> lockLight = const Value.absent(),
+                Value<int> lockIdleMinutes = const Value.absent(),
+                Value<bool> lockNeutralRow = const Value.absent(),
+                Value<bool> needsReply = const Value.absent(),
+                Value<int?> needsReplyAtMs = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => ChatsCompanion.insert(
                 id: id,
@@ -21733,6 +25338,11 @@ class $$ChatsTableTableManager
                 theirUtcOffsetMin: theirUtcOffsetMin,
                 theirQuietStartMin: theirQuietStartMin,
                 theirQuietEndMin: theirQuietEndMin,
+                lockLight: lockLight,
+                lockIdleMinutes: lockIdleMinutes,
+                lockNeutralRow: lockNeutralRow,
+                needsReply: needsReply,
+                needsReplyAtMs: needsReplyAtMs,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
@@ -26033,6 +29643,8 @@ typedef $$ChatFoldersTableCreateCompanionBuilder =
       Value<int> sortOrder,
       Value<String> autoRule,
       Value<String?> labelId,
+      Value<String?> smartRuleJson,
+      Value<bool> pinnedToToday,
       Value<String> spaceId,
       required int createdAtMs,
       required int updatedAtMs,
@@ -26047,6 +29659,8 @@ typedef $$ChatFoldersTableUpdateCompanionBuilder =
       Value<int> sortOrder,
       Value<String> autoRule,
       Value<String?> labelId,
+      Value<String?> smartRuleJson,
+      Value<bool> pinnedToToday,
       Value<String> spaceId,
       Value<int> createdAtMs,
       Value<int> updatedAtMs,
@@ -26094,6 +29708,16 @@ class $$ChatFoldersTableFilterComposer
 
   ColumnFilters<String> get labelId => $composableBuilder(
     column: $table.labelId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get smartRuleJson => $composableBuilder(
+    column: $table.smartRuleJson,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get pinnedToToday => $composableBuilder(
+    column: $table.pinnedToToday,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -26157,6 +29781,16 @@ class $$ChatFoldersTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get smartRuleJson => $composableBuilder(
+    column: $table.smartRuleJson,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get pinnedToToday => $composableBuilder(
+    column: $table.pinnedToToday,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get spaceId => $composableBuilder(
     column: $table.spaceId,
     builder: (column) => ColumnOrderings(column),
@@ -26202,6 +29836,16 @@ class $$ChatFoldersTableAnnotationComposer
 
   GeneratedColumn<String> get labelId =>
       $composableBuilder(column: $table.labelId, builder: (column) => column);
+
+  GeneratedColumn<String> get smartRuleJson => $composableBuilder(
+    column: $table.smartRuleJson,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get pinnedToToday => $composableBuilder(
+    column: $table.pinnedToToday,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<String> get spaceId =>
       $composableBuilder(column: $table.spaceId, builder: (column) => column);
@@ -26255,6 +29899,8 @@ class $$ChatFoldersTableTableManager
                 Value<int> sortOrder = const Value.absent(),
                 Value<String> autoRule = const Value.absent(),
                 Value<String?> labelId = const Value.absent(),
+                Value<String?> smartRuleJson = const Value.absent(),
+                Value<bool> pinnedToToday = const Value.absent(),
                 Value<String> spaceId = const Value.absent(),
                 Value<int> createdAtMs = const Value.absent(),
                 Value<int> updatedAtMs = const Value.absent(),
@@ -26267,6 +29913,8 @@ class $$ChatFoldersTableTableManager
                 sortOrder: sortOrder,
                 autoRule: autoRule,
                 labelId: labelId,
+                smartRuleJson: smartRuleJson,
+                pinnedToToday: pinnedToToday,
                 spaceId: spaceId,
                 createdAtMs: createdAtMs,
                 updatedAtMs: updatedAtMs,
@@ -26281,6 +29929,8 @@ class $$ChatFoldersTableTableManager
                 Value<int> sortOrder = const Value.absent(),
                 Value<String> autoRule = const Value.absent(),
                 Value<String?> labelId = const Value.absent(),
+                Value<String?> smartRuleJson = const Value.absent(),
+                Value<bool> pinnedToToday = const Value.absent(),
                 Value<String> spaceId = const Value.absent(),
                 required int createdAtMs,
                 required int updatedAtMs,
@@ -26293,6 +29943,8 @@ class $$ChatFoldersTableTableManager
                 sortOrder: sortOrder,
                 autoRule: autoRule,
                 labelId: labelId,
+                smartRuleJson: smartRuleJson,
+                pinnedToToday: pinnedToToday,
                 spaceId: spaceId,
                 createdAtMs: createdAtMs,
                 updatedAtMs: updatedAtMs,
@@ -27092,6 +30744,10 @@ typedef $$ScheduledMessagesTableCreateCompanionBuilder =
       Value<String?> serverId,
       required String state,
       required int createdAtMs,
+      Value<String> repeatRule,
+      Value<int?> repeatEndAtMs,
+      Value<bool> repeatPaused,
+      Value<int> repeatSkippedCount,
       Value<int> rowid,
     });
 typedef $$ScheduledMessagesTableUpdateCompanionBuilder =
@@ -27107,6 +30763,10 @@ typedef $$ScheduledMessagesTableUpdateCompanionBuilder =
       Value<String?> serverId,
       Value<String> state,
       Value<int> createdAtMs,
+      Value<String> repeatRule,
+      Value<int?> repeatEndAtMs,
+      Value<bool> repeatPaused,
+      Value<int> repeatSkippedCount,
       Value<int> rowid,
     });
 
@@ -27171,6 +30831,26 @@ class $$ScheduledMessagesTableFilterComposer
 
   ColumnFilters<int> get createdAtMs => $composableBuilder(
     column: $table.createdAtMs,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get repeatRule => $composableBuilder(
+    column: $table.repeatRule,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get repeatEndAtMs => $composableBuilder(
+    column: $table.repeatEndAtMs,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get repeatPaused => $composableBuilder(
+    column: $table.repeatPaused,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get repeatSkippedCount => $composableBuilder(
+    column: $table.repeatSkippedCount,
     builder: (column) => ColumnFilters(column),
   );
 }
@@ -27238,6 +30918,26 @@ class $$ScheduledMessagesTableOrderingComposer
     column: $table.createdAtMs,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<String> get repeatRule => $composableBuilder(
+    column: $table.repeatRule,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get repeatEndAtMs => $composableBuilder(
+    column: $table.repeatEndAtMs,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get repeatPaused => $composableBuilder(
+    column: $table.repeatPaused,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get repeatSkippedCount => $composableBuilder(
+    column: $table.repeatSkippedCount,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$ScheduledMessagesTableAnnotationComposer
@@ -27285,6 +30985,26 @@ class $$ScheduledMessagesTableAnnotationComposer
 
   GeneratedColumn<int> get createdAtMs => $composableBuilder(
     column: $table.createdAtMs,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get repeatRule => $composableBuilder(
+    column: $table.repeatRule,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get repeatEndAtMs => $composableBuilder(
+    column: $table.repeatEndAtMs,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get repeatPaused => $composableBuilder(
+    column: $table.repeatPaused,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get repeatSkippedCount => $composableBuilder(
+    column: $table.repeatSkippedCount,
     builder: (column) => column,
   );
 }
@@ -27340,6 +31060,10 @@ class $$ScheduledMessagesTableTableManager
                 Value<String?> serverId = const Value.absent(),
                 Value<String> state = const Value.absent(),
                 Value<int> createdAtMs = const Value.absent(),
+                Value<String> repeatRule = const Value.absent(),
+                Value<int?> repeatEndAtMs = const Value.absent(),
+                Value<bool> repeatPaused = const Value.absent(),
+                Value<int> repeatSkippedCount = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => ScheduledMessagesCompanion(
                 id: id,
@@ -27353,6 +31077,10 @@ class $$ScheduledMessagesTableTableManager
                 serverId: serverId,
                 state: state,
                 createdAtMs: createdAtMs,
+                repeatRule: repeatRule,
+                repeatEndAtMs: repeatEndAtMs,
+                repeatPaused: repeatPaused,
+                repeatSkippedCount: repeatSkippedCount,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -27368,6 +31096,10 @@ class $$ScheduledMessagesTableTableManager
                 Value<String?> serverId = const Value.absent(),
                 required String state,
                 required int createdAtMs,
+                Value<String> repeatRule = const Value.absent(),
+                Value<int?> repeatEndAtMs = const Value.absent(),
+                Value<bool> repeatPaused = const Value.absent(),
+                Value<int> repeatSkippedCount = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => ScheduledMessagesCompanion.insert(
                 id: id,
@@ -27381,6 +31113,10 @@ class $$ScheduledMessagesTableTableManager
                 serverId: serverId,
                 state: state,
                 createdAtMs: createdAtMs,
+                repeatRule: repeatRule,
+                repeatEndAtMs: repeatEndAtMs,
+                repeatPaused: repeatPaused,
+                repeatSkippedCount: repeatSkippedCount,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
@@ -33487,6 +37223,2050 @@ typedef $$MessageLinksTableProcessedTableManager =
       MessageLink,
       PrefetchHooks Function()
     >;
+typedef $$SavedCollectionsTableCreateCompanionBuilder =
+    SavedCollectionsCompanion Function({
+      required String id,
+      required String name,
+      required String color,
+      Value<int> sortOrder,
+      required int createdAtMs,
+      required int updatedAtMs,
+      Value<int> rowid,
+    });
+typedef $$SavedCollectionsTableUpdateCompanionBuilder =
+    SavedCollectionsCompanion Function({
+      Value<String> id,
+      Value<String> name,
+      Value<String> color,
+      Value<int> sortOrder,
+      Value<int> createdAtMs,
+      Value<int> updatedAtMs,
+      Value<int> rowid,
+    });
+
+final class $$SavedCollectionsTableReferences
+    extends
+        BaseReferences<_$SgDatabase, $SavedCollectionsTable, SavedCollection> {
+  $$SavedCollectionsTableReferences(
+    super.$_db,
+    super.$_table,
+    super.$_typedResult,
+  );
+
+  static MultiTypedResultKey<$CollectionItemsTable, List<CollectionItem>>
+  _collectionItemsRefsTable(_$SgDatabase db) => MultiTypedResultKey.fromTable(
+    db.collectionItems,
+    aliasName: 'saved_collections__id__collection_items__collection_id',
+  );
+
+  $$CollectionItemsTableProcessedTableManager get collectionItemsRefs {
+    final manager = $$CollectionItemsTableTableManager(
+      $_db,
+      $_db.collectionItems,
+    ).filter((f) => f.collectionId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(
+      _collectionItemsRefsTable($_db),
+    );
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
+  static MultiTypedResultKey<$CollectionSharesTable, List<CollectionShare>>
+  _collectionSharesRefsTable(_$SgDatabase db) => MultiTypedResultKey.fromTable(
+    db.collectionShares,
+    aliasName: 'saved_collections__id__collection_shares__collection_id',
+  );
+
+  $$CollectionSharesTableProcessedTableManager get collectionSharesRefs {
+    final manager = $$CollectionSharesTableTableManager(
+      $_db,
+      $_db.collectionShares,
+    ).filter((f) => f.collectionId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(
+      _collectionSharesRefsTable($_db),
+    );
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+}
+
+class $$SavedCollectionsTableFilterComposer
+    extends Composer<_$SgDatabase, $SavedCollectionsTable> {
+  $$SavedCollectionsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get color => $composableBuilder(
+    column: $table.color,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get sortOrder => $composableBuilder(
+    column: $table.sortOrder,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get createdAtMs => $composableBuilder(
+    column: $table.createdAtMs,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get updatedAtMs => $composableBuilder(
+    column: $table.updatedAtMs,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  Expression<bool> collectionItemsRefs(
+    Expression<bool> Function($$CollectionItemsTableFilterComposer f) f,
+  ) {
+    final $$CollectionItemsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.collectionItems,
+      getReferencedColumn: (t) => t.collectionId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$CollectionItemsTableFilterComposer(
+            $db: $db,
+            $table: $db.collectionItems,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> collectionSharesRefs(
+    Expression<bool> Function($$CollectionSharesTableFilterComposer f) f,
+  ) {
+    final $$CollectionSharesTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.collectionShares,
+      getReferencedColumn: (t) => t.collectionId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$CollectionSharesTableFilterComposer(
+            $db: $db,
+            $table: $db.collectionShares,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+}
+
+class $$SavedCollectionsTableOrderingComposer
+    extends Composer<_$SgDatabase, $SavedCollectionsTable> {
+  $$SavedCollectionsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get color => $composableBuilder(
+    column: $table.color,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get sortOrder => $composableBuilder(
+    column: $table.sortOrder,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get createdAtMs => $composableBuilder(
+    column: $table.createdAtMs,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get updatedAtMs => $composableBuilder(
+    column: $table.updatedAtMs,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$SavedCollectionsTableAnnotationComposer
+    extends Composer<_$SgDatabase, $SavedCollectionsTable> {
+  $$SavedCollectionsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get name =>
+      $composableBuilder(column: $table.name, builder: (column) => column);
+
+  GeneratedColumn<String> get color =>
+      $composableBuilder(column: $table.color, builder: (column) => column);
+
+  GeneratedColumn<int> get sortOrder =>
+      $composableBuilder(column: $table.sortOrder, builder: (column) => column);
+
+  GeneratedColumn<int> get createdAtMs => $composableBuilder(
+    column: $table.createdAtMs,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get updatedAtMs => $composableBuilder(
+    column: $table.updatedAtMs,
+    builder: (column) => column,
+  );
+
+  Expression<T> collectionItemsRefs<T extends Object>(
+    Expression<T> Function($$CollectionItemsTableAnnotationComposer a) f,
+  ) {
+    final $$CollectionItemsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.collectionItems,
+      getReferencedColumn: (t) => t.collectionId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$CollectionItemsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.collectionItems,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<T> collectionSharesRefs<T extends Object>(
+    Expression<T> Function($$CollectionSharesTableAnnotationComposer a) f,
+  ) {
+    final $$CollectionSharesTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.collectionShares,
+      getReferencedColumn: (t) => t.collectionId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$CollectionSharesTableAnnotationComposer(
+            $db: $db,
+            $table: $db.collectionShares,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+}
+
+class $$SavedCollectionsTableTableManager
+    extends
+        RootTableManager<
+          _$SgDatabase,
+          $SavedCollectionsTable,
+          SavedCollection,
+          $$SavedCollectionsTableFilterComposer,
+          $$SavedCollectionsTableOrderingComposer,
+          $$SavedCollectionsTableAnnotationComposer,
+          $$SavedCollectionsTableCreateCompanionBuilder,
+          $$SavedCollectionsTableUpdateCompanionBuilder,
+          (SavedCollection, $$SavedCollectionsTableReferences),
+          SavedCollection,
+          PrefetchHooks Function({
+            bool collectionItemsRefs,
+            bool collectionSharesRefs,
+          })
+        > {
+  $$SavedCollectionsTableTableManager(
+    _$SgDatabase db,
+    $SavedCollectionsTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$SavedCollectionsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$SavedCollectionsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$SavedCollectionsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> name = const Value.absent(),
+                Value<String> color = const Value.absent(),
+                Value<int> sortOrder = const Value.absent(),
+                Value<int> createdAtMs = const Value.absent(),
+                Value<int> updatedAtMs = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => SavedCollectionsCompanion(
+                id: id,
+                name: name,
+                color: color,
+                sortOrder: sortOrder,
+                createdAtMs: createdAtMs,
+                updatedAtMs: updatedAtMs,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String name,
+                required String color,
+                Value<int> sortOrder = const Value.absent(),
+                required int createdAtMs,
+                required int updatedAtMs,
+                Value<int> rowid = const Value.absent(),
+              }) => SavedCollectionsCompanion.insert(
+                id: id,
+                name: name,
+                color: color,
+                sortOrder: sortOrder,
+                createdAtMs: createdAtMs,
+                updatedAtMs: updatedAtMs,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$SavedCollectionsTable, SavedCollection>(table),
+                  $$SavedCollectionsTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback:
+              ({collectionItemsRefs = false, collectionSharesRefs = false}) {
+                return PrefetchHooks(
+                  db: db,
+                  explicitlyWatchedTables: [
+                    if (collectionItemsRefs) db.collectionItems,
+                    if (collectionSharesRefs) db.collectionShares,
+                  ],
+                  addJoins: null,
+                  getPrefetchedDataCallback: (items) async {
+                    return [
+                      if (collectionItemsRefs)
+                        await $_getPrefetchedDataByColumns<
+                          SavedCollection,
+                          $SavedCollectionsTable,
+                          CollectionItem,
+                          $CollectionItemsTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$SavedCollectionsTableReferences
+                              ._collectionItemsRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$SavedCollectionsTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).collectionItemsRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'collection_id',
+                          typedResults: items,
+                        ),
+                      if (collectionSharesRefs)
+                        await $_getPrefetchedDataByColumns<
+                          SavedCollection,
+                          $SavedCollectionsTable,
+                          CollectionShare,
+                          $CollectionSharesTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$SavedCollectionsTableReferences
+                              ._collectionSharesRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$SavedCollectionsTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).collectionSharesRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'collection_id',
+                          typedResults: items,
+                        ),
+                    ];
+                  },
+                );
+              },
+        ),
+      );
+}
+
+typedef $$SavedCollectionsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$SgDatabase,
+      $SavedCollectionsTable,
+      SavedCollection,
+      $$SavedCollectionsTableFilterComposer,
+      $$SavedCollectionsTableOrderingComposer,
+      $$SavedCollectionsTableAnnotationComposer,
+      $$SavedCollectionsTableCreateCompanionBuilder,
+      $$SavedCollectionsTableUpdateCompanionBuilder,
+      (SavedCollection, $$SavedCollectionsTableReferences),
+      SavedCollection,
+      PrefetchHooks Function({
+        bool collectionItemsRefs,
+        bool collectionSharesRefs,
+      })
+    >;
+typedef $$CollectionItemsTableCreateCompanionBuilder =
+    CollectionItemsCompanion Function({
+      required String collectionId,
+      required String kind,
+      required String refId,
+      required int addedAtMs,
+      Value<int> rowid,
+    });
+typedef $$CollectionItemsTableUpdateCompanionBuilder =
+    CollectionItemsCompanion Function({
+      Value<String> collectionId,
+      Value<String> kind,
+      Value<String> refId,
+      Value<int> addedAtMs,
+      Value<int> rowid,
+    });
+
+final class $$CollectionItemsTableReferences
+    extends
+        BaseReferences<_$SgDatabase, $CollectionItemsTable, CollectionItem> {
+  $$CollectionItemsTableReferences(
+    super.$_db,
+    super.$_table,
+    super.$_typedResult,
+  );
+
+  static $SavedCollectionsTable _collectionIdTable(_$SgDatabase db) => db
+      .savedCollections
+      .createAlias('collection_items__collection_id__saved_collections__id');
+
+  $$SavedCollectionsTableProcessedTableManager get collectionId {
+    final $_column = $_itemColumn<String>('collection_id')!;
+
+    final manager = $$SavedCollectionsTableTableManager(
+      $_db,
+      $_db.savedCollections,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_collectionIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$CollectionItemsTableFilterComposer
+    extends Composer<_$SgDatabase, $CollectionItemsTable> {
+  $$CollectionItemsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get kind => $composableBuilder(
+    column: $table.kind,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get refId => $composableBuilder(
+    column: $table.refId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get addedAtMs => $composableBuilder(
+    column: $table.addedAtMs,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$SavedCollectionsTableFilterComposer get collectionId {
+    final $$SavedCollectionsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.collectionId,
+      referencedTable: $db.savedCollections,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$SavedCollectionsTableFilterComposer(
+            $db: $db,
+            $table: $db.savedCollections,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$CollectionItemsTableOrderingComposer
+    extends Composer<_$SgDatabase, $CollectionItemsTable> {
+  $$CollectionItemsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get kind => $composableBuilder(
+    column: $table.kind,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get refId => $composableBuilder(
+    column: $table.refId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get addedAtMs => $composableBuilder(
+    column: $table.addedAtMs,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$SavedCollectionsTableOrderingComposer get collectionId {
+    final $$SavedCollectionsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.collectionId,
+      referencedTable: $db.savedCollections,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$SavedCollectionsTableOrderingComposer(
+            $db: $db,
+            $table: $db.savedCollections,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$CollectionItemsTableAnnotationComposer
+    extends Composer<_$SgDatabase, $CollectionItemsTable> {
+  $$CollectionItemsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get kind =>
+      $composableBuilder(column: $table.kind, builder: (column) => column);
+
+  GeneratedColumn<String> get refId =>
+      $composableBuilder(column: $table.refId, builder: (column) => column);
+
+  GeneratedColumn<int> get addedAtMs =>
+      $composableBuilder(column: $table.addedAtMs, builder: (column) => column);
+
+  $$SavedCollectionsTableAnnotationComposer get collectionId {
+    final $$SavedCollectionsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.collectionId,
+      referencedTable: $db.savedCollections,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$SavedCollectionsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.savedCollections,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$CollectionItemsTableTableManager
+    extends
+        RootTableManager<
+          _$SgDatabase,
+          $CollectionItemsTable,
+          CollectionItem,
+          $$CollectionItemsTableFilterComposer,
+          $$CollectionItemsTableOrderingComposer,
+          $$CollectionItemsTableAnnotationComposer,
+          $$CollectionItemsTableCreateCompanionBuilder,
+          $$CollectionItemsTableUpdateCompanionBuilder,
+          (CollectionItem, $$CollectionItemsTableReferences),
+          CollectionItem,
+          PrefetchHooks Function({bool collectionId})
+        > {
+  $$CollectionItemsTableTableManager(
+    _$SgDatabase db,
+    $CollectionItemsTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$CollectionItemsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$CollectionItemsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$CollectionItemsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> collectionId = const Value.absent(),
+                Value<String> kind = const Value.absent(),
+                Value<String> refId = const Value.absent(),
+                Value<int> addedAtMs = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => CollectionItemsCompanion(
+                collectionId: collectionId,
+                kind: kind,
+                refId: refId,
+                addedAtMs: addedAtMs,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String collectionId,
+                required String kind,
+                required String refId,
+                required int addedAtMs,
+                Value<int> rowid = const Value.absent(),
+              }) => CollectionItemsCompanion.insert(
+                collectionId: collectionId,
+                kind: kind,
+                refId: refId,
+                addedAtMs: addedAtMs,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$CollectionItemsTable, CollectionItem>(table),
+                  $$CollectionItemsTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({collectionId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (collectionId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.collectionId,
+                        referencedTable: $$CollectionItemsTableReferences
+                            ._collectionIdTable(db),
+                        referencedColumn: $$CollectionItemsTableReferences
+                            ._collectionIdTable(db)
+                            .id,
+                      ) as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$CollectionItemsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$SgDatabase,
+      $CollectionItemsTable,
+      CollectionItem,
+      $$CollectionItemsTableFilterComposer,
+      $$CollectionItemsTableOrderingComposer,
+      $$CollectionItemsTableAnnotationComposer,
+      $$CollectionItemsTableCreateCompanionBuilder,
+      $$CollectionItemsTableUpdateCompanionBuilder,
+      (CollectionItem, $$CollectionItemsTableReferences),
+      CollectionItem,
+      PrefetchHooks Function({bool collectionId})
+    >;
+typedef $$CollectionSharesTableCreateCompanionBuilder =
+    CollectionSharesCompanion Function({
+      required String token,
+      required String collectionId,
+      required String chatId,
+      required String createdBy,
+      required int createdAtMs,
+      Value<bool> revoked,
+      Value<int> rowid,
+    });
+typedef $$CollectionSharesTableUpdateCompanionBuilder =
+    CollectionSharesCompanion Function({
+      Value<String> token,
+      Value<String> collectionId,
+      Value<String> chatId,
+      Value<String> createdBy,
+      Value<int> createdAtMs,
+      Value<bool> revoked,
+      Value<int> rowid,
+    });
+
+final class $$CollectionSharesTableReferences
+    extends
+        BaseReferences<_$SgDatabase, $CollectionSharesTable, CollectionShare> {
+  $$CollectionSharesTableReferences(
+    super.$_db,
+    super.$_table,
+    super.$_typedResult,
+  );
+
+  static $SavedCollectionsTable _collectionIdTable(_$SgDatabase db) => db
+      .savedCollections
+      .createAlias('collection_shares__collection_id__saved_collections__id');
+
+  $$SavedCollectionsTableProcessedTableManager get collectionId {
+    final $_column = $_itemColumn<String>('collection_id')!;
+
+    final manager = $$SavedCollectionsTableTableManager(
+      $_db,
+      $_db.savedCollections,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_collectionIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$CollectionSharesTableFilterComposer
+    extends Composer<_$SgDatabase, $CollectionSharesTable> {
+  $$CollectionSharesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get token => $composableBuilder(
+    column: $table.token,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get chatId => $composableBuilder(
+    column: $table.chatId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get createdBy => $composableBuilder(
+    column: $table.createdBy,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get createdAtMs => $composableBuilder(
+    column: $table.createdAtMs,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get revoked => $composableBuilder(
+    column: $table.revoked,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$SavedCollectionsTableFilterComposer get collectionId {
+    final $$SavedCollectionsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.collectionId,
+      referencedTable: $db.savedCollections,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$SavedCollectionsTableFilterComposer(
+            $db: $db,
+            $table: $db.savedCollections,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$CollectionSharesTableOrderingComposer
+    extends Composer<_$SgDatabase, $CollectionSharesTable> {
+  $$CollectionSharesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get token => $composableBuilder(
+    column: $table.token,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get chatId => $composableBuilder(
+    column: $table.chatId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get createdBy => $composableBuilder(
+    column: $table.createdBy,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get createdAtMs => $composableBuilder(
+    column: $table.createdAtMs,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get revoked => $composableBuilder(
+    column: $table.revoked,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$SavedCollectionsTableOrderingComposer get collectionId {
+    final $$SavedCollectionsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.collectionId,
+      referencedTable: $db.savedCollections,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$SavedCollectionsTableOrderingComposer(
+            $db: $db,
+            $table: $db.savedCollections,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$CollectionSharesTableAnnotationComposer
+    extends Composer<_$SgDatabase, $CollectionSharesTable> {
+  $$CollectionSharesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get token =>
+      $composableBuilder(column: $table.token, builder: (column) => column);
+
+  GeneratedColumn<String> get chatId =>
+      $composableBuilder(column: $table.chatId, builder: (column) => column);
+
+  GeneratedColumn<String> get createdBy =>
+      $composableBuilder(column: $table.createdBy, builder: (column) => column);
+
+  GeneratedColumn<int> get createdAtMs => $composableBuilder(
+    column: $table.createdAtMs,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get revoked =>
+      $composableBuilder(column: $table.revoked, builder: (column) => column);
+
+  $$SavedCollectionsTableAnnotationComposer get collectionId {
+    final $$SavedCollectionsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.collectionId,
+      referencedTable: $db.savedCollections,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$SavedCollectionsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.savedCollections,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$CollectionSharesTableTableManager
+    extends
+        RootTableManager<
+          _$SgDatabase,
+          $CollectionSharesTable,
+          CollectionShare,
+          $$CollectionSharesTableFilterComposer,
+          $$CollectionSharesTableOrderingComposer,
+          $$CollectionSharesTableAnnotationComposer,
+          $$CollectionSharesTableCreateCompanionBuilder,
+          $$CollectionSharesTableUpdateCompanionBuilder,
+          (CollectionShare, $$CollectionSharesTableReferences),
+          CollectionShare,
+          PrefetchHooks Function({bool collectionId})
+        > {
+  $$CollectionSharesTableTableManager(
+    _$SgDatabase db,
+    $CollectionSharesTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$CollectionSharesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$CollectionSharesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$CollectionSharesTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> token = const Value.absent(),
+                Value<String> collectionId = const Value.absent(),
+                Value<String> chatId = const Value.absent(),
+                Value<String> createdBy = const Value.absent(),
+                Value<int> createdAtMs = const Value.absent(),
+                Value<bool> revoked = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => CollectionSharesCompanion(
+                token: token,
+                collectionId: collectionId,
+                chatId: chatId,
+                createdBy: createdBy,
+                createdAtMs: createdAtMs,
+                revoked: revoked,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String token,
+                required String collectionId,
+                required String chatId,
+                required String createdBy,
+                required int createdAtMs,
+                Value<bool> revoked = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => CollectionSharesCompanion.insert(
+                token: token,
+                collectionId: collectionId,
+                chatId: chatId,
+                createdBy: createdBy,
+                createdAtMs: createdAtMs,
+                revoked: revoked,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$CollectionSharesTable, CollectionShare>(table),
+                  $$CollectionSharesTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({collectionId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (collectionId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.collectionId,
+                        referencedTable: $$CollectionSharesTableReferences
+                            ._collectionIdTable(db),
+                        referencedColumn: $$CollectionSharesTableReferences
+                            ._collectionIdTable(db)
+                            .id,
+                      ) as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$CollectionSharesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$SgDatabase,
+      $CollectionSharesTable,
+      CollectionShare,
+      $$CollectionSharesTableFilterComposer,
+      $$CollectionSharesTableOrderingComposer,
+      $$CollectionSharesTableAnnotationComposer,
+      $$CollectionSharesTableCreateCompanionBuilder,
+      $$CollectionSharesTableUpdateCompanionBuilder,
+      (CollectionShare, $$CollectionSharesTableReferences),
+      CollectionShare,
+      PrefetchHooks Function({bool collectionId})
+    >;
+typedef $$TextStickersTableCreateCompanionBuilder =
+    TextStickersCompanion Function({
+      required String id,
+      required String phrase,
+      required String style,
+      Value<bool> favourite,
+      required int createdAtMs,
+      Value<int> rowid,
+    });
+typedef $$TextStickersTableUpdateCompanionBuilder =
+    TextStickersCompanion Function({
+      Value<String> id,
+      Value<String> phrase,
+      Value<String> style,
+      Value<bool> favourite,
+      Value<int> createdAtMs,
+      Value<int> rowid,
+    });
+
+class $$TextStickersTableFilterComposer
+    extends Composer<_$SgDatabase, $TextStickersTable> {
+  $$TextStickersTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get phrase => $composableBuilder(
+    column: $table.phrase,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get style => $composableBuilder(
+    column: $table.style,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get favourite => $composableBuilder(
+    column: $table.favourite,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get createdAtMs => $composableBuilder(
+    column: $table.createdAtMs,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$TextStickersTableOrderingComposer
+    extends Composer<_$SgDatabase, $TextStickersTable> {
+  $$TextStickersTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get phrase => $composableBuilder(
+    column: $table.phrase,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get style => $composableBuilder(
+    column: $table.style,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get favourite => $composableBuilder(
+    column: $table.favourite,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get createdAtMs => $composableBuilder(
+    column: $table.createdAtMs,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$TextStickersTableAnnotationComposer
+    extends Composer<_$SgDatabase, $TextStickersTable> {
+  $$TextStickersTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get phrase =>
+      $composableBuilder(column: $table.phrase, builder: (column) => column);
+
+  GeneratedColumn<String> get style =>
+      $composableBuilder(column: $table.style, builder: (column) => column);
+
+  GeneratedColumn<bool> get favourite =>
+      $composableBuilder(column: $table.favourite, builder: (column) => column);
+
+  GeneratedColumn<int> get createdAtMs => $composableBuilder(
+    column: $table.createdAtMs,
+    builder: (column) => column,
+  );
+}
+
+class $$TextStickersTableTableManager
+    extends
+        RootTableManager<
+          _$SgDatabase,
+          $TextStickersTable,
+          TextSticker,
+          $$TextStickersTableFilterComposer,
+          $$TextStickersTableOrderingComposer,
+          $$TextStickersTableAnnotationComposer,
+          $$TextStickersTableCreateCompanionBuilder,
+          $$TextStickersTableUpdateCompanionBuilder,
+          (
+            TextSticker,
+            BaseReferences<_$SgDatabase, $TextStickersTable, TextSticker>,
+          ),
+          TextSticker,
+          PrefetchHooks Function()
+        > {
+  $$TextStickersTableTableManager(_$SgDatabase db, $TextStickersTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$TextStickersTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$TextStickersTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$TextStickersTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> phrase = const Value.absent(),
+                Value<String> style = const Value.absent(),
+                Value<bool> favourite = const Value.absent(),
+                Value<int> createdAtMs = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => TextStickersCompanion(
+                id: id,
+                phrase: phrase,
+                style: style,
+                favourite: favourite,
+                createdAtMs: createdAtMs,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String phrase,
+                required String style,
+                Value<bool> favourite = const Value.absent(),
+                required int createdAtMs,
+                Value<int> rowid = const Value.absent(),
+              }) => TextStickersCompanion.insert(
+                id: id,
+                phrase: phrase,
+                style: style,
+                favourite: favourite,
+                createdAtMs: createdAtMs,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$TextStickersTable, TextSticker>(table),
+                  BaseReferences<_$SgDatabase, $TextStickersTable, TextSticker>(
+                    db,
+                    table,
+                    e,
+                  ),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$TextStickersTableProcessedTableManager =
+    ProcessedTableManager<
+      _$SgDatabase,
+      $TextStickersTable,
+      TextSticker,
+      $$TextStickersTableFilterComposer,
+      $$TextStickersTableOrderingComposer,
+      $$TextStickersTableAnnotationComposer,
+      $$TextStickersTableCreateCompanionBuilder,
+      $$TextStickersTableUpdateCompanionBuilder,
+      (
+        TextSticker,
+        BaseReferences<_$SgDatabase, $TextStickersTable, TextSticker>,
+      ),
+      TextSticker,
+      PrefetchHooks Function()
+    >;
+typedef $$CustomReactionsTableCreateCompanionBuilder =
+    CustomReactionsCompanion Function({
+      required String id,
+      required String emoji,
+      Value<String?> stickerId,
+      Value<bool> favourite,
+      required int createdAtMs,
+      Value<int> rowid,
+    });
+typedef $$CustomReactionsTableUpdateCompanionBuilder =
+    CustomReactionsCompanion Function({
+      Value<String> id,
+      Value<String> emoji,
+      Value<String?> stickerId,
+      Value<bool> favourite,
+      Value<int> createdAtMs,
+      Value<int> rowid,
+    });
+
+class $$CustomReactionsTableFilterComposer
+    extends Composer<_$SgDatabase, $CustomReactionsTable> {
+  $$CustomReactionsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get emoji => $composableBuilder(
+    column: $table.emoji,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get stickerId => $composableBuilder(
+    column: $table.stickerId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get favourite => $composableBuilder(
+    column: $table.favourite,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get createdAtMs => $composableBuilder(
+    column: $table.createdAtMs,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$CustomReactionsTableOrderingComposer
+    extends Composer<_$SgDatabase, $CustomReactionsTable> {
+  $$CustomReactionsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get emoji => $composableBuilder(
+    column: $table.emoji,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get stickerId => $composableBuilder(
+    column: $table.stickerId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get favourite => $composableBuilder(
+    column: $table.favourite,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get createdAtMs => $composableBuilder(
+    column: $table.createdAtMs,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$CustomReactionsTableAnnotationComposer
+    extends Composer<_$SgDatabase, $CustomReactionsTable> {
+  $$CustomReactionsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get emoji =>
+      $composableBuilder(column: $table.emoji, builder: (column) => column);
+
+  GeneratedColumn<String> get stickerId =>
+      $composableBuilder(column: $table.stickerId, builder: (column) => column);
+
+  GeneratedColumn<bool> get favourite =>
+      $composableBuilder(column: $table.favourite, builder: (column) => column);
+
+  GeneratedColumn<int> get createdAtMs => $composableBuilder(
+    column: $table.createdAtMs,
+    builder: (column) => column,
+  );
+}
+
+class $$CustomReactionsTableTableManager
+    extends
+        RootTableManager<
+          _$SgDatabase,
+          $CustomReactionsTable,
+          CustomReaction,
+          $$CustomReactionsTableFilterComposer,
+          $$CustomReactionsTableOrderingComposer,
+          $$CustomReactionsTableAnnotationComposer,
+          $$CustomReactionsTableCreateCompanionBuilder,
+          $$CustomReactionsTableUpdateCompanionBuilder,
+          (
+            CustomReaction,
+            BaseReferences<_$SgDatabase, $CustomReactionsTable, CustomReaction>,
+          ),
+          CustomReaction,
+          PrefetchHooks Function()
+        > {
+  $$CustomReactionsTableTableManager(
+    _$SgDatabase db,
+    $CustomReactionsTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$CustomReactionsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$CustomReactionsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$CustomReactionsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> emoji = const Value.absent(),
+                Value<String?> stickerId = const Value.absent(),
+                Value<bool> favourite = const Value.absent(),
+                Value<int> createdAtMs = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => CustomReactionsCompanion(
+                id: id,
+                emoji: emoji,
+                stickerId: stickerId,
+                favourite: favourite,
+                createdAtMs: createdAtMs,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String emoji,
+                Value<String?> stickerId = const Value.absent(),
+                Value<bool> favourite = const Value.absent(),
+                required int createdAtMs,
+                Value<int> rowid = const Value.absent(),
+              }) => CustomReactionsCompanion.insert(
+                id: id,
+                emoji: emoji,
+                stickerId: stickerId,
+                favourite: favourite,
+                createdAtMs: createdAtMs,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$CustomReactionsTable, CustomReaction>(table),
+                  BaseReferences<
+                    _$SgDatabase,
+                    $CustomReactionsTable,
+                    CustomReaction
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$CustomReactionsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$SgDatabase,
+      $CustomReactionsTable,
+      CustomReaction,
+      $$CustomReactionsTableFilterComposer,
+      $$CustomReactionsTableOrderingComposer,
+      $$CustomReactionsTableAnnotationComposer,
+      $$CustomReactionsTableCreateCompanionBuilder,
+      $$CustomReactionsTableUpdateCompanionBuilder,
+      (
+        CustomReaction,
+        BaseReferences<_$SgDatabase, $CustomReactionsTable, CustomReaction>,
+      ),
+      CustomReaction,
+      PrefetchHooks Function()
+    >;
+typedef $$ChatThemesTableCreateCompanionBuilder = ChatThemesCompanion Function({
+  required String chatId,
+  required String wallpaper,
+  required String accent,
+  required String bubbleStyle,
+  required String agreedBy,
+  required int updatedAtMs,
+  Value<int> rowid,
+});
+typedef $$ChatThemesTableUpdateCompanionBuilder = ChatThemesCompanion Function({
+  Value<String> chatId,
+  Value<String> wallpaper,
+  Value<String> accent,
+  Value<String> bubbleStyle,
+  Value<String> agreedBy,
+  Value<int> updatedAtMs,
+  Value<int> rowid,
+});
+
+class $$ChatThemesTableFilterComposer
+    extends Composer<_$SgDatabase, $ChatThemesTable> {
+  $$ChatThemesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get chatId => $composableBuilder(
+    column: $table.chatId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get wallpaper => $composableBuilder(
+    column: $table.wallpaper,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get accent => $composableBuilder(
+    column: $table.accent,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get bubbleStyle => $composableBuilder(
+    column: $table.bubbleStyle,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get agreedBy => $composableBuilder(
+    column: $table.agreedBy,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get updatedAtMs => $composableBuilder(
+    column: $table.updatedAtMs,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$ChatThemesTableOrderingComposer
+    extends Composer<_$SgDatabase, $ChatThemesTable> {
+  $$ChatThemesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get chatId => $composableBuilder(
+    column: $table.chatId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get wallpaper => $composableBuilder(
+    column: $table.wallpaper,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get accent => $composableBuilder(
+    column: $table.accent,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get bubbleStyle => $composableBuilder(
+    column: $table.bubbleStyle,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get agreedBy => $composableBuilder(
+    column: $table.agreedBy,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get updatedAtMs => $composableBuilder(
+    column: $table.updatedAtMs,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$ChatThemesTableAnnotationComposer
+    extends Composer<_$SgDatabase, $ChatThemesTable> {
+  $$ChatThemesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get chatId =>
+      $composableBuilder(column: $table.chatId, builder: (column) => column);
+
+  GeneratedColumn<String> get wallpaper =>
+      $composableBuilder(column: $table.wallpaper, builder: (column) => column);
+
+  GeneratedColumn<String> get accent =>
+      $composableBuilder(column: $table.accent, builder: (column) => column);
+
+  GeneratedColumn<String> get bubbleStyle => $composableBuilder(
+    column: $table.bubbleStyle,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get agreedBy =>
+      $composableBuilder(column: $table.agreedBy, builder: (column) => column);
+
+  GeneratedColumn<int> get updatedAtMs => $composableBuilder(
+    column: $table.updatedAtMs,
+    builder: (column) => column,
+  );
+}
+
+class $$ChatThemesTableTableManager
+    extends
+        RootTableManager<
+          _$SgDatabase,
+          $ChatThemesTable,
+          ChatTheme,
+          $$ChatThemesTableFilterComposer,
+          $$ChatThemesTableOrderingComposer,
+          $$ChatThemesTableAnnotationComposer,
+          $$ChatThemesTableCreateCompanionBuilder,
+          $$ChatThemesTableUpdateCompanionBuilder,
+          (
+            ChatTheme,
+            BaseReferences<_$SgDatabase, $ChatThemesTable, ChatTheme>,
+          ),
+          ChatTheme,
+          PrefetchHooks Function()
+        > {
+  $$ChatThemesTableTableManager(_$SgDatabase db, $ChatThemesTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$ChatThemesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$ChatThemesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$ChatThemesTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> chatId = const Value.absent(),
+                Value<String> wallpaper = const Value.absent(),
+                Value<String> accent = const Value.absent(),
+                Value<String> bubbleStyle = const Value.absent(),
+                Value<String> agreedBy = const Value.absent(),
+                Value<int> updatedAtMs = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => ChatThemesCompanion(
+                chatId: chatId,
+                wallpaper: wallpaper,
+                accent: accent,
+                bubbleStyle: bubbleStyle,
+                agreedBy: agreedBy,
+                updatedAtMs: updatedAtMs,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String chatId,
+                required String wallpaper,
+                required String accent,
+                required String bubbleStyle,
+                required String agreedBy,
+                required int updatedAtMs,
+                Value<int> rowid = const Value.absent(),
+              }) => ChatThemesCompanion.insert(
+                chatId: chatId,
+                wallpaper: wallpaper,
+                accent: accent,
+                bubbleStyle: bubbleStyle,
+                agreedBy: agreedBy,
+                updatedAtMs: updatedAtMs,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$ChatThemesTable, ChatTheme>(table),
+                  BaseReferences<_$SgDatabase, $ChatThemesTable, ChatTheme>(
+                    db,
+                    table,
+                    e,
+                  ),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$ChatThemesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$SgDatabase,
+      $ChatThemesTable,
+      ChatTheme,
+      $$ChatThemesTableFilterComposer,
+      $$ChatThemesTableOrderingComposer,
+      $$ChatThemesTableAnnotationComposer,
+      $$ChatThemesTableCreateCompanionBuilder,
+      $$ChatThemesTableUpdateCompanionBuilder,
+      (ChatTheme, BaseReferences<_$SgDatabase, $ChatThemesTable, ChatTheme>),
+      ChatTheme,
+      PrefetchHooks Function()
+    >;
+typedef $$SharedThemeProposalsTableCreateCompanionBuilder =
+    SharedThemeProposalsCompanion Function({
+      required String id,
+      required String chatId,
+      required String wallpaper,
+      required String accent,
+      required String bubbleStyle,
+      required String proposedBy,
+      required String state,
+      required int createdAtMs,
+      Value<int?> decidedAtMs,
+      Value<int> rowid,
+    });
+typedef $$SharedThemeProposalsTableUpdateCompanionBuilder =
+    SharedThemeProposalsCompanion Function({
+      Value<String> id,
+      Value<String> chatId,
+      Value<String> wallpaper,
+      Value<String> accent,
+      Value<String> bubbleStyle,
+      Value<String> proposedBy,
+      Value<String> state,
+      Value<int> createdAtMs,
+      Value<int?> decidedAtMs,
+      Value<int> rowid,
+    });
+
+class $$SharedThemeProposalsTableFilterComposer
+    extends Composer<_$SgDatabase, $SharedThemeProposalsTable> {
+  $$SharedThemeProposalsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get chatId => $composableBuilder(
+    column: $table.chatId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get wallpaper => $composableBuilder(
+    column: $table.wallpaper,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get accent => $composableBuilder(
+    column: $table.accent,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get bubbleStyle => $composableBuilder(
+    column: $table.bubbleStyle,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get proposedBy => $composableBuilder(
+    column: $table.proposedBy,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get state => $composableBuilder(
+    column: $table.state,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get createdAtMs => $composableBuilder(
+    column: $table.createdAtMs,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get decidedAtMs => $composableBuilder(
+    column: $table.decidedAtMs,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$SharedThemeProposalsTableOrderingComposer
+    extends Composer<_$SgDatabase, $SharedThemeProposalsTable> {
+  $$SharedThemeProposalsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get chatId => $composableBuilder(
+    column: $table.chatId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get wallpaper => $composableBuilder(
+    column: $table.wallpaper,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get accent => $composableBuilder(
+    column: $table.accent,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get bubbleStyle => $composableBuilder(
+    column: $table.bubbleStyle,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get proposedBy => $composableBuilder(
+    column: $table.proposedBy,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get state => $composableBuilder(
+    column: $table.state,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get createdAtMs => $composableBuilder(
+    column: $table.createdAtMs,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get decidedAtMs => $composableBuilder(
+    column: $table.decidedAtMs,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$SharedThemeProposalsTableAnnotationComposer
+    extends Composer<_$SgDatabase, $SharedThemeProposalsTable> {
+  $$SharedThemeProposalsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get chatId =>
+      $composableBuilder(column: $table.chatId, builder: (column) => column);
+
+  GeneratedColumn<String> get wallpaper =>
+      $composableBuilder(column: $table.wallpaper, builder: (column) => column);
+
+  GeneratedColumn<String> get accent =>
+      $composableBuilder(column: $table.accent, builder: (column) => column);
+
+  GeneratedColumn<String> get bubbleStyle => $composableBuilder(
+    column: $table.bubbleStyle,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get proposedBy => $composableBuilder(
+    column: $table.proposedBy,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get state =>
+      $composableBuilder(column: $table.state, builder: (column) => column);
+
+  GeneratedColumn<int> get createdAtMs => $composableBuilder(
+    column: $table.createdAtMs,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get decidedAtMs => $composableBuilder(
+    column: $table.decidedAtMs,
+    builder: (column) => column,
+  );
+}
+
+class $$SharedThemeProposalsTableTableManager
+    extends
+        RootTableManager<
+          _$SgDatabase,
+          $SharedThemeProposalsTable,
+          SharedThemeProposal,
+          $$SharedThemeProposalsTableFilterComposer,
+          $$SharedThemeProposalsTableOrderingComposer,
+          $$SharedThemeProposalsTableAnnotationComposer,
+          $$SharedThemeProposalsTableCreateCompanionBuilder,
+          $$SharedThemeProposalsTableUpdateCompanionBuilder,
+          (
+            SharedThemeProposal,
+            BaseReferences<
+              _$SgDatabase,
+              $SharedThemeProposalsTable,
+              SharedThemeProposal
+            >,
+          ),
+          SharedThemeProposal,
+          PrefetchHooks Function()
+        > {
+  $$SharedThemeProposalsTableTableManager(
+    _$SgDatabase db,
+    $SharedThemeProposalsTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$SharedThemeProposalsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$SharedThemeProposalsTableOrderingComposer(
+                $db: db,
+                $table: table,
+              ),
+          createComputedFieldComposer: () =>
+              $$SharedThemeProposalsTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> chatId = const Value.absent(),
+                Value<String> wallpaper = const Value.absent(),
+                Value<String> accent = const Value.absent(),
+                Value<String> bubbleStyle = const Value.absent(),
+                Value<String> proposedBy = const Value.absent(),
+                Value<String> state = const Value.absent(),
+                Value<int> createdAtMs = const Value.absent(),
+                Value<int?> decidedAtMs = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => SharedThemeProposalsCompanion(
+                id: id,
+                chatId: chatId,
+                wallpaper: wallpaper,
+                accent: accent,
+                bubbleStyle: bubbleStyle,
+                proposedBy: proposedBy,
+                state: state,
+                createdAtMs: createdAtMs,
+                decidedAtMs: decidedAtMs,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String chatId,
+                required String wallpaper,
+                required String accent,
+                required String bubbleStyle,
+                required String proposedBy,
+                required String state,
+                required int createdAtMs,
+                Value<int?> decidedAtMs = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => SharedThemeProposalsCompanion.insert(
+                id: id,
+                chatId: chatId,
+                wallpaper: wallpaper,
+                accent: accent,
+                bubbleStyle: bubbleStyle,
+                proposedBy: proposedBy,
+                state: state,
+                createdAtMs: createdAtMs,
+                decidedAtMs: decidedAtMs,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$SharedThemeProposalsTable, SharedThemeProposal>(
+                    table,
+                  ),
+                  BaseReferences<
+                    _$SgDatabase,
+                    $SharedThemeProposalsTable,
+                    SharedThemeProposal
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$SharedThemeProposalsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$SgDatabase,
+      $SharedThemeProposalsTable,
+      SharedThemeProposal,
+      $$SharedThemeProposalsTableFilterComposer,
+      $$SharedThemeProposalsTableOrderingComposer,
+      $$SharedThemeProposalsTableAnnotationComposer,
+      $$SharedThemeProposalsTableCreateCompanionBuilder,
+      $$SharedThemeProposalsTableUpdateCompanionBuilder,
+      (
+        SharedThemeProposal,
+        BaseReferences<
+          _$SgDatabase,
+          $SharedThemeProposalsTable,
+          SharedThemeProposal
+        >,
+      ),
+      SharedThemeProposal,
+      PrefetchHooks Function()
+    >;
 
 class $SgDatabaseManager {
   final _$SgDatabase _db;
@@ -33571,4 +39351,18 @@ class $SgDatabaseManager {
       $$KeepRequestsTableTableManager(_db, _db.keepRequests);
   $$MessageLinksTableTableManager get messageLinks =>
       $$MessageLinksTableTableManager(_db, _db.messageLinks);
+  $$SavedCollectionsTableTableManager get savedCollections =>
+      $$SavedCollectionsTableTableManager(_db, _db.savedCollections);
+  $$CollectionItemsTableTableManager get collectionItems =>
+      $$CollectionItemsTableTableManager(_db, _db.collectionItems);
+  $$CollectionSharesTableTableManager get collectionShares =>
+      $$CollectionSharesTableTableManager(_db, _db.collectionShares);
+  $$TextStickersTableTableManager get textStickers =>
+      $$TextStickersTableTableManager(_db, _db.textStickers);
+  $$CustomReactionsTableTableManager get customReactions =>
+      $$CustomReactionsTableTableManager(_db, _db.customReactions);
+  $$ChatThemesTableTableManager get chatThemes =>
+      $$ChatThemesTableTableManager(_db, _db.chatThemes);
+  $$SharedThemeProposalsTableTableManager get sharedThemeProposals =>
+      $$SharedThemeProposalsTableTableManager(_db, _db.sharedThemeProposals);
 }
