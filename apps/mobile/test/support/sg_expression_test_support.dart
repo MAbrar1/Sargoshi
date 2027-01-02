@@ -1,194 +1,179 @@
-// @summary In-memory test double for SgExpressionBackend used by P07B-S05 controller, widget and golden tests.
-// SG:MSG-26 SG:MSG-27 SG:MSG-28 SG:MSG-29 SG:EXP-09 SG:EXP-11 STE-19 STE-20 STE-21 STE-39 STE-40
+// @summary In-memory test double for SgExpressionsBackend used by P07B-S05 widget, controller and golden tests: collections, repeating schedules, text stickers, custom reactions, Nastaliq style and shared theme consent.
+// SG:MSG-26 MSG-27 MSG-28 MSG-29 EXP-09 EXP-11 STE-19 STE-20 STE-21 STE-39 STE-40 SCR-043 SCR-045 SCR-052 SCR-205
 import 'dart:async';
 
-import 'package:sargoshi/data/sg_expression.dart';
-import 'package:sargoshi/data/sg_expression_repository.dart';
+import 'package:sargoshi/data/sg_expressions.dart';
+import 'package:sargoshi/data/sg_expressions_repository.dart';
+import 'package:sargoshi/data/sg_wallpapers.dart';
 
-class FakeExpressionBackend implements SgExpressionBackend {
-  final Map<String, SgCollection> collections = <String, SgCollection>{};
-  final Map<String, List<SgCollectionItem>> items =
-      <String, List<SgCollectionItem>>{};
-  final Map<String, SgCollectionShare> shares = <String, SgCollectionShare>{};
-  final Map<String, bool> contacts = <String, bool>{};
-  final List<SgRepeatingSchedule> schedules = <SgRepeatingSchedule>[];
+class FakeExpressionsBackend implements SgExpressionsBackend {
+  final List<SgCollection> collections = <SgCollection>[];
+  final List<SgCollectionCandidate> candidates = <SgCollectionCandidate>[];
+  final Map<String, SgCollection> shared = <String, SgCollection>{};
+  final Map<String, List<SgRepeatingSchedule>> repeating =
+      <String, List<SgRepeatingSchedule>>{};
   final List<SgTextSticker> stickers = <SgTextSticker>[];
-  final List<SgCustomReaction> reactions = <SgCustomReaction>[];
-  final Map<String, List<String>> allowed = <String, List<String>>{};
-  SgNastaliqStyle globalNastaliq = SgNastaliqStyle.off;
-  final Map<String, SgNastaliqStyle> chatNastaliq = <String, SgNastaliqStyle>{};
-  SgSharedThemeConsent globalConsent = SgSharedThemeConsent.ask;
-  final Map<String, SgSharedThemeConsent> chatConsent =
-      <String, SgSharedThemeConsent>{};
-  final Map<String, SgSharedTheme> themes = <String, SgSharedTheme>{};
-  final List<SgThemeProposal> proposals = <SgThemeProposal>[];
+  List<String> favourites = List<String>.of(sgDefaultReactionFavourites);
+  final Map<String, List<String>?> allowed = <String, List<String>?>{};
+  final Map<String, String> modes = <String, String>{};
+  final List<SgSharedThemeProposal> proposals = <SgSharedThemeProposal>[];
+  final Map<String, SgChatAppearance> appearances = <String, SgChatAppearance>{};
+  final Map<String, SgNastaliqStyle> nastaliq = <String, SgNastaliqStyle>{};
+  final List<String> sentRepeats = <String>[];
   final List<String> calls = <String>[];
-  Object? error;
-  Completer<void>? gate;
-  int nextId = 0;
 
-  Future<void> _check() async {
-    final g = gate;
-    if (g != null) await g.future;
-    final e = error;
-    if (e != null) throw e;
-  }
+  Object? loadError;
+  Object? themeError;
+  Completer<void>? loadGate;
+  Completer<void>? stickerGate;
+  Object? stickerError;
+  bool failRepeatSend = false;
+  int nextId = 100;
+  int exported = 0;
 
-  String _id(String prefix) => '${prefix}_${++nextId}';
+  String _id(String prefix) => '${prefix}_${nextId++}';
 
   @override
-  Future<List<SgCollection>> listCollections() async {
-    await _check();
-    final list = collections.values.toList()
-      ..sort((a, b) => a.sortOrder.compareTo(b.sortOrder));
-    return list
-        .map((c) => c.copyWith(itemCount: items[c.id]?.length ?? 0))
-        .toList(growable: false);
+  Future<List<SgCollection>> loadCollections() async {
+    final gate = loadGate;
+    if (gate != null) await gate.future;
+    if (loadError != null) throw loadError!;
+    return List<SgCollection>.of(collections);
   }
 
   @override
-  Future<SgCollection> saveCollection({
-    String? id,
+  Future<List<SgCollectionCandidate>> loadCollectionCandidates() async =>
+      List<SgCollectionCandidate>.of(candidates);
+
+  @override
+  Future<SgCollection> createCollection({
     required String name,
     required String colorId,
-    int? sortOrder,
     required int nowMs,
   }) async {
-    await _check();
-    if (name.trim().isEmpty) {
-      throw const SgExpressionException('empty_name');
-    }
-    final existing = id == null ? null : collections[id];
-    final collection = SgCollection(
-      id: existing?.id ?? id ?? _id('col'),
+    final created = SgCollection(
+      id: _id('col'),
       name: name.trim(),
-      colorId: colorId,
-      sortOrder: existing?.sortOrder ?? sortOrder ?? collections.length,
-      createdAtMs: existing?.createdAtMs ?? nowMs,
+      colorId: sgCollectionColorOr(colorId),
+      sortOrder: collections.length,
+      createdAtMs: nowMs,
       updatedAtMs: nowMs,
     );
-    collections[collection.id] = collection;
-    return collection;
+    collections.add(created);
+    return created;
+  }
+
+  @override
+  Future<void> updateCollection(
+    String id, {
+    String? name,
+    String? colorId,
+    required int nowMs,
+  }) async {
+    final index = collections.indexWhere((item) => item.id == id);
+    if (index < 0) return;
+    final old = collections[index];
+    collections[index] = old.copyWith(
+      name: name?.trim(),
+      colorId: sgCollectionColorOr(colorId ?? old.colorId),
+    );
   }
 
   @override
   Future<void> deleteCollection(String id) async {
-    await _check();
-    collections.remove(id);
-    items.remove(id);
+    collections.removeWhere((item) => item.id == id);
   }
 
   @override
-  Future<void> reorderCollections(List<String> ids, {required int nowMs}) async {
-    await _check();
-    for (var i = 0; i < ids.length; i++) {
-      final c = collections[ids[i]];
-      if (c != null) collections[ids[i]] = c.copyWith(sortOrder: i);
-    }
-  }
-
-  @override
-  Future<void> addCollectionItem(
+  Future<void> setCollectionItems(
     String collectionId,
-    String kind,
-    String refId, {
+    List<SgCollectionItemRef> items, {
     required int nowMs,
   }) async {
-    await _check();
-    items.putIfAbsent(collectionId, () => <SgCollectionItem>[]).add(
-      SgCollectionItem(
-        collectionId: collectionId,
-        kind: kind,
-        refId: refId,
-        addedAtMs: nowMs,
-        preview: 'preview $refId',
-      ),
-    );
+    final index = collections.indexWhere((item) => item.id == collectionId);
+    if (index < 0) return;
+    final old = collections[index];
+    final previews = <String, String>{
+      for (final candidate in candidates)
+        '${candidate.kind}:${candidate.itemId}': candidate.preview,
+      for (final item in old.items)
+        '${item.kind}:${item.itemId}': item.preview,
+    };
+    final next = <SgCollectionItem>[
+      for (var i = 0; i < items.length; i++)
+        SgCollectionItem(
+          collectionId: collectionId,
+          kind: items[i].kind,
+          itemId: items[i].itemId,
+          sortOrder: i,
+          addedAtMs: nowMs,
+          preview: previews['${items[i].kind}:${items[i].itemId}'] ?? '',
+        ),
+    ];
+    collections[index] = old.copyWith(items: next);
   }
 
   @override
-  Future<void> removeCollectionItem(
-    String collectionId,
-    String kind,
-    String refId,
-  ) async {
-    await _check();
-    items[collectionId]?.removeWhere(
-      (item) => item.kind == kind && item.refId == refId,
-    );
+  Future<void> reorderCollections(List<String> orderedIds) async {
+    final reordered = <SgCollection>[];
+    for (final id in orderedIds) {
+      for (final item in collections) {
+        if (item.id == id) reordered.add(item);
+      }
+    }
+    for (final item in collections) {
+      if (!reordered.contains(item)) reordered.add(item);
+    }
+    collections
+      ..clear()
+      ..addAll(reordered);
   }
 
   @override
-  Future<List<SgCollectionItem>> collectionItems(String collectionId) async {
-    await _check();
-    return List<SgCollectionItem>.of(items[collectionId] ?? const []);
-  }
-
-  @override
-  Future<SgCollectionShare> shareCollection(
+  Future<String> shareCollection(
     String collectionId,
     String chatId, {
     required int nowMs,
   }) async {
-    await _check();
-    final token = 'ctok${shares.length + 1}';
-    final share = SgCollectionShare(
-      token: token,
-      collectionId: collectionId,
-      chatId: chatId,
-      createdBy: 'self',
-      createdAtMs: nowMs,
-      revoked: false,
+    final index = collections.indexWhere((item) => item.id == collectionId);
+    if (index < 0) throw StateError('Collection not found');
+    final collection = collections[index];
+    if (collection.items.isEmpty) throw const SgEmptyCollectionError();
+    final token = collection.shareToken ?? _id('tok');
+    final updated = collection.copyWith(shareToken: token, sharedChatId: chatId);
+    collections[index] = updated;
+    shared[token] = updated;
+    calls.add('share:$collectionId:$chatId');
+    return '$sgCollectionShareBaseUrl$token';
+  }
+
+  @override
+  Future<SgCollection?> resolveSharedCollection(String token) async =>
+      shared[token];
+
+  @override
+  Future<String> exportCollection(String collectionId) async {
+    final collection = collections.firstWhere(
+      (item) => item.id == collectionId,
+      orElse: () => throw StateError('Collection not found'),
     );
-    shares[token] = share;
-    return share;
+    return '{"version":1,"id":"$collectionId","name":"${collection.name}"}';
   }
 
   @override
-  Future<void> revokeCollectionShare(String token) async {
-    await _check();
-    final share = shares[token];
-    if (share != null) {
-      shares[token] = SgCollectionShare(
-        token: share.token,
-        collectionId: share.collectionId,
-        chatId: share.chatId,
-        createdBy: share.createdBy,
-        createdAtMs: share.createdAtMs,
-        revoked: true,
-      );
-    }
+  Future<String> writeCollectionExport(String collectionId) async {
+    exported++;
+    return '/tmp/sargoshi_collection_$collectionId.json';
   }
 
   @override
-  Future<SgCollectionShare?> resolveCollectionShare(
-    String token, {
-    required String chatId,
-  }) async {
-    await _check();
-    final share = shares[token];
-    if (share == null || share.revoked || share.chatId != chatId) return null;
-    return share;
-  }
-
-  @override
-  Future<String> exportCollectionMarkdown(String collectionId) async {
-    await _check();
-    final collection = collections[collectionId];
-    if (collection == null) {
-      throw const SgExpressionException('collection_not_found');
-    }
-    final buffer = StringBuffer('# ${collection.name}\n');
-    for (final item in items[collectionId] ?? const <SgCollectionItem>[]) {
-      buffer.writeln('- ${item.preview}');
-    }
-    return buffer.toString();
-  }
-
-  @override
-  Future<List<SgRepeatingSchedule>> listScheduled(String chatId) async {
-    await _check();
-    return schedules.where((s) => s.chatId == chatId).toList(growable: false);
+  Future<List<SgRepeatingSchedule>> loadRepeating(String chatId) async {
+    final gate = loadGate;
+    if (gate != null) await gate.future;
+    if (loadError != null) throw loadError!;
+    return List<SgRepeatingSchedule>.of(
+      repeating[chatId] ?? const <SgRepeatingSchedule>[],
+    );
   }
 
   @override
@@ -196,90 +181,122 @@ class FakeExpressionBackend implements SgExpressionBackend {
     String? id,
     required String chatId,
     required String body,
-    required int releaseAtMs,
-    required SgRepeatRule rule,
-    int? repeatEndAtMs,
+    required SgRepeatFrequency frequency,
+    required int hour,
+    required int minute,
+    int? weekday,
+    int? dayOfMonth,
+    int? endAtMs,
+    required int tzOffsetMin,
     required int nowMs,
   }) async {
-    await _check();
+    final list = repeating.putIfAbsent(chatId, () => <SgRepeatingSchedule>[]);
+    final existing = id == null
+        ? null
+        : list.where((item) => item.id == id).firstOrNull;
+    final scheduleId = existing?.id ?? _id('rep');
+    final nextAt = existing?.nextAtMs ?? nowMs + 3600000;
     final schedule = SgRepeatingSchedule(
-      id: id ?? _id('sched'),
+      id: scheduleId,
       chatId: chatId,
       body: body.trim(),
-      releaseAtMs: releaseAtMs,
-      rule: rule,
-      repeatEndAtMs: repeatEndAtMs,
-      paused: false,
-      skippedCount: 0,
-      state: 'scheduled',
-      createdAtMs: nowMs,
+      frequency: frequency,
+      hour: hour,
+      minute: minute,
+      weekday: weekday,
+      dayOfMonth: dayOfMonth,
+      startAtMs: existing?.startAtMs ?? nextAt,
+      nextAtMs: nextAt,
+      endAtMs: endAtMs,
+      tzOffsetMin: tzOffsetMin,
+      paused: existing?.paused ?? false,
+      createdAtMs: existing?.createdAtMs ?? nowMs,
+      updatedAtMs: nowMs,
     );
-    schedules.removeWhere((s) => s.id == schedule.id);
-    schedules.add(schedule);
+    if (existing == null) {
+      list.add(schedule);
+    } else {
+      list[list.indexOf(existing)] = schedule;
+    }
     return schedule;
   }
 
   @override
-  Future<void> skipNext(String id, {required int nowMs}) async {
-    await _check();
-    final index = schedules.indexWhere((s) => s.id == id);
-    if (index < 0) return;
-    final s = schedules[index];
-    if (s.rule == SgRepeatRule.none) return;
-    var next = sgNextOccurrenceMs(s.releaseAtMs, s.rule);
-    while (next <= nowMs) {
-      next = sgNextOccurrenceMs(next, s.rule);
+  Future<SgRepeatingSchedule?> setRepeatingPaused(
+    String id,
+    bool paused, {
+    required int nowMs,
+  }) async {
+    for (final list in repeating.values) {
+      final index = list.indexWhere((item) => item.id == id);
+      if (index < 0) continue;
+      final old = list[index];
+      var next = old;
+      if (!paused && old.nextAtMs <= nowMs) {
+        next = sgRepeatingAdvance(old, nowMs: nowMs);
+      }
+      final updated = SgRepeatingSchedule(
+        id: old.id,
+        chatId: old.chatId,
+        body: old.body,
+        frequency: old.frequency,
+        hour: old.hour,
+        minute: old.minute,
+        weekday: old.weekday,
+        dayOfMonth: old.dayOfMonth,
+        startAtMs: old.startAtMs,
+        nextAtMs: next.nextAtMs,
+        endAtMs: old.endAtMs,
+        tzOffsetMin: old.tzOffsetMin,
+        paused: paused,
+        createdAtMs: old.createdAtMs,
+        updatedAtMs: nowMs,
+      );
+      list[index] = updated;
+      return updated;
     }
-    final end = s.repeatEndAtMs;
-    final done = end != null && end > 0 && next > end;
-    schedules[index] = SgRepeatingSchedule(
-      id: s.id,
-      chatId: s.chatId,
-      body: s.body,
-      releaseAtMs: done ? s.releaseAtMs : next,
-      rule: s.rule,
-      repeatEndAtMs: s.repeatEndAtMs,
-      paused: s.paused,
-      skippedCount: s.skippedCount + 1,
-      state: done ? 'completed' : s.state,
-      createdAtMs: s.createdAtMs,
-    );
+    return null;
   }
 
   @override
-  Future<void> pauseRepeat(String id, bool paused, {required int nowMs}) async {
-    await _check();
-    final index = schedules.indexWhere((s) => s.id == id);
-    if (index < 0) return;
-    final s = schedules[index];
-    schedules[index] = SgRepeatingSchedule(
-      id: s.id,
-      chatId: s.chatId,
-      body: s.body,
-      releaseAtMs: s.releaseAtMs,
-      rule: s.rule,
-      repeatEndAtMs: s.repeatEndAtMs,
-      paused: paused,
-      skippedCount: s.skippedCount,
-      state: paused ? 'paused' : 'scheduled',
-      createdAtMs: s.createdAtMs,
-    );
+  Future<SgRepeatingSchedule?> skipRepeatingNext(
+    String id, {
+    required int nowMs,
+  }) async {
+    for (final list in repeating.values) {
+      final index = list.indexWhere((item) => item.id == id);
+      if (index < 0) continue;
+      final advanced = sgRepeatingAdvance(list[index], nowMs: nowMs);
+      list[index] = advanced;
+      return advanced;
+    }
+    return null;
   }
 
   @override
-  Future<void> deleteScheduled(String id) async {
-    await _check();
-    schedules.removeWhere((s) => s.id == id);
+  Future<void> deleteRepeating(String id) async {
+    for (final list in repeating.values) {
+      list.removeWhere((item) => item.id == id);
+    }
   }
 
   @override
-  Future<List<SgTextSticker>> listTextStickers() async {
-    await _check();
-    return List<SgTextSticker>.of(stickers)
+  Future<List<String>> runDueRepeats({required int nowMs}) async {
+    if (failRepeatSend) return <String>['failed'];
+    return const <String>[];
+  }
+
+  @override
+  Future<List<SgTextSticker>> loadTextStickers() async {
+    final gate = stickerGate;
+    if (gate != null) await gate.future;
+    if (loadError != null) throw loadError!;
+    final sorted = List<SgTextSticker>.of(stickers)
       ..sort((a, b) {
         if (a.favourite != b.favourite) return a.favourite ? -1 : 1;
         return b.createdAtMs.compareTo(a.createdAtMs);
       });
+    return sorted;
   }
 
   @override
@@ -287,279 +304,240 @@ class FakeExpressionBackend implements SgExpressionBackend {
     String? id,
     required String phrase,
     required String styleId,
+    bool favourite = false,
     required int nowMs,
   }) async {
-    await _check();
-    if (phrase.trim().isEmpty) {
-      throw const SgExpressionException('empty_phrase');
-    }
+    if (stickerError != null) throw stickerError!;
+    final trimmed = phrase.trim();
+    if (trimmed.isEmpty) throw ArgumentError.value(phrase, 'phrase');
+    final existing = id == null
+        ? null
+        : stickers.where((item) => item.id == id).firstOrNull;
     final sticker = SgTextSticker(
-      id: id ?? _id('tstk'),
-      phrase: phrase.trim(),
-      styleId: sgTextStickerStyleById(styleId).id,
-      favourite: false,
-      createdAtMs: nowMs,
+      id: existing?.id ?? _id('stk'),
+      phrase: trimmed,
+      styleId: styleId,
+      favourite: existing == null
+          ? favourite
+          : existing.favourite || favourite,
+      createdAtMs: existing?.createdAtMs ?? nowMs,
     );
-    stickers.removeWhere((s) => s.id == sticker.id);
-    stickers.add(sticker);
+    if (existing == null) {
+      stickers.add(sticker);
+    } else {
+      stickers[stickers.indexOf(existing)] = sticker;
+    }
     return sticker;
   }
 
   @override
-  Future<void> setTextStickerFavourite(String id, bool favourite) async {
-    await _check();
-    final index = stickers.indexWhere((s) => s.id == id);
+  Future<void> setTextStickerFavourite(
+    String id,
+    bool favourite, {
+    required int nowMs,
+  }) async {
+    final index = stickers.indexWhere((item) => item.id == id);
     if (index < 0) return;
-    final s = stickers[index];
+    final old = stickers[index];
     stickers[index] = SgTextSticker(
-      id: s.id,
-      phrase: s.phrase,
-      styleId: s.styleId,
+      id: old.id,
+      phrase: old.phrase,
+      styleId: old.styleId,
       favourite: favourite,
-      createdAtMs: s.createdAtMs,
+      createdAtMs: old.createdAtMs,
     );
   }
 
   @override
   Future<void> deleteTextSticker(String id) async {
-    await _check();
-    stickers.removeWhere((s) => s.id == id);
+    stickers.removeWhere((item) => item.id == id);
+    final token = sgStickerReactionToken(id);
+    favourites.remove(token);
+    for (final key in allowed.keys.toList()) {
+      allowed[key]?.remove(token);
+    }
   }
 
   @override
-  Future<List<SgCustomReaction>> listCustomReactions() async {
-    await _check();
-    return List<SgCustomReaction>.of(reactions);
-  }
+  Future<List<String>> loadReactionFavourites() async =>
+      List<String>.of(favourites);
 
   @override
-  Future<SgCustomReaction> addCustomReaction({
-    required String emoji,
-    String? stickerId,
+  Future<void> saveReactionFavourites(
+    List<String> reactions, {
     required int nowMs,
   }) async {
-    await _check();
-    if (emoji.trim().isEmpty && (stickerId == null || stickerId.trim().isEmpty)) {
-      throw const SgExpressionException('empty_reaction');
+    favourites = <String>[];
+    for (final raw in reactions) {
+      final reaction = sgNormalizeReaction(raw);
+      if (reaction == null || favourites.contains(reaction)) continue;
+      favourites.add(reaction);
     }
-    final reaction = SgCustomReaction(
-      id: _id('creact'),
-      emoji: emoji.trim(),
-      stickerId: stickerId,
-      favourite: false,
-      createdAtMs: nowMs,
-    );
-    reactions.add(reaction);
-    return reaction;
+    calls.add('favourites:${favourites.length}');
   }
 
   @override
-  Future<void> setCustomReactionFavourite(String id, bool favourite) async {
-    await _check();
-    final index = reactions.indexWhere((r) => r.id == id);
-    if (index < 0) return;
-    final r = reactions[index];
-    reactions[index] = SgCustomReaction(
-      id: r.id,
-      emoji: r.emoji,
-      stickerId: r.stickerId,
-      favourite: favourite,
-      createdAtMs: r.createdAtMs,
-    );
+  Future<List<String>?> loadAllowedReactions(String chatId) async {
+    final value = allowed[chatId];
+    return value == null ? null : List<String>.of(value);
   }
 
   @override
-  Future<void> deleteCustomReaction(String id) async {
-    await _check();
-    reactions.removeWhere((r) => r.id == id);
-  }
-
-  @override
-  Future<List<String>> allowedReactionsForChat(String chatId) async {
-    await _check();
-    return List<String>.of(allowed[chatId] ?? const <String>[]);
-  }
-
-  @override
-  Future<void> setAllowedReactionsForChat(
+  Future<void> saveAllowedReactions(
     String chatId,
-    List<String> values,
+    List<String>? reactions,
   ) async {
-    await _check();
-    allowed[chatId] = List<String>.of(values);
+    calls.add('allowed:$chatId:${reactions?.length ?? -1}');
+    allowed[chatId] = reactions == null
+        ? null
+        : List<String>.of(reactions);
   }
 
   @override
-  Future<SgNastaliqStyle> nastaliqStyle(String chatId) async {
-    await _check();
-    return chatNastaliq[chatId] ?? globalNastaliq;
+  Future<SgNastaliqStyle> nastaliqStyleFor(String chatId) async {
+    if (chatId.isNotEmpty && nastaliq.containsKey(chatId)) {
+      return nastaliq[chatId]!;
+    }
+    return nastaliq[''] ?? SgNastaliqStyle.off;
   }
 
   @override
-  Future<void> setNastaliqStyle({
+  Future<void> saveNastaliqStyle({
     String? chatId,
     required SgNastaliqStyle style,
   }) async {
-    await _check();
-    if (chatId == null) {
-      globalNastaliq = style;
-    } else {
-      chatNastaliq[chatId] = style;
+    calls.add('nastaliq:${chatId ?? 'global'}:${sgNastaliqStyleToWire(style)}');
+    nastaliq[chatId ?? ''] = style;
+  }
+
+  @override
+  Future<String> sharedThemeModeFor(String chatId) async {
+    if (themeError != null) throw themeError!;
+    if (chatId.isNotEmpty && modes.containsKey(chatId)) {
+      return sgSharedThemeModeFromWire(modes[chatId]);
     }
+    return sgSharedThemeModeFromWire(modes['']);
   }
 
   @override
-  Future<SgSharedThemeConsent> sharedThemeConsent(String chatId) async {
-    await _check();
-    return chatConsent[chatId] ?? globalConsent;
-  }
-
-  @override
-  Future<void> setSharedThemeConsent({
+  Future<void> saveSharedThemeMode({
     String? chatId,
-    required SgSharedThemeConsent consent,
+    required String mode,
   }) async {
-    await _check();
-    if (chatId == null) {
-      globalConsent = consent;
-    } else {
-      chatConsent[chatId] = consent;
-    }
+    calls.add('themeMode:${chatId ?? 'global'}:$mode');
+    modes[chatId ?? ''] = sgSharedThemeModeFromWire(mode);
   }
 
   @override
-  Future<SgSharedTheme?> activeSharedTheme(String chatId) async {
-    await _check();
-    return themes[chatId];
-  }
+  Future<List<SgSharedThemeProposal>> loadThemeProposals(String chatId) async =>
+      proposals.where((item) => item.chatId == chatId).toList().reversed
+          .toList(growable: false);
 
   @override
-  Future<SgThemeProposal?> latestThemeProposal(String chatId) async {
-    await _check();
+  Future<SgSharedThemeProposal?> activeSharedTheme(String chatId) async {
     for (final proposal in proposals.reversed) {
-      if (proposal.chatId == chatId) return proposal;
+      if (proposal.chatId == chatId && proposal.isAccepted) return proposal;
     }
     return null;
   }
 
   @override
-  Future<SgThemeProposal> proposeSharedTheme({
+  Future<SgSharedThemeProposal?> proposeSharedTheme({
     required String chatId,
-    required String wallpaper,
-    required String accent,
-    required String bubbleStyle,
-    required int nowMs,
+    required String wallpaperId,
+    required String accentId,
+    required SgChatBubbleStyle bubbleStyle,
     bool fromOther = false,
+    required int nowMs,
   }) async {
-    await _check();
-    var proposal = SgThemeProposal(
-      id: _id('theme'),
+    final mode = await sharedThemeModeFor(chatId);
+    if (mode == sgSharedThemeOff) throw const SgSharedThemeOffError();
+    final auto = fromOther && mode == sgSharedThemeAutoContacts;
+    final proposal = SgSharedThemeProposal(
+      id: _id('thm'),
       chatId: chatId,
-      wallpaper: wallpaper,
-      accent: accent,
-      bubbleStyle: bubbleStyle,
+      wallpaperId: sgWallpaperById(wallpaperId).id,
+      accentId: accentId,
+      bubbleStyle: sgBubbleStyleToWire(bubbleStyle),
       proposedBy: fromOther ? 'other' : 'self',
-      state: SgThemeProposalState.pending,
+      state: auto ? sgThemeProposalAccepted : sgThemeProposalPending,
       createdAtMs: nowMs,
+      decidedAtMs: auto ? nowMs : null,
     );
-    final consent = chatConsent[chatId] ?? globalConsent;
-    if (consent == SgSharedThemeConsent.off) {
-      proposal = SgThemeProposal(
-        id: proposal.id,
-        chatId: chatId,
-        wallpaper: wallpaper,
-        accent: accent,
-        bubbleStyle: bubbleStyle,
-        proposedBy: proposal.proposedBy,
-        state: SgThemeProposalState.declined,
-        createdAtMs: nowMs,
-        decidedAtMs: nowMs,
-      );
-    } else if (consent == SgSharedThemeConsent.autoAcceptContacts &&
-        contacts[chatId] == true) {
-      proposal = SgThemeProposal(
-        id: proposal.id,
-        chatId: chatId,
-        wallpaper: wallpaper,
-        accent: accent,
-        bubbleStyle: bubbleStyle,
-        proposedBy: proposal.proposedBy,
-        state: SgThemeProposalState.accepted,
-        createdAtMs: nowMs,
-        decidedAtMs: nowMs,
-      );
-      themes[chatId] = SgSharedTheme(
-        chatId: chatId,
-        wallpaper: wallpaper,
-        accent: accent,
-        bubbleStyle: bubbleStyle,
-        agreedBy: 'both',
-        updatedAtMs: nowMs,
-      );
-    }
     proposals.add(proposal);
+    if (auto) await _apply(proposal);
     return proposal;
   }
 
+  Future<void> _apply(SgSharedThemeProposal proposal) async {
+    appearances[proposal.chatId] = SgChatAppearance(
+      perChat: true,
+      wallpaperId: proposal.wallpaperId == sgWallpaperDefaultId
+          ? null
+          : proposal.wallpaperId,
+      accentId: proposal.accentId,
+      bubbleStyleId: proposal.bubbleStyle == 'rounded'
+          ? null
+          : proposal.bubbleStyle,
+    );
+    calls.add('apply:${proposal.chatId}');
+  }
+
   @override
-  Future<SgThemeProposal?> decideThemeProposal(
+  Future<SgSharedThemeProposal?> decideSharedTheme(
     String proposalId, {
     required bool accept,
+    String decider = 'other',
     required int nowMs,
   }) async {
-    await _check();
-    final index = proposals.indexWhere((p) => p.id == proposalId);
+    final index = proposals.indexWhere((item) => item.id == proposalId);
     if (index < 0) return null;
-    final p = proposals[index];
-    final updated = SgThemeProposal(
-      id: p.id,
-      chatId: p.chatId,
-      wallpaper: p.wallpaper,
-      accent: p.accent,
-      bubbleStyle: p.bubbleStyle,
-      proposedBy: p.proposedBy,
-      state: accept ? SgThemeProposalState.accepted : SgThemeProposalState.declined,
-      createdAtMs: p.createdAtMs,
+    final old = proposals[index];
+    if (!old.isPending) return old;
+    if (decider == old.proposedBy) throw const SgThemeNotDeciderError();
+    final updated = SgSharedThemeProposal(
+      id: old.id,
+      chatId: old.chatId,
+      wallpaperId: old.wallpaperId,
+      accentId: old.accentId,
+      bubbleStyle: old.bubbleStyle,
+      proposedBy: old.proposedBy,
+      state: accept ? sgThemeProposalAccepted : sgThemeProposalDeclined,
+      createdAtMs: old.createdAtMs,
       decidedAtMs: nowMs,
     );
     proposals[index] = updated;
-    if (accept) {
-      themes[p.chatId] = SgSharedTheme(
-        chatId: p.chatId,
-        wallpaper: p.wallpaper,
-        accent: p.accent,
-        bubbleStyle: p.bubbleStyle,
-        agreedBy: 'both',
-        updatedAtMs: nowMs,
-      );
-    }
+    if (accept) await _apply(updated);
     return updated;
   }
 
   @override
   Future<void> switchOffSharedTheme(
-    String chatId,
-    String actor, {
+    String chatId, {
+    String? by,
     required int nowMs,
   }) async {
-    await _check();
-    calls.add('switchOff:$chatId:$actor');
-    themes.remove(chatId);
     for (var i = 0; i < proposals.length; i++) {
-      final p = proposals[i];
-      if (p.chatId == chatId && p.isPending) {
-        proposals[i] = SgThemeProposal(
-          id: p.id,
-          chatId: p.chatId,
-          wallpaper: p.wallpaper,
-          accent: p.accent,
-          bubbleStyle: p.bubbleStyle,
-          proposedBy: p.proposedBy,
-          state: SgThemeProposalState.declined,
-          createdAtMs: p.createdAtMs,
+      final item = proposals[i];
+      if (item.chatId == chatId && item.isAccepted) {
+        proposals[i] = SgSharedThemeProposal(
+          id: item.id,
+          chatId: item.chatId,
+          wallpaperId: item.wallpaperId,
+          accentId: item.accentId,
+          bubbleStyle: item.bubbleStyle,
+          proposedBy: item.proposedBy,
+          state: sgThemeProposalOff,
+          createdAtMs: item.createdAtMs,
           decidedAtMs: nowMs,
         );
       }
     }
+    appearances.remove(chatId);
+    calls.add('switchOff:$chatId:${by ?? 'any'}');
   }
+
+  @override
+  Future<SgChatAppearance> loadAppearance(String chatId) async =>
+      appearances[chatId] ?? const SgChatAppearance();
 }

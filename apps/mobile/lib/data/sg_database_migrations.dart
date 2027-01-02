@@ -19,6 +19,8 @@
 // SG:RSL-01 SG:RSL-02 SG:RSL-04 — schema v16 adds per-message rules, per-chat rules and rule templates.
 // SG:MSG-35 — schema v17 adds message forward count and hidden origin flag.
 // SG:MSG-23 SG:MSG-24 SG:MSG-25 SG:MSG-30 — schema v19 adds edit history, threads, keep requests and private message links.
+// SG:MSG-26 SG:MSG-27 SG:MSG-28 SG:MSG-29 SG:EXP-11 — schema v20 adds collections, repeating schedules, text stickers, custom reaction favourites and allowed sets, shared theme proposals and the message sticker style.
+// SG:ORG-09 ORG-10 ORG-11 ORG-12 ORG-15 — schema v21 adds light chat lock, needs-reply and smart-folder columns.
 
 /// Current schema version. Bump this and add a migration plus a new golden DB.
 const int sgDatabaseSchemaVersion = 21;
@@ -225,21 +227,18 @@ const List<String> sgMigrationV18ToV19Statements = <String>[
 /// Forward migration from schema version 19 to version 20.
 /// SG:MSG-26 SG:MSG-27 SG:MSG-28 SG:MSG-29 SG:EXP-11
 const List<String> sgMigrationV19ToV20Statements = <String>[
-  'ALTER TABLE "scheduled_messages" ADD COLUMN "repeat_rule" TEXT NOT NULL DEFAULT \'none\'',
-  'ALTER TABLE "scheduled_messages" ADD COLUMN "repeat_end_at_ms" INTEGER NULL',
-  'ALTER TABLE "scheduled_messages" ADD COLUMN "repeat_paused" INTEGER NOT NULL DEFAULT 0',
-  'ALTER TABLE "scheduled_messages" ADD COLUMN "repeat_skipped_count" INTEGER NOT NULL DEFAULT 0',
-  'CREATE TABLE "saved_collections" ("id" TEXT NOT NULL, "name" TEXT NOT NULL, "color" TEXT NOT NULL, "sort_order" INTEGER NOT NULL DEFAULT 0, "created_at_ms" INTEGER NOT NULL, "updated_at_ms" INTEGER NOT NULL, PRIMARY KEY ("id"))',
-  'CREATE TABLE "collection_items" ("collection_id" TEXT NOT NULL REFERENCES saved_collections (id) ON DELETE CASCADE, "kind" TEXT NOT NULL, "ref_id" TEXT NOT NULL, "added_at_ms" INTEGER NOT NULL, PRIMARY KEY ("collection_id", "kind", "ref_id"))',
-  'CREATE TABLE "collection_shares" ("token" TEXT NOT NULL, "collection_id" TEXT NOT NULL REFERENCES saved_collections (id) ON DELETE CASCADE, "chat_id" TEXT NOT NULL, "created_by" TEXT NOT NULL, "created_at_ms" INTEGER NOT NULL, "revoked" INTEGER NOT NULL DEFAULT 0, PRIMARY KEY ("token"))',
-  'CREATE TABLE "text_stickers" ("id" TEXT NOT NULL, "phrase" TEXT NOT NULL, "style" TEXT NOT NULL, "favourite" INTEGER NOT NULL DEFAULT 0, "created_at_ms" INTEGER NOT NULL, PRIMARY KEY ("id"))',
-  'CREATE TABLE "custom_reactions" ("id" TEXT NOT NULL, "emoji" TEXT NOT NULL, "sticker_id" TEXT NULL, "favourite" INTEGER NOT NULL DEFAULT 0, "created_at_ms" INTEGER NOT NULL, PRIMARY KEY ("id"))',
-  'CREATE TABLE "chat_themes" ("chat_id" TEXT NOT NULL, "wallpaper" TEXT NOT NULL, "accent" TEXT NOT NULL, "bubble_style" TEXT NOT NULL, "agreed_by" TEXT NOT NULL, "updated_at_ms" INTEGER NOT NULL, PRIMARY KEY ("chat_id"))',
-  'CREATE TABLE "shared_theme_proposals" ("id" TEXT NOT NULL, "chat_id" TEXT NOT NULL, "wallpaper" TEXT NOT NULL, "accent" TEXT NOT NULL, "bubble_style" TEXT NOT NULL, "proposed_by" TEXT NOT NULL, "state" TEXT NOT NULL, "created_at_ms" INTEGER NOT NULL, "decided_at_ms" INTEGER NULL, PRIMARY KEY ("id"))',
+  'ALTER TABLE "messages" ADD COLUMN "sticker_style" TEXT NULL',
+  'CREATE TABLE "saved_collections" ("id" TEXT NOT NULL, "name" TEXT NOT NULL, "color_id" TEXT NOT NULL DEFAULT \'slate\', "sort_order" INTEGER NOT NULL DEFAULT 0, "created_at_ms" INTEGER NOT NULL, "updated_at_ms" INTEGER NOT NULL, "share_token" TEXT NULL, "shared_chat_id" TEXT NULL, PRIMARY KEY ("id"))',
+  'CREATE TABLE "collection_items" ("collection_id" TEXT NOT NULL REFERENCES saved_collections (id) ON DELETE CASCADE, "item_kind" TEXT NOT NULL, "item_id" TEXT NOT NULL, "sort_order" INTEGER NOT NULL DEFAULT 0, "added_at_ms" INTEGER NOT NULL, PRIMARY KEY ("collection_id", "item_kind", "item_id"))',
+  'CREATE TABLE "repeating_schedules" ("id" TEXT NOT NULL, "chat_id" TEXT NOT NULL, "body" TEXT NOT NULL, "frequency" TEXT NOT NULL, "hour" INTEGER NOT NULL, "minute" INTEGER NOT NULL, "weekday" INTEGER NULL, "day_of_month" INTEGER NULL, "start_at_ms" INTEGER NOT NULL, "next_at_ms" INTEGER NOT NULL, "end_at_ms" INTEGER NULL, "tz_offset_min" INTEGER NOT NULL DEFAULT 0, "paused" INTEGER NOT NULL DEFAULT 0, "created_at_ms" INTEGER NOT NULL, "updated_at_ms" INTEGER NOT NULL, PRIMARY KEY ("id"))',
+  'CREATE TABLE "text_stickers" ("id" TEXT NOT NULL, "phrase" TEXT NOT NULL, "style_id" TEXT NOT NULL, "favourite" INTEGER NOT NULL DEFAULT 0, "created_at_ms" INTEGER NOT NULL, PRIMARY KEY ("id"))',
+  'CREATE TABLE "reaction_favourites" ("reaction" TEXT NOT NULL, "sort_order" INTEGER NOT NULL DEFAULT 0, "created_at_ms" INTEGER NOT NULL, PRIMARY KEY ("reaction"))',
+  'CREATE TABLE "reaction_allowed_sets" ("chat_id" TEXT NOT NULL, "reaction" TEXT NOT NULL, PRIMARY KEY ("chat_id", "reaction"))',
+  'CREATE TABLE "shared_theme_proposals" ("id" TEXT NOT NULL, "chat_id" TEXT NOT NULL, "wallpaper_id" TEXT NOT NULL, "accent_id" TEXT NOT NULL, "bubble_style" TEXT NOT NULL DEFAULT \'rounded\', "proposed_by" TEXT NOT NULL, "state" TEXT NOT NULL, "created_at_ms" INTEGER NOT NULL, "decided_at_ms" INTEGER NULL, PRIMARY KEY ("id"))',
 ];
 
 /// Forward migration from schema version 20 to version 21.
-/// SG:ORG-09 ORG-10 ORG-12 ORG-15 STE-22 STE-23 STE-43
+/// SG:ORG-09 ORG-10 ORG-11 ORG-12 ORG-15
 const List<String> sgMigrationV20ToV21Statements = <String>[
   'ALTER TABLE "chats" ADD COLUMN "lock_light" INTEGER NOT NULL DEFAULT 0',
   'ALTER TABLE "chats" ADD COLUMN "lock_idle_minutes" INTEGER NOT NULL DEFAULT 0',
@@ -468,6 +467,61 @@ const Map<String, Set<String>> sgExpectedSchemaColumns = <String, Set<String>>{
     'origin_hidden',
     'thread_root_id',
     'kept_copy',
+    'sticker_style',
+  },
+  'saved_collections': <String>{
+    'id',
+    'name',
+    'color_id',
+    'sort_order',
+    'created_at_ms',
+    'updated_at_ms',
+    'share_token',
+    'shared_chat_id',
+  },
+  'collection_items': <String>{
+    'collection_id',
+    'item_kind',
+    'item_id',
+    'sort_order',
+    'added_at_ms',
+  },
+  'repeating_schedules': <String>{
+    'id',
+    'chat_id',
+    'body',
+    'frequency',
+    'hour',
+    'minute',
+    'weekday',
+    'day_of_month',
+    'start_at_ms',
+    'next_at_ms',
+    'end_at_ms',
+    'tz_offset_min',
+    'paused',
+    'created_at_ms',
+    'updated_at_ms',
+  },
+  'text_stickers': <String>{
+    'id',
+    'phrase',
+    'style_id',
+    'favourite',
+    'created_at_ms',
+  },
+  'reaction_favourites': <String>{'reaction', 'sort_order', 'created_at_ms'},
+  'reaction_allowed_sets': <String>{'chat_id', 'reaction'},
+  'shared_theme_proposals': <String>{
+    'id',
+    'chat_id',
+    'wallpaper_id',
+    'accent_id',
+    'bubble_style',
+    'proposed_by',
+    'state',
+    'created_at_ms',
+    'decided_at_ms',
   },
   'message_edits': <String>{
     'message_id',
@@ -502,61 +556,6 @@ const Map<String, Set<String>> sgExpectedSchemaColumns = <String, Set<String>>{
     'created_by',
     'created_at_ms',
   },
-  'saved_collections': <String>{
-    'id',
-    'name',
-    'color',
-    'sort_order',
-    'created_at_ms',
-    'updated_at_ms',
-  },
-  'collection_items': <String>{
-    'collection_id',
-    'kind',
-    'ref_id',
-    'added_at_ms',
-  },
-  'collection_shares': <String>{
-    'token',
-    'collection_id',
-    'chat_id',
-    'created_by',
-    'created_at_ms',
-    'revoked',
-  },
-  'text_stickers': <String>{
-    'id',
-    'phrase',
-    'style',
-    'favourite',
-    'created_at_ms',
-  },
-  'custom_reactions': <String>{
-    'id',
-    'emoji',
-    'sticker_id',
-    'favourite',
-    'created_at_ms',
-  },
-  'chat_themes': <String>{
-    'chat_id',
-    'wallpaper',
-    'accent',
-    'bubble_style',
-    'agreed_by',
-    'updated_at_ms',
-  },
-  'shared_theme_proposals': <String>{
-    'id',
-    'chat_id',
-    'wallpaper',
-    'accent',
-    'bubble_style',
-    'proposed_by',
-    'state',
-    'created_at_ms',
-    'decided_at_ms',
-  },
   'scheduled_messages': <String>{
     'id',
     'chat_id',
@@ -569,10 +568,6 @@ const Map<String, Set<String>> sgExpectedSchemaColumns = <String, Set<String>>{
     'server_id',
     'state',
     'created_at_ms',
-    'repeat_rule',
-    'repeat_end_at_ms',
-    'repeat_paused',
-    'repeat_skipped_count',
   },
   'message_reminders': <String>{
     'id',

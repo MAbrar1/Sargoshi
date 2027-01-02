@@ -58,9 +58,11 @@ class _SgMessageLinkScreenState extends ConsumerState<SgMessageLinkScreen> {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (!mounted || _navigated) return;
         _navigated = true;
-        Navigator.of(context).pushReplacementNamed(
-          '/chats/${link.chatId}?msg=${link.messageId}',
-        );
+        // A link to a side-thread reply opens the thread that holds it. SG:MSG-30
+        final route = link.threadRootId == null
+            ? '/chats/${link.chatId}?msg=${link.messageId}'
+            : '/chats/${link.chatId}/thread/${link.threadRootId}';
+        Navigator.of(context).pushReplacementNamed(route);
       });
     } on Object {
       if (mounted) setState(() => _state = _LinkState.error);
@@ -83,9 +85,7 @@ class _SgMessageLinkScreenState extends ConsumerState<SgMessageLinkScreen> {
               const SgSkeleton(variant: SgSkeletonVariant.listRow),
               SizedBox(height: SgTokens.space[2]),
               SgBidiText(
-                _state == _LinkState.opening
-                    ? l10n.linkOpening
-                    : l10n.linkOpening,
+                l10n.linkOpening,
                 style: Theme.of(
                   context,
                 ).textTheme.bodySmall?.copyWith(color: theme.text2),

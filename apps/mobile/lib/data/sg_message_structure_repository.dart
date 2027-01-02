@@ -78,9 +78,47 @@ abstract interface class SgMessageStructureBackend {
   Future<SgMessageLink?> resolveMessageLink(String token);
 }
 
+/// True when the per-chat STE-16 Edit history setting is On. SG:MSG-24
+Future<bool> sgChatEditHistoryEnabled(SgDatabase db, String chatId) async {
+  final map = await db.settingOverridesFor(
+    SgEditHistorySetting.scope,
+    chatId,
+  );
+  return map[SgEditHistorySetting.key] == 'on';
+}
+
+/// True when a delete control row exists for this message. SG:MSG-24
+Future<bool> sgMessageIsDeleted(SgDatabase db, String messageId) async {
+  final rows =
+      await (db.select(db.messages)
+            ..where(
+              (t) =>
+                  t.kind.equals(SgMessageKind.delete.wireValue) &
+                  t.targetId.equals(messageId),
+            )
+            ..limit(1))
+          .get();
+  return rows.isNotEmpty;
+}
+
+/// True when a Message Rule locks this message until unlock. SG:MSG-24 SG:MSG-25
+Future<Set<String>> sgRequireUnlockIds(
+  SgDatabase db,
+  Iterable<String> messageIds,
+) async {
+  final ids = messageIds.toSet().toList(growable: false);
+  if (ids.isEmpty) return const <String>{};
+  final rows =
+      await (db.select(db.messageRules)..where(
+            (t) => t.messageId.isIn(ids) & t.requireUnlock.equals(true),
+          ))
+          .get();
+  return <String>{for (final row in rows) row.messageId};
+}
+
 /// Records the previous body as an edit-history version before a message body
 /// changes. Called by the messaging repository on outgoing and incoming edits.
-/// SG:MSG-24
+/// Versions are kept only while the per-chat STE-16 setting is On. SG:MSG-24
 Future<void> sgRecordMessageEditVersion(
   SgDatabase db, {
   required String messageId,
@@ -91,6 +129,7 @@ Future<void> sgRecordMessageEditVersion(
     db.messages,
   )..where((t) => t.id.equals(messageId))).getSingleOrNull();
   if (row == null || row.body == newBody) return;
+  if (!await sgChatEditHistoryEnabled(db, row.chatId)) return;
   final existing = await (db.select(
     db.messageEdits,
   )..where((t) => t.messageId.equals(messageId))).get();
@@ -159,22 +198,26 @@ class SgMessageStructureRepository implements SgMessageStructureBackend {
   @override
   Future<bool> editHistoryEnabled(String chatId) async {
     final db = await _db();
-    final map = await db.settingOverridesFor(
-      SgEditHistorySetting.scope,
-      chatId,
-    );
-    return map[SgEditHistorySetting.key] == 'on';
+    return sgChatEditHistoryEnabled(db, chatId);
   }
 
   @override
   Future<void> setEditHistoryEnabled(String chatId, bool value) async {
     final db = await _db();
-    await db.saveSettingOverride(
-      scope: SgEditHistorySetting.scope,
-      targetId: chatId,
-      key: SgEditHistorySetting.key,
-      value: value ? 'on' : 'off',
-    );
+    await db.transaction(() async {
+      await db.saveSettingOverride(
+        scope: SgEditHistorySetting.scope,
+        targetId: chatId,
+        key: SgEditHistorySetting.key,
+        value: value ? 'on' : 'off',
+      );
+      if (!value) {
+        // Turning edit history off erases the earlier versions already stored.
+        await (db.delete(
+          db.messageEdits,
+        )..where((t) => t.chatId.equals(chatId))).go();
+      }
+    });
   }
 
   @override
@@ -301,16 +344,21 @@ class SgMessageStructureRepository implements SgMessageStructureBackend {
     }
     final result = <String, SgThreadSummary>{};
     final roots = <String>{...byRoot.keys, for (final s in states) s.rootMessageId};
+    final rootRows = roots.isEmpty
+        ? const <Message>[]
+        : await (db.select(db.messages)..where((t) => t.id.isIn(roots))).get();
+    final rootById = <String, Message>{
+      for (final row in rootRows) row.id: row,
+    };
+    final stateByRoot = <String, MessageThread>{
+      for (final state in states) state.rootMessageId: state,
+    };
     for (final rootId in roots) {
       final threadReplies = byRoot[rootId] ?? const <Message>[];
-      final state = states
-          .where((s) => s.rootMessageId == rootId)
-          .firstOrNull;
+      final state = stateByRoot[rootId];
       final followed = state?.followed ?? true;
       final lastRead = state?.lastReadAtMs ?? 0;
-      final rootRow = await (db.select(
-        db.messages,
-      )..where((t) => t.id.equals(rootId))).getSingleOrNull();
+      final rootRow = rootById[rootId];
       final unread = threadReplies.any(
         (row) =>
             row.direction == 'incoming' &&
@@ -358,6 +406,10 @@ class SgMessageStructureRepository implements SgMessageStructureBackend {
       (row) => row.direction == 'incoming' && row.createdAt > lastRead,
     );
     final visibleRoot = rootRow.hidden ? null : _fromRow(rootRow);
+    final lockedIds = await sgRequireUnlockIds(db, <String>[
+      rootRow.id,
+      for (final reply in replies) reply.id,
+    ]);
     return SgThreadView(
       chatId: chatId,
       rootMessageId: rootMessageId,
@@ -370,6 +422,7 @@ class SgMessageStructureRepository implements SgMessageStructureBackend {
         ...replies,
       ]),
       unread: unread,
+      lockedIds: lockedIds,
     );
   }
 
@@ -457,6 +510,21 @@ class SgMessageStructureRepository implements SgMessageStructureBackend {
     return stored;
   }
 
+  Future<void> _requireThreadRoot(
+    SgDatabase db,
+    String chatId,
+    String rootMessageId,
+  ) async {
+    final root = await (db.select(db.messages)
+          ..where(
+            (t) => t.id.equals(rootMessageId) & t.chatId.equals(chatId),
+          ))
+        .getSingleOrNull();
+    if (root == null) {
+      throw const SgStructureException('thread_not_found');
+    }
+  }
+
   @override
   Future<void> followThread(
     String chatId,
@@ -465,6 +533,7 @@ class SgMessageStructureRepository implements SgMessageStructureBackend {
     required int nowMs,
   }) async {
     final db = await _db();
+    await _requireThreadRoot(db, chatId, rootMessageId);
     await _writeThread(
       db,
       chatId: chatId,
@@ -482,6 +551,7 @@ class SgMessageStructureRepository implements SgMessageStructureBackend {
     required int nowMs,
   }) async {
     final db = await _db();
+    await _requireThreadRoot(db, chatId, rootMessageId);
     await _writeThread(
       db,
       chatId: chatId,
@@ -525,12 +595,15 @@ class SgMessageStructureRepository implements SgMessageStructureBackend {
       final chatRow = await (db.select(
         db.chats,
       )..where((t) => t.id.equals(state.chatId))).getSingleOrNull();
+      final rootLocked = rootRow == null
+          ? false
+          : (await sgRequireUnlockIds(db, <String>[rootRow.id])).isNotEmpty;
       items.add(
         SgThreadInboxItem(
           chatId: state.chatId,
           chatTitle: chatRow?.title ?? state.chatId,
           rootMessageId: state.rootMessageId,
-          rootPreview: rootRow == null || rootRow.hidden
+          rootPreview: rootRow == null || rootRow.hidden || rootLocked
               ? ''
               : rootRow.body,
           replyCount: replies.length,
@@ -541,6 +614,7 @@ class SgMessageStructureRepository implements SgMessageStructureBackend {
           unread: unread,
           followed: state.followed,
           updatedAtMs: updated,
+          rootLocked: rootLocked,
         ),
       );
     }
@@ -562,7 +636,11 @@ class SgMessageStructureRepository implements SgMessageStructureBackend {
     final message = await (db.select(
       db.messages,
     )..where((t) => t.id.equals(messageId))).getSingleOrNull();
-    if (message == null || message.chatId != chatId) {
+    if (message == null ||
+        message.chatId != chatId ||
+        message.hidden ||
+        message.body.trim().isEmpty ||
+        await sgMessageIsDeleted(db, messageId)) {
       throw const SgStructureException('message_not_found');
     }
     final existing =
@@ -595,6 +673,38 @@ class SgMessageStructureRepository implements SgMessageStructureBackend {
     return SgKeepRequest.fromRow(created);
   }
 
+  Future<SgKeepRequest> _applyKeepDecision(
+    SgDatabase db,
+    KeepRequest row, {
+    required bool approve,
+    required int nowMs,
+  }) async {
+    final state = approve ? 'approved' : 'declined';
+    await db.transaction(() async {
+      await (db.update(db.keepRequests)..where((t) => t.id.equals(row.id)))
+          .write(
+            KeepRequestsCompanion(
+              state: Value(state),
+              decidedAtMs: Value(nowMs),
+            ),
+          );
+      if (approve) {
+        await (db.update(db.messages)
+              ..where((t) => t.id.equals(row.messageId)))
+            .write(
+              const MessagesCompanion(
+                keptCopy: Value(true),
+                hidden: Value(false),
+              ),
+            );
+      }
+    });
+    final updated = await (db.select(
+      db.keepRequests,
+    )..where((t) => t.id.equals(row.id))).getSingle();
+    return SgKeepRequest.fromRow(updated);
+  }
+
   @override
   Future<SgKeepRequest?> decideKeep(
     String requestId, {
@@ -606,32 +716,20 @@ class SgMessageStructureRepository implements SgMessageStructureBackend {
       db.keepRequests,
     )..where((t) => t.id.equals(requestId))).getSingleOrNull();
     if (row == null) return null;
-    final state = approve ? 'approved' : 'declined';
-    await db.transaction(() async {
-      await (db.update(db.keepRequests)..where((t) => t.id.equals(requestId)))
-          .write(
-            KeepRequestsCompanion(
-              state: Value(state),
-              decidedAtMs: Value(nowMs),
-            ),
-          );
-      if (approve) {
-        await (db.update(db.messages)
-              ..where((t) => t.id.equals(row.messageId)))
-            .write(
-              MessagesCompanion(
-                keptCopy: const Value(true),
-                hidden: const Value(false),
-              ),
-            );
-      } else {
-        // A declined request leaves the message as it was.
-      }
-    });
-    final updated = await (db.select(
-      db.keepRequests,
-    )..where((t) => t.id.equals(requestId))).getSingle();
-    return SgKeepRequest.fromRow(updated);
+    // A decided request never changes again.
+    if (row.state != 'pending') return SgKeepRequest.fromRow(row);
+    // Only the sender of the message can approve or decline a request that
+    // this device asked for. SG:MSG-23
+    if (row.askedBy != 'other') {
+      throw const SgStructureException('not_decider');
+    }
+    final message = await (db.select(
+      db.messages,
+    )..where((t) => t.id.equals(row.messageId))).getSingleOrNull();
+    if (message == null || await sgMessageIsDeleted(db, row.messageId)) {
+      throw const SgStructureException('message_not_found');
+    }
+    return _applyKeepDecision(db, row, approve: approve, nowMs: nowMs);
   }
 
   @override
@@ -646,13 +744,20 @@ class SgMessageStructureRepository implements SgMessageStructureBackend {
               ..where(
                 (t) =>
                     t.messageId.equals(messageId) &
-                    t.state.equals('pending'),
+                    t.state.equals('pending') &
+                    t.askedBy.equals('self'),
               )
               ..orderBy([(t) => OrderingTerm.desc(t.askedAtMs)])
               ..limit(1))
             .getSingleOrNull();
     if (row == null) return null;
-    return decideKeep(row.id, approve: approve, nowMs: nowMs);
+    final message = await (db.select(
+      db.messages,
+    )..where((t) => t.id.equals(messageId))).getSingleOrNull();
+    if (message == null || await sgMessageIsDeleted(db, messageId)) {
+      throw const SgStructureException('message_not_found');
+    }
+    return _applyKeepDecision(db, row, approve: approve, nowMs: nowMs);
   }
 
   @override
@@ -677,7 +782,10 @@ class SgMessageStructureRepository implements SgMessageStructureBackend {
     final message = await (db.select(
       db.messages,
     )..where((t) => t.id.equals(messageId))).getSingleOrNull();
-    if (message == null || message.chatId != chatId) {
+    if (message == null ||
+        message.chatId != chatId ||
+        message.hidden ||
+        await sgMessageIsDeleted(db, messageId)) {
       throw const SgStructureException('message_not_found');
     }
     final existing = await (db.select(
@@ -689,6 +797,7 @@ class SgMessageStructureRepository implements SgMessageStructureBackend {
         chatId: existing.chatId,
         messageId: existing.messageId,
         createdAtMs: existing.createdAtMs,
+        threadRootId: message.threadRootId,
       );
     }
     final bytes = Uint8List.fromList(
@@ -711,6 +820,7 @@ class SgMessageStructureRepository implements SgMessageStructureBackend {
       chatId: chatId,
       messageId: messageId,
       createdAtMs: nowMs,
+      threadRootId: message.threadRootId,
     );
   }
 
@@ -728,12 +838,18 @@ class SgMessageStructureRepository implements SgMessageStructureBackend {
     final chat = await (db.select(
       db.chats,
     )..where((t) => t.id.equals(link.chatId))).getSingleOrNull();
-    if (message == null || message.hidden || chat == null) return null;
+    if (message == null ||
+        message.hidden ||
+        chat == null ||
+        await sgMessageIsDeleted(db, message.id)) {
+      return null;
+    }
     return SgMessageLink(
       token: link.token,
       chatId: link.chatId,
       messageId: link.messageId,
       createdAtMs: link.createdAtMs,
+      threadRootId: message.threadRootId,
     );
   }
 }

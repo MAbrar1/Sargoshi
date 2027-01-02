@@ -28,15 +28,14 @@ import '../../../data/sg_transport.dart';
 import '../../../platform/sg_platform_bridge.dart';
 import '../../profile/application/sg_profile_providers.dart';
 import '../../security/application/sg_account_security_providers.dart';
-import '../../../data/sg_organisation_repository.dart';
 import '../../../data/sg_chat_management_repository.dart';
-import '../../../data/sg_expression_repository.dart';
-import 'sg_chat_management_controller.dart';
+import '../../../data/sg_expressions_repository.dart';
+import '../../../data/sg_organisation_repository.dart';
 import '../../../data/sg_message_structure_repository.dart';
 import '../../../data/sg_rule_queries.dart';
 import '../../../data/sg_rules_repository.dart';
 import 'sg_chat_controller.dart';
-import 'sg_expression_controller.dart';
+import 'sg_chat_management_controller.dart';
 import 'sg_message_structure_controller.dart';
 import 'sg_chat_list_controller.dart';
 import 'sg_rules_controller.dart';
@@ -130,6 +129,43 @@ final sgChatControllerProvider = FutureProvider.autoDispose
       ref.onDispose(controller.dispose);
       return controller;
     });
+
+/// Real expressions backend for collections, repeating messages, stickers,
+/// custom reactions, Nastaliq style and shared chat theme. SG:MSG-26 SG:MSG-27 SG:MSG-28 SG:MSG-29 SG:EXP-09 SG:EXP-11
+final sgExpressionsBackendProvider = FutureProvider<SgExpressionsBackend?>((
+  ref,
+) async {
+  final runtime = ref.watch(sgDatabaseRuntimeProvider);
+  if (runtime == null || !runtime.isStarted) return null;
+  final repository = SgExpressionsRepository(
+    openDatabase: runtime.database,
+    clockMs: runtime.clockMs,
+    exportDirectory: () async =>
+        sgExpressionExportDirectory(runtime.supportDirectory.path),
+    repeatSender: ({
+      required String chatId,
+      required String body,
+      required int releaseAtMs,
+      required int tzOffsetMin,
+    }) async {
+      final backend = await ref.read(sgChatBackendProvider.future);
+      if (backend == null) throw StateError('offline');
+      final now = runtime.clockMs();
+      final message = SgStoredMessage(
+        id: 'rep_${now}_${DateTime.now().microsecondsSinceEpoch}',
+        chatId: chatId,
+        direction: SgMessageDirection.outgoing,
+        kind: SgMessageKind.text,
+        body: body,
+        state: SgMessageState.pending,
+        createdAtMs: releaseAtMs,
+      );
+      await backend.insertOptimistic(message);
+      await backend.commitOutgoing(message.id, nowMs: now);
+    },
+  );
+  return repository;
+});
 
 /// Real chat list backend over the encrypted database. SG:PRF-04
 final sgChatListBackendProvider = FutureProvider<SgChatListBackend?>((
@@ -371,54 +407,6 @@ final sgThreadsInboxControllerProvider =
       final backend = await ref.watch(sgStructureBackendProvider.future);
       if (backend == null) return null;
       final controller = SgThreadsInboxController(backend: backend);
-      await controller.load();
-      ref.onDispose(controller.dispose);
-      return controller;
-    });
-
-/// Real expression backend over the encrypted database. SG:MSG-26 SG:MSG-27 SG:MSG-28 SG:MSG-29 SG:EXP-09 SG:EXP-11
-final sgExpressionBackendProvider =
-    FutureProvider<SgExpressionBackend?>((ref) async {
-      final runtime = ref.watch(sgDatabaseRuntimeProvider);
-      final account = await ref.watch(sgLocalAccountProvider.future);
-      if (runtime == null || !runtime.isStarted || account == null) return null;
-      return SgExpressionRepository(openDatabase: runtime.database);
-    });
-
-/// Collections controller for SCR-045. SG:MSG-26
-final sgCollectionsControllerProvider =
-    FutureProvider.autoDispose<SgCollectionsController?>((ref) async {
-      final backend = await ref.watch(sgExpressionBackendProvider.future);
-      if (backend == null) return null;
-      final controller = SgCollectionsController(backend: backend);
-      await controller.load();
-      ref.onDispose(controller.dispose);
-      return controller;
-    });
-
-/// Scheduled and repeating controller for SCR-043. SG:MSG-27
-final sgScheduledControllerProvider = FutureProvider.autoDispose
-    .family<SgScheduledController?, String>((ref, chatId) async {
-      final backend = await ref.watch(sgExpressionBackendProvider.future);
-      if (backend == null) return null;
-      final controller = SgScheduledController(
-        backend: backend,
-        chatId: chatId,
-      );
-      await controller.load();
-      ref.onDispose(controller.dispose);
-      return controller;
-    });
-
-/// Expression controller for SCR-052 and SCR-205. SG:MSG-28 SG:MSG-29 SG:EXP-09 SG:EXP-11
-final sgExpressionControllerProvider = FutureProvider.autoDispose
-    .family<SgExpressionController?, String>((ref, chatId) async {
-      final backend = await ref.watch(sgExpressionBackendProvider.future);
-      if (backend == null) return null;
-      final controller = SgExpressionController(
-        backend: backend,
-        chatId: chatId,
-      );
       await controller.load();
       ref.onDispose(controller.dispose);
       return controller;

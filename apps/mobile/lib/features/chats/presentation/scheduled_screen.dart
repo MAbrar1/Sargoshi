@@ -1,8 +1,7 @@
-// SG:MSG-27 STE-19 SCR-043
-// @summary Scheduled and repeating messages screen SCR-043 at /chats/{chatId}/scheduled: list scheduled and repeating messages, next three send times, skip-next, pause without deleting, create repeating message and all states.
-// SG:MSG-27 — repeating scheduled messages with daily, weekly, monthly, end date, next three send times, skip-next and pause without deleting.
-// SG:SCR-043 — Scheduled and repeating messages screen at /chats/{chatId}/scheduled.
-// SG:STE-19 — Repeating scheduled messages capability (view, edit).
+// @summary Scheduled and repeating messages screen SCR-043 at /chats/{chatId}/scheduled: repeating send list with next three send times, skip-next, pause/resume, edit, delete and the create form, with all screen states.
+// SG:MSG-27 — Repeating messages show the next 3 send times, skip-next and pause without deleting; daily, weekly or monthly with an end date.
+// SG:SCR-043 — /chats/{chatId}/scheduled scheduled and repeating messages screen.
+// SG:STE-19 — Repeating scheduled messages setting metadata.
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -10,120 +9,374 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/theme/generated/sargoshi_tokens.g.dart';
 import '../../../core/theme/sg_theme.dart';
-import '../../../data/sg_expression.dart';
+import '../../../data/sg_expressions.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../../shared/sg_bidi_text.dart';
 import '../../../shared/sg_buttons.dart';
 import '../../../shared/sg_chips.dart';
-import '../../../shared/sg_indicators.dart';
+import '../../../shared/sg_feedback.dart';
 import '../../../shared/sg_inputs.dart';
-import '../application/sg_expression_controller.dart';
+import '../../../shared/sg_indicators.dart';
+import '../application/sg_expressions_controller.dart';
 import '../application/sg_messaging_providers.dart';
 import 'chat_list_widgets.dart';
 
-class SgScheduledScreen extends ConsumerWidget {
+/// Scheduled and repeating messages screen. SG:MSG-27 SCR-043
+class SgScheduledScreen extends ConsumerStatefulWidget {
   const SgScheduledScreen({super.key, required this.chatId, this.controller});
 
   final String chatId;
-  final SgScheduledController? controller;
+  final SgRepeatingController? controller;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = SgLocalizations.of(context);
-    if (controller != null) {
-      return _ScheduledScaffold(child: _ScheduledBody(controller: controller!));
-    }
-    final async = ref.watch(sgScheduledControllerProvider(chatId));
-    return async.when(
-      loading: () => const _ScheduledScaffold(
-        child: Padding(
-          padding: EdgeInsets.all(16),
-          child: Column(
-            key: ValueKey('sg-scheduled-loading'),
-            children: [
-              SgSkeleton(variant: SgSkeletonVariant.listRow),
-              SgSkeleton(variant: SgSkeletonVariant.listRow),
-            ],
-          ),
-        ),
-      ),
-      error: (error, stack) => _ScheduledScaffold(
-        child: SgChatStatePanel(
-          key: const ValueKey('sg-scheduled-error'),
-          title: l10n.scheduledError,
-        ),
-      ),
-      data: (controller) {
-        if (controller == null) {
-          return _ScheduledScaffold(
-            child: SgChatStatePanel(
-              key: const ValueKey('sg-scheduled-permission'),
-              title: l10n.chatsPermissionDenied,
-              icon: 'lock-key',
-            ),
-          );
-        }
-        return _ScheduledScaffold(
-          child: _ScheduledBody(controller: controller),
-        );
-      },
-    );
-  }
+  ConsumerState<SgScheduledScreen> createState() => _SgScheduledScreenState();
 }
 
-class _ScheduledScaffold extends StatelessWidget {
-  const _ScheduledScaffold({required this.child});
+class _SgScheduledScreenState extends ConsumerState<SgScheduledScreen> {
+  SgRepeatingController? _controller;
+  bool _bootError = false;
 
-  final Widget child;
+  @override
+  void initState() {
+    super.initState();
+    final explicit = widget.controller;
+    if (explicit != null) {
+      _controller = explicit;
+      if (explicit.status == SgExpressionsStatus.loading) {
+        unawaited(explicit.load());
+      }
+      return;
+    }
+    unawaited(_loadBackend());
+  }
+
+  Future<void> _loadBackend() async {
+    try {
+      final backend = await ref.read(sgExpressionsBackendProvider.future);
+      if (!mounted) return;
+      if (backend == null) {
+        setState(() => _bootError = true);
+        return;
+      }
+      final controller = SgRepeatingController(
+        backend: backend,
+        chatId: widget.chatId,
+      );
+      setState(() => _controller = controller);
+      unawaited(controller.load());
+    } on Object {
+      if (mounted) setState(() => _bootError = true);
+    }
+  }
+
+  @override
+  void dispose() {
+    if (widget.controller == null) _controller?.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
     final l10n = SgLocalizations.of(context);
     final theme = SgTheme.of(context);
+    final controller = _controller;
     return Scaffold(
       key: const ValueKey('sg-scheduled-screen'),
       backgroundColor: theme.bg,
       appBar: AppBar(
         backgroundColor: theme.bg,
         foregroundColor: theme.text,
-        title: SgBidiText(l10n.scheduledTitle),
+        title: SgBidiText(
+          l10n.scheduledTitle,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+        ),
+        actions: [
+          if (controller != null)
+            Padding(
+              padding: EdgeInsets.only(right: SgTokens.space[1]),
+              child: SgIconButton(
+                key: const ValueKey('sg-scheduled-new'),
+                icon: 'note-pencil',
+                semanticLabel: l10n.scheduledNew,
+                enabled: !controller.busy,
+                onPressed: () => _openForm(controller, l10n),
+              ),
+            ),
+        ],
       ),
-      body: SafeArea(child: child),
+      body: SafeArea(
+        child: _bootError || controller == null
+            ? SgChatStatePanel(
+                key: const ValueKey('sg-scheduled-error'),
+                title: l10n.scheduledError,
+                actionLabel: l10n.scheduledRetry,
+                actionKey: const ValueKey('sg-scheduled-retry'),
+                onAction: () {
+                  setState(() => _bootError = false);
+                  unawaited(_loadBackend());
+                },
+              )
+            : ListenableBuilder(
+                listenable: controller,
+                builder: (context, _) => _body(context, controller, l10n),
+              ),
+      ),
+    );
+  }
+
+  Widget _body(
+    BuildContext context,
+    SgRepeatingController controller,
+    SgLocalizations l10n,
+  ) {
+    switch (controller.status) {
+      case SgExpressionsStatus.loading:
+        return Padding(
+          key: const ValueKey('sg-scheduled-loading'),
+          padding: EdgeInsets.all(SgTokens.space[3]),
+          child: const Column(
+            children: [
+              SgSkeleton(variant: SgSkeletonVariant.card),
+              SizedBox(height: 8),
+              SgSkeleton(variant: SgSkeletonVariant.card),
+            ],
+          ),
+        );
+      case SgExpressionsStatus.offline:
+        return SgChatStatePanel(
+          key: const ValueKey('sg-scheduled-offline'),
+          title: l10n.scheduledOffline,
+          actionLabel: l10n.scheduledRetry,
+          actionKey: const ValueKey('sg-scheduled-retry'),
+          onAction: () => unawaited(controller.load()),
+        );
+      case SgExpressionsStatus.permissionDenied:
+        return SgChatStatePanel(
+          key: const ValueKey('sg-scheduled-permission'),
+          title: l10n.scheduledPermissionDenied,
+          icon: 'lock-key',
+        );
+      case SgExpressionsStatus.error:
+        return SgChatStatePanel(
+          key: const ValueKey('sg-scheduled-error'),
+          title: l10n.scheduledError,
+          actionLabel: l10n.scheduledRetry,
+          actionKey: const ValueKey('sg-scheduled-retry'),
+          onAction: () => unawaited(controller.load()),
+        );
+      case SgExpressionsStatus.empty:
+        return SgChatStatePanel(
+          key: const ValueKey('sg-scheduled-empty'),
+          title: l10n.scheduledRepeatingSection,
+          body: l10n.scheduledEmpty,
+          icon: 'timer',
+          actionLabel: l10n.scheduledNew,
+          actionKey: const ValueKey('sg-scheduled-empty-new'),
+          onAction: () => _openForm(controller, l10n),
+        );
+      case SgExpressionsStatus.ready:
+        return ListView.separated(
+          key: const ValueKey('sg-scheduled-list'),
+          padding: EdgeInsets.all(SgTokens.space[2]),
+          itemCount: controller.items.length,
+          separatorBuilder: (_, _) => SizedBox(height: SgTokens.space[1]),
+          itemBuilder: (context, index) => _RepeatCard(
+            schedule: controller.items[index],
+            controller: controller,
+            l10n: l10n,
+            onEdit: () => _openForm(controller, l10n, initial: controller.items[index]),
+          ),
+        );
+    }
+  }
+
+  Future<void> _openForm(
+    SgRepeatingController controller,
+    SgLocalizations l10n, {
+    SgRepeatingSchedule? initial,
+  }) {
+    return showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (_) => _SgRepeatFormSheet(
+        controller: controller,
+        initial: initial,
+      ),
     );
   }
 }
 
-String _ruleLabel(SgLocalizations l10n, SgRepeatRule rule) => switch (rule) {
-  SgRepeatRule.none => l10n.scheduledRepeatNone,
-  SgRepeatRule.daily => l10n.scheduledRepeatDaily,
-  SgRepeatRule.weekly => l10n.scheduledRepeatWeekly,
-  SgRepeatRule.monthly => l10n.scheduledRepeatMonthly,
-};
+class _RepeatCard extends StatelessWidget {
+  const _RepeatCard({
+    required this.schedule,
+    required this.controller,
+    required this.l10n,
+    required this.onEdit,
+  });
 
-String _formatTime(BuildContext context, int atMs) {
-  final local = DateTime.fromMillisecondsSinceEpoch(atMs);
-  final date = MaterialLocalizations.of(context).formatMediumDate(local);
-  final time = MaterialLocalizations.of(context).formatTimeOfDay(
-    TimeOfDay.fromDateTime(local),
-    alwaysUse24HourFormat: MediaQuery.alwaysUse24HourFormatOf(context),
-  );
-  return '$date, $time';
-}
+  final SgRepeatingSchedule schedule;
+  final SgRepeatingController controller;
+  final SgLocalizations l10n;
+  final VoidCallback onEdit;
 
-class _ScheduledBody extends StatefulWidget {
-  const _ScheduledBody({required this.controller});
+  String _frequencyLabel(SgLocalizations l10n) => switch (schedule.frequency) {
+    SgRepeatFrequency.daily => l10n.scheduledDaily,
+    SgRepeatFrequency.weekly => l10n.scheduledWeekly,
+    SgRepeatFrequency.monthly => l10n.scheduledMonthly,
+  };
 
-  final SgScheduledController controller;
+  String _timeLabel(BuildContext context, int atMs) {
+    final local = DateTime.fromMillisecondsSinceEpoch(atMs);
+    final l = MaterialLocalizations.of(context);
+    final time = l.formatTimeOfDay(
+      TimeOfDay.fromDateTime(local),
+      alwaysUse24HourFormat: MediaQuery.alwaysUse24HourFormatOf(context),
+    );
+    return '${l.formatMediumDate(local)}, $time';
+  }
 
   @override
-  State<_ScheduledBody> createState() => _ScheduledBodyState();
+  Widget build(BuildContext context) {
+    final theme = SgTheme.of(context);
+    final nextTimes = schedule.paused
+        ? const <int>[]
+        : sgRepeatingNextTimes(schedule);
+    return Container(
+      key: ValueKey('sg-repeat-card-${schedule.id}'),
+      padding: EdgeInsets.all(SgTokens.space[2]),
+      decoration: BoxDecoration(
+        color: theme.s1,
+        borderRadius: BorderRadius.circular(SgTokens.radius['card']!),
+        border: Border.all(color: theme.line),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: SgBidiText(
+                  schedule.body,
+                  style: Theme.of(
+                    context,
+                  ).textTheme.titleSmall?.copyWith(color: theme.text),
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+              if (schedule.paused)
+                SgChip(
+                  key: ValueKey('sg-repeat-paused-${schedule.id}'),
+                  label: l10n.scheduledPausedBadge,
+                ),
+              if (schedule.hasEnded)
+                SgChip(
+                  key: ValueKey('sg-repeat-ended-${schedule.id}'),
+                  label: l10n.scheduledEndedBadge,
+                ),
+            ],
+          ),
+          SizedBox(height: SgTokens.space[0]),
+          SgBidiText(
+            '${_frequencyLabel(l10n)} · ${schedule.hour.toString().padLeft(2, '0')}:${schedule.minute.toString().padLeft(2, '0')}',
+            style: Theme.of(
+              context,
+            ).textTheme.labelMedium?.copyWith(color: theme.text2),
+          ),
+          if (nextTimes.isNotEmpty) ...[
+            SizedBox(height: SgTokens.space[1]),
+            SgBidiText(
+              l10n.scheduledNextTimes,
+              style: Theme.of(
+                context,
+              ).textTheme.labelSmall?.copyWith(color: theme.text2),
+            ),
+            for (var i = 0; i < nextTimes.length; i++)
+              SgBidiText(
+                _timeLabel(context, nextTimes[i]),
+                key: ValueKey('sg-repeat-next-${schedule.id}-$i'),
+                style: Theme.of(
+                  context,
+                ).textTheme.bodySmall?.copyWith(color: theme.text),
+              ),
+          ],
+          SizedBox(height: SgTokens.space[1]),
+          Wrap(
+            spacing: SgTokens.space[1],
+            runSpacing: SgTokens.space[1],
+            children: [
+              SgTonalButton(
+                key: ValueKey('sg-repeat-pause-${schedule.id}'),
+                label: schedule.paused ? l10n.scheduledResume : l10n.scheduledPause,
+                onPressed: controller.busy
+                    ? null
+                    : () => unawaited(
+                        controller.setPaused(schedule, !schedule.paused),
+                      ),
+              ),
+              SgTonalButton(
+                key: ValueKey('sg-repeat-skip-${schedule.id}'),
+                label: l10n.scheduledSkipNext,
+                onPressed: controller.busy || schedule.hasEnded
+                    ? null
+                    : () => unawaited(controller.skipNext(schedule)),
+              ),
+              SgTonalButton(
+                key: ValueKey('sg-repeat-edit-${schedule.id}'),
+                label: l10n.scheduledEdit,
+                onPressed: controller.busy ? null : onEdit,
+              ),
+              SgTonalButton(
+                key: ValueKey('sg-repeat-delete-${schedule.id}'),
+                label: l10n.scheduledDelete,
+                icon: 'trash',
+                onPressed: controller.busy
+                    ? null
+                    : () => unawaited(controller.delete(schedule)),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
 }
 
-class _ScheduledBodyState extends State<_ScheduledBody> {
-  final TextEditingController _body = TextEditingController();
-  SgRepeatRule _rule = SgRepeatRule.daily;
-  int _endDays = 0;
-  bool _busy = false;
+class _SgRepeatFormSheet extends StatefulWidget {
+  const _SgRepeatFormSheet({required this.controller, this.initial});
+
+  final SgRepeatingController controller;
+  final SgRepeatingSchedule? initial;
+
+  @override
+  State<_SgRepeatFormSheet> createState() => _SgRepeatFormSheetState();
+}
+
+class _SgRepeatFormSheetState extends State<_SgRepeatFormSheet> {
+  late final TextEditingController _body;
+  late SgRepeatFrequency _frequency;
+  late int _hour;
+  late int _minute;
+  late int _weekday;
+  late int _dayOfMonth;
+  int _endOption = 0;
+  bool _saving = false;
+  bool _validation = false;
+
+  @override
+  void initState() {
+    super.initState();
+    final initial = widget.initial;
+    _body = TextEditingController(text: initial?.body ?? '');
+    _frequency = initial?.frequency ?? SgRepeatFrequency.daily;
+    _hour = initial?.hour ?? 9;
+    _minute = initial?.minute ?? 0;
+    _weekday = initial?.weekday ?? DateTime.now().weekday;
+    _dayOfMonth = initial?.dayOfMonth ?? DateTime.now().day;
+    _endOption = 0;
+  }
 
   @override
   void dispose() {
@@ -131,26 +384,54 @@ class _ScheduledBodyState extends State<_ScheduledBody> {
     super.dispose();
   }
 
-  Future<void> _create() async {
-    if (_busy) return;
-    _busy = true;
-    final now = widget.controller.clockMs();
-    final hourMs = 60 * 60 * 1000;
-    final firstSend = ((now ~/ hourMs) + 1) * hourMs;
-    final endAt = _endDays > 0
-        ? firstSend + _endDays * 24 * hourMs
-        : null;
-    final ok = await widget.controller.saveRepeating(
-      body: _body.text,
-      releaseAtMs: firstSend,
-      rule: _rule,
-      repeatEndAtMs: endAt,
+  int? _endAtMs(int nowMs) {
+    if (_endOption == 0) return null;
+    final days = _endOption == 1 ? 7 : 30;
+    return nowMs + days * 24 * 60 * 60 * 1000;
+  }
+
+  Future<void> _pickTime() async {
+    final picked = await showTimePicker(
+      context: context,
+      initialTime: TimeOfDay(hour: _hour, minute: _minute),
     );
-    _busy = false;
-    if (!mounted) return;
-    if (ok) {
-      _body.clear();
-      setState(() {});
+    if (picked == null || !mounted) return;
+    setState(() {
+      _hour = picked.hour;
+      _minute = picked.minute;
+    });
+  }
+
+  Future<void> _save() async {
+    final l10n = SgLocalizations.of(context);
+    if (_body.text.trim().isEmpty) {
+      setState(() => _validation = true);
+      return;
+    }
+    setState(() => _saving = true);
+    final nowMs = widget.controller.clockMs();
+    try {
+      await widget.controller.save(
+        id: widget.initial?.id,
+        body: _body.text,
+        frequency: _frequency,
+        hour: _hour,
+        minute: _minute,
+        weekday: _frequency == SgRepeatFrequency.weekly ? _weekday : null,
+        dayOfMonth: _frequency == SgRepeatFrequency.monthly ? _dayOfMonth : null,
+        endAtMs: _endAtMs(nowMs),
+        tzOffsetMin: DateTime.now().timeZoneOffset.inMinutes,
+      );
+      if (mounted) Navigator.of(context).pop();
+    } on Object {
+      if (!mounted) return;
+      setState(() {
+        _saving = false;
+        _validation = true;
+      });
+      ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+        SnackBar(content: SgBidiText(l10n.scheduledError)),
+      );
     }
   }
 
@@ -158,222 +439,115 @@ class _ScheduledBodyState extends State<_ScheduledBody> {
   Widget build(BuildContext context) {
     final l10n = SgLocalizations.of(context);
     final theme = SgTheme.of(context);
-    final controller = widget.controller;
-    return ListenableBuilder(
-      listenable: controller,
-      builder: (context, _) {
-        final form = Container(
-          key: const ValueKey('sg-scheduled-form'),
-          margin: EdgeInsets.all(SgTokens.space[2]),
-          padding: EdgeInsets.all(SgTokens.space[2]),
-          decoration: BoxDecoration(
-            color: theme.s1,
-            borderRadius: BorderRadius.circular(SgTokens.radius['card']!),
-            border: Border.all(color: theme.line),
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              SgTextField(
-                key: const ValueKey('sg-scheduled-body'),
-                controller: _body,
-                hintText: l10n.scheduledBodyHint,
-                semanticLabel: l10n.scheduledBodyLabel,
-                maxLength: 280,
+    final bottomInset = MediaQuery.viewInsetsOf(context).bottom;
+    return SgBottomSheet(
+      key: const ValueKey('sg-repeat-form'),
+      title: widget.initial == null ? l10n.scheduledNew : l10n.scheduledEdit,
+      child: SingleChildScrollView(
+        padding: EdgeInsets.only(bottom: bottomInset + SgTokens.space[2]),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            SgTextField(
+              key: const ValueKey('sg-repeat-body'),
+              controller: _body,
+              hintText: l10n.scheduledBodyHint,
+              errorText: _validation ? l10n.scheduledBodyRequired : null,
+              maxLines: 2,
+            ),
+            SizedBox(height: SgTokens.space[2]),
+            SgSegmentedControl<SgRepeatFrequency>(
+              key: const ValueKey('sg-repeat-frequency'),
+              value: _frequency,
+              onChanged: (value) => setState(() => _frequency = value),
+              options: <SgSegment<SgRepeatFrequency>>[
+                SgSegment(
+                  value: SgRepeatFrequency.daily,
+                  label: l10n.scheduledDaily,
+                ),
+                SgSegment(
+                  value: SgRepeatFrequency.weekly,
+                  label: l10n.scheduledWeekly,
+                ),
+                SgSegment(
+                  value: SgRepeatFrequency.monthly,
+                  label: l10n.scheduledMonthly,
+                ),
+              ],
+            ),
+            SizedBox(height: SgTokens.space[2]),
+            if (_frequency == SgRepeatFrequency.weekly) ...[
+              SgBidiText(
+                l10n.scheduledWeekday,
+                style: Theme.of(
+                  context,
+                ).textTheme.labelMedium?.copyWith(color: theme.text2),
               ),
-              SizedBox(height: SgTokens.space[1]),
               Wrap(
-                spacing: SgTokens.space[1],
-                runSpacing: SgTokens.space[1],
+                spacing: SgTokens.space[0],
                 children: [
-                  for (final rule in SgRepeatRule.values)
-                    KeyedSubtree(
-                      key: ValueKey('sg-schedule-rule-${rule.wireValue}'),
-                      child: SgChip(
-                        label: _ruleLabel(l10n, rule),
-                        selected: _rule == rule,
-                        onSelected: (_) => setState(() => _rule = rule),
-                      ),
+                  for (var day = 1; day <= 7; day++)
+                    SgChip(
+                      key: ValueKey('sg-repeat-weekday-$day'),
+                      label: '$day',
+                      selected: _weekday == day,
+                      onSelected: (_) => setState(() => _weekday = day),
                     ),
                 ],
               ),
               SizedBox(height: SgTokens.space[1]),
-              Wrap(
-                spacing: SgTokens.space[1],
-                runSpacing: SgTokens.space[1],
-                children: [
-                  for (final days in const <int>[0, 7, 30, 90])
-                    KeyedSubtree(
-                      key: ValueKey('sg-schedule-end-$days'),
-                      child: SgChip(
-                        label: days == 0
-                            ? l10n.scheduledNoEnd
-                            : l10n.scheduledEndDays(days),
-                        selected: _endDays == days,
-                        onSelected: (_) => setState(() => _endDays = days),
-                      ),
-                    ),
-                ],
-              ),
-              SizedBox(height: SgTokens.space[2]),
-              SgPrimaryButton(
-                key: const ValueKey('sg-scheduled-create'),
-                label: l10n.scheduledCreate,
-                onPressed: _busy ? null : () => unawaited(_create()),
-              ),
             ],
-          ),
-        );
-        switch (controller.status) {
-          case SgExpressionStatus.loading:
-            return Padding(
-              key: const ValueKey('sg-scheduled-loading'),
-              padding: EdgeInsets.all(SgTokens.space[3]),
-              child: const Column(
-                children: [
-                  SgSkeleton(variant: SgSkeletonVariant.listRow),
-                  SizedBox(height: 8),
-                  SgSkeleton(variant: SgSkeletonVariant.listRow),
-                ],
+            if (_frequency == SgRepeatFrequency.monthly) ...[
+              SgBidiText(
+                l10n.scheduledDayOfMonth,
+                style: Theme.of(
+                  context,
+                ).textTheme.labelMedium?.copyWith(color: theme.text2),
               ),
-            );
-          case SgExpressionStatus.offline:
-            return SgChatStatePanel(
-              key: const ValueKey('sg-scheduled-offline'),
-              title: l10n.scheduledOffline,
-              actionLabel: l10n.editHistoryRetry,
-              actionKey: const ValueKey('sg-scheduled-retry'),
-              onAction: () => unawaited(controller.load()),
-            );
-          case SgExpressionStatus.permissionDenied:
-          case SgExpressionStatus.error:
-            return SgChatStatePanel(
-              key: const ValueKey('sg-scheduled-error'),
-              title: l10n.scheduledError,
-              actionLabel: l10n.editHistoryRetry,
-              actionKey: const ValueKey('sg-scheduled-retry'),
-              onAction: () => unawaited(controller.load()),
-            );
-          case SgExpressionStatus.empty:
-          case SgExpressionStatus.ready:
-            final empty = controller.items.isEmpty;
-            return SingleChildScrollView(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
+              Wrap(
+                spacing: SgTokens.space[0],
+                runSpacing: SgTokens.space[0],
                 children: [
-                  if (empty)
-                    SgChatStatePanel(
-                      key: const ValueKey('sg-scheduled-empty'),
-                      title: l10n.scheduledEmptyTitle,
-                      body: l10n.scheduledEmptyBody,
-                      icon: 'calendar-dots',
-                    )
-                  else
-                    Padding(
-                      padding: EdgeInsets.fromLTRB(
-                        SgTokens.space[2],
-                        SgTokens.space[2],
-                        SgTokens.space[2],
-                        0,
-                      ),
-                      child: Column(
-                        key: const ValueKey('sg-scheduled-list'),
-                        children: [
-                          for (final schedule in controller.items)
-                            Container(
-                              key: ValueKey('sg-scheduled-${schedule.id}'),
-                              margin: EdgeInsets.only(
-                                bottom: SgTokens.space[2],
-                              ),
-                              padding: EdgeInsets.all(SgTokens.space[2]),
-                              decoration: BoxDecoration(
-                                color: theme.s1,
-                                borderRadius: BorderRadius.circular(
-                                  SgTokens.radius['card']!,
-                                ),
-                                border: Border.all(color: theme.line),
-                              ),
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.stretch,
-                                children: [
-                                  SgBidiText(
-                                    schedule.body,
-                                    style: Theme.of(context)
-                                        .textTheme
-                                        .bodyMedium
-                                        ?.copyWith(color: theme.text),
-                                  ),
-                                  SizedBox(height: SgTokens.space[1]),
-                                  SgBidiText(
-                                    '${_ruleLabel(l10n, schedule.rule)} · ${schedule.paused ? l10n.scheduledPaused : _formatTime(context, schedule.releaseAtMs)}',
-                                    style: Theme.of(context)
-                                        .textTheme
-                                        .labelSmall
-                                        ?.copyWith(color: theme.text2),
-                                  ),
-                                  if (schedule.repeats && !schedule.isPaused) ...[
-                                    SizedBox(height: SgTokens.space[1]),
-                                    SgBidiText(
-                                      '${l10n.scheduledNextTimes}: ${schedule.nextTimes.map((at) => _formatTime(context, at)).join(' · ')}',
-                                      key: ValueKey(
-                                        'sg-schedule-next-${schedule.id}',
-                                      ),
-                                      style: Theme.of(context)
-                                          .textTheme
-                                          .labelSmall
-                                          ?.copyWith(color: theme.text2),
-                                    ),
-                                  ],
-                                  SizedBox(height: SgTokens.space[1]),
-                                  Wrap(
-                                    spacing: SgTokens.space[1],
-                                    runSpacing: SgTokens.space[1],
-                                    children: [
-                                      if (schedule.repeats)
-                                        SgTonalButton(
-                                          key: ValueKey(
-                                            'sg-scheduled-skip-${schedule.id}',
-                                          ),
-                                          label: l10n.scheduledSkipNext,
-                                          onPressed: () => unawaited(
-                                            controller.skipNext(schedule.id),
-                                          ),
-                                        ),
-                                      if (schedule.repeats)
-                                        SgTonalButton(
-                                          key: ValueKey(
-                                            'sg-scheduled-pause-${schedule.id}',
-                                          ),
-                                          label: schedule.paused
-                                              ? l10n.scheduledResume
-                                              : l10n.scheduledPause,
-                                          onPressed: () => unawaited(
-                                            controller.togglePause(schedule),
-                                          ),
-                                        ),
-                                      SgGhostButton(
-                                        key: ValueKey(
-                                          'sg-scheduled-delete-${schedule.id}',
-                                        ),
-                                        label: l10n.scheduledDelete,
-                                        onPressed: () => unawaited(
-                                          controller.delete(schedule.id),
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ],
-                              ),
-                            ),
-                        ],
-                      ),
+                  for (var day = 1; day <= 31; day++)
+                    SgChip(
+                      key: ValueKey('sg-repeat-day-$day'),
+                      label: '$day',
+                      selected: _dayOfMonth == day,
+                      onSelected: (_) => setState(() => _dayOfMonth = day),
                     ),
-                  form,
                 ],
               ),
-            );
-        }
-      },
+              SizedBox(height: SgTokens.space[1]),
+            ],
+            SgTonalButton(
+              key: const ValueKey('sg-repeat-time'),
+              label:
+                  '${l10n.scheduledTime}: ${_hour.toString().padLeft(2, '0')}:${_minute.toString().padLeft(2, '0')}',
+              icon: 'timer',
+              onPressed: _pickTime,
+            ),
+            SizedBox(height: SgTokens.space[2]),
+            SgSegmentedControl<int>(
+              key: const ValueKey('sg-repeat-end'),
+              value: _endOption,
+              onChanged: (value) => setState(() => _endOption = value),
+              options: <SgSegment<int>>[
+                SgSegment(value: 0, label: l10n.scheduledEndNone),
+                SgSegment(value: 1, label: l10n.scheduledEnd7Days),
+                SgSegment(value: 2, label: l10n.scheduledMonthly),
+              ],
+            ),
+            SizedBox(height: SgTokens.space[2]),
+            SgPrimaryButton(
+              key: const ValueKey('sg-repeat-save'),
+              label: l10n.scheduledSave,
+              loading: _saving,
+              onPressed: _saving ? null : () => unawaited(_save()),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }

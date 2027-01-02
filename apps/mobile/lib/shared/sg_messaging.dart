@@ -33,7 +33,12 @@ class SgChatBubble extends StatelessWidget {
     this.badgeIcon = 'eye-slash',
     this.semanticLabel,
     this.body,
+    this.bubbleStyle = 'rounded',
   });
+
+  /// Bubble style from the shared chat theme: rounded, compact or pill.
+  /// SG:EXP-11
+  final String bubbleStyle;
 
   /// Rich body that replaces the plain [text] when provided. SG:MSG-20
   final Widget? body;
@@ -71,7 +76,13 @@ class SgChatBubble extends StatelessWidget {
       gradient: isOutgoing
           ? LinearGradient(colors: [SgTokens.brand.ember, SgTokens.brand.rose])
           : null,
-      borderRadius: BorderRadius.circular(SgTokens.radius['bubble']!),
+      borderRadius: BorderRadius.circular(
+        bubbleStyle == 'pill'
+            ? SgTokens.radius['chip']!
+            : bubbleStyle == 'compact'
+            ? SgTokens.radius['button']!
+            : SgTokens.radius['bubble']!,
+      ),
     );
     final badge = Row(
       mainAxisSize: MainAxisSize.min,

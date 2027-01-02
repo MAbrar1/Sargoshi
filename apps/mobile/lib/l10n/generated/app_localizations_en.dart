@@ -5016,14 +5016,397 @@ class SgLocalizationsEn extends SgLocalizations {
   String get collectionsTitle => 'Saved collections';
 
   @override
+  String get collectionsCreate => 'New collection';
+
+  @override
+  String get collectionsNameHint => 'Collection name';
+
+  @override
+  String get collectionsCreateAction => 'Create';
+
+  @override
+  String get collectionsEmpty =>
+      'No collections yet. Create one to group starred messages and saved items.';
+
+  @override
+  String get collectionsError => 'Could not load collections. Try again.';
+
+  @override
+  String get collectionsOffline =>
+      'You are offline. Collections load again when the connection is back.';
+
+  @override
+  String get collectionsRetry => 'Retry';
+
+  @override
+  String get collectionsReadOnly => 'Shared collection · read only';
+
+  @override
+  String get collectionsReadOnlyDenied =>
+      'This shared collection is read only.';
+
+  @override
+  String get collectionsShare => 'Share in chat';
+
+  @override
+  String get collectionsShareHint => 'Chat username';
+
+  @override
+  String get collectionsShared => 'Read-only link sent to chat.';
+
+  @override
+  String get collectionsEmptyShareError => 'Add an item before sharing.';
+
+  @override
+  String get collectionsExport => 'Export offline';
+
+  @override
+  String collectionsExported(String path) {
+    return 'Exported to $path';
+  }
+
+  @override
+  String get collectionsDelete => 'Delete collection';
+
+  @override
+  String get collectionsRename => 'Rename';
+
+  @override
+  String get collectionsColor => 'Colour';
+
+  @override
+  String get collectionsItemsEmpty =>
+      'No items yet. Add starred messages or saved items.';
+
+  @override
+  String get collectionsAddStarred => 'Add starred message';
+
+  @override
+  String get collectionsAddSaved => 'Add saved item';
+
+  @override
+  String get collectionsItemUnavailable => 'Unavailable';
+
+  @override
+  String get collectionsReorderHint =>
+      'Use move up and move down to change the order.';
+
+  @override
+  String get collectionsMoveUp => 'Move up';
+
+  @override
+  String get collectionsMoveDown => 'Move down';
+
+  @override
+  String get collectionsRemoveItem => 'Remove from collection';
+
+  @override
+  String get collectionsNameRequired => 'Enter a collection name.';
+
+  @override
+  String collectionsItemCount(int count) {
+    return 'Items: $count';
+  }
+
+  @override
+  String get collectionsPermissionDenied =>
+      'Collections are not available right now.';
+
+  @override
+  String get scheduledTitle => 'Scheduled and repeating';
+
+  @override
+  String get scheduledRepeatingSection => 'Repeating messages';
+
+  @override
+  String get scheduledUpcomingSection => 'Scheduled messages';
+
+  @override
+  String get scheduledEmpty => 'No repeating messages yet.';
+
+  @override
+  String get scheduledError => 'Could not load repeating messages. Try again.';
+
+  @override
+  String get scheduledOffline =>
+      'You are offline. Repeating messages load when the connection is back.';
+
+  @override
+  String get scheduledPermissionDenied =>
+      'Repeating messages are not available for this chat.';
+
+  @override
+  String get scheduledRetry => 'Retry';
+
+  @override
+  String get scheduledNew => 'New repeating message';
+
+  @override
+  String get scheduledBodyHint => 'Message text';
+
+  @override
+  String get scheduledDaily => 'Daily';
+
+  @override
+  String get scheduledWeekly => 'Weekly';
+
+  @override
+  String get scheduledMonthly => 'Monthly';
+
+  @override
+  String get scheduledEndNone => 'No end date';
+
+  @override
+  String get scheduledEnd7Days => 'Continue for 7 days';
+
+  @override
+  String get scheduledNextTimes => 'Next 3 send times';
+
+  @override
+  String get scheduledSkipNext => 'Skip next';
+
+  @override
+  String get scheduledPause => 'Pause';
+
+  @override
+  String get scheduledResume => 'Resume';
+
+  @override
+  String get scheduledPausedBadge => 'Paused';
+
+  @override
+  String get scheduledEndedBadge => 'Ended';
+
+  @override
+  String get scheduledDelete => 'Delete';
+
+  @override
+  String get scheduledSave => 'Save repeat';
+
+  @override
+  String get scheduledBodyRequired => 'Enter the message text.';
+
+  @override
+  String get scheduledWeekday => 'Day of week';
+
+  @override
+  String get scheduledDayOfMonth => 'Day of month';
+
+  @override
+  String get scheduledTime => 'Time';
+
+  @override
+  String get scheduledEdit => 'Edit';
+
+  @override
+  String get expressionsSheetTitle => 'Text stickers and reactions';
+
+  @override
+  String get expressionsStickerSection => 'Text sticker';
+
+  @override
+  String get expressionsStickerPhraseHint => 'Short phrase';
+
+  @override
+  String get expressionsStickerPreview => 'Live preview';
+
+  @override
+  String get expressionsStickerSave => 'Save sticker';
+
+  @override
+  String get expressionsStickerSaved => 'Sticker saved.';
+
+  @override
+  String get expressionsStickerSend => 'Send to chat';
+
+  @override
+  String get expressionsStickerFavourite => 'Add to favourites';
+
+  @override
+  String get expressionsStickerUnfavourite => 'Remove from favourites';
+
+  @override
+  String get expressionsStickerDelete => 'Delete sticker';
+
+  @override
+  String get expressionsStickerStyle => 'Style';
+
+  @override
+  String get expressionsStickerFavourites => 'Favourite stickers';
+
+  @override
+  String get expressionsStickerEmpty => 'No saved stickers yet.';
+
+  @override
+  String get expressionsStickerPhraseRequired => 'Enter a short phrase.';
+
+  @override
+  String get expressionsError => 'Could not load expressions. Try again.';
+
+  @override
+  String get expressionsRetry => 'Retry';
+
+  @override
+  String get expressionsReactionsSection => 'Custom reactions';
+
+  @override
+  String get expressionsReactionsHint =>
+      'Tap an emoji to add or remove it from your favourites.';
+
+  @override
+  String get expressionsReactionFavourites => 'Reaction favourites';
+
+  @override
+  String get expressionsReactionAllowed => 'Allowed in this chat';
+
+  @override
+  String get expressionsReactionAllowedDefault => 'Use default set';
+
+  @override
+  String get expressionsReactionAllowedClear => 'Allow all reactions';
+
+  @override
+  String get expressionsReactionSaved => 'Favourites saved.';
+
+  @override
+  String expressionsReactionSticker(String phrase) {
+    return 'Sticker: $phrase';
+  }
+
+  @override
+  String get expressionsOffline =>
+      'You are offline. Stickers and reactions load when the connection is back.';
+
+  @override
+  String get expressionsClose => 'Close';
+
+  @override
+  String get sharedThemeTitle => 'Shared chat theme';
+
+  @override
+  String get sharedThemeIntro =>
+      'Both people see the wallpaper, accent and bubble style you agree on. Either person can switch it off.';
+
+  @override
+  String get sharedThemeWallpaper => 'Wallpaper';
+
+  @override
+  String get sharedThemeAccent => 'Accent';
+
+  @override
+  String get sharedThemeBubbleStyle => 'Bubble style';
+
+  @override
+  String get sharedThemeBubbleRounded => 'Rounded';
+
+  @override
+  String get sharedThemeBubbleCompact => 'Compact';
+
+  @override
+  String get sharedThemeBubblePill => 'Pill';
+
+  @override
+  String get sharedThemePropose => 'Propose theme';
+
+  @override
+  String get sharedThemePending => 'Waiting for their answer';
+
+  @override
+  String get sharedThemeIncoming => 'They proposed a theme';
+
+  @override
+  String get sharedThemeAccept => 'Accept';
+
+  @override
+  String get sharedThemeDecline => 'Decline';
+
+  @override
+  String get sharedThemeSwitchOff => 'Switch off shared theme';
+
+  @override
+  String get sharedThemeSwitchedOff =>
+      'Shared theme is off. This chat uses the theme default.';
+
+  @override
+  String get sharedThemeOffMode =>
+      'Shared theme proposals are off for this chat.';
+
+  @override
+  String get sharedThemeMode => 'When they propose a theme';
+
+  @override
+  String get sharedThemeModeAsk => 'Ask me';
+
+  @override
+  String get sharedThemeModeAuto => 'Auto-accept from contacts';
+
+  @override
+  String get sharedThemeModeOff => 'Off';
+
+  @override
+  String get sharedThemeError => 'Could not load the shared theme. Try again.';
+
+  @override
+  String get sharedThemeNotDecider =>
+      'The person who proposed the theme cannot accept it.';
+
+  @override
+  String get sharedThemeSaved => 'Theme applied.';
+
+  @override
+  String get sharedThemeDeclinedMsg => 'Theme declined.';
+
+  @override
+  String get sharedThemeRetry => 'Retry';
+
+  @override
+  String get sharedThemeClose => 'Close';
+
+  @override
+  String get chatFontNastaliq => 'Nastaliq message style';
+
+  @override
+  String get chatFontScopeChat => 'This chat';
+
+  @override
+  String get chatFontScopeGlobal => 'All chats';
+
+  @override
+  String get nastaliqOff => 'Off';
+
+  @override
+  String get nastaliqUrdu => 'Urdu only';
+
+  @override
+  String get nastaliqEverywhere => 'Everywhere';
+
+  @override
+  String get nastaliqFallbackNote => 'Small text uses Naskh for legibility.';
+
+  @override
+  String get reactionCustomFavourites => 'Your favourites';
+
+  @override
+  String get chatMenuRepeating => 'Repeating messages';
+
+  @override
+  String get chatMenuExpressions => 'Text stickers and reactions';
+
+  @override
+  String get chatMenuSharedTheme => 'Shared chat theme';
+
+  @override
+  String get chatListCollections => 'Saved collections';
+
+  @override
+  String get collectionsSaveName => 'Save';
+
+  @override
   String get collectionsEmptyTitle => 'No collections yet';
 
   @override
   String get collectionsEmptyBody =>
       'Create a collection for starred messages and saved items.';
-
-  @override
-  String get collectionsCreate => 'New collection';
 
   @override
   String get collectionsEdit => 'Edit collection';
@@ -5032,16 +5415,10 @@ class SgLocalizationsEn extends SgLocalizations {
   String get collectionsNameLabel => 'Name';
 
   @override
-  String get collectionsNameHint => 'e.g. Recipes';
-
-  @override
   String get collectionsColorLabel => 'Colour';
 
   @override
   String get collectionsSave => 'Save';
-
-  @override
-  String get collectionsDelete => 'Delete collection';
 
   @override
   String get collectionsNoItems => 'No items yet';
@@ -5051,15 +5428,6 @@ class SgLocalizationsEn extends SgLocalizations {
       'Add starred messages and saved items to this collection.';
 
   @override
-  String get collectionsMoveUp => 'Move up';
-
-  @override
-  String get collectionsMoveDown => 'Move down';
-
-  @override
-  String get collectionsShare => 'Share read-only in a chat';
-
-  @override
   String get collectionsShareChat => 'Chat username';
 
   @override
@@ -5067,22 +5435,6 @@ class SgLocalizationsEn extends SgLocalizations {
 
   @override
   String get collectionsShareDone => 'Read-only link ready for that chat';
-
-  @override
-  String get collectionsExport => 'Export offline';
-
-  @override
-  String get collectionsError => 'Collections could not be loaded.';
-
-  @override
-  String get collectionsOffline =>
-      'You are offline. Try again when the connection returns.';
-
-  @override
-  String get collectionsRemoveItem => 'Remove from collection';
-
-  @override
-  String get scheduledTitle => 'Scheduled and repeating';
 
   @override
   String get scheduledEmptyTitle => 'Nothing scheduled';
@@ -5104,35 +5456,10 @@ class SgLocalizationsEn extends SgLocalizations {
   String get scheduledRepeatMonthly => 'Monthly';
 
   @override
-  String get scheduledNextTimes => 'Next sends';
-
-  @override
-  String get scheduledSkipNext => 'Skip next';
-
-  @override
-  String get scheduledPause => 'Pause';
-
-  @override
-  String get scheduledResume => 'Resume';
-
-  @override
   String get scheduledPaused => 'Paused';
 
   @override
-  String get scheduledDelete => 'Delete';
-
-  @override
-  String get scheduledError => 'Scheduled messages could not be loaded.';
-
-  @override
-  String get scheduledOffline =>
-      'You are offline. Try again when the connection returns.';
-
-  @override
   String get scheduledBodyLabel => 'Message';
-
-  @override
-  String get scheduledBodyHint => 'Message to repeat';
 
   @override
   String get scheduledNoEnd => 'No end date';
@@ -5200,13 +5527,7 @@ class SgLocalizationsEn extends SgLocalizations {
       'Show Urdu text in Nastaliq. Small text uses Naskh for legibility.';
 
   @override
-  String get nastaliqOff => 'Off';
-
-  @override
   String get nastaliqUrduOnly => 'Urdu only';
-
-  @override
-  String get nastaliqEverywhere => 'Everywhere';
 
   @override
   String get ste40Label => 'Shared chat theme';
@@ -5214,9 +5535,6 @@ class SgLocalizationsEn extends SgLocalizations {
   @override
   String get ste40Body =>
       'Both people see the same wallpaper, accent and bubble style. Either of you can switch it off.';
-
-  @override
-  String get sharedThemeTitle => 'Shared chat theme';
 
   @override
   String get sharedThemeBody =>
@@ -5244,19 +5562,10 @@ class SgLocalizationsEn extends SgLocalizations {
   String get sharedThemeBubbleLabel => 'Bubbles';
 
   @override
-  String get sharedThemePropose => 'Propose theme';
-
-  @override
   String get sharedThemeWaitingOther => 'Waiting for the other person';
 
   @override
   String get sharedThemeAskedYou => 'The other person proposed a shared theme';
-
-  @override
-  String get sharedThemeAccept => 'Accept';
-
-  @override
-  String get sharedThemeDecline => 'Decline';
 
   @override
   String get sharedThemeAccepted => 'Theme accepted';
@@ -5268,12 +5577,6 @@ class SgLocalizationsEn extends SgLocalizations {
   String get sharedThemeOff => 'No shared theme is active';
 
   @override
-  String get sharedThemeSwitchOff => 'Switch off shared theme';
-
-  @override
-  String get sharedThemeError => 'The theme could not be saved.';
-
-  @override
   String get sharedThemeOffline =>
       'You are offline. Try again when the connection returns.';
 
@@ -5282,9 +5585,6 @@ class SgLocalizationsEn extends SgLocalizations {
 
   @override
   String get chatMenuExpression => 'Text stickers and reactions';
-
-  @override
-  String get chatMenuSharedTheme => 'Shared chat theme';
 
   @override
   String get chatMenuCollections => 'Saved collections';
@@ -5360,11 +5660,6 @@ class SgLocalizationsEn extends SgLocalizations {
 
   @override
   String get stickerStylePunch => 'Punch';
-
-  @override
-  String collectionsItemCount(int count) {
-    return '$count items';
-  }
 
   @override
   String scheduledEndDays(int days) {

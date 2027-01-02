@@ -225,6 +225,7 @@ class _ThreadBodyState extends State<_ThreadBody> {
                             message: view.root!,
                             label: l10n.threadRootLabel,
                             isRoot: true,
+                            locked: view.lockedIds.contains(view.root!.id),
                           ),
                         if (view.participants.isNotEmpty)
                           Padding(
@@ -301,6 +302,7 @@ class _ThreadBodyState extends State<_ThreadBody> {
                                       SgMessageDirection.outgoing
                                   ? l10n.threadSelfLabel
                                   : l10n.threadOtherLabel,
+                              locked: view.lockedIds.contains(reply.id),
                             ),
                         if (controller.errorCode != null &&
                             controller.errorCode != 'thread_not_found')
@@ -403,15 +405,18 @@ class _ThreadBubble extends StatelessWidget {
     required this.message,
     required this.label,
     this.isRoot = false,
+    this.locked = false,
   });
 
   final SgStoredMessage message;
   final String label;
   final bool isRoot;
+  final bool locked;
 
   @override
   Widget build(BuildContext context) {
     final theme = SgTheme.of(context);
+    final l10n = SgLocalizations.of(context);
     final outgoing = message.direction == SgMessageDirection.outgoing;
     return Align(
       alignment: outgoing
@@ -444,13 +449,18 @@ class _ThreadBubble extends StatelessWidget {
             ),
             SizedBox(height: SgTokens.space[0]),
             SgBidiText(
-              message.body,
+              locked ? l10n.rulesLockedMessage : message.body,
+              key: locked ? ValueKey('sg-thread-locked-${message.id}') : null,
               style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                color: outgoing && !isRoot ? theme.onVault : theme.text,
+                color: locked
+                    ? theme.text2
+                    : outgoing && !isRoot
+                    ? theme.onVault
+                    : theme.text,
               ),
               direction: Directionality.of(context),
             ),
-            if (message.keptCopy) ...[
+            if (message.keptCopy && !locked) ...[
               SizedBox(height: SgTokens.space[0]),
               SgIcon(
                 'seal-check',

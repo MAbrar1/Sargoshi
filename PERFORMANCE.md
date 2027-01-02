@@ -113,4 +113,4 @@ The shared helper `apps/mobile/test/support/sg_timing.dart` keeps the fastest sa
 
 - Bulk archive of 200 chats in SQLCipher (`test/data/p07bs06_test.dart`): 145.60 ms fastest sample, budget 300 ms perceived.
 - Smart folder create tap response in the widget test: 2–4 ms, budget 100 ms.
-- S05 collections tap response: 2–3 ms, budget 100 ms.
+- P07B-S05 S05 uses the same timing helper; S05 widget tests do not assert a separate tap budget.

@@ -66,12 +66,49 @@ Future<Set<String>> sgChatsBlockingForwarding(
   };
 }
 
+/// Clears the kept-copy flag once an approved keep duration has ended. A
+/// forever keep (duration 0) is never cleared. SG:MSG-23
+Future<int> sgExpireKeptCopies(
+  SgDatabase db, {
+  required int nowMs,
+  String? chatId,
+}) async {
+  final chatClause = chatId == null ? '' : 'AND kr.chat_id = ?';
+  final variables = <Variable<Object>>[
+    Variable<int>(nowMs),
+    if (chatId != null) Variable<String>(chatId),
+  ];
+  final rows = await db
+      .customSelect(
+        'SELECT m.id AS id FROM keep_requests kr '
+        'JOIN messages m ON m.id = kr.message_id '
+        "WHERE kr.state = 'approved' AND kr.duration_seconds > 0 "
+        'AND m.kept_copy = 1 '
+        'AND (COALESCE(kr.decided_at_ms, kr.asked_at_ms) + '
+        'kr.duration_seconds * 1000) <= ? '
+        '$chatClause',
+        variables: variables,
+      )
+      .get();
+  if (rows.isEmpty) return 0;
+  await db.transaction(() async {
+    for (final row in rows) {
+      final id = row.read<String>('id');
+      await (db.update(db.messages)..where((t) => t.id.equals(id))).write(
+        const MessagesCompanion(keptCopy: Value(false)),
+      );
+    }
+  });
+  return rows.length;
+}
+
 /// Hides every expired message (optionally only in one chat). SG:RSL-01
 Future<int> sgEnforceExpiry(
   SgDatabase db, {
   required int nowMs,
   String? chatId,
 }) async {
+  await sgExpireKeptCopies(db, nowMs: nowMs, chatId: chatId);
   final chatClause = chatId == null ? '' : 'AND r.chat_id = ?';
   final variables = <Variable<Object>>[
     if (chatId != null) Variable<String>(chatId),
@@ -105,11 +142,21 @@ Future<int> sgEnforceExpiry(
 Future<int?> sgNextRuleExpiryMs(SgDatabase db, String chatId) async {
   final row = await db
       .customSelect(
-        'SELECT MIN(m.created_at + r.expire_after_seconds * 1000) AS next_ms '
+        'SELECT MIN(deadline) AS next_ms FROM ('
+        'SELECT m.created_at + r.expire_after_seconds * 1000 AS deadline '
         'FROM message_rules r JOIN messages m ON m.id = r.message_id '
         'WHERE r.chat_id = ? AND r.expire_after_seconds IS NOT NULL '
-        'AND r.expire_after_seconds > 0 AND m.hidden = 0 AND m.kept_copy = 0',
-        variables: <Variable<Object>>[Variable<String>(chatId)],
+        'AND r.expire_after_seconds > 0 AND m.hidden = 0 AND m.kept_copy = 0 '
+        'UNION ALL '
+        'SELECT COALESCE(kr.decided_at_ms, kr.asked_at_ms) + '
+        'kr.duration_seconds * 1000 AS deadline '
+        'FROM keep_requests kr JOIN messages m ON m.id = kr.message_id '
+        "WHERE kr.chat_id = ? AND kr.state = 'approved' "
+        'AND kr.duration_seconds > 0 AND m.kept_copy = 1)',
+        variables: <Variable<Object>>[
+          Variable<String>(chatId),
+          Variable<String>(chatId),
+        ],
       )
       .getSingleOrNull();
   if (row == null) return null;

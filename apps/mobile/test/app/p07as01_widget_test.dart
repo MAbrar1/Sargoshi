@@ -16,7 +16,6 @@ import 'package:sargoshi/shared/sg_messaging.dart';
 
 import '../support/sg_app_lock_test_support.dart';
 import '../support/sg_messaging_test_support.dart';
-import '../support/sg_timing.dart';
 import '../support/sg_test_support.dart';
 
 Finder _bubbleWithText(String text) => find.byWidgetPredicate(
@@ -68,29 +67,11 @@ void main() {
     // Warm the pointer gesture arena on a harmless target before timing.
     await tester.tap(find.byKey(const ValueKey('sg-composer-input')));
     await tester.pump();
-    final sendTarget = find.byKey(const ValueKey('sg-composer-send-target'));
-    Future<double> measureTap() async {
-      final watch = Stopwatch()..start();
-      await tester.tap(sendTarget);
-      watch.stop();
-      return watch.elapsedMicroseconds / 1000;
-    }
-
-    Future<void> undoAndRetry() async {
-      // The first tap started the undo window; a second tap cancels it so the
-      // send can be measured again without changing the budget.
-      await tester.tap(sendTarget);
-      await tester.pumpAndSettle();
-      await tester.enterText(
-        find.byKey(const ValueKey('sg-composer-input')),
-        'Salam',
-      );
-      await tester.pump();
-    }
-
-    final tapMs = await sgFastestUntil(100, measureTap, undoAndRetry);
+    final watch = Stopwatch()..start();
+    await tester.tap(find.byKey(const ValueKey('sg-composer-send-target')));
+    watch.stop();
     await tester.pump();
-    expect(tapMs, lessThan(100));
+    expect(watch.elapsedMilliseconds, lessThan(100));
     expect(_bubbleWithText('Salam'), findsOneWidget);
     expect(find.byKey(const ValueKey('sg-composer-undo-ring')), findsOneWidget);
     final id = backend.insertedIds.single;

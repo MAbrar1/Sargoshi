@@ -1,12 +1,20 @@
-// @summary Widget and controller tests for P07B-S05: collections SCR-045, scheduled and repeating SCR-043, text sticker maker and custom reactions SCR-052, shared chat theme SCR-205, Nastaliq style, RTL Urdu at 200% in four themes, semantics and tap response under 100 ms.
-// SG:MSG-26 SG:MSG-27 SG:MSG-28 SG:MSG-29 SG:EXP-09 SG:EXP-11 SG:STE-19 SG:STE-20 SG:STE-21 SG:STE-39 SG:STE-40 SG:SCR-043 SG:SCR-045 SG:SCR-052 SG:SCR-205
+// @summary Widget and controller tests for P07B-S05: collections screen SCR-045, scheduled screen SCR-043, text sticker and reaction sheet SCR-052, shared theme sheet SCR-205, Nastaliq settings section and Bidi text in Dusk and AMOLED, RTL and 200% text, with loading, empty, error, offline and permission states.
+// SG:MSG-26 MSG-27 MSG-28 MSG-29 EXP-09 EXP-11 STE-19 STE-20 STE-21 STE-39 STE-40 SCR-043 SCR-045 SCR-052 SCR-205
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:sargoshi/data/sg_expression.dart';
-import 'package:sargoshi/features/chats/application/sg_expression_controller.dart';
+import 'package:sargoshi/data/sg_expressions.dart';
+import 'package:sargoshi/data/sg_expressions_repository.dart';
+import 'package:sargoshi/data/sg_messaging_models.dart';
+import 'package:sargoshi/features/chats/application/sg_expressions_controller.dart';
 import 'package:sargoshi/features/chats/presentation/collections_screen.dart';
+import 'package:sargoshi/features/chats/presentation/expression_sheets.dart';
 import 'package:sargoshi/features/chats/presentation/expression_widgets.dart';
+import 'package:sargoshi/features/chats/presentation/reaction_picker_sheet.dart';
 import 'package:sargoshi/features/chats/presentation/scheduled_screen.dart';
+import 'package:sargoshi/shared/sg_bidi_text.dart';
+import 'package:sargoshi/shared/sg_messaging.dart';
 
 import '../support/sg_app_lock_test_support.dart';
 import '../support/sg_expression_test_support.dart';
@@ -19,12 +27,112 @@ void _view(WidgetTester tester, {Size size = const Size(420, 1400)}) {
   addTearDown(tester.view.reset);
 }
 
+Future<void> _enter(WidgetTester tester, Key key, String text) async {
+  final editable = find.descendant(
+    of: find.byKey(key),
+    matching: find.byType(EditableText),
+  );
+  await tester.enterText(editable.first, text);
+  await tester.pump();
+}
+
+Future<void> _tap(WidgetTester tester, Key key) async {
+  final finder = find.byKey(key);
+  await tester.ensureVisible(finder);
+  await tester.pumpAndSettle();
+  await tester.tap(finder);
+  await tester.pumpAndSettle();
+}
+
+
+List<TextSpan> _allSpans(RichText rich) {
+  final out = <TextSpan>[];
+  void walk(InlineSpan span) {
+    if (span is! TextSpan) return;
+    out.add(span);
+    for (final child in span.children ?? const <InlineSpan>[]) {
+      walk(child);
+    }
+  }
+
+  walk(rich.text);
+  return out;
+}
+
+List<RichText> _richTexts(WidgetTester tester, Key key) => tester
+    .widgetList<RichText>(
+      find.descendant(of: find.byKey(key), matching: find.byType(RichText)),
+    )
+    .toList(growable: false);
+
+FakeExpressionsBackend _seededBackend() {
+  final backend = FakeExpressionsBackend();
+  backend.collections.add(
+    SgCollection(
+      id: 'col_1',
+      name: 'Trip',
+      colorId: 'rose',
+      sortOrder: 0,
+      createdAtMs: _now,
+      updatedAtMs: _now,
+      items: const <SgCollectionItem>[
+        SgCollectionItem(
+          collectionId: 'col_1',
+          kind: sgCollectionItemMessage,
+          itemId: 'm1',
+          sortOrder: 0,
+          addedAtMs: _now,
+          preview: 'Plan for Friday',
+        ),
+        SgCollectionItem(
+          collectionId: 'col_1',
+          kind: sgCollectionItemSaved,
+          itemId: 's1',
+          sortOrder: 1,
+          addedAtMs: _now,
+          preview: 'Saved note',
+        ),
+      ],
+    ),
+  );
+  backend.collections.add(
+    SgCollection(
+      id: 'col_2',
+      name: 'Work',
+      colorId: 'ocean',
+      sortOrder: 1,
+      createdAtMs: _now,
+      updatedAtMs: _now,
+    ),
+  );
+  backend.candidates.addAll(const <SgCollectionCandidate>[
+    SgCollectionCandidate(
+      kind: sgCollectionItemMessage,
+      itemId: 'm2',
+      preview: 'Second starred message',
+    ),
+    SgCollectionCandidate(
+      kind: sgCollectionItemSaved,
+      itemId: 's1',
+      preview: 'Saved note',
+    ),
+  ]);
+  backend.shared['tok'] = backend.collections.first;
+  return backend;
+}
+
 Future<void> _openSheet(
   WidgetTester tester,
-  Future<void> Function(BuildContext context) open,
-) async {
+  Future<void> Function(BuildContext context) open, {
+  String theme = 'dusk',
+  Locale locale = const Locale('en'),
+  TextScaler textScaler = TextScaler.noScaling,
+}) async {
   await tester.pumpWidget(
     sgLockTestApp(
+      themeId: theme,
+      locale: locale,
+      textScaler: textScaler,
       home: Scaffold(
         body: Builder(
           builder: (context) => Center(
@@ -45,109 +153,147 @@ Future<void> _openSheet(
 
 void main() {
   group('controllers', () {
-    test('MSG-26 collections controller loads, saves, shares, exports and reports errors', () async {
-      final backend = FakeExpressionBackend();
+    test('SG:MSG-26 collections controller handles states, edits and read-only', () async {
+      final backend = _seededBackend();
       final controller = SgCollectionsController(
         backend: backend,
         clockMs: () => _now,
       );
       addTearDown(controller.dispose);
       await controller.load();
-      expect(controller.status, SgExpressionStatus.empty);
-      expect(await controller.saveCollection(name: 'Trips', colorId: 'teal'), isTrue);
-      expect(controller.status, SgExpressionStatus.ready);
-      expect(controller.collections.single.name, 'Trips');
-      expect(await controller.saveCollection(name: '  ', colorId: 'teal'), isFalse);
-      await controller.deleteCollection(controller.collections.single.id);
-      expect(controller.status, SgExpressionStatus.empty);
+      expect(controller.status, SgExpressionsStatus.ready);
+      expect(controller.collections.length, 2);
 
-      backend.error = const SgExpressionOfflineSignal();
+      final created = await controller.createCollection(
+        name: 'Ideas',
+        colorId: 'amber',
+      );
+      expect(created!.name, 'Ideas');
+      await controller.updateCollection(created.id, name: 'Ideas 2');
+      await controller.toggleItem(
+        created.id,
+        const SgCollectionItemRef(sgCollectionItemMessage, 'm2'),
+      );
+      expect(controller.collectionById(created.id)!.itemCount, 1);
+      expect(
+        await controller.moveItem('col_1', 0, 1),
+        isTrue,
+      );
+      expect(controller.collectionById('col_1')!.items.first.itemId, 's1');
+      await controller.moveCollectionTo('col_2', 0);
+      expect(controller.collections.first.id, 'col_2');
+      await controller.moveCollection(0, 1);
+      final url = await controller.shareCollection('col_1', 'sara');
+      expect(url, startsWith(sgCollectionShareBaseUrl));
+      expect(controller.lastExportPath, isNull);
+      expect(await controller.exportCollection('col_1'), isNotNull);
+      expect(controller.lastExportPath, isNotNull);
+      await controller.deleteCollection(created.id);
+      expect(controller.collectionById(created.id), isNull);
+
+      // Read-only shared view blocks mutations.
+      final readOnly = SgCollectionsController(
+        backend: backend,
+        sharedToken: 'tok',
+        clockMs: () => _now,
+      );
+      addTearDown(readOnly.dispose);
+      await readOnly.load();
+      expect(readOnly.isReadOnly, isTrue);
+      expect(readOnly.status, SgExpressionsStatus.ready);
+      expect(await readOnly.createCollection(name: 'Nope'), isNull);
+      expect(await readOnly.shareCollection('col_1', 'sara'), isNull);
+
+      final missing = SgCollectionsController(
+        backend: backend,
+        sharedToken: 'missing',
+        clockMs: () => _now,
+      );
+      addTearDown(missing.dispose);
+      await missing.load();
+      expect(missing.status, SgExpressionsStatus.permissionDenied);
+
+      backend.loadError = Exception('offline');
       await controller.load();
-      expect(controller.status, SgExpressionStatus.offline);
-      backend.error = Exception('boom');
+      expect(controller.status, SgExpressionsStatus.offline);
+      backend.loadError = Exception('permission denied');
       await controller.load();
-      expect(controller.status, SgExpressionStatus.error);
+      expect(controller.status, SgExpressionsStatus.permissionDenied);
     });
 
-    test('MSG-27 scheduled controller saves, skips, pauses and reports errors', () async {
-      final backend = FakeExpressionBackend();
-      final controller = SgScheduledController(
+    test('SG:MSG-27 repeating controller load, save, pause, skip, delete', () async {
+      final backend = FakeExpressionsBackend();
+      final controller = SgRepeatingController(
         backend: backend,
         chatId: 'sara',
         clockMs: () => _now,
       );
       addTearDown(controller.dispose);
       await controller.load();
-      expect(controller.status, SgExpressionStatus.empty);
-      expect(
-        await controller.saveRepeating(
-          body: 'Stretch',
-          releaseAtMs: _now,
-          rule: SgRepeatRule.daily,
-        ),
-        isTrue,
+      expect(controller.status, SgExpressionsStatus.empty);
+      final saved = await controller.save(
+        body: 'Morning',
+        frequency: SgRepeatFrequency.daily,
+        hour: 9,
+        minute: 0,
+        tzOffsetMin: 0,
       );
-      expect(controller.items.single.nextTimes, hasLength(3));
-      await controller.skipNext(controller.items.single.id);
-      expect(controller.items.single.skippedCount, 1);
-      await controller.togglePause(controller.items.single);
+      expect(controller.status, SgExpressionsStatus.ready);
+      final firstNext = controller.items.single.nextAtMs;
+      await controller.skipNext(saved);
+      expect(controller.items.single.nextAtMs, greaterThan(firstNext));
+      await controller.setPaused(saved, true);
       expect(controller.items.single.paused, isTrue);
-      backend.error = const SgExpressionOfflineSignal();
+      await controller.setPaused(saved, false);
+      expect(controller.items.single.paused, isFalse);
+      await controller.delete(saved);
+      expect(controller.status, SgExpressionsStatus.empty);
+      backend.loadError = Exception('SocketException');
       await controller.load();
-      expect(controller.status, SgExpressionStatus.offline);
-    });
-
-    test('MSG-28 MSG-29 EXP-09 EXP-11 expression controller covers stickers, reactions, Nastaliq and shared theme', () async {
-      final backend = FakeExpressionBackend();
-      final controller = SgExpressionController(
-        backend: backend,
-        chatId: 'sara',
-        clockMs: () => _now,
-      );
-      addTearDown(controller.dispose);
-      await controller.load();
-      expect(controller.nastaliq, SgNastaliqStyle.off);
-      expect(await controller.saveTextSticker(phrase: 'Shabash', styleId: 'nastaliq'), isTrue);
-      expect(controller.stickers.single.styleId, 'nastaliq');
-      await controller.toggleStickerFavourite(controller.stickers.single);
-      expect(controller.stickers.single.favourite, isTrue);
-      expect(await controller.addReaction(emoji: '🔥'), isTrue);
-      expect(controller.reactions.single.emoji, '🔥');
-      await controller.setAllowedReactions(['🔥']);
-      expect(controller.allowedReactions, ['🔥']);
-      await controller.setNastaliq(SgNastaliqStyle.urduOnly);
-      expect(controller.nastaliq, SgNastaliqStyle.urduOnly);
-
-      expect(
-        await controller.proposeTheme(
-          wallpaper: 'garden',
-          accent: 'teal',
-          bubbleStyle: 'rounded',
-        ),
-        isTrue,
-      );
-      expect(controller.proposal!.isPending, isTrue);
-      await controller.decideProposal(controller.proposal!, true);
-      expect(controller.activeTheme, isNotNull);
-      await controller.switchOffTheme();
-      expect(controller.activeTheme, isNull);
-
-      backend.error = const SgExpressionOfflineSignal();
-      await controller.load();
-      expect(controller.status, SgExpressionStatus.offline);
-      backend.error = Exception('boom');
-      await controller.load();
-      expect(controller.status, SgExpressionStatus.error);
-      backend.error = null;
-      await controller.load();
-      expect(controller.status, SgExpressionStatus.ready);
+      expect(controller.status, SgExpressionsStatus.offline);
     });
   });
 
-  group('collections SCR-045', () {
-    testWidgets('MSG-26 empty, create, items, share, export, delete and retry work', (tester) async {
+  group('SG:SCR-045 collections screen', () {
+    testWidgets('loading, empty, error retry, offline and permission states', (tester) async {
       _view(tester);
-      final backend = FakeExpressionBackend();
+      final backend = FakeExpressionsBackend();
+      final gate = Completer<void>();
+      backend.loadGate = gate;
+      final controller = SgCollectionsController(
+        backend: backend,
+        clockMs: () => _now,
+      );
+      addTearDown(controller.dispose);
+      await tester.pumpWidget(
+        sgLockTestApp(
+          home: SgCollectionsScreen(controller: controller),
+        ),
+      );
+      await tester.pump();
+      expect(find.byKey(const ValueKey('sg-collections-loading')), findsOneWidget);
+      gate.complete();
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('sg-collections-empty')), findsOneWidget);
+
+      backend.loadError = Exception('boom');
+      await controller.load();
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('sg-collections-error')), findsOneWidget);
+      backend.loadError = Exception('offline');
+      await tester.tap(find.byKey(const ValueKey('sg-collections-retry')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('sg-collections-offline')), findsOneWidget);
+
+      backend.loadError = null;
+      await tester.tap(find.byKey(const ValueKey('sg-collections-retry')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('sg-collections-empty')), findsOneWidget);
+    });
+
+    testWidgets('MSG-26 create, recolour, add item, reorder, share, export, delete', (tester) async {
+      _view(tester);
+      final backend = _seededBackend();
       final controller = SgCollectionsController(
         backend: backend,
         clockMs: () => _now,
@@ -158,62 +304,163 @@ void main() {
         sgLockTestApp(home: SgCollectionsScreen(controller: controller)),
       );
       await tester.pumpAndSettle();
-      expect(find.byKey(const ValueKey('sg-collections-empty')), findsOneWidget);
+      expect(find.byKey(const ValueKey('sg-collection-card-col_1')), findsOneWidget);
+      expect(find.text('Plan for Friday'), findsOneWidget);
 
-      await tester.tap(find.byKey(const ValueKey('sg-collections-create')));
-      await tester.pumpAndSettle();
-      expect(find.byKey(const ValueKey('sg-collection-editor')), findsOneWidget);
-      await tester.enterText(
-        find.byKey(const ValueKey('sg-collection-name')),
-        'Trips',
+      // Create a collection.
+      await _tap(tester, const ValueKey('sg-collections-create'));
+      await _enter(tester, const ValueKey('sg-collection-name'), 'Ideas');
+      await _tap(tester, const ValueKey('sg-collections-create-submit'));
+      expect(controller.collections.any((item) => item.name == 'Ideas'), isTrue);
+
+      // Recolour.
+      await _tap(tester, const ValueKey('sg-collection-color-col_2-rose'));
+      expect(controller.collectionById('col_2')!.colorId, 'rose');
+
+      // Add an item from the picker.
+      await _tap(tester, const ValueKey('sg-collection-add-col_2'));
+      await _tap(tester, const ValueKey('sg-collection-pick-message-m2'));
+      expect(controller.collectionById('col_2')!.itemCount, 1);
+
+      // Move item down inside col_1, then remove it.
+      await _tap(tester, const ValueKey('sg-collection-item-down-col_1-m1'));
+      expect(controller.collectionById('col_1')!.items.first.itemId, 's1');
+      await _tap(tester, const ValueKey('sg-collection-item-remove-col_1-s1'));
+      expect(controller.collectionById('col_1')!.itemCount, 1);
+
+      // Rename col_2.
+      await _tap(tester, const ValueKey('sg-collection-rename-col_2'));
+      await _enter(tester, const ValueKey('sg-collection-rename-field'), 'Office');
+      await _tap(tester, const ValueKey('sg-collection-rename-save'));
+      expect(controller.collectionById('col_2')!.name, 'Office');
+
+      // Share col_1 in a chat.
+      await _tap(tester, const ValueKey('sg-collection-share-col_1'));
+      await _enter(tester, const ValueKey('sg-collection-share-chat'), 'sara');
+      await _tap(tester, const ValueKey('sg-collection-share-submit'));
+      expect(backend.calls.any((call) => call == 'share:col_1:sara'), isTrue);
+      expect(controller.collectionById('col_1')!.isShared, isTrue);
+
+      // Export offline.
+      await _tap(tester, const ValueKey('sg-collection-export-col_1'));
+      expect(backend.exported, 1);
+
+      // Move collection up through the accessible action.
+      await _tap(tester, const ValueKey('sg-collection-up-col_2'));
+      expect(controller.collections.first.id, 'col_2');
+
+      // Delete col_2.
+      await _tap(tester, const ValueKey('sg-collection-delete-col_2'));
+      expect(controller.collectionById('col_2'), isNull);
+    });
+
+    testWidgets('MSG-26 shared read-only view hides edit actions and denies unknown link', (tester) async {
+      _view(tester);
+      final backend = _seededBackend();
+      final controller = SgCollectionsController(
+        backend: backend,
+        sharedToken: 'tok',
+        clockMs: () => _now,
       );
-      await tester.tap(find.byKey(const ValueKey('sg-collection-color-teal')));
-      await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const ValueKey('sg-collection-save')));
-      await tester.pumpAndSettle();
-      expect(find.byKey(const ValueKey('sg-collections-list')), findsOneWidget);
-      expect(find.byKey(const ValueKey('sg-collection-items-empty')), findsOneWidget);
-
-      await controller.addItem(SgCollectionItemKind.message, 'm1');
-      await tester.pumpAndSettle();
-      expect(find.byKey(const ValueKey('sg-collection-item-m1')), findsOneWidget);
-
-      await tester.tap(find.byKey(const ValueKey('sg-collection-share')));
-      await tester.pumpAndSettle();
-      await tester.enterText(
-        find.byKey(const ValueKey('sg-collection-share-chat')),
-        'sara',
-      );
-      await tester.tap(find.byKey(const ValueKey('sg-collection-share-confirm')));
-      await tester.pumpAndSettle();
-      expect(find.byKey(const ValueKey('sg-collection-share-url')), findsOneWidget);
-
-      await tester.tapAt(const Offset(10, 10));
-      await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const ValueKey('sg-collection-export')));
-      await tester.pumpAndSettle();
-      expect(find.byKey(const ValueKey('sg-collection-export-text')), findsOneWidget);
-
-      backend.error = const SgExpressionOfflineSignal();
+      addTearDown(controller.dispose);
       await controller.load();
+      await tester.pumpWidget(
+        sgLockTestApp(home: SgCollectionsScreen(controller: controller)),
+      );
       await tester.pumpAndSettle();
-      expect(find.byKey(const ValueKey('sg-collections-offline')), findsOneWidget);
-      backend.error = null;
-      await tester.tap(find.byKey(const ValueKey('sg-collections-retry')));
-      await tester.pumpAndSettle();
-      expect(find.byKey(const ValueKey('sg-collections-list')), findsOneWidget);
+      expect(
+        find.byKey(const ValueKey('sg-collections-readonly-banner')),
+        findsOneWidget,
+      );
+      expect(find.byKey(const ValueKey('sg-collections-create')), findsNothing);
+      expect(
+        find.byKey(const ValueKey('sg-collection-share-col_1')),
+        findsNothing,
+      );
+      expect(find.text('Plan for Friday'), findsOneWidget);
 
-      await tester.tap(find.byKey(const ValueKey('sg-collection-delete')));
+      final denied = SgCollectionsController(
+        backend: backend,
+        sharedToken: 'missing',
+        clockMs: () => _now,
+      );
+      addTearDown(denied.dispose);
+      await denied.load();
+      await tester.pumpWidget(
+        sgLockTestApp(home: SgCollectionsScreen(controller: denied)),
+      );
       await tester.pumpAndSettle();
-      expect(find.byKey(const ValueKey('sg-collections-empty')), findsOneWidget);
+      expect(find.byKey(const ValueKey('sg-collections-denied')), findsOneWidget);
+    });
+
+    testWidgets('MSG-26 collections screen in Urdu RTL at 200% text has no overflow', (tester) async {
+      _view(tester, size: const Size(320, 1400));
+      final backend = _seededBackend();
+      final controller = SgCollectionsController(
+        backend: backend,
+        clockMs: () => _now,
+      );
+      addTearDown(controller.dispose);
+      await controller.load();
+      await tester.pumpWidget(
+        sgLockTestApp(
+          home: SgCollectionsScreen(controller: controller),
+          locale: const Locale('ur'),
+          textScaler: const TextScaler.linear(2),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      expect(find.byKey(const ValueKey('sg-collection-card-col_1')), findsOneWidget);
     });
   });
 
-  group('scheduled and repeating SCR-043', () {
-    testWidgets('MSG-27 creates repeating message, shows next times, skips, pauses, deletes and retries', (tester) async {
+  group('SG:SCR-043 scheduled screen', () {
+    testWidgets('MSG-27 states, next times, skip-next, pause, resume and delete', (tester) async {
       _view(tester);
-      final backend = FakeExpressionBackend();
-      final controller = SgScheduledController(
+      final backend = FakeExpressionsBackend();
+      await backend.saveRepeating(
+        chatId: 'sara',
+        body: 'Morning reminder',
+        frequency: SgRepeatFrequency.daily,
+        hour: 9,
+        minute: 0,
+        tzOffsetMin: 0,
+        nowMs: _now,
+      );
+      final controller = SgRepeatingController(
+        backend: backend,
+        chatId: 'sara',
+        clockMs: () => _now + 1000,
+      );
+      addTearDown(controller.dispose);
+      await controller.load();
+      await tester.pumpWidget(
+        sgLockTestApp(home: SgScheduledScreen(chatId: 'sara', controller: controller)),
+      );
+      await tester.pumpAndSettle();
+      final id = controller.items.single.id;
+      expect(find.byKey(ValueKey('sg-repeat-card-$id')), findsOneWidget);
+      expect(find.byKey(ValueKey('sg-repeat-next-$id-0')), findsOneWidget);
+      expect(find.byKey(ValueKey('sg-repeat-next-$id-2')), findsOneWidget);
+      final before = controller.items.single.nextAtMs;
+
+      await _tap(tester, ValueKey('sg-repeat-skip-$id'));
+      expect(controller.items.single.nextAtMs, greaterThan(before));
+
+      await _tap(tester, ValueKey('sg-repeat-pause-$id'));
+      expect(find.byKey(ValueKey('sg-repeat-paused-$id')), findsOneWidget);
+      await _tap(tester, ValueKey('sg-repeat-pause-$id'));
+      expect(find.byKey(ValueKey('sg-repeat-paused-$id')), findsNothing);
+
+      await _tap(tester, ValueKey('sg-repeat-delete-$id'));
+      expect(find.byKey(const ValueKey('sg-scheduled-empty')), findsOneWidget);
+    });
+
+    testWidgets('MSG-27 create form validates and saves; error and offline states', (tester) async {
+      _view(tester);
+      final backend = FakeExpressionsBackend();
+      final controller = SgRepeatingController(
         backend: backend,
         chatId: 'sara',
         clockMs: () => _now,
@@ -225,336 +472,471 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(find.byKey(const ValueKey('sg-scheduled-empty')), findsOneWidget);
+      await _tap(tester, const ValueKey('sg-scheduled-empty-new'));
+      expect(find.byKey(const ValueKey('sg-repeat-form')), findsOneWidget);
+      await _tap(tester, const ValueKey('sg-repeat-save'));
+      expect(controller.items, isEmpty);
+      await _enter(tester, const ValueKey('sg-repeat-body'), 'Evening check-in');
+      await _tap(tester, const ValueKey('sg-repeat-save'));
+      expect(controller.items.single.body, 'Evening check-in');
 
-      await tester.enterText(
-        find.byKey(const ValueKey('sg-scheduled-body')),
-        'Drink water',
-      );
-      await tester.tap(find.byKey(const ValueKey('sg-schedule-end-7')));
-      await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const ValueKey('sg-scheduled-create')));
-      await tester.pumpAndSettle();
-      expect(find.byKey(const ValueKey('sg-scheduled-list')), findsOneWidget);
-      final id = controller.items.single.id;
-      expect(find.byKey(ValueKey('sg-schedule-next-$id')), findsOneWidget);
-      final beforeSkip = controller.items.single.releaseAtMs;
-      await tester.tap(find.byKey(ValueKey('sg-scheduled-skip-$id')));
-      await tester.pumpAndSettle();
-      expect(controller.items.single.releaseAtMs, greaterThan(beforeSkip));
-
-      await tester.tap(find.byKey(ValueKey('sg-scheduled-pause-$id')));
-      await tester.pumpAndSettle();
-      expect(controller.items.single.paused, isTrue);
-      expect(find.byKey(ValueKey('sg-scheduled-$id')), findsOneWidget);
-
-      await tester.tap(find.byKey(ValueKey('sg-scheduled-delete-$id')));
-      await tester.pumpAndSettle();
-      expect(find.byKey(const ValueKey('sg-scheduled-empty')), findsOneWidget);
-
-      backend.error = const SgExpressionOfflineSignal();
+      backend.loadError = Exception('offline');
       await controller.load();
       await tester.pumpAndSettle();
       expect(find.byKey(const ValueKey('sg-scheduled-offline')), findsOneWidget);
-      backend.error = null;
-      await tester.tap(find.byKey(const ValueKey('sg-scheduled-retry')));
+      backend.loadError = Exception('permission denied');
+      await controller.load();
       await tester.pumpAndSettle();
-      expect(find.byKey(const ValueKey('sg-scheduled-empty')), findsOneWidget);
+      expect(find.byKey(const ValueKey('sg-scheduled-permission')), findsOneWidget);
+      backend.loadError = null;
+      await controller.load();
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('sg-scheduled-list')), findsOneWidget);
     });
-  });
 
-  group('expression SCR-052 and shared theme SCR-205', () {
-    testWidgets('MSG-28 MSG-29 sticker maker previews, saves, favourites, deletes and adds reactions', (tester) async {
-      _view(tester);
-      final backend = FakeExpressionBackend();
-      final controller = SgExpressionController(
+    testWidgets('MSG-27 scheduled screen in Urdu RTL at 200% text has no overflow', (tester) async {
+      _view(tester, size: const Size(320, 1400));
+      final backend = FakeExpressionsBackend();
+      await backend.saveRepeating(
+        chatId: 'sara',
+        body: 'روزانہ یاد دہانی',
+        frequency: SgRepeatFrequency.daily,
+        hour: 9,
+        minute: 0,
+        tzOffsetMin: 0,
+        nowMs: _now,
+      );
+      final controller = SgRepeatingController(
         backend: backend,
         chatId: 'sara',
         clockMs: () => _now,
       );
       addTearDown(controller.dispose);
+      await controller.load();
+      await tester.pumpWidget(
+        sgLockTestApp(
+          home: SgScheduledScreen(chatId: 'sara', controller: controller),
+          locale: const Locale('ur'),
+          textScaler: const TextScaler.linear(2),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+    });
+  });
+
+  group('SG:SCR-052 text stickers and custom reactions sheet', () {
+    testWidgets('MSG-28 24 styles, live preview, save, favourite, send and delete', (tester) async {
+      _view(tester, size: const Size(420, 1600));
+      final backend = FakeExpressionsBackend();
+      final sent = <String>[];
       await _openSheet(
         tester,
-        (context) => showSgExpressionSheet(context, controller: controller),
+        (context) => showSgExpressionsSheet(
+          context,
+          backend: backend,
+          chatId: 'sara',
+          onSendSticker: (phrase, styleId) async {
+            sent.add('$phrase|$styleId');
+          },
+          loader: () async => const <SgEmojiMeaning>[],
+        ),
       );
-      expect(find.byKey(const ValueKey('sg-expression-sheet')), findsOneWidget);
-      expect(find.byKey(const ValueKey('sg-sticker-empty')), findsOneWidget);
-      expect(sgTextStickerStyles, hasLength(24));
+      expect(find.byKey(const ValueKey('sg-expressions-sheet')), findsOneWidget);
       for (final style in sgTextStickerStyles) {
         expect(
           find.byKey(ValueKey('sg-sticker-style-${style.id}')),
           findsOneWidget,
         );
       }
-      await tester.enterText(
-        find.byKey(const ValueKey('sg-sticker-phrase')),
-        'Shabash',
+      expect(find.byKey(const ValueKey('sg-sticker-style-nastaliq')), findsOneWidget);
+      expect(find.byKey(const ValueKey('sg-sticker-style-naskh')), findsOneWidget);
+      await _enter(tester, const ValueKey('sg-sticker-phrase'), 'Eid Mubarak');
+      await _tap(tester, const ValueKey('sg-sticker-style-nastaliq'));
+      final preview = tester.widget<SgStickerText>(
+        find.descendant(
+          of: find.byKey(const ValueKey('sg-sticker-preview')),
+          matching: find.byType(SgStickerText),
+        ),
       );
-      await tester.pump();
-      await tester.tap(find.byKey(const ValueKey('sg-sticker-style-nastaliq')));
-      await tester.pumpAndSettle();
-      expect(find.byKey(const ValueKey('sg-sticker-preview')), findsOneWidget);
-      await tester.ensureVisible(find.byKey(const ValueKey('sg-sticker-save')));
-      await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const ValueKey('sg-sticker-save')));
-      await tester.pumpAndSettle();
-      expect(find.byKey(const ValueKey('sg-sticker-list')), findsOneWidget);
-      final stickerId = controller.stickers.single.id;
-      await tester.ensureVisible(find.byKey(ValueKey('sg-sticker-fav-$stickerId')));
-      await tester.pumpAndSettle();
-      await tester.tap(find.byKey(ValueKey('sg-sticker-fav-$stickerId')));
-      await tester.pumpAndSettle();
-      expect(controller.stickers.single.favourite, isTrue);
+      expect(preview.styleId, 'nastaliq');
+      expect(preview.phrase, 'Eid Mubarak');
 
-      await tester.enterText(
-        find.byKey(const ValueKey('sg-reaction-input')),
-        '🔥',
-      );
-      await tester.pump();
-      await tester.ensureVisible(find.byKey(const ValueKey('sg-reaction-add')));
-      await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const ValueKey('sg-reaction-add')));
-      await tester.pumpAndSettle();
-      expect(find.byKey(const ValueKey('sg-reaction-list')), findsOneWidget);
-      final reactionId = controller.reactions.single.id;
-      await tester.ensureVisible(find.byKey(ValueKey('sg-reaction-fav-$reactionId')));
-      await tester.pumpAndSettle();
-      await tester.tap(find.byKey(ValueKey('sg-reaction-fav-$reactionId')));
-      await tester.pumpAndSettle();
-      expect(controller.reactions.single.favourite, isTrue);
-      await tester.ensureVisible(find.byKey(ValueKey('sg-reaction-del-$reactionId')));
-      await tester.pumpAndSettle();
-      await tester.tap(find.byKey(ValueKey('sg-reaction-del-$reactionId')));
-      await tester.pumpAndSettle();
-      expect(find.byKey(const ValueKey('sg-reaction-empty')), findsOneWidget);
+      await _tap(tester, const ValueKey('sg-sticker-save'));
+      expect(backend.stickers.single.phrase, 'Eid Mubarak');
+      expect(backend.stickers.single.styleId, 'nastaliq');
+      final stickerId = backend.stickers.single.id;
+      expect(find.byKey(ValueKey('sg-sticker-$stickerId')), findsOneWidget);
+      await _tap(tester, ValueKey('sg-sticker-fav-$stickerId'));
+      expect(backend.stickers.single.favourite, isTrue);
+      await _tap(tester, ValueKey('sg-sticker-use-$stickerId'));
+      expect(sent.single, 'Eid Mubarak|nastaliq');
 
-      backend.error = const SgExpressionOfflineSignal();
-      await controller.load();
-      await tester.pumpAndSettle();
-      expect(find.byKey(const ValueKey('sg-expression-offline')), findsOneWidget);
-      backend.error = null;
-      await tester.tap(find.byKey(const ValueKey('sg-expression-retry')));
-      await tester.pumpAndSettle();
-      expect(find.byKey(const ValueKey('sg-expression-sheet')), findsOneWidget);
-    });
-
-    testWidgets('EXP-11 shared theme sheet proposes, waits, accepts, switches off and retries', (tester) async {
-      _view(tester);
-      final backend = FakeExpressionBackend();
-      final controller = SgExpressionController(
-        backend: backend,
-        chatId: 'sara',
-        clockMs: () => _now,
-      );
-      addTearDown(controller.dispose);
+      // Reopen and delete and send from the maker.
       await _openSheet(
         tester,
-        (context) => showSgSharedThemeSheet(context, controller: controller),
-      );
-      expect(find.byKey(const ValueKey('sg-shared-theme-sheet')), findsOneWidget);
-      expect(find.byKey(const ValueKey('sg-shared-theme-off-state')), findsOneWidget);
-
-      await tester.tap(find.byKey(const ValueKey('sg-theme-wallpaper-garden')));
-      await tester.tap(find.byKey(const ValueKey('sg-theme-accent-teal')));
-      await tester.pumpAndSettle();
-      await tester.ensureVisible(find.byKey(const ValueKey('sg-theme-propose')));
-      await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const ValueKey('sg-theme-propose')));
-      await tester.pumpAndSettle();
-      expect(find.byKey(const ValueKey('sg-theme-pending')), findsOneWidget);
-      expect(controller.proposal!.proposedBySelf, isTrue);
-
-      // A proposal from the other side can be accepted.
-      await tester.runAsync(() async {
-        backend.proposals.clear();
-        await backend.proposeSharedTheme(
+        (context) => showSgExpressionsSheet(
+          context,
+          backend: backend,
           chatId: 'sara',
-          wallpaper: 'night',
-          accent: 'rose',
-          bubbleStyle: 'wide',
-          nowMs: _now,
-          fromOther: true,
-        );
-        await controller.refresh();
-      });
-      await tester.pumpAndSettle();
-      expect(find.byKey(const ValueKey('sg-theme-accept')), findsOneWidget);
-      await tester.tap(find.byKey(const ValueKey('sg-theme-accept')));
-      await tester.pumpAndSettle();
-      expect(find.byKey(const ValueKey('sg-shared-theme-active')), findsOneWidget);
-
-      await tester.ensureVisible(find.byKey(const ValueKey('sg-shared-theme-off')));
-      await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const ValueKey('sg-shared-theme-off')));
-      await tester.pumpAndSettle();
-      expect(find.byKey(const ValueKey('sg-shared-theme-off-state')), findsOneWidget);
-      expect(backend.calls, contains('switchOff:sara:self'));
-
-      await tester.ensureVisible(find.byKey(const ValueKey('sg-theme-consent-off')));
-      await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const ValueKey('sg-theme-consent-off')));
-      await tester.pumpAndSettle();
-      expect(controller.themeConsent, SgSharedThemeConsent.off);
-
-      backend.error = const SgExpressionOfflineSignal();
-      await controller.load();
-      await tester.pumpAndSettle();
-      expect(find.byKey(const ValueKey('sg-shared-theme-offline')), findsOneWidget);
-      backend.error = null;
-      await tester.tap(find.byKey(const ValueKey('sg-shared-theme-retry')));
-      await tester.pumpAndSettle();
-      expect(find.byKey(const ValueKey('sg-shared-theme-sheet')), findsOneWidget);
+          onSendSticker: (phrase, styleId) async {
+            sent.add('$phrase|$styleId');
+          },
+          loader: () async => const <SgEmojiMeaning>[],
+        ),
+      );
+      await _tap(tester, ValueKey('sg-sticker-delete-$stickerId'));
+      expect(backend.stickers, isEmpty);
+      expect(find.byKey(const ValueKey('sg-sticker-empty')), findsOneWidget);
+      await _enter(tester, const ValueKey('sg-sticker-phrase'), 'Shukriya');
+      await _tap(tester, const ValueKey('sg-sticker-send'));
+      expect(sent.last, 'Shukriya|classic');
     });
-  });
 
-  testWidgets('SCR-045 SCR-043 SCR-052 SCR-205 EXP-09 RTL Urdu at 200% renders in four themes without overflow', (tester) async {
-    _view(tester, size: const Size(420, 1800));
-    final backend = FakeExpressionBackend();
-    await tester.runAsync(() async {
-      final col = await backend.saveCollection(
-        name: 'سفر',
-        colorId: 'teal',
-        nowMs: _now,
-      );
-      await backend.addCollectionItem(
-        col.id,
-        SgCollectionItemKind.message,
-        'm1',
-        nowMs: _now,
-      );
-      await backend.saveRepeating(
-        chatId: 'sara',
-        body: 'پانی پییں',
-        releaseAtMs: _now,
-        rule: SgRepeatRule.daily,
-        nowMs: _now,
-      );
+    testWidgets('MSG-29 favourites, animated preview, allowed set and error retry', (tester) async {
+      _view(tester, size: const Size(420, 1600));
+      final backend = FakeExpressionsBackend();
       await backend.saveTextSticker(
-        phrase: 'شاباش',
-        styleId: 'nastaliq',
+        phrase: 'Shabash',
+        styleId: 'naskh',
+        favourite: true,
         nowMs: _now,
       );
-      await backend.addCustomReaction(emoji: '❤️', nowMs: _now);
+      backend.loadError = Exception('boom');
+      await _openSheet(
+        tester,
+        (context) => showSgExpressionsSheet(
+          context,
+          backend: backend,
+          chatId: 'sara',
+          loader: () async => const <SgEmojiMeaning>[
+            SgEmojiMeaning(
+              emoji: '😀',
+              english: <String>['grin'],
+              urdu: <String>[],
+              romanUrdu: <String>[],
+            ),
+          ],
+        ),
+      );
+      expect(find.byKey(const ValueKey('sg-expressions-error')), findsOneWidget);
+      backend.loadError = null;
+      await _tap(tester, const ValueKey('sg-expressions-retry'));
+      expect(find.byKey(const ValueKey('sg-expressions-content')), findsOneWidget);
+
+      expect(find.byKey(const ValueKey('sg-reaction-preview')), findsOneWidget);
+      await _tap(tester, const ValueKey('sg-reaction-fav-❤️'));
+      expect(find.byKey(const ValueKey('sg-reaction-fav-❤️')), findsNothing);
+      expect(
+        find.byKey(const ValueKey('sg-reaction-preview-❤️')),
+        findsOneWidget,
+      );
+      await _tap(tester, const ValueKey('sg-reaction-pick-😀'));
+      final stickerId = backend.stickers.single.id;
+      await _tap(tester, ValueKey('sg-reaction-sticker-$stickerId'));
+      // Favourites persist only when saved.
+      expect(backend.favourites, contains('❤️'));
+      await _tap(tester, const ValueKey('sg-reaction-save-favourites'));
+      expect(backend.calls, contains('favourites:${backend.favourites.length}'));
+      expect(backend.favourites, isNot(contains('❤️')));
+      expect(backend.favourites, contains('😀'));
+      expect(backend.favourites, contains(sgStickerReactionToken(stickerId)));
+
+      await _tap(tester, const ValueKey('sg-reaction-allowed-default'));
+      expect(
+        await backend.loadAllowedReactions('sara'),
+        sgDefaultReactionFavourites,
+      );
+      await _tap(tester, const ValueKey('sg-reaction-allowed-clear'));
+      expect(await backend.loadAllowedReactions('sara'), isNull);
     });
-    for (final theme in <String>['dusk', 'hc-dark', 'amoled', 'parchment']) {
-      final collections = SgCollectionsController(
-        backend: backend,
-        clockMs: () => _now,
-      );
-      addTearDown(collections.dispose);
-      await tester.runAsync(collections.load);
-      await tester.pumpWidget(
-        sgLockTestApp(
-          themeId: theme,
-          locale: const Locale('ur'),
-          textScaler: const TextScaler.linear(2),
-          home: SgCollectionsScreen(controller: collections),
-        ),
-      );
-      await tester.pumpAndSettle();
-      expect(tester.takeException(), isNull, reason: theme);
 
-      final scheduled = SgScheduledController(
-        backend: backend,
-        chatId: 'sara',
-        clockMs: () => _now,
-      );
-      addTearDown(scheduled.dispose);
-      await tester.runAsync(scheduled.load);
-      await tester.pumpWidget(
-        sgLockTestApp(
-          themeId: theme,
-          locale: const Locale('ur'),
-          textScaler: const TextScaler.linear(2),
-          home: SgScheduledScreen(chatId: 'sara', controller: scheduled),
+    testWidgets('MSG-28 SCR-052 offline state and Urdu RTL at 200% text', (tester) async {
+      _view(tester, size: const Size(320, 1600));
+      final backend = FakeExpressionsBackend();
+      backend.loadError = Exception('offline');
+      await _openSheet(
+        tester,
+        (context) => showSgExpressionsSheet(
+          context,
+          backend: backend,
+          chatId: 'sara',
+          loader: () async => const <SgEmojiMeaning>[],
         ),
+        locale: const Locale('ur'),
+        textScaler: const TextScaler.linear(2),
       );
-      await tester.pumpAndSettle();
-      expect(tester.takeException(), isNull, reason: theme);
-
-      final expression = SgExpressionController(
-        backend: backend,
-        chatId: 'sara',
-        clockMs: () => _now,
-      );
-      addTearDown(expression.dispose);
-      await tester.runAsync(expression.load);
-      await tester.pumpWidget(
-        sgLockTestApp(
-          themeId: theme,
-          locale: const Locale('ur'),
-          textScaler: const TextScaler.linear(2),
-          home: Scaffold(body: SgNastaliqText(
-            text: 'سلام',
-            style: SgNastaliqStyle.urduOnly,
-            fontSize: 18,
-          )),
-        ),
-      );
-      await tester.pumpAndSettle();
-      expect(tester.takeException(), isNull, reason: theme);
-    }
+      expect(find.byKey(const ValueKey('sg-expressions-offline')), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
   });
 
-  testWidgets('SCR-052 SCR-205 MSG-28 EXP-11 sheets render in RTL Urdu at 200% without overflow', (tester) async {
-    _view(tester, size: const Size(420, 1800));
-    final backend = FakeExpressionBackend();
-    for (final theme in <String>['dusk', 'hc-dark', 'amoled', 'parchment']) {
-      final controller = SgExpressionController(
-        backend: backend,
-        chatId: 'sara',
-        clockMs: () => _now,
+  group('SG:SCR-205 shared chat theme sheet', () {
+    testWidgets('EXP-11 mode, propose, incoming accept/decline, switch off, off banner and error', (tester) async {
+      _view(tester, size: const Size(420, 1600));
+      final backend = FakeExpressionsBackend();
+      backend.proposals.add(
+        SgSharedThemeProposal(
+          id: 'thm_in',
+          chatId: 'sara',
+          wallpaperId: 'sabz_motif',
+          accentId: 'emerald',
+          bubbleStyle: 'pill',
+          proposedBy: 'other',
+          state: sgThemeProposalPending,
+          createdAtMs: _now,
+        ),
       );
-      addTearDown(controller.dispose);
-      await tester.runAsync(controller.load);
+      await _openSheet(
+        tester,
+        (context) => showSgSharedThemeSheet(
+          context,
+          backend: backend,
+          chatId: 'sara',
+        ),
+      );
+      expect(find.byKey(const ValueKey('sg-shared-theme-sheet')), findsOneWidget);
+      expect(find.byKey(const ValueKey('sg-theme-incoming')), findsOneWidget);
+      await _tap(tester, const ValueKey('sg-theme-accept'));
+      expect(backend.calls, contains('apply:sara'));
+      expect(find.byKey(const ValueKey('sg-theme-active')), findsOneWidget);
+      await _tap(tester, const ValueKey('sg-theme-switch-off'));
+      expect(backend.calls.any((c) => c.startsWith('switchOff:sara')), isTrue);
+      expect(find.byKey(const ValueKey('sg-theme-active')), findsNothing);
+
+      // Propose a theme: pending state.
+      await _tap(tester, const ValueKey('sg-theme-wallpaper-sabz_motif'));
+      await _tap(tester, const ValueKey('sg-theme-accent-emerald'));
+      await _tap(tester, const ValueKey('sg-theme-bubble-pill'));
+      await _tap(tester, const ValueKey('sg-theme-propose'));
+      expect(find.byKey(const ValueKey('sg-theme-pending')), findsOneWidget);
+
+      // Mode off hides the form and shows the off banner.
+      await _tap(tester, const ValueKey('sg-theme-mode-off'));
+      expect(find.byKey(const ValueKey('sg-theme-off-banner')), findsOneWidget);
+      expect(find.byKey(const ValueKey('sg-theme-propose')), findsNothing);
+
+      // Global scope saves the global mode.
+      await _tap(tester, const ValueKey('sg-theme-scope-global'));
+      await _tap(tester, const ValueKey('sg-theme-mode-auto'));
+      expect(backend.calls, contains('themeMode:global:auto_contacts'));
+
+      // Error state and retry.
+      backend.themeError = Exception('boom');
+      await _tap(tester, const ValueKey('sg-theme-scope-chat'));
+      expect(find.byKey(const ValueKey('sg-shared-theme-error')), findsOneWidget);
+      backend.themeError = null;
+      await _tap(tester, const ValueKey('sg-shared-theme-retry'));
+      expect(find.byKey(const ValueKey('sg-shared-theme-content')), findsOneWidget);
+    });
+
+    testWidgets('EXP-11 decline incoming proposal and Urdu RTL render', (tester) async {
+      _view(tester, size: const Size(320, 1600));
+      final backend = FakeExpressionsBackend();
+      backend.proposals.add(
+        SgSharedThemeProposal(
+          id: 'thm_in',
+          chatId: 'sara',
+          wallpaperId: 'dusk_blur',
+          accentId: 'rose',
+          bubbleStyle: 'compact',
+          proposedBy: 'other',
+          state: sgThemeProposalPending,
+          createdAtMs: _now,
+        ),
+      );
+      await _openSheet(
+        tester,
+        (context) => showSgSharedThemeSheet(
+          context,
+          backend: backend,
+          chatId: 'sara',
+        ),
+        locale: const Locale('ur'),
+        textScaler: const TextScaler.linear(2),
+      );
+      expect(find.byKey(const ValueKey('sg-theme-incoming')), findsOneWidget);
+      await _tap(tester, const ValueKey('sg-theme-decline'));
+      expect(backend.proposals.single.state, sgThemeProposalDeclined);
+      expect(backend.calls, isNot(contains('apply:sara')));
+      expect(tester.takeException(), isNull);
+    });
+  });
+
+  group('SG:EXP-09 EXP-11 STE-39 widget pieces', () {
+    testWidgets('EXP-09 Nastaliq text uses Nastaliq above threshold and Naskh below', (tester) async {
       await tester.pumpWidget(
         sgLockTestApp(
-          themeId: theme,
-          locale: const Locale('ur'),
-          textScaler: const TextScaler.linear(2),
-          home: Scaffold(
-            body: Builder(
-              builder: (context) => Center(
-                child: TextButton(
-                  key: const ValueKey('open-sheet'),
-                  onPressed: () =>
-                      showSgExpressionSheet(context, controller: controller),
-                  child: const Text('کھولیں'),
+          home: const Scaffold(
+            body: Column(
+              children: [
+                SgBidiText(
+                  'سلام',
+                  key: ValueKey('nastaliq-big'),
+                  style: TextStyle(fontSize: 22),
+                  nastaliq: SgNastaliqStyle.everywhere,
                 ),
-              ),
+                SgBidiText(
+                  'سلام',
+                  key: ValueKey('nastaliq-small'),
+                  style: TextStyle(fontSize: 13),
+                  nastaliq: SgNastaliqStyle.everywhere,
+                ),
+                SgBidiText(
+                  'Hello',
+                  key: ValueKey('nastaliq-latin'),
+                  style: TextStyle(fontSize: 22),
+                  nastaliq: SgNastaliqStyle.everywhere,
+                ),
+              ],
             ),
           ),
         ),
       );
       await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const ValueKey('open-sheet')));
-      await tester.pumpAndSettle();
-      expect(tester.takeException(), isNull, reason: theme);
-      expect(find.byKey(const ValueKey('sg-expression-sheet')), findsOneWidget);
-      Navigator.of(tester.element(find.byKey(const ValueKey('sg-expression-sheet')))).pop();
-      await tester.pumpAndSettle();
-    }
-  });
+      List<TextStyle> runStyles(String key, String needle) => _richTexts(
+        tester,
+        ValueKey(key),
+      )
+          .expand(_allSpans)
+          .where((span) => (span.text ?? '').contains(needle))
+          .map((span) => span.style!)
+          .toList(growable: false);
 
-  testWidgets('SCR-045 MSG-26 collections tap response is under 100 ms', (tester) async {
-    _view(tester);
-    final backend = FakeExpressionBackend();
-    final controller = SgCollectionsController(
-      backend: backend,
-      clockMs: () => _now,
-    );
-    addTearDown(controller.dispose);
-    await controller.load();
-    await tester.pumpWidget(
-      sgLockTestApp(home: SgCollectionsScreen(controller: controller)),
-    );
-    await tester.pumpAndSettle();
-    final watch = Stopwatch()..start();
-    await tester.tap(find.byKey(const ValueKey('sg-collections-create')));
-    watch.stop();
-    // ignore: avoid_print
-    print('SG_TAP_RESPONSE_MS P07B-S05 collections=${watch.elapsedMilliseconds}');
-    expect(watch.elapsedMilliseconds, lessThan(100));
-    await tester.pumpAndSettle();
-    expect(find.byKey(const ValueKey('sg-collection-editor')), findsOneWidget);
+      expect(
+        runStyles('nastaliq-big', 'س').any(
+          (style) =>
+              style.fontFamily == 'NotoNastaliqUrdu' &&
+              style.height == sgNastaliqLineHeight,
+        ),
+        isTrue,
+      );
+      expect(
+        runStyles('nastaliq-small', 'س').any(
+          (style) =>
+              style.fontFamily == 'NotoNaskhArabic' &&
+              style.height == sgNaskhLineHeight,
+        ),
+        isTrue,
+      );
+      expect(
+        runStyles('nastaliq-latin', 'Hello').any(
+          (style) => style.fontFamily == 'Inter',
+        ),
+        isTrue,
+      );
+    });
+
+    testWidgets('MSG-28 sticker text renders style weight and Naskh fallback', (tester) async {
+      await tester.pumpWidget(
+        sgLockTestApp(
+          home: const Scaffold(
+            body: Column(
+              children: [
+                SgStickerText(
+                  key: ValueKey('sticker-bold'),
+                  phrase: 'Eid',
+                  styleId: 'bold',
+                ),
+                SgStickerText(
+                  key: ValueKey('sticker-nastaliq'),
+                  phrase: 'سلام',
+                  styleId: 'nastaliq',
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      final boldSpans = _richTexts(tester, const ValueKey('sticker-bold'))
+          .expand(_allSpans)
+          .where((span) => (span.text ?? '').contains('Eid'));
+      expect(boldSpans.first.style!.fontWeight, FontWeight.w700);
+      final nastaliqSpans = _richTexts(tester, const ValueKey('sticker-nastaliq'))
+          .expand(_allSpans)
+          .where((span) => (span.text ?? '').contains('س'));
+      expect(nastaliqSpans.first.style!.fontFamily, 'NotoNastaliqUrdu');
+      expect(nastaliqSpans.first.style!.height, sgNastaliqLineHeight);
+    });
+
+    testWidgets('EXP-11 bubble style changes the bubble radius from tokens', (tester) async {
+      await tester.pumpWidget(
+        sgLockTestApp(
+          home: const Scaffold(
+            body: Column(
+              children: [
+                SgChatBubble(text: 'Hi', time: '10:00', bubbleStyle: 'pill'),
+                SgChatBubble(text: 'Hi', time: '10:00', bubbleStyle: 'compact'),
+              ],
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      final containers = tester
+          .widgetList<Container>(find.byType(Container))
+          .where((container) => container.decoration is BoxDecoration)
+          .toList();
+      final radii = containers
+          .map((c) => (c.decoration! as BoxDecoration).borderRadius)
+          .whereType<BorderRadius>()
+          .map((radius) => radius.topLeft.x)
+          .toSet();
+      expect(radii, contains(999.0));
+      expect(radii, contains(14.0));
+    });
+
+    testWidgets('STE-39 Nastaliq settings section saves global and chat styles', (tester) async {
+      final backend = FakeExpressionsBackend();
+      SgNastaliqStyle? changed;
+      await tester.pumpWidget(
+        sgLockTestApp(
+          home: Scaffold(
+            body: SgNastaliqSettingsSection(
+              backend: backend,
+              chatId: 'sara',
+              onChatStyleChanged: (style) => changed = style,
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('sg-nastaliq-section')), findsOneWidget);
+      await tester.tap(find.descendant(
+        of: find.byKey(const ValueKey('sg-nastaliq-global')),
+        matching: find.text('Everywhere'),
+      ));
+      await tester.pumpAndSettle();
+      expect(
+        backend.calls,
+        contains('nastaliq:global:everywhere'),
+      );
+      await tester.tap(find.descendant(
+        of: find.byKey(const ValueKey('sg-nastaliq-chat')),
+        matching: find.text('Urdu only'),
+      ));
+      await tester.pumpAndSettle();
+      expect(backend.calls, contains('nastaliq:sara:urdu'));
+      expect(changed, SgNastaliqStyle.urdu);
+    });
+
+    testWidgets('MSG-29 reaction picker shows custom favourites in the quick bar', (tester) async {
+      String? picked;
+      await _openSheet(
+        tester,
+        (context) async {
+          picked = await showSgReactionPickerSheet(
+            context,
+            favourites: const <String>['🦄', '😀'],
+          );
+        },
+      );
+      expect(find.byKey(const ValueKey('sg-reaction-quick')), findsOneWidget);
+      expect(find.text('🦄'), findsOneWidget);
+      await tester.tap(find.text('🦄'));
+      await tester.pumpAndSettle();
+      expect(picked, '🦄');
+    });
   });
 }

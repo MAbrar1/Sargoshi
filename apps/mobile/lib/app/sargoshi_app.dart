@@ -73,11 +73,11 @@ import '../features/chats/presentation/message_rules_screen.dart';
 import '../features/chats/presentation/chat_screen.dart';
 import '../features/chats/presentation/message_link_screen.dart';
 import '../features/chats/presentation/thread_screen.dart';
-import '../features/chats/presentation/threads_inbox_screen.dart';
 import '../features/chats/presentation/cleanup_screen.dart';
 import '../features/chats/presentation/collections_screen.dart';
-import '../features/chats/presentation/smart_folders_screen.dart';
 import '../features/chats/presentation/scheduled_screen.dart';
+import '../features/chats/presentation/smart_folders_screen.dart';
+import '../features/chats/presentation/threads_inbox_screen.dart';
 import '../features/chats/presentation/folders_screen.dart';
 import '../features/chats/presentation/media_gallery_screen.dart';
 import '../features/chats/presentation/personas_screen.dart';
@@ -693,6 +693,18 @@ class _SargoshiAppState extends ConsumerState<SargoshiApp>
               builder: (_) => SgAddFriendScreen(
                 initialInput: 'https://sargoshi.app/c/$token',
               ),
+            );
+          }
+          const collectionPrefix = '/collections/';
+          if (routePath.startsWith(collectionPrefix) &&
+              routePath.length > collectionPrefix.length) {
+            final token = Uri.decodeComponent(
+              routePath.substring(collectionPrefix.length),
+            );
+            return SgErrorRoute<void>(
+              settings: settings,
+              logEvent: 'shared_collection',
+              builder: (_) => SgCollectionsScreen(sharedToken: token),
             );
           }
           const profilePrefix = '/u/';

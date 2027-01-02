@@ -10,6 +10,8 @@ Commands:
 | Date | Slice | Ids | Command | Result | Output tail |
 |---|---|---|---|---|---|
 <!-- LOG -->
+| 2027-01-02 | P07B-S06 | `node tools/gate.mjs --full` | PASS | Doc-tests sg_proto / Doc-tests sg_store / Doc-tests sg_testvec (out#9093d2b28d) |
+| 2027-01-02 | P07B-S05 | `node tools/gate.mjs --full` | PASS | Doc-tests sg_proto / Doc-tests sg_store / Doc-tests sg_testvec (out#a696ecd1e7) |
 | 2027-01-02 | P07B-S06 | `node tools/gate.mjs` | PASS | / GATE PASSED / Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.14s (out#744bc12268) |
 | 2027-01-02 | P07B-S06 | `bash -lc export PATH="$HOME/.cargo/bin:$HOME/toolchains/flutter/bin:$HOME/toolchains/jdk-17.0.21.1+2/bin:$PATH"; cd apps/mobile && flutter analyze --fatal-infos && flutter test test/data/p07bs06_test.dart test/app/p07bs06_widget_test.dart test/app/p07bs06_golden_test.dart` | PASS | 00:07 +19: /workspace/chats/b37c45246f6c133885187aa6/apps/mobile/test/app/p07bs06_golden_test.dart: SCR-210 clean-up golden amoled / 00:08 + (out#40b22fdac4) |
 | 2027-01-02 | P07B-S05 | `node tools/gate.mjs` | PASS | / GATE PASSED / Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.12s (out#2920511b51) |

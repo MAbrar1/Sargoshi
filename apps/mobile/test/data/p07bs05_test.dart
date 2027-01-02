@@ -1,5 +1,6 @@
-// @summary Real-database tests for P07B-S05: schema v20 (collections, items, shares, text stickers, custom reactions, chat themes, shared theme proposals and repeating schedule columns), collections with order/share/export, repeating schedules with next times, skip-next and pause, text stickers in 24 styles, custom reactions with favourites and allowed sets, Nastaliq style setting and shared chat theme consent and switch off.
+// @summary Real-database tests for P07B-S05: schema v20 tables, saved collections with colours, reorder, share links and offline export, repeating schedules with next times, skip-next, pause and due dispatch, 24 text stickers with favourites, custom reaction favourites and allowed sets, Nastaliq style resolution, shared chat theme consent and switch off by either side, and the STE-19/20/21/39/40 settings metadata.
 // SG:MSG-26 SG:MSG-27 SG:MSG-28 SG:MSG-29 SG:EXP-09 SG:EXP-11 SG:STE-19 SG:STE-20 SG:STE-21 SG:STE-39 SG:STE-40
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:drift/drift.dart' hide isNotNull, isNull;
@@ -8,19 +9,22 @@ import 'package:sargoshi/data/sg_database.dart';
 import 'package:sargoshi/data/sg_database_key_file.dart';
 import 'package:sargoshi/data/sg_database_migrations.dart';
 import 'package:sargoshi/data/sg_database_runtime.dart';
-import 'package:sargoshi/data/sg_expression.dart';
-import 'package:sargoshi/data/sg_expression_repository.dart';
+import 'package:sargoshi/data/sg_expressions.dart';
+import 'package:sargoshi/data/sg_expressions_repository.dart';
 
 class _Db {
-  _Db(this.dir, this.runtime, this.db, this.repo);
+  _Db(this.dir, this.db, this.repo, this.sent, this.failed);
 
   final Directory dir;
-  final SgDatabaseRuntime runtime;
   final SgDatabase db;
-  final SgExpressionRepository repo;
+  final SgExpressionsRepository repo;
+  final List<String> sent;
+  final List<String> failed;
 
   static Future<_Db> open() async {
     final dir = Directory.systemTemp.createTempSync('sg_s05_');
+    final sent = <String>[];
+    final failed = <String>[];
     final runtime = SgDatabaseRuntime(
       supportDirectory: dir,
       keyStore: FileSgDatabaseKeyStore(dir),
@@ -28,17 +32,28 @@ class _Db {
     );
     await runtime.start();
     final db = await runtime.database();
-    final repo = SgExpressionRepository(
+    final exported = Directory('${dir.path}/exports');
+    final repo = SgExpressionsRepository(
       openDatabase: () async => db,
-      clockMs: () => 1700000000000,
+      exportDirectory: () async => exported,
+      repeatSender: ({
+        required String chatId,
+        required String body,
+        required int releaseAtMs,
+        required int tzOffsetMin,
+      }) async {
+        if (failed.contains(chatId)) throw StateError('offline');
+        sent.add('$chatId:$body');
+      },
     );
-    return _Db(dir, runtime, db, repo);
+    return _Db(dir, db, repo, sent, failed);
   }
 
   Future<void> addChat(String id) => db
       .into(db.chats)
       .insert(
         ChatsCompanion.insert(id: id, createdAt: 1, updatedAt: 1),
+        mode: InsertMode.insertOrIgnore,
       );
 
   Future<void> addMessage(String id, String chatId, String body) => db
@@ -50,11 +65,23 @@ class _Db {
           payload: Uint8List(0),
           state: 'sent',
           createdAt: 100,
+          direction: const Value('incoming'),
+          actor: const Value('other'),
           body: Value(body),
         ),
       );
 
-  Future<void> addSavedItem(String id, String body) => db
+  Future<void> star(String messageId, String chatId) => db
+      .into(db.messageStars)
+      .insert(
+        MessageStarsCompanion.insert(
+          messageId: messageId,
+          chatId: chatId,
+          starredAtMs: 100,
+        ),
+      );
+
+  Future<void> savedItem(String id, String body) => db
       .into(db.savedItems)
       .insert(
         SavedItemsCompanion.insert(
@@ -63,385 +90,567 @@ class _Db {
           createdAtMs: 100,
         ),
       );
-
-  Future<void> addContact(String username) => db
-      .into(db.contacts)
-      .insert(
-        ContactsCompanion.insert(
-          username: username,
-          displayName: username,
-          source: 'manual',
-          addedAtMs: 1,
-        ),
-      );
-
-  Future<void> dispose() async {
-    await runtime.dispose();
-    final key = await FileSgDatabaseKeyStore(dir).loadOrCreateKey();
-    key.zeroize();
-    if (dir.existsSync()) dir.deleteSync(recursive: true);
-  }
 }
 
 void main() {
-  TestWidgetsFlutterBinding.ensureInitialized();
-
-  test('MSG-26 MSG-27 MSG-28 MSG-29 EXP-11 schema v20 adds expression tables and repeat columns', () async {
-    final ctx = await _Db.open();
-    try {
+  group('SG:MSG-26 collections', () {
+    test('schema v20, colours, reorder, items, share link and export', () async {
+      final t = await _Db.open();
+      addTearDown(() => t.dir.deleteSync(recursive: true));
       expect(sgDatabaseSchemaVersion, 21);
-      final version = await ctx.db
-          .customSelect('PRAGMA user_version')
-          .getSingle();
-      expect(version.data.values.first, 21);
-      final columns = await ctx.db.schemaColumns();
-      expect(columns.keys.toSet(), sgExpectedSchemaColumns.keys.toSet());
-      expect(
-        columns['scheduled_messages'],
-        containsAll(<String>[
-          'repeat_rule',
-          'repeat_end_at_ms',
-          'repeat_paused',
-          'repeat_skipped_count',
-        ]),
-      );
-      expect(
-        columns['saved_collections'],
-        containsAll(<String>['id', 'name', 'color', 'sort_order']),
-      );
-      expect(columns['collection_items'], containsAll(<String>['kind', 'ref_id']));
-      expect(columns['collection_shares'], containsAll(<String>['token', 'chat_id', 'revoked']));
-      expect(columns['text_stickers'], containsAll(<String>['phrase', 'style', 'favourite']));
-      expect(columns['custom_reactions'], containsAll(<String>['emoji', 'sticker_id', 'favourite']));
-      expect(columns['chat_themes'], containsAll(<String>['wallpaper', 'accent', 'bubble_style', 'agreed_by']));
-      expect(columns['shared_theme_proposals'], containsAll(<String>['state', 'proposed_by']));
-    } finally {
-      await ctx.dispose();
-    }
-  });
+      expect(sgExpectedSchemaColumns.keys, contains('saved_collections'));
+      expect(sgExpectedSchemaColumns['collection_items'], contains('item_id'));
+      expect(sgExpectedSchemaColumns['messages'], contains('sticker_style'));
+      await t.addChat('sara');
+      await t.addMessage('m1', 'sara', 'Plan for Friday');
+      await t.star('m1', 'sara');
+      await t.savedItem('s1', 'My saved note');
 
-  test('MSG-26 STE-20 collections keep colour, order, items, chat share and offline export', () async {
-    final ctx = await _Db.open();
-    try {
-      await ctx.addChat('sara');
-      await ctx.addChat('ali');
-      await ctx.addMessage('m1', 'sara', 'Book the tickets');
-      await ctx.addSavedItem('s1', 'Grocery list');
-
-      final first = await ctx.repo.saveCollection(
-        name: 'Trips',
-        colorId: 'teal',
+      final first = await t.repo.createCollection(
+        name: '  Trip  ',
+        colorId: 'rose',
         nowMs: 10,
       );
-      final second = await ctx.repo.saveCollection(
-        name: 'Recipes',
-        colorId: 'unexpected',
-        nowMs: 20,
+      final second = await t.repo.createCollection(
+        name: 'Work',
+        colorId: 'not_a_colour',
+        nowMs: 11,
       );
-      expect(second.colorId, sgCollectionColors.first);
-      expect((await ctx.repo.listCollections()).map((c) => c.id), [first.id, second.id]);
+      expect(first.name, 'Trip');
+      expect(first.colorId, 'rose');
+      expect(second.colorId, 'slate');
+      await expectLater(
+        t.repo.createCollection(name: '   ', colorId: 'slate', nowMs: 12),
+        throwsArgumentError,
+      );
 
-      await ctx.repo.reorderCollections([second.id, first.id], nowMs: 30);
-      expect((await ctx.repo.listCollections()).map((c) => c.id), [second.id, first.id]);
-
-      await ctx.repo.addCollectionItem(
+      await t.repo.setCollectionItems(
         first.id,
-        SgCollectionItemKind.message,
-        'm1',
-        nowMs: 40,
+        const <SgCollectionItemRef>[
+          SgCollectionItemRef(sgCollectionItemMessage, 'm1'),
+          SgCollectionItemRef(sgCollectionItemSaved, 's1'),
+          SgCollectionItemRef(sgCollectionItemMessage, 'm1'),
+        ],
+        nowMs: 13,
       );
-      await ctx.repo.addCollectionItem(
-        first.id,
-        SgCollectionItemKind.savedItem,
-        's1',
-        nowMs: 50,
+      final loaded = await t.repo.loadCollections();
+      expect(loaded.first.items.length, 2);
+      expect(loaded.first.items.first.preview, 'Plan for Friday');
+      expect(loaded.first.items.last.preview, 'My saved note');
+      // Only starred messages can be added.
+      await t.addMessage('m2', 'sara', 'Not starred');
+      await expectLater(
+        t.repo.setCollectionItems(
+          first.id,
+          const <SgCollectionItemRef>[
+            SgCollectionItemRef(sgCollectionItemMessage, 'm2'),
+          ],
+          nowMs: 14,
+        ),
+        throwsArgumentError,
       );
-      final items = await ctx.repo.collectionItems(first.id);
-      expect(items.map((item) => item.preview), ['Book the tickets', 'Grocery list']);
-      await ctx.repo.removeCollectionItem(
-        first.id,
-        SgCollectionItemKind.savedItem,
-        's1',
-      );
-      expect(await ctx.repo.collectionItems(first.id), hasLength(1));
-
-      final share = await ctx.repo.shareCollection(first.id, 'sara', nowMs: 60);
-      expect(share.url, contains('/col/${share.token}'));
-      expect(await ctx.repo.resolveCollectionShare(share.token, chatId: 'sara'), isNotNull);
-      expect(await ctx.repo.resolveCollectionShare(share.token, chatId: 'ali'), isNull);
-      await ctx.repo.revokeCollectionShare(share.token);
-      expect(await ctx.repo.resolveCollectionShare(share.token, chatId: 'sara'), isNull);
-
-      final exported = await ctx.repo.exportCollectionMarkdown(first.id);
-      expect(exported, contains('# Trips'));
-      expect(exported, contains('- Book the tickets'));
-
-      await ctx.repo.deleteCollection(second.id);
-      expect((await ctx.repo.listCollections()).single.id, first.id);
+      final candidates = await t.repo.loadCollectionCandidates();
       expect(
-        () => ctx.repo.saveCollection(name: '  ', colorId: 'teal', nowMs: 1),
-        throwsA(isA<SgExpressionException>()),
+        candidates.map((item) => item.itemId),
+        containsAll(<String>['m1', 's1']),
       );
-    } finally {
-      await ctx.dispose();
-    }
+
+      await t.repo.reorderCollections(<String>[second.id, first.id]);
+      final ordered = await t.repo.loadCollections();
+      expect(ordered.first.id, second.id);
+
+      await t.repo.updateCollection(
+        first.id,
+        name: 'Trips',
+        colorId: 'emerald',
+        nowMs: 15,
+      );
+      final updated = (await t.repo.loadCollections()).firstWhere(
+        (item) => item.id == first.id,
+      );
+      expect(updated.name, 'Trips');
+      expect(updated.colorId, 'emerald');
+
+      // Sharing an empty collection is refused.
+      await expectLater(
+        t.repo.shareCollection(second.id, 'sara', nowMs: 16),
+        throwsA(isA<SgEmptyCollectionError>()),
+      );
+      final url = await t.repo.shareCollection(first.id, 'sara', nowMs: 17);
+      expect(url, startsWith(sgCollectionShareBaseUrl));
+      final token = url.substring(sgCollectionShareBaseUrl.length);
+      final shared = await t.repo.resolveSharedCollection(token);
+      expect(shared, isNotNull);
+      expect(shared!.name, 'Trips');
+      expect(shared.items.length, 2);
+      expect(await t.repo.resolveSharedCollection('unknown'), isNull);
+      final sentRows = await (t.db.select(
+        t.db.messages,
+      )..where((row) => row.body.equals(url))).get();
+      expect(sentRows.length, 1);
+      expect(sentRows.single.chatId, 'sara');
+      final outbox = await (t.db.select(t.db.outboxEntries)).get();
+      expect(outbox.single.messageId, sentRows.single.id);
+
+      final json = await t.repo.exportCollection(first.id);
+      final decoded = decodeCollectionExport(json);
+      expect(decoded['name'], 'Trips');
+      expect((decoded['items'] as List).length, 2);
+      final path = await t.repo.writeCollectionExport(first.id);
+      final file = File(path);
+      expect(file.existsSync(), isTrue);
+      expect(jsonDecode(file.readAsStringSync()), isA<Map>());
+
+      await t.repo.deleteCollection(first.id);
+      final remaining = await t.repo.loadCollections();
+      expect(remaining.map((item) => item.id), <String>[second.id]);
+      final orphanItems = await t.db.select(t.db.collectionItems).get();
+      expect(orphanItems.where((row) => row.collectionId == first.id), isEmpty);
+    });
   });
 
-  test('MSG-27 STE-19 repeating schedules show next three times, skip-next and pause without deleting', () async {
-    final ctx = await _Db.open();
-    try {
-      const now = 1700000000000;
-      final first = await ctx.repo.saveRepeating(
+  group('SG:MSG-27 repeating schedules', () {
+    test('next 3 times, skip-next, pause, end date and due dispatch', () async {
+      final t = await _Db.open();
+      addTearDown(() => t.dir.deleteSync(recursive: true));
+      const base = 1700000000000; // 2023-11-14T22:13:20Z
+      await t.addChat('sara');
+      final daily = await t.repo.saveRepeating(
         chatId: 'sara',
-        body: 'Drink water',
-        releaseAtMs: now,
-        rule: SgRepeatRule.daily,
-        repeatEndAtMs: now + 3 * 24 * 60 * 60 * 1000,
-        nowMs: now,
+        body: 'Morning reminder',
+        frequency: SgRepeatFrequency.daily,
+        hour: 9,
+        minute: 30,
+        tzOffsetMin: 300,
+        nowMs: base,
       );
-      expect(first.repeats, isTrue);
-      expect(first.nextTimes, hasLength(3));
-      expect(
-        first.nextTimes.first,
-        greaterThan(first.releaseAtMs),
+      final times = sgRepeatingNextTimes(daily);
+      expect(times.length, 3);
+      expect(times[1] - times[0], const Duration(days: 1).inMilliseconds);
+      expect(times[2] - times[1], const Duration(days: 1).inMilliseconds);
+
+      final skipped = await t.repo.skipRepeatingNext(daily.id, nowMs: base);
+      expect(skipped!.nextAtMs, times[1]);
+      final paused = await t.repo.setRepeatingPaused(
+        daily.id,
+        true,
+        nowMs: base,
       );
-      final weekly = sgNextRepeatTimes(now, SgRepeatRule.weekly);
-      expect(weekly, hasLength(3));
-      expect(weekly[1] - weekly[0], 7 * 24 * 60 * 60 * 1000);
-      final monthStart = DateTime(2027, 1, 31, 9).millisecondsSinceEpoch;
-      final monthly = sgNextOccurrenceMs(monthStart, SgRepeatRule.monthly);
-      expect(DateTime.fromMillisecondsSinceEpoch(monthly).month, 2);
-      expect(DateTime.fromMillisecondsSinceEpoch(monthly).day, 28);
+      expect(paused!.paused, isTrue);
+      expect(paused.nextAtMs, times[1]);
+      // Resume after the due time moves to the next future slot.
+      final resumed = await t.repo.setRepeatingPaused(
+        daily.id,
+        false,
+        nowMs: times[1] + 1000,
+      );
+      expect(resumed!.paused, isFalse);
+      expect(resumed.nextAtMs, greaterThan(times[1]));
 
-      await ctx.repo.skipNext(first.id, nowMs: now);
-      final afterSkip = (await ctx.repo.listScheduled('sara')).single;
-      expect(afterSkip.skippedCount, 1);
-      expect(afterSkip.releaseAtMs, greaterThan(first.releaseAtMs));
-
-      await ctx.repo.pauseRepeat(first.id, true, nowMs: now);
-      final paused = (await ctx.repo.listScheduled('sara')).single;
-      expect(paused.paused, isTrue);
-      expect(paused.state, 'paused');
-      expect((await ctx.repo.listScheduled('sara')), hasLength(1));
-      await ctx.repo.pauseRepeat(first.id, false, nowMs: now);
-      expect((await ctx.repo.listScheduled('sara')).single.paused, isFalse);
-
-      final plain = await ctx.repo.saveRepeating(
+      // Weekly schedule requires weekday.
+      await expectLater(
+        t.repo.saveRepeating(
+          chatId: 'sara',
+          body: 'Bad',
+          frequency: SgRepeatFrequency.weekly,
+          hour: 8,
+          minute: 0,
+          tzOffsetMin: 300,
+          nowMs: base,
+        ),
+        throwsArgumentError,
+      );
+      // Monthly clamps 31 January to 28 February.
+      const jan31 = 1706659200000; // 2024-01-31T00:00:00Z
+      final monthly = await t.repo.saveRepeating(
         chatId: 'sara',
-        body: 'Once',
-        releaseAtMs: now + 1000,
-        rule: SgRepeatRule.none,
-        nowMs: now,
+        body: 'Month end',
+        frequency: SgRepeatFrequency.monthly,
+        hour: 0,
+        minute: 0,
+        dayOfMonth: 31,
+        tzOffsetMin: 0,
+        nowMs: jan31,
+        endAtMs: jan31 + const Duration(days: 120).inMilliseconds,
       );
-      expect(plain.nextTimes, [now + 1000]);
-      await ctx.repo.deleteScheduled(plain.id);
-      expect((await ctx.repo.listScheduled('sara')), hasLength(1));
-    } finally {
-      await ctx.dispose();
-    }
+      final monthlyTimes = sgRepeatingNextTimes(monthly);
+      final feb = DateTime.fromMillisecondsSinceEpoch(
+        monthlyTimes[1],
+        isUtc: true,
+      );
+      expect(feb.month, 2);
+      expect(feb.day, 29); // 2024 is a leap year
+
+      // End date stops further occurrences.
+      final ending = await t.repo.saveRepeating(
+        chatId: 'sara',
+        body: 'Short series',
+        frequency: SgRepeatFrequency.daily,
+        hour: 10,
+        minute: 0,
+        tzOffsetMin: 0,
+        nowMs: base,
+        endAtMs: base + const Duration(days: 1, hours: 12).inMilliseconds,
+      );
+      expect(sgRepeatingNextTimes(ending).length, 2);
+
+      // Due dispatch: due schedule sends and advances; paused is skipped.
+      await t.repo.setRepeatingPaused(daily.id, false, nowMs: base);
+      final before = (await t.repo.loadRepeating(
+        'sara',
+      )).firstWhere((item) => item.id == daily.id);
+      final dueAt = before.nextAtMs + 1000;
+      final failures = await t.repo.runDueRepeats(nowMs: dueAt);
+      expect(failures, isEmpty);
+      expect(t.sent, contains('sara:Morning reminder'));
+      final after = (await t.repo.loadRepeating(
+        'sara',
+      )).firstWhere((item) => item.id == daily.id);
+      expect(after.nextAtMs, greaterThan(dueAt));
+
+      t.failed.add('sara');
+      final dueFail = await t.repo.runDueRepeats(nowMs: monthly.nextAtMs + 1);
+      expect(dueFail, contains(monthly.id));
+      // Failed repeats stay due and do not advance.
+      final stillDue = (await t.repo.loadRepeating(
+        'sara',
+      )).firstWhere((item) => item.id == monthly.id);
+      expect(stillDue.nextAtMs, monthly.nextAtMs);
+      t.failed.clear();
+
+      await t.repo.deleteRepeating(ending.id);
+      final left = await t.repo.loadRepeating('sara');
+      expect(left.any((item) => item.id == ending.id), isFalse);
+    });
+
+    test('info steel: sgRepeatingAdvance respects end date', () {
+      final schedule = SgRepeatingSchedule(
+        id: 'r',
+        chatId: 'c',
+        body: 'x',
+        frequency: SgRepeatFrequency.daily,
+        hour: 9,
+        minute: 0,
+        startAtMs: 0,
+        nextAtMs: 1000,
+        endAtMs: 1000 + const Duration(days: 2).inMilliseconds,
+        tzOffsetMin: 0,
+        paused: false,
+        createdAtMs: 0,
+        updatedAtMs: 0,
+      );
+      final advanced = sgRepeatingAdvance(schedule, nowMs: 1000);
+      expect(advanced.nextAtMs, 1000 + const Duration(days: 1).inMilliseconds);
+      final past = sgRepeatingAdvance(
+        schedule,
+        nowMs: schedule.endAtMs! + 1,
+      );
+      expect(past.hasEnded, isTrue);
+      expect(sgRepeatingNextTimes(past), isEmpty);
+    });
   });
 
-  test('MSG-28 MSG-29 SCR-052 text stickers use 24 styles and custom reactions keep favourites and allowed sets', () async {
-    final ctx = await _Db.open();
-    try {
-      expect(sgTextStickerStyles, hasLength(24));
-      expect(
-        sgTextStickerStyles.where((style) => style.usesNastaliq),
-        isNotEmpty,
-      );
-      expect(sgTextStickerStyles.where((style) => style.usesNaskh), isNotEmpty);
-      expect(sgTextStickerStyles.map((style) => style.id).toSet(), hasLength(24));
+  group('SG:MSG-28 text stickers', () {
+    test('24 styles include Nastaliq and Naskh; favourites saved', () async {
+      final t = await _Db.open();
+      addTearDown(() => t.dir.deleteSync(recursive: true));
+      expect(sgTextStickerStyles.length, 24);
+      expect(sgTextStickerStyles.map((style) => style.id), contains('nastaliq'));
+      expect(sgTextStickerStyles.map((style) => style.id), contains('naskh'));
+      expect(sgTextStickerStyleById('unknown').id, 'classic');
 
-      final sticker = await ctx.repo.saveTextSticker(
-        phrase: 'Shabash',
+      final saved = await t.repo.saveTextSticker(
+        phrase: '  Eid Mubarak  ',
         styleId: 'nastaliq',
         nowMs: 10,
       );
-      expect(sticker.styleId, 'nastaliq');
-      final fallback = await ctx.repo.saveTextSticker(
-        phrase: 'Ok',
-        styleId: 'missing-style',
+      expect(saved.phrase, 'Eid Mubarak');
+      expect(saved.favourite, isFalse);
+      await t.repo.setTextStickerFavourite(saved.id, true, nowMs: 11);
+      final edited = await t.repo.saveTextSticker(
+        id: saved.id,
+        phrase: 'Eid Mubarak!',
+        styleId: 'naskh',
+        nowMs: 12,
+      );
+      expect(edited.favourite, isTrue);
+      expect(edited.styleId, 'naskh');
+      final loaded = await t.repo.loadTextStickers();
+      expect(loaded.single.phrase, 'Eid Mubarak!');
+      expect(loaded.single.favourite, isTrue);
+      await expectLater(
+        t.repo.saveTextSticker(phrase: ' ', styleId: 'classic', nowMs: 13),
+        throwsArgumentError,
+      );
+      await expectLater(
+        t.repo.saveTextSticker(phrase: 'x', styleId: 'nope', nowMs: 13),
+        throwsArgumentError,
+      );
+      await expectLater(
+        t.repo.saveTextSticker(
+          phrase: 'a' * 80,
+          styleId: 'classic',
+          nowMs: 13,
+        ),
+        throwsArgumentError,
+      );
+      await t.repo.deleteTextSticker(saved.id);
+      expect(await t.repo.loadTextStickers(), isEmpty);
+    });
+  });
+
+  group('SG:MSG-29 custom reactions', () {
+    test('any emoji, sticker tokens, favourites and allowed sets', () async {
+      final t = await _Db.open();
+      addTearDown(() => t.dir.deleteSync(recursive: true));
+      expect(await t.repo.loadReactionFavourites(), sgDefaultReactionFavourites);
+      final sticker = await t.repo.saveTextSticker(
+        phrase: 'Shabash',
+        styleId: 'naskh',
+        nowMs: 10,
+      );
+      final token = sgStickerReactionToken(sticker.id);
+      await t.repo.saveReactionFavourites(
+        <String>['🦋', '🦋', '  ', '😀', token, '' * 0 + 'x' * 100],
+        nowMs: 11,
+      );
+      final favourites = await t.repo.loadReactionFavourites();
+      expect(favourites, <String>['🦋', '😀', token]);
+      expect(sgReactionDisplayText(token, <String, SgTextSticker>{sticker.id: sticker}), 'Shabash');
+      expect(sgReactionDisplayText(token, const <String, SgTextSticker>{}), '🏷️');
+      expect(sgReactionDisplayText('😀', const <String, SgTextSticker>{}), '😀');
+
+      expect(await t.repo.loadAllowedReactions('sara'), isNull);
+      await t.repo.saveAllowedReactions('sara', <String>['🦋', token, '🦋']);
+      expect(
+        await t.repo.loadAllowedReactions('sara'),
+        unorderedEquals(<String>['🦋', token]),
+      );
+      expect(await t.repo.loadAllowedReactions('other'), isNull);
+      await t.repo.saveAllowedReactions('sara', null);
+      expect(await t.repo.loadAllowedReactions('sara'), isNull);
+
+      // Deleting a sticker clears its favourite and allowed references.
+      await t.repo.saveAllowedReactions('sara', <String>[token]);
+      await t.repo.deleteTextSticker(sticker.id);
+      expect(await t.repo.loadReactionFavourites(), <String>['🦋', '😀']);
+      expect(await t.repo.loadAllowedReactions('sara'), isNull);
+      expect(sgNormalizeReaction('a\nb'), isNull);
+    });
+  });
+
+  group('SG:EXP-09 Nastaliq style', () {
+    test('global and per-chat override with Naskh small-size fallback', () async {
+      final t = await _Db.open();
+      addTearDown(() => t.dir.deleteSync(recursive: true));
+      expect(
+        sgNastaliqStyleFromWire('off'),
+        SgNastaliqStyle.off,
+      );
+      expect(
+        sgNastaliqStyleFromWire('urdu'),
+        SgNastaliqStyle.urdu,
+      );
+      expect(
+        sgNastaliqStyleFromWire('everywhere'),
+        SgNastaliqStyle.everywhere,
+      );
+      expect(sgNastaliqStyleFromWire('weird'), SgNastaliqStyle.off);
+      expect(sgContainsArabicScript('سلام'), isTrue);
+      expect(sgContainsArabicScript('Hello'), isFalse);
+      expect(
+        sgUsesNastaliq(
+          style: SgNastaliqStyle.urdu,
+          text: 'سلام',
+          fontSize: 20,
+        ),
+        isTrue,
+      );
+      expect(
+        sgUsesNastaliq(
+          style: SgNastaliqStyle.urdu,
+          text: 'سلام',
+          fontSize: 14,
+        ),
+        isFalse,
+      );
+      expect(
+        sgNastaliqSmallSizeFallback(
+          style: SgNastaliqStyle.everywhere,
+          fontSize: 14,
+        ),
+        isTrue,
+      );
+      expect(
+        sgUsesNastaliq(
+          style: SgNastaliqStyle.off,
+          text: 'سلام',
+          fontSize: 24,
+        ),
+        isFalse,
+      );
+
+      expect(await t.repo.nastaliqStyleFor('sara'), SgNastaliqStyle.off);
+      await t.repo.saveNastaliqStyle(style: SgNastaliqStyle.urdu);
+      expect(await t.repo.nastaliqStyleFor('sara'), SgNastaliqStyle.urdu);
+      expect(await t.repo.nastaliqStyleFor('bila'), SgNastaliqStyle.urdu);
+      await t.repo.saveNastaliqStyle(
+        chatId: 'sara',
+        style: SgNastaliqStyle.everywhere,
+      );
+      expect(
+        await t.repo.nastaliqStyleFor('sara'),
+        SgNastaliqStyle.everywhere,
+      );
+      expect(await t.repo.nastaliqStyleFor('bila'), SgNastaliqStyle.urdu);
+      await t.repo.saveNastaliqStyle(chatId: 'sara', style: SgNastaliqStyle.off);
+      expect(await t.repo.nastaliqStyleFor('sara'), SgNastaliqStyle.urdu);
+      await t.repo.saveNastaliqStyle(style: SgNastaliqStyle.off);
+      expect(await t.repo.nastaliqStyleFor('sara'), SgNastaliqStyle.off);
+    });
+  });
+
+  group('SG:EXP-11 shared chat theme', () {
+    test('proposal consent, auto-accept, accept apply and switch off either side', () async {
+      final t = await _Db.open();
+      addTearDown(() => t.dir.deleteSync(recursive: true));
+      expect(await t.repo.sharedThemeModeFor('sara'), sgSharedThemeAsk);
+      expect(sgSharedThemeModeFromWire('bad'), sgSharedThemeAsk);
+
+      // Mode off refuses proposals.
+      await t.repo.saveSharedThemeMode(chatId: 'sara', mode: sgSharedThemeOff);
+      expect(await t.repo.sharedThemeModeFor('sara'), sgSharedThemeOff);
+      await expectLater(
+        t.repo.proposeSharedTheme(
+          chatId: 'sara',
+          wallpaperId: 'sabz_motif',
+          accentId: 'emerald',
+          bubbleStyle: SgChatBubbleStyle.pill,
+          nowMs: 10,
+        ),
+        throwsA(isA<SgSharedThemeOffError>()),
+      );
+      // Back to Ask.
+      await t.repo.saveSharedThemeMode(chatId: 'sara', mode: sgSharedThemeAsk);
+      expect(await t.repo.sharedThemeModeFor('sara'), sgSharedThemeAsk);
+
+      // Self proposes: pending, cannot self-accept.
+      final proposed = await t.repo.proposeSharedTheme(
+        chatId: 'sara',
+        wallpaperId: 'sabz_motif',
+        accentId: 'emerald',
+        bubbleStyle: SgChatBubbleStyle.pill,
         nowMs: 20,
       );
-      expect(fallback.styleId, 'clean');
-      await ctx.repo.setTextStickerFavourite(sticker.id, true);
-      expect((await ctx.repo.listTextStickers()).first.id, sticker.id);
-      expect((await ctx.repo.listTextStickers()).first.favourite, isTrue);
-      await ctx.repo.saveTextSticker(
-        id: sticker.id,
-        phrase: 'Shabash!',
-        styleId: 'nastaliqBadge',
-        nowMs: 30,
+      expect(proposed!.isPending, isTrue);
+      expect(proposed.fromSelf, isTrue);
+      await expectLater(
+        t.repo.decideSharedTheme(proposed.id, accept: true, decider: 'self', nowMs: 21),
+        throwsA(isA<SgThemeNotDeciderError>()),
       );
-      expect((await ctx.repo.listTextStickers()).first.phrase, 'Shabash!');
-      await ctx.repo.deleteTextSticker(fallback.id);
-      expect(await ctx.repo.listTextStickers(), hasLength(1));
-
-      final heart = await ctx.repo.addCustomReaction(emoji: '❤️', nowMs: 40);
-      final again = await ctx.repo.addCustomReaction(emoji: '❤️', nowMs: 50);
-      expect(again.id, heart.id);
-      final stickerReaction = await ctx.repo.addCustomReaction(
-        emoji: '🔥',
-        stickerId: 'pack-1',
-        nowMs: 60,
-      );
-      expect(stickerReaction.stickerId, 'pack-1');
-      await ctx.repo.setCustomReactionFavourite(heart.id, true);
-      expect((await ctx.repo.listCustomReactions()).first.id, heart.id);
-      expect(await ctx.repo.allowedReactionsForChat('sara'), isEmpty);
-      await ctx.repo.setAllowedReactionsForChat('sara', ['❤️', '🔥', '❤️']);
-      expect(await ctx.repo.allowedReactionsForChat('sara'), ['❤️', '🔥']);
-
-      await ctx.repo.deleteCustomReaction(stickerReaction.id);
-      expect(await ctx.repo.listCustomReactions(), hasLength(1));
-      expect(
-        () => ctx.repo.addCustomReaction(emoji: '  ', nowMs: 70),
-        throwsA(isA<SgExpressionException>()),
-      );
-    } finally {
-      await ctx.dispose();
-    }
-  });
-
-  test('EXP-09 STE-39 Nastaliq style defaults off, supports global and per-chat and falls back to Naskh for small text', () async {
-    final ctx = await _Db.open();
-    try {
-      expect(await ctx.repo.nastaliqStyle('sara'), SgNastaliqStyle.off);
-      await ctx.repo.setNastaliqStyle(style: SgNastaliqStyle.urduOnly);
-      expect(await ctx.repo.nastaliqStyle('sara'), SgNastaliqStyle.urduOnly);
-      await ctx.repo.setNastaliqStyle(
-        chatId: 'ali',
-        style: SgNastaliqStyle.off,
-      );
-      expect(await ctx.repo.nastaliqStyle('ali'), SgNastaliqStyle.off);
-      expect(await ctx.repo.nastaliqStyle('sara'), SgNastaliqStyle.urduOnly);
-
-      expect(sgIsUrduScript('Salam'), isFalse);
-      expect(sgIsUrduScript('سلام'), isTrue);
-      expect(
-        sgUseNastaliqStyle(
-          'سلام',
-          SgNastaliqStyle.urduOnly,
-          fontSize: 16,
-        ),
-        isTrue,
-      );
-      expect(
-        sgUseNastaliqStyle(
-          'سلام',
-          SgNastaliqStyle.urduOnly,
-          fontSize: 12,
-        ),
-        isFalse,
-      );
-      expect(
-        sgUseNastaliqStyle(
-          'Salam',
-          SgNastaliqStyle.urduOnly,
-          fontSize: 16,
-        ),
-        isFalse,
-      );
-      expect(
-        sgUseNastaliqStyle(
-          'Salam',
-          SgNastaliqStyle.everywhere,
-          fontSize: 16,
-        ),
-        isTrue,
-      );
-    } finally {
-      await ctx.dispose();
-    }
-  });
-
-  test('EXP-11 STE-40 shared theme consent, proposal, accept, decline and switch off by either side', () async {
-    final ctx = await _Db.open();
-    try {
-      expect(
-        await ctx.repo.sharedThemeConsent('sara'),
-        SgSharedThemeConsent.ask,
-      );
-      const now = 1700000000000;
-
-      final pending = await ctx.repo.proposeSharedTheme(
-        chatId: 'sara',
-        wallpaper: 'garden',
-        accent: 'teal',
-        bubbleStyle: 'rounded',
-        nowMs: now,
-      );
-      expect(pending.state, SgThemeProposalState.pending);
-      expect(pending.proposedBySelf, isTrue);
-      expect(await ctx.repo.activeSharedTheme('sara'), isNull);
-
-      final accepted = await ctx.repo.decideThemeProposal(
-        pending.id,
+      expect(await t.repo.activeSharedTheme('sara'), isNull);
+      final accepted = await t.repo.decideSharedTheme(
+        proposed.id,
         accept: true,
-        nowMs: now + 1,
+        decider: 'other',
+        nowMs: 22,
       );
       expect(accepted!.isAccepted, isTrue);
-      expect((await ctx.repo.activeSharedTheme('sara'))!.agreedBy, 'both');
+      var appearance = await t.repo.loadAppearance('sara');
+      expect(appearance.perChat, isTrue);
+      expect(appearance.effectiveWallpaperId, 'sabz_motif');
+      expect(appearance.effectiveAccentId, 'emerald');
+      expect(appearance.effectiveBubbleStyleId, 'pill');
+      expect((await t.repo.activeSharedTheme('sara'))!.id, proposed.id);
 
-      // The other side can switch it off too.
-      await ctx.repo.switchOffSharedTheme('sara', 'other', nowMs: now + 2);
-      expect(await ctx.repo.activeSharedTheme('sara'), isNull);
+      // Either side can switch it off: other switches off a theme proposed by self.
+      await t.repo.switchOffSharedTheme('sara', by: 'other', nowMs: 23);
+      appearance = await t.repo.loadAppearance('sara');
+      expect(appearance.perChat, isFalse);
+      expect(appearance.effectiveBubbleStyleId, 'rounded');
+      expect(await t.repo.activeSharedTheme('sara'), isNull);
 
-      final second = await ctx.repo.proposeSharedTheme(
+      // Incoming proposal under Ask waits; self accepts and then self switches off.
+      final incoming = await t.repo.proposeSharedTheme(
         chatId: 'sara',
-        wallpaper: 'night',
-        accent: 'ocean',
-        bubbleStyle: 'wide',
-        nowMs: now + 3,
+        wallpaperId: 'harbor_blur',
+        accentId: 'ocean',
+        bubbleStyle: SgChatBubbleStyle.compact,
         fromOther: true,
+        nowMs: 30,
       );
-      final declined = await ctx.repo.decideThemeProposal(
-        second.id,
-        accept: false,
-        nowMs: now + 4,
+      expect(incoming!.isPending, isTrue);
+      expect(incoming.fromSelf, isFalse);
+      final acceptedIncoming = await t.repo.decideSharedTheme(
+        incoming.id,
+        accept: true,
+        decider: 'self',
+        nowMs: 31,
       );
-      expect(declined!.state, SgThemeProposalState.declined);
+      expect(acceptedIncoming!.isAccepted, isTrue);
+      appearance = await t.repo.loadAppearance('sara');
+      expect(appearance.effectiveBubbleStyleId, 'compact');
+      await t.repo.switchOffSharedTheme('sara', by: 'self', nowMs: 32);
+      expect((await t.repo.loadAppearance('sara')).perChat, isFalse);
 
-      await ctx.repo.setSharedThemeConsent(
+      // Auto-accept from contacts accepts incoming proposals at once.
+      await t.repo.saveSharedThemeMode(
         chatId: 'sara',
-        consent: SgSharedThemeConsent.off,
+        mode: sgSharedThemeAutoContacts,
       );
-      final blocked = await ctx.repo.proposeSharedTheme(
+      final auto = await t.repo.proposeSharedTheme(
         chatId: 'sara',
-        wallpaper: 'dawn',
-        accent: 'rose',
-        bubbleStyle: 'rounded',
-        nowMs: now + 5,
+        wallpaperId: 'parchment_grain',
+        accentId: 'rose',
+        bubbleStyle: SgChatBubbleStyle.rounded,
         fromOther: true,
+        nowMs: 40,
       );
-      expect(blocked.state, SgThemeProposalState.declined);
+      expect(auto!.isAccepted, isTrue);
+      expect((await t.repo.loadAppearance('sara')).effectiveAccentId, 'rose');
 
-      await ctx.addContact('ali');
-      await ctx.repo.setSharedThemeConsent(
-        consent: SgSharedThemeConsent.autoAcceptContacts,
+      // Unknown accent is refused.
+      await expectLater(
+        t.repo.proposeSharedTheme(
+          chatId: 'sara',
+          wallpaperId: 'dusk_blur',
+          accentId: 'not_accent',
+          bubbleStyle: SgChatBubbleStyle.rounded,
+          nowMs: 41,
+        ),
+        throwsArgumentError,
       );
+      // Global mode overrides default; per-chat override wins.
+      await t.repo.saveSharedThemeMode(mode: sgSharedThemeOff);
+      expect(await t.repo.sharedThemeModeFor('bila'), sgSharedThemeOff);
       expect(
-        await ctx.repo.sharedThemeConsent('sara'),
-        SgSharedThemeConsent.off,
+        await t.repo.sharedThemeModeFor('sara'),
+        sgSharedThemeAutoContacts,
       );
+      final proposals = await t.repo.loadThemeProposals('sara');
+      expect(proposals.length, 3);
+    });
+  });
+
+  group('SG:STE-19 STE-20 STE-21 STE-39 STE-40 settings metadata', () {
+    test('ids, scopes, options and defaults match the spec', () {
+      expect(SgRepeatingAccessSetting.id, 'STE-19');
+      expect(SgRepeatingAccessSetting.scope, 'chat');
+      expect(SgRepeatingAccessSetting.defaultValue, 'none');
+      expect(SgCollectionsSetting.id, 'STE-20');
+      expect(SgCollectionsSetting.scope, 'global');
+      expect(SgCollectionsSetting.defaultValue, 'none');
+      expect(SgCustomReactionsSetting.id, 'STE-21');
+      expect(SgCustomReactionsSetting.defaultValue, 'default_set');
+      expect(SgNastaliqSetting.id, 'STE-39');
+      expect(SgNastaliqSetting.options, <String>['off', 'urdu', 'everywhere']);
+      expect(SgNastaliqSetting.defaultValue, 'off');
+      expect(SgSharedThemeSetting.id, 'STE-40');
       expect(
-        await ctx.repo.sharedThemeConsent('ali'),
-        SgSharedThemeConsent.autoAcceptContacts,
+        SgSharedThemeSetting.options,
+        <String>['ask', 'auto_contacts', 'off'],
       );
-      final auto = await ctx.repo.proposeSharedTheme(
-        chatId: 'ali',
-        wallpaper: 'dawn',
-        accent: 'rose',
-        bubbleStyle: 'compact',
-        nowMs: now + 6,
-        fromOther: true,
-      );
-      expect(auto.isAccepted, isTrue);
-      expect((await ctx.repo.activeSharedTheme('ali'))!.accent, 'rose');
-      await ctx.repo.switchOffSharedTheme('ali', 'self', nowMs: now + 7);
-      expect(await ctx.repo.activeSharedTheme('ali'), isNull);
-    } finally {
-      await ctx.dispose();
-    }
+      expect(SgSharedThemeSetting.defaultValue, 'ask');
+    });
   });
 }

@@ -9065,53 +9065,95 @@ abstract class SgLocalizations {
   /// **'Saved collections'**
   String get collectionsTitle;
 
-  /// No description provided for @collectionsEmptyTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'No collections yet'**
-  String get collectionsEmptyTitle;
-
-  /// No description provided for @collectionsEmptyBody.
-  ///
-  /// In en, this message translates to:
-  /// **'Create a collection for starred messages and saved items.'**
-  String get collectionsEmptyBody;
-
   /// No description provided for @collectionsCreate.
   ///
   /// In en, this message translates to:
   /// **'New collection'**
   String get collectionsCreate;
 
-  /// No description provided for @collectionsEdit.
-  ///
-  /// In en, this message translates to:
-  /// **'Edit collection'**
-  String get collectionsEdit;
-
-  /// No description provided for @collectionsNameLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Name'**
-  String get collectionsNameLabel;
-
   /// No description provided for @collectionsNameHint.
   ///
   /// In en, this message translates to:
-  /// **'e.g. Recipes'**
+  /// **'Collection name'**
   String get collectionsNameHint;
 
-  /// No description provided for @collectionsColorLabel.
+  /// No description provided for @collectionsCreateAction.
   ///
   /// In en, this message translates to:
-  /// **'Colour'**
-  String get collectionsColorLabel;
+  /// **'Create'**
+  String get collectionsCreateAction;
 
-  /// No description provided for @collectionsSave.
+  /// No description provided for @collectionsEmpty.
   ///
   /// In en, this message translates to:
-  /// **'Save'**
-  String get collectionsSave;
+  /// **'No collections yet. Create one to group starred messages and saved items.'**
+  String get collectionsEmpty;
+
+  /// No description provided for @collectionsError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load collections. Try again.'**
+  String get collectionsError;
+
+  /// No description provided for @collectionsOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'You are offline. Collections load again when the connection is back.'**
+  String get collectionsOffline;
+
+  /// No description provided for @collectionsRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry'**
+  String get collectionsRetry;
+
+  /// No description provided for @collectionsReadOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Shared collection · read only'**
+  String get collectionsReadOnly;
+
+  /// No description provided for @collectionsReadOnlyDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'This shared collection is read only.'**
+  String get collectionsReadOnlyDenied;
+
+  /// No description provided for @collectionsShare.
+  ///
+  /// In en, this message translates to:
+  /// **'Share in chat'**
+  String get collectionsShare;
+
+  /// No description provided for @collectionsShareHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Chat username'**
+  String get collectionsShareHint;
+
+  /// No description provided for @collectionsShared.
+  ///
+  /// In en, this message translates to:
+  /// **'Read-only link sent to chat.'**
+  String get collectionsShared;
+
+  /// No description provided for @collectionsEmptyShareError.
+  ///
+  /// In en, this message translates to:
+  /// **'Add an item before sharing.'**
+  String get collectionsEmptyShareError;
+
+  /// No description provided for @collectionsExport.
+  ///
+  /// In en, this message translates to:
+  /// **'Export offline'**
+  String get collectionsExport;
+
+  /// No description provided for @collectionsExported.
+  ///
+  /// In en, this message translates to:
+  /// **'Exported to {path}'**
+  String collectionsExported(String path);
 
   /// No description provided for @collectionsDelete.
   ///
@@ -9119,17 +9161,47 @@ abstract class SgLocalizations {
   /// **'Delete collection'**
   String get collectionsDelete;
 
-  /// No description provided for @collectionsNoItems.
+  /// No description provided for @collectionsRename.
   ///
   /// In en, this message translates to:
-  /// **'No items yet'**
-  String get collectionsNoItems;
+  /// **'Rename'**
+  String get collectionsRename;
 
-  /// No description provided for @collectionsNoItemsBody.
+  /// No description provided for @collectionsColor.
   ///
   /// In en, this message translates to:
-  /// **'Add starred messages and saved items to this collection.'**
-  String get collectionsNoItemsBody;
+  /// **'Colour'**
+  String get collectionsColor;
+
+  /// No description provided for @collectionsItemsEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No items yet. Add starred messages or saved items.'**
+  String get collectionsItemsEmpty;
+
+  /// No description provided for @collectionsAddStarred.
+  ///
+  /// In en, this message translates to:
+  /// **'Add starred message'**
+  String get collectionsAddStarred;
+
+  /// No description provided for @collectionsAddSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Add saved item'**
+  String get collectionsAddSaved;
+
+  /// No description provided for @collectionsItemUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Unavailable'**
+  String get collectionsItemUnavailable;
+
+  /// No description provided for @collectionsReorderHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Use move up and move down to change the order.'**
+  String get collectionsReorderHint;
 
   /// No description provided for @collectionsMoveUp.
   ///
@@ -9143,11 +9215,635 @@ abstract class SgLocalizations {
   /// **'Move down'**
   String get collectionsMoveDown;
 
-  /// No description provided for @collectionsShare.
+  /// No description provided for @collectionsRemoveItem.
   ///
   /// In en, this message translates to:
-  /// **'Share read-only in a chat'**
-  String get collectionsShare;
+  /// **'Remove from collection'**
+  String get collectionsRemoveItem;
+
+  /// No description provided for @collectionsNameRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a collection name.'**
+  String get collectionsNameRequired;
+
+  /// No description provided for @collectionsItemCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Items: {count}'**
+  String collectionsItemCount(int count);
+
+  /// No description provided for @collectionsPermissionDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'Collections are not available right now.'**
+  String get collectionsPermissionDenied;
+
+  /// No description provided for @scheduledTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Scheduled and repeating'**
+  String get scheduledTitle;
+
+  /// No description provided for @scheduledRepeatingSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Repeating messages'**
+  String get scheduledRepeatingSection;
+
+  /// No description provided for @scheduledUpcomingSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Scheduled messages'**
+  String get scheduledUpcomingSection;
+
+  /// No description provided for @scheduledEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No repeating messages yet.'**
+  String get scheduledEmpty;
+
+  /// No description provided for @scheduledError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load repeating messages. Try again.'**
+  String get scheduledError;
+
+  /// No description provided for @scheduledOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'You are offline. Repeating messages load when the connection is back.'**
+  String get scheduledOffline;
+
+  /// No description provided for @scheduledPermissionDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'Repeating messages are not available for this chat.'**
+  String get scheduledPermissionDenied;
+
+  /// No description provided for @scheduledRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry'**
+  String get scheduledRetry;
+
+  /// No description provided for @scheduledNew.
+  ///
+  /// In en, this message translates to:
+  /// **'New repeating message'**
+  String get scheduledNew;
+
+  /// No description provided for @scheduledBodyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Message text'**
+  String get scheduledBodyHint;
+
+  /// No description provided for @scheduledDaily.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily'**
+  String get scheduledDaily;
+
+  /// No description provided for @scheduledWeekly.
+  ///
+  /// In en, this message translates to:
+  /// **'Weekly'**
+  String get scheduledWeekly;
+
+  /// No description provided for @scheduledMonthly.
+  ///
+  /// In en, this message translates to:
+  /// **'Monthly'**
+  String get scheduledMonthly;
+
+  /// No description provided for @scheduledEndNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No end date'**
+  String get scheduledEndNone;
+
+  /// No description provided for @scheduledEnd7Days.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue for 7 days'**
+  String get scheduledEnd7Days;
+
+  /// No description provided for @scheduledNextTimes.
+  ///
+  /// In en, this message translates to:
+  /// **'Next 3 send times'**
+  String get scheduledNextTimes;
+
+  /// No description provided for @scheduledSkipNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip next'**
+  String get scheduledSkipNext;
+
+  /// No description provided for @scheduledPause.
+  ///
+  /// In en, this message translates to:
+  /// **'Pause'**
+  String get scheduledPause;
+
+  /// No description provided for @scheduledResume.
+  ///
+  /// In en, this message translates to:
+  /// **'Resume'**
+  String get scheduledResume;
+
+  /// No description provided for @scheduledPausedBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Paused'**
+  String get scheduledPausedBadge;
+
+  /// No description provided for @scheduledEndedBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Ended'**
+  String get scheduledEndedBadge;
+
+  /// No description provided for @scheduledDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get scheduledDelete;
+
+  /// No description provided for @scheduledSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save repeat'**
+  String get scheduledSave;
+
+  /// No description provided for @scheduledBodyRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the message text.'**
+  String get scheduledBodyRequired;
+
+  /// No description provided for @scheduledWeekday.
+  ///
+  /// In en, this message translates to:
+  /// **'Day of week'**
+  String get scheduledWeekday;
+
+  /// No description provided for @scheduledDayOfMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'Day of month'**
+  String get scheduledDayOfMonth;
+
+  /// No description provided for @scheduledTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Time'**
+  String get scheduledTime;
+
+  /// No description provided for @scheduledEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit'**
+  String get scheduledEdit;
+
+  /// No description provided for @expressionsSheetTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Text stickers and reactions'**
+  String get expressionsSheetTitle;
+
+  /// No description provided for @expressionsStickerSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Text sticker'**
+  String get expressionsStickerSection;
+
+  /// No description provided for @expressionsStickerPhraseHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Short phrase'**
+  String get expressionsStickerPhraseHint;
+
+  /// No description provided for @expressionsStickerPreview.
+  ///
+  /// In en, this message translates to:
+  /// **'Live preview'**
+  String get expressionsStickerPreview;
+
+  /// No description provided for @expressionsStickerSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save sticker'**
+  String get expressionsStickerSave;
+
+  /// No description provided for @expressionsStickerSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Sticker saved.'**
+  String get expressionsStickerSaved;
+
+  /// No description provided for @expressionsStickerSend.
+  ///
+  /// In en, this message translates to:
+  /// **'Send to chat'**
+  String get expressionsStickerSend;
+
+  /// No description provided for @expressionsStickerFavourite.
+  ///
+  /// In en, this message translates to:
+  /// **'Add to favourites'**
+  String get expressionsStickerFavourite;
+
+  /// No description provided for @expressionsStickerUnfavourite.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove from favourites'**
+  String get expressionsStickerUnfavourite;
+
+  /// No description provided for @expressionsStickerDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete sticker'**
+  String get expressionsStickerDelete;
+
+  /// No description provided for @expressionsStickerStyle.
+  ///
+  /// In en, this message translates to:
+  /// **'Style'**
+  String get expressionsStickerStyle;
+
+  /// No description provided for @expressionsStickerFavourites.
+  ///
+  /// In en, this message translates to:
+  /// **'Favourite stickers'**
+  String get expressionsStickerFavourites;
+
+  /// No description provided for @expressionsStickerEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No saved stickers yet.'**
+  String get expressionsStickerEmpty;
+
+  /// No description provided for @expressionsStickerPhraseRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a short phrase.'**
+  String get expressionsStickerPhraseRequired;
+
+  /// No description provided for @expressionsError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load expressions. Try again.'**
+  String get expressionsError;
+
+  /// No description provided for @expressionsRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry'**
+  String get expressionsRetry;
+
+  /// No description provided for @expressionsReactionsSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom reactions'**
+  String get expressionsReactionsSection;
+
+  /// No description provided for @expressionsReactionsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap an emoji to add or remove it from your favourites.'**
+  String get expressionsReactionsHint;
+
+  /// No description provided for @expressionsReactionFavourites.
+  ///
+  /// In en, this message translates to:
+  /// **'Reaction favourites'**
+  String get expressionsReactionFavourites;
+
+  /// No description provided for @expressionsReactionAllowed.
+  ///
+  /// In en, this message translates to:
+  /// **'Allowed in this chat'**
+  String get expressionsReactionAllowed;
+
+  /// No description provided for @expressionsReactionAllowedDefault.
+  ///
+  /// In en, this message translates to:
+  /// **'Use default set'**
+  String get expressionsReactionAllowedDefault;
+
+  /// No description provided for @expressionsReactionAllowedClear.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow all reactions'**
+  String get expressionsReactionAllowedClear;
+
+  /// No description provided for @expressionsReactionSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Favourites saved.'**
+  String get expressionsReactionSaved;
+
+  /// No description provided for @expressionsReactionSticker.
+  ///
+  /// In en, this message translates to:
+  /// **'Sticker: {phrase}'**
+  String expressionsReactionSticker(String phrase);
+
+  /// No description provided for @expressionsOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'You are offline. Stickers and reactions load when the connection is back.'**
+  String get expressionsOffline;
+
+  /// No description provided for @expressionsClose.
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get expressionsClose;
+
+  /// No description provided for @sharedThemeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Shared chat theme'**
+  String get sharedThemeTitle;
+
+  /// No description provided for @sharedThemeIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Both people see the wallpaper, accent and bubble style you agree on. Either person can switch it off.'**
+  String get sharedThemeIntro;
+
+  /// No description provided for @sharedThemeWallpaper.
+  ///
+  /// In en, this message translates to:
+  /// **'Wallpaper'**
+  String get sharedThemeWallpaper;
+
+  /// No description provided for @sharedThemeAccent.
+  ///
+  /// In en, this message translates to:
+  /// **'Accent'**
+  String get sharedThemeAccent;
+
+  /// No description provided for @sharedThemeBubbleStyle.
+  ///
+  /// In en, this message translates to:
+  /// **'Bubble style'**
+  String get sharedThemeBubbleStyle;
+
+  /// No description provided for @sharedThemeBubbleRounded.
+  ///
+  /// In en, this message translates to:
+  /// **'Rounded'**
+  String get sharedThemeBubbleRounded;
+
+  /// No description provided for @sharedThemeBubbleCompact.
+  ///
+  /// In en, this message translates to:
+  /// **'Compact'**
+  String get sharedThemeBubbleCompact;
+
+  /// No description provided for @sharedThemeBubblePill.
+  ///
+  /// In en, this message translates to:
+  /// **'Pill'**
+  String get sharedThemeBubblePill;
+
+  /// No description provided for @sharedThemePropose.
+  ///
+  /// In en, this message translates to:
+  /// **'Propose theme'**
+  String get sharedThemePropose;
+
+  /// No description provided for @sharedThemePending.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for their answer'**
+  String get sharedThemePending;
+
+  /// No description provided for @sharedThemeIncoming.
+  ///
+  /// In en, this message translates to:
+  /// **'They proposed a theme'**
+  String get sharedThemeIncoming;
+
+  /// No description provided for @sharedThemeAccept.
+  ///
+  /// In en, this message translates to:
+  /// **'Accept'**
+  String get sharedThemeAccept;
+
+  /// No description provided for @sharedThemeDecline.
+  ///
+  /// In en, this message translates to:
+  /// **'Decline'**
+  String get sharedThemeDecline;
+
+  /// No description provided for @sharedThemeSwitchOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Switch off shared theme'**
+  String get sharedThemeSwitchOff;
+
+  /// No description provided for @sharedThemeSwitchedOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Shared theme is off. This chat uses the theme default.'**
+  String get sharedThemeSwitchedOff;
+
+  /// No description provided for @sharedThemeOffMode.
+  ///
+  /// In en, this message translates to:
+  /// **'Shared theme proposals are off for this chat.'**
+  String get sharedThemeOffMode;
+
+  /// No description provided for @sharedThemeMode.
+  ///
+  /// In en, this message translates to:
+  /// **'When they propose a theme'**
+  String get sharedThemeMode;
+
+  /// No description provided for @sharedThemeModeAsk.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask me'**
+  String get sharedThemeModeAsk;
+
+  /// No description provided for @sharedThemeModeAuto.
+  ///
+  /// In en, this message translates to:
+  /// **'Auto-accept from contacts'**
+  String get sharedThemeModeAuto;
+
+  /// No description provided for @sharedThemeModeOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Off'**
+  String get sharedThemeModeOff;
+
+  /// No description provided for @sharedThemeError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load the shared theme. Try again.'**
+  String get sharedThemeError;
+
+  /// No description provided for @sharedThemeNotDecider.
+  ///
+  /// In en, this message translates to:
+  /// **'The person who proposed the theme cannot accept it.'**
+  String get sharedThemeNotDecider;
+
+  /// No description provided for @sharedThemeSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Theme applied.'**
+  String get sharedThemeSaved;
+
+  /// No description provided for @sharedThemeDeclinedMsg.
+  ///
+  /// In en, this message translates to:
+  /// **'Theme declined.'**
+  String get sharedThemeDeclinedMsg;
+
+  /// No description provided for @sharedThemeRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry'**
+  String get sharedThemeRetry;
+
+  /// No description provided for @sharedThemeClose.
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get sharedThemeClose;
+
+  /// No description provided for @chatFontNastaliq.
+  ///
+  /// In en, this message translates to:
+  /// **'Nastaliq message style'**
+  String get chatFontNastaliq;
+
+  /// No description provided for @chatFontScopeChat.
+  ///
+  /// In en, this message translates to:
+  /// **'This chat'**
+  String get chatFontScopeChat;
+
+  /// No description provided for @chatFontScopeGlobal.
+  ///
+  /// In en, this message translates to:
+  /// **'All chats'**
+  String get chatFontScopeGlobal;
+
+  /// No description provided for @nastaliqOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Off'**
+  String get nastaliqOff;
+
+  /// No description provided for @nastaliqUrdu.
+  ///
+  /// In en, this message translates to:
+  /// **'Urdu only'**
+  String get nastaliqUrdu;
+
+  /// No description provided for @nastaliqEverywhere.
+  ///
+  /// In en, this message translates to:
+  /// **'Everywhere'**
+  String get nastaliqEverywhere;
+
+  /// No description provided for @nastaliqFallbackNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Small text uses Naskh for legibility.'**
+  String get nastaliqFallbackNote;
+
+  /// No description provided for @reactionCustomFavourites.
+  ///
+  /// In en, this message translates to:
+  /// **'Your favourites'**
+  String get reactionCustomFavourites;
+
+  /// No description provided for @chatMenuRepeating.
+  ///
+  /// In en, this message translates to:
+  /// **'Repeating messages'**
+  String get chatMenuRepeating;
+
+  /// No description provided for @chatMenuExpressions.
+  ///
+  /// In en, this message translates to:
+  /// **'Text stickers and reactions'**
+  String get chatMenuExpressions;
+
+  /// No description provided for @chatMenuSharedTheme.
+  ///
+  /// In en, this message translates to:
+  /// **'Shared chat theme'**
+  String get chatMenuSharedTheme;
+
+  /// No description provided for @chatListCollections.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved collections'**
+  String get chatListCollections;
+
+  /// No description provided for @collectionsSaveName.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get collectionsSaveName;
+
+  /// No description provided for @collectionsEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No collections yet'**
+  String get collectionsEmptyTitle;
+
+  /// No description provided for @collectionsEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Create a collection for starred messages and saved items.'**
+  String get collectionsEmptyBody;
+
+  /// No description provided for @collectionsEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit collection'**
+  String get collectionsEdit;
+
+  /// No description provided for @collectionsNameLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get collectionsNameLabel;
+
+  /// No description provided for @collectionsColorLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Colour'**
+  String get collectionsColorLabel;
+
+  /// No description provided for @collectionsSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get collectionsSave;
+
+  /// No description provided for @collectionsNoItems.
+  ///
+  /// In en, this message translates to:
+  /// **'No items yet'**
+  String get collectionsNoItems;
+
+  /// No description provided for @collectionsNoItemsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Add starred messages and saved items to this collection.'**
+  String get collectionsNoItemsBody;
 
   /// No description provided for @collectionsShareChat.
   ///
@@ -9166,36 +9862,6 @@ abstract class SgLocalizations {
   /// In en, this message translates to:
   /// **'Read-only link ready for that chat'**
   String get collectionsShareDone;
-
-  /// No description provided for @collectionsExport.
-  ///
-  /// In en, this message translates to:
-  /// **'Export offline'**
-  String get collectionsExport;
-
-  /// No description provided for @collectionsError.
-  ///
-  /// In en, this message translates to:
-  /// **'Collections could not be loaded.'**
-  String get collectionsError;
-
-  /// No description provided for @collectionsOffline.
-  ///
-  /// In en, this message translates to:
-  /// **'You are offline. Try again when the connection returns.'**
-  String get collectionsOffline;
-
-  /// No description provided for @collectionsRemoveItem.
-  ///
-  /// In en, this message translates to:
-  /// **'Remove from collection'**
-  String get collectionsRemoveItem;
-
-  /// No description provided for @scheduledTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Scheduled and repeating'**
-  String get scheduledTitle;
 
   /// No description provided for @scheduledEmptyTitle.
   ///
@@ -9233,65 +9899,17 @@ abstract class SgLocalizations {
   /// **'Monthly'**
   String get scheduledRepeatMonthly;
 
-  /// No description provided for @scheduledNextTimes.
-  ///
-  /// In en, this message translates to:
-  /// **'Next sends'**
-  String get scheduledNextTimes;
-
-  /// No description provided for @scheduledSkipNext.
-  ///
-  /// In en, this message translates to:
-  /// **'Skip next'**
-  String get scheduledSkipNext;
-
-  /// No description provided for @scheduledPause.
-  ///
-  /// In en, this message translates to:
-  /// **'Pause'**
-  String get scheduledPause;
-
-  /// No description provided for @scheduledResume.
-  ///
-  /// In en, this message translates to:
-  /// **'Resume'**
-  String get scheduledResume;
-
   /// No description provided for @scheduledPaused.
   ///
   /// In en, this message translates to:
   /// **'Paused'**
   String get scheduledPaused;
 
-  /// No description provided for @scheduledDelete.
-  ///
-  /// In en, this message translates to:
-  /// **'Delete'**
-  String get scheduledDelete;
-
-  /// No description provided for @scheduledError.
-  ///
-  /// In en, this message translates to:
-  /// **'Scheduled messages could not be loaded.'**
-  String get scheduledError;
-
-  /// No description provided for @scheduledOffline.
-  ///
-  /// In en, this message translates to:
-  /// **'You are offline. Try again when the connection returns.'**
-  String get scheduledOffline;
-
   /// No description provided for @scheduledBodyLabel.
   ///
   /// In en, this message translates to:
   /// **'Message'**
   String get scheduledBodyLabel;
-
-  /// No description provided for @scheduledBodyHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Message to repeat'**
-  String get scheduledBodyHint;
 
   /// No description provided for @scheduledNoEnd.
   ///
@@ -9419,23 +10037,11 @@ abstract class SgLocalizations {
   /// **'Show Urdu text in Nastaliq. Small text uses Naskh for legibility.'**
   String get ste39Body;
 
-  /// No description provided for @nastaliqOff.
-  ///
-  /// In en, this message translates to:
-  /// **'Off'**
-  String get nastaliqOff;
-
   /// No description provided for @nastaliqUrduOnly.
   ///
   /// In en, this message translates to:
   /// **'Urdu only'**
   String get nastaliqUrduOnly;
-
-  /// No description provided for @nastaliqEverywhere.
-  ///
-  /// In en, this message translates to:
-  /// **'Everywhere'**
-  String get nastaliqEverywhere;
 
   /// No description provided for @ste40Label.
   ///
@@ -9448,12 +10054,6 @@ abstract class SgLocalizations {
   /// In en, this message translates to:
   /// **'Both people see the same wallpaper, accent and bubble style. Either of you can switch it off.'**
   String get ste40Body;
-
-  /// No description provided for @sharedThemeTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Shared chat theme'**
-  String get sharedThemeTitle;
 
   /// No description provided for @sharedThemeBody.
   ///
@@ -9503,12 +10103,6 @@ abstract class SgLocalizations {
   /// **'Bubbles'**
   String get sharedThemeBubbleLabel;
 
-  /// No description provided for @sharedThemePropose.
-  ///
-  /// In en, this message translates to:
-  /// **'Propose theme'**
-  String get sharedThemePropose;
-
   /// No description provided for @sharedThemeWaitingOther.
   ///
   /// In en, this message translates to:
@@ -9520,18 +10114,6 @@ abstract class SgLocalizations {
   /// In en, this message translates to:
   /// **'The other person proposed a shared theme'**
   String get sharedThemeAskedYou;
-
-  /// No description provided for @sharedThemeAccept.
-  ///
-  /// In en, this message translates to:
-  /// **'Accept'**
-  String get sharedThemeAccept;
-
-  /// No description provided for @sharedThemeDecline.
-  ///
-  /// In en, this message translates to:
-  /// **'Decline'**
-  String get sharedThemeDecline;
 
   /// No description provided for @sharedThemeAccepted.
   ///
@@ -9551,18 +10133,6 @@ abstract class SgLocalizations {
   /// **'No shared theme is active'**
   String get sharedThemeOff;
 
-  /// No description provided for @sharedThemeSwitchOff.
-  ///
-  /// In en, this message translates to:
-  /// **'Switch off shared theme'**
-  String get sharedThemeSwitchOff;
-
-  /// No description provided for @sharedThemeError.
-  ///
-  /// In en, this message translates to:
-  /// **'The theme could not be saved.'**
-  String get sharedThemeError;
-
   /// No description provided for @sharedThemeOffline.
   ///
   /// In en, this message translates to:
@@ -9580,12 +10150,6 @@ abstract class SgLocalizations {
   /// In en, this message translates to:
   /// **'Text stickers and reactions'**
   String get chatMenuExpression;
-
-  /// No description provided for @chatMenuSharedTheme.
-  ///
-  /// In en, this message translates to:
-  /// **'Shared chat theme'**
-  String get chatMenuSharedTheme;
 
   /// No description provided for @chatMenuCollections.
   ///
@@ -9736,12 +10300,6 @@ abstract class SgLocalizations {
   /// In en, this message translates to:
   /// **'Punch'**
   String get stickerStylePunch;
-
-  /// No description provided for @collectionsItemCount.
-  ///
-  /// In en, this message translates to:
-  /// **'{count} items'**
-  String collectionsItemCount(int count);
 
   /// No description provided for @scheduledEndDays.
   ///

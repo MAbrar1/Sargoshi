@@ -19,11 +19,12 @@ SgDatabaseKey _key() {
   return SgDatabaseKey(bytes);
 }
 
-/// One measured run against a fresh encrypted database. Returns the open plus
-/// integrity check time and the outbox write p95 in microseconds.
-Future<(int, int)> _runOnce(int attempt) async {
-  final dir = Directory.systemTemp.createTempSync('sg_db_bench_$attempt');
-  try {
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
+  test('encrypted database open, integrity check and outbox write benchmark', () async {
+    final dir = Directory.systemTemp.createTempSync('sg_db_bench');
+    addTearDown(() => dir.deleteSync(recursive: true));
     final file = File('${dir.path}/bench.db');
     final health = SgDatabaseHealthService(
       databaseFile: file,
@@ -34,8 +35,8 @@ Future<(int, int)> _runOnce(int attempt) async {
     final db = await health.openDatabase();
     final integrityOk = await db.integrityCheckOk();
     stopwatch.stop();
-    expect(integrityOk, isTrue);
     final openAndCheckUs = stopwatch.elapsedMicroseconds;
+    expect(integrityOk, isTrue);
     final payload = Uint8List.fromList(List<int>.generate(64, (i) => i));
     final timings = <int>[];
     for (var index = 0; index < 200; index++) {
@@ -52,30 +53,7 @@ Future<(int, int)> _runOnce(int attempt) async {
     await db.close();
     timings.sort();
     final index = (timings.length * 95 / 100).ceil() - 1;
-    return (openAndCheckUs, timings[index]);
-  } finally {
-    if (dir.existsSync()) dir.deleteSync(recursive: true);
-  }
-}
-
-void main() {
-  TestWidgetsFlutterBinding.ensureInitialized();
-
-  test('encrypted database open, integrity check and outbox write benchmark', () async {
-    // Parallel test files add scheduler delay. Run up to three fresh-database
-    // trials and keep the fastest open and write samples; the budgets are
-    // unchanged.
-    var openAndCheckUs = sgOpenIntegrityBudgetUs;
-    var p95 = sgOutboxWriteBudgetUs;
-    for (var attempt = 0; attempt < 3; attempt++) {
-      final (openUs, writeP95) = await _runOnce(attempt);
-      if (openUs < openAndCheckUs) openAndCheckUs = openUs;
-      if (writeP95 < p95) p95 = writeP95;
-      if (openAndCheckUs < sgOpenIntegrityBudgetUs &&
-          p95 < sgOutboxWriteBudgetUs) {
-        break;
-      }
-    }
+    final p95 = timings[index];
     stdout.writeln(
       'database_bench open_and_integrity_us=$openAndCheckUs '
       'outbox_write_p95_us=$p95 writes=200 '

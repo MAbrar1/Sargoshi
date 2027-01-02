@@ -107,10 +107,10 @@ QueryExecutor sgOpenEncryptedExecutor(File file, SgDatabaseKey key) {
     MessageLinks,
     SavedCollections,
     CollectionItems,
-    CollectionShares,
+    RepeatingSchedules,
     TextStickers,
-    CustomReactions,
-    ChatThemes,
+    ReactionFavourites,
+    ReactionAllowedSets,
     SharedThemeProposals,
   ],
 )

@@ -195,9 +195,11 @@ class _InboxBody extends StatelessWidget {
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                               ),
-                              if (item.rootPreview.isNotEmpty)
+                              if (item.rootLocked || item.rootPreview.isNotEmpty)
                                 SgBidiText(
-                                  item.rootPreview,
+                                  item.rootLocked
+                                      ? l10n.rulesLockedMessage
+                                      : item.rootPreview,
                                   style: Theme.of(context).textTheme.bodySmall
                                       ?.copyWith(color: theme.text2),
                                   maxLines: 1,
