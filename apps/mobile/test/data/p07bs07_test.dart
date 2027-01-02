@@ -8,8 +8,66 @@ import 'package:sargoshi/data/sg_database.dart';
 import 'package:sargoshi/data/sg_database_key_file.dart';
 import 'package:sargoshi/data/sg_database_migrations.dart';
 import 'package:sargoshi/data/sg_database_runtime.dart';
+import 'package:sargoshi/data/sg_messaging_models.dart';
+import 'package:sargoshi/data/sg_messaging_repository.dart';
+import 'package:sargoshi/data/sg_notifications.dart';
+import 'package:sargoshi/data/sg_ratchet_sealer.dart';
 import 'package:sargoshi/data/sg_spaces_models.dart';
+import 'package:sargoshi/data/sg_transport.dart';
 import 'package:sargoshi/data/sg_spaces_repository.dart';
+
+class _PassSealer implements SgEnvelopeSealer {
+  @override
+  Future<Uint8List> seal({
+    required String peerUsername,
+    required String peerDeviceId,
+    required Uint8List plaintext,
+  }) async => Uint8List.fromList(plaintext);
+
+  @override
+  Future<Uint8List> open({
+    required String peerUsername,
+    required String peerDeviceId,
+    required Uint8List envelope,
+  }) async => Uint8List.fromList(envelope);
+
+  @override
+  Future<void> confirmDelivered({
+    required String peerUsername,
+    required String peerDeviceId,
+  }) async {}
+}
+
+class _NoopSender implements SgRelaySender {
+  @override
+  Future<void> sendEnvelope({
+    required String username,
+    required String deviceId,
+    required String messageId,
+    required Uint8List payload,
+  }) async {}
+
+  @override
+  Future<void> close() async {}
+}
+
+class _RecordingNotifier implements SgMessageNotifier {
+  final List<String> chats = <String>[];
+  final List<String> titles = <String>[];
+  final List<String> bodies = <String>[];
+
+  @override
+  Future<void> notifyIncoming({
+    required String chatId,
+    required String messageId,
+    required String title,
+    required String body,
+  }) async {
+    chats.add(chatId);
+    titles.add(title);
+    bodies.add(body);
+  }
+}
 
 class _Db {
   _Db(this.dir, this.runtime, this.db, this.repository);
@@ -37,13 +95,14 @@ class _Db {
 
   Future<void> addChat(
     String id, {
+    String? title,
     String spaceId = sgPersonalSpaceId,
     int unreadCount = 0,
     bool archived = false,
   }) => db.into(db.chats).insert(
     ChatsCompanion.insert(
       id: id,
-      title: Value(id),
+      title: Value(title ?? id),
       spaceId: Value(spaceId),
       unreadCount: Value(unreadCount),
       archived: Value(archived),
@@ -171,11 +230,27 @@ void main() {
     )..where((t) => t.id.equals('c_work'))).getSingle();
     expect(chat.spaceId, 'personal');
 
+    // Deleting a Space keeps chats in their other Spaces and moves legacy
+    // chats that only point at the deleted Space back to Personal.
+    await device.addChat('c_legacy', spaceId: 'family');
+    await repo.setChatSpaces(
+      'c_work',
+      <String>{'work', 'family'},
+      nowMs: 1700000000004,
+    );
+    await repo.deleteSpace('family');
+    expect(await repo.chatSpaces('c_legacy'), <String>['personal']);
+    expect((await repo.chatSpaces('c_work')).toSet(), <String>{'work'});
+    final kept = await (device.db.select(
+      device.db.chats,
+    )..where((t) => t.id.equals('c_work'))).getSingle();
+    expect(kept.spaceId, 'work');
+
     // Chats with no other Space move back to Personal on delete.
     await repo.setChatSpaces(
       'c_work',
       <String>{'work'},
-      nowMs: 1700000000004,
+      nowMs: 1700000000005,
     );
     await repo.deleteSpace('work');
     expect((await repo.listSpaces()).map((space) => space.id), isNot(contains('work')));
@@ -262,6 +337,177 @@ void main() {
     expect(await repo.listAudienceLists(), isEmpty);
     final members = await device.db.select(device.db.audienceListMembers).get();
     expect(members, isEmpty);
+  });
+
+  test('SPC-01 STE-32 notification delivery check suppresses muted and after-hours Spaces', () async {
+    final device = await _Db.open();
+    addTearDown(device.dispose);
+    final repo = device.repository;
+    await repo.saveSpace(_space('work', name: 'Work', sortOrder: 1));
+    await repo.saveSpace(
+      _space(
+        'office',
+        name: 'Office',
+        sortOrder: 2,
+        notify: SgSpaceNotifyProfile.afterHours,
+        quietStart: sgSpaceAfterHoursStartMin,
+        quietEnd: sgSpaceAfterHoursEndMin,
+      ),
+    );
+    await repo.saveSpace(
+      _space(
+        'quiet',
+        name: 'Quiet',
+        sortOrder: 3,
+        notify: SgSpaceNotifyProfile.muted,
+      ),
+    );
+    await device.addChat('c_work', spaceId: 'work');
+    await device.addChat('c_office', spaceId: 'office');
+    await device.addChat('c_quiet', spaceId: 'quiet');
+    await device.addChat('c_both', spaceId: 'office');
+    await device.addChat('c_legacy', spaceId: 'quiet');
+    await repo.setChatSpaces(
+      'c_both',
+      <String>{'office', 'personal'},
+      nowMs: 1,
+    );
+    int at(int hour) =>
+        DateTime(2027, 1, 2, hour).millisecondsSinceEpoch;
+
+    expect(await repo.chatAllowsNotification('c_work', nowMs: at(20)), isTrue);
+    expect(await repo.chatAllowsNotification('c_quiet', nowMs: at(12)), isFalse);
+    expect(await repo.chatAllowsNotification('c_office', nowMs: at(12)), isTrue);
+    expect(await repo.chatAllowsNotification('c_office', nowMs: at(20)), isFalse);
+    expect(await repo.chatAllowsNotification('c_office', nowMs: at(7)), isFalse);
+    expect(await repo.chatAllowsNotification('c_office', nowMs: at(8)), isTrue);
+    // A chat in Office and Personal still notifies through Personal.
+    expect(await repo.chatAllowsNotification('c_both', nowMs: at(20)), isTrue);
+    // Legacy chats with no chat_spaces row use chats.space_id.
+    expect(await repo.chatAllowsNotification('c_legacy', nowMs: at(12)), isFalse);
+    // Unknown chats and chats with no Space link default to Personal.
+    expect(await repo.chatAllowsNotification('c_missing', nowMs: at(12)), isTrue);
+
+    final notifier = _RecordingNotifier();
+    SgStoredMessage incoming(String id, String chatId, String body, {bool silent = false}) =>
+        SgStoredMessage(
+          id: id,
+          chatId: chatId,
+          direction: SgMessageDirection.incoming,
+          kind: SgMessageKind.text,
+          body: body,
+          state: SgMessageState.delivered,
+          createdAtMs: at(20),
+          silent: silent,
+        );
+    await device.db.into(device.db.chats).insert(
+      ChatsCompanion.insert(id: 'c_titled', title: const Value('Work chat'), createdAt: 1, updatedAt: 1),
+      mode: InsertMode.insertOrIgnore,
+    );
+    expect(
+      await sgDeliverIncomingNotification(
+        db: device.db,
+        notifier: notifier,
+        chatId: 'c_quiet',
+        message: incoming('m-quiet-1', 'c_quiet', 'Salam'),
+        senderUsername: 'sara',
+        nowMs: at(12),
+      ),
+      isFalse,
+    );
+    expect(
+      await sgDeliverIncomingNotification(
+        db: device.db,
+        notifier: notifier,
+        chatId: 'c_office',
+        message: incoming('m-office-1', 'c_office', 'Salam'),
+        senderUsername: 'sara',
+        nowMs: at(20),
+      ),
+      isFalse,
+    );
+    expect(
+      await sgDeliverIncomingNotification(
+        db: device.db,
+        notifier: notifier,
+        chatId: 'c_titled',
+        message: incoming('m-titled-1', 'c_titled', 'Report ready'),
+        senderUsername: 'sara',
+        nowMs: at(20),
+      ),
+      isTrue,
+    );
+    expect(notifier.chats, <String>['c_titled']);
+    expect(notifier.titles.single, 'Work chat');
+    expect(notifier.bodies.single, 'Report ready');
+    // Silent messages never notify, even when the Space allows it.
+    expect(
+      await sgDeliverIncomingNotification(
+        db: device.db,
+        notifier: notifier,
+        chatId: 'c_titled',
+        message: incoming('m-titled-2', 'c_titled', 'Shh', silent: true),
+        senderUsername: 'sara',
+        nowMs: at(20),
+      ),
+      isFalse,
+    );
+    expect(notifier.chats, <String>['c_titled']);
+  });
+
+  test('SPC-01 STE-32 incoming envelope path notifies only when the Space allows it', () async {
+    final device = await _Db.open();
+    addTearDown(device.dispose);
+    final repo = device.repository;
+    await repo.saveSpace(
+      _space(
+        'quiet',
+        name: 'Quiet',
+        sortOrder: 1,
+        notify: SgSpaceNotifyProfile.muted,
+      ),
+    );
+    await device.addChat('sara', title: 'Sara');
+    await device.addChat('muted_chat', title: 'Muted chat');
+    await repo.setChatSpaces(
+      'muted_chat',
+      <String>{'quiet'},
+      nowMs: 1,
+    );
+    final notifier = _RecordingNotifier();
+    final messaging = SgMessagingRepository(
+      openDatabase: () async => device.db,
+      sender: _NoopSender(),
+      targetResolver: (_) async => null,
+      sealer: _PassSealer(),
+      clockMs: () => DateTime(2027, 1, 2, 20).millisecondsSinceEpoch,
+      messageNotifier: notifier,
+    );
+    Future<void> deliver(String id, String chatId) async {
+      final wire = SgStoredMessage(
+        id: id,
+        chatId: chatId,
+        direction: SgMessageDirection.incoming,
+        kind: SgMessageKind.text,
+        body: 'Salam $id',
+        state: SgMessageState.delivered,
+        createdAtMs: DateTime(2027, 1, 2, 20).millisecondsSinceEpoch,
+      ).toWireBytes();
+      await messaging.applyIncomingEnvelope(
+        chatId: chatId,
+        senderUsername: 'alice',
+        senderDeviceId: 'dev-a',
+        envelope: wire,
+      );
+    }
+
+    await deliver('msg-open-0001', 'sara');
+    await deliver('msg-quiet-0001', 'muted_chat');
+    expect(notifier.chats, <String>['sara']);
+    // A duplicate envelope never notifies twice.
+    await deliver('msg-open-0001', 'sara');
+    expect(notifier.chats, <String>['sara']);
+    await messaging.close();
   });
 
   test('SPC-01 STE-32 quiet hours and Space model helpers', () {

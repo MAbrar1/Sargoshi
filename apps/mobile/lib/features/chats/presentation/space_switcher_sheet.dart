@@ -16,10 +16,31 @@ import '../../../shared/sg_buttons.dart';
 import '../../../shared/sg_chips.dart';
 import '../../../shared/sg_feedback.dart';
 import '../../../shared/sg_icon.dart';
+import '../../../shared/sg_indicators.dart';
 import '../../../shared/sg_pressable.dart';
 import '../application/sg_chat_list_controller.dart';
 import '../application/sg_spaces_controller.dart';
+import 'chat_list_widgets.dart';
 import 'spaces_widgets.dart';
+
+/// Loading skeleton for the Space switcher sheet. SG:SCR-187
+class _SpaceSwitcherLoading extends StatelessWidget {
+  const _SpaceSwitcherLoading();
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      key: const ValueKey('sg-space-switcher-loading'),
+      padding: EdgeInsets.all(SgTokens.space[3]),
+      child: const Column(
+        children: [
+          SgSkeleton(variant: SgSkeletonVariant.listRow),
+          SgSkeleton(variant: SgSkeletonVariant.listRow),
+        ],
+      ),
+    );
+  }
+}
 
 /// Opens the Space switcher sheet for the chat list. SG:SCR-187 CMP-33
 Future<void> showSgSpaceSwitcherSheet(
@@ -67,13 +88,28 @@ class SgSpaceSwitcherSheet extends StatelessWidget {
         final items = controller.spaces;
         final unread = controller.spaceUnread;
         final existingIds = items.map((space) => space.id).toSet();
-        return SgBottomSheet(
-          key: const ValueKey('sg-space-switcher'),
-          title: l10n.spaceSwitcherTitle,
-          onClose: () => Navigator.of(context).pop(),
-          closeLabel: l10n.chatMenuClose,
-          semanticLabel: l10n.spaceSwitcherTitle,
-          child: SingleChildScrollView(
+        final status = spaces?.status;
+        Widget content;
+        if (spaces != null && status == SgSpacesStatus.loading) {
+          content = const _SpaceSwitcherLoading();
+        } else if (spaces != null &&
+            (status == SgSpacesStatus.error ||
+                status == SgSpacesStatus.offline ||
+                status == SgSpacesStatus.permissionDenied)) {
+          final denied = status == SgSpacesStatus.permissionDenied;
+          content = SgChatStatePanel(
+            key: const ValueKey('sg-space-switcher-error'),
+            title: status == SgSpacesStatus.offline
+                ? l10n.spaceOffline
+                : denied
+                ? l10n.spacePermission
+                : l10n.spaceError,
+            icon: denied ? 'lock-key' : 'cloud-slash',
+            actionLabel: denied ? null : l10n.chatsRetry,
+            onAction: denied ? null : () => unawaited(spaces.refresh()),
+          );
+        } else {
+          content = SingleChildScrollView(
             padding: EdgeInsets.all(SgTokens.space[3]),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -168,6 +204,39 @@ class SgSpaceSwitcherSheet extends StatelessWidget {
                 ],
               ],
             ),
+          );
+        }
+        return SgBottomSheet(
+          key: const ValueKey('sg-space-switcher'),
+          title: l10n.spaceSwitcherTitle,
+          onClose: () => Navigator.of(context).pop(),
+          closeLabel: l10n.chatMenuClose,
+          semanticLabel: l10n.spaceSwitcherTitle,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (spaces?.offlineBanner ?? false)
+                Padding(
+                  padding: EdgeInsets.all(SgTokens.space[2]),
+                  child: SgBanner(
+                    key: const ValueKey('sg-space-switcher-offline-banner'),
+                    variant: SgBannerVariant.warning,
+                    message: l10n.spaceOffline,
+                    actionLabel: l10n.chatsRetry,
+                    onAction: () => unawaited(spaces!.refresh()),
+                  ),
+                ),
+              if (spaces?.permissionBanner ?? false)
+                Padding(
+                  padding: EdgeInsets.all(SgTokens.space[2]),
+                  child: SgBanner(
+                    key: const ValueKey('sg-space-switcher-permission-banner'),
+                    variant: SgBannerVariant.warning,
+                    message: l10n.spacePermission,
+                  ),
+                ),
+              Flexible(child: content),
+            ],
           ),
         );
       },

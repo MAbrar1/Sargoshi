@@ -203,11 +203,11 @@ class SgSpacesController extends ChangeNotifier {
       createdAtMs: nowMs,
       updatedAtMs: nowMs,
     );
-    await _run(() async {
+    final saved = await _run<SgSpace>(() async {
       await backend.saveSpace(space);
       return space;
     });
-    return spaceById(spaceId);
+    return saved == null ? null : spaceById(spaceId);
   }
 
   /// Saves an edited Space: name, icon, colour, lock and notifications.
@@ -215,7 +215,9 @@ class SgSpacesController extends ChangeNotifier {
   Future<bool> saveSpace(SgSpace space) async {
     final trimmed = space.name.trim();
     if (!sgValidSpaceName(trimmed)) return false;
-    final updated = space.copyWith(
+    final afterHours = space.notifyProfile == SgSpaceNotifyProfile.afterHours;
+    final updated = SgSpace(
+      id: space.id,
       name: trimmed,
       icon: sgSpaceIconIds.contains(space.icon)
           ? space.icon
@@ -223,12 +225,17 @@ class SgSpacesController extends ChangeNotifier {
       color: sgSpaceColorIds.contains(space.color)
           ? space.color
           : sgSpaceColorIds.first,
-      quietStartMin: space.notifyProfile == SgSpaceNotifyProfile.afterHours
+      sortOrder: space.sortOrder,
+      builtin: space.builtin,
+      locked: space.locked,
+      notifyProfile: space.notifyProfile,
+      quietStartMin: afterHours
           ? (space.quietStartMin ?? sgSpaceAfterHoursStartMin)
           : null,
-      quietEndMin: space.notifyProfile == SgSpaceNotifyProfile.afterHours
+      quietEndMin: afterHours
           ? (space.quietEndMin ?? sgSpaceAfterHoursEndMin)
           : null,
+      createdAtMs: space.createdAtMs,
       updatedAtMs: clockMs(),
     );
     final saved = await _run<bool>(() async {
@@ -261,6 +268,7 @@ class SgSpacesController extends ChangeNotifier {
     final index = spaces.indexWhere((space) => space.id == spaceId);
     final target = index + delta;
     if (index < 0 || target < 0 || target >= spaces.length) return;
+    final previous = spaces;
     final next = List<SgSpace>.of(spaces);
     final moved = next.removeAt(index);
     next.insert(target, moved);
@@ -272,6 +280,7 @@ class SgSpacesController extends ChangeNotifier {
         nowMs: clockMs(),
       );
     } on Object catch (error) {
+      spaces = previous;
       final status = _statusFor(error);
       if (status == SgSpacesStatus.offline) offlineBanner = true;
       if (status == SgSpacesStatus.permissionDenied) permissionBanner = true;

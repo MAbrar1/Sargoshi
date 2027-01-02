@@ -24,6 +24,10 @@ abstract interface class SgSpacesBackend {
     required int nowMs,
   });
 
+  /// True when an incoming message in [chatId] may notify at [nowMs].
+  /// SG:SPC-01 STE-32
+  Future<bool> chatAllowsNotification(String chatId, {required int nowMs});
+
   Future<List<SgAudienceList>> listAudienceLists();
   Future<void> saveAudienceList(SgAudienceList list);
   Future<void> deleteAudienceList(String listId);
@@ -86,12 +90,15 @@ class SgSpacesRepository implements SgSpacesBackend {
           ),
           mode: InsertMode.insertOrIgnore,
         );
-    final linked = (await db.select(db.chatSpaces).get())
-        .map((link) => link.chatId)
-        .toSet();
+    final linked = <String, Set<String>>{};
+    for (final link in await db.select(db.chatSpaces).get()) {
+      linked.putIfAbsent(link.chatId, () => <String>{}).add(link.spaceId);
+    }
     final chats = await db.select(db.chats).get();
     for (final chat in chats) {
-      if (chat.spaceId != sgPersonalSpaceId || linked.contains(chat.id)) {
+      final memberships = linked[chat.id];
+      if (chat.spaceId != sgPersonalSpaceId ||
+          (memberships?.contains(sgPersonalSpaceId) ?? false)) {
         continue;
       }
       await db
@@ -159,7 +166,9 @@ class SgSpacesRepository implements SgSpacesBackend {
       final links = await (db.select(
         db.chatSpaces,
       )..where((t) => t.spaceId.equals(spaceId))).get();
+      final moved = <String>{};
       for (final link in links) {
+        moved.add(link.chatId);
         final others = await (db.select(db.chatSpaces)..where(
               (t) =>
                   t.chatId.equals(link.chatId) &
@@ -186,6 +195,29 @@ class SgSpacesRepository implements SgSpacesBackend {
                 ..where((t) => t.id.equals(link.chatId)))
               .write(ChatsCompanion(spaceId: Value(others.first.spaceId)));
         }
+      }
+      // Legacy chats can point at the Space without a chat_spaces row. Move
+      // them to Personal so no chat is left invisible after the delete.
+      final legacy = await (db.select(db.chats)
+            ..where((t) => t.spaceId.equals(spaceId)))
+          .get();
+      for (final chat in legacy) {
+        if (moved.contains(chat.id)) continue;
+        await db
+            .into(db.chatSpaces)
+            .insert(
+              ChatSpacesCompanion.insert(
+                chatId: chat.id,
+                spaceId: sgPersonalSpaceId,
+                assignedAtMs: nowMs,
+              ),
+              mode: InsertMode.insertOrIgnore,
+            );
+        await (db.update(
+          db.chats,
+        )..where((t) => t.id.equals(chat.id))).write(
+          const ChatsCompanion(spaceId: Value(sgPersonalSpaceId)),
+        );
       }
       await (db.delete(
         db.chatSpaces,
@@ -408,6 +440,36 @@ class SgSpacesRepository implements SgSpacesBackend {
             );
       }
     });
+  }
+
+  /// Delivery check for one chat: an incoming message notifies when at least
+  /// one Space of the chat is not muted at [nowMs]. A chat with no Space falls
+  /// back to its legacy primary Space, then Personal. SG:SPC-01 STE-32
+  @override
+  Future<bool> chatAllowsNotification(
+    String chatId, {
+    required int nowMs,
+  }) async {
+    final db = await _db();
+    final links = await (db.select(
+      db.chatSpaces,
+    )..where((t) => t.chatId.equals(chatId))).get();
+    final spaceIds = links.isNotEmpty
+        ? links.map((link) => link.spaceId).toSet()
+        : <String>{
+            (await (db.select(
+                      db.chats,
+                    )..where((t) => t.id.equals(chatId))).getSingleOrNull())
+                    ?.spaceId ??
+                sgPersonalSpaceId,
+          };
+    if (spaceIds.isEmpty) return true;
+    final rows = await (db.select(
+      db.spaces,
+    )..where((t) => t.id.isIn(spaceIds))).get();
+    final spaces = rows.map(_spaceFromRow).toList(growable: false);
+    if (spaces.isEmpty) return true;
+    return sgSpacesAllowNotification(spaces, nowMs);
   }
 
   /// Saved contacts shown in the audience People list; no address book or

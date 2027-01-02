@@ -5060,4 +5060,7 @@ class SgLocalizationsEn extends SgLocalizations {
   @override
   String get spaceBuiltinNameNote =>
       'The built-in Personal Space keeps its name.';
+
+  @override
+  String get spacePermission => 'Spaces are not available for this account.';
 }

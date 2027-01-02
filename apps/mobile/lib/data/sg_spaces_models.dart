@@ -160,6 +160,16 @@ bool sgSpaceMutedAt(SgSpace space, int nowMs) {
   }
 }
 
+/// True when at least one of [spaces] allows a notification at [nowMs]. A
+/// chat only stays quiet when every Space it belongs to is muted. SG:SPC-01 STE-32
+bool sgSpacesAllowNotification(List<SgSpace> spaces, int nowMs) {
+  if (spaces.isEmpty) return true;
+  for (final space in spaces) {
+    if (!sgSpaceMutedAt(space, nowMs)) return true;
+  }
+  return false;
+}
+
 /// True when [name] is an acceptable Space name. SG:SPC-01
 bool sgValidSpaceName(String name) {
   final trimmed = name.trim();

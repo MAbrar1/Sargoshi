@@ -168,7 +168,9 @@ class _AudienceListsBody extends StatelessWidget {
             (status == SgSpacesStatus.ready ||
                 status == SgSpacesStatus.empty) &&
             controller.audienceLists.isEmpty;
-        final ready = status == SgSpacesStatus.ready && !empty;
+        final ready = (status == SgSpacesStatus.ready ||
+                status == SgSpacesStatus.empty) &&
+            !empty;
         Widget child;
         if (status == SgSpacesStatus.loading) {
           child = const _AudienceLoading();
@@ -375,6 +377,8 @@ class _AudienceEditorSheetState extends State<_AudienceEditorSheet> {
   late String _color;
   late Set<String> _members;
   String? _nameError;
+  String? _notice;
+  SgAudienceList? _saved;
   bool _saving = false;
 
   @override
@@ -418,8 +422,10 @@ class _AudienceEditorSheetState extends State<_AudienceEditorSheet> {
     setState(() {
       _saving = true;
       _nameError = null;
+      _notice = null;
     });
-    final existing = widget.list;
+    final existing = _saved ?? widget.list;
+    SgAudienceList? target = existing;
     if (existing == null) {
       final created = await widget.controller.createAudienceList(
         name: trimmed,
@@ -429,10 +435,12 @@ class _AudienceEditorSheetState extends State<_AudienceEditorSheet> {
         if (!mounted) return;
         setState(() {
           _saving = false;
+          _notice = sgSpacesFailureText(l10n, widget.controller);
         });
         return;
       }
-      await widget.controller.setAudienceMembers(created, _members);
+      _saved = created;
+      target = created;
     } else {
       final updated = existing.copyWith(
         name: trimmed,
@@ -444,10 +452,24 @@ class _AudienceEditorSheetState extends State<_AudienceEditorSheet> {
         if (!mounted) return;
         setState(() {
           _saving = false;
+          _notice = sgSpacesFailureText(l10n, widget.controller);
         });
         return;
       }
-      await widget.controller.setAudienceMembers(updated, _members);
+      _saved = updated;
+      target = updated;
+    }
+    final membersOk = await widget.controller.setAudienceMembers(
+      target,
+      _members,
+    );
+    if (!membersOk) {
+      if (!mounted) return;
+      setState(() {
+        _saving = false;
+        _notice = sgSpacesFailureText(l10n, widget.controller);
+      });
+      return;
     }
     if (!mounted) return;
     Navigator.of(context).pop();
@@ -537,6 +559,20 @@ class _AudienceEditorSheetState extends State<_AudienceEditorSheet> {
               icon: 'users-three',
               onPressed: () => unawaited(_choosePeople()),
             ),
+            if (_notice != null) ...<Widget>[
+              SizedBox(height: SgTokens.space[2]),
+              Semantics(
+                liveRegion: true,
+                child: SgBidiText(
+                  _notice!,
+                  key: const ValueKey('sg-audience-editor-notice'),
+                  style: Theme.of(
+                    context,
+                  ).textTheme.bodySmall?.copyWith(color: theme.danger),
+                  direction: Directionality.of(context),
+                ),
+              ),
+            ],
             SizedBox(height: SgTokens.space[3]),
             SgPrimaryButton(
               key: const ValueKey('sg-audience-save'),

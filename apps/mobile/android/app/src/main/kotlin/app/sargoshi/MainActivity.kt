@@ -51,6 +51,8 @@ import android.print.PrintDocumentInfo
 import android.print.PrintManager
 import android.provider.MediaStore
 import android.provider.OpenableColumns
+import androidx.core.app.NotificationCompat
+import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.FileProvider
 import androidx.core.content.IntentCompat
 import org.json.JSONObject
@@ -159,6 +161,7 @@ class MainActivity : FlutterActivity() {
     private var mediaRecorder: MediaRecorder? = null
     private var mediaPlayer: MediaPlayer? = null
     private var audioStartedAtMs = 0L
+    private val messageChannelId = "sg_messages"
 
     override fun onCreate(savedInstanceState: Bundle?) {
         captureSharedContentIfNeeded(intent)
@@ -166,6 +169,9 @@ class MainActivity : FlutterActivity() {
     }
 
     public override fun getInitialRoute(): String? {
+        intent?.getStringExtra("sg_chat_id")?.let { chatId ->
+            if (chatId.isNotBlank()) return "/chats/" + Uri.encode(chatId)
+        }
         val action = intent?.action
         if (action == Intent.ACTION_SEND || action == quickCaptureAction) return savedRoute
         return super.getInitialRoute()
@@ -174,6 +180,11 @@ class MainActivity : FlutterActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
+        intent.getStringExtra("sg_chat_id")?.let { chatId ->
+            if (chatId.isNotBlank()) {
+                flutterEngine?.navigationChannel?.pushRoute("/chats/" + Uri.encode(chatId))
+            }
+        }
         val action = intent.action
         if (action == Intent.ACTION_SEND) captureSharedContentIfNeeded(intent)
         if (action == Intent.ACTION_SEND || action == quickCaptureAction) {
@@ -280,6 +291,7 @@ class MainActivity : FlutterActivity() {
                         result.success(pending)
                     }
                     "scheduleReminder" -> scheduleReminder(call, result)
+                    "notifyMessage" -> notifyMessage(call, result)
                     "cancelReminder" -> cancelReminder(call, result)
                     "isBiometricAvailable" -> result.success(isBiometricAvailable())
                     "authenticateBiometric" -> authenticateBiometric(
@@ -844,6 +856,48 @@ class MainActivity : FlutterActivity() {
         }
         val manager = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
         manager.cancel(id)
+        result.success(null)
+    }
+
+    /// Shows one incoming message notification. The Dart layer already applied
+    /// the Space notification profile, so this method only posts the alert.
+    /// SG:SPC-01 STE-32
+    private fun notifyMessage(call: MethodCall, result: MethodChannel.Result) {
+        val id = call.argument<Int>("id")
+        val chatId = call.argument<String>("chatId")?.trim() ?: ""
+        val title = call.argument<String>("title")?.trim() ?: ""
+        val body = call.argument<String>("body")?.trim() ?: ""
+        if (id == null || id <= 0 || chatId.isEmpty() || chatId.length > 128 || title.length > 80 || body.length > 180) {
+            result.error("bad_value", "Notification arguments are invalid", null)
+            return
+        }
+        val manager = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+        if (manager.getNotificationChannel(messageChannelId) == null) {
+            val channel = NotificationChannel(messageChannelId, "Messages", NotificationManager.IMPORTANCE_DEFAULT)
+            channel.description = "New message alerts"
+            manager.createNotificationChannel(channel)
+        }
+        val open = Intent(this, MainActivity::class.java).apply {
+            flags = Intent.FLAG_ACTIVITY_SINGLE_TOP
+            putExtra("sg_chat_id", chatId)
+        }
+        val openPending = PendingIntent.getActivity(
+            this,
+            id,
+            open,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+        )
+        val builder = NotificationCompat.Builder(this, messageChannelId)
+            .setSmallIcon(android.R.drawable.ic_dialog_email)
+            .setContentTitle(title)
+            .setContentIntent(openPending)
+            .setAutoCancel(true)
+        if (body.isNotEmpty()) builder.setContentText(body)
+        try {
+            NotificationManagerCompat.from(this).notify(id, builder.build())
+        } catch (_: SecurityException) {
+            // Notification permission denied: the OS drops the notification.
+        }
         result.success(null)
     }
 

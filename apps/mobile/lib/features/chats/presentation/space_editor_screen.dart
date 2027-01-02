@@ -138,6 +138,8 @@ class _SpaceEditorBodyState extends State<_SpaceEditorBody> {
   bool _builtin = false;
   String? _nameError;
   bool _notice = false;
+  bool _offlineNotice = false;
+  bool _permissionNotice = false;
   bool _saving = false;
 
   bool get _isNew => widget.spaceId == 'new';
@@ -165,7 +167,7 @@ class _SpaceEditorBodyState extends State<_SpaceEditorBody> {
   Future<void> _save(SgLocalizations l10n) async {
     if (_saving) return;
     final trimmed = _name.text.trim();
-    if (_isNew && !sgValidSpaceName(trimmed)) {
+    if (!_builtin && !sgValidSpaceName(trimmed)) {
       setState(() {
         _nameError = l10n.spaceNameError;
       });
@@ -174,6 +176,8 @@ class _SpaceEditorBodyState extends State<_SpaceEditorBody> {
     setState(() {
       _saving = true;
       _notice = false;
+      _offlineNotice = false;
+      _permissionNotice = false;
       _nameError = null;
     });
     if (_isNew) {
@@ -186,10 +190,7 @@ class _SpaceEditorBodyState extends State<_SpaceEditorBody> {
       );
       if (!mounted) return;
       if (created == null) {
-        setState(() {
-          _saving = false;
-          _notice = true;
-        });
+        _markFailed();
         return;
       }
       widget.controller.selectSpace(created.id);
@@ -198,10 +199,7 @@ class _SpaceEditorBodyState extends State<_SpaceEditorBody> {
     }
     final existing = widget.controller.spaceById(widget.spaceId);
     if (existing == null) {
-      setState(() {
-        _saving = false;
-        _notice = true;
-      });
+      _markFailed();
       return;
     }
     final updated = existing.copyWith(
@@ -214,13 +212,20 @@ class _SpaceEditorBodyState extends State<_SpaceEditorBody> {
     final ok = await widget.controller.saveSpace(updated);
     if (!mounted) return;
     if (!ok) {
-      setState(() {
-        _saving = false;
-        _notice = true;
-      });
+      _markFailed();
       return;
     }
     Navigator.of(context).pop(true);
+  }
+
+  void _markFailed() {
+    if (!mounted) return;
+    setState(() {
+      _saving = false;
+      _notice = true;
+      _offlineNotice = widget.controller.offlineBanner;
+      _permissionNotice = widget.controller.permissionBanner;
+    });
   }
 
   Future<void> _delete(SgLocalizations l10n) async {
@@ -239,9 +244,7 @@ class _SpaceEditorBodyState extends State<_SpaceEditorBody> {
     if (deleted) {
       Navigator.of(context).pop(true);
     } else {
-      setState(() {
-        _notice = true;
-      });
+      _markFailed();
     }
   }
 
@@ -400,7 +403,11 @@ class _SpaceEditorBodyState extends State<_SpaceEditorBody> {
             Semantics(
               liveRegion: true,
               child: SgBidiText(
-                l10n.spaceError,
+                _offlineNotice
+                    ? l10n.spaceOffline
+                    : _permissionNotice
+                    ? l10n.spacePermission
+                    : l10n.spaceError,
                 key: const ValueKey('sg-space-editor-notice'),
                 style: Theme.of(
                   context,

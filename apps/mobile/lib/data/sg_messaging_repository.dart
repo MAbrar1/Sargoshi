@@ -29,6 +29,7 @@ import 'sg_composer_journal.dart';
 import 'sg_conversation_signals.dart';
 import 'sg_database.dart';
 import 'sg_messaging_models.dart';
+import 'sg_notifications.dart';
 import 'sg_outbox_delivery.dart';
 import 'sg_ratchet_sealer.dart';
 import 'sg_rule_queries.dart';
@@ -134,6 +135,7 @@ class SgMessagingRepository implements SgChatBackend {
     this.random,
     this.bridge,
     this.selfUsername = '',
+    this.messageNotifier,
   }) : clockMs = clockMs ?? (() => DateTime.now().millisecondsSinceEpoch);
 
   final Future<SgDatabase> Function() openDatabase;
@@ -150,6 +152,10 @@ class SgMessagingRepository implements SgChatBackend {
 
   /// Local username used to detect mentions for archive unarchive. SG:ORG-01
   final String selfUsername;
+
+  /// Local notifier for incoming content messages. The Space notification
+  /// profile decides whether a notification is shown. SG:SPC-01 STE-32
+  final SgMessageNotifier? messageNotifier;
   Future<SgDatabase>? _dbFuture;
 
   Future<SgDatabase> _db() => _dbFuture ??= openDatabase();
@@ -647,6 +653,12 @@ class SgMessagingRepository implements SgChatBackend {
     );
     final now = clockMs();
     final db = await _db();
+    final alreadyStored =
+        await (db.select(
+              db.messages,
+            )..where((t) => t.id.equals(message.id)))
+            .getSingleOrNull() !=
+        null;
     await db.transaction(() async {
       await _ensureChat(db, chatId, message.createdAtMs);
       if (message.kind == SgMessageKind.presence) {
@@ -747,6 +759,26 @@ class SgMessagingRepository implements SgChatBackend {
             .write(const MessagesCompanion(body: Value('')));
       }
     });
+    final notifier = messageNotifier;
+    if (!alreadyStored &&
+        notifier != null &&
+        !message.hidden &&
+        (message.kind == SgMessageKind.text ||
+            message.kind == SgMessageKind.contact ||
+            message.kind == SgMessageKind.voice)) {
+      try {
+        await sgDeliverIncomingNotification(
+          db: db,
+          notifier: notifier,
+          chatId: chatId,
+          message: message,
+          senderUsername: senderUsername,
+          nowMs: now,
+        );
+      } on Object {
+        // A notification failure never loses or blocks a stored message.
+      }
+    }
   }
 
   @override

@@ -9166,6 +9166,12 @@ abstract class SgLocalizations {
   /// In en, this message translates to:
   /// **'The built-in Personal Space keeps its name.'**
   String get spaceBuiltinNameNote;
+
+  /// No description provided for @spacePermission.
+  ///
+  /// In en, this message translates to:
+  /// **'Spaces are not available for this account.'**
+  String get spacePermission;
 }
 
 class _SgLocalizationsDelegate extends LocalizationsDelegate<SgLocalizations> {

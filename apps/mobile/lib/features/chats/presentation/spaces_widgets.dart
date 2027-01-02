@@ -63,6 +63,15 @@ String sgSpaceNotifyBody(SgLocalizations l10n, SgSpaceNotifyProfile profile) =>
       SgSpaceNotifyProfile.muted => l10n.spaceNotifyMutedBody,
     };
 
+/// Failure text for a Spaces action: offline, permission denied or general
+/// error, read from the controller banners. SG:SPC-01
+String sgSpacesFailureText(SgLocalizations l10n, SgSpacesController c) =>
+    c.offlineBanner
+    ? l10n.spaceOffline
+    : c.permissionBanner
+    ? l10n.spacePermission
+    : l10n.spaceError;
+
 /// Localized name of an audience list usage place. SG:ORG-16
 String sgAudienceUseName(SgLocalizations l10n, SgAudienceUse use) =>
     switch (use) {
@@ -261,7 +270,17 @@ class _SgSpaceUnlockSheetState extends ConsumerState<_SgSpaceUnlockSheet> {
       initialMode: mode,
     );
     _lock = lock;
-    await lock.start();
+    try {
+      await lock.start();
+    } on Object {
+      if (!mounted) return;
+      setState(() {
+        _mode = lock.mode;
+        _loading = false;
+        _wrong = true;
+      });
+      return;
+    }
     if (!mounted) return;
     setState(() {
       _mode = lock.mode;
@@ -448,6 +467,7 @@ class _SgChatSpacesSectionState extends State<SgChatSpacesSection> {
   Set<String> _assigned = <String>{};
   bool _loading = true;
   bool _error = false;
+  String? _saveError;
 
   @override
   void initState() {
@@ -484,6 +504,9 @@ class _SgChatSpacesSectionState extends State<SgChatSpacesSection> {
       initial: _assigned,
     );
     if (selected == null || !mounted) return;
+    setState(() {
+      _saveError = null;
+    });
     final saved = await widget.spacesController.setChatSpaces(
       widget.chatId,
       selected,
@@ -494,6 +517,13 @@ class _SgChatSpacesSectionState extends State<SgChatSpacesSection> {
         _assigned = selected.isEmpty
             ? <String>{sgPersonalSpaceId}
             : selected;
+      });
+    } else {
+      setState(() {
+        _saveError = sgSpacesFailureText(
+          SgLocalizations.of(context),
+          widget.spacesController,
+        );
       });
     }
   }
@@ -569,6 +599,21 @@ class _SgChatSpacesSectionState extends State<SgChatSpacesSection> {
             icon: 'note-pencil',
             onPressed: () => unawaited(_edit()),
           ),
+          if (_saveError != null)
+            Padding(
+              padding: EdgeInsets.only(top: SgTokens.space[1]),
+              child: Semantics(
+                liveRegion: true,
+                child: SgBidiText(
+                  _saveError!,
+                  key: const ValueKey('sg-info-spaces-error'),
+                  style: Theme.of(
+                    context,
+                  ).textTheme.bodySmall?.copyWith(color: theme.danger),
+                  direction: Directionality.of(context),
+                ),
+              ),
+            ),
         ],
       ],
     );

@@ -432,6 +432,53 @@ void main() {
       expect(find.byKey(const ValueKey('sg-space-open-applock')), findsOneWidget);
     });
 
+    testWidgets('SCR-187 switcher shows loading, error with retry, offline and permission states', (tester) async {
+      _view(tester);
+      final backend = RecordingSpacesBackend(spaces: _defaultSpaces());
+      final spaces = SgSpacesController(backend: backend, clockMs: () => _now);
+      addTearDown(spaces.dispose);
+      await spaces.load();
+      final controller = SgChatListController(
+        backend: FakeChatListBackend(),
+        spacesController: spaces,
+        clockMs: () => _now,
+      );
+      addTearDown(controller.dispose);
+      await controller.load();
+      await tester.pumpWidget(
+        sgLockTestApp(home: SgChatListScreen(controller: controller)),
+      );
+      await tester.pumpAndSettle();
+
+      backend.loadError = StateError('boom');
+      await spaces.refresh();
+      await tester.tap(find.byKey(const ValueKey('sg-space-chip')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('sg-space-switcher-error')), findsOneWidget);
+      backend.loadError = null;
+      await tester.tap(find.text('Retry'));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('sg-space-row-work')), findsOneWidget);
+      Navigator.of(tester.element(find.byKey(const ValueKey('sg-space-switcher')))).pop();
+      await tester.pumpAndSettle();
+
+      backend.loadError = const SgGatewayHttpException.offline();
+      await spaces.refresh();
+      await tester.tap(find.byKey(const ValueKey('sg-space-chip')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('sg-space-switcher-error')), findsOneWidget);
+      expect(find.text('Spaces stay on this phone').evaluate().isNotEmpty || find.textContaining('offline').evaluate().isNotEmpty, isTrue);
+      Navigator.of(tester.element(find.byKey(const ValueKey('sg-space-switcher')))).pop();
+      await tester.pumpAndSettle();
+
+      backend.loadError = const SgGatewayHttpException.status(403);
+      await spaces.refresh();
+      await tester.tap(find.byKey(const ValueKey('sg-space-chip')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('sg-space-switcher-error')), findsOneWidget);
+      expect(find.textContaining('not available').evaluate().isNotEmpty, isTrue);
+    });
+
     testWidgets('SCR-187 STE-32 preset create, reorder, edit link and custom create from the switcher', (tester) async {
       _view(tester);
       final pushed = <RouteSettings>[];
@@ -580,6 +627,34 @@ void main() {
       expect(find.textContaining('Space name'), findsWidgets);
     });
 
+    testWidgets('SCR-188 validates an empty existing name and shows offline failure text', (tester) async {
+      _view(tester);
+      final backend = RecordingSpacesBackend(spaces: _defaultSpaces());
+      final spaces = SgSpacesController(backend: backend, clockMs: () => _now);
+      addTearDown(spaces.dispose);
+      await spaces.load();
+      await tester.pumpWidget(
+        sgLockTestApp(
+          home: SgSpaceEditorScreen(spaceId: sgWorkSpaceId, controller: spaces),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byKey(const ValueKey('sg-space-name')), '   ');
+      await _reveal(tester, find.byKey(const ValueKey('sg-space-save')));
+      await tester.tap(find.byKey(const ValueKey('sg-space-save')));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('Enter a Space name'), findsOneWidget);
+      expect(find.byKey(const ValueKey('sg-space-editor')), findsOneWidget);
+
+      await tester.enterText(find.byKey(const ValueKey('sg-space-name')), 'Office');
+      backend.mutateError = const SgGatewayHttpException.offline();
+      await tester.tap(find.byKey(const ValueKey('sg-space-save')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('sg-space-editor-notice')), findsOneWidget);
+      expect(find.textContaining('offline'), findsOneWidget);
+      expect(find.byKey(const ValueKey('sg-space-editor')), findsOneWidget);
+    });
+
     testWidgets('SCR-188 built-in Personal hides delete and name edit; folders link opens /chats/folders', (tester) async {
       _view(tester);
       final pushed = <RouteSettings>[];
@@ -708,6 +783,32 @@ void main() {
       await tester.pumpAndSettle();
       expect(spaces.audienceLists, isEmpty);
       expect(find.byKey(const ValueKey('sg-audience-empty')), findsOneWidget);
+    });
+
+    testWidgets('SCR-208 audience editor keeps the sheet open with a notice when save fails', (tester) async {
+      _view(tester);
+      final backend = RecordingSpacesBackend(spaces: _defaultSpaces());
+      final spaces = SgSpacesController(backend: backend, clockMs: () => _now);
+      addTearDown(spaces.dispose);
+      await spaces.load();
+      await tester.pumpWidget(
+        sgLockTestApp(home: SgAudienceListsScreen(controller: spaces)),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('sg-audience-empty-create')));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byKey(const ValueKey('sg-audience-name')), 'Family');
+      backend.mutateError = StateError('boom');
+      await _reveal(tester, find.byKey(const ValueKey('sg-audience-save')));
+      await tester.tap(find.byKey(const ValueKey('sg-audience-save')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('sg-audience-editor')), findsOneWidget);
+      expect(find.byKey(const ValueKey('sg-audience-editor-notice')), findsOneWidget);
+      backend.mutateError = null;
+      await tester.tap(find.byKey(const ValueKey('sg-audience-save')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('sg-audience-editor')), findsNothing);
+      expect(spaces.audienceLists.single.name, 'Family');
     });
 
     testWidgets('SCR-208 loading, error with retry, offline and permission denied states', (tester) async {

@@ -2401,5 +2401,6 @@
   "spaceIconStar": "Star",
   "spaceIconUsers": "People",
   "spaceIconHealth": "Health",
-  "spaceBuiltinNameNote": "The built-in Personal Space keeps its name."
+  "spaceBuiltinNameNote": "The built-in Personal Space keeps its name.",
+  "spacePermission": "Spaces are not available for this account."
 }

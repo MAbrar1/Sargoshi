@@ -5053,4 +5053,7 @@ class SgLocalizationsUr extends SgLocalizations {
 
   @override
   String get spaceBuiltinNameNote => 'بلٹ ان ذاتی اسپیس اپنا نام نہیں بدلتی۔';
+
+  @override
+  String get spacePermission => 'اس اکاؤنٹ کے لیے اسپیسز دستیاب نہیں۔';
 }

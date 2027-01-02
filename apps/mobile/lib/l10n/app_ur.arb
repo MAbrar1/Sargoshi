@@ -1603,5 +1603,6 @@
   "spaceIconStar": "ستارہ",
   "spaceIconUsers": "لوگ",
   "spaceIconHealth": "صحت",
-  "spaceBuiltinNameNote": "بلٹ ان ذاتی اسپیس اپنا نام نہیں بدلتی۔"
+  "spaceBuiltinNameNote": "بلٹ ان ذاتی اسپیس اپنا نام نہیں بدلتی۔",
+  "spacePermission": "اس اکاؤنٹ کے لیے اسپیسز دستیاب نہیں۔"
 }

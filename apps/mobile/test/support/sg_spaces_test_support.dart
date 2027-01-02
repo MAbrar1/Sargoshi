@@ -100,6 +100,18 @@ class RecordingSpacesBackend implements SgSpacesBackend {
   }
 
   @override
+  Future<bool> chatAllowsNotification(
+    String chatId, {
+    required int nowMs,
+  }) async {
+    final ids = memberships[chatId];
+    final scoped = ids == null || ids.isEmpty
+        ? spaces.where((space) => space.id == sgPersonalSpaceId).toList()
+        : spaces.where((space) => ids.contains(space.id)).toList();
+    return sgSpacesAllowNotification(scoped, nowMs);
+  }
+
+  @override
   Future<List<String>> chatSpaces(String chatId) async {
     final error = loadError;
     if (error != null) throw error;

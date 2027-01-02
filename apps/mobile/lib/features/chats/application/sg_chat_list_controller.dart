@@ -202,7 +202,21 @@ class SgChatListController extends ChangeNotifier {
     return task;
   }
 
+  bool get _spaceTargetChanged {
+    final controller = spacesController;
+    if (controller == null) return false;
+    final targetId = controller.activeSpaceId;
+    final locked = controller.isSpaceLocked(controller.activeSpace);
+    return targetId != spaceId || locked != _spaceLocked;
+  }
+
   Future<void> _runSpaceState() async {
+    do {
+      await _loadSpaceState();
+    } while (!_disposed && _spaceTargetChanged);
+  }
+
+  Future<void> _loadSpaceState() async {
     final controller = spacesController;
     final nextId = controller?.activeSpaceId ?? spaceId;
     final locked =
@@ -224,11 +238,23 @@ class SgChatListController extends ChangeNotifier {
       return;
     }
     try {
-      final global = bridge != null
-          ? await sgReadChatDensityGlobal(bridge!)
-          : SgDensitySetting.defaultValue;
-      final perSpace = await backend.readSpaceDensity(spaceId);
-      density = perSpace ?? global;
+      if (bridge != null) {
+        final target = bridge!;
+        final global = await sgReadChatDensityGlobal(target);
+        final perSpace = await backend.readSpaceDensity(spaceId);
+        density = perSpace ?? global;
+        archiveBehavior = await sgReadArchiveBehavior(target);
+        final prefs = SgChatListPrefs(target);
+        swipeMapping = await prefs.loadSwipeMapping();
+        swipePreviewed = await prefs.swipePreviewed();
+        peekEnabled = await sgReadPeekWithoutReceipt(target);
+        forwardManyPause = await sgReadForwardManyPause(target);
+        pakistaniFormats = await sgReadPakistaniFormats(target);
+      } else {
+        density =
+            await backend.readSpaceDensity(spaceId) ??
+            SgDensitySetting.defaultValue;
+      }
       folders = await backend.listFolders(spaceId: spaceId);
       folderUnread = await backend.folderUnreadCounts(spaceId: spaceId);
       await _loadFirstPage();

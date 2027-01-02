@@ -21,6 +21,7 @@ import '../../../data/sg_conversation_signals.dart';
 import '../../../data/sg_database_providers.dart';
 import '../../../data/sg_messaging_models.dart';
 import '../../../data/sg_messaging_repository.dart';
+import '../../../data/sg_notifications.dart';
 import '../../../data/sg_outbox_delivery.dart';
 import '../../../data/sg_ratchet_sealer.dart';
 import '../../../core/l10n/sg_pakistani_formats.dart';
@@ -130,6 +131,7 @@ final sgChatBackendProvider = FutureProvider<SgChatBackend?>((ref) async {
     isWifi: () => true,
     bridge: ref.watch(sgPlatformBridgeProvider),
     selfUsername: account.username,
+    messageNotifier: ref.watch(sgMessageNotifierProvider),
   );
   ref.onDispose(() {
     unawaited(repository.close());
