@@ -28,6 +28,7 @@ import '../../../data/sg_transport.dart';
 import '../../../platform/sg_platform_bridge.dart';
 import '../../profile/application/sg_profile_providers.dart';
 import '../../security/application/sg_account_security_providers.dart';
+import '../../../data/sg_expressions_repository.dart';
 import '../../../data/sg_organisation_repository.dart';
 import '../../../data/sg_message_structure_repository.dart';
 import '../../../data/sg_rule_queries.dart';
@@ -126,6 +127,43 @@ final sgChatControllerProvider = FutureProvider.autoDispose
       ref.onDispose(controller.dispose);
       return controller;
     });
+
+/// Real expressions backend for collections, repeating messages, stickers,
+/// custom reactions, Nastaliq style and shared chat theme. SG:MSG-26 SG:MSG-27 SG:MSG-28 SG:MSG-29 SG:EXP-09 SG:EXP-11
+final sgExpressionsBackendProvider = FutureProvider<SgExpressionsBackend?>((
+  ref,
+) async {
+  final runtime = ref.watch(sgDatabaseRuntimeProvider);
+  if (runtime == null || !runtime.isStarted) return null;
+  final repository = SgExpressionsRepository(
+    openDatabase: runtime.database,
+    clockMs: runtime.clockMs,
+    exportDirectory: () async =>
+        sgExpressionExportDirectory(runtime.supportDirectory.path),
+    repeatSender: ({
+      required String chatId,
+      required String body,
+      required int releaseAtMs,
+      required int tzOffsetMin,
+    }) async {
+      final backend = await ref.read(sgChatBackendProvider.future);
+      if (backend == null) throw StateError('offline');
+      final now = runtime.clockMs();
+      final message = SgStoredMessage(
+        id: 'rep_${now}_${DateTime.now().microsecondsSinceEpoch}',
+        chatId: chatId,
+        direction: SgMessageDirection.outgoing,
+        kind: SgMessageKind.text,
+        body: body,
+        state: SgMessageState.pending,
+        createdAtMs: releaseAtMs,
+      );
+      await backend.insertOptimistic(message);
+      await backend.commitOutgoing(message.id, nowMs: now);
+    },
+  );
+  return repository;
+});
 
 /// Real chat list backend over the encrypted database. SG:PRF-04
 final sgChatListBackendProvider = FutureProvider<SgChatListBackend?>((

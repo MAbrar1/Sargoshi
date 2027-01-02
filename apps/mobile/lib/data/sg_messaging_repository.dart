@@ -180,6 +180,7 @@ class SgMessagingRepository implements SgChatBackend {
     originHidden: row.originHidden,
     threadRootId: row.threadRootId,
     keptCopy: row.keptCopy,
+    stickerStyle: row.stickerStyle,
   );
 
   Future<void> _ensureChat(SgDatabase db, String chatId, int nowMs) => db
@@ -338,6 +339,7 @@ class SgMessagingRepository implements SgChatBackend {
               originHidden: Value(message.originHidden),
               threadRootId: Value(message.threadRootId),
               keptCopy: Value(message.keptCopy),
+              stickerStyle: Value(message.stickerStyle),
             ),
             mode: InsertMode.insertOrIgnore,
           );
@@ -424,6 +426,7 @@ class SgMessagingRepository implements SgChatBackend {
               silent: Value(control.silent),
               threadRootId: Value(control.threadRootId),
               keptCopy: Value(control.keptCopy),
+              stickerStyle: Value(control.stickerStyle),
             ),
             mode: InsertMode.insertOrIgnore,
           );
@@ -451,9 +454,21 @@ class SgMessagingRepository implements SgChatBackend {
                 ),
               );
         } else if (control.kind == SgMessageKind.delete) {
-          // Deleted text leaves the search index at once.
+          // Deleted text leaves the search index at once, together with its
+          // edit history, private links and pending keep requests. SG:MSG-24
           await (db.update(db.messages)..where((t) => t.id.equals(target)))
               .write(const MessagesCompanion(body: Value('')));
+          await (db.delete(
+            db.messageEdits,
+          )..where((t) => t.messageId.equals(target))).go();
+          await (db.delete(
+            db.messageLinks,
+          )..where((t) => t.messageId.equals(target))).go();
+          await (db.delete(db.keepRequests)..where(
+                (t) =>
+                    t.messageId.equals(target) & t.state.equals('pending'),
+              ))
+              .go();
         }
       }
       if (control.kind == SgMessageKind.receipt ||
@@ -723,6 +738,7 @@ class SgMessagingRepository implements SgChatBackend {
               originHidden: Value(message.originHidden),
               threadRootId: Value(message.threadRootId),
               keptCopy: Value(message.keptCopy),
+              stickerStyle: Value(message.stickerStyle),
             ),
             mode: InsertMode.insertOrIgnore,
           );
@@ -776,9 +792,21 @@ class SgMessagingRepository implements SgChatBackend {
             );
       } else if (message.kind == SgMessageKind.delete &&
           message.targetId != null) {
-        await (db.update(db.messages)
-              ..where((t) => t.id.equals(message.targetId!)))
+        final target = message.targetId!;
+        await (db.update(db.messages)..where((t) => t.id.equals(target)))
             .write(const MessagesCompanion(body: Value('')));
+        // A remote delete also erases earlier versions, private links and
+        // pending keep requests for that message. SG:MSG-24
+        await (db.delete(
+          db.messageEdits,
+        )..where((t) => t.messageId.equals(target))).go();
+        await (db.delete(
+          db.messageLinks,
+        )..where((t) => t.messageId.equals(target))).go();
+        await (db.delete(db.keepRequests)..where(
+              (t) => t.messageId.equals(target) & t.state.equals('pending'),
+            ))
+            .go();
       }
     });
   }
@@ -1133,6 +1161,7 @@ class SgMessagingRepository implements SgChatBackend {
               // Threads and keeps stay in the source chat. SG:MSG-25
               threadRootId: const Value(null),
               keptCopy: const Value(false),
+              stickerStyle: Value(message.stickerStyle),
             ),
             mode: InsertMode.insertOrIgnore,
           );

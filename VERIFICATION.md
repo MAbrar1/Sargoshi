@@ -10,6 +10,12 @@ Commands:
 | Date | Slice | Ids | Command | Result | Output tail |
 |---|---|---|---|---|---|
 <!-- LOG -->
+| 2027-01-02 | P07B-S05 | `node tools/gate.mjs --full` | FAIL | Doc-tests sg_testvec / / GATE FAILED: 1 step(s). Fix them. Do not claim completion. (out#8bde0455ed) |
+| 2027-01-02 | P07B-S05 | `node tools/gate.mjs` | PASS | / GATE PASSED / Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.26s (out#bc0eda66bb) |
+| 2027-01-02 | P07B-S05 | `node tools/gate.mjs` | FAIL | Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.28s / / GATE FAILED: 1 step(s). Fix them. Do not claim completion. (out#ca09c24e7e) |
+| 2027-01-02 | P07B-S05 | `node tools/gate.mjs --full` | FAIL | Doc-tests sg_testvec / / GATE FAILED: 3 step(s). Fix them. Do not claim completion. (out#c823f9d72f) |
+| 2027-01-02 | P07B-S05 | `node tools/gate.mjs --full` | FAIL | Doc-tests sg_testvec / / GATE FAILED: 3 step(s). Fix them. Do not claim completion. (out#95a42a2c8b) |
+| 2027-01-02 | P07B-S05 | `bash -lc cd apps/mobile && flutter analyze --fatal-infos && flutter test test/data/p07bs05_test.dart test/app/p07bs05_widget_test.dart test/app/p07bs05_golden_test.dart` | PASS | 00:23 +33: /workspace/chats/d09f19025106ccf535e68c9d/apps/mobile/test/app/p07bs05_golden_test.dart: SCR-052 expressions sheet golden amoled  (out#d7d1ca56ba) |
 | 2027-01-01 | P07B-S04 | note | INFO | Full gate --full: 18 of 19 steps PASS; flutter test failed only on four pre-existing timing-budget tests under parallel load (MSG-10 search 101.4 ms, MSG-18 optimistic bubble 104 ms, PRF-04 seed 4.24 s, database bench). Same four files pass 21/21 when run alone (search 42.4 ms, page median 4.4 ms). Targeted S04 tests 58/58 pass. Phase gate registry fails only on NOT_STARTED future P07B slices S05-S09. |
 | 2027-01-01 | P07B-S04 | `node tools/gate.mjs --full` | FAIL | ids: MSG-23 MSG-24 MSG-25 MSG-30 STE-16 STE-17 STE-18 SCR-044 SCR-047 SCR-048. Doc-tests sg_testvec / / GATE FAILED: 1 step(s). Fix them. Do not claim completion. (out#2a2023d968) |
 | 2027-01-01 | P07B-S04 | `node tools/gate.mjs` | PASS | ids: MSG-23 MSG-24 MSG-25 MSG-30 STE-16 STE-17 STE-18 SCR-044 SCR-047 SCR-048. / GATE PASSED / Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.15s (out#05c6bd88b8) |

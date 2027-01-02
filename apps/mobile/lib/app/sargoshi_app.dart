@@ -73,6 +73,8 @@ import '../features/chats/presentation/message_rules_screen.dart';
 import '../features/chats/presentation/chat_screen.dart';
 import '../features/chats/presentation/message_link_screen.dart';
 import '../features/chats/presentation/thread_screen.dart';
+import '../features/chats/presentation/collections_screen.dart';
+import '../features/chats/presentation/scheduled_screen.dart';
 import '../features/chats/presentation/threads_inbox_screen.dart';
 import '../features/chats/presentation/folders_screen.dart';
 import '../features/chats/presentation/media_gallery_screen.dart';
@@ -533,6 +535,10 @@ class _SargoshiAppState extends ConsumerState<SargoshiApp>
             logEvent: 'chats_threads',
             child: SgThreadsInboxScreen(),
           ),
+          '/chats/collections': (_) => const SgRouteErrorBoundary(
+            logEvent: 'chats_collections',
+            child: SgCollectionsScreen(),
+          ),
           '/search': (_) => const SgRouteErrorBoundary(
             logEvent: 'search',
             child: SgGlobalSearchScreen(),
@@ -679,6 +685,18 @@ class _SargoshiAppState extends ConsumerState<SargoshiApp>
               ),
             );
           }
+          const collectionPrefix = '/collections/';
+          if (routePath.startsWith(collectionPrefix) &&
+              routePath.length > collectionPrefix.length) {
+            final token = Uri.decodeComponent(
+              routePath.substring(collectionPrefix.length),
+            );
+            return SgErrorRoute<void>(
+              settings: settings,
+              logEvent: 'shared_collection',
+              builder: (_) => SgCollectionsScreen(sharedToken: token),
+            );
+          }
           const profilePrefix = '/u/';
           if (routePath.startsWith(profilePrefix) &&
               routePath.length > profilePrefix.length) {
@@ -720,6 +738,13 @@ class _SargoshiAppState extends ConsumerState<SargoshiApp>
                   builder: (_) => SgMessageRulesScreen(chatId: chatId),
                 );
               }
+              if (sub == 'scheduled') {
+                return SgErrorRoute<void>(
+                  settings: settings,
+                  logEvent: 'chat_scheduled',
+                  builder: (_) => SgScheduledScreen(chatId: chatId),
+                );
+              }
               const threadPrefix = 'thread/';
               if (sub.startsWith(threadPrefix) &&
                   sub.length > threadPrefix.length) {
@@ -745,7 +770,8 @@ class _SargoshiAppState extends ConsumerState<SargoshiApp>
               routePath != '/chats/archived' &&
               routePath != '/chats/starred' &&
               routePath != '/chats/saved' &&
-              routePath != '/chats/threads') {
+              routePath != '/chats/threads' &&
+              routePath != '/chats/collections') {
             final chatId = Uri.decodeComponent(
               routePath.substring(chatPrefix.length),
             );

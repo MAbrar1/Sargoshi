@@ -27,13 +27,6 @@ abstract final class SgKeepMessageSetting {
   static const String defaultValue = askSender;
 }
 
-/// STE-18 global setting: Threads. SG:MSG-25
-abstract final class SgThreadsSetting {
-  static const String id = 'STE-18';
-  static const String key = 'threads_enabled';
-  static const bool defaultValue = true;
-}
-
 /// Keep durations offered by SCR-048. Seconds 0 means forever. SG:MSG-23
 const List<int> sgKeepDurationSeconds = <int>[
   7 * 24 * 60 * 60,
@@ -75,27 +68,30 @@ class SgEditDiff {
 List<String> _diffWords(String text) =>
     text.trim().isEmpty ? const <String>[] : text.trim().split(RegExp(r'\s+'));
 
+/// Largest word table the diff builds on the UI isolate. Longer middle blocks
+/// are marked as one change instead of allocating a huge table. SG:MSG-24
+const int sgMaxDiffCells = 250000;
+
 /// Computes a word-level diff using a longest-common-subsequence table.
 /// Deleted words are marked in [SgEditDiff.before] and inserted words in
-/// [SgEditDiff.after]. SG:MSG-24
+/// [SgEditDiff.after]. Common prefix and suffix words are trimmed first and
+/// very large changes fall back to a whole-block highlight to keep the UI
+/// isolate fast. SG:MSG-24
 SgEditDiff sgWordDiff(String beforeText, String afterText) {
   final a = _diffWords(beforeText);
   final b = _diffWords(afterText);
-  final n = a.length;
-  final m = b.length;
-  final table = List<List<int>>.generate(
-    n + 1,
-    (_) => List<int>.filled(m + 1, 0),
-  );
-  for (var i = n - 1; i >= 0; i--) {
-    for (var j = m - 1; j >= 0; j--) {
-      table[i][j] = a[i] == b[j]
-          ? table[i + 1][j + 1] + 1
-          : (table[i + 1][j] >= table[i][j + 1]
-                ? table[i + 1][j]
-                : table[i][j + 1]);
-    }
+  var start = 0;
+  while (start < a.length && start < b.length && a[start] == b[start]) {
+    start++;
   }
+  var endA = a.length;
+  var endB = b.length;
+  while (endA > start && endB > start && a[endA - 1] == b[endB - 1]) {
+    endA--;
+    endB--;
+  }
+  final midA = a.sublist(start, endA);
+  final midB = b.sublist(start, endB);
   final before = <SgDiffPart>[];
   final after = <SgDiffPart>[];
   void add(List<SgDiffPart> parts, String word, bool changed) {
@@ -109,29 +105,63 @@ SgEditDiff sgWordDiff(String beforeText, String afterText) {
     }
   }
 
-  var i = 0;
-  var j = 0;
-  while (i < n && j < m) {
-    if (a[i] == b[j]) {
-      add(before, a[i], false);
-      add(after, b[j], false);
+  for (var k = 0; k < start; k++) {
+    add(before, a[k], false);
+    add(after, b[k], false);
+  }
+  final n = midA.length;
+  final m = midB.length;
+  if (n * m > sgMaxDiffCells) {
+    for (final word in midA) {
+      add(before, word, true);
+    }
+    for (final word in midB) {
+      add(after, word, true);
+    }
+  } else {
+    final table = List<List<int>>.generate(
+      n + 1,
+      (_) => List<int>.filled(m + 1, 0),
+    );
+    for (var i = n - 1; i >= 0; i--) {
+      for (var j = m - 1; j >= 0; j--) {
+        table[i][j] = midA[i] == midB[j]
+            ? table[i + 1][j + 1] + 1
+            : (table[i + 1][j] >= table[i][j + 1]
+                  ? table[i + 1][j]
+                  : table[i][j + 1]);
+      }
+    }
+    var i = 0;
+    var j = 0;
+    while (i < n && j < m) {
+      if (midA[i] == midB[j]) {
+        add(before, midA[i], false);
+        add(after, midB[j], false);
+        i++;
+        j++;
+      } else if (table[i + 1][j] >= table[i][j + 1]) {
+        add(before, midA[i], true);
+        i++;
+      } else {
+        add(after, midB[j], true);
+        j++;
+      }
+    }
+    while (i < n) {
+      add(before, midA[i], true);
       i++;
-      j++;
-    } else if (table[i + 1][j] >= table[i][j + 1]) {
-      add(before, a[i], true);
-      i++;
-    } else {
-      add(after, b[j], true);
+    }
+    while (j < m) {
+      add(after, midB[j], true);
       j++;
     }
   }
-  while (i < n) {
-    add(before, a[i], true);
-    i++;
+  for (var k = endA; k < a.length; k++) {
+    add(before, a[k], false);
   }
-  while (j < m) {
-    add(after, b[j], true);
-    j++;
+  for (var k = endB; k < b.length; k++) {
+    add(after, b[k], false);
   }
   return SgEditDiff(before: before, after: after);
 }
@@ -172,6 +202,7 @@ class SgThreadInboxItem {
     required this.unread,
     required this.followed,
     required this.updatedAtMs,
+    this.rootLocked = false,
   });
 
   final String chatId;
@@ -183,6 +214,9 @@ class SgThreadInboxItem {
   final bool unread;
   final bool followed;
   final int updatedAtMs;
+
+  /// True when a Message Rule hides the root body until unlock. SG:MSG-25
+  final bool rootLocked;
 }
 
 /// Decision state of one keep request. SG:MSG-23
@@ -246,12 +280,16 @@ class SgMessageLink {
     required this.chatId,
     required this.messageId,
     required this.createdAtMs,
+    this.threadRootId,
   });
 
   final String token;
   final String chatId;
   final String messageId;
   final int createdAtMs;
+
+  /// Side-thread root when the linked message is a thread reply. SG:MSG-30
+  final String? threadRootId;
 
   /// Shareable link. The route is `/m/<token>`. SG:MSG-30
   String get url => sgMessageLinkUrl(token);
@@ -279,6 +317,7 @@ class SgThreadView {
     required this.lastReadAtMs,
     required this.participants,
     required this.unread,
+    this.lockedIds = const <String>{},
   });
 
   final String chatId;
@@ -291,4 +330,8 @@ class SgThreadView {
   final int lastReadAtMs;
   final List<String> participants;
   final bool unread;
+
+  /// Messages locked by a Message Rule (`require_unlock`). Bodies stay out of
+  /// the thread UI until the rule is changed. SG:MSG-25
+  final Set<String> lockedIds;
 }

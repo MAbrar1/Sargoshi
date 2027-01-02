@@ -251,7 +251,11 @@ Future<void> showSgEditHistorySheet(
               SgTokens.space[3],
               SgTokens.space[3],
             ),
-            child: _EditHistoryBody(controller: controller, entry: entry),
+            child: _EditHistoryBody(
+              controller: controller,
+              entry: entry,
+              locked: locked,
+            ),
           ),
         ),
       ),
@@ -260,10 +264,17 @@ Future<void> showSgEditHistorySheet(
 }
 
 class _EditHistoryBody extends StatelessWidget {
-  const _EditHistoryBody({required this.controller, required this.entry});
+  const _EditHistoryBody({
+    required this.controller,
+    required this.entry,
+    required this.locked,
+  });
 
   final SgStructureController controller;
   final SgTimelineEntry entry;
+
+  /// Kept from the first open so a retry cannot step around a rule lock.
+  final bool locked;
 
   @override
   Widget build(BuildContext context) {
@@ -297,7 +308,9 @@ class _EditHistoryBody extends StatelessWidget {
             SgTonalButton(
               key: const ValueKey('sg-edit-history-retry'),
               label: l10n.editHistoryRetry,
-              onPressed: () => unawaited(controller.loadEditHistory(entry.id)),
+              onPressed: () => unawaited(
+                controller.loadEditHistory(entry.id, locked: locked),
+              ),
             ),
           ],
         );
@@ -322,7 +335,9 @@ class _EditHistoryBody extends StatelessWidget {
             SgTonalButton(
               key: const ValueKey('sg-edit-history-retry'),
               label: l10n.editHistoryRetry,
-              onPressed: () => unawaited(controller.loadEditHistory(entry.id)),
+              onPressed: () => unawaited(
+                controller.loadEditHistory(entry.id, locked: locked),
+              ),
             ),
           ],
         );
@@ -588,18 +603,6 @@ class _KeepConsentBodyState extends State<_KeepConsentBody> {
             style: Theme.of(
               context,
             ).textTheme.labelMedium?.copyWith(color: theme.accentFill),
-          ),
-          SizedBox(height: SgTokens.space[2]),
-          SgTonalButton(
-            key: const ValueKey('sg-keep-sender-approve'),
-            label: l10n.keepApprove,
-            onPressed: () {
-              unawaited(
-                controller
-                    .recordKeepDecision(widget.entry.id, true)
-                    .then((_) => widget.onChanged?.call()),
-              );
-            },
           ),
         ],
       );

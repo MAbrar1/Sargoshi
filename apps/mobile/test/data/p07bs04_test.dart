@@ -138,11 +138,11 @@ void main() {
   test('MSG-23 MSG-24 MSG-25 MSG-30 schema v19 adds structure columns and tables', () async {
     final ctx = await _Db.open();
     try {
-      expect(sgDatabaseSchemaVersion, 19);
+      expect(sgDatabaseSchemaVersion, 20);
       final version = await ctx.db
           .customSelect('PRAGMA user_version')
           .getSingle();
-      expect(version.data.values.first, 19);
+      expect(version.data.values.first, 20);
       final columns = await ctx.db.schemaColumns();
       expect(columns.keys.toSet(), sgExpectedSchemaColumns.keys.toSet());
       expect(columns['messages'], containsAll(<String>['thread_root_id', 'kept_copy']));
@@ -294,6 +294,116 @@ void main() {
       final loaded = await repo.loadKeepRequest('m_decl');
       expect(loaded!.state, SgKeepRequestState.declined);
 
+      // The asker cannot approve their own request; the sender's answer is
+      // recorded separately, and a decided request never changes again.
+      await ctx.addMessage('m_self', 'sara', 'my own ask');
+      final selfAsk = await repo.requestKeep(
+        chatId: 'sara',
+        messageId: 'm_self',
+        durationSeconds: sgKeepDurationSeconds.first,
+        nowMs: 12000,
+      );
+      expect(selfAsk.askedBySelf, isTrue);
+      await expectLater(
+        repo.decideKeep(selfAsk.id, approve: true, nowMs: 13000),
+        throwsA(
+          isA<SgStructureException>().having(
+            (error) => error.code,
+            'code',
+            'not_decider',
+          ),
+        ),
+      );
+      final recorded = await repo.recordKeepDecision(
+        'm_self',
+        approve: true,
+        nowMs: 13000,
+      );
+      expect(recorded!.isApproved, isTrue);
+      final againDecided = await repo.decideKeep(
+        selfAsk.id,
+        approve: false,
+        nowMs: 14000,
+      );
+      expect(againDecided!.isApproved, isTrue);
+
+      // A deleted message cannot be kept and a pending request cannot revive it.
+      await ctx.addMessage('m_deleted', 'sara', 'gone');
+      await ctx.db
+          .into(ctx.db.messages)
+          .insert(
+            MessagesCompanion.insert(
+              id: 'del_ctrl_keep',
+              chatId: 'sara',
+              payload: Uint8List(0),
+              state: 'sent',
+              createdAt: 15000,
+              kind: Value(SgMessageKind.delete.wireValue),
+              targetId: const Value('m_deleted'),
+            ),
+          );
+      await expectLater(
+        repo.requestKeep(
+          chatId: 'sara',
+          messageId: 'm_deleted',
+          durationSeconds: 0,
+          nowMs: 16000,
+        ),
+        throwsA(
+          isA<SgStructureException>().having(
+            (error) => error.code,
+            'code',
+            'message_not_found',
+          ),
+        ),
+      );
+
+      // A kept copy survives until its approved duration ends, then the rule
+      // hides the message again.
+      await ctx.addMessage('m_timed', 'sara', 'keep then expire');
+      await ctx.db
+          .into(ctx.db.messageRules)
+          .insert(
+            MessageRulesCompanion.insert(
+              messageId: 'm_timed',
+              chatId: 'sara',
+              expireAfterSeconds: const Value(3600),
+              createdAtMs: 1,
+              updatedAtMs: 1,
+            ),
+          );
+      final timedAsk = await repo.requestKeep(
+        chatId: 'sara',
+        messageId: 'm_timed',
+        durationSeconds: sgKeepDurationSeconds.first,
+        nowMs: 1000,
+        fromOther: true,
+      );
+      await repo.decideKeep(timedAsk.id, approve: true, nowMs: 2000);
+      final keepEnd = 2000 + 7 * 24 * 60 * 60 * 1000;
+      expect(
+        await queries.sgExpireKeptCopies(ctx.db, nowMs: keepEnd - 1),
+        0,
+      );
+      expect(
+        await queries.sgEnforceExpiry(
+          ctx.db,
+          nowMs: keepEnd - 1,
+          chatId: 'sara',
+        ),
+        0,
+      );
+      expect(await queries.sgExpireKeptCopies(ctx.db, nowMs: keepEnd), 1);
+      expect(
+        await queries.sgEnforceExpiry(ctx.db, nowMs: keepEnd, chatId: 'sara'),
+        1,
+      );
+      final timedRow = await (ctx.db.select(
+        ctx.db.messages,
+      )..where((t) => t.id.equals('m_timed'))).getSingle();
+      expect(timedRow.keptCopy, isFalse);
+      expect(timedRow.hidden, isTrue);
+
       // Forever request has no expiry moment.
       await ctx.addMessage('m_forever', 'sara', 'keep me');
       final forever = await repo.requestKeep(
@@ -336,6 +446,15 @@ void main() {
     try {
       await ctx.addChat('sara', 'Sara Khan');
       await ctx.addMessage('m_edit', 'sara', 'meet me at five', direction: 'outgoing', actor: 'self');
+      // STE-16 is Off by default, so an edit before enabling keeps no history.
+      await sgRecordMessageEditVersion(
+        ctx.db,
+        messageId: 'm_edit',
+        newBody: 'meet me at six',
+        nowMs: 150,
+      );
+      expect(await ctx.repository.loadEdits('m_edit'), isEmpty);
+      await ctx.repository.setEditHistoryEnabled('sara', true);
       await sgRecordMessageEditVersion(
         ctx.db,
         messageId: 'm_edit',
@@ -388,10 +507,36 @@ void main() {
       expect(sgWordDiff('', 'new words').after.single.changed, isTrue);
       expect(sgWordDiff('same', 'same').before.single.changed, isFalse);
 
-      // STE-16 per-chat setting persists, default Off.
+      // Turning STE-16 off erases the stored versions.
+      await ctx.repository.setEditHistoryEnabled('sara', false);
       expect(await ctx.repository.editHistoryEnabled('sara'), isFalse);
+      expect(await ctx.repository.loadEdits('m_edit'), isEmpty);
+      // A message delete also erases its edit history.
       await ctx.repository.setEditHistoryEnabled('sara', true);
-      expect(await ctx.repository.editHistoryEnabled('sara'), isTrue);
+      await sgRecordMessageEditVersion(
+        ctx.db,
+        messageId: 'm_edit',
+        newBody: 'deleted later',
+        nowMs: 500,
+      );
+      expect(await ctx.repository.loadEdits('m_edit'), hasLength(1));
+      final messaging = ctx.messaging();
+      addTearDown(messaging.close);
+      await messaging.sendControl(
+        SgStoredMessage(
+          id: 'ctrl_del_edit',
+          chatId: 'sara',
+          direction: SgMessageDirection.outgoing,
+          kind: SgMessageKind.delete,
+          body: '',
+          state: SgMessageState.pending,
+          createdAtMs: 600,
+          targetId: 'm_edit',
+          actor: 'self',
+        ),
+        nowMs: 600,
+      );
+      expect(await ctx.repository.loadEdits('m_edit'), isEmpty);
       await ctx.repository.setEditHistoryEnabled('sara', false);
       expect(await ctx.repository.editHistoryEnabled('sara'), isFalse);
     } finally {
@@ -473,6 +618,39 @@ void main() {
       await repo.followThread('sara', 'm_root2', true, nowMs: 800);
       inbox = await repo.listFollowedThreads();
       expect(inbox.map((item) => item.rootMessageId).toSet(), <String>{'m_root', 'm_root2'});
+
+      // Message Rules lock keeps thread bodies and the inbox preview hidden.
+      await ctx.db
+          .into(ctx.db.messageRules)
+          .insert(
+            MessageRulesCompanion.insert(
+              messageId: 'm_root',
+              chatId: 'sara',
+              requireUnlock: const Value(true),
+              createdAtMs: 1,
+              updatedAtMs: 1,
+            ),
+          );
+      final lockedView = await repo.loadThread('sara', 'm_root');
+      expect(lockedView!.lockedIds, contains('m_root'));
+      final lockedInbox = await repo.listFollowedThreads();
+      final lockedItem = lockedInbox.firstWhere(
+        (item) => item.rootMessageId == 'm_root',
+      );
+      expect(lockedItem.rootLocked, isTrue);
+      expect(lockedItem.rootPreview, isEmpty);
+
+      // Following a missing root fails instead of creating an orphan thread.
+      await expectLater(
+        repo.followThread('sara', 'missing_root', true, nowMs: 900),
+        throwsA(
+          isA<SgStructureException>().having(
+            (error) => error.code,
+            'code',
+            'thread_not_found',
+          ),
+        ),
+      );
     } finally {
       await ctx.dispose();
     }
@@ -553,6 +731,39 @@ void main() {
         throwsA(isA<SgStructureException>()),
       );
 
+      // A link to a side-thread reply carries its thread root.
+      await ctx.addMessage('m_root_link', 'sara', 'root', createdAt: 110);
+      final reply = await repo.sendThreadReply(
+        'sara',
+        'm_root_link',
+        'side reply',
+        nowMs: 120,
+      );
+      final replyLink = await repo.createMessageLink(
+        'sara',
+        reply.id,
+        nowMs: 800,
+      );
+      expect(replyLink.threadRootId, 'm_root_link');
+      final resolvedReply = await repo.resolveMessageLink(replyLink.token);
+      expect(resolvedReply!.threadRootId, 'm_root_link');
+
+      // A deleted message link stops resolving.
+      await ctx.db
+          .into(ctx.db.messages)
+          .insert(
+            MessagesCompanion.insert(
+              id: 'del_link_ctrl',
+              chatId: 'sara',
+              payload: Uint8List(0),
+              state: 'sent',
+              createdAt: 1000,
+              kind: Value(SgMessageKind.delete.wireValue),
+              targetId: const Value('m_link'),
+            ),
+          );
+      expect(await repo.resolveMessageLink(link.token), isNull);
+
       // Deep link route and scheme accept the message link.
       expect(sgNormalizeDeepLinkRoute('/m/${link.token}'), '/m/${link.token}');
       expect(
@@ -573,7 +784,7 @@ void main() {
     expect(SgEditHistorySetting.scope, 'chat');
     expect(SgKeepMessageSetting.defaultValue, SgKeepMessageSetting.askSender);
     expect(SgKeepMessageSetting.scope, 'chat');
-    expect(SgThreadsSetting.defaultValue, isTrue);
+    expect(SgThreadsEnabledSetting.defaultValue, isTrue);
     expect(sgKeepDurationSeconds, hasLength(3));
     expect(sgKeepDurationLabelKey(7 * 24 * 60 * 60), 'keepDuration7d');
     expect(sgKeepDurationLabelKey(30 * 24 * 60 * 60), 'keepDuration30d');

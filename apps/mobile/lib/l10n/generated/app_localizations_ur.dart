@@ -5003,4 +5003,395 @@ class SgLocalizationsUr extends SgLocalizations {
   String peekVoiceDuration(int seconds) {
     return 'وائس نوٹ، $seconds سیکنڈ';
   }
+
+  @override
+  String get collectionsTitle => 'محفوظ مجموعے';
+
+  @override
+  String get collectionsCreate => 'نیا مجموعہ';
+
+  @override
+  String get collectionsNameHint => 'مجموعے کا نام';
+
+  @override
+  String get collectionsCreateAction => 'بنائیں';
+
+  @override
+  String get collectionsEmpty =>
+      'ابھی کوئی مجموعہ نہیں۔ اسٹار کردہ پیغامات اور محفوظ آئٹمز کے لیے ایک بنائیں۔';
+
+  @override
+  String get collectionsError => 'مجموعے لوڈ نہیں ہو سکے۔ دوبارہ کوشش کریں۔';
+
+  @override
+  String get collectionsOffline =>
+      'آپ آف لائن ہیں۔ کنکشن آنے پر مجموعے دوبارہ لوڈ ہوں گے۔';
+
+  @override
+  String get collectionsRetry => 'دوبارہ کوشش کریں';
+
+  @override
+  String get collectionsReadOnly => 'شیئرڈ مجموعہ · صرف پڑھنے کے لیے';
+
+  @override
+  String get collectionsReadOnlyDenied =>
+      'یہ شیئرڈ مجموعہ صرف پڑھنے کے لیے ہے۔';
+
+  @override
+  String get collectionsShare => 'چیٹ میں شیئر کریں';
+
+  @override
+  String get collectionsShareHint => 'چیٹ کا یوزر نیم';
+
+  @override
+  String get collectionsShared => 'صرف پڑھنے کا لنک چیٹ میں بھیج دیا گیا۔';
+
+  @override
+  String get collectionsEmptyShareError =>
+      'شیئر کرنے سے پہلے کوئی آئٹم شامل کریں۔';
+
+  @override
+  String get collectionsExport => 'آف لائن ایکسپورٹ';
+
+  @override
+  String collectionsExported(String path) {
+    return '$path پر ایکسپورٹ ہو گیا';
+  }
+
+  @override
+  String get collectionsDelete => 'مجموعہ حذف کریں';
+
+  @override
+  String get collectionsRename => 'نام بدلیں';
+
+  @override
+  String get collectionsColor => 'رنگ';
+
+  @override
+  String get collectionsItemsEmpty =>
+      'ابھی کوئی آئٹم نہیں۔ اسٹار کردہ پیغامات یا محفوظ آئٹمز شامل کریں۔';
+
+  @override
+  String get collectionsAddStarred => 'اسٹار کردہ پیغام شامل کریں';
+
+  @override
+  String get collectionsAddSaved => 'محفوظ آئٹم شامل کریں';
+
+  @override
+  String get collectionsItemUnavailable => 'دستیاب نہیں';
+
+  @override
+  String get collectionsReorderHint =>
+      'ترتیب بدلنے کے لیے اوپر اور نیچے لے جائیں۔';
+
+  @override
+  String get collectionsMoveUp => 'اوپر لے جائیں';
+
+  @override
+  String get collectionsMoveDown => 'نیچے لے جائیں';
+
+  @override
+  String get collectionsRemoveItem => 'مجموعے سے ہٹائیں';
+
+  @override
+  String get collectionsNameRequired => 'مجموعے کا نام درج کریں۔';
+
+  @override
+  String collectionsItemCount(int count) {
+    return 'آئٹمز: $count';
+  }
+
+  @override
+  String get collectionsPermissionDenied => 'مجموعے اس وقت دستیاب نہیں۔';
+
+  @override
+  String get scheduledTitle => 'شیڈول اور بار بار';
+
+  @override
+  String get scheduledRepeatingSection => 'بار بار بھیجے جانے والے پیغامات';
+
+  @override
+  String get scheduledUpcomingSection => 'شیڈول شدہ پیغامات';
+
+  @override
+  String get scheduledEmpty => 'ابھی کوئی بار بار بھیجا جانے والا پیغام نہیں۔';
+
+  @override
+  String get scheduledError =>
+      'بار بار والے پیغامات لوڈ نہیں ہو سکے۔ دوبارہ کوشش کریں۔';
+
+  @override
+  String get scheduledOffline =>
+      'آپ آف لائن ہیں۔ کنکشن آنے پر پیغامات لوڈ ہوں گے۔';
+
+  @override
+  String get scheduledPermissionDenied =>
+      'اس چیٹ کے لیے بار بار والے پیغامات دستیاب نہیں۔';
+
+  @override
+  String get scheduledRetry => 'دوبارہ کوشش کریں';
+
+  @override
+  String get scheduledNew => 'نیا بار بار والا پیغام';
+
+  @override
+  String get scheduledBodyHint => 'پیغام کا متن';
+
+  @override
+  String get scheduledDaily => 'روزانہ';
+
+  @override
+  String get scheduledWeekly => 'ہفتہ وار';
+
+  @override
+  String get scheduledMonthly => 'ماہانہ';
+
+  @override
+  String get scheduledEndNone => 'کوئی آخری تاریخ نہیں';
+
+  @override
+  String get scheduledEnd7Days => '7 دن جاری رکھیں';
+
+  @override
+  String get scheduledNextTimes => 'اگلے 3 بھیجنے کے اوقات';
+
+  @override
+  String get scheduledSkipNext => 'اگلا چھوڑ دیں';
+
+  @override
+  String get scheduledPause => 'روکیں';
+
+  @override
+  String get scheduledResume => 'جاری رکھیں';
+
+  @override
+  String get scheduledPausedBadge => 'رکا ہوا';
+
+  @override
+  String get scheduledEndedBadge => 'ختم شدہ';
+
+  @override
+  String get scheduledDelete => 'حذف کریں';
+
+  @override
+  String get scheduledSave => 'بار بار والا محفوظ کریں';
+
+  @override
+  String get scheduledBodyRequired => 'پیغام کا متن درج کریں۔';
+
+  @override
+  String get scheduledWeekday => 'ہفتے کا دن';
+
+  @override
+  String get scheduledDayOfMonth => 'مہینے کا دن';
+
+  @override
+  String get scheduledTime => 'وقت';
+
+  @override
+  String get scheduledEdit => 'تبدیل کریں';
+
+  @override
+  String get expressionsSheetTitle => 'ٹیکسٹ اسٹیکر اور ری ایکشنز';
+
+  @override
+  String get expressionsStickerSection => 'ٹیکسٹ اسٹیکر';
+
+  @override
+  String get expressionsStickerPhraseHint => 'مختصر جملہ';
+
+  @override
+  String get expressionsStickerPreview => 'لائیو پیش نظارہ';
+
+  @override
+  String get expressionsStickerSave => 'اسٹیکر محفوظ کریں';
+
+  @override
+  String get expressionsStickerSaved => 'اسٹیکر محفوظ ہو گیا۔';
+
+  @override
+  String get expressionsStickerSend => 'چیٹ میں بھیجیں';
+
+  @override
+  String get expressionsStickerFavourite => 'پسندیدہ میں شامل کریں';
+
+  @override
+  String get expressionsStickerUnfavourite => 'پسندیدہ سے ہٹائیں';
+
+  @override
+  String get expressionsStickerDelete => 'اسٹیکر حذف کریں';
+
+  @override
+  String get expressionsStickerStyle => 'انداز';
+
+  @override
+  String get expressionsStickerFavourites => 'پسندیدہ اسٹیکرز';
+
+  @override
+  String get expressionsStickerEmpty => 'ابھی کوئی محفوظ اسٹیکر نہیں۔';
+
+  @override
+  String get expressionsStickerPhraseRequired => 'مختصر جملہ درج کریں۔';
+
+  @override
+  String get expressionsError => 'اظہار لوڈ نہیں ہو سکے۔ دوبارہ کوشش کریں۔';
+
+  @override
+  String get expressionsRetry => 'دوبارہ کوشش کریں';
+
+  @override
+  String get expressionsReactionsSection => 'اپنی مرضی کے ری ایکشنز';
+
+  @override
+  String get expressionsReactionsHint =>
+      'پسندیدہ میں شامل یا ہٹانے کے لیے ایموجی دبائیں۔';
+
+  @override
+  String get expressionsReactionFavourites => 'پسندیدہ ری ایکشنز';
+
+  @override
+  String get expressionsReactionAllowed => 'اس چیٹ میں اجازت شدہ';
+
+  @override
+  String get expressionsReactionAllowedDefault => 'ڈیفالٹ سیٹ استعمال کریں';
+
+  @override
+  String get expressionsReactionAllowedClear => 'تمام ری ایکشنز کی اجازت دیں';
+
+  @override
+  String get expressionsReactionSaved => 'پسندیدہ محفوظ ہو گئے۔';
+
+  @override
+  String expressionsReactionSticker(String phrase) {
+    return 'اسٹیکر: $phrase';
+  }
+
+  @override
+  String get expressionsOffline =>
+      'آپ آف لائن ہیں۔ کنکشن آنے پر اسٹیکرز اور ری ایکشنز لوڈ ہوں گے۔';
+
+  @override
+  String get expressionsClose => 'بند کریں';
+
+  @override
+  String get sharedThemeTitle => 'شیئرڈ چیٹ تھیم';
+
+  @override
+  String get sharedThemeIntro =>
+      'دونوں کو وہی وال پیپر، رنگ اور ببل انداز نظر آتا ہے جس پر رضامندی ہو۔ کوئی بھی اسے بند کر سکتا ہے۔';
+
+  @override
+  String get sharedThemeWallpaper => 'وال پیپر';
+
+  @override
+  String get sharedThemeAccent => 'رنگ';
+
+  @override
+  String get sharedThemeBubbleStyle => 'ببل کا انداز';
+
+  @override
+  String get sharedThemeBubbleRounded => 'گول';
+
+  @override
+  String get sharedThemeBubbleCompact => 'تنگ';
+
+  @override
+  String get sharedThemeBubblePill => 'گولی نما';
+
+  @override
+  String get sharedThemePropose => 'تھیم تجویز کریں';
+
+  @override
+  String get sharedThemePending => 'ان کے جواب کا انتظار';
+
+  @override
+  String get sharedThemeIncoming => 'انہوں نے تھیم تجویز کی';
+
+  @override
+  String get sharedThemeAccept => 'قبول کریں';
+
+  @override
+  String get sharedThemeDecline => 'مسترد کریں';
+
+  @override
+  String get sharedThemeSwitchOff => 'شیئرڈ تھیم بند کریں';
+
+  @override
+  String get sharedThemeSwitchedOff =>
+      'شیئرڈ تھیم بند ہے۔ یہ چیٹ ڈیفالٹ تھیم استعمال کرتی ہے۔';
+
+  @override
+  String get sharedThemeOffMode => 'اس چیٹ کے لیے شیئرڈ تھیم تجاویز بند ہیں۔';
+
+  @override
+  String get sharedThemeMode => 'جب وہ تھیم تجویز کریں';
+
+  @override
+  String get sharedThemeModeAsk => 'مجھ سے پوچھیں';
+
+  @override
+  String get sharedThemeModeAuto => 'رابطوں سے خودکار قبول';
+
+  @override
+  String get sharedThemeModeOff => 'بند';
+
+  @override
+  String get sharedThemeError =>
+      'شیئرڈ تھیم لوڈ نہیں ہو سکا۔ دوبارہ کوشش کریں۔';
+
+  @override
+  String get sharedThemeNotDecider =>
+      'تھیم تجویز کرنے والا اسے قبول نہیں کر سکتا۔';
+
+  @override
+  String get sharedThemeSaved => 'تھیم لاگو ہو گئی۔';
+
+  @override
+  String get sharedThemeDeclinedMsg => 'تھیم مسترد ہو گئی۔';
+
+  @override
+  String get sharedThemeRetry => 'دوبارہ کوشش کریں';
+
+  @override
+  String get sharedThemeClose => 'بند کریں';
+
+  @override
+  String get chatFontNastaliq => 'نستعلیق پیغام انداز';
+
+  @override
+  String get chatFontScopeChat => 'یہ چیٹ';
+
+  @override
+  String get chatFontScopeGlobal => 'تمام چیٹس';
+
+  @override
+  String get nastaliqOff => 'بند';
+
+  @override
+  String get nastaliqUrdu => 'صرف اردو';
+
+  @override
+  String get nastaliqEverywhere => 'ہر جگہ';
+
+  @override
+  String get nastaliqFallbackNote =>
+      'چھوٹا متن نستعلیق کے بجائے نسخ میں دکھتا ہے۔';
+
+  @override
+  String get reactionCustomFavourites => 'آپ کے پسندیدہ';
+
+  @override
+  String get chatMenuRepeating => 'بار بار والے پیغامات';
+
+  @override
+  String get chatMenuExpressions => 'ٹیکسٹ اسٹیکر اور ری ایکشنز';
+
+  @override
+  String get chatMenuSharedTheme => 'شیئرڈ چیٹ تھیم';
+
+  @override
+  String get chatListCollections => 'محفوظ مجموعے';
+
+  @override
+  String get collectionsSaveName => 'محفوظ کریں';
 }

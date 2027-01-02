@@ -150,8 +150,16 @@ void main() {
       expect(controller.keepRequest!.askedBySelf, isTrue);
       expect(controller.keepRequest!.isPending, isTrue);
 
+      // The asker cannot approve their own request.
       await controller.decideKeep(controller.keepRequest!, true);
+      expect(controller.keepStatus, SgStructureStatus.permissionDenied);
+      expect(controller.keepErrorCode, 'not_decider');
+      expect(controller.keepRequest!.isPending, isTrue);
+
+      // The sender's answer arrives and records the decision on this device.
+      await controller.recordKeepDecision('m1', true);
       expect(controller.keepRequest!.isApproved, isTrue);
+      expect(controller.keepStatus, SgStructureStatus.ready);
 
       // Sender-side decision record.
       await controller.requestKeep('m2', 0);
@@ -637,6 +645,11 @@ void main() {
       expect(controller.keepRequest!.askedBySelf, isTrue);
       expect(controller.keepRequest!.durationSeconds, 7 * 24 * 60 * 60);
       expect(find.byKey(const ValueKey('sg-keep-pending-self')), findsOneWidget);
+      // The asker has no approve control for their own request.
+      expect(
+        find.byKey(const ValueKey('sg-keep-sender-approve')),
+        findsNothing,
+      );
       expect(changed, 1);
 
       // Incoming request from the other side: approve and decline buttons.

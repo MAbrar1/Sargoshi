@@ -185,6 +185,13 @@ class SgStructureController extends ChangeNotifier {
   }
 
   Future<void> decideKeep(SgKeepRequest request, bool approve) async {
+    // The asker cannot approve their own keep request. SG:MSG-23
+    if (request.askedBySelf) {
+      keepErrorCode = 'not_decider';
+      keepStatus = SgStructureStatus.permissionDenied;
+      _notify();
+      return;
+    }
     keepStatus = SgStructureStatus.loading;
     keepErrorCode = null;
     _notify();
@@ -213,7 +220,11 @@ class SgStructureController extends ChangeNotifier {
         approve: approve,
         nowMs: clockMs(),
       );
-      if (result != null) keepRequest = result;
+      if (result != null) {
+        keepRequest = result;
+        keepStatus = SgStructureStatus.ready;
+        keepErrorCode = null;
+      }
     } on Object catch (error) {
       keepErrorCode = _codeFor(error);
     }

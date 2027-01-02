@@ -687,6 +687,18 @@ Future<void> showSgChatListSettingsSheet(
                       unawaited(Navigator.of(context).pushNamed('/chats/threads'));
                     },
                   ),
+                  SizedBox(height: SgTokens.space[1]),
+                  SgTonalButton(
+                    key: const ValueKey('sg-chatlist-collections'),
+                    icon: 'star',
+                    label: l10n.chatListCollections,
+                    onPressed: () {
+                      Navigator.of(sheetContext).pop();
+                      unawaited(
+                        Navigator.of(context).pushNamed('/chats/collections'),
+                      );
+                    },
+                  ),
                   SizedBox(height: SgTokens.space[2]),
                   SgToggle(
                     key: const ValueKey('sg-setting-peek'),

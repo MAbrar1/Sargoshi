@@ -558,6 +558,18 @@ class SgChatController extends ChangeNotifier {
     );
   }
 
+  /// Sends a styled text sticker message. SG:MSG-28
+  Future<void> sendTextSticker(String phrase, String styleId) async {
+    final trimmed = phrase.trim();
+    if (trimmed.isEmpty) return;
+    await _sendMessage(
+      kind: SgMessageKind.text,
+      body: trimmed,
+      whisper: false,
+      stickerStyle: styleId,
+    );
+  }
+
   /// Sends a recorded voice note that quotes the current reply target. SG:MSG-38
   Future<void> sendVoiceNote({
     required String base64,
@@ -577,6 +589,7 @@ class SgChatController extends ChangeNotifier {
     required SgMessageKind kind,
     required String body,
     required bool whisper,
+    String? stickerStyle,
   }) async {
     final now = clockMs();
     final id = _nextId(now);
@@ -601,6 +614,7 @@ class SgChatController extends ChangeNotifier {
       quoteId: quote?.messageId,
       quoteChatId: quote?.chatId,
       silent: silent,
+      stickerStyle: stickerStyle,
     );
     _rows = <SgStoredMessage>[..._rows, message];
     if (appliesWhisper) _whisperIds.add(id);
@@ -1099,6 +1113,19 @@ class SgChatController extends ChangeNotifier {
         wallpaperId: wallpaperId,
         accentId: accentId,
       );
+      _appearance = await extras.loadAppearance(chatId);
+    } on Object catch (error) {
+      _applyError(error);
+    }
+    _notify();
+  }
+
+  /// Reloads the per-chat appearance after a shared theme is applied or
+  /// switched off. SG:EXP-11
+  Future<void> reloadAppearance() async {
+    final extras = scheduling;
+    if (extras == null) return;
+    try {
       _appearance = await extras.loadAppearance(chatId);
     } on Object catch (error) {
       _applyError(error);

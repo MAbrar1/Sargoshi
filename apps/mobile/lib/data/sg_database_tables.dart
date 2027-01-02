@@ -153,6 +153,9 @@ class Messages extends Table {
   TextColumn get threadRootId => text().nullable()();
   BoolColumn get keptCopy => boolean().withDefault(const Constant(false))();
 
+  // SG:MSG-28 — text sticker style id; null for a normal message.
+  TextColumn get stickerStyle => text().nullable()();
+
   @override
   Set<Column<Object>> get primaryKey => {id};
 }
@@ -709,6 +712,108 @@ class MediaAttachments extends Table {
   IntColumn get sizeBytes => integer().withDefault(const Constant(0))();
   IntColumn get durationMs => integer().nullable()();
   IntColumn get createdAtMs => integer()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}
+
+/// Named collections of starred messages and saved items. SG:MSG-26
+class SavedCollections extends Table {
+  TextColumn get id => text()();
+  TextColumn get name => text()();
+  TextColumn get colorId => text().withDefault(const Constant('slate'))();
+  IntColumn get sortOrder => integer().withDefault(const Constant(0))();
+  IntColumn get createdAtMs => integer()();
+  IntColumn get updatedAtMs => integer()();
+  TextColumn get shareToken => text().nullable()();
+  TextColumn get sharedChatId => text().nullable()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}
+
+/// One item inside a saved collection: a starred message or a saved item.
+/// SG:MSG-26
+class CollectionItems extends Table {
+  TextColumn get collectionId =>
+      text().references(SavedCollections, #id, onDelete: KeyAction.cascade)();
+  TextColumn get itemKind => text()();
+  TextColumn get itemId => text()();
+  IntColumn get sortOrder => integer().withDefault(const Constant(0))();
+  IntColumn get addedAtMs => integer()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {collectionId, itemKind, itemId};
+}
+
+/// Repeating scheduled messages: daily, weekly or monthly with an end date,
+/// pause state and skip-next support. SG:MSG-27
+class RepeatingSchedules extends Table {
+  TextColumn get id => text()();
+  TextColumn get chatId => text()();
+  TextColumn get body => text()();
+  TextColumn get frequency => text()();
+  IntColumn get hour => integer()();
+  IntColumn get minute => integer()();
+  IntColumn get weekday => integer().nullable()();
+  IntColumn get dayOfMonth => integer().nullable()();
+  IntColumn get startAtMs => integer()();
+  IntColumn get nextAtMs => integer()();
+  IntColumn get endAtMs => integer().nullable()();
+  IntColumn get tzOffsetMin => integer().withDefault(const Constant(0))();
+  BoolColumn get paused => boolean().withDefault(const Constant(false))();
+  IntColumn get createdAtMs => integer()();
+  IntColumn get updatedAtMs => integer()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}
+
+/// Saved text stickers with their typographic style and favourite flag.
+/// SG:MSG-28
+class TextStickers extends Table {
+  TextColumn get id => text()();
+  TextColumn get phrase => text()();
+  TextColumn get styleId => text()();
+  BoolColumn get favourite => boolean().withDefault(const Constant(false))();
+  IntColumn get createdAtMs => integer()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}
+
+/// Favourite custom reactions (emoji or sticker token) in display order.
+/// SG:MSG-29
+class ReactionFavourites extends Table {
+  TextColumn get reaction => text()();
+  IntColumn get sortOrder => integer().withDefault(const Constant(0))();
+  IntColumn get createdAtMs => integer()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {reaction};
+}
+
+/// Per-chat (group-ready) allowed reaction set. SG:MSG-29
+class ReactionAllowedSets extends Table {
+  TextColumn get chatId => text()();
+  TextColumn get reaction => text()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {chatId, reaction};
+}
+
+/// Shared chat theme proposals that both people see and either can switch off.
+/// SG:EXP-11
+class SharedThemeProposals extends Table {
+  TextColumn get id => text()();
+  TextColumn get chatId => text()();
+  TextColumn get wallpaperId => text()();
+  TextColumn get accentId => text()();
+  TextColumn get bubbleStyle => text().withDefault(const Constant('rounded'))();
+  TextColumn get proposedBy => text()();
+  TextColumn get state => text()();
+  IntColumn get createdAtMs => integer()();
+  IntColumn get decidedAtMs => integer().nullable()();
 
   @override
   Set<Column<Object>> get primaryKey => {id};

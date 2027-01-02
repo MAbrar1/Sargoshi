@@ -131,6 +131,7 @@ class SgStoredMessage {
     this.originHidden = false,
     this.threadRootId,
     this.keptCopy = false,
+    this.stickerStyle,
   });
 
   final String id;
@@ -168,6 +169,9 @@ class SgStoredMessage {
   /// True when a keep request was approved for this message. SG:MSG-23
   final bool keptCopy;
 
+  /// Text sticker style id for a styled sticker message. SG:MSG-28
+  final String? stickerStyle;
+
   SgStoredMessage copyWith({
     SgMessageState? state,
     int? editedAtMs,
@@ -201,6 +205,7 @@ class SgStoredMessage {
     originHidden: originHidden,
     threadRootId: threadRootId,
     keptCopy: keptCopy,
+    stickerStyle: stickerStyle,
   );
 
   /// Plain message JSON sealed by the Rust ratchet before upload. SG:MSG-18
@@ -225,6 +230,8 @@ class SgStoredMessage {
     if (originHidden) 'origin_hidden': true,
     if (threadRootId != null) 'thread_root': threadRootId,
     if (keptCopy) 'kept_copy': true,
+    if (stickerStyle != null && stickerStyle!.isNotEmpty)
+      'sticker_style': stickerStyle,
     'actor': actor,
   };
 
@@ -289,6 +296,9 @@ class SgStoredMessage {
           ? json['thread_root'] as String
           : null,
       keptCopy: json['kept_copy'] == true,
+      stickerStyle: json['sticker_style'] is String
+          ? json['sticker_style'] as String
+          : null,
       actor: actor is String && actor.isNotEmpty && actor != 'self'
           ? actor
           : senderUsername,
@@ -323,6 +333,7 @@ class SgTimelineEntry {
     this.originHidden = false,
     this.threadRootId,
     this.keptCopy = false,
+    this.stickerStyle,
   });
 
   final String id;
@@ -358,6 +369,9 @@ class SgTimelineEntry {
 
   /// True when a keep request was approved for this message. SG:MSG-23
   final bool keptCopy;
+
+  /// Text sticker style id for a styled sticker message. SG:MSG-28
+  final String? stickerStyle;
 
   /// True for contact card messages. SG:MSG-19
   bool get isContactCard => kind == SgMessageKind.contact;
@@ -443,6 +457,7 @@ List<SgTimelineEntry> sgBuildTimeline(List<SgStoredMessage> rows) {
         originHidden: isDeleted ? false : row.originHidden,
         threadRootId: row.threadRootId,
         keptCopy: isDeleted ? false : row.keptCopy,
+        stickerStyle: isDeleted ? null : row.stickerStyle,
       ),
     );
   }
